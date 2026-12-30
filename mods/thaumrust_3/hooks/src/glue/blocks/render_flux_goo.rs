@@ -1,8 +1,3 @@
-//! Draws flux goo in the world with a sloping surface, as part of the chunks' own meshes.
-//!
-//! A block's model cannot depend on the blocks beside it, so the eight flat models are left out of the world.
-//! They remain for the item, for what is drawn without a world, and if the surface cannot be drawn.
-
 use mod_api::*;
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
@@ -16,7 +11,7 @@ struct Keys {
 }
 
 static KEYS: OnceLock<Keys> = OnceLock::new();
-/// Every block state that is not `Cell::Open`. The workers that mesh cannot ask the game for it.
+
 static CELLS: OnceLock<HashMap<BlockState, Cell>> = OnceLock::new();
 
 pub fn register(r: &mut dyn Registrar) {
@@ -27,7 +22,6 @@ pub fn register(r: &mut dyn Registrar) {
     r.block_part(goo, FlatModels);
 }
 
-/// `add_section_geometry`.
 pub fn surface(event: &mut AddSectionGeometryEvent<'_>) {
     event.renderers.register(Arc::new(Surface));
 }
@@ -62,7 +56,6 @@ struct FlatModels;
 
 #[mod_api::horizon_part]
 impl BlockPart for FlatModels {
-    /// Asked when the client joins a world, before it meshes anything.
     fn block_render_visibility(
         &self,
         host: &dyn ClientHost,
@@ -110,7 +103,7 @@ impl SectionGeometry for Surface {
                     light,
                     translucent: true,
                 };
-                // Refused once, all of the section's are, and the engine has said why.
+
                 if !context.add(SPRITE, quad) {
                     return;
                 }

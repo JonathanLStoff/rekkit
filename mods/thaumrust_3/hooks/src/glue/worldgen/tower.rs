@@ -1,13 +1,3 @@
-//! What the wizard tower's template cannot do in a village (`ComponentWizardTower#addComponentParts`): the
-//! foundation under it, the cleared sky over it, the stair only over a block, and its wizard where the village's
-//! piece does not reach him.
-//!
-//! The pool files `village_houses.json` and, with the desert's sandstone, `village_houses_desert.json` put the
-//! feature `wizard_tower_site` in one piece with the template. It
-//! only notes the place, in world generation; the level's tick does the rest once the chunks around are loaded.
-//! `/place jigsaw` and `/place structure` go the same way, `/place template` has no feature. The pools
-//! `wizard_tower` and `wizard_tower_desert` hold nothing but the tower, for `/place jigsaw`.
-
 use std::sync::Mutex;
 
 use mod_api::*;
@@ -17,23 +7,20 @@ use super::waiting::{self, Waiting};
 
 type Pos = [i32; 3];
 
-/// The template's lowest corner before the turn is local 0, 0, 0, where the piece is placed.
 const GLOWSTONE: Pos = [3, 5, 3];
 const STAIR: Pos = [3, 0, 0];
 const WIZARD: Pos = [7, 1, 1];
-/// A block of the wall, which tells what the tower is built of.
+
 const WALL: Pos = [1, 1, 3];
-/// The template's size in x and z.
+
 const SIZE: i32 = 6;
-/// The columns with a foundation and a cleared sky. The original leaves out the wall at x 5 too.
+
 const COLUMNS: [i32; 2] = [5, 12];
-/// Everything lies this near to the piece's corner, whichever way it is turned.
+
 const REACH: i32 = 11;
 
-/// The towers still to be finished.
 static PLACED: Mutex<Waiting> = Mutex::new(Waiting::new());
 
-/// Those of a level, saved with it: a chunk may be made long before it is loaded.
 static UNFINISHED: AttachmentType<Vec<Pos>> = AttachmentType {
     namespace: "thaumrust_3",
     name: "unfinished_towers",
@@ -56,7 +43,6 @@ pub fn register(r: &mut dyn Registrar) {
     r.register_feature_type("wizard_tower_site", Vec::new(), TowerSite);
 }
 
-/// Notes where a tower stands. It is asked once for each chunk the tower reaches into, always with its corner.
 struct TowerSite;
 
 impl FeatureType for TowerSite {
@@ -69,17 +55,14 @@ impl FeatureType for TowerSite {
     }
 }
 
-/// `level_load`.
 pub fn level_opened(dimension: &str) {
     waiting::lock(&PLACED).level_opened(dimension);
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     *waiting::lock(&PLACED) = Waiting::new();
 }
 
-/// `level_tick_post` on a server.
 pub fn tick(host: &mut dyn ServerHost) {
     let Some(level) = host.level(host.dimension()) else {
         return;
@@ -92,7 +75,6 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// A place in each chunk that a tower with this corner may touch: the reach is less than a chunk.
 fn surroundings([x, y, z]: Pos) -> impl Iterator<Item = Pos> {
     let steps = [-REACH, 0, REACH];
     steps
@@ -100,7 +82,6 @@ fn surroundings([x, y, z]: Pos) -> impl Iterator<Item = Pos> {
         .flat_map(move |dx| steps.map(move |dz| [x + dx, y, z + dz]))
 }
 
-/// How a village turned the tower.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Turn {
     None,
@@ -117,7 +98,6 @@ impl Turn {
         Turn::Counterclockwise,
     ];
 
-    /// A local place in the world, turned about the corner as the engine turns a template.
     fn place(self, corner: Pos, [x, y, z]: Pos) -> Pos {
         let [x, z] = match self {
             Turn::None => [x, z],
@@ -129,7 +109,6 @@ impl Turn {
     }
 }
 
-/// What a tower is built of: the desert's villages swap the cobblestone, as every piece of theirs does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Stone {
     block: &'static str,
@@ -155,7 +134,6 @@ impl Stone {
     }
 }
 
-/// The original goes on through air and fluids.
 fn is_open(id: &str) -> bool {
     is_air(id) || matches!(id, "minecraft:water" | "minecraft:lava")
 }
@@ -167,12 +145,10 @@ fn is_air(id: &str) -> bool {
     )
 }
 
-/// The first y over the tower that may still hold something: the template itself clears its own top layer.
 fn clear_from(local_z: i32) -> i32 {
     if local_z < SIZE { 13 } else { 12 }
 }
 
-/// Whether the village's piece, the template's box, reaches into the wizard's chunk. If not, nobody made him.
 fn piece_brings_wizard(corner: Pos, turn: Turn) -> bool {
     let wizard = turn.place(corner, WIZARD);
     let far = turn.place(corner, [SIZE - 1, 0, SIZE - 1]);
@@ -191,7 +167,6 @@ fn finish(host: &mut dyn ServerHost, level: LevelRef, corner: Pos) {
         id(host, turn.place(corner, GLOWSTONE)).is_some_and(|id| *id == *"minecraft:glowstone")
     });
     let Some(turn) = turn else {
-        // As when someone places the feature by hand.
         log::debug!("no wizard tower stands at {corner:?}: it stays as it is");
         return;
     };
@@ -199,7 +174,6 @@ fn finish(host: &mut dyn ServerHost, level: LevelRef, corner: Pos) {
 
     let stone = Stone::of_wall(id(host, turn.place(corner, WALL)).as_deref());
 
-    // Before the foundation, which would hold it.
     let stair = turn.place(corner, STAIR);
     let below = [stair[0], stair[1] - 1, stair[2]];
     if id(host, below).is_some_and(|id| is_air(&id))
@@ -212,7 +186,7 @@ fn finish(host: &mut dyn ServerHost, level: LevelRef, corner: Pos) {
     for local_z in 0..COLUMNS[1] {
         for local_x in 0..COLUMNS[0] {
             let mut at = turn.place(corner, [local_x, clear_from(local_z), local_z]);
-            // None over the world's top.
+
             while id(host, at).is_some_and(|id| !is_air(&id)) && level.remove_block(host, at, false)
             {
                 at[1] += 1;
@@ -221,7 +195,7 @@ fn finish(host: &mut dyn ServerHost, level: LevelRef, corner: Pos) {
                 continue;
             };
             let mut at = turn.place(corner, [local_x, -1, local_z]);
-            // None under the world's bottom.
+
             while id(host, at).is_some_and(|id| is_open(&id)) {
                 if let Err(error) = level.set_block(host, at, foundation, flags) {
                     log::error!("the tower's foundation at {at:?} was not placed: {error:?}");
@@ -235,7 +209,7 @@ fn finish(host: &mut dyn ServerHost, level: LevelRef, corner: Pos) {
     if !piece_brings_wizard(corner, turn) {
         let [x, y, z] = turn.place(corner, WIZARD).map(f64::from);
         let at = [x + 0.5, y, z + 0.5];
-        // A command places the whole tower at once, with him.
+
         if !wizard_near(host, level, at) && villager::spawn_wizard(host, level, at).is_none() {
             log::error!("the wizard tower at {corner:?} got no wizard");
         }
@@ -277,8 +251,6 @@ mod tests {
         worldgen!("template_pool/village_houses_desert.json")
     }
 
-    /// The original's weight is 15 with a limit of 0 or 1 rolled for each village. The pools roll no limit, and
-    /// at 15 nearly every village has a tower; at 1 it is a little under half of them.
     #[test]
     fn the_tower_joins_the_houses_of_every_village_at_weight_1() {
         let villages = ["plains", "savanna", "snowy", "taiga"];
@@ -304,7 +276,7 @@ mod tests {
         assert_eq!(list(desert_pool()), "thaumrust_3:wizard_tower_desert");
         let mut desert = worldgen!("processor_list/wizard_tower_desert.json");
         let processors = desert["processors"].as_array_mut().unwrap();
-        // Last, so that the stair is still found by the rules before it.
+
         let swap = processors.pop().unwrap();
         assert_eq!(swap["processor_type"], "lithostitched:block_swap");
         let expected = serde_json::json!({
@@ -352,7 +324,7 @@ mod tests {
             let element = &pool["elements"][0]["element"];
             assert_eq!(element["element_type"], "lithostitched:limited");
             assert_eq!(element["limit"], 1);
-            // The first of the list gives the entrance.
+
             let parts = &element["delegate"]["elements"];
             assert_eq!(parts[0]["location"], "thaumrust_3:wizard_tower");
             assert_eq!(parts[1]["feature"], "thaumrust_3:wizard_tower_site");
@@ -400,11 +372,10 @@ mod tests {
 
     #[test]
     fn the_wizard_is_only_missing_beyond_the_pieces_chunks() {
-        // Unturned: the piece ends at x 5, he stands at x 7.
         for (x, brought) in [(8, true), (9, false), (10, false), (11, true)] {
             assert_eq!(piece_brings_wizard([x, 64, 0], Turn::None), brought, "{x}");
         }
-        // Half turned: the piece ends at x -5, he stands at x -7.
+
         for (x, brought) in [(7, true), (6, false), (5, false), (4, true)] {
             assert_eq!(piece_brings_wizard([x, 64, 8], Turn::Half), brought, "{x}");
         }
@@ -423,7 +394,7 @@ mod tests {
         assert!(is_open("minecraft:air") && is_open("minecraft:water"));
         assert!(!is_open("minecraft:short_grass") && !is_open("minecraft:stone"));
         assert!(!is_air("minecraft:water"));
-        // The template leaves air at y 12 over its own box.
+
         assert_eq!([0, 5, 6, 11].map(clear_from), [13, 13, 12, 12]);
     }
 }

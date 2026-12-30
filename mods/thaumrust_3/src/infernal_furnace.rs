@@ -1,6 +1,3 @@
-//! The infernal furnace's heart (`TileArcaneFurnace`): what it holds, how long an item takes, and what it
-//! throws out of its front.
-
 use serde::{Deserialize, Serialize};
 
 use crate::aspects::aspect::Aspect;
@@ -8,64 +5,53 @@ use crate::bellows::Facing;
 use crate::hungry_chest::Held;
 
 pub const BLOCK: &str = "thaumrust_3:infernal_furnace";
-/// The values of the state property `part` of the heart and of the bars in the front.
+
 pub const HEART: &str = "0";
 pub const BARS: &str = "10";
 
 pub const SLOTS: usize = 32;
-/// The vis each item costs.
+
 pub const VIS: i32 = 1;
-/// More bellows than this add nothing.
+
 const MOST_BELLOWS: u32 = 3;
 
-/// The upward speed an item in the lava gets each tick; gravity makes it sink slowly.
 const SINKING: f64 = 0.025;
-/// What a living thing in the lava takes, and how long it burns, in ticks.
+
 pub const DAMAGE: f32 = 3.0;
 pub const BURNING: i32 = 200;
 
-/// The sound of an item that burns (`random.fizz`).
 pub const FIZZ: &str = "minecraft:block.fire.extinguish";
 pub const FIZZ_VOLUME: f32 = 0.3;
-/// The sound of the sparks a smelt throws out of the front (`liquid.lavapop`), and how many there are.
+
 pub const POP: &str = "minecraft:block.lava.pop";
 pub const SPARKS: i32 = 5;
 
-/// How far a thrown item and a thrown orb may stray sideways.
 pub const ITEM_SPREAD: f64 = 0.03;
 pub const ORB_SPREAD: f64 = 0.025;
 
-/// The pitch of [`FIZZ`] from two draws of 0 to 1.
 pub fn fizz_pitch(a: f32, b: f32) -> f32 {
     2.6 + (a - b) * 0.8
 }
 
-/// The volume and pitch of [`POP`] from two draws of 0 to 1.
 pub fn pop_sound(a: f32, b: f32) -> (f32, f32) {
     (0.1 + a * 0.1, 0.9 + b * 0.15)
 }
 
-/// What a tick asks for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Step {
-    /// Nothing cooks: [`start`](Furnace::start) if there is something to smelt.
     Idle,
     Cooking,
-    /// The time is up: smelt one item, if there is vis for it.
+
     Done,
 }
 
-/// What the heart keeps besides its stacks.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Furnace {
-    /// The ticks left.
     cook_time: i32,
 }
 
 impl Furnace {
-    /// Runs one tick. The next item starts in the tick after [`Step::Done`], so each takes one more tick than
-    /// its cook time.
     pub fn tick(&mut self) -> Step {
         if self.cook_time <= 0 {
             return Step::Idle;
@@ -78,7 +64,6 @@ impl Furnace {
         }
     }
 
-    /// Starts an item. Bellows placed or broken later count from the next one.
     pub fn start(&mut self, bellows: u32) {
         self.cook_time = cook_time(bellows);
     }
@@ -88,14 +73,12 @@ fn cook_time(bellows: u32) -> i32 {
     80 - 20 * bellows.min(MOST_BELLOWS) as i32
 }
 
-/// The bellows that count: two blocks out on the four sides, whichever way they look.
 pub fn bellows_around(is_bellows: impl Fn([i32; 3]) -> bool, pos: [i32; 3]) -> u32 {
     let sides = Facing::ALL.into_iter();
     let found = sides.filter(|side| is_bellows(side.from(pos, 2))).count() as u32;
     found.min(MOST_BELLOWS)
 }
 
-/// The side the bars are on; south if there are none.
 pub fn front(is_bars: impl Fn([i32; 3]) -> bool, pos: [i32; 3]) -> Facing {
     [Facing::West, Facing::East, Facing::North]
         .into_iter()
@@ -103,7 +86,6 @@ pub fn front(is_bars: impl Fn([i32; 3]) -> bool, pos: [i32; 3]) -> Facing {
         .unwrap_or(Facing::South)
 }
 
-/// The slot a whole stack goes to: the first that is empty or holds the same with room for all of it.
 pub fn place(held: &[Option<Held>], count: u32, max: u32) -> Option<usize> {
     held.iter().position(|slot| match slot {
         None => true,
@@ -111,7 +93,6 @@ pub fn place(held: &[Option<Held>], count: u32, max: u32) -> Option<usize> {
     })
 }
 
-/// What a part turns back into (`BlockArcaneFurnace#a:160-162`); none for the heart, which leaves nothing.
 pub fn restored(part: &str) -> Option<&'static str> {
     match part {
         HEART => None,
@@ -121,15 +102,12 @@ pub fn restored(part: &str) -> Option<&'static str> {
     }
 }
 
-/// The 3x3x3 places around and at `pos`, from below.
 pub fn around([x, y, z]: [i32; 3]) -> impl Iterator<Item = [i32; 3]> {
     (y - 1..=y + 1).flat_map(move |y| {
         (x - 1..=x + 1).flat_map(move |x| (z - 1..=z + 1).map(move |z| [x, y, z]))
     })
 }
 
-/// Whether the heart at `pos` misses a part (`BlockArcaneFurnace#a:116-133`). As in the original it does not look
-/// at the place south of it nor at the one above that.
 pub fn misses_part(is_part: impl Fn([i32; 3]) -> bool, pos: [i32; 3]) -> bool {
     let [x, y, z] = pos;
     around(pos)
@@ -137,18 +115,15 @@ pub fn misses_part(is_part: impl Fn([i32; 3]) -> bool, pos: [i32; 3]) -> bool {
         .any(|at| !is_part(at))
 }
 
-/// Where the blaze rises when the heart goes.
 pub fn blaze([x, y, z]: [i32; 3]) -> [f64; 3] {
     [f64::from(x) + 0.5, f64::from(y) + 1.0, f64::from(z) + 0.5]
 }
 
-/// The box in which the lava touches things.
 pub fn touch_box(pos: [i32; 3]) -> [[f64; 3]; 2] {
     let low = pos.map(f64::from);
     [low.map(|at| at + 0.001), low.map(|at| at + 0.999)]
 }
 
-/// The speed of an item in the lava: it sinks slowly and drifts from the edge to the middle.
 pub fn sink(at: [f64; 3], velocity: [f64; 3], pos: [i32; 3]) -> [f64; 3] {
     let drift = |axis: usize| {
         let inside = at[axis] - f64::from(pos[axis]);
@@ -164,22 +139,18 @@ pub fn sink(at: [f64; 3], velocity: [f64; 3], pos: [i32; 3]) -> [f64; 3] {
     [drift(0), SINKING, drift(2)]
 }
 
-/// Where the results and the xp come out: just past the bars.
 pub fn mouth(pos: [i32; 3], front: Facing) -> [f64; 3] {
     let [x, y, z] = pos.map(f64::from);
     let [dx, _, dz] = front.step().map(f64::from);
     [x + 0.5 + dx * 1.2, y + 0.4, z + 0.5 + dz * 1.2]
 }
 
-/// Where the sparks appear: in the bars.
 pub fn sparks(pos: [i32; 3], front: Facing) -> [f64; 3] {
     let [x, y, z] = pos.map(f64::from);
     let [dx, _, dz] = front.step().map(f64::from);
     [x + 0.5 + dx, y + 0.3, z + 0.5 + dz]
 }
 
-/// Where one spark starts and its speed, from nine draws of 0 to 1 (`ClientProxy#furnaceLavaFx`): away from
-/// the heart, and a little to both sides and up.
 pub fn spark(pos: [i32; 3], front: Facing, d: [f32; 9]) -> ([f64; 3], [f64; 3]) {
     let [x, y, z] = sparks(pos, front);
     let off = |a: f32, b: f32| f64::from((a - b) * 0.3);
@@ -201,7 +172,6 @@ pub fn spark(pos: [i32; 3], front: Facing, d: [f32; 9]) -> ([f64; 3], [f64; 3]) 
     )
 }
 
-/// The speed of what is thrown out, from two draws of 0 to 1 for how far it strays.
 pub fn throw(front: Facing, spread: f64, a: f32, b: f32) -> [f64; 3] {
     let astray = f64::from(a - b) * spread;
     let along = |step: i32| match step {
@@ -212,8 +182,6 @@ pub fn throw(front: Facing, spread: f64, a: f32, b: f32) -> [f64; 3] {
     [along(dx), 0.0, along(dz)]
 }
 
-/// The points of a smelt that makes `count` items, from a draw of 0 to 1 for the fraction. As in the original
-/// a recipe worth 1 or more gives one point an item, not its worth.
 pub fn points(count: u32, worth: f32, draw: f32) -> u32 {
     if worth <= 0.0 {
         return 0;
@@ -226,7 +194,6 @@ pub fn points(count: u32, worth: f32, draw: f32) -> u32 {
     whole as u32 + u32::from(draw < total - whole)
 }
 
-/// Splits points into orbs, the largest first (`EntityXPOrb.getXPSplit`).
 pub fn orbs(mut points: u32) -> Vec<u32> {
     const SIZES: [u32; 11] = [2477, 1237, 617, 307, 149, 73, 37, 17, 7, 3, 1];
     let mut orbs = Vec::new();
@@ -239,17 +206,14 @@ pub fn orbs(mut points: u32) -> Vec<u32> {
     orbs
 }
 
-/// One smelt in this many gives flux.
 pub fn flux_odds(bellows: u32) -> i32 {
     15 + 5 * bellows.min(MOST_BELLOWS) as i32
 }
 
-/// The flux it gives, from a coin flip.
 pub fn flux(heads: bool) -> Aspect {
     if heads { Aspect::Fire } else { Aspect::Evil }
 }
 
-/// Where one puff of the smoke above the lava appears, from three draws of 0 to 1.
 pub fn smoke(pos: [i32; 3], [a, b, c]: [f32; 3]) -> [f64; 3] {
     let [x, y, z] = pos.map(f64::from);
     let [a, b, c] = [a, b, c].map(f64::from);
@@ -266,7 +230,6 @@ mod tests {
         a.iter().zip(b).all(|(a, b)| (a - b).abs() < 1.0e-6)
     }
 
-    /// The ticks from one finished item to the next, in a furnace that never runs out.
     fn ticks_an_item(bellows: u32) -> i32 {
         let mut furnace = Furnace::default();
         let mut done = Vec::new();
@@ -283,7 +246,7 @@ mod tests {
     #[test]
     fn an_item_takes_80_ticks_and_20_less_per_bellows_up_to_three() {
         assert_eq!([0, 1, 2, 3, 4].map(cook_time), [80, 60, 40, 20, 20]);
-        // And the tick that starts the next.
+
         assert_eq!([0, 1, 2, 3, 4].map(ticks_an_item), [81, 61, 41, 21, 21]);
     }
 
@@ -376,9 +339,9 @@ mod tests {
         });
         assert_eq!(place(&[None, None], 64, 64), Some(0));
         assert_eq!(place(&[other, alike(60), None], 4, 64), Some(1));
-        // It is not split.
+
         assert_eq!(place(&[other, alike(60), None], 5, 64), Some(2));
-        // An empty slot before it comes first.
+
         assert_eq!(place(&[None, alike(1)], 1, 64), Some(0));
     }
 
@@ -432,13 +395,13 @@ mod tests {
     #[test]
     fn points_follow_the_recipe() {
         assert_eq!(points(1, 0.0, 0.0), 0);
-        // Iron: 0.7.
+
         assert_eq!(points(1, 0.7, 0.69), 1);
         assert_eq!(points(1, 0.7, 0.71), 0);
         assert_eq!(points(4, 0.35, 0.3), 2);
         assert_eq!(points(4, 0.35, 0.5), 1);
         assert_eq!(points(2, 0.5, 0.0), 1);
-        // Gold: 1 each. Worth 2, it still gives 1.
+
         assert_eq!(points(1, 1.0, 0.99), 1);
         assert_eq!(points(1, 2.0, 0.0), 1);
     }

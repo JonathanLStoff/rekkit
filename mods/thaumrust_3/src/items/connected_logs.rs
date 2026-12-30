@@ -1,42 +1,31 @@
-//! The Axe of the Stream: which log it takes instead of the one struck, and what that wears
-//! (`ItemElementalAxe`).
-
 use crate::magical_trees::{GREATWOOD_LOG, SILVERWOOD_LOG};
 use std::collections::HashSet;
 
 pub const AXE: &str = "thaumrust_3:axe_of_the_stream";
 
-/// The block tag of everything the axe takes for a log.
 pub const LOGS: &str = "minecraft:logs";
 
 pub const SOUND: &str = "thaumrust_3:bubble";
 pub const SOUND_VOLUME: f32 = 0.15;
 
-/// The colour of the bubbles at both ends.
 pub const BUBBLES: [f32; 3] = [0.33, 0.33, 1.0];
 
-/// The trail of the drops on their way to the player: bubbles.
 pub const TRAIL: i16 = 10;
 
-/// The wear of a log taken by breaking.
 pub const BREAK_WEAR: i32 = 1;
 
-/// Once this many logs are known, no further ones are looked for.
 const ENOUGH: usize = 1024;
 
-/// What counts as one kind of log.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LogKind<'a> {
-    /// The game's own overworld logs: in the original they were one block.
     Overworld,
-    /// Greatwood and silverwood: one block in the original too.
+
     Magical,
-    /// Every other log goes only with itself.
+
     Own(&'a str),
 }
 
 impl<'a> LogKind<'a> {
-    /// The kind of a block that is in [`LOGS`].
     pub fn of(id: &'a str) -> Self {
         if [GREATWOOD_LOG, SILVERWOOD_LOG].contains(&id) {
             return Self::Magical;
@@ -48,13 +37,10 @@ impl<'a> LogKind<'a> {
     }
 }
 
-/// The wear of a right click. It goes 2, 1, 2, 1, whoever clicks: `second` is every other click.
 pub fn click_wear(second: bool) -> i32 {
     if second { 1 } else { 2 }
 }
 
-/// The log farthest from `start` of those that hang together with it, corners included; `start` itself if it is
-/// alone. `same` tells whether a place holds a log of the kind of `start`. Of two equally far, the first found.
 pub fn farthest(start: [i32; 3], mut same: impl FnMut([i32; 3]) -> bool) -> [i32; 3] {
     let mut logs = vec![start];
     let mut asked = HashSet::from([start]);
@@ -120,7 +106,7 @@ mod tests {
     fn the_search_ends_after_1024_logs() {
         let line = |[x, y, z]: [i32; 3]| x >= 0 && y == 0 && z == 0;
         assert_eq!(farthest([0, 0, 0], line), [1023, 0, 0]);
-        // Solid wood without an end: it stops, and stays near.
+
         let far = farthest([0, 0, 0], |_| true);
         assert!(far.iter().all(|c| c.abs() <= 6), "{far:?}");
     }

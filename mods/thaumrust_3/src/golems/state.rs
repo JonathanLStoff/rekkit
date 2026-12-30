@@ -1,37 +1,30 @@
-//! Golem kinds, cores and accessories, the numbers that follow from them, and the saved state.
-//!
-//! `EntityGolemBase`, `EntityGolemWarrior`, their worker classes and `ItemGolemPlacer`. Pure: the
-//! engine glue applies the numbers to the entity and stores [`GolemState::encode`]'s text.
-
 use rekkit_core::grid::BlockPos;
 use rekkit_core::inventory::ItemStack;
 use rekkit_core::side::Direction;
 use serde::{Deserialize, Serialize};
 
-/// Ticks between two heals of a worker; the guardian's is [`GUARDIAN_REGEN_INTERVAL`].
 pub const REGEN_INTERVAL: u32 = 200;
 pub const GUARDIAN_REGEN_INTERVAL: u32 = 100;
-/// Vis one heal takes from the closest aura node, and the health it gives.
+
 pub const REGEN_VIS: u32 = 2;
 pub const REGEN_HEALTH: u32 = 1;
-/// Squared distance from home at which a golem is put back beside it (48 blocks).
+
 pub const TELEPORT_DISTANCE_SQ: f64 = 2304.0;
-/// Health a cookie gives.
+
 pub const COOKIE_HEALTH: u32 = 5;
-/// The "any marker" colour.
+
 pub const ANY_COLOR: i8 = -1;
-/// Most armour a guardian can have.
+
 pub const MAX_ARMOR: u32 = 20;
-/// Ticks between two melee hits of the guardian.
+
 pub const MELEE_INTERVAL: u32 = 20;
-/// Ticks between two darts and how far they are shot, whatever the core.
+
 pub const DART_INTERVAL: u32 = 30;
 pub const DART_RANGE: f32 = 12.0;
 pub const DART_SPEED: f32 = 1.6;
-/// Ticks a victim counts as hit by a player after a hit from a guardian with a Visor.
+
 pub const VISOR_PLAYER_HIT_TICKS: u32 = 60;
 
-/// The eight golems, in the order of the placer item's damage value / 16.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GolemKind {
     Wood,
@@ -56,7 +49,6 @@ impl GolemKind {
         Self::IronGuardian,
     ];
 
-    /// The entity's name in the mod's namespace.
     pub const fn entity_name(self) -> &'static str {
         match self {
             Self::Wood => "wood_golem",
@@ -70,7 +62,6 @@ impl GolemKind {
         }
     }
 
-    /// The placer item's name in the mod's namespace.
     pub const fn placer_name(self) -> &'static str {
         match self {
             Self::Wood => "wood_golem_worker",
@@ -96,7 +87,6 @@ impl GolemKind {
         self == Self::IronGuardian
     }
 
-    /// The original's screen number; the straw golem has no screen.
     pub const fn screen(self) -> Option<u8> {
         match self {
             Self::Clay => Some(0),
@@ -110,7 +100,6 @@ impl GolemKind {
         }
     }
 
-    /// The cores its placer comes with in the creative tab.
     pub fn creative_cores(self) -> Vec<Core> {
         Core::ALL
             .into_iter()
@@ -123,7 +112,6 @@ impl GolemKind {
             .collect()
     }
 
-    /// Slots of its filter or work inventory, usable or not.
     pub const fn slots(self) -> usize {
         match self {
             Self::Wood => 2,
@@ -134,7 +122,6 @@ impl GolemKind {
         }
     }
 
-    /// Slots in use with this core: the plain workers need the intelligence core for all of them.
     pub fn active_slots(self, core: Core) -> usize {
         match (self, core) {
             (Self::Wood, Core::Intelligence) => 2,
@@ -145,12 +132,10 @@ impl GolemKind {
         }
     }
 
-    /// Whether each filter slot has a marker colour of its own.
     pub const fn has_slot_colors(self) -> bool {
         matches!(self, Self::AdvancedClay | Self::AdvancedStone)
     }
 
-    /// Whether it has the "any amount" toggle.
     pub const fn has_toggle(self) -> bool {
         matches!(self, Self::Clay | Self::AdvancedClay)
     }
@@ -165,7 +150,6 @@ impl GolemKind {
     }
 }
 
-/// The animation core (`GolemType`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Core {
     #[default]
@@ -185,7 +169,6 @@ impl Core {
         Self::Strength,
     ];
 
-    /// A saved number; one the original never writes acts as the basic core does.
     pub fn from_number(n: i16) -> Self {
         Self::ALL
             .into_iter()
@@ -193,7 +176,6 @@ impl Core {
             .unwrap_or_default()
     }
 
-    /// The placer's tooltip line.
     pub const fn tooltip(self) -> Option<&'static str> {
         match self {
             Self::Basic => None,
@@ -204,7 +186,6 @@ impl Core {
         }
     }
 
-    /// Items carried at once.
     pub const fn max_carried(self) -> u32 {
         match self {
             Self::Strength => 32,
@@ -213,7 +194,6 @@ impl Core {
     }
 }
 
-/// An accessory, in the order the placer's tooltip lists them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Accessory {
     TopHat,
@@ -236,7 +216,6 @@ impl Accessory {
         Self::IronPlating,
     ];
 
-    /// Its letter in the saved `Decoration` text.
     pub const fn letter(self) -> char {
         match self {
             Self::TopHat => 'H',
@@ -261,7 +240,6 @@ impl Accessory {
         }
     }
 
-    /// The item's name in the mod's namespace.
     pub const fn item_name(self) -> &'static str {
         match self {
             Self::TopHat => "golem_top_hat",
@@ -278,7 +256,6 @@ impl Accessory {
         Self::ALL.into_iter().find(|a| a.item_name() == name)
     }
 
-    /// The accessory that cannot be worn with it.
     pub const fn rival(self) -> Option<Self> {
         match self {
             Self::TopHat => Some(Self::Fez),
@@ -296,12 +273,10 @@ impl Accessory {
     }
 }
 
-/// The accessories worn, in the order they were fitted.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Accessories(Vec<Accessory>);
 
 impl Accessories {
-    /// Reads the saved letters; unknown and repeated ones are dropped.
     pub fn from_letters(letters: &str) -> Self {
         let mut worn = Vec::new();
         for c in letters.chars() {
@@ -326,7 +301,6 @@ impl Accessories {
         self.0.is_empty()
     }
 
-    /// Fits one on a golem of this kind; false (and nothing used up) when it does not go on.
     pub fn fit(&mut self, kind: GolemKind, accessory: Accessory) -> bool {
         if (accessory.guardian_only() && !kind.is_guardian())
             || self.has(accessory)
@@ -339,7 +313,6 @@ impl Accessories {
     }
 }
 
-/// The placer item's tooltip lines; the accessories are in dark green.
 pub fn placer_tooltip(core: Core, accessories: &Accessories) -> Vec<String> {
     let mut lines: Vec<String> = core.tooltip().map(String::from).into_iter().collect();
     if !accessories.is_empty() {
@@ -353,7 +326,6 @@ pub fn placer_tooltip(core: Core, accessories: &Accessories) -> Vec<String> {
     lines
 }
 
-/// Marker colour after one click: -1 (any), then 0 to 15, round again.
 pub fn cycle_color(color: i8, forward: bool) -> i8 {
     match (color, forward) {
         (15, true) => ANY_COLOR,
@@ -363,8 +335,6 @@ pub fn cycle_color(color: i8, forward: bool) -> i8 {
     }
 }
 
-/// Ticks of Speed I after a cookie: three helpings of 600, each added to what is left while that
-/// is under 2400. A shorter effect never replaces a longer one.
 pub fn cookie_speed_ticks(left: u32) -> u32 {
     (0..3).fold(left, |left, _| {
         let helping = if left < 2400 { 600 + left } else { 600 };
@@ -372,7 +342,6 @@ pub fn cookie_speed_ticks(left: u32) -> u32 {
     })
 }
 
-/// The guardian's four target switches (the bits of `Targets`), in the screen's order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum TargetSwitch {
     Hostiles = 1,
@@ -408,7 +377,6 @@ impl Targets {
     }
 }
 
-/// What a tallow golem works at (`TallowType`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum TallowJob {
     #[default]
@@ -416,28 +384,25 @@ pub enum TallowJob {
     Alembic = 1,
 }
 
-/// Why a saved golem could not be read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DecodeError {
-    /// Written by a newer mod.
     Version(u32),
     Malformed(String),
 }
 
-/// Everything saved about a golem apart from what every living entity saves.
 #[derive(Debug, Clone, PartialEq)]
 pub struct GolemState {
     pub kind: GolemKind,
     pub core: Core,
     pub accessories: Accessories,
     pub home: BlockPos,
-    /// The side of its container that was clicked.
+
     pub home_facing: Direction,
-    /// Marker colour it works with, -1 for any.
+
     pub color: i8,
     pub carried: Option<ItemStack>,
     pub owner: String,
-    /// "Any amount" instead of the filter's amounts.
+
     pub toggle: bool,
     pub tallow_job: TallowJob,
     filter: Vec<Option<ItemStack>>,
@@ -446,7 +411,6 @@ pub struct GolemState {
 }
 
 impl GolemState {
-    /// A golem just placed: any colour, nothing carried, hostiles only.
     pub fn new(kind: GolemKind, core: Core, home: BlockPos, home_facing: Direction) -> Self {
         Self {
             kind,
@@ -469,7 +433,6 @@ impl GolemState {
         self.accessories.has(accessory)
     }
 
-    /// The block it was placed on, its home container.
     pub fn home_container(&self) -> BlockPos {
         self.home.offset(self.home_facing.opposite())
     }
@@ -483,7 +446,6 @@ impl GolemState {
         self.kind.base_health() + hat
     }
 
-    /// The original's movement speed.
     pub fn speed(&self) -> f32 {
         let mut speed = if self.core == Core::Speed { 0.36 } else { 0.28 };
         if self.wears(Accessory::Bowtie) {
@@ -508,17 +470,14 @@ impl GolemState {
         }
     }
 
-    /// Work range from home, in blocks.
     pub fn range(&self) -> f32 {
         self.reach(16.0, 24.0)
     }
 
-    /// How far it looks for dropped items, in whole blocks.
     pub fn item_search_range(&self) -> u32 {
         self.reach(10.0, 16.0) as u32
     }
 
-    /// Armour points; workers have none of their own.
     pub fn armor(&self) -> u32 {
         if !self.kind.is_guardian() {
             return 0;
@@ -528,12 +487,10 @@ impl GolemState {
         (8 + visor + plating).min(MAX_ARMOR)
     }
 
-    /// The guardian's melee damage, before potions and enchantments.
     pub fn melee_damage(&self) -> u32 {
         if self.core == Core::Strength { 6 } else { 4 }
     }
 
-    /// Damage set on a dart.
     pub fn dart_damage(&self) -> f32 {
         self.melee_damage() as f32 * 0.4
     }
@@ -546,7 +503,6 @@ impl GolemState {
         }
     }
 
-    /// Ticks between two heals.
     pub fn regen_interval(&self) -> u32 {
         let ticks = if self.kind.is_guardian() {
             GUARDIAN_REGEN_INTERVAL
@@ -560,7 +516,6 @@ impl GolemState {
         }
     }
 
-    /// How many more items it can take on top of what it carries.
     pub fn carry_space(&self) -> u32 {
         let max = self.core.max_carried();
         match &self.carried {
@@ -569,12 +524,10 @@ impl GolemState {
         }
     }
 
-    /// Fits an accessory; true when one is used up.
     pub fn fit(&mut self, accessory: Accessory) -> bool {
         self.accessories.fit(self.kind, accessory)
     }
 
-    /// Most items a filter or work slot holds.
     pub fn slot_limit(&self) -> u32 {
         match (self.kind, self.tallow_job) {
             (GolemKind::Clay | GolemKind::AdvancedClay, _) => 64,
@@ -583,12 +536,10 @@ impl GolemState {
         }
     }
 
-    /// The slots in use, in order.
     pub fn filter(&self) -> &[Option<ItemStack>] {
         &self.filter[..self.kind.active_slots(self.core)]
     }
 
-    /// Sets a slot, cutting the stack to the slot's limit; false for a slot it does not have now.
     pub fn set_filter(&mut self, slot: usize, stack: Option<ItemStack>) -> bool {
         if slot >= self.kind.active_slots(self.core) {
             return false;
@@ -601,7 +552,6 @@ impl GolemState {
         true
     }
 
-    /// The marker colour of a filter slot: its own on an advanced golem, else the golem's.
     pub fn slot_color(&self, slot: usize) -> i8 {
         if self.kind.has_slot_colors() {
             self.slot_colors.get(slot).copied().unwrap_or(ANY_COLOR)
@@ -622,12 +572,10 @@ impl GolemState {
         }
     }
 
-    /// Flips "any amount" on the golems that have it.
     pub fn flip_toggle(&mut self) {
         self.toggle ^= self.kind.has_toggle();
     }
 
-    /// The switches in force: without the intelligence core it attacks hostiles only.
     pub fn targets(&self) -> Targets {
         if self.core == Core::Intelligence {
             self.targets
@@ -636,8 +584,6 @@ impl GolemState {
         }
     }
 
-    /// Flips a target switch, which only a guardian with the intelligence core shows. Players go on only where
-    /// the server lets players fight (`pvp`), and off anywhere.
     pub fn flip_target(&mut self, switch: TargetSwitch, pvp: bool) {
         let refused = switch == TargetSwitch::Players && !pvp && !self.targets.has(switch);
         if self.kind.is_guardian() && self.core == Core::Intelligence && !refused {
@@ -645,7 +591,6 @@ impl GolemState {
         }
     }
 
-    /// Empties the golem for its death: its slots, then the carried stack. Its accessories stay.
     pub fn take_drops(&mut self) -> Vec<ItemStack> {
         self.filter
             .iter_mut()
@@ -654,7 +599,6 @@ impl GolemState {
             .collect()
     }
 
-    /// The saved text, under the original's keys and with a version.
     pub fn encode(&self) -> String {
         let watched = self.filter.iter().enumerate().filter_map(|(slot, stack)| {
             let stack = stack.clone()?;
@@ -680,11 +624,9 @@ impl GolemState {
         serde_json::to_string(&saved).expect("plain numbers, texts and stacks always serialize")
     }
 
-    /// Reads [`GolemState::encode`]'s text for a golem of this kind. Missing keys and values out
-    /// of range become the defaults of a new golem.
     pub fn decode(kind: GolemKind, text: &str) -> Result<Self, DecodeError> {
         let malformed = |e: serde_json::Error| DecodeError::Malformed(e.to_string());
-        // The version first: a newer payload may not have this shape at all.
+
         let header: Header = serde_json::from_str(text).map_err(malformed)?;
         if header.version > VERSION {
             return Err(DecodeError::Version(header.version));
@@ -714,7 +656,7 @@ impl GolemState {
         for (color, saved) in state.slot_colors.iter_mut().zip(saved.colors) {
             *color = known_color(saved.into());
         }
-        // As in the original, slots the present core does not use keep what they hold.
+
         for SavedSlot { slot, stack } in saved.watched {
             if let Some(place) = state.filter.get_mut(slot) {
                 *place = Some(stack).filter(|s| s.count > 0);
@@ -1045,7 +987,7 @@ mod tests {
         assert!(!g.targets().has(TargetSwitch::Players));
         g.flip_target(TargetSwitch::Players, true);
         assert!(g.targets().has(TargetSwitch::Players));
-        // Off again also after the server forbade it.
+
         g.flip_target(TargetSwitch::Players, false);
         assert!(!g.targets().has(TargetSwitch::Players));
         for switch in [TargetSwitch::Animals, TargetSwitch::Creepers] {

@@ -1,6 +1,3 @@
-//! The infernal furnace's heart in the game: it takes what falls into the lava, smelts it for vis, throws the
-//! results out by the bars, burns creatures, and smokes. When a part goes, the whole turns back.
-
 use std::sync::{Mutex, OnceLock};
 
 use mod_api::*;
@@ -17,7 +14,6 @@ use tc::infernal_furnace::{
 use super::held::{self, Queue};
 use crate::glue::{aura, lying_item, net_effects, smelting_bonus};
 
-/// What the client's display tick needs, for it is asked about every block near the player.
 struct Smoking {
     furnace: BlockKey,
     air: BlockKey,
@@ -36,7 +32,7 @@ pub fn register(r: &mut dyn Registrar) {
     }
     r.block_part(block, Built);
     r.block_container(&block, slots());
-    // What it held is lost with it.
+
     r.block_container_keeps_contents(&block);
 
     let _ = LAVA.set(r.particle_key("minecraft:lava"));
@@ -47,31 +43,25 @@ pub fn register(r: &mut dyn Registrar) {
     });
 }
 
-/// What happened to a furnace.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Change {
-    /// The heart is gone.
     HeartGone,
-    /// Another part is gone.
+
     PartGone,
-    /// Something beside the heart changed.
+
     Beside,
 }
 
-/// The hooks that hear of a change cannot summon a blaze, so the level's tick acts.
 static CHANGES: Mutex<Queue<Change>> = Mutex::new(Queue::new());
 
 fn changed(dimension: LevelDimension, BlockPos { x, y, z }: BlockPos, change: Change) {
     held::lock(&CHANGES).push(dimension.key().id(), [x, y, z], change);
 }
 
-/// Any part of a furnace. The wand sets the parts without telling the neighbours, so nothing is heard while it
-/// forms.
 struct Built;
 
 #[mod_api::horizon_part]
 impl BlockPart for Built {
-    /// `BlockArcaneFurnace#a:138-158`.
     fn affect_neighbors_after_removal(
         &self,
         level: &dyn LevelHost,
@@ -86,7 +76,6 @@ impl BlockPart for Built {
         changed(event.dimension, event.pos, change);
     }
 
-    /// `BlockArcaneFurnace#a:116-136`.
     fn neighbor_changed_v2(
         &self,
         level: &mut dyn LevelWriteHost,
@@ -98,7 +87,6 @@ impl BlockPart for Built {
     }
 }
 
-/// The part of a furnace at `pos`.
 fn part(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<String> {
     if level.block(host, pos)?.id(host) != BLOCK {
         return None;
@@ -117,7 +105,6 @@ fn turn(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], into: &str) {
     }
 }
 
-/// The heart is gone: a blaze rises and the parts turn back.
 fn fall_apart(host: &mut dyn ServerHost, level: LevelRef, dimension: &str, heart: [i32; 3]) {
     let nbt = Compound::default();
     let risen = host.summon(dimension, "minecraft:blaze", blaze(heart), nbt);
@@ -131,13 +118,12 @@ fn fall_apart(host: &mut dyn ServerHost, level: LevelRef, dimension: &str, heart
     }
 }
 
-/// `level_tick_post` on a server: takes apart the furnaces that lost a part.
 pub fn tick(host: &mut dyn ServerHost) {
     let dimension = host.dimension();
     let Some(level) = host.level(dimension) else {
         return;
     };
-    // The parts turned back here are heard of too. It ends, for each round leaves fewer of them.
+
     loop {
         let changes = held::take(host, level, &CHANGES);
         if changes.is_empty() {
@@ -156,10 +142,9 @@ pub fn tick(host: &mut dyn ServerHost) {
                 if part(host, level, heart).as_deref() != Some(HEART) {
                     continue;
                 }
-                // A place that is not loaded is not a lost part.
+
                 let whole = |at| !level.is_loaded(&*host, at) || part(&*host, level, at).is_some();
                 if misses_part(whole, heart) {
-                    // The rest follows from the heart's going.
                     turn(host, level, heart, "minecraft:air");
                 }
             }
@@ -167,12 +152,10 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// `server_stopped`: nothing is left for the next world.
 pub fn stopped() {
     held::lock(&CHANGES).clear();
 }
 
-/// Slots that no pipe, hopper or player reaches.
 fn slots() -> ModContainer {
     ModContainer {
         slots: SLOTS,
@@ -183,7 +166,6 @@ fn slots() -> ModContainer {
     }
 }
 
-/// `block_animate_tick`: the lava smokes where the block above it is air.
 pub fn animate(host: &mut dyn ClientHost, event: &mut BlockAnimateTickEvent<'_>) {
     let Some(smoking) = SMOKING.get() else {
         return;
@@ -208,7 +190,6 @@ pub fn animate(host: &mut dyn ClientHost, event: &mut BlockAnimateTickEvent<'_>)
     }
 }
 
-/// Two random numbers in 0..1 from the level.
 fn draws(game: &mut Game) -> [f32; 2] {
     let level = game.level;
     level
@@ -222,7 +203,6 @@ fn smelted(game: &Game, stack: &ItemStack) -> Option<RecipeMatch> {
     game.level.recipe_for(&*game.host, &kind, &input).ok()?
 }
 
-/// The first slot with something to smelt, and what that makes.
 fn next(game: &Game, items: &[Option<ItemStack>]) -> Option<(usize, RecipeMatch)> {
     let mut slots = items.iter().enumerate();
     slots.find_map(|(slot, stack)| Some((slot, smelted(game, stack.as_ref()?)?)))
@@ -232,7 +212,6 @@ fn count_bellows(game: &Game, pos: [i32; 3]) -> u32 {
     bellows_around(|at| game.native_block(at) == bellows::BLOCK, pos)
 }
 
-/// An item burns up: a fizz and a spark.
 fn burn_up(game: &mut Game, pos: [i32; 3]) {
     let [a, b] = draws(game);
     let centre = pos.map(|at| f64::from(at) + 0.5);
@@ -247,7 +226,6 @@ fn burn_up(game: &mut Game, pos: [i32; 3]) {
     }
 }
 
-/// Takes in an item that lies on the floor of the lava; true if the slots changed.
 fn swallow(
     game: &mut Game,
     items: &mut [Option<ItemStack>],
@@ -270,7 +248,7 @@ fn swallow(
         return false;
     };
     let smelts = smelted(game, &lying).is_some();
-    // Out of the world first: a refusal must not double the items.
+
     if !lying_item::remove(game.host, item) {
         return false;
     }
@@ -283,7 +261,6 @@ fn swallow(
     true
 }
 
-/// What the lava does to what is in it; true if the slots changed.
 fn touch(game: &mut Game, items: &mut [Option<ItemStack>], pos: [i32; 3]) -> bool {
     let [low, high] = touch_box(pos);
     let touching = game.level.entities_in(&*game.host, low, high);
@@ -298,7 +275,7 @@ fn touch(game: &mut Game, items: &mut [Option<ItemStack>], pos: [i32; 3]) -> boo
             {
                 changed |= swallow(game, items, item, lying, pos);
             }
-            // Also one left lying: it is gone from the world if it was taken.
+
             let at = entity.position(&*game.host);
             if let (Some(at), Some(velocity)) = (at, entity.velocity(&*game.host)) {
                 entity.set_velocity(game.host, sink(at, velocity, pos));
@@ -329,7 +306,6 @@ fn throw_item(game: &mut Game, pos: [i32; 3], side: Facing, stack: ItemStack) {
     }
 }
 
-/// The compound of an experience orb thrown at this speed.
 fn orb(value: u32, motion: [f64; 3]) -> Compound {
     let value = i16::try_from(value).unwrap_or(i16::MAX);
     let motion = motion.map(|c| Tag::Double(c.to_bits()));
@@ -340,7 +316,6 @@ fn orb(value: u32, motion: [f64; 3]) -> Compound {
     .into()
 }
 
-/// Throws out what one item made, with its bonus, its flux and its xp.
 fn eject(game: &mut Game, pos: [i32; 3], input: &ItemStack, made: RecipeMatch) {
     let bellows = count_bellows(game, pos);
     let is_bars = |at| {
@@ -404,13 +379,12 @@ impl BlockEntityPart for Heart {
     }
 
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
-        // An idle one writes nothing back.
         *event.reply = BlockEntityTickReply::Unchanged;
         let Some(mut game) = Game::new(host) else {
             return;
         };
         let pos = event.pos;
-        // The other pieces of the furnace are the same block, and only the heart does anything.
+
         if game.native_block_property(pos, PART).as_deref() != Some(HEART) {
             return;
         }

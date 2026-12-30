@@ -1,18 +1,14 @@
-//! Hungry chest (`BlockChestHungry`, `TileChestHungry`): what it swallows, its lid, its facing and its screen.
-
 use std::sync::{Mutex, PoisonError};
 
 pub const BLOCK: &str = "thaumrust_3:hungry_chest";
 pub const TITLE: &str = "Hungry Chest";
 pub const SLOTS: usize = 27;
-/// The most one slot holds, whatever the item.
+
 pub const SLOT_LIMIT: u32 = 64;
 
-/// The screen: its size, and where the player's inventory starts.
 pub const SCREEN: [f32; 2] = [176.0, 168.0];
 pub const INVENTORY: [f32; 2] = [8.0, 85.0];
 
-/// Where the slots are on the screen, in index order.
 pub fn places() -> Vec<[f32; 2]> {
     (0u8..3)
         .flat_map(|row| (0u8..9).map(move |col| [col, row]))
@@ -20,20 +16,16 @@ pub fn places() -> Vec<[f32; 2]> {
         .collect()
 }
 
-/// A stack in a slot, as an item that wants in sees it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Held {
-    /// The same item with the same data.
     pub alike: bool,
     pub count: u32,
 }
 
-/// What a swallow changes.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Meal {
-    /// The slots that change, with their new counts.
     pub slots: Vec<(usize, u32)>,
-    /// What stays outside.
+
     pub left: u32,
 }
 
@@ -43,8 +35,6 @@ impl Meal {
     }
 }
 
-/// `Utils#mergeItemStackIntoInventory`: `count` items go onto the stacks alike, in slot order, and the rest into the
-/// first empty slot. `max_stack` is the item's own.
 pub fn swallow(slots: &[Option<Held>], count: u32, max_stack: u32) -> Meal {
     let max = max_stack.min(SLOT_LIMIT);
     let mut meal = Meal {
@@ -70,13 +60,10 @@ pub fn swallow(slots: &[Option<Held>], count: u32, max_stack: u32) -> Meal {
     meal
 }
 
-/// The box in which an item touches the chest at `pos`: the block's whole cell, a hair smaller, as
-/// `Entity#doBlockCollisions` has it. An item on the lid is inside: the collision box ends a pixel lower.
 pub fn touch_box(pos: [i32; 3]) -> [[f64; 3]; 2] {
     [0.001, 0.999].map(|edge| pos.map(|at| f64::from(at) + edge))
 }
 
-/// A sound: its name, volume and pitch.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Sound {
     pub name: &'static str,
@@ -84,7 +71,6 @@ pub struct Sound {
     pub pitch: f32,
 }
 
-/// The sound of a swallow, from two random numbers in 0..1.
 pub fn eating_sound(a: f32, b: f32) -> Sound {
     Sound {
         name: "minecraft:entity.generic.eat",
@@ -93,7 +79,6 @@ pub fn eating_sound(a: f32, b: f32) -> Sound {
     }
 }
 
-/// What the lid is heard doing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LidNoise {
     Open,
@@ -101,7 +86,6 @@ pub enum LidNoise {
 }
 
 impl LidNoise {
-    /// Its sound, from a random number in 0..1.
     pub fn sound(self, roll: f32) -> Sound {
         Sound {
             name: match self {
@@ -115,14 +99,13 @@ impl LidNoise {
 }
 
 const LID_STEP: f32 = 0.1;
-/// Where a swallow lifts the lid to (block event 2 with 2, in tenths).
+
 const BITE: f32 = 0.2;
 
-/// The lid, on the server for its sounds and on each client for its drawing. 0 is closed, 1 open.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Lid {
     viewers: u32,
-    /// The viewers the clients were last told of; only the server uses it.
+
     told: u32,
     angle: f32,
     previous: f32,
@@ -133,19 +116,16 @@ impl Lid {
         self.viewers = viewers;
     }
 
-    /// The number of viewers, once after each change of it: for the clients.
     pub fn news(&mut self) -> Option<u32> {
         let new = self.viewers != self.told;
         self.told = self.viewers;
         new.then_some(self.viewers)
     }
 
-    /// A swallow: the lid snaps up, but never down.
     pub fn bite(&mut self) {
         self.angle = self.angle.max(BITE);
     }
 
-    /// One tick (`TileChestHungry#g`).
     pub fn tick(&mut self) -> Option<LidNoise> {
         self.previous = self.angle;
         if self.viewers > 0 {
@@ -156,20 +136,16 @@ impl Lid {
         (self.previous >= 0.5 && self.angle < 0.5).then_some(LidNoise::Close)
     }
 
-    /// How far the lid is drawn open, eased as the renderer does: times a quarter turn. `partial` is the part of
-    /// the tick that has passed.
     pub fn openness(&self, partial: f32) -> f32 {
         let shut = 1.0 - (self.previous + (self.angle - self.previous) * partial);
         1.0 - shut * shut * shut
     }
 
-    /// Closed, with nothing left to move or to tell.
     fn rests(&self) -> bool {
         *self == Self::default()
     }
 }
 
-/// The lids that are not at rest, by place. `O` tells one chest from a later one at the same place. Nothing is saved.
 pub struct Lids<K, O = ()>(Mutex<Vec<(K, O, Lid)>>);
 
 impl<K, O> Default for Lids<K, O> {
@@ -185,7 +161,6 @@ impl<K, O> Lids<K, O> {
 }
 
 impl<K: PartialEq, O: PartialEq> Lids<K, O> {
-    /// Runs `f` on the lid at `key`; a closed one if none is kept, or only one of another owner.
     pub fn edit<R>(&self, key: K, owner: O, f: impl FnOnce(&mut Lid) -> R) -> R {
         let mut lids = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         let kept = lids.iter().position(|(at, _, _)| *at == key);
@@ -200,7 +175,6 @@ impl<K: PartialEq, O: PartialEq> Lids<K, O> {
         out
     }
 
-    /// [`Lid::openness`] of the chest at `key`: for the renderer.
     pub fn openness(&self, key: &K, partial: f32) -> f32 {
         let lids = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         let lid = lids.iter().find(|(at, _, _)| at == key);
@@ -208,7 +182,6 @@ impl<K: PartialEq, O: PartialEq> Lids<K, O> {
     }
 }
 
-/// The side the front looks to when placed by a player who looks along `yaw`: at the player.
 pub fn front(yaw: f32) -> &'static str {
     match (yaw * 4.0 / 360.0 + 0.5).floor() as i32 & 3 {
         0 => "north",
@@ -218,10 +191,8 @@ pub fn front(yaw: f32) -> &'static str {
     }
 }
 
-/// The front of a chest placed from steeply above or below. The original stores up or down, drawn like south.
 pub const STEEP_FRONT: &str = "south";
 
-/// Whether a player whose feet are at `feet` places a block at `pos` from steeply above or below (the piston's rule).
 pub fn steep(feet: [f64; 3], pos: [i32; 3]) -> bool {
     let [x, y, z] = pos.map(f64::from);
     let eyes = feet[1] + 1.82;
@@ -276,7 +247,7 @@ mod tests {
             swallow(&[alike(15), None], 3, 16),
             meal(&[(0, 16), (1, 2)], 0)
         );
-        // An item that a data pack stacks higher still stops at the chest's 64.
+
         assert_eq!(
             swallow(&[alike(60), None], 80, 99),
             meal(&[(0, 64), (1, 64)], 12)
@@ -308,7 +279,7 @@ mod tests {
         assert_eq!(lid.tick(), None);
         assert_eq!(lid.tick(), None);
         assert!(lid.rests());
-        // An open lid does not snap down.
+
         lid.angle = 0.7;
         lid.bite();
         assert_eq!(lid.angle, 0.7);
@@ -368,7 +339,7 @@ mod tests {
         lids.edit(1, 'a', Lid::bite);
         assert!(lids.openness(&1, 1.0) > 0.0);
         assert_eq!(lids.openness(&2, 1.0), 0.0);
-        // Another chest at the same place starts closed.
+
         lids.edit(1, 'b', |lid| assert!(lid.rests()));
         assert!(lids.0.lock().unwrap().is_empty());
         lids.edit(1, 'b', Lid::bite);

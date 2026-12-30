@@ -1,12 +1,3 @@
-//! Glue for the research notes, the Discovery and the Thaumonomicon. The rules are in `tc::items::research_items`.
-//!
-//! For the research table and the crucible: [`read`] a note from its item, [`written`] gives the item of a changed
-//! one (a Discovery once it is finished), [`find_or_write`] the notes of a research in a player's pack, new ones for
-//! ink and paper if there are none, and [`put`] changes them there.
-//!
-//! Notes keep the original's list `tcr` in `minecraft:custom_data`, and the overlay's colour in
-//! `minecraft:custom_model_data`.
-
 use crate::glue::blocks::thaumonomicon_map;
 use crate::glue::tooltip::GREY;
 use crate::glue::{config, net, research};
@@ -23,12 +14,12 @@ use tc::research::notes::Note;
 const DATA: &str = "minecraft:custom_data";
 const MODEL_DATA: &str = "minecraft:custom_model_data";
 const LIST: &str = "tcr";
-/// 1 in the custom data of notes that were blank before their research was written: it decides their colour.
+
 const FROM_BLANK: &str = "from_blank";
 const PAPER: &str = "minecraft:paper";
-/// The colour of an epic item's name.
+
 const EPIC: &str = "light_purple";
-/// The slots of the pack, the hotbar first.
+
 const PACK: std::ops::Range<u32> = 0..36;
 
 pub fn register(r: &mut dyn Registrar) {
@@ -40,7 +31,6 @@ pub fn register(r: &mut dyn Registrar) {
     r.item_part(book, Thaumonomicon);
 }
 
-/// A stack's `minecraft:custom_data`.
 fn data(stack: &ItemStack) -> Compound {
     let data = stack
         .components()
@@ -60,7 +50,6 @@ fn number(tag: &Tag) -> Option<i32> {
     }
 }
 
-/// The numbers of an array, or of a list, which a command can write too.
 fn numbers(tag: Option<&Tag>) -> Vec<i32> {
     match tag {
         Some(Tag::ByteArray(bytes)) => bytes.iter().map(|&b| i32::from(b)).collect(),
@@ -70,7 +59,6 @@ fn numbers(tag: Option<&Tag>) -> Vec<i32> {
     }
 }
 
-/// The note in an item's custom data.
 fn from_data(data: &Compound) -> Option<Note> {
     let Some(Tag::List(notes)) = data.get(&LIST.into()) else {
         return None;
@@ -96,7 +84,6 @@ fn bytes(value: &Value) -> Vec<u8> {
     all.filter_map(|n| u8::try_from(n.as_u64()?).ok()).collect()
 }
 
-/// The list `tcr` of a note.
 fn to_tag(note: &Note) -> Option<Tag> {
     let saved = serde_json::to_value(note).ok()?;
     let progress = note.counts().iter().map(|&(_, count)| count).collect();
@@ -110,14 +97,12 @@ fn to_tag(note: &Note) -> Option<Tag> {
     Some(Tag::List(vec![Tag::Compound(fields)]))
 }
 
-/// The note an item has; `None` for blank notes and other items.
 pub fn read(list: &ResearchList, stack: &ItemStack) -> Option<Note> {
     let mut note = from_data(&data(stack))?;
     note.repair(list);
     Some(note)
 }
 
-/// The components of the item of this note, over the custom data of the item it was read from; `None` for new notes.
 fn components(list: &ResearchList, note: &Note, old: Option<Compound>) -> Option<Compound> {
     let from_blank = old
         .as_ref()
@@ -136,8 +121,6 @@ fn components(list: &ResearchList, note: &Note, old: Option<Compound>) -> Option
     Some(patch)
 }
 
-/// The item of a note: notes, or a Discovery when it is finished. `old` is the item it was read from, whose name and
-/// other data stay.
 pub fn written(
     host: &dyn Host,
     list: &ResearchList,
@@ -180,15 +163,11 @@ fn set_pack(
     set.is_ok()
 }
 
-/// The slot new notes go to, if the pack has room: the first empty one, once the paper is taken.
 fn room(free: Option<u32>, paper_slot: u32, paper_left: bool) -> Option<u32> {
     let emptied = (!paper_left).then_some(paper_slot);
     free.into_iter().chain(emptied).min()
 }
 
-/// The notes of a research in the player's pack, with their slot. Without any, new ones are written for one use of
-/// ink and one paper; `None` if either is missing (`ResearchManager#createResearchNoteForPlayer`). In a full pack new
-/// notes have no slot and are not in the world yet: the caller must [`put`] them, changed or not, to drop them.
 pub fn find_or_write(
     host: &mut dyn ServerHost,
     player: PlayerRef,
@@ -233,7 +212,6 @@ pub fn find_or_write(
     }
 }
 
-/// Puts notes back in the slot [`find_or_write`] named; without one they fall to the ground.
 pub fn put(host: &mut dyn ServerHost, player: PlayerRef, slot: Option<u32>, note: &Note) -> bool {
     let list = research::list(host);
     let Some(slot) = slot else {
@@ -255,7 +233,6 @@ struct Notes {
     discovery: bool,
 }
 
-/// `ItemResearchNotes#a:28-52`.
 fn learn(host: &mut dyn ServerHost, event: &UseItemEvent<'_>, note: &Note) -> Option<()> {
     let list = research::list(host);
     let known = research::known(host, event.player);
@@ -269,7 +246,6 @@ fn learn(host: &mut dyn ServerHost, event: &UseItemEvent<'_>, note: &Note) -> Op
         }
         Use::Learn(keys) => {
             for (at, key) in keys.into_iter().enumerate() {
-                // Nothing is used up when the research itself could not be saved.
                 if !research::complete(host, event.player, key) && at == 0 {
                     return None;
                 }
@@ -297,7 +273,7 @@ impl ItemPart for Notes {
             HostSide::Server(host) => research::list(&**host),
             HostSide::Client(host) => research::list(&**host),
         };
-        // Unfinished ones do nothing: the other hand may act.
+
         let note = read(&list, event.stack).filter(|note| note.is_finished(&list))?;
         if let HostSide::Server(host) = host
             && learn(host, event, &note).is_none()
@@ -328,7 +304,6 @@ fn cheat_sheet_data() -> Compound {
 
 struct Thaumonomicon;
 
-/// The map with its sound, on the reader's client only.
 fn open_map(host: &dyn ClientHost) {
     if let Some(at) = host.local_player().and_then(|p| p.entity().position(host)) {
         let (sound, volume, pitch) = PAGE_SOUND;
@@ -340,7 +315,6 @@ fn open_map(host: &dyn ClientHost) {
     thaumonomicon_map::open();
 }
 
-/// The name of an epic item, in its colour.
 fn cheat_sheet_name() -> Text {
     let mut style = TextStyle::default();
     style.color = Some(EPIC.into());
@@ -366,7 +340,6 @@ impl ItemPart for Thaumonomicon {
         Some(InteractionResult::Consume)
     }
 
-    /// The item is uncommon, the cheat sheet epic: only the name's colour shows it.
     fn item_name(&self, _: &dyn Host, event: &mut ItemNameEvent<'_>) {
         if is_cheat_sheet(&data(event.stack)) {
             *event.name = Some(cheat_sheet_name());
@@ -380,12 +353,10 @@ impl ItemPart for Thaumonomicon {
     }
 }
 
-/// Whether that creative tab shows the cheat sheet.
 fn shows_cheat_sheet(tab: &str, allowed: bool) -> bool {
     allowed && ["thaumrust_3:thaumrust_3", "minecraft:search"].contains(&tab)
 }
 
-/// For `edit_creative_mode_tab_contents`: the cheat sheet beside the book, when the config allows it.
 pub fn creative_tab(host: &dyn Host, event: &mut EditCreativeModeTabContentsEvent<'_>) {
     let allowed = net::config_on(host, event.side).allow_cheat_sheet;
     if !shows_cheat_sheet(&event.tab.to_string(), allowed) {
@@ -411,7 +382,6 @@ mod tests {
     use tc::research::entry::Metal;
     use tc::research::research_list;
 
-    /// As the contract's scenarios write it.
     fn saved(progress: [i32; 3]) -> Compound {
         let fields: Compound = [
             ("project".into(), Tag::String("ALUMENTUM".into())),
@@ -496,7 +466,6 @@ mod tests {
         data
     }
 
-    /// The overlay's colour, `None` if it is white.
     fn colour(patch: &Compound) -> Option<u32> {
         let Tag::Compound(model) = patch.get(&MODEL_DATA.into())? else {
             panic!("no model data");

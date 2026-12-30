@@ -1,10 +1,3 @@
-//! The magic mirror in the game: hanging it up, linking a pair, and the drop that keeps its link.
-//!
-//! For what sends things through: `valid_link(&mut Worlds(host), &here)` is the partner of the mirror at `here`,
-//! and `Mirrors::get` on [`Worlds`] reads a mirror in any dimension. `set` saves one of the host's own dimension
-//! only: the engine refuses the others, whose mirrors change by errands. Not from the mirror's own block entity
-//! tick, where its entity is out of the world.
-
 use super::magic_mirror_errands::{self as errands, Kind, Trusting};
 use super::removed::{self, Removed, Saved};
 use crate::glue::tooltip::GREY;
@@ -31,7 +24,6 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// The mirrors of the server's dimensions.
 pub struct Worlds<'a>(pub &'a mut dyn ServerHost);
 
 impl Mirrors for Worlds<'_> {
@@ -63,9 +55,6 @@ impl Mirrors for Worlds<'_> {
     }
 }
 
-/// Saves a mirror of the host's `own` dimension. The players see the block's state, which follows the link.
-/// Nothing for another dimension: a block entity there cannot be written, and the state would change at the same
-/// place in this one.
 fn write(host: &mut dyn ServerHost, own: &str, at: &Place, mirror: &Mirror) {
     if at.dimension != own {
         return;
@@ -85,7 +74,6 @@ fn write(host: &mut dyn ServerHost, own: &str, at: &Place, mirror: &Mirror) {
     game.native_set_block_property(at.pos, LINKED, linked);
 }
 
-/// The saved copy of [`GONE`], so that a stop before the next tick loses nothing.
 static BROKEN: Saved<Option<Place>> = AttachmentType {
     namespace: "thaumrust_3",
     name: "broken_mirrors",
@@ -106,21 +94,16 @@ static BROKEN: Saved<Option<Place>> = AttachmentType {
     sync: false,
 };
 
-/// Every mirror that went, with the link its drop keeps. The hook that hears of it may not change the world, so
-/// `tick` drops them.
 static GONE: Removed<Option<Place>> = Removed::new();
 
-/// `block_changed_by`.
 pub fn changed(level: &dyn LevelHost, event: &BlockChangedByEvent<'_>) {
     GONE.changed(level, event, BLOCK, |nbt| Some(link_of(nbt)));
 }
 
-/// `level_load`.
 pub fn level_opened(dimension: &str) {
     GONE.level_opened(dimension);
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     GONE.clear();
     errands::stopped();
@@ -130,7 +113,6 @@ fn link_of(nbt: &Compound) -> Option<Place> {
     machine::load::<Mirror>(nbt)?.link
 }
 
-/// Drops the mirrors broken in this level and unlinks their partners. Call it once per tick of the level.
 pub fn tick(host: &mut dyn ServerHost) {
     for (pos, link) in GONE.ready(host, &BROKEN) {
         if let Some(link) = &link {
@@ -152,7 +134,6 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// One mirror, linked to `link`.
 fn item(host: &dyn Host, link: Option<&Place>) -> Option<ItemStack> {
     let mut stack = ItemStack::new(host.item_key(&Identifier::parse(BLOCK).ok()?)?, 1)?;
     if let Some(link) = link {
@@ -161,8 +142,6 @@ fn item(host: &dyn Host, link: Option<&Place>) -> Option<ItemStack> {
     Some(stack)
 }
 
-/// `right_click_block`: a mirror takes every click but a sneaking player's with another thing in hand. The
-/// client must know, or it would show the block in hand as placed; the server answers in the parts below.
 pub fn clicked(host: &HostSide<'_>, event: &mut RightClickBlockEvent<'_>) -> bool {
     let HostSide::Client(host) = host else {
         return false;
@@ -181,7 +160,7 @@ pub fn clicked(host: &HostSide<'_>, event: &mut RightClickBlockEvent<'_>) -> boo
     let mirror = click
         .stack
         .is_some_and(|held| held.item().id(host) == BLOCK);
-    // Also with this hand empty: the other one may hold something.
+
     if sneaking == Some(true) && !mirror {
         return false;
     }
@@ -189,7 +168,6 @@ pub fn clicked(host: &HostSide<'_>, event: &mut RightClickBlockEvent<'_>) -> boo
     true
 }
 
-/// A mirror used on a placed one: one of the stack becomes linked to it. None if that is no mirror.
 fn link_item(host: &mut dyn ServerHost, stack: &ItemStack, click: &BlockClick<'_>) -> Option<()> {
     let place = Place::new(click.dimension.key().id(), click.pos);
     if !matches!(Worlds(host).get(&place), Found::Mirror(_)) {
@@ -205,7 +183,7 @@ fn link_item(host: &mut dyn ServerHost, stack: &ItemStack, click: &BlockClick<'_
         }
         return Some(());
     }
-    // A copy, so that a name given to it stays.
+
     let mut linked = stack.clone();
     linked.set_count(1).ok()?;
     bridge::set_custom_data(&mut linked, &place.to_item(), None);
@@ -279,7 +257,6 @@ fn block_face(side: Side) -> BlockFace {
     }
 }
 
-/// Whether a mirror at `pos` that looks to `facing` has a solid side behind it; `None` where that is not loaded.
 fn holds(level: &(impl LevelHost + ?Sized), pos: BlockPos, facing: Side) -> Option<bool> {
     let BlockPos { x, y, z } = pos;
     let behind = support([x, y, z], facing);
@@ -294,7 +271,6 @@ struct MirrorBlock;
 
 #[mod_api::horizon_part]
 impl BlockPart for MirrorBlock {
-    /// It hangs on the side that was clicked, or is not placed at all.
     fn state_for_placement(
         &self,
         level: &dyn LevelHost,
@@ -318,7 +294,7 @@ impl BlockPart for MirrorBlock {
         event: &mut UpdateShapeEvent,
     ) -> Option<BlockState> {
         let BlockPos { x, y, z } = event.pos;
-        // Asked before it is in the world too: `can_survive` answers for that.
+
         let placed = level.block_state([x, y, z])?;
         let facing = facing_of(level, event.state)?;
         if placed.block() != event.state.block() || holds(level, event.pos, facing) != Some(false) {
@@ -339,7 +315,6 @@ impl BlockPart for MirrorBlock {
         }
     }
 
-    /// A click does nothing, and what is in hand is not placed against it.
     fn use_item_on(
         &self,
         _: &mut dyn ServerHost,
@@ -360,7 +335,6 @@ impl BlockEntityPart for MirrorEntity {
         Some(Compound::default())
     }
 
-    /// However it goes, it drops itself: its loot table is empty.
     fn pre_remove_side_effects(
         &self,
         level: &mut dyn LevelRandomHost,

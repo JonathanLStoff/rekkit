@@ -1,10 +1,3 @@
-//! The hand mirror's screen in the game (`tc::hand_mirror_screen`). The item's use calls [`open`].
-//!
-//! The slot is not the held mirror's own (`MenuSlotPlace::HeldItem`): the engine would lock the mirror, which may
-//! be put in its own screen. It is a mod place, one for each open screen, that always shows a plain hand mirror;
-//! the `ITEM_ITEMS` handler of that place is the slot. The engine does not put it back when a transaction aborts,
-//! so nothing may refuse a stack after the click took another out: see [`Input::insert`].
-
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -23,21 +16,20 @@ struct Open {
     player: u128,
     window: i32,
     screen: HandMirror<ItemStack>,
-    /// A click swaps the slot's stack for the hand mirror on the cursor.
+
     swapping: bool,
-    /// Where the player was last, for the stack of one who is gone.
+
     last: Option<(LevelRef, [f64; 3])>,
-    /// Ticks for which the part of the level that has this place did not have the player.
+
     missing: u32,
 }
 
 static OPEN: Mutex<Vec<Open>> = Mutex::new(Vec::new());
-/// How long a player may be in no part of the level before their stack is thrown out.
+
 const GONE_TICKS: u32 = 20;
 
 static NEXT: AtomicU64 = AtomicU64::new(1);
 
-/// No call into the engine while this is held: it may come back to the slot or to [`closed`].
 fn open_menus() -> MutexGuard<'static, Vec<Open>> {
     OPEN.lock().unwrap_or_else(PoisonError::into_inner)
 }
@@ -58,7 +50,6 @@ pub fn register(r: &mut dyn Registrar) {
     });
 }
 
-/// The stack the engine asks for the slot. It never changes and nobody can take it.
 struct Carrier;
 
 impl PlaceProvider for Carrier {
@@ -90,7 +81,6 @@ impl PlaceProvider for Carrier {
     }
 }
 
-/// The slot of the screen with this key.
 struct Input(u64);
 
 impl Input {
@@ -98,7 +88,6 @@ impl Input {
         with(self.0, |open| open.screen.input.clone())?
     }
 
-    /// Whether the player has a hand mirror on the cursor.
     fn mirror_on_cursor(&self, host: &mut dyn ServerHost) -> bool {
         let Some((player, window)) = with(self.0, |open| (open.player, open.window)) else {
             return false;
@@ -111,7 +100,6 @@ impl Input {
     }
 }
 
-/// Whether the slot takes no such stack: a hand mirror goes in only by a click (`ContainerHandMirror#b:56`).
 fn refused(mirror: bool, swapping: bool, on_cursor: impl FnOnce() -> bool) -> bool {
     mirror && !swapping && !on_cursor()
 }
@@ -133,8 +121,6 @@ impl ResourceHandler<ItemResource> for Input {
         host.max_stack_size(resource.item()).unwrap_or(64)
     }
 
-    /// A shift-click never puts a hand mirror in, a click does. A click has it on the cursor, or took it from
-    /// there just now to swap it: refusing that would lose the stack that was in the slot.
     fn insert(
         &self,
         host: &mut dyn ServerHost,
@@ -193,7 +179,6 @@ impl ResourceHandler<ItemResource> for Input {
     }
 }
 
-/// Opens the screen of `mirror`, which `player` holds. On the server; the caller has checked the link.
 pub fn open(host: &mut dyn ServerHost, player: PlayerRef, mirror: &ItemStack) -> bool {
     let mut keys = host.menu_keys().into_iter();
     let Some(menu) = keys.find(|menu| menu.id(&*host) == rules::MENU) else {
@@ -228,7 +213,6 @@ pub fn open(host: &mut dyn ServerHost, player: PlayerRef, mirror: &ItemStack) ->
     true
 }
 
-/// Ties the menu's slot to ours. Again after we changed it: only then does the player see it.
 fn show(host: &mut dyn ServerHost, player: PlayerRef, window: i32, key: u64) -> bool {
     let slot = MenuSlotPlace::ModItem {
         provider: PROVIDER,
@@ -242,14 +226,12 @@ fn show(host: &mut dyn ServerHost, player: PlayerRef, window: i32, key: u64) -> 
     shown.is_ok()
 }
 
-/// `menu_closed`: what could not go comes back.
 pub fn closed(host: &mut dyn ServerHost, event: &MenuClosedEvent) {
     take_out(host, |open| {
         open.player == event.uuid && open.window == event.window
     });
 }
 
-/// Forgets an open screen and gives its stack back.
 fn take_out(host: &mut dyn ServerHost, which: impl Fn(&Open) -> bool) {
     let open = {
         let mut open = open_menus();
@@ -261,7 +243,6 @@ fn take_out(host: &mut dyn ServerHost, which: impl Fn(&Open) -> bool) {
     give_back(host, open);
 }
 
-/// Throws the slot's stack in front of the player, as the original does, or where a player was who is gone.
 fn give_back(host: &mut dyn ServerHost, open: Open) {
     let Some(mut stack) = open.screen.input else {
         return;
@@ -283,7 +264,6 @@ fn give_back(host: &mut dyn ServerHost, open: Open) {
     }
 }
 
-/// `level_tick_post` on the server: sends what was put in by the players of this level.
 pub fn tick(host: &mut dyn ServerHost) {
     let open: Vec<_> = open_menus()
         .iter()
@@ -295,7 +275,6 @@ pub fn tick(host: &mut dyn ServerHost) {
     let here = host.level(host.dimension());
     for (key, uuid, window) in open {
         let Some(player) = host.player(uuid) else {
-            // Another part of the level may have the player, who may also be on the way to it.
             let last = with(key, |open| open.last).flatten();
             if last.is_some_and(|last| super::held::holds(host, last)) {
                 let missing = with(key, |open| {
@@ -346,13 +325,11 @@ fn send(host: &mut dyn ServerHost, player: PlayerRef, window: i32, key: u64, ite
     }
 }
 
-/// Whether `stack` is a hand mirror linked to `link`.
 pub fn is_linked(host: &dyn Host, stack: &ItemStack, link: &Place) -> bool {
     stack.item().id(host) == rules::ITEM
         && Place::from_item(&bridge::custom_data(stack)).as_ref() == Some(link)
 }
 
-/// There is no mirror at `link`: the player's hand mirror forgets it, the one of the open screen first.
 pub fn forget_link(host: &mut dyn ServerHost, player: PlayerRef, link: &Place) {
     let uuid = player.uuid();
     let screens: Vec<_> = open_menus()
@@ -383,13 +360,11 @@ pub fn forget_link(host: &mut dyn ServerHost, player: PlayerRef, link: &Place) {
     write_back(host, player, &old, mirror);
 }
 
-/// A player's slots, each with its numbers for reading and for writing: the offhand has two.
 fn slots() -> impl Iterator<Item = (i32, u32)> {
     let slots = (0_i32..36).map(|slot| (slot, slot.cast_unsigned()));
     slots.chain([(-106, 40)])
 }
 
-/// The mirror lost its link: the player's own one too, wherever it was put since the screen opened.
 fn write_back(host: &mut dyn ServerHost, player: PlayerRef, old: &ItemStack, new: ItemStack) {
     for (read, write) in slots() {
         let place = ItemPlace::PlayerSlot {
@@ -405,7 +380,6 @@ fn write_back(host: &mut dyn ServerHost, player: PlayerRef, old: &ItemStack, new
     }
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     open_menus().clear();
 }
@@ -482,7 +456,7 @@ mod tests {
             assert_eq!(put(host, &dirt, 5), 0, "another item is in the slot");
             assert_eq!(put(host, &cobble, 40), 24, "up to a full stack");
             assert_eq!(put(host, &cobble, 40), 0);
-            // Back to the player, who has room for 60.
+
             let item = ItemResource::of(&cobble);
             let taken =
                 host.transaction(|host, tx| Ok::<_, ()>(slot.extract(host, tx, 0, &item, 60)));

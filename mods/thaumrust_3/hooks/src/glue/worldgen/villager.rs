@@ -1,12 +1,3 @@
-//! The wizard villager's profession (`Thaumcraft#load`, `VillageManager`): what it is, how a wizard keeps it
-//! without a work block, his offers, and how the wizard tower gets its wizard.
-//!
-//! The offers are ours, not a trade set's: a set cannot roll what is given, and draws each level without looking at
-//! what he holds. He has one for each level, [`settle`] adds those he lacks, and the game saves them with him.
-//!
-//! The game restocks a villager at his work block, and he has none. He refills his offers from trading alone, as
-//! the villagers of the original's game (`EntityVillager`, 1.4.7) do: see [`refill`].
-
 use mod_api::*;
 use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
@@ -18,28 +9,25 @@ use tc::worldgen::wizard_trades::{
 pub const WIZARD: &str = "thaumrust_3:wizard";
 const VILLAGER: &str = "minecraft:villager";
 
-/// The highest level of a villager.
 const LEVELS: i32 = 5;
-/// What a trade gives the wizard. A trade set's own default, as is no discount.
+
 const TRADE_XP: i32 = 1;
 
-/// The items of the offers.
 static ITEMS: OnceLock<HashMap<&'static str, ItemKey>> = OnceLock::new();
-/// Villagers someone traded with, until their offers are settled and refilled.
+
 static TRADED: Mutex<Vec<Traded>> = Mutex::new(Vec::new());
-/// How long the regeneration lasts that a refill gives him, in ticks.
+
 const REGENERATION: i32 = 200;
-/// How long one waits whom no level and no part of one has. One who comes back is [`joined`].
+
 const UNSEEN: Duration = Duration::from_secs(10);
 
-/// A villager someone traded with. Not saved, nor was the original's timer: see [`Traded::stuck`].
 struct Traded {
     id: u32,
-    /// When a level last had him.
+
     seen: Instant,
-    /// The offers traded since the last tick.
+
     offers: Vec<Items>,
-    /// The ticks until he refills his offers, if he does.
+
     refill: Option<u32>,
 }
 
@@ -53,8 +41,6 @@ impl Traded {
         }
     }
 
-    /// One who comes back with his last offer (`uses` of `max_uses`) used up: only a trade of it starts the timer,
-    /// so he lost it on the way and could never refill. It starts again. `None` when it can still be traded.
     fn stuck(id: u32, last: Option<(i32, i32)>) -> Option<Self> {
         let (uses, max_uses) = last?;
         (uses >= max_uses).then(|| Self {
@@ -63,14 +49,12 @@ impl Traded {
         })
     }
 
-    /// Starts the timer again if one of the trades was of the last offer he holds.
     fn note(&mut self, held: &[Items]) {
         if refills(held, &std::mem::take(&mut self.offers)) {
             self.refill = Some(REFILL_AFTER);
         }
     }
 
-    /// One tick without an open trade. Whether he refills his offers now.
     fn count(&mut self) -> bool {
         self.refill = self.refill.map(|ticks| ticks.saturating_sub(1));
         self.refill.take_if(|ticks| *ticks == 0).is_some()
@@ -85,7 +69,6 @@ fn traded_with() -> MutexGuard<'static, Vec<Traded>> {
     TRADED.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Puts him back to wait. A trade in another level's tick may have noted him anew meanwhile.
 fn wait(villager: Traded) {
     let mut traded = traded_with();
     if let Some(known) = traded.iter_mut().find(|it| it.id == villager.id) {
@@ -96,8 +79,6 @@ fn wait(villager: Traded) {
     }
 }
 
-/// No work block, so no point of interest either: nobody becomes a wizard, and a wizard takes no other work.
-/// `None` only for a bad id.
 fn definition() -> Option<ProfessionDefinition> {
     Some(ProfessionDefinition {
         key: ProfessionKey(Identifier::parse(WIZARD).ok()?),
@@ -117,13 +98,10 @@ pub fn professions(event: &mut RegisterVillagerProfessionsEvent<'_>) {
     }
 }
 
-/// Whether the game could take this villager's profession for want of a work block, and it is ours to keep.
-/// It does so at level 1 without experience; one point is enough, and far from the next level.
 fn would_lose_it(profession: &str, xp: i32) -> bool {
     profession == WIZARD && xp == 0
 }
 
-/// A wizard who joins the level, new or loaded.
 pub fn joined(host: &mut dyn ServerHost, event: &EntityJoinLevelEvent<'_>) {
     if event.kind != VILLAGER {
         return;
@@ -136,7 +114,7 @@ pub fn joined(host: &mut dyn ServerHost, event: &EntityJoinLevelEvent<'_>) {
         merchant.set_xp(host, 1);
     }
     settle(host, event.entity);
-    // After `settle`: an offer it adds is his last one, and can be traded.
+
     if merchant.profession(host).as_deref() == Some(WIZARD) {
         let offers = merchant.offers(host).unwrap_or_default();
         let last = offers.last().map(|offer| (offer.uses, offer.max_uses));
@@ -146,7 +124,6 @@ pub fn joined(host: &mut dyn ServerHost, event: &EntityJoinLevelEvent<'_>) {
     }
 }
 
-/// `entity_interact`, before a trade opens: one who became a wizard or gained a level by a command.
 pub fn met(host: &mut HostSide<'_>, event: &EntityInteractEvent<'_>) {
     if event.kind == VILLAGER
         && let HostSide::Server(host) = host
@@ -155,7 +132,6 @@ pub fn met(host: &mut HostSide<'_>, event: &EntityInteractEvent<'_>) {
     }
 }
 
-/// `trade_with_villager`: he may gain a level by it, just after, and may refill his offers.
 pub fn traded(host: &dyn ServerHost, event: &TradeWithVillagerEvent<'_>) {
     if event.kind == VILLAGER {
         let mut villager = Traded::new(event.merchant);
@@ -164,14 +140,11 @@ pub fn traded(host: &dyn ServerHost, event: &TradeWithVillagerEvent<'_>) {
     }
 }
 
-/// `level_tick_post`: the offers of a new level, and the refill. While the host's own window shows the trade
-/// nothing can be written, so he is asked again until it closes; the time to a refill stands still in any trade.
 pub fn tick(host: &mut dyn ServerHost) {
     let waiting = std::mem::take(&mut *traded_with());
     for mut villager in waiting {
         let merchant = host.entity(villager.id).and_then(|it| host.merchant(it));
         let Some(merchant) = merchant else {
-            // Another level or another part of this one has him.
             if villager.seen.elapsed() < UNSEEN {
                 wait(villager);
             }
@@ -181,7 +154,7 @@ pub fn tick(host: &mut dyn ServerHost) {
             continue;
         }
         villager.seen = Instant::now();
-        // Before `settle`, which may put a new offer last.
+
         villager.note(&held(host, &merchant.offers(host).unwrap_or_default()));
         if !settle(host, villager.id) || merchant.trading_player(host).is_some() {
             wait(villager);
@@ -193,7 +166,6 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// Gives every used-up offer more uses, adds one of a kind he lacks, and heals him.
 fn refill(host: &mut dyn ServerHost, merchant: MerchantRef) {
     let entity = merchant.entity();
     let Some(offers) = merchant.offers(host) else {
@@ -222,12 +194,10 @@ fn refill(host: &mut dyn ServerHost, merchant: MerchantRef) {
     }
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     traded_with().clear();
 }
 
-/// Gives the wizard an offer for each level that has none yet. False when his offers cannot be written now.
 fn settle(host: &mut dyn ServerHost, id: u32) -> bool {
     let Some(merchant) = host.entity(id).and_then(|it| host.merchant(it)) else {
         return true;
@@ -238,8 +208,7 @@ fn settle(host: &mut dyn ServerHost, id: u32) -> bool {
     let (Some(offers), Some(xp)) = (merchant.offers(host), merchant.xp(host)) else {
         return true;
     };
-    // Writes what is there already: refused while the trade is open in the host's window, where the level read
-    // here is not the newest one either.
+
     if !merchant.set_xp(host, xp) {
         return false;
     }
@@ -249,7 +218,6 @@ fn settle(host: &mut dyn ServerHost, id: u32) -> bool {
     true
 }
 
-/// Adds an offer of a kind that is not in `held`, there too. False when he has every kind or did not take it.
 fn add_offer(host: &mut dyn ServerHost, merchant: MerchantRef, held: &mut Vec<Items>) -> bool {
     let drawn = draw(host, merchant.entity(), |below| next_offer(held, below));
     let Some(offer) = drawn.flatten() else {
@@ -267,7 +235,6 @@ fn add_offer(host: &mut dyn ServerHost, merchant: MerchantRef, held: &mut Vec<It
     true
 }
 
-/// Draws from the random numbers of the entity's level: `with` gets what draws one from 0 up to its argument.
 fn draw<T>(
     host: &mut dyn ServerHost,
     entity: EntityRef,
@@ -295,10 +262,9 @@ fn stack((item, count): (&str, u32)) -> Option<ItemStack> {
     ItemStack::new(*ITEMS.get()?.get(item)?, count)
 }
 
-/// Makes a wizard at `at`, for the tower. `None` when the level takes none there.
 pub fn spawn_wizard(host: &mut dyn ServerHost, level: LevelRef, at: [f64; 3]) -> Option<EntityRef> {
     let entity = level.spawn_mob(host, VILLAGER, at, SpawnReason::Structure)?;
-    // He joined as a villager without work, so `joined` has not given him his point.
+
     let made = host
         .merchant(entity)
         .is_some_and(|merchant| merchant.set_profession(host, WIZARD) && merchant.set_xp(host, 1));
@@ -320,7 +286,7 @@ mod tests {
         assert_eq!(wizard.key.0.to_string(), WIZARD);
         assert!(wizard.workstations.is_empty());
         assert!(wizard.held_poi.is_empty() && wizard.acquirable_poi.is_empty());
-        // The game would add a set's offers to ours.
+
         assert!(wizard.trades.is_empty());
     }
 
@@ -337,7 +303,7 @@ mod tests {
         wizard.offers.push(held[1].clone());
         wizard.note(&held);
         assert!((0..10).all(|_| !wizard.count()));
-        // Another trade starts the time again; one of another offer does not.
+
         wizard.offers.push(held[1].clone());
         wizard.note(&held);
         wizard.offers.push(held[0].clone());
@@ -354,7 +320,7 @@ mod tests {
             assert!(Traded::stuck(1, last).is_none(), "{last:?}");
         }
         let mut wizard = Traded::stuck(1, Some((7, 7))).unwrap();
-        // Each tick looks at his trades first: there are none, and the time goes on.
+
         for _ in 0..39 {
             wizard.note(&[]);
             assert!(!wizard.count());

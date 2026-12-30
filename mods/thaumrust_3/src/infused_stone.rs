@@ -1,18 +1,14 @@
-//! The infused stones (`BlockCustomOre` meta 1 to 6): their dealings with aura nodes, their experience and
-//! their colours.
-
-/// One random tick in this many looks at the nodes.
 pub const TICK_ODDS: i32 = 500;
-/// One look in this many, for each node, may turn plain stone.
+
 const SPREAD_ODDS: i32 = 50;
-/// What a stone gives a drained node, or a dull one takes from an overfull node.
+
 const CHARGE: i32 = 10;
-/// How far over its base a node must be before stone turns, and what each stone costs it.
+
 const SPREAD_OVER: i32 = 100;
 const SPREAD_COST: i32 = 50;
-/// One dull stone in this many goes by the biome when no infused stone touches it.
+
 const BIOME_ODDS: i32 = 3;
-/// The sparkles of a hit, on all particles.
+
 pub const SPARKLES: i32 = 3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -26,7 +22,6 @@ pub enum Kind {
 }
 
 impl Kind {
-    /// In the order of the original's metadata, from 1.
     pub const ALL: [Self; 6] = [
         Self::Air,
         Self::Fire,
@@ -35,7 +30,7 @@ impl Kind {
         Self::Vis,
         Self::Dull,
     ];
-    /// Those with an element, in the order in which a dull stone looks for them.
+
     const ELEMENTS: [Self; 5] = [Self::Air, Self::Fire, Self::Water, Self::Earth, Self::Vis];
 
     pub const fn block(self) -> &'static str {
@@ -53,13 +48,11 @@ impl Kind {
         Self::ALL.into_iter().find(|kind| kind.block() == id)
     }
 
-    /// The stone of an aspect's element, 1 to 5.
     fn of_element(element: u8) -> Self {
         let index = usize::from(element).wrapping_sub(1);
         Self::ELEMENTS.get(index).copied().unwrap_or(Self::Air)
     }
 
-    /// The colour of the overlay (`BlockCustomOreItem.colors`), ARGB.
     pub const fn color(self) -> u32 {
         match self {
             Self::Air => 0xFFFF_FF7E,
@@ -71,7 +64,6 @@ impl Kind {
         }
     }
 
-    /// The colour number of the sparkles of a hit (`UtilsFX#infusedStoneSparkle`); dull stone has none.
     pub const fn sparkle(self) -> Option<i32> {
         match self {
             Self::Air => Some(1),
@@ -84,16 +76,13 @@ impl Kind {
     }
 }
 
-/// What touches a stone on one side.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Beside {
-    /// Plain stone, which can turn.
     Stone,
     Infused(Kind),
     Other,
 }
 
-/// The six neighbours, in the order in which they are looked at: down, up, north, south, west, east.
 pub const SIDES: [[i32; 3]; 6] = [
     [0, -1, 0],
     [0, 1, 0],
@@ -103,20 +92,16 @@ pub const SIDES: [[i32; 3]; 6] = [
     [1, 0, 0],
 ];
 
-/// A trade with one node.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Trade {
     pub node: u32,
-    /// The change to the node's level.
+
     pub vis: i32,
-    /// The block that changes, from the stone: itself or a neighbour.
+
     pub at: [i32; 3],
     pub becomes: Kind,
 }
 
-/// What a stone does once its random tick has hit [`TICK_ODDS`] (`BlockCustomOre#b`). `nodes` are key, level
-/// and base level of those in range, in their order; `biome` is the element of the biome's aspect; `draw` gives
-/// a number from 0 to below its bound.
 pub fn trade(
     kind: Kind,
     nodes: &[(u32, i32, i32)],
@@ -158,7 +143,6 @@ pub fn trade(
     None
 }
 
-/// The element a dull stone gains.
 fn element(beside: [Beside; 6], biome: u8, mut draw: impl FnMut(i32) -> i32) -> Kind {
     let touching = Kind::ELEMENTS
         .into_iter()
@@ -172,7 +156,6 @@ fn element(beside: [Beside; 6], biome: u8, mut draw: impl FnMut(i32) -> i32) -> 
     })
 }
 
-/// The experience of a broken stone, silk touch or not: 3 to 7, and 1 more for each level of fortune.
 pub fn experience(fortune: u32, mut draw: impl FnMut(i32) -> i32) -> u32 {
     let shards = 1 + draw(2).unsigned_abs() + fortune;
     2 + draw(4).unsigned_abs() + shards
@@ -186,7 +169,6 @@ mod tests {
 
     const NOTHING: [Beside; 6] = [Beside::Other; 6];
 
-    /// Answers the draws from a list, and fails on one too many.
     fn draws(list: &[i32]) -> impl FnMut(i32) -> i32 + '_ {
         let mut left = list.iter();
         move |bound| {
@@ -255,7 +237,6 @@ mod tests {
 
     #[test]
     fn a_dull_stone_takes_the_first_element_that_touches_it() {
-        // The sides in the opposite order of the elements, so that only theirs decides.
         for first in 0..5 {
             let mut beside = [Beside::Infused(Kind::Dull); 6];
             for (i, kind) in Kind::ELEMENTS.into_iter().enumerate().skip(first) {

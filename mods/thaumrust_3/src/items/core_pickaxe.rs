@@ -1,43 +1,32 @@
-//! The Pickaxe of the Core: where it looks behind a face, which aspect it shows, and how long what it hits burns
-//! (`ItemElementalPickaxe`). Its clusters are in `arcane_bore_dig`, which digs with the same pickaxe.
-
 use crate::aspects::aspect::Aspect;
 use crate::aspects::list::AspectList;
 
 pub use crate::arcane_bore_dig::CORE_PICKAXE as PICKAXE;
 
-/// The wear of a right click on a block.
 pub const LOOK_WEAR: i32 = 5;
 pub const LOOK_VOLUME: f32 = 0.1;
 
-/// How many blocks deep it looks, the one clicked included.
 const DEPTH: i32 = 8;
 
-/// The sparkles on the block clicked, on the clicking client only.
 pub const SPARKLE_KIND: i32 = 4;
 pub const SPARKLES: i32 = 4;
 
-/// How long what it hits burns, in ticks.
 pub const BURNING: i32 = 40;
 
-/// The sound of a cluster.
 pub const PING: &str = "minecraft:entity.experience_orb.pickup";
 pub const PING_VOLUME: f32 = 0.2;
 
-/// `roll` is in 0..1.
 pub fn look_pitch(roll: f32) -> f32 {
     0.2 + roll * 0.2
 }
 
-/// `roll` is in 0..1.
 pub fn ping_pitch(roll: f32) -> f32 {
     0.7 + roll * 0.2
 }
 
-/// The 3x3 column behind the side `face` of the block at `pos`, nearest layer first. `face` is a step out of it.
 pub fn column(pos: [i32; 3], face: [i32; 3]) -> Vec<[i32; 3]> {
     let axis = face.iter().position(|step| *step != 0).unwrap_or(1);
-    // The other two axes, in the order the original goes through them.
+
     let [first, second] = [[1, 2], [0, 2], [0, 1]][axis];
     let mut places = Vec::new();
     for depth in 0..DEPTH {
@@ -54,13 +43,10 @@ pub fn column(pos: [i32; 3], face: [i32; 3]) -> Vec<[i32; 3]> {
     places
 }
 
-/// What a metal ore gives: the one cluster found in it, else its own drops. The original's ores dropped
-/// themselves, one block whatever the Fortune, so one ore never gave more than one cluster.
 pub fn mined<T>(drops: Vec<T>, cluster: Option<T>) -> Vec<T> {
     cluster.map_or(drops, |cluster| vec![cluster])
 }
 
-/// The highest amount of one aspect seen so far. Of two equal ones the first stays.
 #[derive(Debug, Default)]
 pub struct Strongest(Option<(Aspect, i32)>);
 
@@ -78,7 +64,6 @@ impl Strongest {
     }
 }
 
-/// The ticks something burns after a hit: a longer fire is not cut short.
 pub fn burning(now: i32) -> i32 {
     now.max(BURNING)
 }
@@ -133,7 +118,7 @@ mod tests {
         strongest.see(&list(&[(Aspect::Rock, 2)]));
         strongest.see(&list(&[(Aspect::Fire, 2)]));
         assert_eq!(strongest.0, Some((Aspect::Rock, 2)));
-        // Amounts are not added up over the blocks.
+
         strongest.see(&list(&[(Aspect::Rock, 1), (Aspect::Metal, 3)]));
         strongest.see(&list(&[(Aspect::Rock, 2)]));
         assert_eq!(strongest.found(), Some((Aspect::Metal, 3)));

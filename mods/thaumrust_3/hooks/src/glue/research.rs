@@ -1,11 +1,3 @@
-//! The research each player has finished (`ResearchManager:358-468`): kept with the player and through death, sent to
-//! that player's client only. The rules are in `tc::research::known`.
-//!
-//! - Server code asks [`is_complete`], and finishes one with [`complete`].
-//! - Client code (screens, drawing) asks [`client_known`] and [`client_is_complete`]. They answer as of
-//!   the last client tick.
-//! - Both take the entries of this game from [`list`].
-
 use super::net;
 use super::smelting_bonus::metal_found;
 use mod_api::*;
@@ -30,7 +22,6 @@ static RESEARCH: OwnerAttachmentType<Arc<Known>> = OwnerAttachmentType::new(
 )
 .copy_on_death();
 
-/// JSON in a byte array, as the aura is saved.
 fn save(known: &Known) -> Result<Compound, AttachmentError> {
     let bytes = serde_json::to_vec(known).map_err(|error| {
         log::error!("finished research was not saved: {error}");
@@ -49,10 +40,8 @@ fn load(saved: &Compound) -> Result<Known, AttachmentError> {
     })
 }
 
-/// The list last built, with the metals it was built for.
 static LIST: Mutex<Option<(Vec<Metal>, Arc<ResearchList>)>> = Mutex::new(None);
 
-/// Every research of this game. On both sides; which metals exist can change with the data packs.
 pub fn list(host: &dyn Host) -> Arc<ResearchList> {
     let found: Vec<Metal> = Metal::ALL
         .into_iter()
@@ -69,13 +58,10 @@ pub fn list(host: &dyn Host) -> Arc<ResearchList> {
     list
 }
 
-/// What a player finished, on the server. An error if the player is gone or the saved list cannot be read; that list
-/// is then left as it is.
 fn read(host: &mut dyn ServerHost, player: u128) -> Result<Arc<Known>, AttachmentError> {
     Ok(RESEARCH.get_existing(host, player)?.unwrap_or_default())
 }
 
-/// What a player finished, on the server; nothing if that cannot be read.
 pub fn known(host: &mut dyn ServerHost, player: u128) -> Arc<Known> {
     read(host, player).unwrap_or_else(|error| {
         log::warn!("the research of a player cannot be read: {error:?}");
@@ -83,14 +69,11 @@ pub fn known(host: &mut dyn ServerHost, player: u128) -> Arc<Known> {
     })
 }
 
-/// Whether the player finished the research, on the server. An unknown key counts as finished.
 pub fn is_complete(host: &mut dyn ServerHost, player: u128, key: &str) -> bool {
     let list = list(host);
     known(host, player).is_complete(&list, key)
 }
 
-/// Finishes a research for a player and shows the popup on that player's screen. False, and nothing happens, if it
-/// already was, or if the player's research cannot be read or written.
 pub fn complete(host: &mut dyn ServerHost, player: u128, key: &str) -> bool {
     try_complete(host, player, key).unwrap_or_else(|error| {
         log::error!("research {key} was not finished: {error:?}");
@@ -98,7 +81,6 @@ pub fn complete(host: &mut dyn ServerHost, player: u128, key: &str) -> bool {
     })
 }
 
-/// Finishes every research for a player, without a popup.
 pub fn complete_all(host: &mut dyn ServerHost, player: u128) {
     if let Err(error) = obey(host, Order::Give, player, ALL) {
         log::error!("not every research was finished: {error:?}");
@@ -121,7 +103,6 @@ fn try_complete(
     Ok(true)
 }
 
-/// Adds the research everyone has. The engine sends the whole list to a player who joins.
 pub fn logged_in(host: &mut dyn ServerHost, event: &PlayerLoggedInEvent<'_>) {
     let list = list(host);
     let added = read(host, event.player).and_then(|known| {
@@ -136,30 +117,25 @@ pub fn logged_in(host: &mut dyn ServerHost, event: &PlayerLoggedInEvent<'_>) {
     }
 }
 
-/// What the client's own player finished, as of the last client tick.
 static OWN: Mutex<Option<Arc<Known>>> = Mutex::new(None);
 
 fn own() -> MutexGuard<'static, Option<Arc<Known>>> {
     OWN.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Keeps a copy for code that has only a `&dyn ClientHost`, which cannot read attachments. Empty outside a world.
 pub fn client_tick(host: &mut dyn ClientHost) {
     let player = host.local_player().map(|player| player.uuid());
     let known = player.and_then(|player| {
-        // The plain key: the owner's one also marks the value, which is the server's to do.
         let known = RESEARCH.key().get_existing(host, Holder::Player(player));
         known.ok().flatten()
     });
     *own() = known;
 }
 
-/// What the client's own player finished.
 pub fn client_known() -> Arc<Known> {
     own().clone().unwrap_or_default()
 }
 
-/// Whether the client's own player finished the research. An unknown key counts as finished.
 pub fn client_is_complete(host: &dyn ClientHost, key: &str) -> bool {
     client_known().is_complete(&list(host), key)
 }
@@ -170,13 +146,12 @@ const COMMANDS: [&str; 3] = [
     "research <player:player> list <key:word>",
 ];
 
-/// The word that stands for every research.
 const ALL: &str = "all";
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Order {
     Give,
-    /// `all` leaves what a first login gives.
+
     Take,
     List,
 }
@@ -188,7 +163,6 @@ pub fn commands(event: &mut RegisterCommandsEvent<'_>) {
     }
 }
 
-/// Runs a `research` command; false if it is another one.
 pub fn run_command(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> bool {
     let command = &event.command;
     let words: Vec<&str> = command.literals.iter().map(String::as_str).collect();
@@ -228,7 +202,6 @@ fn obey(
     key: &str,
 ) -> Result<String, AttachmentError> {
     if order == Order::Give && key != ALL {
-        // As a player finishes it, with the popup.
         let new = try_complete(host, player, key)?;
         return Ok(format!(
             "{key}: {}",
@@ -244,7 +217,6 @@ fn obey(
     Ok(line)
 }
 
-/// What the player knows after a command that shows no popup, and its answer.
 fn change(known: &Known, list: &ResearchList, order: Order, key: &str) -> (Known, String) {
     let mut after = known.clone();
     let line = match (order, key) {

@@ -1,9 +1,3 @@
-//! Glue for the tools: the Axe of the Stream takes the farthest log of a tree, by breaking and by right click;
-//! the Pickaxe of the Core finds clusters in ores and aspects behind a face, and sets on fire what it hits;
-//! the Shovel of the Earthmover digs and lays a 3x3;
-//! the Hoe of Growth tills a 3x3 and grows plants and saplings;
-//! the Sword of the Zephyr hits all around its target and, held up, slows a fall and drives everything off.
-
 use crate::glue::blocks::held;
 use crate::glue::blocks::magical_saplings::{grow_greatwood, grow_silverwood};
 use crate::glue::client::{particle_block, particle_light, particles};
@@ -30,10 +24,8 @@ use tc::items::zephyr_sword as zephyr;
 use tc::magical_saplings::Sapling;
 use tc::net::Message;
 
-/// Whether the next right click is the cheaper one of its pair. One for all axes, as in the original.
 static SECOND_CLICK: AtomicBool = AtomicBool::new(false);
 
-/// The puff along the ground under a held Sword of the Zephyr.
 static SMOKE: OnceLock<ParticleKey> = OnceLock::new();
 
 pub fn register(r: &mut dyn Registrar) {
@@ -55,7 +47,6 @@ struct Stream;
 #[mod_api::horizon_part]
 impl ItemPart for Stream {
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
-        // The original has no off hand.
         if event.hand != Hand::Main {
             return None;
         }
@@ -76,7 +67,6 @@ impl ItemPart for Stream {
     }
 }
 
-/// `break_block`: our tools that break in their own way. True to cancel.
 pub fn breaks(host: &mut dyn ServerHost, event: &BreakBlockEvent<'_>) -> bool {
     let Some(player) = host.acting_player() else {
         return false;
@@ -98,7 +88,6 @@ pub fn breaks(host: &mut dyn ServerHost, event: &BreakBlockEvent<'_>) -> bool {
     }
 }
 
-/// The farthest log goes instead of the one struck.
 fn fells(host: &mut dyn ServerHost, player: PlayerRef, axe: &ItemStack, pos: [i32; 3]) -> bool {
     let Some(level) = takes(&*host, player, pos) else {
         return false;
@@ -108,7 +97,6 @@ fn fells(host: &mut dyn ServerHost, player: PlayerRef, axe: &ItemStack, pos: [i3
     true
 }
 
-/// The player's level, if the axe does its own work there: on a log, and not while sneaking.
 fn takes(host: &dyn Host, player: PlayerRef, pos: [i32; 3]) -> Option<LevelRef> {
     if player.is_secondary_use_active(host)? {
         return None;
@@ -118,7 +106,6 @@ fn takes(host: &dyn Host, player: PlayerRef, pos: [i32; 3]) -> Option<LevelRef> 
     host.block_in_tag(block, logs::LOGS)?.then_some(level)
 }
 
-/// Breaks the log farthest from `pos` and sends its drops to the player.
 fn take_farthest(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -133,7 +120,7 @@ fn take_farthest(
     net_effects::block_bubbles(host, by, log, logs::BUBBLES);
     net_effects::block_bubbles(host, by, pos, logs::BUBBLES);
     let drop = player.is_creative(&*host) != Some(true);
-    // Shows and sounds the breaking too, and hands the drops over instead of spawning them.
+
     match level.destroy_block(host, log, drop, Some(axe), true) {
         Ok(drops) => {
             let middle = log.map(|c| f64::from(c) + 0.5);
@@ -163,7 +150,6 @@ fn farthest(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<[i32; 3]>
     }))
 }
 
-/// Wears the tool in the main hand;the engine spares it in creative.
 fn wear(host: &mut dyn ServerHost, player: PlayerRef, amount: i32) {
     if let Some(living) = host.living(player.entity()) {
         living.hurt_and_break(host, EquipmentSlot::MainHand, amount);
@@ -175,7 +161,6 @@ struct Core;
 #[mod_api::horizon_part]
 impl ItemPart for Core {
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
-        // The original has no off hand.
         if event.hand != Hand::Main {
             return None;
         }
@@ -203,7 +188,6 @@ impl ItemPart for Core {
     }
 }
 
-/// Two seconds of fire; a player burns only where the one who hits may harm them.
 fn set_on_fire(host: &mut dyn ServerHost, player: u128, entity: i32) -> Option<()> {
     let target = host.entity(entity.cast_unsigned())?;
     let hit = host.living(target).and_then(|living| living.player(&*host));
@@ -217,7 +201,6 @@ fn set_on_fire(host: &mut dyn ServerHost, player: u128, entity: i32) -> Option<(
     Some(())
 }
 
-/// Mines a metal ore, by chance for one cluster instead of its drops, for no wear. `None`: it breaks as any block.
 fn mines(
     host: &mut dyn ServerHost,
     player: PlayerRef,
@@ -229,7 +212,7 @@ fn mines(
     }
     let level = host.level(host.dimension())?;
     let ore = level.block_state(&*host, pos)?.block();
-    // By the block and its tags: ores drop raw metal now, and that of another mod may have no tag.
+
     let cluster = cluster_of(&ore.id(&*host), |tag| {
         host.block_in_tag(ore, tag) == Some(true)
     })?;
@@ -256,7 +239,6 @@ fn mines(
     Some(())
 }
 
-/// Tells the player the strongest aspect among what the blocks behind that side would drop.
 fn look(host: &mut dyn ServerHost, player: PlayerRef, pos: [i32; 3], face: [i32; 3]) {
     let Some(level) = host.level(host.dimension()) else {
         return;
@@ -265,7 +247,6 @@ fn look(host: &mut dyn ServerHost, player: PlayerRef, pos: [i32; 3], face: [i32;
     sound(host, level, wand_vis::SOUND, pos, core::LOOK_VOLUME, pitch);
     let mut strongest = Strongest::default();
     for place in core::column(pos, face) {
-        // As an unenchanted hand would get them, as in the original.
         let drops = level.block_drops(host, place, None, None);
         for stack in drops.ok().flatten().unwrap_or_default() {
             strongest.see(&on_server(&*host, &stack, Bonus::Without));
@@ -282,22 +263,18 @@ fn look(host: &mut dyn ServerHost, player: PlayerRef, pos: [i32; 3], face: [i32;
     }
 }
 
-/// On the client: what `look` found.
 pub fn shown(pos: [i32; 3], face: [i8; 3], aspect: Aspect, amount: i32) {
     let mut aspects = AspectList::new();
     aspects.add(aspect, amount);
     worn_draw::found(pos, face.map(i32::from), aspects);
 }
 
-/// Who struck a block with the shovel without sneaking, and when: that block costs no wear. One for each player,
-/// as the parts of a split level tick at the same time.
 static SPARED: Mutex<Vec<(u32, i64)>> = Mutex::new(Vec::new());
 
 fn spared() -> MutexGuard<'static, Vec<(u32, i64)>> {
     SPARED.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Takes when a block of this player was spared last.
 fn take_spared(spared: &mut Vec<(u32, i64)>, player: u32) -> Option<i64> {
     let at = spared.iter().position(|(who, _)| *who == player)?;
     Some(spared.swap_remove(at).1)
@@ -313,12 +290,10 @@ struct Earthmover;
 #[mod_api::horizon_part]
 impl ItemPart for Earthmover {
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
-        // The original has no off hand.
         if event.hand != Hand::Main {
             return None;
         }
         let laid = match host {
-            // Only the server knows whether anything is laid; it swings the arm then.
             HostSide::Client(_) => false,
             HostSide::Server(host) => lay(host, event).unwrap_or(false),
         };
@@ -345,7 +320,6 @@ impl ItemPart for Earthmover {
     }
 }
 
-/// Digs what a shovel is good for around the block struck, which itself breaks as any block.
 fn digs(
     host: &mut dyn ServerHost,
     player: PlayerRef,
@@ -366,7 +340,7 @@ fn digs(
             }
         }
     }
-    // After the others, whose wear would use it up.
+
     let now = level.game_time(&*host)?;
     spare(&mut spared(), player.entity().id(), now);
     Some(())
@@ -378,7 +352,6 @@ fn is_dug(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
         .is_some_and(|state| host.block_in_tag(state.block(), earth::DIGS) == Some(true))
 }
 
-/// Takes one block and sends its drops to the player.
 fn dig(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -398,7 +371,6 @@ fn dig(
     }
 }
 
-/// The shovel as it digs the others: only its fortune counts, as in the original.
 fn without_silk_touch(shovel: &ItemStack) -> ItemStack {
     let fortune = level_of(&shovel.enchantments(), FORTUNE);
     let mut levels = Compound::default();
@@ -413,7 +385,6 @@ fn without_silk_touch(shovel: &ItemStack) -> ItemStack {
     tool
 }
 
-/// Lays blocks of the kind clicked from the inventory; whether there was any.
 fn lay(host: &mut dyn ServerHost, event: &UseOnEvent<'_>) -> Option<bool> {
     let player = host.player(event.player)?;
     let level = player.entity().level(&*host)?;
@@ -482,7 +453,6 @@ fn is_free(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
     })
 }
 
-/// Puts the block there, joined to its neighbours. False where it cannot stay.
 fn put(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], state: BlockState) -> bool {
     let joined = level
         .update_from_neighbour_shapes_typed(host, pos, state)
@@ -491,7 +461,6 @@ fn put(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], state: BlockSt
     joined.block() == state.block() && level.set_block(host, pos, joined, flags) == Ok(true)
 }
 
-/// The first main slot with that item, and what is in it. One with contents of its own is left alone.
 fn find(host: &mut dyn ServerHost, player: PlayerRef, item: ItemKey) -> Option<(u32, ItemStack)> {
     let player = player.uuid();
     (0..36).find_map(|slot: u32| {
@@ -512,18 +481,17 @@ struct Growth;
 #[mod_api::horizon_part]
 impl ItemPart for Growth {
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
-        // The original has no off hand.
         if event.hand != Hand::Main {
             return None;
         }
-        // Sneaking it is a plain hoe, which the game itself does.
+
         let did = match host {
             HostSide::Client(host) => {
                 let player = host.player(event.player)?;
                 if player.is_secondary_use_active(&*host)? {
                     return None;
                 }
-                // Only the server knows whether anything is done; it swings the arm then.
+
                 false
             }
             HostSide::Server(host) => {
@@ -542,7 +510,6 @@ impl ItemPart for Growth {
     }
 }
 
-/// Tills the 3x3, or where nothing can be tilled grows what was clicked; whether it did either.
 fn tends(host: &mut dyn ServerHost, player: PlayerRef, event: &UseOnEvent<'_>) -> Option<bool> {
     let level = player.entity().level(&*host)?;
     if player.may_build(&*host) != Some(true) {
@@ -575,7 +542,6 @@ fn tends(host: &mut dyn ServerHost, player: PlayerRef, event: &UseOnEvent<'_>) -
     Some(true)
 }
 
-/// Tills one block as any hoe does, for the same wear. `None`: it cannot be tilled.
 fn till(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -590,7 +556,7 @@ fn till(
     if level.set_block(host, pos, tilled.state, flags) != Ok(true) {
         return None;
     }
-    // The roots in rooted dirt.
+
     if let Some(table) = &tilled.loot {
         let drops = level.roll_loot(host, table, point, Some(event.stack), Some(player.entity()));
         for stack in drops.ok().flatten().unwrap_or_default() {
@@ -604,7 +570,6 @@ fn till(
     Some(())
 }
 
-/// Grows the plant or the sapling there. The wear it costs and its sparkles, or `None` where nothing grows.
 fn grow(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -622,7 +587,7 @@ fn grow(
         return Some((growth::BONE_MEAL_WEAR, growth::BONE_MEAL_SPARKLES));
     }
     let sapling = growth::grows(&block, hoe.damage())?;
-    // Paid for also where the tree does not fit, as in the original.
+
     match sapling {
         Sapling::Greatwood => grow_greatwood(host, level, pos),
         Sapling::Silverwood => grow_silverwood(host, level, pos),
@@ -642,33 +607,29 @@ fn sound(
     level.play_sound(host, id, at, SoundSource::Blocks, volume, pitch);
 }
 
-/// A random number in 0..1 from the level.
 fn roll(host: &mut dyn ServerHost, level: LevelRef) -> f32 {
     let roll = level.with_random(host, |random| random.next_float());
     roll.unwrap_or(0.5)
 }
 
-/// The players whose sweep strikes now: its own blows sweep no further.
 static SWEEPING: Mutex<Vec<u128>> = Mutex::new(Vec::new());
-/// Sweeps the engine would not run inside the blow (a guest's turn), for the level's tick.
+
 static WAITING: Mutex<Vec<Sweep>> = Mutex::new(Vec::new());
-/// How often a waiting sweep is tried, in the ticks of the part of the level that holds the player.
+
 const SWEEP_TRIES: u32 = 20;
-/// How long it waits for that part.
+
 const SWEEP_WAIT: Duration = Duration::from_secs(5);
 
-/// The other blows of one with the Sword of the Zephyr.
 struct Sweep {
     player: u128,
     victims: Vec<EntityRef>,
-    /// The charge of the blow itself; none of the others is weaker.
+
     charge: Option<i32>,
     tries: u32,
     since: Instant,
 }
 
 impl Sweep {
-    /// Strikes with the engine's own attack and keeps those it must be asked for again.
     fn strike(&mut self, host: &mut dyn ServerHost) {
         let player = host.player(self.player);
         let Some(player) = player.filter(|player| holds_zephyr(&*host, *player)) else {
@@ -701,14 +662,12 @@ fn sweeping() -> MutexGuard<'static, Vec<u128>> {
     SWEEPING.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Takes the sweeps of the players that this part of the level holds. The others stay for theirs, for a while.
 fn take_sweeps(waiting: &mut Vec<Sweep>, held: impl Fn(u128) -> bool) -> Vec<Sweep> {
     let here = waiting.extract_if(.., |sweep| held(sweep.player)).collect();
     waiting.retain(|sweep| sweep.since.elapsed() < SWEEP_WAIT);
     here
 }
 
-/// `level_tick_post`: the sweeps that could not run at once.
 pub fn tick(host: &mut dyn ServerHost) {
     let sweeps = take_sweeps(&mut waiting(), |player| held::holds_player(&*host, player));
     for mut sweep in sweeps {
@@ -720,7 +679,6 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     waiting().clear();
     sweeping().clear();
@@ -733,7 +691,6 @@ fn holds_zephyr(host: &dyn Host, player: PlayerRef) -> bool {
     held.is_some_and(|held| held.item().id(host) == zephyr::SWORD)
 }
 
-/// `sweep_attack`: the Sword of the Zephyr sweeps in its own way, never in the game's. True to cancel.
 pub fn sweeps(host: HostSide<'_>, event: &mut SweepAttackEvent<'_>) -> bool {
     let ours = match host {
         HostSide::Client(host) => host
@@ -749,7 +706,6 @@ pub fn sweeps(host: HostSide<'_>, event: &mut SweepAttackEvent<'_>) -> bool {
     ours
 }
 
-/// Everything alive close to the target, but the player's own golems and pets.
 fn swept(host: &mut dyn ServerHost, player: PlayerRef, target: EntityRef) -> Vec<EntityRef> {
     let (Some(level), Some(body)) = (target.level(&*host), target.bounding_box(&*host)) else {
         return Vec::new();
@@ -790,7 +746,6 @@ impl ItemPart for Zephyr {
         *event.animation = UseAnimation::Block;
     }
 
-    /// The server's half of the wind; the holder's own client does the rest in `client_tick`.
     fn on_use_tick(&self, host: HostSide<'_>, event: &mut OnUseTickEvent<'_>) {
         if let HostSide::Server(host) = host
             && event.entity.is_none()
@@ -838,7 +793,6 @@ fn sweep(host: &mut dyn ServerHost, player: PlayerRef, target: EntityRef) {
     }
 }
 
-/// A tick of the held sword: a shorter fall, everything near driven off, the sound and the wear.
 fn blow(host: &mut dyn ServerHost, player: PlayerRef, remaining: i32) {
     let me = player.entity();
     let fall = me.fall_distance(&*host);
@@ -877,20 +831,17 @@ fn drive_off(host: &mut dyn ServerHost, holder: [f64; 3], entity: EntityRef) -> 
     let push = zephyr::push(holder, entity.position(&*host)?);
     let living = host.living(entity);
     if let Some(player) = living.and_then(|living| living.player(&*host)) {
-        // Their own client moves them, and is told of the push.
         if player.is_spectator(&*host) != Some(true) {
             entity.push(host, push);
         }
         return Some(());
     }
-    // Not `push`, which would knock a painting off its wall.
+
     let speed = entity.velocity(&*host)?;
     entity.set_velocity(host, std::array::from_fn(|i| speed[i] + push[i]));
     Some(())
 }
 
-/// `client_tick_post`: slows the fall of this client's player and winds smoke around them. The server cannot do
-/// the first, and no client is told what the other players hold up.
 pub fn client_tick(host: &mut dyn ClientHost) {
     drift(host);
 }

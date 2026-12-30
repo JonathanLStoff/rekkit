@@ -1,13 +1,3 @@
-//! Regeneration of old chunks (`EventHandler:176-191`, `WorldTicker:44-70`, `ThaumcraftWorldGenerator`), and the
-//! operator command `generate`, which runs one step of it on one chunk.
-//!
-//! Each chunk carries the `regen_key` it was last generated under. One that is loaded with another key, or none,
-//! is queued when a switch is on, and the level's tick runs the steps switched on, from the chunk's own seed. It
-//! keeps its old mark until then, so one that leaves first is queued again when it comes back.
-//!
-//! The sites and nodes are the steps of `queue.rs`. Trees, flowers and ores are engine features: where they go
-//! is rolled here, what they roll inside themselves uses the level's random.
-
 use std::ops::RangeInclusive;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -24,18 +14,16 @@ use super::nodes;
 use super::queue::{self, NewChunk};
 use crate::glue::config;
 
-/// The most chunks worked off in a tick of a level.
 const PER_TICK: usize = 10;
-/// A biome with trees: the roll comes before the place, whose biome is asked after it.
+
 const WOODED: &str = "minecraft:plains";
-/// The biome of the cinderpearl, as in its biome modifier, and one chunk of it in how many has a patch.
+
 const CINDERPEARL_BIOME: &str = "minecraft:desert";
 const CINDERPEARL_ODDS: u64 = 30;
 const ORE_TRIES: usize = 15;
 const VEIN_TRIES: usize = 8;
 const COMMAND: &str = "generate <x:integer> <z:integer> <step:word>";
 
-/// The key a chunk was last generated under. A chunk without it was made before the mod came.
 static KEY: AttachmentType<String> = AttachmentType {
     namespace: "thaumrust_3",
     name: "regen_key",
@@ -51,13 +39,11 @@ static KEY: AttachmentType<String> = AttachmentType {
     sync: false,
 };
 
-/// The chunks to regenerate, of every level, oldest first.
 static QUEUE: Mutex<Queue<()>> = Mutex::new(Queue(Vec::new()));
 static LEFT: Left = Left::new();
-/// The steps that commands asked for.
+
 static ORDERS: Mutex<Queue<Step>> = Mutex::new(Queue(Vec::new()));
 
-/// A step of `generateSurface`, in its order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Step {
     Trees = 1,
@@ -78,7 +64,6 @@ impl Step {
         Step::Infused,
     ];
 
-    /// Its name in the command.
     fn name(self) -> &'static str {
         match self {
             Step::Trees => "trees",
@@ -101,7 +86,6 @@ impl Step {
         }
     }
 
-    /// Whether a dimension's chunks get it at all.
     fn runs_in(self, dimension: &str, flat: bool) -> bool {
         match dimension {
             "minecraft:the_nether" => self == Step::Aura,
@@ -110,8 +94,6 @@ impl Step {
         }
     }
 
-    /// The chunks that must be loaded, from its own on each axis. The engine places a feature only with the
-    /// eight chunks around it; a mound can end two chunks on.
     fn reach(self) -> RangeInclusive<i32> {
         match self {
             Step::Structures => -1..=2,
@@ -125,17 +107,15 @@ impl Step {
     }
 }
 
-/// The steps switched on.
 fn switched_on(config: &Config) -> Vec<Step> {
     let on = |step: &Step| step.is_on(config);
     Step::ALL.into_iter().filter(on).collect()
 }
 
-/// What a chunk that comes into the world needs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Arrival {
     Nothing,
-    /// The current key. The original marks every chunk it saves, so with every switch off too.
+
     Mark,
     Regenerate,
 }
@@ -150,7 +130,6 @@ fn arrival(new: bool, mark: Option<&str>, config: &Config) -> Arrival {
     }
 }
 
-/// Chunks by dimension, each with what is to be done there.
 struct Queue<T>(Vec<(String, [i32; 2], T)>);
 
 impl<T> Queue<T> {
@@ -163,12 +142,10 @@ impl<T> Queue<T> {
             .retain(|(at, one, _)| at != dimension || *one != chunk);
     }
 
-    /// Takes the next chunks of a dimension that are `ready`.
     fn take(&mut self, dimension: &str, ready: impl Fn([i32; 2]) -> bool) -> Vec<([i32; 2], T)> {
         self.take_for(dimension, |chunk, _| ready(chunk))
     }
 
-    /// [`Self::take`], where it also depends on what is to be done.
     fn take_for(
         &mut self,
         dimension: &str,
@@ -188,7 +165,6 @@ fn lock<T>(of: &Mutex<T>) -> MutexGuard<'_, T> {
     of.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// `chunk_load`.
 pub fn chunk_loaded(host: &mut dyn ServerHost, event: &ChunkLoadEvent<'_>) {
     let holder = Holder::Chunk(event.chunk);
     let read = KEY.get_existing(host, holder);
@@ -219,12 +195,10 @@ pub fn chunk_loaded(host: &mut dyn ServerHost, event: &ChunkLoadEvent<'_>) {
     }
 }
 
-/// True if it is marked.
 fn set_mark(host: &mut dyn ServerHost, chunk: [i32; 2], config: &Config) -> bool {
     match KEY.set(host, Holder::Chunk(chunk), config.regen_key.clone()) {
         Ok(_) => true,
         Err(error) => {
-            // One that is gone is asked again when it comes back.
             if !marks::is_gone(&error) {
                 log::error!("chunk {chunk:?} was not marked with the regen_key: {error:?}");
             }
@@ -233,7 +207,6 @@ fn set_mark(host: &mut dyn ServerHost, chunk: [i32; 2], config: &Config) -> bool
     }
 }
 
-/// `chunk_unload`: its old mark brings the chunk back.
 pub fn chunk_unloaded(event: &ChunkUnloadEvent<'_>) {
     lock(&QUEUE).remove(event.dimension, event.chunk);
     let orders = lock(&ORDERS).take(event.dimension, |chunk| chunk == event.chunk);
@@ -242,14 +215,12 @@ pub fn chunk_unloaded(event: &ChunkUnloadEvent<'_>) {
     }
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     lock(&QUEUE).0.clear();
     LEFT.clear();
     lock(&ORDERS).0.clear();
 }
 
-/// `level_tick_post` on a server.
 pub fn tick(host: &mut dyn ServerHost) {
     if lock(&QUEUE).0.is_empty() && lock(&ORDERS).0.is_empty() {
         return;
@@ -258,7 +229,7 @@ pub fn tick(host: &mut dyn ServerHost) {
     let Some(level) = host.level(dimension) else {
         return;
     };
-    // One whose chunks another part of the level holds waits for that part's tick.
+
     let orders = lock(&ORDERS).take_for(dimension, |chunk, step| {
         step.has_room(chunk, |chunk| is_loaded(host, level, chunk))
     });
@@ -274,7 +245,6 @@ pub fn tick(host: &mut dyn ServerHost) {
         steps.iter().all(fits)
     });
     for (chunk, ()) in ready {
-        // Marked first: a step that fails must not run again and again.
         if set_mark(host, chunk, config) {
             let new = NewChunk::again(host, level, chunk, false);
             run(host, dimension, &new, &steps);
@@ -286,7 +256,6 @@ fn is_loaded(host: &dyn ServerHost, level: LevelRef, [x, z]: [i32; 2]) -> bool {
     level.is_loaded(host, [x * 16, 64, z * 16])
 }
 
-/// The first two `nextLong` of a `java.util.Random`.
 fn java_longs(seed: i64) -> [i64; 2] {
     const MULTIPLIER: u64 = 0x5_DEEC_E66D;
     const MASK: u64 = (1 << 48) - 1;
@@ -298,7 +267,6 @@ fn java_longs(seed: i64) -> [i64; 2] {
     std::array::from_fn(|_| (next() << 32).wrapping_add(next()))
 }
 
-/// The seed of a chunk's world generation (`WorldTicker:55-59`).
 fn chunk_seed(world: i64, [x, z]: [i32; 2]) -> i64 {
     let [for_x, for_z] = java_longs(world).map(|long| long >> 3);
     for_x
@@ -307,7 +275,6 @@ fn chunk_seed(world: i64, [x, z]: [i32; 2]) -> i64 {
         ^ world
 }
 
-/// A step has its own generator, so that what it makes does not depend on the other switches.
 fn step_rng(world: i64, chunk: [i32; 2], step: Step) -> XorShift64 {
     let own = (step as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15);
     let mut mixed = (chunk_seed(world, chunk) as u64).wrapping_add(own);
@@ -316,7 +283,6 @@ fn step_rng(world: i64, chunk: [i32; 2], step: Step) -> XorShift64 {
     XorShift64::new(mixed ^ (mixed >> 31))
 }
 
-/// The steps that a new chunk gets here and not from its features.
 fn native_steps(flat: bool) -> &'static [Step] {
     match ore_source(flat) {
         OreSource::Native => &[Step::Cinnabar, Step::Amber, Step::Infused],
@@ -324,15 +290,13 @@ fn native_steps(flat: bool) -> &'static [Step] {
     }
 }
 
-/// The ores of a new chunk of a flat world.
 pub fn new_chunk(host: &mut dyn ServerHost, dimension: &str, new: &NewChunk) {
     run(host, dimension, new, native_steps(new.flat));
 }
 
-/// Runs those of the steps that the dimension has.
 fn run(host: &mut dyn ServerHost, dimension: &str, new: &NewChunk, steps: &[Step]) {
     let seed = new.level.seed(host).unwrap_or(0);
-    // A node of a site or a structure keeps the random one away.
+
     let mut has_node = false;
     for step in steps {
         if !step.runs_in(dimension, new.flat) {
@@ -355,18 +319,15 @@ fn run(host: &mut dyn ServerHost, dimension: &str, new: &NewChunk, steps: &[Step
     }
 }
 
-/// A column of the chunk, `[x, z]` in blocks.
 fn column(rng: &mut XorShift64, chunk: [i32; 2]) -> [i32; 2] {
     chunk.map(|c| c * 16 + rng.below(16) as i32)
 }
 
-/// The y over the highest block of a column that stops movement or is a fluid, leaves too.
 fn surface(host: &dyn ServerHost, [x, z]: [i32; 2]) -> Option<i32> {
     let heights = host.surface_heights(host.dimension(), &[(x, z)], Heightmap::MotionBlocking);
     heights.ok()?.first().copied()?
 }
 
-/// A tree now and then, and in a desert a patch of cinderpearl.
 fn trees(host: &mut dyn ServerHost, new: &NewChunk, rng: &mut XorShift64) {
     if let Some(tree) = chunk_tree(rng, new.flat, WOODED)
         && let Some((pos, biome)) = ground(host, new, rng)
@@ -387,7 +348,6 @@ fn trees(host: &mut dyn ServerHost, new: &NewChunk, rng: &mut XorShift64) {
     }
 }
 
-/// A place on the surface of the chunk, and its biome.
 fn ground(
     host: &dyn ServerHost,
     new: &NewChunk,
@@ -406,7 +366,7 @@ fn ores(host: &mut dyn ServerHost, new: &NewChunk, step: Step, rng: &mut XorShif
     };
     for _ in 0..tries {
         let pos = ore_try(rng, new.chunk, step, |column| surface(host, column));
-        // A try under the world hits nothing; the engine would refuse it.
+
         if let Some(pos) = pos
             && new.level.block(host, pos).is_some()
         {
@@ -415,7 +375,6 @@ fn ores(host: &mut dyn ServerHost, new: &NewChunk, step: Step, rng: &mut XorShif
     }
 }
 
-/// Where a try for an ore goes. None if its surface cannot be read.
 fn ore_try(
     rng: &mut XorShift64,
     chunk: [i32; 2],
@@ -424,7 +383,6 @@ fn ore_try(
 ) -> Option<[i32; 3]> {
     let [x, z] = column(rng, chunk);
     let y = match step {
-        // A fifth of the original's world height.
         Step::Cinnabar => rng.below(256 / 5) as i32,
         Step::Amber => {
             let depth = 5 + rng.below(25) as i32;
@@ -441,13 +399,11 @@ fn place(host: &mut dyn ServerHost, level: LevelRef, feature: &str, pos: [i32; 3
     }
 }
 
-/// `register_commands`.
 pub fn commands(event: &mut RegisterCommandsEvent<'_>) {
     let command = Command::op(&format!("{MOD_ID} {COMMAND}"), 2);
     event.commands.push(command);
 }
 
-/// Runs a `generate` command; false if it is another one.
 pub fn run_command(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> bool {
     let command = &event.command;
     let words: Vec<&str> = command.literals.iter().map(String::as_str).collect();
@@ -465,7 +421,6 @@ pub fn run_command(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) ->
     true
 }
 
-/// The chunk and the step of a command, which gives a position in blocks.
 fn order(arguments: &[CommandArgument]) -> Result<([i32; 2], Step), String> {
     let value = |name: &str| {
         let argument = arguments.iter().find(|argument| argument.name == name);
@@ -486,7 +441,6 @@ fn order(arguments: &[CommandArgument]) -> Result<([i32; 2], Step), String> {
     Ok(([chunk("x")?, chunk("z")?], step))
 }
 
-/// Leaves the step to the next tick of the level, as only a ticking level can be generated in.
 fn ask(host: &mut dyn ServerHost, chunk: [i32; 2], step: Step) -> Result<String, String> {
     let dimension = host.dimension();
     let level = host.level(dimension).ok_or("The level is not loaded")?;
@@ -561,7 +515,7 @@ mod tests {
         assert_eq!(arrival(false, None, &on), Arrival::Regenerate);
         assert_eq!(arrival(false, Some("one"), &on), Arrival::Regenerate);
         assert_eq!(arrival(false, Some("two"), &on), Arrival::Nothing);
-        // A new one has just been generated.
+
         assert_eq!(arrival(true, None, &on), Arrival::Mark);
 
         let off = config("two", &[]);
@@ -593,7 +547,7 @@ mod tests {
         };
         assert_eq!(take(OVERWORLD, |_| true), Vec::from_iter(0..10));
         assert_eq!(take(NETHER, |_| true), [7]);
-        // One whose surroundings are missing waits, and does not hold up the others.
+
         let rest: Vec<i32> = (10..21).filter(|x| *x != 12).collect();
         assert_eq!(take(OVERWORLD, |[x, _]| x != 12), rest);
         assert_eq!(take(OVERWORLD, |_| true), [12, 21, 22, 23, 24]);
@@ -635,7 +589,6 @@ mod tests {
 
     #[test]
     fn a_chunks_seed_is_that_of_its_world_generation() {
-        // What Java gives for `new Random(0)`.
         assert_eq!(
             java_longs(0),
             [-4_962_768_465_676_381_896, 4_437_113_781_045_784_766]
@@ -665,7 +618,6 @@ mod tests {
     fn ores_go_to_the_originals_depths_in_their_own_chunk() {
         for (step, lowest, highest) in [
             (Step::Cinnabar, 0, 50),
-            // 5 to 29 under a surface at 70.
             (Step::Amber, 41, 65),
             (Step::Infused, 0, 59),
         ] {
@@ -694,7 +646,7 @@ mod tests {
                 })
                 .count()
         };
-        // Of 40000: 400 and 1980.
+
         let silverwoods = count(ChunkTree::Silverwood);
         assert!((320..480).contains(&silverwoods), "{silverwoods}");
         let greatwoods = count(ChunkTree::Greatwood);

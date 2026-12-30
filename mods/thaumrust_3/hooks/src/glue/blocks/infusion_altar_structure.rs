@@ -1,8 +1,3 @@
-//! The infusion altar's shape: a casting wand makes it of four arcane stones, and it turns back when a part goes.
-//!
-//! The altar's block entity belongs to `infusion_altar`. It asks [`first`] which part holds the slots, and calls
-//! [`throw_out`] when that part is removed.
-
 use crate::glue::items::casting_wand;
 use crate::glue::{net_effects, research};
 use mod_api::*;
@@ -25,7 +20,6 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// The part of an altar that stands at `pos`.
 fn part(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<Part> {
     if level.block(host, pos)?.id(host) != ALTAR {
         return None;
@@ -33,13 +27,11 @@ fn part(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<Part> {
     Part::from_name(&level.block_property(host, pos, PART)?)
 }
 
-/// The north-west part, which holds the slots, of the altar that has any part at `pos`.
 pub fn first(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<[i32; 3]> {
     let first = part(host, level, pos)?.first(pos);
     (part(host, level, first) == Some(Part::NorthWest)).then_some(first)
 }
 
-/// For the block entity's `pre_remove_side_effects`: drops the grid and the wand, never the result.
 pub fn throw_out(event: &mut PreRemoveSideEffectsEvent<'_>) {
     event.drops.extend(thrown(&event.entity.items));
 }
@@ -50,14 +42,13 @@ fn is_stone(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
         .is_some_and(|block| block.id(host) == STONE)
 }
 
-/// `WandManager#createInfusionWorkbench`. None when nothing was made.
 fn make_altar(host: &mut dyn ServerHost, click: &BlockClick<'_>) -> Option<()> {
     let level = host.level(click.dimension.key().id())?;
     if !is_stone(host, level, click.pos) || !research::is_complete(host, click.player, RESEARCH) {
         return None;
     }
     let player = host.player(click.player)?;
-    // Before the vis is paid: without its states there is nothing to make.
+
     let mut states = Vec::with_capacity(Part::ALL.len());
     for part in Part::ALL {
         states.push((part, host.block_state_id(&part.state())?));
@@ -70,7 +61,7 @@ fn make_altar(host: &mut dyn ServerHost, click: &BlockClick<'_>) -> Option<()> {
         fits(*first, |pos| is_stone(host, level, pos))
             && casting_wand::spend(host, player, &wand, VIS)
     })?;
-    // Without telling the neighbours: a part that hears of a change before all four stand turns back.
+
     for (part, state) in states {
         let pos = part.at(first);
         if let Err(error) = level.set_block(host, pos, state, BlockUpdateFlags::CLIENTS) {
@@ -89,7 +80,6 @@ fn make_altar(host: &mut dyn ServerHost, click: &BlockClick<'_>) -> Option<()> {
     Some(())
 }
 
-/// A casting wand used on arcane stone (`ItemWandCasting#onItemUseFirst`).
 struct OnStone;
 
 #[mod_api::horizon_part]
@@ -102,7 +92,6 @@ impl ItemPart for OnStone {
         make_altar(host, event.click).map(|()| InteractionResult::SuccessServer)
     }
 
-    /// Ends the click on the client too, where it can make an altar, so that the off hand is not used after it.
     fn use_on(&self, host: HostSide<'_>, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Client(host) = host else {
             return None;
@@ -117,9 +106,7 @@ impl ItemPart for OnStone {
     }
 }
 
-/// What the altar's part sees at a place.
 fn cell(level: &dyn LevelHost, pos: [i32; 3]) -> Cell {
-    // An unloaded place reads as air.
     if !level.is_loaded(pos) {
         return Cell::Unknown;
     }
@@ -130,7 +117,6 @@ fn cell(level: &dyn LevelHost, pos: [i32; 3]) -> Cell {
     part.map_or(Cell::Other, Cell::Part)
 }
 
-/// Smoke and a fizz where a part turned back.
 fn fizzle(level: &mut dyn LevelWriteHost, pos: [i32; 3]) {
     let Some(mut random) = level.random() else {
         return;
@@ -154,8 +140,6 @@ struct Formed;
 
 #[mod_api::horizon_part]
 impl BlockPart for Formed {
-    /// `BlockInfusionWorkbench:145-196`. The stone's own update tells the parts beside it, so the far corner
-    /// follows.
     fn neighbor_changed_v2(
         &self,
         level: &mut dyn LevelWriteHost,
@@ -163,7 +147,7 @@ impl BlockPart for Formed {
     ) {
         let BlockPos { x, y, z } = event.pos;
         let pos = [x, y, z];
-        // As it is now: an update before this one may have turned it back already.
+
         let Cell::Part(part) = cell(level, pos) else {
             return;
         };

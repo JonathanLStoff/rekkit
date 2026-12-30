@@ -1,8 +1,3 @@
-//! Greatwood and silverwood saplings in the game: where they stand, when they fall off, and the trees they become.
-//!
-//! [`grow_greatwood`] and [`grow_silverwood`] are the growth alone, without chance or light: the elemental hoe calls
-//! them too. A random tick can neither drop a block nor reach the aura, so it only queues: the level's tick acts.
-
 use std::sync::{Mutex, OnceLock};
 
 use mod_api::*;
@@ -19,11 +14,10 @@ use super::held::{self, Queue};
 use super::{magical_flowers, magical_trees};
 use crate::glue::aura;
 
-/// The blocks a tree looks at and is made of.
 struct Blocks {
     saplings: [BlockKey; 2],
     air: [BlockKey; 3],
-    /// Grass and dirt: farmland carries a sapling, but no tree.
+
     tree_soil: [BlockKey; 2],
     logs: [BlockKey; 2],
     leaves: [BlockKey; 2],
@@ -33,13 +27,11 @@ static BLOCKS: OnceLock<Blocks> = OnceLock::new();
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Due {
-    /// Its soil or its light is gone.
     Falls,
-    /// The random tick's roll was lucky.
+
     Grows,
 }
 
-/// What the random ticks left for the level's tick.
 static DUE: Mutex<Queue<(Sapling, Due)>> = Mutex::new(Queue::new());
 
 pub fn register(r: &mut dyn Registrar) {
@@ -58,16 +50,13 @@ pub fn register(r: &mut dyn Registrar) {
     });
 }
 
-/// `server_stopped`, for the flowers and the trees too.
 pub fn stopped() {
     held::lock(&DUE).clear();
     magical_flowers::stopped();
     magical_trees::stopped();
 }
 
-/// `level_tick_post` on a server: what the random ticks of this level found.
 pub fn tick(host: &mut dyn ServerHost) {
-    // The aura is that of the level the host is in, so the other levels' wait for their own tick.
     let (Some(level), Some(blocks)) = (host.level(host.dimension()), BLOCKS.get()) else {
         return;
     };
@@ -92,7 +81,6 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// Whether the light above a sapling is enough at this hour.
 fn lit(host: &dyn Host, level: LevelRef, [x, y, z]: [i32; 3]) -> bool {
     let above = [x, y + 1, z];
     let light = |layer| level.brightness(host, layer, above).unwrap_or(0);
@@ -100,7 +88,6 @@ fn lit(host: &dyn Host, level: LevelRef, [x, y, z]: [i32; 3]) -> bool {
     bright_enough(light(LightLayer::Block), light(LightLayer::Sky), darken)
 }
 
-/// Makes the sapling at `pos` a greatwood, never one with spiders. False, and nothing changed, where it does not fit.
 pub fn grow_greatwood(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> bool {
     let Some(tree) =
         rng(host, level).and_then(|mut rng| shape(host, level, Sapling::Greatwood, pos, &mut rng))
@@ -111,8 +98,6 @@ pub fn grow_greatwood(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3])
     true
 }
 
-/// Makes the sapling at `pos` a silverwood with a pure node, paid for by the nodes around it. False, and nothing
-/// changed or paid, where it does not fit or they have too little. `level` is the one the host is in.
 pub fn grow_silverwood(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> bool {
     let Some(mut rng) = rng(host, level) else {
         return false;
@@ -133,13 +118,11 @@ pub fn grow_silverwood(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]
     true
 }
 
-/// A generator for one tree, seeded by the level's.
 fn rng(host: &mut dyn ServerHost, level: LevelRef) -> Option<XorShift64> {
     let seed = level.with_random(host, |random| random.next_long())?;
     Some(XorShift64::new(seed as u64))
 }
 
-/// The tree that fits at `pos`, where the sapling itself is not in the way.
 fn shape(
     host: &dyn Host,
     level: LevelRef,
@@ -201,7 +184,6 @@ struct Plant {
 }
 
 impl Plant {
-    /// Whether the block under `pos` is its soil; `None` where it is not loaded.
     fn on_soil(&self, level: &(impl LevelHost + ?Sized), [x, y, z]: [i32; 3]) -> Option<bool> {
         let below = [x, y - 1, z];
         if !level.is_loaded(below) {
@@ -210,7 +192,6 @@ impl Plant {
         Some(self.soils.contains(&level.block_state(below)?.block()))
     }
 
-    /// Whether the one at `pos` has lost its soil or its light. Here the hour does not count.
     fn withers(&self, level: &(impl LevelHost + ?Sized), pos: [i32; 3]) -> bool {
         self.on_soil(level, pos).is_some_and(|on_soil| {
             let light = level.raw_brightness(pos, 0);
@@ -229,20 +210,18 @@ impl BlockPart for Plant {
         Some(self.soils.contains(&event.ground.block()))
     }
 
-    /// Planting asks only for the soil, on both sides.
     fn can_survive(&self, level: &dyn LevelHost, event: &mut CanSurviveEvent) -> Option<bool> {
         let BlockPos { x, y, z } = event.pos;
         self.on_soil(level, [x, y, z])
     }
 
-    /// Air makes the game break the sapling with its drops.
     fn update_shape(
         &self,
         level: &mut dyn LevelTicksHost,
         event: &mut UpdateShapeEvent,
     ) -> Option<BlockState> {
         let BlockPos { x, y, z } = event.pos;
-        // Asked before it is in the world too: `can_survive` answers for that.
+
         let placed = level.block_state([x, y, z])?;
         if placed.block() != event.state.block() || !self.withers(level, [x, y, z]) {
             return None;
@@ -250,7 +229,6 @@ impl BlockPart for Plant {
         level.block_state_id("minecraft:air")
     }
 
-    /// Always cancelled: the oak sapling it is made from would grow an oak.
     fn random_tick(&self, level: &mut dyn LevelWriteHost, event: &mut RandomTickEvent) -> Flow {
         let BlockPos { x, y, z } = event.pos;
         let odds = self.sapling.growth_odds();
@@ -266,7 +244,6 @@ impl BlockPart for Plant {
         Flow::Cancel
     }
 
-    /// The oak's bone meal does nothing here, and none is used up.
     fn is_valid_bonemeal_target(
         &self,
         _: LevelSide,

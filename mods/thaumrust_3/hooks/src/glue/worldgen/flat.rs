@@ -1,6 +1,3 @@
-//! The placement `not_flat`: keeps a placed feature out of flat worlds. The cinderpearl does not grow there, and
-//! the ores come from `regen::new_chunk` instead, which does not depend on the world's features being on.
-
 use mod_api::*;
 use tc::worldgen::flat::{OreSource, ore_source, plants_generate};
 

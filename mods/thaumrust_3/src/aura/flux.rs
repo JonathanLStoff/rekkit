@@ -1,23 +1,12 @@
-//! Flux held by aura nodes (`AuraManager`, `AuraCalculationThread#checkFlux`):
-//! how it gets there, and the events it sets off.
-//!
-//! An event goes in three steps. [`roll_event`] says whether a node has one,
-//! [`FluxEvent::action`] what it does, and once the caller has done that in the
-//! world, [`pay`] takes its cost. An event that did not work costs nothing.
-
 use rekkit_core::util::XorShift64;
 
 use super::node::{AuraNode, AuraNodes, NodeChange, NodeType};
 use crate::aspects::{aspect::Aspect, list::AspectList};
 
-/// [`roll_event`] rolls below this for each aspect.
 const EVENT_ROLL: u64 = 2500;
 
-/// The most creatures one [`Action::Effect`] reaches.
 pub const EFFECT_CREATURES: usize = 3;
 
-/// What [`random_flux`] picks from when it takes neither the biome's aspect nor
-/// `Flux`. An aspect listed twice is twice as likely.
 const RANDOM_ASPECTS: [Aspect; 20] = [
     Aspect::Wind,
     Aspect::Wind,
@@ -41,8 +30,6 @@ const RANDOM_ASPECTS: [Aspect; 20] = [
     Aspect::Weather,
 ];
 
-/// Gives spilled aspects to the nearest loaded node that serves the position
-/// (`addFluxToClosest`) and returns its key. With no such node they are lost.
 pub fn spill(
     nodes: &mut AuraNodes,
     pos: [f64; 3],
@@ -64,7 +51,6 @@ pub fn spill(
     Some(key)
 }
 
-/// A change of a node's flux alone.
 pub fn flux_change(flux: AspectList) -> NodeChange {
     NodeChange {
         flux,
@@ -72,8 +58,6 @@ pub fn flux_change(flux: AspectList) -> NodeChange {
     }
 }
 
-/// Random flux to add to a node (`addRandomFlux`): each try has a chance of 1 in
-/// 5 to give 1 of something. `biome` is the aspect of the biome at the node.
 pub fn random_flux(rng: &mut XorShift64, biome: Aspect, tries: u32) -> AspectList {
     let mut flux = AspectList::new();
     for _ in 0..tries {
@@ -90,9 +74,6 @@ pub fn random_flux(rng: &mut XorShift64, biome: Aspect, tries: u32) -> AspectLis
     flux
 }
 
-/// The change that takes random flux from a node (`removeRandomFlux`): each try
-/// has a chance of 1 in 5 to take 1. As in the original only the node's first
-/// aspect ever goes.
 pub fn random_removal(rng: &mut XorShift64, held: &AspectList, tries: u32) -> AspectList {
     let mut flux = AspectList::new();
     if let Some((aspect, amount)) = held.iter().next() {
@@ -105,14 +86,11 @@ pub fn random_removal(rng: &mut XorShift64, held: &AspectList, tries: u32) -> As
     flux
 }
 
-/// The average amount of the aspects in a list, rounded down; 0 if it is empty.
 pub fn average(flux: &AspectList) -> i32 {
     let total: i32 = flux.iter().map(|(_, amount)| amount).sum();
     total / (flux.len() as i32).max(1)
 }
 
-/// How a node's type changes its flux in one update; often not at all. `biome`
-/// is the aspect of the biome at the node.
 pub fn type_flux(rng: &mut XorShift64, node: &AuraNode, biome: Aspect) -> AspectList {
     let average = average(&node.flux).max(0) as u64;
     match node.kind {
@@ -138,7 +116,6 @@ pub enum EventSize {
 }
 
 impl EventSize {
-    /// The flux an event needs, and uses up if it works.
     pub const fn cost(self) -> i32 {
         match self {
             Self::Minor => 10,
@@ -147,7 +124,6 @@ impl EventSize {
         }
     }
 
-    /// What a roll below [`EVENT_ROLL`] gives with this much of an aspect.
     fn from_roll(roll: u64, amount: i32) -> Option<Self> {
         let size = match roll {
             0..=9 => Self::Minor,
@@ -165,8 +141,6 @@ pub struct FluxEvent {
     pub size: EventSize,
 }
 
-/// Rolls once for each aspect of a node, until one sets off an event
-/// (`checkFlux`).
 pub fn roll_event(rng: &mut XorShift64, flux: &AspectList) -> Option<FluxEvent> {
     flux.iter().find_map(|(aspect, amount)| {
         let size = EventSize::from_roll(rng.below(EVENT_ROLL), amount)?;
@@ -182,30 +156,26 @@ pub enum FluxMob {
     Witch,
 }
 
-/// What an event does in the world.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
-    /// A wisp of this aspect appears at the node.
     Wisp(Aspect),
-    /// Lightning strikes a creature near the node that is under the open sky.
+
     Lightning,
-    /// Up to [`EFFECT_CREATURES`] creatures near the node get this effect at its
-    /// first level, each for its own [`effect_ticks`].
+
     Effect(&'static str),
-    /// A creature appears, [`mob_spread`] away at most.
+
     Mob(FluxMob),
-    /// Bone meal works on the surface, [`growth_spread`] away at most.
+
     Growth,
-    /// Rain starts; does not work if it rains already.
+
     Rain,
-    /// A thunderstorm starts; does not work if it rains already.
+
     Thunderstorm,
-    /// Nothing happens, but the flux is used up.
+
     OnlyRemove,
 }
 
 impl FluxEvent {
-    /// What the event does; `None` if nothing, and then it costs nothing.
     pub fn action(self, rng: &mut XorShift64) -> Option<Action> {
         match self.size {
             EventSize::Minor if rng.below(3) == 0 => Some(Action::Wisp(self.aspect)),
@@ -225,7 +195,6 @@ impl FluxEvent {
     }
 }
 
-/// What a minor event does when it does not make a wisp.
 fn minor_action(aspect: Aspect) -> Option<Action> {
     Some(match aspect {
         Aspect::Pure => Action::OnlyRemove,
@@ -247,30 +216,23 @@ fn minor_action(aspect: Aspect) -> Option<Action> {
     })
 }
 
-/// Takes the cost of an event that worked from its node; false if the node is
-/// gone. A node that no longer has enough of the aspect keeps what it has.
 pub fn pay(nodes: &mut AuraNodes, key: u32, event: FluxEvent) -> bool {
     let cost = [(event.aspect, -event.size.cost())].into_iter().collect();
     nodes.change(key, &flux_change(cost))
 }
 
-/// How long an [`Action::Effect`] lasts for one creature.
 pub fn effect_ticks(rng: &mut XorShift64) -> u32 {
     100 + rng.below(200) as u32
 }
 
-/// The spread of [`Action::Mob`] around a node with this base, for [`offset`].
 pub const fn mob_spread(base: i32) -> i32 {
     base / 4 / 3
 }
 
-/// The spread of [`Action::Growth`] around a node with this base, for [`offset`].
 pub const fn growth_spread(base: i32) -> i32 {
     base / 8
 }
 
-/// A random distance from the node on one axis, less than `spread` either way.
-/// Without a spread it is 0; the original threw an exception there.
 pub fn offset(rng: &mut XorShift64, spread: i32) -> i32 {
     let Some(spread) = u64::try_from(spread).ok().filter(|&spread| spread > 0) else {
         return 0;
@@ -295,7 +257,6 @@ mod tests {
         true
     }
 
-    /// A store with one node that holds this flux.
     fn node_with(kind: NodeType, flux: &[(Aspect, i32)]) -> (AuraNodes, u32) {
         let mut nodes = AuraNodes::new();
         let key = nodes.register(100, kind, [0.0; 3]);
@@ -303,7 +264,6 @@ mod tests {
         (nodes, key)
     }
 
-    /// Asserts that `hits` of `runs` is about 1 in `one_in`.
     fn assert_chance(hits: usize, runs: usize, one_in: f64) {
         let expected = runs as f64 / one_in;
         assert!(
@@ -317,7 +277,7 @@ mod tests {
         let mut nodes = AuraNodes::new();
         let big = nodes.register(400, NodeType::Normal, [10.0, 0.0, 0.0]);
         let near = nodes.register(40, NodeType::Normal, [5.0, 0.0, 0.0]);
-        // The nearest of all, but it serves only 1 block.
+
         let weak = nodes.register(4, NodeType::Normal, [2.0, 0.0, 0.0]);
         let spilled = list(&[(Aspect::Fire, 7), (Aspect::Water, 0), (Aspect::Evil, -3)]);
 
@@ -497,7 +457,6 @@ mod tests {
         assert_eq!(roll_event(&mut rng, &list(&[])), None);
     }
 
-    /// The action of a minor event that makes no wisp, for every aspect.
     fn minor_table(aspect: Aspect) -> Option<Action> {
         const TABLE: &[(Action, &[Aspect])] = &[
             (Action::OnlyRemove, &[Aspect::Pure]),

@@ -1,6 +1,3 @@
-//! The dark bolts that fluxed aura nodes throw, for a player who wears the Goggles of Revealing
-//! (`GUITicker#tickEnd`, `FXLightningBolt` type 5).
-
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
@@ -13,24 +10,21 @@ use crate::glue::aura_sync::with_known;
 
 type Vec3 = [f64; 3];
 
-/// How many fluxed nodes spark, near or far.
 const MOST_NODES: usize = 10;
-/// A node with this much flux throws a bolt every tick.
+
 const FULL_FLUX: i32 = 1000;
-/// How far a bolt goes along each axis, at most.
+
 const REACH: f32 = 5.0;
-/// How far a bolt's start is seen, on fancy graphics; the engine has no fast ones.
+
 const SIGHT: f64 = 100.0;
 const SPEED: i32 = 5;
 const MULTIPLIER: f64 = 2.0;
 const DURATION: i32 = 10;
-/// The most quads of all bolts in one pass: with both passes, half of what the mods share in a view.
+
 const MOST_QUADS: usize = 1024;
-/// A bolt without its branches: its 128 segments and two caps.
+
 const TRUNK: usize = 130;
 
-/// The wide glow, then the black core over it: pipeline, sprite and colour. Unlike other bolts these cover what
-/// is behind them instead of adding to it.
 const PASSES: [(&str, &str, [f32; 3]); 2] = [
     (
         "thaumrust_3:node_bolt_glow",
@@ -43,7 +37,7 @@ const PASSES: [(&str, &str, [f32; 3]); 2] = [
         [0.0, 0.0, 0.0],
     ),
 ];
-/// Its shader is the sprite in the colour of the quad, without the texels of alpha 0.1 or less.
+
 const SHADER: &str = "thaumrust_3:runes";
 
 static PIPELINES: Mutex<[Option<RenderPipelineRef>; 2]> = Mutex::new([None; 2]);
@@ -65,7 +59,6 @@ fn spark([from, to]: [Vec3; 2], draw: &mut dyn FnMut() -> f32) -> Bolt {
     Bolt::new(from, to, SPEED, MULTIPLIER, DURATION, draw)
 }
 
-/// `client_tick_post`. Nothing moves while the game is paused.
 pub fn client_tick(host: &dyn ClientHost) {
     if host.is_paused() {
         return;
@@ -101,8 +94,6 @@ fn draw_one() -> f32 {
     draw
 }
 
-/// Where the bolts of this tick start and end. `below` gives a number from 0 to one less than it is given,
-/// `draw` one from 0 to 1.
 fn throws(
     known: &mut KnownNodes,
     dimension: i32,
@@ -116,7 +107,6 @@ fn throws(
         .collect();
     let mut thrown = Vec::new();
     for (key, flux) in fluxed {
-        // The original moves the drawn node on here too, whether it throws or not.
         let Some(from) = known.ease(key, 1.0) else {
             continue;
         };
@@ -128,7 +118,6 @@ fn throws(
     thrown
 }
 
-/// `register_render_pipelines`.
 pub fn pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     for (id, sprite, _) in PASSES {
         let [Ok(id), Ok(shader), Ok(sprite)] = [id, SHADER, sprite].map(Identifier::parse) else {
@@ -141,7 +130,6 @@ pub fn pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     }
 }
 
-/// `client_setup` and `client_resources_reloaded`: a reload makes the pipelines anew.
 pub fn resources_loaded(host: &dyn ClientHost) {
     let found = PASSES.map(|(id, ..)| {
         let parsed = Identifier::parse(id).ok()?;
@@ -154,7 +142,6 @@ pub fn resources_loaded(host: &dyn ClientHost) {
     *lock(&PIPELINES) = found;
 }
 
-/// `submit_custom_geometry`.
 pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
     let flying = lock(&FLYING);
     if flying.sparks.is_empty() {
@@ -169,7 +156,7 @@ pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
     let mut passes = [Vec::new(), Vec::new()];
     for spark in &flying.sparks {
         let alphas = spark.alphas();
-        // The brightest come first: a bolt over its share loses its faintest branches.
+
         for strip in spark.strips(partial, eye, look).iter().take(share) {
             for (pass, quads) in passes.iter_mut().enumerate() {
                 let color = glow::argb(alphas[pass] * strip.light, PASSES[pass].2);
@@ -183,14 +170,13 @@ pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
         let Some(pipeline) = pipeline.filter(|_| !quads.is_empty()) else {
             continue;
         };
-        // Refused only when other mods have used up the view's quads: it misses a frame.
+
         if let Err(error) = event.draw.pipeline_quads(pipeline, quads) {
             log::debug!("a node's bolts are not drawn: {error:?}");
         }
     }
 }
 
-/// How many quads each of so many bolts may have in a pass.
 fn share(bolts: usize) -> usize {
     (MOST_QUADS / bolts.max(1)).max(TRUNK)
 }
@@ -218,7 +204,6 @@ mod tests {
         known
     }
 
-    /// How many bolts fly when the draw for the chance is `rolled`.
     fn count(fluxes: &[i16], dimension: i32, rolled: i32) -> usize {
         let mut below = |bound| {
             assert_eq!(bound, 1000);
@@ -241,7 +226,7 @@ mod tests {
         assert_eq!(count(&[0, 0], 0, 0), 0);
         assert_eq!(count(&[5; 12], 0, 0), 10);
         assert_eq!(count(&[5; 12], -1, 0), 0);
-        // Those without flux do not count.
+
         let mut fluxes = [0; 14];
         fluxes[11..].fill(5);
         assert_eq!(count(&fluxes, 0, 0), 3);
@@ -262,7 +247,6 @@ mod tests {
         assert_eq!(thrown, [[[1.0, 64.0, 0.0], [6.0, 59.0, 2.5]]]);
     }
 
-    /// The ticks a bolt of `long` blocks is there.
     fn ticks(long: f64, drawn: f32) -> usize {
         let mut spark = spark([[0.0; 3], [long, 0.0, 0.0]], &mut || drawn);
         1 + (0..100).take_while(|_| spark.tick()).count()

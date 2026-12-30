@@ -1,9 +1,3 @@
-//! The Dart Launcher: the iron guardian's shots, the dart in the air and in a block, and its looks.
-//!
-//! The goal walks, looks and counts down; it cannot write the world, so it leaves the shot to the guardian's
-//! tick by a note in [`LAUNCHERS`]. The dart is an arrow on the snowball template: before each of its ticks this
-//! file works out the arrow's own step and gives the engine the velocity that makes it.
-
 use super::render::{self, Motion};
 use super::{body, guard};
 use crate::glue::client::particles;
@@ -15,12 +9,10 @@ use tc::golems::state::{Accessory, DART_INTERVAL, DART_RANGE, DART_SPEED, GolemK
 
 pub const DART: &str = "thaumrust_3:golem_dart";
 
-/// Nearer than this, squared, it strikes instead.
 const TOO_NEAR_SQ: f64 = 10.0;
-/// Every how many ticks it asks for the way anew.
+
 const ASK_TICKS: u32 = 5;
 
-/// What the engine does to a thrown entity's velocity between `entity_tick_pre` and the move.
 const ENGINE_GRAVITY: f64 = 0.03;
 const ENGINE_DRAG: f64 = 0.99;
 const ENGINE_WATER_DRAG: f64 = 0.8;
@@ -28,10 +20,10 @@ const ENGINE_WATER_DRAG: f64 = 0.8;
 const GRAVITY: f64 = 0.05;
 const DEFAULT_DAMAGE: f64 = 2.0;
 const REST_TICKS: i32 = 1200;
-/// The ticks a dart cannot hit who shot it.
+
 const OWNER_SAFE_TICKS: i32 = 5;
 const SHAKE_TICKS: f32 = 7.0;
-/// How long a burning dart sets its victim on fire.
+
 const BURN_TICKS: i32 = 100;
 
 static BUBBLE: OnceLock<ParticleKey> = OnceLock::new();
@@ -45,7 +37,6 @@ pub fn register(r: &mut dyn Registrar) {
     r.item_part(item, DartPicture);
 }
 
-/// The dart's item is only what the engine's thrown type must name: nobody can throw it by hand.
 struct DartPicture;
 
 #[mod_api::horizon_part]
@@ -55,13 +46,10 @@ impl ItemPart for DartPicture {
     }
 }
 
-// The shooter.
-
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 struct Shooter {
-    /// It wears a Dart Launcher, as of its last tick.
     armed: bool,
-    /// Whom to shoot at in this tick.
+
     shoot: Option<u32>,
 }
 
@@ -71,7 +59,6 @@ fn launchers() -> MutexGuard<'static, BTreeMap<u32, Shooter>> {
     LAUNCHERS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// `entity_leave_level`.
 pub fn left(event: &EntityLeaveLevelEvent<'_>) {
     if body::kind_of(event.kind) == Some(GolemKind::IronGuardian) {
         launchers().remove(&event.entity);
@@ -110,7 +97,6 @@ impl EntityPart for Launcher {
     }
 }
 
-/// Shoots one dart from `golem`'s eyes at `foe`.
 fn shoot(host: &mut dyn ServerHost, golem: &GolemState, entity: EntityRef, foe: EntityRef) {
     let (Some(level), Some(at), Some(eyes), Some(there), Some(aim)) = (
         entity.level(&*host),
@@ -136,8 +122,7 @@ fn shoot(host: &mut dyn ServerHost, golem: &GolemState, entity: EntityRef, foe: 
         log::warn!("an iron guardian's dart was not shot");
         return;
     };
-    // The engine drops keys it does not know from a new entity's data, so the damage goes here. A dart that has
-    // ticked already keeps the rest of its state.
+
     let holder = Holder::Entity(id);
     let begun = FLIGHT.get_existing(host, holder).ok().flatten();
     if let Err(error) = FLIGHT.set(host, holder, shot_by(golem, begun)) {
@@ -164,7 +149,6 @@ fn moving(motion: [f64; 3]) -> Compound {
     [("Motion".into(), Tag::List(motion.into()))].into()
 }
 
-/// The state of a dart that `golem` shot; `begun` is what the dart already has.
 fn shot_by(golem: &GolemState, begun: Option<Dart>) -> Dart {
     Dart {
         damage: f64::from(golem.dart_damage()),
@@ -172,8 +156,6 @@ fn shot_by(golem: &GolemState, begun: Option<Dart>) -> Dart {
     }
 }
 
-/// Where a dart starts and which way it goes, from the shooter's to the target's eyes (each above its feet).
-/// None for a target straight above or below.
 fn launch(eyes: [f64; 3], target: [f64; 3]) -> Option<([f64; 3], [f64; 3])> {
     let y = eyes[1] - 0.1;
     let [x, z] = [target[0] - eyes[0], target[2] - eyes[2]];
@@ -182,20 +164,18 @@ fn launch(eyes: [f64; 3], target: [f64; 3]) -> Option<([f64; 3], [f64; 3])> {
         return None;
     }
     let from = [eyes[0] + x / far / 5.0, y, eyes[2] + z / far / 5.0];
-    // A little higher the farther it is, for the fall.
+
     Some((from, [x, target[1] - 0.7 - y + far * 0.2, z]))
 }
 
-/// Goes after the target the guardian chose and shoots at it, until it is near enough to strike.
 #[derive(Default)]
 struct Shoot {
     foe: Option<u32>,
-    /// Ticks in sight of the target until the next dart.
+
     wait: u32,
     age: u32,
 }
 
-/// One tick in sight of the target: true when a dart is due.
 fn count_down(wait: &mut u32, distance_sq: f64) -> bool {
     *wait = wait.saturating_sub(1);
     let due = *wait == 0 && distance_sq <= f64::from(DART_RANGE).powi(2);
@@ -205,12 +185,10 @@ fn count_down(wait: &mut u32, distance_sq: f64) -> bool {
     due
 }
 
-/// Whether a target this far off, squared, is one to shoot at and not to strike.
 fn far_enough(distance_sq: f64) -> bool {
     distance_sq >= TOO_NEAR_SQ
 }
 
-/// From the guardian's feet to the target's, squared.
 fn distance_sq(cx: &GoalContext<'_>, foe: EntityRef) -> Option<f64> {
     let at = cx.mob().entity().position(cx.host())?;
     let there = foe.position(cx.host())?;
@@ -243,8 +221,6 @@ impl Goal for Shoot {
         fits
     }
 
-    /// Its walk does not hold it: the original asks a navigator that golems do not use. So it leaves a foe that
-    /// came near to the melee goal at once.
     fn can_continue(&mut self, cx: &mut GoalContext<'_>) -> bool {
         self.can_use(cx)
     }
@@ -294,15 +270,13 @@ impl Goal for Shoot {
     }
 }
 
-// What a dart remembers.
-
 #[derive(Clone, Debug, PartialEq)]
 struct Dart {
     damage: f64,
-    /// It has moved since it was made or came loose: drag and gravity apply before the next step.
+
     flown: bool,
     air: i32,
-    /// The block it sticks in and that block's state, and for how long.
+
     on: Option<([i32; 3], String)>,
     rest: i32,
 }
@@ -379,7 +353,6 @@ impl Dart {
     }
 }
 
-/// How a dart sticks in a block, for its renderer: it has no speed left to tell its direction by.
 static STUCK: AttachmentType<Rest> = AttachmentType {
     namespace: "thaumrust_3",
     name: "golem_dart_stuck",
@@ -392,8 +365,6 @@ static STUCK: AttachmentType<Rest> = AttachmentType {
     sync: true,
 };
 
-// The arrow's rules, without the game.
-
 fn length(v: [f64; 3]) -> f64 {
     v.iter().map(|c| c * c).sum::<f64>().sqrt()
 }
@@ -402,7 +373,6 @@ fn add(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
     std::array::from_fn(|i| a[i] + b[i])
 }
 
-/// A direction made a throw: normalised, spread by a gaussian draw an axis, times the speed.
 fn throw(way: [f64; 3], gauss: [f64; 3], spread: f64, speed: f64) -> [f64; 3] {
     let far = length(way);
     if far == 0.0 {
@@ -411,25 +381,21 @@ fn throw(way: [f64; 3], gauss: [f64; 3], spread: f64, speed: f64) -> [f64; 3] {
     std::array::from_fn(|i| (way[i] / far + gauss[i] * 0.0075 * spread) * speed)
 }
 
-/// What a hit takes: speed times damage, rounded up. Through f32, so that a stray last bit does not count.
 fn hit_damage(speed: f64, damage: f64) -> f32 {
     ((speed * damage) as f32).ceil()
 }
 
-/// Drag, then gravity, between two steps.
 fn slowed(v: [f64; 3], wet: bool) -> [f64; 3] {
     let drag = if wet { 0.8 } else { 0.99 };
     [v[0] * drag, v[1] * drag - GRAVITY, v[2] * drag]
 }
 
-/// The velocity to give the engine so that, its own gravity and drag applied, the dart moves by `step`.
 fn for_engine(step: [f64; 3], wet: bool) -> [f64; 3] {
     let drag = if wet { ENGINE_WATER_DRAG } else { ENGINE_DRAG };
     let [x, y, z] = step.map(|c| c / drag);
     [x, y + ENGINE_GRAVITY, z]
 }
 
-/// An arrow's yaw and pitch, in degrees, for its motion. None for one that does not move.
 fn heading(v: [f64; 3]) -> Option<[f64; 2]> {
     (length(v) > 1.0e-4).then(|| at_rest::direction(v))
 }
@@ -438,7 +404,6 @@ fn hit_pitch(draw: f32) -> f32 {
     1.2 / (draw * 0.2 + 0.9)
 }
 
-/// How far, in degrees, a dart swings `ticks` after it struck a block.
 fn shake(ticks: f32) -> f32 {
     let left = SHAKE_TICKS - ticks;
     if left <= 0.0 {
@@ -447,14 +412,10 @@ fn shake(ticks: f32) -> f32 {
     -(left * 3.0).sin() * left
 }
 
-// The dart's hooks.
-
-/// `projectile_impact`: the dart finds its own hits, so the engine's never count. True cancels the impact.
 pub fn impact(event: &ProjectileImpactEvent<'_>) -> bool {
     event.kind == DART
 }
 
-/// `entity_tick_pre`. True cancels the engine's tick of the entity.
 pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPreEvent<'_>) -> bool {
     if event.kind != DART {
         return false;
@@ -464,7 +425,7 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPreEvent<'_>) -> bool {
         return false;
     };
     let holder = Holder::Entity(entity.id());
-    // One that no guardian shot, as by `/summon`, has none yet.
+
     let begun = FLIGHT.get_existing(host, holder).ok().flatten();
     let mut dart = begun.unwrap_or_default();
     let (alive, still) = if dart.on.is_some() {
@@ -482,14 +443,12 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPreEvent<'_>) -> bool {
     still
 }
 
-/// A tick in a block: gone after a minute, loose again once the block changes. False when it is gone.
 fn stick(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef, dart: &mut Dart) -> bool {
     let Some((pos, state)) = &dart.on else {
         return true;
     };
     entity.set_velocity(host, [0.0; 3]);
     if state_name(host, level, *pos) == *state {
-        // Its client must not let it fall.
         entity.set_no_gravity(host, true);
         dart.rest += 1;
         return dart.rest < REST_TICKS;
@@ -508,7 +467,6 @@ fn stick(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef, dart: &m
     true
 }
 
-/// A tick in the air. False when the dart is spent.
 fn fly(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef, dart: &mut Dart) -> bool {
     let Some(at) = entity.position(&*host) else {
         return true;
@@ -553,7 +511,6 @@ fn fly(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef, dart: &mut
     alive
 }
 
-/// The nearest creature or vehicle between `from` and `to`.
 fn first_hit(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -585,7 +542,6 @@ fn kind_of(host: &dyn ServerHost, entity: EntityRef) -> String {
     kind.map(|kind| kind.id(host)).unwrap_or_default()
 }
 
-/// Hurts `victim`. False when the dart is spent on it; one it cannot hurt throws it back.
 fn strike(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -610,7 +566,7 @@ fn strike(
         return true;
     }
     hit_sound(host, level, at);
-    // An enderman does not stop it, as in the original.
+
     enderman
 }
 
@@ -627,7 +583,6 @@ fn hit_sound(host: &mut dyn ServerHost, level: LevelRef, at: [f64; 3]) {
     );
 }
 
-/// `N` draws from 0 to 1.
 fn draws<const N: usize>(host: &mut dyn ServerHost, level: LevelRef) -> [f32; N] {
     let drawn = level.with_random(host, |random| [(); N].map(|()| random.next_float()));
     drawn.unwrap_or([0.5; N])
@@ -640,13 +595,8 @@ fn state_name(host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> String {
         .unwrap_or_default()
 }
 
-// The client.
-
-/// How far around the viewer new darts are looked for: beyond where the engine shows particles, so that one that
-/// only comes into view makes no smoke.
 const SMOKE_RANGE: f64 = 64.0;
 
-/// `client_tick_post`: five puffs of smoke behind a dart when it is first seen.
 pub fn client_tick(host: &mut dyn ClientHost) {
     static SEEN: Mutex<BTreeSet<u32>> = Mutex::new(BTreeSet::new());
     let viewer = host.local_player().map(|player| player.entity());
@@ -688,18 +638,15 @@ fn smoke(host: &mut dyn ClientHost, dart: EntityRef) {
     }
 }
 
-/// The original draws the game's own arrow, darkened.
 const TEXTURE: &str = "entity/projectiles/arrow";
 const TINT: u32 = 0x80_8099;
-/// The size of a texel of the model.
+
 const TEXEL: f32 = 0.025_625;
 
-/// `register_entity_renderers`.
 pub fn renderers(event: &mut RegisterEntityRenderersEvent<'_>) {
     event.renderers.register(DART.into(), Arc::new(Look));
 }
 
-/// `register_entity_render_state_modifiers`: tells the renderer which way the dart points.
 pub fn render_states(event: &mut RegisterEntityRenderStateModifiersEvent<'_>) {
     event.modifiers.register(DART.into(), Arc::new(Pointing));
 }
@@ -751,7 +698,6 @@ impl EntityRenderer for Look {
     }
 }
 
-/// The arrow's back, across it.
 const FEATHERS: [[f32; 3]; 4] = [
     [-7.0, -2.0, -2.0],
     [-7.0, 2.0, -2.0],
@@ -759,8 +705,6 @@ const FEATHERS: [[f32; 3]; 4] = [
     [-7.0, -2.0, 2.0],
 ];
 
-/// One of its four sides along it, the point at +x. Off the middle by a hair: two sides share each plane, and
-/// the original shows each from its own front only.
 const SHAFT: [[f32; 3]; 4] = [
     [-8.0, -2.0, 0.02],
     [-8.0, 2.0, 0.02],
@@ -783,7 +727,7 @@ mod tests {
         assert_eq!(hit_damage(1.5, 1.6), 3.0);
         assert_eq!(hit_damage(1.5, 3.9), 6.0);
         assert_eq!(hit_damage(1.6, DEFAULT_DAMAGE), 4.0);
-        // A guardian's: 0.4 x its strength of 4, or 6 with the strength core.
+
         assert_eq!(hit_damage(1.6, f64::from(4.0_f32 * 0.4)), 3.0);
         assert_eq!(hit_damage(1.6, f64::from(6.0_f32 * 0.4)), 4.0);
         assert_eq!(hit_damage(1.0, DEFAULT_DAMAGE), 2.0);
@@ -800,9 +744,9 @@ mod tests {
         let strong = guardian(Core::Strength);
         let shot = shot_by(&strong, None);
         assert_eq!(shot.damage, f64::from(6.0_f32 * 0.4));
-        // Saved with the chunk and loaded again.
+
         assert_eq!(Dart::load(&shot.save()), shot);
-        // One that ticked before it was told its damage flies on.
+
         let begun = Dart {
             flown: true,
             air: 1,
@@ -849,7 +793,7 @@ mod tests {
     fn it_leaves_a_near_foe_to_the_melee_goal() {
         assert!(!far_enough(9.9));
         assert!(far_enough(10.0));
-        // No upper bound: it walks up to one out of range.
+
         assert!(far_enough(400.0));
     }
 

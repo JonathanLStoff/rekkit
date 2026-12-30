@@ -1,5 +1,3 @@
-//! Nitor in the game: its wisps, every client tick, and its sparkles, in the client's display tick.
-
 use std::sync::OnceLock;
 
 use mod_api::*;
@@ -20,7 +18,6 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// `block_animate_tick`: a white sparkle flies off the flame the client picked.
 pub fn animate(host: &mut dyn ClientHost, event: &BlockAnimateTickEvent<'_>) {
     if KEY.get() != Some(&event.state.block()) {
         return;

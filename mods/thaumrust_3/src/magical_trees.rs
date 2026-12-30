@@ -1,9 +1,3 @@
-//! Greatwood and silverwood logs and leaves: which leaves are looked at, which decay, and the silverwood's sparkle.
-//!
-//! The axis of a log, the light, the fuel and the drops are content; the tests below hold those numbers.
-//! A leaf's state is in its block: `persistent` for one placed by hand, `decaying` for one that is to be looked
-//! at at its next random tick.
-
 use std::collections::HashSet;
 
 pub const GREATWOOD_LOG: &str = "thaumrust_3:greatwood_log";
@@ -11,21 +5,16 @@ pub const SILVERWOOD_LOG: &str = "thaumrust_3:silverwood_log";
 pub const GREATWOOD_LEAVES: &str = "thaumrust_3:greatwood_leaves";
 pub const SILVERWOOD_LEAVES: &str = "thaumrust_3:silverwood_leaves";
 
-/// How many steps through leaves a log holds, and how far around it leaves are marked when it goes.
 pub const LOG_REACH: i32 = 4;
-/// How far around a leaf others are marked when it goes.
+
 pub const LEAF_REACH: i32 = 1;
 
-/// The odds that fire takes and burns them: none is set for them.
 pub const FIRE_ODDS: (i32, i32) = (0, 0);
 
-/// A silverwood leaf sparkles in one display tick of this many.
 pub const SPARKLE_ODDS: i32 = 10;
 
-/// In rain a leaf drips in one display tick of this many.
 pub const DRIP_ODDS: i32 = 15;
 
-/// What a block is to a leaf that looks for a log.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cell {
     Log,
@@ -33,17 +22,14 @@ pub enum Cell {
     Other,
 }
 
-/// What a random tick does to a leaf.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tick {
-    /// Nothing changes.
     Leave,
-    /// A log holds it: it is not looked at again until something near it goes.
+
     Settle,
     Decay,
 }
 
-/// A leaf at `pos` gets a random tick. `cell` tells what stands at a place.
 pub fn tick(
     decaying: bool,
     persistent: bool,
@@ -59,8 +45,6 @@ pub fn tick(
     }
 }
 
-/// Whether a log is within [`LOG_REACH`] steps of the leaf at `pos`, each step but the last onto a leaf.
-/// The original spreads from every log inwards; from the leaf outwards it finds the same and reads less.
 fn held(pos: [i32; 3], mut cell: impl FnMut([i32; 3]) -> Cell) -> bool {
     let mut seen = HashSet::from([pos]);
     let mut edge = vec![pos];
@@ -92,12 +76,10 @@ fn beside([x, y, z]: [i32; 3]) -> [[i32; 3]; 6] {
     ]
 }
 
-/// Whether a leaf is marked when a log or leaf near it goes. One placed by hand is never looked at.
 pub fn marks(decaying: bool, persistent: bool) -> bool {
     !decaying && !persistent
 }
 
-/// Every place of the cube that reaches `reach` around `pos`.
 pub fn around([x, y, z]: [i32; 3], reach: i32) -> impl Iterator<Item = [i32; 3]> {
     let span = move || -reach..=reach;
     span().flat_map(move |dx| {
@@ -105,13 +87,11 @@ pub fn around([x, y, z]: [i32; 3], reach: i32) -> impl Iterator<Item = [i32; 3]>
     })
 }
 
-/// The corners that must be loaded before anything is read `reach` around `pos`: one block further out.
 pub fn corners([x, y, z]: [i32; 3], reach: i32) -> [[i32; 3]; 4] {
     let far = reach + 1;
     [(-far, -far), (-far, far), (far, -far), (far, far)].map(|(dx, dz)| [x + dx, y, z + dz])
 }
 
-/// Where a drop falls from the leaf at `pos`, by two draws of 0 to 1.
 pub fn drip_at([x, y, z]: [i32; 3], [dx, dz]: [f32; 2]) -> [f64; 3] {
     [
         f64::from(x) + f64::from(dx),
@@ -120,7 +100,6 @@ pub fn drip_at([x, y, z]: [i32; 3], [dx, dz]: [f32; 2]) -> [f64; 3] {
     ]
 }
 
-/// Where a leaf's sparkle is, by six draws of 0 to 1.
 pub fn sparkle_at(pos: [i32; 3], d: [f32; 6]) -> [f64; 3] {
     std::array::from_fn(|i| f64::from(pos[i]) + 0.5 + f64::from(d[2 * i]) - f64::from(d[2 * i + 1]))
 }
@@ -130,7 +109,6 @@ mod tests {
     use super::*;
     use serde_json::Value;
 
-    /// A row along x: a log at 0, leaves from 1 to `leaves`, but for the `gap`.
     fn row(leaves: i32, gap: Option<i32>) -> impl Fn([i32; 3]) -> Cell {
         move |[x, y, z]| match x {
             _ if y != 0 || z != 0 || Some(x) == gap => Cell::Other,

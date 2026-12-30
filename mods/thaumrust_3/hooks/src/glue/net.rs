@@ -1,5 +1,3 @@
-//! Sends the messages of `tc::net` and hands those that arrive to their handlers. How to add one: see there.
-
 use super::config;
 use super::entities::at_rest::{self, Rest};
 use mod_api::*;
@@ -9,8 +7,6 @@ use tc::net::{self, ClientConfig, MAX_BYTES, Message, ServerConfig};
 static CHANNEL: OnceLock<ToClient<Frame>> = OnceLock::new();
 static CLIENT_CONFIG: OnceLock<Mutex<ClientConfig>> = OnceLock::new();
 
-/// The bytes of one message. They are decoded in `register`'s handler and not here, so that a message we refuse is
-/// ignored, as in the original.
 struct Frame(Vec<u8>);
 
 impl PayloadCodec for Frame {
@@ -42,7 +38,6 @@ pub fn register(r: &mut dyn Registrar) {
     let _ = CHANNEL.set(channel);
 }
 
-/// The client's handlers, on its main thread.
 fn receive(host: &mut dyn ClientHost, message: Message) {
     match message {
         Message::ServerConfig(server) => client(host).connect(server),
@@ -87,8 +82,6 @@ pub fn to_player(host: &mut dyn ServerHost, player: PlayerRef, message: &Message
     }
 }
 
-/// Sends to the players of `level` within `range` blocks of `from`. For what a player did, `from` is that player's
-/// position and not the block's.
 pub fn to_near(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -99,7 +92,7 @@ pub fn to_near(
     let Some(frame) = frame(message) else {
         return;
     };
-    // Not `ToClient::send_near`: it leaves out a player at exactly `range`.
+
     for player in level.online_players(&*host).unwrap_or_default() {
         let at = player.entity().position(&*host);
         if at.is_some_and(|at| net::receives(from, at, range)) {
@@ -124,7 +117,6 @@ fn send(host: &mut dyn ServerHost, player: PlayerRef, frame: &Frame) {
     }
 }
 
-/// Tells a player who joined the server's config.
 pub fn logged_in(host: &mut dyn ServerHost, event: &PlayerLoggedInEvent<'_>) {
     if let Some(player) = host.player(event.player) {
         let config = ServerConfig::from(config::current(host.config_files()));
@@ -132,7 +124,6 @@ pub fn logged_in(host: &mut dyn ServerHost, event: &PlayerLoggedInEvent<'_>) {
     }
 }
 
-/// Tells every player the server's config, after a command changed it.
 pub fn config_changed(host: &mut dyn ServerHost) {
     let config = ServerConfig::from(config::current(host.config_files()));
     if let (Some(channel), Some(frame)) = (CHANNEL.get(), frame(&Message::ServerConfig(config)))
@@ -142,17 +133,14 @@ pub fn config_changed(host: &mut dyn ServerHost) {
     }
 }
 
-/// The client left: its own config counts again.
 pub fn logged_out(host: &dyn ClientHost) {
     client(host).disconnect();
 }
 
-/// The options the server decides, as the client must use them now. Server code reads `config::current`.
 pub fn client_config(host: &dyn ClientHost) -> ServerConfig {
     client(host).current()
 }
 
-/// The same options for a hook that runs on either side.
 pub fn config_on(host: &dyn Host, side: LogicalSide) -> ServerConfig {
     match side {
         LogicalSide::Client => client(host).current(),

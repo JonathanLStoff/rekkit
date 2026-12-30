@@ -1,9 +1,5 @@
-//! Kills that count as a player's: the original writes `recentlyHit` on the target of a guardian with a Visor and of
-//! a summoned fire bat, so that it leaves experience and what only players get.
-
 use mod_api::*;
 
-/// How long such a hit counts, `recentlyHit` in the original.
 const TICKS: i32 = 60;
 
 fn uuid_ints(uuid: u128) -> Vec<i32> {
@@ -13,7 +9,6 @@ fn uuid_ints(uuid: u128) -> Vec<i32> {
         .collect()
 }
 
-/// A mob's own data for a player's hit just now.
 fn memory(player: Option<u128>) -> Compound {
     let time = ("last_hurt_by_player_memory_time".into(), Tag::Int(TICKS));
     let by = player.map(|uuid| {
@@ -23,14 +18,11 @@ fn memory(player: Option<u128>) -> Compound {
     [time].into_iter().chain(by).collect()
 }
 
-/// Makes a mob remember a hit of `player`. The loot tables want a player who is there; without one the mob leaves
-/// only the experience.
 pub fn count_as_a_players(host: &mut dyn ServerHost, foe: EntityRef, player: Option<PlayerRef>) {
-    // Players drop theirs anyway, and have no such keys to merge.
     if host.mob(foe).is_none() {
         return;
     }
-    // The merge loads the mob anew, which would lose the time it cannot be hurt after a hit.
+
     let cooldown = foe.damage_cooldown_time(host);
     foe.merge_nbt(host, memory(player.map(|player| player.uuid())));
     if let Some(cooldown) = cooldown {

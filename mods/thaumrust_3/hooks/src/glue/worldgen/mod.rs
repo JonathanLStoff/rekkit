@@ -1,5 +1,3 @@
-//! Glue for world generation: one file per module.
-
 mod filling;
 pub mod flat;
 pub mod greatwood;
@@ -18,7 +16,6 @@ mod waiting;
 
 use mod_api::*;
 
-/// Registers every world generation module.
 pub fn register(r: &mut dyn Registrar) {
     flat::register(r);
     greatwood::register(r);

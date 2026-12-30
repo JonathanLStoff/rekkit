@@ -1,8 +1,3 @@
-//! Draws the pumping bellows, the hungry chest with its lid, and the wand on an arcane worktable. How they look at
-//! a moment is in `tc::render::devices`.
-//!
-//! The bellows and the chest are drawn whole: their still block models are for the items and the particles.
-
 use super::bellows::PUMPS;
 use super::hungry_chest::LIDS;
 use mod_api::*;
@@ -22,10 +17,8 @@ const BELLOWS: &str = "thaumrust_3:block/bellows";
 const CHEST: &str = "thaumrust_3:block/chesthungry";
 const WHITE: u32 = 0xFF_FFFF;
 
-/// The wand on a table, as the clients get it.
 const SHOWN_WAND: &str = "shown_wand";
 
-/// The items of [`CastingWand::ALL`].
 static WANDS: OnceLock<[ItemKey; 3]> = OnceLock::new();
 
 pub fn register(r: &mut dyn Registrar) {
@@ -34,9 +27,8 @@ pub fn register(r: &mut dyn Registrar) {
     let block = r.block_key(hungry_chest::BLOCK);
     r.block_entity_part_on_block(block, ChestLook);
 
-    // The same keys each time.
     let _ = WANDS.set(CastingWand::ALL.map(|wand| r.item_key(wand.id())));
-    // By its type: what the clients are told is not asked by block.
+
     let table = r.block_entity_type_key(arcane_worktable::BLOCK);
     if let Err(error) = r.block_entity_part(&table, TableLook) {
         log::error!("no wand is drawn on arcane worktables: {error:?}");
@@ -61,8 +53,6 @@ fn facing(host: &dyn ClientHost, state: BlockState) -> Option<Facing> {
     let (_, value) = state.split_once("facing=")?;
     Facing::from_name(value.split([',', ']']).next()?)
 }
-
-// The bellows.
 
 struct BellowsModel {
     still: ModelPart,
@@ -115,10 +105,6 @@ impl BlockEntityPart for BellowsLook {
     }
 }
 
-// The bellows as an item: the bag pumps with the age of the player who looks at it.
-
-/// The type of its special item model, and the models it is drawn from: the block model's parts with the bag full,
-/// the low one of the two moving planks for both.
 const ITEM_LOOK: &str = "thaumrust_3:arcane_bellows";
 const ITEM_STILL: &str = "thaumrust_3:item/arcane_bellows_still";
 const ITEM_PLANK: &str = "thaumrust_3:item/arcane_bellows_plank";
@@ -147,7 +133,6 @@ impl SpecialModelRenderer for BellowsItem {
     }
 }
 
-/// `TileBellowsRenderer:25-28`.
 fn item_inflation(ticks: i32) -> f32 {
     (ticks as f32 / 8.0).sin() * 0.3 + 0.7
 }
@@ -155,7 +140,7 @@ fn item_inflation(ticks: i32) -> f32 {
 fn item_parts(inflation: f32) -> Vec<SpecialModelPart> {
     let shift = plank_shift(inflation);
     let high = (HIGH_PLANK.pivot[1] - LOW_PLANK.pivot[1]) / 16.0;
-    // About the middle of the block, against the full bag of the model.
+
     let tall = bag_scale(inflation)[1] / bag_scale(1.0)[1];
     let mut bag = SpecialModelPart::IDENTITY;
     bag[5] = tall;
@@ -167,8 +152,6 @@ fn item_parts(inflation: f32) -> Vec<SpecialModelPart> {
         SpecialModelPart::new(ITEM_BAG).with_transform(bag),
     ]
 }
-
-// The chest.
 
 static CHEST_MODEL: LazyLock<ModelPart> = LazyLock::new(|| {
     model(
@@ -184,7 +167,6 @@ impl BlockPart for ChestLook {}
 
 #[mod_api::horizon_part]
 impl BlockEntityPart for ChestLook {
-    /// An open lid stays within the margin the engine has around a block.
     fn block_entity_submit(&self, host: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>) {
         let draw = &mut *event.draw;
         let open = lid_turn(LIDS.openness(&event.pos, draw.partial()));
@@ -202,12 +184,8 @@ impl BlockEntityPart for ChestLook {
     }
 }
 
-// The wand on the worktable.
-
-/// The wands the clients were last told of, by table; one without a wand is not in it.
 static TOLD: Mutex<Vec<(LevelRef, [i32; 3], i8)>> = Mutex::new(Vec::new());
 
-/// Notes what lies on the table at `pos`; true when that is new.
 fn note<L: PartialEq>(
     told: &mut Vec<(L, [i32; 3], i8)>,
     level: L,
@@ -238,7 +216,6 @@ impl BlockPart for TableLook {}
 
 #[mod_api::horizon_part]
 impl BlockEntityPart for TableLook {
-    /// A wand put in or taken by hand changes nothing the worktable's own tick would send.
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
         *event.reply = BlockEntityTickReply::Unchanged;
         let Some(mut game) = Game::new(host) else {
@@ -253,7 +230,6 @@ impl BlockEntityPart for TableLook {
         }
     }
 
-    /// Also without a wand: a client keeps what it is not told anew.
     fn block_entity_update_tag(
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,
@@ -273,7 +249,7 @@ impl BlockEntityPart for TableLook {
         };
         let draw = &mut *event.draw;
         draw.translate(WAND_AT);
-        // Laid on its back, then its top to the south.
+
         draw.rotate_about([0.0, 1.0, 0.0], 180.0, [0.0; 3]);
         draw.rotate_about([1.0, 0.0, 0.0], -90.0, [0.0; 3]);
         draw.scale(WAND_SCALE);

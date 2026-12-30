@@ -1,6 +1,3 @@
-//! What is drawn over the research table's panel, and its tooltips. The panel, the slots and the clicks are
-//! `research_table`'s; the rules are in `tc::research_table_screen`.
-
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
 
@@ -21,17 +18,16 @@ use crate::glue::research;
 
 const PICTURE: &str = "thaumrust_3:gui/guiresearchtable";
 const PARCHMENT: &str = "thaumrust_3:gui/parchment";
-/// The enchanting table's letters.
+
 const SECRET: &str = "minecraft:alt";
 
-/// The original moves the parchment once a frame.
 const FRAMES_A_SECOND: f64 = 60.0;
-/// Not drawn for this many of them: the screen was closed, and opens with the parchment rolled up.
+
 const CLOSED_AFTER: u64 = 30;
 const TICKS_A_SECOND: f64 = 20.0;
 
 static START: LazyLock<Instant> = LazyLock::new(Instant::now);
-/// The open table's parchment, and the frame it was last moved in.
+
 static UNROLLED: Mutex<(Parchment, u64)> = Mutex::new((Parchment::rolled(), 0));
 
 fn unrolled() -> MutexGuard<'static, (Parchment, u64)> {
@@ -42,7 +38,6 @@ pub fn register(_: &mut dyn Registrar) {
     look_with(Look { draw, tooltip });
 }
 
-/// The notes in the open table.
 fn notes(host: &dyn ClientHost, list: &ResearchList) -> Option<Note> {
     let stack = host.screen_menu()?.slot(host, NOTES_SLOT).flatten()?;
     research_items::read(list, &stack)
@@ -106,14 +101,13 @@ fn draw(host: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
             .draw
             .text_scaled(word, at, rules::LABEL_COLOR, false, rules::LABEL_SCALE);
     }
-    // Nothing shows of notes that were not worked on, not even the parchment.
+
     if let Some(note) = notes.filter(|_| !aspects.is_empty()) {
         let scale = unroll(mouse);
         parchment(host, event.draw, &list, &note, [x, y], scale);
     }
 }
 
-/// The corners of a line this wide; none for one without length.
 fn corners(stroke: &Stroke, [x, y]: [f32; 2], width: f32) -> Option<[[f32; 2]; 4]> {
     let place = |[left, top]: [i32; 2]| [x + left as f32, y + top as f32];
     let ([ax, ay], [bx, by]) = (place(stroke.from), place(stroke.to));
@@ -130,7 +124,6 @@ fn corners(stroke: &Stroke, [x, y]: [f32; 2], width: f32) -> Option<[[f32; 2]; 4
     ])
 }
 
-/// Moves the parchment on to now and gives its scale.
 fn unroll(mouse: [f32; 2]) -> f32 {
     let now = (START.elapsed().as_secs_f64() * FRAMES_A_SECOND) as u64;
     let (parchment, last) = &mut *unrolled();
@@ -146,7 +139,6 @@ fn unroll(mouse: [f32; 2]) -> f32 {
     parchment.scale()
 }
 
-/// The parchment with the research's text.
 fn parchment(
     host: &dyn ClientHost,
     draw: &mut dyn DrawContext,
@@ -206,7 +198,7 @@ fn tooltip(host: &dyn ClientHost, event: &mut ScreenTooltipEvent<'_>) {
         return;
     };
     let aspects = rules::note_aspects(&list, &note);
-    // The parchment lies over the aspects and, in the original, over their tooltips.
+
     if !aspects.is_empty() && unrolled().0.covers(event.at) {
         return;
     }

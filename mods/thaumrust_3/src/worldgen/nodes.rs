@@ -1,74 +1,58 @@
-//! Aura node placement (`ThaumcraftWorldGenerator#generateAura`): where a new chunk's node
-//! hangs, its level and type, and the totem under it.
-//!
-//! Pure: the caller answers what is in the world as a [`Site`], registers the node and
-//! places the [`Totem`]. Positions are `[x, y, z]`.
-
 use crate::aura::node::NodeType;
 use rekkit_core::util::XorShift64;
 
-/// No node is generated with another this near.
 pub const SPACING: i32 = 64;
-/// The most totems on one tile.
+
 pub const MAX_TOTEMS: u8 = 4;
-/// A structure node's height over the surface.
+
 pub const STRUCTURE_NODE_HEIGHT: i32 = 3;
 
-/// The lowest y a column's search for air starts from.
 const SEARCH_FROM: i32 = 5;
-/// Where that search gives up: over any world's top. The original has no end.
+
 const SEARCH_TO: i32 = 4096;
-/// The most a node rises at a time.
+
 const MAX_RISE: i32 = 5;
-/// The search for grass under leaves goes no lower.
+
 const LEAVES_STOP_Y: i32 = 40;
 
-/// What the original tells apart in the world.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Here {
     Air,
     Leaves,
     Grass,
-    /// Sand, dirt, stone or netherrack.
+
     Ground,
-    /// A snow layer, not the full block.
+
     Snow,
     TallGrass,
     Other,
 }
 
-/// The two options (`config.rs`). At 0 or less the original crashes; here the roll always
-/// succeeds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rarity {
-    /// One chunk in this many has a node.
     pub node: i32,
-    /// One node in this many is pure, dark or unstable.
+
     pub special: i32,
 }
 
-/// The world as the placement asks for it.
 pub trait Site {
-    /// Air above the world's top.
     fn here(&self, pos: [i32; 3]) -> Here;
-    /// The y over the column's highest block that dims light (`World#getHeightValue`).
+
     fn surface(&self, x: i32, z: i32) -> i32;
-    /// The aura of the column's biome (`biomes::biome_info`).
+
     fn aura(&self, x: i32, z: i32) -> u16;
-    /// Whether any node of this dimension is within `range` (`AuraNodes::is_nearby`).
+
     fn node_nearby(&self, pos: [i32; 3], range: i32) -> bool;
     fn is_nether(&self) -> bool;
 }
 
-/// An obsidian tile in place of the ground, and the obsidian totems standing on it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Totem {
     pub tile: [i32; 3],
-    /// 1 to [`MAX_TOTEMS`].
+
     pub height: u8,
 }
 
-/// A node to register; its level is its base too.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct NewNode {
     pub pos: [i32; 3],
@@ -81,13 +65,10 @@ fn one_in(rng: &mut XorShift64, n: i32) -> bool {
     rng.below(u64::try_from(n).unwrap_or(0)) == 0
 }
 
-/// 0 to `n - 1`.
 fn below(rng: &mut XorShift64, n: i32) -> i32 {
     rng.below(n.unsigned_abs().into()) as i32
 }
 
-/// The first y from 5 up with air over it: the floor of the lowest open space, which may
-/// be a cave.
 fn first_uncovered_y(site: &impl Site, x: i32, z: i32) -> i32 {
     (SEARCH_FROM..SEARCH_TO)
         .find(|y| site.here([x, y + 1, z]) == Here::Air)
@@ -124,11 +105,6 @@ fn roll_type(rng: &mut XorShift64, special: i32) -> NodeType {
     }
 }
 
-/// The y of the block a totem's tile would replace, if it is ground.
-///
-/// In the Nether the original looks one block under the floor of the lowest open space, so
-/// the floor itself is in the way and no totem stands there, unless that space reaches
-/// down to y 5. The port keeps this.
 fn totem_ground(site: &impl Site, x: i32, z: i32) -> Option<i32> {
     let here = |y| site.here([x, y, z]);
     let top = if site.is_nether() {
@@ -166,8 +142,6 @@ fn totem(rng: &mut XorShift64, site: &impl Site, x: i32, z: i32) -> Option<Totem
     })
 }
 
-/// The random node of a new chunk, if it gets one. Only for a chunk without a node from a
-/// mound, hilltop stones or a structure.
 pub fn place(
     rng: &mut XorShift64,
     site: &impl Site,
@@ -204,8 +178,6 @@ pub fn place(
     })
 }
 
-/// The normal node over a temple or witch hut whose column's surface is at `surface`: its
-/// position and level (800 to 999). Nodes nearby do not stop it.
 pub fn structure_node(rng: &mut XorShift64, [x, surface, z]: [i32; 3]) -> ([i32; 3], u16) {
     (
         [x, surface + STRUCTURE_NODE_HEIGHT, z],
@@ -223,10 +195,9 @@ mod tests {
         special: 75,
     };
     const RUNS: u64 = 20_000;
-    /// The y over the test world's ground.
+
     const TOP: i32 = 64;
 
-    /// The same column everywhere, from a function of y.
     struct World<F> {
         column: F,
         surface: i32,
@@ -287,7 +258,6 @@ mod tests {
             .collect()
     }
 
-    /// `count` of `total` is `odds`, to five standard deviations.
     fn assert_odds(count: usize, total: usize, odds: f64) {
         let total = total as f64;
         let off = (count as f64 - total * odds).abs();
@@ -336,7 +306,7 @@ mod tests {
         for node in runs(&world(flat), ALWAYS) {
             counts[usize::try_from(node.pos[1] - TOP).unwrap()] += 1;
         }
-        // Twice 0 to 4, or 5 and then 0 to 4 more.
+
         let of_30 = [5, 0, 5, 0, 5, 1, 6, 1, 6, 1];
         for (count, share) in counts.into_iter().zip(of_30) {
             assert_odds(count, RUNS as usize, f64::from(share) / 30.0);
@@ -345,7 +315,6 @@ mod tests {
 
     #[test]
     fn a_node_stays_in_the_air_it_found() {
-        // A cave two blocks high under the surface: a rise into its roof is not made.
         let cave = world(|y| match y {
             20..=21 => Here::Air,
             _ => flat(y),
@@ -354,10 +323,9 @@ mod tests {
         for node in runs(&cave, ALWAYS) {
             seen[usize::try_from(node.pos[1] - 20).unwrap()] += 1;
         }
-        // Only a rise of 1 fits, and only once.
+
         assert_odds(seen[1], RUNS as usize, 1.0 / 6.0);
 
-        // A column without air still ends.
         let solid = world(|_| Here::Other);
         assert!(place(&mut rng(0), &solid, [0, 0], ALWAYS).is_some());
     }
@@ -436,7 +404,7 @@ mod tests {
         let on = |top: Here| world(move |y| if y == TOP - 1 { top } else { flat(y) });
         assert_eq!(totems(&on(Here::Ground)).len(), RUNS as usize);
         assert_eq!(totems(&on(Here::Other)), []);
-        // The plant or snow over the ground takes the air a totem needs.
+
         for cover in [Here::Snow, Here::TallGrass] {
             assert_eq!(totem_ground(&on(cover), 0, 0), Some(TOP - 2));
             assert_eq!(totems(&on(cover)), []);
@@ -456,7 +424,6 @@ mod tests {
         assert_eq!(under_tree.len(), RUNS as usize);
         assert!(under_tree.iter().all(|t| t.tile == [0, TOP - 1, 0]));
 
-        // Without grass the search ends at y 40, inside the ground.
         let no_grass = World {
             surface: TOP + 6,
             ..world(|y| match y {
@@ -487,7 +454,6 @@ mod tests {
         assert_eq!(nodes.len(), RUNS as usize);
         assert!(nodes.iter().all(|n| n.totem.is_none() && n.pos[1] > 40));
 
-        // Only where the open space reaches down to y 5 is the right block found.
         let deep = runs(&nether(4), ALWAYS);
         let count = deep.iter().filter(|n| n.totem.is_some()).count();
         assert_odds(count, deep.len(), 0.5);

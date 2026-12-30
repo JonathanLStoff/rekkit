@@ -1,9 +1,3 @@
-//! The greatwoods of new chunks (`ThaumcraftWorldGenerator#generateGreatwood`, `WorldGenGreatwoodTrees`).
-//!
-//! The feature `greatwood_tree` grows one tree wherever it is placed, one in eight with spiders. What decides
-//! whether a chunk gets one stands before it in the placed feature: the placement `greatwood_chunk` rolls and
-//! leaves out flat worlds, and the biomes are those of the biome modifier.
-
 use std::cell::RefCell;
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
@@ -18,20 +12,14 @@ use super::waiting::{self, Waiting};
 const SPIDER: &str = "minecraft:cave_spider";
 const LOOT: &str = "minecraft:chests/simple_dungeon";
 
-/// A biome with trees: the roll is made before the place is known, and the biome filter after it does the rest.
 const WOODED: &str = "minecraft:plains";
 
-/// The open levels with a superflat generator.
 static FLAT: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
-/// The spiders' spawners still to be filled, each with its chest below. A feature cannot fill a block entity, so
-/// the level's tick does.
 static PLACED: Mutex<Waiting> = Mutex::new(Waiting::new());
 
-/// The spawner and the chest.
 static NEST: OnceLock<[BlockKey; 2]> = OnceLock::new();
 
-/// Those of a level, saved with it: a chunk may be made long before it is loaded.
 static NESTS: AttachmentType<Vec<[i32; 3]>> = AttachmentType {
     namespace: "thaumrust_3",
     name: "spider_nests",
@@ -63,7 +51,7 @@ pub fn register(r: &mut dyn Registrar) {
     };
     let _ = NEST.set([blocks.spawner, blocks.chest]);
     r.register_feature_type("greatwood", Vec::new(), Greatwood(blocks));
-    // The two share one roll, so that no chunk has both.
+
     for (name, tree) in [
         ("greatwood_chunk", ChunkTree::Greatwood),
         ("silverwood_chunk", ChunkTree::Silverwood),
@@ -76,7 +64,6 @@ fn lock<T>(of: &Mutex<T>) -> MutexGuard<'_, T> {
     of.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// `level_load`, before the level's first chunk.
 pub fn level_opened(host: &dyn Host, dimension: &str) {
     waiting::lock(&PLACED).level_opened(dimension);
     let generator = host
@@ -89,18 +76,15 @@ pub fn level_opened(host: &dyn Host, dimension: &str) {
     }
 }
 
-/// Whether an open level is flat, for world generation, which has no host to ask.
 pub fn is_flat(dimension: Option<&str>) -> bool {
     dimension.is_some_and(|dimension| lock(&FLAT).iter().any(|open| open == dimension))
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     lock(&FLAT).clear();
     *waiting::lock(&PLACED) = Waiting::new();
 }
 
-/// `level_tick_post` on a server: fills the spawners and chests of the spider trees whose chunk is loaded.
 pub fn tick(host: &mut dyn ServerHost) {
     let Some(level) = host.level(host.dimension()) else {
         return;
@@ -123,7 +107,6 @@ fn fill(host: &mut dyn ServerHost, level: LevelRef, spawner: [i32; 3]) {
         (spawner, *spawner_block, spider_data()),
         (chest, *chest_block, loot_data()),
     ] {
-        // Someone may have taken it since.
         if level.block(host, at) != Some(block) {
             continue;
         }
@@ -131,18 +114,15 @@ fn fill(host: &mut dyn ServerHost, level: LevelRef, spawner: [i32; 3]) {
     }
 }
 
-/// What a chest saves until it is first opened. `set_loot_table` does nothing for the game's own chests.
 fn loot_data() -> Compound {
     [("LootTable".into(), Tag::String(LOOT.into()))].into()
 }
 
-/// What a spawner saves when it makes cave spiders.
 fn spider_data() -> Compound {
     let entity = Tag::compound([("id", Tag::String(SPIDER.into()))]);
     [("SpawnData".into(), Tag::compound([("entity", entity)]))].into()
 }
 
-/// The generator of a chunk's tree roll: the same for both trees, and for the chunk whenever it is made.
 fn chunk_rng(seed: i64, [x, _, z]: [i32; 3]) -> XorShift64 {
     let chunk = (u64::from((x >> 4) as u32) << 32) | u64::from((z >> 4) as u32);
     let mut mixed = seed as u64 ^ chunk.wrapping_mul(0x9e37_79b9_7f4a_7c15);
@@ -151,7 +131,6 @@ fn chunk_rng(seed: i64, [x, _, z]: [i32; 3]) -> XorShift64 {
     XorShift64::new(mixed ^ (mixed >> 31))
 }
 
-/// Keeps the chunks that try to grow this tree.
 struct Chance(ChunkTree);
 
 impl PlacementModifierType for Chance {
@@ -180,7 +159,6 @@ struct Blocks {
 
 impl Blocks {
     fn here(&self, world: &mut dyn FeatureContext, pos: [i32; 3]) -> Here {
-        // Reading outside the region would end the feature.
         if !world.ensure_can_write(pos) {
             return Here::Other;
         }
@@ -210,7 +188,6 @@ fn axis_name(axis: LogAxis) -> &'static str {
     }
 }
 
-/// Puts a block, unless the feature may not write there.
 fn put(world: &mut dyn FeatureContext, at: [i32; 3], state: BlockState) {
     if world.ensure_can_write(at) {
         let flags = BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS;
@@ -288,7 +265,7 @@ mod tests {
                 }
             }
         }
-        // Of 160000: 1600 and 7920.
+
         assert!((1400..1800).contains(&silverwoods), "{silverwoods}");
         assert!((7500..8350).contains(&greatwoods), "{greatwoods}");
     }
@@ -318,7 +295,7 @@ mod tests {
             .collect();
         biomes.sort_unstable();
         assert!(biomes.iter().all(|id| trees_generate(id)));
-        // Every biome with the flag, and so no taiga.
+
         let expected = [
             "minecraft:birch_forest",
             "minecraft:dark_forest",

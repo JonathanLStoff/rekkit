@@ -1,6 +1,3 @@
-//! What the mod's data files must have of the original and no scenario shows: sounds, chances, weights and values,
-//! each held against the contract's facts, and that every id the code and the creative tab name exists.
-
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -41,7 +38,6 @@ fn text(value: &Value) -> &str {
     value.as_str().unwrap_or_else(|| panic!("{value}"))
 }
 
-/// The files with this ending under a folder, at any depth.
 fn files(folder: &Path, ending: &str) -> Vec<PathBuf> {
     let mut found = Vec::new();
     for entry in std::fs::read_dir(folder).unwrap() {
@@ -59,7 +55,6 @@ fn stem(path: &Path) -> String {
     path.file_stem().unwrap().to_str().unwrap().to_owned()
 }
 
-/// The mod's own blocks and items, without the namespace.
 struct Registered {
     blocks: BTreeSet<String>,
     items: BTreeSet<String>,
@@ -90,7 +85,6 @@ impl Registered {
     }
 }
 
-/// The code of every file of both crates, without its tests.
 fn sources() -> Vec<(String, String)> {
     let mut found = Vec::new();
     for folder in ["src", "hooks/src"] {
@@ -103,7 +97,6 @@ fn sources() -> Vec<(String, String)> {
     found
 }
 
-/// The name of a file's module.
 fn module(file: &str) -> String {
     let file = Path::new(file);
     match stem(file).as_str() {
@@ -112,7 +105,6 @@ fn module(file: &str) -> String {
     }
 }
 
-/// `const NAME: &str = "thaumrust_3:..."` of every file, as name, module and id. Many files have a `BLOCK`.
 fn id_constants(sources: &[(String, String)]) -> Vec<(&str, String, &str)> {
     let mut found = Vec::new();
     for (file, code) in sources {
@@ -130,8 +122,6 @@ fn id_constants(sources: &[(String, String)]) -> Vec<(&str, String, &str)> {
     found
 }
 
-/// The engine refuses an unknown key only when a world starts. A constant is looked up in the module before its
-/// name, else in the file itself and every module the file uses.
 #[test]
 fn every_key_the_code_asks_for_exists() {
     let registered = Registered::read();
@@ -238,7 +228,6 @@ fn all_26_sounds_have_their_53_files() {
     assert_eq!(count, 53);
 }
 
-/// `1 + nextInt(fortune + 1)` amber (`BlockCustomOre`:85).
 #[test]
 fn amber_bearing_stone_drops_1_to_1_more_a_level_evenly() {
     let table = json(&format!(
@@ -259,7 +248,7 @@ fn amber_bearing_stone_drops_1_to_1_more_a_level_evenly() {
 fn the_thaumometer_is_uncommon_and_cannot_be_repaired() {
     let item = json(&format!("{DATA}/horizon/item/thaumometer.json"));
     assert_eq!(item["rarity"], "uncommon");
-    // Without uses there is nothing to repair; its template has none either.
+
     assert_eq!(item["template"], "minecraft:iron_nugget");
     assert!(item["components"]["minecraft:max_damage"].is_null());
     assert!(item["components"]["minecraft:repairable"].is_null());
@@ -310,7 +299,6 @@ fn enchantments_have_the_originals_weights_levels_and_costs() {
     }
 }
 
-/// The items of a pool as `(item, min, max, weight)`.
 fn drops(pool: &Value) -> Vec<(String, u64, u64, u64)> {
     let entries = list(&pool["entries"]).iter();
     let mut found: Vec<_> = entries
@@ -332,7 +320,6 @@ fn drops(pool: &Value) -> Vec<(String, u64, u64, u64)> {
     found
 }
 
-/// The same of the contract's facts.
 fn wanted<'a>(facts: impl Iterator<Item = &'a Value>) -> Vec<(String, u64, u64, u64)> {
     let mut found: Vec<_> = facts
         .map(|fact| {
@@ -345,7 +332,6 @@ fn wanted<'a>(facts: impl Iterator<Item = &'a Value>) -> Vec<(String, u64, u64, 
     found
 }
 
-/// The chests a condition of loot names, without `minecraft:chests/`.
 fn chests(condition: &Value) -> Vec<String> {
     match condition["terms"].as_array() {
         Some(terms) => terms.iter().flat_map(chests).collect(),
@@ -388,8 +374,6 @@ fn chests_have_the_originals_loot() {
     assert_eq!(ours, expected);
 }
 
-/// How often a chest drew in the original's game, and what the game's own items weighed together there: the empty
-/// entry stands for them. Those lists are not in the archive: from memory (`ChestGenHooks`, 1.4.7).
 #[test]
 fn chests_draw_as_often_as_in_the_originals_game() {
     let mut ours = BTreeMap::new();
@@ -458,8 +442,6 @@ fn natural_spawns_have_the_originals_weight_and_group() {
     assert_eq!(list(&facts).len(), 2);
 }
 
-/// The mound's and the hilltop's chest draw from the dungeon's own list (`WorldGenMound:2503`,
-/// `WorldGenHilltopStones:79-85`: twice), so with the same weights.
 #[test]
 fn chests_of_our_structures_hold_the_dungeons_list() {
     for (chest, times) in [("burial_mound", 1), ("hilltop_stones", 2)] {
@@ -478,8 +460,6 @@ fn chests_of_our_structures_hold_the_dungeons_list() {
     }
 }
 
-/// `RenderGolemBase:19`, `RenderFireBat:13`, `RenderWisp:14`, `ClientProxy:237`; the angry zombie has the game's own
-/// renderer, and keeps the shadow of its template.
 #[test]
 fn mobs_have_the_originals_shadows() {
     for (mob, radius) in [
@@ -501,8 +481,6 @@ fn mobs_have_the_originals_shadows() {
     }
 }
 
-/// `BlockCrucibleRenderer:18-22`: a block's icon is seen from the south west in the original, so that the pipe in the
-/// north is at the back left, and the alembic stands 0.2 east and 0.25 below a block's place.
 #[test]
 fn the_alembics_icon_stands_as_in_the_original() {
     let model = json("content/assets/thaumrust_3/models/block/arcane_alembic.json");
@@ -526,7 +504,6 @@ fn the_alembics_icon_stands_as_in_the_original() {
     }
 }
 
-/// The game's zombies and phantoms give 5; a multiplier is times that.
 #[test]
 fn a_giant_gives_15_experience_an_angry_zombie_and_a_wisp_5() {
     for (mob, template, times) in [
@@ -541,7 +518,6 @@ fn a_giant_gives_15_experience_an_angry_zombie_and_a_wisp_5() {
     }
 }
 
-/// `EntityGiantBrainyZombie`'s rare drop: one of four, as often as a zombie's, and only for a player.
 #[test]
 fn a_giants_rare_drop_is_one_of_four() {
     let table = json(&format!(
@@ -566,7 +542,6 @@ fn a_giants_rare_drop_is_one_of_four() {
     assert!(terms.iter().any(|t| t["unenchanted_chance"] == 0.025));
 }
 
-/// The sharpness, knockback, looting and unbreaking of 26.4.1 ask for these two tags.
 #[test]
 fn the_sword_of_the_zephyr_takes_a_swords_enchantments() {
     for tag in ["melee_weapon", "durability"] {
@@ -577,7 +552,6 @@ fn the_sword_of_the_zephyr_takes_a_swords_enchantments() {
     }
 }
 
-/// `TileMirror#transport`:140-150.
 #[test]
 fn what_leaves_a_mirror_cannot_be_picked_up_for_20_ticks() {
     assert_eq!(EXIT_DELAY, 20);

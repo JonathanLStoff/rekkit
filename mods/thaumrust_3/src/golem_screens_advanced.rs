@@ -1,6 +1,3 @@
-//! The screens of the advanced clay and stone golems: six slots, each with a marker colour of its own. All places
-//! are from the panel's top left.
-
 use crate::golem_screens::inside;
 use crate::golems::state::{GolemKind, GolemState};
 
@@ -15,14 +12,12 @@ pub const SLOTS: [[f32; 2]; 6] = [
     [153.0, 54.0],
 ];
 
-/// The clay golem's amount switch, `[x, y, w, h]`.
 const AMOUNT: [f32; 4] = [72.0, 62.0, 18.0, 13.0];
-/// Its button's number.
+
 const AMOUNT_BUTTON: i32 = 22;
 const ARROW: [f32; 2] = [8.0, 8.0];
 const PLUS: f32 = 14.0;
 
-/// What it says; one is drawn each time the screen opens.
 pub const LINES: [&str; 6] = [
     "What?",
     "What golem uprising? I don't know anything about a golem uprising.",
@@ -31,7 +26,7 @@ pub const LINES: [&str; 6] = [
     "Don't worry, I'm definitely not plotting nothing.",
     "Why don't you go take a nap? You look sleepy. So very sleepy.",
 ];
-/// How wide its lines may be, before they are scaled down.
+
 pub const LINE_WIDTH: f32 = 72.0;
 
 pub fn menu_name(kind: GolemKind) -> Option<&'static str> {
@@ -42,13 +37,11 @@ pub fn menu_name(kind: GolemKind) -> Option<&'static str> {
     }
 }
 
-/// Where a slot's colour picker starts, which is its minus arrow; the swatch is at (8, 1) from there.
 pub fn picker(slot: usize) -> [f32; 2] {
     let (column, row) = (slot % 3, slot / 3);
     [94.0 + 28.0 * column as f32, 5.0 + 37.0 * row as f32]
 }
 
-/// The slot whose picker the pointer is over; its colour's name shows then.
 pub fn over_picker(at: [f32; 2]) -> Option<usize> {
     (0..SLOTS.len()).find(|&slot| {
         let [x, y] = picker(slot);
@@ -56,7 +49,6 @@ pub fn over_picker(at: [f32; 2]) -> Option<usize> {
     })
 }
 
-/// The number of the button at a place, as the original counts them: 0-5 a colour down, 6-11 up, 22 the amount.
 pub fn button_at(kind: GolemKind, at: [f32; 2]) -> Option<i32> {
     for (slot, id) in (0..SLOTS.len()).zip(0..) {
         let [x, y] = picker(slot);
@@ -70,7 +62,6 @@ pub fn button_at(kind: GolemKind, at: [f32; 2]) -> Option<i32> {
     (kind.has_toggle() && inside(AMOUNT, at)).then_some(AMOUNT_BUTTON)
 }
 
-/// Presses a button; false for one this golem does not have.
 pub fn press(golem: &mut GolemState, id: i32) -> bool {
     if !golem.kind.has_slot_colors() {
         return false;
@@ -84,11 +75,10 @@ pub fn press(golem: &mut GolemState, id: i32) -> bool {
     true
 }
 
-/// What the client's screen shows of a golem.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct View {
     pub colors: [i8; 6],
-    /// "Any amount".
+
     pub any_amount: bool,
 }
 

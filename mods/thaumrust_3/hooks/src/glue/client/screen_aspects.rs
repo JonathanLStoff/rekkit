@@ -1,5 +1,3 @@
-//! Glue for the aspects of the item under the cursor, over every container screen.
-
 use mod_api::*;
 use tc::client::screen_aspects::{Shown, row, shows, unit};
 
@@ -9,8 +7,6 @@ use crate::glue::derived_aspects::{Bonus, on_client};
 
 const SHIFT: [&str; 2] = ["key.keyboard.left.shift", "key.keyboard.right.shift"];
 
-/// For `screen_render_post`. Items of every mod and of the game count; only container
-/// screens have a stack under the cursor.
 pub fn draw(host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
     let shift = SHIFT.iter().any(|key| host.is_key_down(key));
     if !shows(shift, config::current(host.config_files()).display_aspects) {
@@ -36,7 +32,6 @@ fn paint(draw: &mut dyn DrawContext, icons: &[Shown], unit: i32) {
     }
 }
 
-/// Draws an icon's calls so many times as large, from the window's top left.
 struct Enlarged<'a>(&'a mut dyn DrawContext, f32);
 
 impl DrawContext for Enlarged<'_> {
@@ -106,7 +101,7 @@ mod tests {
         assert_eq!(paper.fills, squares);
         let icons = [[158.0, 37.0, 16.0, 16.0], [176.0, 37.0, 16.0, 16.0]];
         assert_eq!(paper.sprites, icons);
-        // The number and its four edges, of the first only.
+
         assert_eq!(paper.texts.len(), 5);
         assert_eq!(paper.texts[4], ("8".into(), [171.5, 49.0], 0.5));
     }

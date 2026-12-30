@@ -1,6 +1,3 @@
-//! Glue for the wands that change the world: the Wand of Equal Trade remembers a block and turns others into it, and the Wand
-//! of Excavation digs from afar. And the Portable Hole.
-
 use crate::glue::blocks::portable_hole as holes;
 use crate::glue::items::attack_wands::{enchants, wear, wear_slot};
 use crate::glue::{aura, net_effects};
@@ -19,11 +16,10 @@ use tc::portable_hole::{self as hole_rules, Clicked, Hole};
 
 const TRADE_LAYER: &str = "thaumrust_3:trade_wand";
 const SHEET: &str = "thaumrust_3:gui/hud_particles";
-/// The slots of the main inventory, the hotbar first.
+
 const SLOTS: u32 = 36;
 const OFF_HAND: i32 = -106;
 
-/// Sound, volume, pitch: of a click that queues a swap (`WorldTicker`), and of the digging.
 const TRADE_SOUND: (&str, f32, f32) = (swaps::SOUND, swaps::SOUND_VOLUME, 1.0);
 const DIG_SOUND: (&str, f32, f32) = (RUMBLE, RUMBLE_VOLUME, 1.0);
 
@@ -40,17 +36,14 @@ pub fn register(r: &mut dyn Registrar) {
     r.item_part(hole, PortableHole);
 }
 
-/// The waiting swaps, on the server. Do not hold it while the world changes.
 fn queues() -> MutexGuard<'static, SwapQueues> {
     QUEUES.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// The players whose swaps wait for them, on the server.
 fn absent() -> MutexGuard<'static, Absent> {
     ABSENT.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// What the players dig, on the server. Do not hold it over a call of the host.
 fn digs() -> MutexGuard<'static, Digs> {
     DIGS.lock().unwrap_or_else(PoisonError::into_inner)
 }
@@ -71,7 +64,7 @@ impl ItemPart for Trade {
         event: &mut OnItemUseFirstEvent<'_>,
     ) -> Option<InteractionResult> {
         let click = event.click;
-        // The original has no off hand.
+
         if click.hand != Hand::Main {
             return None;
         }
@@ -86,7 +79,6 @@ impl ItemPart for Trade {
         Some(InteractionResult::SuccessServer)
     }
 
-    /// Ends on the client the clicks the server takes above.
     fn use_on(&self, host: HostSide<'_>, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Client(host) = host else {
             return None;
@@ -101,19 +93,16 @@ impl ItemPart for Trade {
     }
 }
 
-/// The state the wand remembers, as text.
 fn picked(wand: &ItemStack) -> Option<String> {
     bridge::custom_data(wand).remove(PICKED)
 }
 
-/// The block there, unless it has a block entity.
 fn plain_block(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<BlockState> {
     let state = level.block_state(host, pos)?;
     let has_entity = host.block_states().has_block_entity(state)?;
     (!has_entity && host.block_entity(level, pos).is_none()).then_some(state)
 }
 
-/// A state as the rules read it.
 fn describe(host: &dyn Host, state: BlockState) -> Option<String> {
     let nbt = host.block_state_nbt(state)?;
     let mut properties = Vec::new();
@@ -146,7 +135,6 @@ fn remember(
     Some(())
 }
 
-/// Queues the block at `pos` and what it spreads to. `None`: the click is not the wand's.
 fn trade(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -178,7 +166,6 @@ fn trade(
     Some(())
 }
 
-/// Spawn protection, the world border and adventure mode.
 fn may_change(host: &dyn Host, player: PlayerRef, pos: [i32; 3]) -> bool {
     player.may_interact(host, pos) == Some(true) && player.may_build(host) == Some(true)
 }
@@ -189,7 +176,6 @@ fn held_trade_wand(host: &dyn Host, player: PlayerRef) -> Option<ItemStack> {
     (held.item().id(host) == ChargedWand::EqualTrade.id()).then_some(held)
 }
 
-/// `break_block`: the trade wand swaps the struck block and never breaks one. True to cancel.
 pub fn breaks(host: &mut dyn ServerHost, event: &BreakBlockEvent<'_>) -> bool {
     let Some(player) = host.acting_player() else {
         return false;
@@ -203,14 +189,12 @@ pub fn breaks(host: &mut dyn ServerHost, event: &BreakBlockEvent<'_>) -> bool {
     true
 }
 
-/// `player_break_speed`, on both sides: the wand gets through anything at once.
 pub fn break_speed(host: &HostSide<'_>, event: &mut PlayerBreakSpeedEvent) {
     if holds_wand(host, event.player) {
         event.new_speed = swaps::DIG_SPEED;
     }
 }
 
-/// `player_harvest_check`, on both sides.
 pub fn harvests(host: &HostSide<'_>, event: &mut PlayerHarvestCheckEvent) {
     if holds_wand(host, event.player) {
         event.can_harvest = true;
@@ -229,15 +213,12 @@ fn holds_wand(host: &HostSide<'_>, player: u32) -> bool {
     player.is_some_and(|player| held_trade_wand(host, player).is_some())
 }
 
-/// The players that the part of the level with their swaps does not have, and since when.
 #[derive(Default)]
 struct Absent(HashMap<u128, Instant>);
 
 impl Absent {
-    /// How long a swap waits for a player who went to another part of the level, or left.
     const WAIT: Duration = Duration::from_secs(10);
 
-    /// Whether a swap of `player` still waits, who is `present` in this part or not.
     fn waits(&mut self, player: u128, present: bool, now: Instant) -> bool {
         if present {
             self.0.remove(&player);
@@ -248,7 +229,6 @@ impl Absent {
     }
 }
 
-/// Takes a dimension's swaps that are `here`; the others stay for the parts of the level that hold them.
 fn take_here(
     queues: &mut SwapQueues,
     dimension: &str,
@@ -260,8 +240,6 @@ fn take_here(
     held
 }
 
-/// The level tick: one swap in the part of this dimension that the host holds. The others wait for theirs, and
-/// for their player: the original finds the player anywhere.
 pub fn tick(host: &mut dyn ServerHost) {
     let dimension = host.dimension();
     let Some(level) = host.level(dimension) else {
@@ -323,7 +301,6 @@ fn place(player: PlayerRef, slot: u32) -> ItemPlace {
     }
 }
 
-/// Does one swap; `None` with nothing changed when something it needs is missing.
 fn swap_one(host: &mut dyn ServerHost, level: LevelRef, swap: &Swap) -> Option<()> {
     let player = host.player(swap.player)?;
     let wand = place(player, swap.slot).stack(host)?;
@@ -338,7 +315,7 @@ fn swap_one(host: &mut dyn ServerHost, level: LevelRef, swap: &Swap) -> Option<(
     let new = level
         .update_from_neighbour_shapes_typed(host, swap.pos, new)
         .ok()?;
-    // Air: the remembered block cannot stand there.
+
     if host.block_states().is_air(new)? {
         return None;
     }
@@ -367,7 +344,6 @@ fn swap_one(host: &mut dyn ServerHost, level: LevelRef, swap: &Swap) -> Option<(
     Some(())
 }
 
-/// The first slot with the remembered block's own item, whatever way the block is turned.
 fn payment(host: &mut dyn ServerHost, player: PlayerRef, to: &str) -> Option<u32> {
     if !swaps::one_item_pays(to) {
         return None;
@@ -387,7 +363,6 @@ fn take_one(host: &mut dyn ServerHost, player: PlayerRef, slot: u32) {
     }
 }
 
-/// The wand with its Wand Fortune as the game's Fortune, for the drops.
 fn fortunate(wand: &ItemStack, level: u32) -> ItemStack {
     let mut tool = wand.clone();
     if level > 0 {
@@ -401,7 +376,6 @@ fn fortunate(wand: &ItemStack, level: u32) -> ItemStack {
     tool
 }
 
-/// Into the player's inventory as far as there is room; the rest falls where the block was.
 fn hand_over(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -427,7 +401,6 @@ fn hand_over(
     }
 }
 
-/// How many more of these the main inventory holds.
 fn room(host: &dyn Host, player: PlayerRef, stack: &ItemStack) -> u32 {
     let Some(slots) = player.inventory_slots(host) else {
         return 0;
@@ -453,7 +426,6 @@ pub fn layers(event: &mut RegisterGuiLayersEvent<'_>) {
     });
 }
 
-/// The remembered block over the wand's hotbar slot.
 pub fn draw_layer(host: &dyn ClientHost, event: &mut GuiLayerDrawEvent<'_>) {
     if event.layer == TRADE_LAYER && host.current_screen().is_none() {
         draw_picked(host, event.draw);
@@ -475,7 +447,6 @@ fn draw_picked(host: &dyn ClientHost, draw: &mut dyn DrawContext) -> Option<()> 
     Some(())
 }
 
-/// Digs while it is held. The beam and the cracks are drawn elsewhere.
 struct Excavation;
 
 #[mod_api::horizon_part]
@@ -497,7 +468,6 @@ impl ItemPart for Excavation {
         }
     }
 
-    /// Every end of a pull: let go, run out, or another slot chosen.
     fn on_stop_using(&self, host: HostSide<'_>, event: &mut OnStopUsingEvent<'_>) {
         let HostSide::Server(host) = host else {
             return;
@@ -516,7 +486,6 @@ impl ItemPart for Excavation {
     }
 }
 
-/// One held tick.
 fn dig(host: &mut dyn ServerHost, player: PlayerRef, wand: &ItemStack, first: bool) -> Option<()> {
     let (me, id) = (player.entity(), player.uuid());
     let slot = excavation_slot(&*host, player)?;
@@ -538,7 +507,7 @@ fn dig(host: &mut dyn ServerHost, player: PlayerRef, wand: &ItemStack, first: bo
     let goes = digs().dig(id, aim);
     let pos = aim.filter(|_| goes)?.pos;
     let tool = fortunate(wand, enchants.treasure);
-    // Drops whatever the tool, and shows and sounds the breaking.
+
     match level.destroy_block(host, pos, true, Some(&tool), false) {
         Ok(broken) => broken?,
         Err(error) => {
@@ -553,7 +522,6 @@ fn dig(host: &mut dyn ServerHost, player: PlayerRef, wand: &ItemStack, first: bo
     Some(())
 }
 
-/// The slot of the wand in use: the main hand's comes first.
 fn excavation_slot(host: &dyn Host, player: PlayerRef) -> Option<i32> {
     let living = host.living(player.entity())?;
     let held = living.equipment(host, EquipmentSlot::MainHand);
@@ -564,7 +532,6 @@ fn excavation_slot(host: &dyn Host, player: PlayerRef) -> Option<i32> {
     }
 }
 
-/// The first solid block on the look line (`Utils#getTargetBlock`): 10 blocks for every wand.
 pub(super) fn block_hit(
     host: &dyn Host,
     level: LevelRef,
@@ -581,7 +548,6 @@ pub(super) fn look_hit(host: &dyn Host, level: LevelRef, player: PlayerRef) -> O
     block_hit(host, level, me.eye_position(host)?, me.view_vector(host)?)
 }
 
-/// What the Wand of Excavation has to do at `pos`, for the digging and for the cracks.
 pub(super) fn aim_at(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -603,7 +569,6 @@ pub(super) fn aim_at(
     Some(Aim { pos, needed, speed })
 }
 
-/// Wears the wand in `slot` for the blocks it dug. Without a wand there, the next pull is charged.
 fn charge_dug(host: &mut dyn ServerHost, player: PlayerRef, slot: i32, mined: i32) {
     let id = player.uuid();
     let held = ItemPlace::PlayerSlot { player: id, slot }.stack(host);
@@ -633,7 +598,7 @@ impl ItemPart for PortableHole {
         event: &mut OnItemUseFirstEvent<'_>,
     ) -> Option<InteractionResult> {
         let click = event.click;
-        // The original has no off hand.
+
         if click.hand != Hand::Main {
             return None;
         }
@@ -650,12 +615,10 @@ impl ItemPart for PortableHole {
                 slot,
             },
         };
-        // The clicked block is gone then, so its own use must not follow: `Fail` ends the click, and as in the
-        // original no arm swings.
+
         hole_rules::click(&mut world, click.pos, side).then_some(InteractionResult::Fail)
     }
 
-    /// Recharges from the aura, for a creative player too.
     fn inventory_tick(&self, host: &mut dyn ServerHost, event: &mut InventoryTickEvent<'_>) {
         if !(0..SLOTS.cast_signed()).contains(&event.slot) && event.slot != OFF_HAND {
             return;
@@ -678,7 +641,6 @@ impl ItemPart for PortableHole {
         }
     }
 
-    /// `setNoRepair`: two worn ones do not make a better one, in the crafting grid or the grindstone.
     fn is_combine_repairable(&self, _: &dyn LoopContext, event: &mut IsCombineRepairableEvent<'_>) {
         event.repairable = false;
     }
@@ -687,7 +649,6 @@ impl ItemPart for PortableHole {
         event.can_repair = false;
     }
 
-    /// One that only recharged stays up in the hand.
     fn should_cause_reequip_animation(
         &self,
         _: &dyn ClientHost,
@@ -702,7 +663,6 @@ impl ItemPart for PortableHole {
     }
 }
 
-/// A click with the Portable Hole in `place`.
 struct HoleClick<'a> {
     game: Game<'a>,
     player: PlayerRef,
@@ -719,7 +679,6 @@ impl Clicked for HoleClick<'_> {
         (stack.item().id(&*self.game.host) == hole_rules::ITEM).then(|| stack.damage())
     }
 
-    /// Creative players need the charge but keep it (`ItemStack.damageItem`).
     fn set_wear(&mut self, wear: u32) -> bool {
         self.player.is_creative(&*self.game.host) == Some(true)
             || set_hole_wear(self.game.host, &self.place, wear)
@@ -744,7 +703,6 @@ impl Clicked for HoleClick<'_> {
     }
 }
 
-/// Empty is not broken: this never uses the item up.
 fn set_hole_wear(host: &mut dyn ServerHost, place: &ItemPlace, wear: u32) -> bool {
     let done = host.transaction(|host, tx| {
         let edited = place.edit(host, tx, |stack| stack.set_damage(wear));
@@ -760,7 +718,6 @@ fn set_hole_wear(host: &mut dyn ServerHost, place: &ItemPlace, wear: u32) -> boo
 mod tests {
     use super::*;
 
-    /// `WorldTicker.java:178`, `ItemWandExcavation.java:102-104` (every 1200 ms).
     #[test]
     fn the_wands_sound_as_in_the_original() {
         assert_eq!(TRADE_SOUND, ("thaumrust_3:wand", 0.25, 1.0));
@@ -791,7 +748,7 @@ mod tests {
         assert!(take_here(&mut queues, "other", |_| true).is_empty());
         let mut east = take_here(&mut queues, "split", |swap| swap.pos[0] >= 0);
         assert_eq!(east, [swap(1), swap(2)]);
-        // The other part ticks while the first still works on its own.
+
         let west = take_here(&mut queues, "split", |swap| swap.pos[0] < 0);
         assert_eq!(west, [swap(-20), swap(-30)]);
         queues.put_back("split", west);
@@ -808,7 +765,7 @@ mod tests {
         assert!(!absent.waits(7, true, start));
         assert!(absent.waits(7, false, start));
         assert!(absent.waits(7, false, start + Absent::WAIT));
-        // Back in this part: the swap is done, and the next absence counts anew.
+
         let late = start + Absent::WAIT * 2;
         assert!(!absent.waits(7, true, late));
         assert!(absent.waits(7, false, late));

@@ -1,5 +1,3 @@
-//! `register_block_tint_sources`: the colours of our blocks in the world.
-
 use mod_api::*;
 use tc::block_tints::{FIXED, FOLIAGE};
 

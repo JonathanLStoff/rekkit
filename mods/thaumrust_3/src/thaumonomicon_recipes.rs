@@ -1,9 +1,3 @@
-//! The Thaumonomicon's pages for the arcane worktable, the infusion altar, the crafting table and structures
-//! (`GuiResearchRecipe#drawArcaneCraftingPage`, `#drawInfusionCraftingPage`, `#drawCraftingPage`,
-//! `#drawCompoundCraftingPage`): which recipe a page shows, where its things stand and when it is stamped.
-//!
-//! Places are in GUI pixels from [`RECIPE_AT`](crate::thaumonomicon_pages::RECIPE_AT).
-
 use crate::aspects::list::AspectList;
 use crate::recipes::arcane::ArcaneForm;
 use crate::recipes::book::{GridRecipe, RecipeBook};
@@ -13,28 +7,24 @@ use crate::research::book::{Kind, Structure, recipe_ids};
 use crate::thaumonomicon_pages::Cycle;
 use serde_json::Value;
 
-/// From one ingredient to the next, across and down.
 const STEP: i32 = 32;
-/// The left column of ingredients.
+
 const INGREDIENTS_LEFT: i32 = 16;
 
-/// A part of the overlay picture, `[x, y, width, height]`, and where its corner goes. Drawn at double size.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Overlay {
     pub part: [i32; 4],
     pub at: [i32; 2],
 }
 
-/// Where things stand on a kind of page.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Layout {
-    /// The table under the ingredients, the frame of the result and the sign beside the cost.
     pub pictures: [Overlay; 3],
     pub result_at: [i32; 2],
     pub cost_at: [i32; 2],
-    /// The top row of a recipe with a pattern.
+
     shaped_top: i32,
-    /// The top row of a recipe without.
+
     shapeless_top: i32,
 }
 
@@ -83,7 +73,6 @@ const INFUSION: Layout = Layout {
     shapeless_top: 68,
 };
 
-/// What an arcane or infusion page shows now.
 #[derive(Clone, Copy, Debug)]
 pub struct Shown<'a> {
     pub recipe: &'a GridRecipe,
@@ -91,7 +80,6 @@ pub struct Shown<'a> {
 }
 
 impl<'a> Shown<'a> {
-    /// `None` for a page of another kind, and when no loaded recipe has the key.
     pub fn find(book: &'a RecipeBook, kind: Kind, key: &str, cycle: Cycle) -> Option<Self> {
         let ids = recipe_ids(kind, key)?;
         let layout = match kind {
@@ -118,7 +106,6 @@ impl<'a> Shown<'a> {
         format!("{vis} vis")
     }
 
-    /// Every ingredient with its place.
     pub fn ingredients(&self) -> Vec<([i32; 2], &'a Ingredient)> {
         let Layout {
             shaped_top,
@@ -140,7 +127,6 @@ impl<'a> Shown<'a> {
         }
     }
 
-    /// The aspects an infusion takes; an arcane recipe has none.
     pub fn aspects(&self) -> Option<&'a AspectList> {
         match self.recipe {
             GridRecipe::Arcane(_) => None,
@@ -149,8 +135,6 @@ impl<'a> Shown<'a> {
     }
 }
 
-/// The recipe with this place in a page's list. The original numbers the keys of a list (`C_..0`, `C_..1`); warded
-/// stone is one recipe there for every colour, and is found here by what it makes.
 fn alternative<'a>(
     book: &'a RecipeBook,
     key: &str,
@@ -191,24 +175,21 @@ fn shapeless(list: &[Ingredient], top: i32) -> Vec<([i32; 2], &Ingredient)> {
         .collect()
 }
 
-/// Where each of `count` aspects goes: one row, five of them filling it, fewer in its middle.
 pub fn aspects_at(count: usize) -> impl Iterator<Item = [i32; 2]> {
     let count = count as i32;
     (0..count).map(move |index| [12 + 18 * index + (5 - count) * 8, 167])
 }
 
-/// A crafting table's recipe on its page.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Workbench {
     pub title: &'static str,
-    /// Where each ingredient goes, in the order of the recipe's own list, which leaves empty cells out.
+
     pub cells: Vec<[i32; 2]>,
 }
 
 impl Workbench {
-    /// The recipe type the loaded recipes are asked for.
     pub const TYPE: &'static str = "minecraft:crafting";
-    /// The table under the ingredients and the frame of the result.
+
     pub const PICTURES: [Overlay; 2] = [
         Overlay {
             part: [60, 15, 52, 52],
@@ -220,10 +201,9 @@ impl Workbench {
         },
     ];
     pub const RESULT_AT: [i32; 2] = [48, 32];
-    /// The top row, with a pattern or without.
+
     const TOP: i32 = 76;
 
-    /// From the recipe's file; `None` for a recipe that has neither a pattern nor a list.
     pub fn read(recipe: &Value) -> Option<Self> {
         if let Some(rows) = recipe["pattern"].as_array() {
             let rows = rows.iter().filter_map(Value::as_str).enumerate();
@@ -245,8 +225,6 @@ impl Workbench {
         })
     }
 
-    /// The recipe a page shows now. `look_up` finds an id in the loaded recipes: one that a data pack took away has no
-    /// turn.
     pub fn find<R: Copy>(
         key: &str,
         cycle: Cycle,
@@ -258,26 +236,22 @@ impl Workbench {
     }
 }
 
-/// What a structure's page has beside the blocks, whose places are [`Structure::placed`]'s.
 pub mod structure {
     use super::{Overlay, SIGN, Structure};
 
-    /// A block without an item, and the picture and name that stand for it.
     pub const LAVA: &str = "minecraft:lava";
     pub const LAVA_PICTURE: &str = "block/lava_still";
     pub const LAVA_NAME: &str = "block.minecraft.lava";
 
-    /// The part of the overlay picture that is a post between two layers.
     pub const POST: [i32; 4] = [80, 76, 2, 30];
 
     #[derive(Clone, Copy, Debug, PartialEq)]
     pub struct Post {
         pub at: [f32; 2],
-        /// The nearest corner's post covers the blocks; the others stand behind them.
+
         pub in_front: bool,
     }
 
-    /// How far the size moves the ground and the cost down.
     fn down(structure: &Structure) -> i32 {
         let [dx, dy, dz] = structure.size.map(|length| length as i32);
         (3 - dx.min(dz)) * 8 + (dx + dz) * 4 + dy * 25
@@ -290,7 +264,6 @@ pub mod structure {
         }
     }
 
-    /// The sign beside the cost, the cost and its place; none when it is free.
     pub fn cost(structure: &Structure) -> Option<(Overlay, String, [i32; 2])> {
         let line = structure.vis_line()?;
         let down = down(structure);
@@ -301,7 +274,6 @@ pub mod structure {
         Some((sign, line, [5, down + 84]))
     }
 
-    /// The posts at the corners of every layer but the lowest, also where a corner is empty.
     pub fn posts(structure: &Structure) -> Vec<Post> {
         let [dx, dy, dz] = structure.size.map(|length| length as i32);
         let left = 64 - (dx + dz) * 8;
@@ -323,20 +295,17 @@ pub mod structure {
     }
 }
 
-/// The word over a page whose block does nothing special when the config turns warding off.
 pub mod stamp {
     use super::Kind;
 
     pub const TEXT: &str = "NERFED";
     pub const COLOR: u32 = 0xFFFF_5050;
-    /// The corner it is turned about and starts from.
+
     pub const AT: [i32; 2] = [30, 80];
-    /// Clockwise.
+
     pub const DEGREES: f32 = 45.0;
     pub const SCALE: f32 = 2.0;
 
-    /// `warding` is the option `allow_warded_stone`. The original asks the same of the arcane door, but only on an
-    /// arcane page, and the door's is an infusion one: it is never stamped.
     pub fn is_on(kind: Kind, key: &str, warding: bool) -> bool {
         let warded = ["WARDEDSTONE", "WARDEDGLASS", "ARCANEDOOR"].contains(&key);
         kind == Kind::Arcane && warded && !warding
@@ -366,7 +335,6 @@ mod tests {
         }
     }
 
-    /// The recipes the mod ships.
     fn shipped() -> RecipeBook {
         let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("content/data/thaumrust_3/recipe");
         let mut files = Vec::new();
@@ -376,7 +344,6 @@ mod tests {
         book
     }
 
-    /// The count at `seconds` on a page that was opened at 0.
     fn after(seconds: u64) -> Cycle {
         let mut cycle = Cycle::default();
         for second in 0..=seconds {
@@ -421,12 +388,12 @@ mod tests {
             clusters,
             expected.map(|name| format!("thaumrust_3:{name}_crystal_cluster"))
         );
-        // Four recipes, not five.
+
         assert_eq!(
             output(&book, Kind::Infusion, "C_GOLEMTALLOW", 4),
             output(&book, Kind::Infusion, "C_GOLEMTALLOW", 0)
         );
-        // Warded stone turns with its dye.
+
         for (at, colour) in [(0, "black"), (1, "red"), (15, "white"), (16, "black")] {
             let shown = Shown::find(&book, Kind::Arcane, "WARDEDSTONE", after(at)).unwrap();
             assert_eq!(
@@ -494,7 +461,7 @@ mod tests {
             })
         };
         let expected = [[16, 68], [48, 68], [80, 68], [16, 100]];
-        // The same height on both pages, though an arcane pattern stands lower.
+
         assert_eq!(
             places(Kind::Arcane, "JAR", recipe(TYPES[0], "JAR")),
             expected
@@ -549,7 +516,7 @@ mod tests {
                 count += 1;
             }
         }
-        // Sixteen markers and the others.
+
         assert!(count >= 30, "{count}");
     }
 
@@ -605,7 +572,6 @@ mod tests {
 
     #[test]
     fn posts_join_the_corners_of_the_layers() {
-        // One column: one post, from the wand down to the bookshelf.
         let column = &structures()["THAUMONOMICON"];
         let wand = column.placed()[0];
         let post = structure::Post {
@@ -613,7 +579,7 @@ mod tests {
             in_front: true,
         };
         assert_eq!(structure::posts(column), [post]);
-        // One layer has none.
+
         assert_eq!(structure::posts(&structures()["INFBENCH"]), []);
 
         let furnace = &structures()["INFERNALFURNACE"];
@@ -631,7 +597,6 @@ mod tests {
             [nearest.x as f32 + 7.5, nearest.y as f32 - 10.0]
         );
 
-        // A corner without a block has its post too.
         assert_eq!(structure::posts(&structures()["NODEMAGNET"]).len(), 8);
         assert_eq!(structure::posts(&structures()["RESTABLE"]).len(), 2);
     }

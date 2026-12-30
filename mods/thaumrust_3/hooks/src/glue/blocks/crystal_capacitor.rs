@@ -1,5 +1,3 @@
-//! The crystal capacitor (`TileCrystalCapacitor`): its exchange with the aura, and its vis on the item.
-
 use crate::glue::aura;
 use crate::glue::tooltip::GREY;
 use mod_api::*;
@@ -19,7 +17,6 @@ pub fn register(r: &mut dyn Registrar) {
     r.item_part(item, Capacitor);
 }
 
-/// The vis in a placed capacitor's data, for its tick and for what draws it.
 pub fn stored(nbt: &Compound) -> i16 {
     bridge::nbt(nbt)
         .get(STORED)
@@ -31,13 +28,10 @@ fn store(nbt: &mut Compound, vis: i16) {
     nbt.insert(STORED.into(), Tag::Short(vis));
 }
 
-/// The vis an item holds, if it says so.
 fn amount(stack: &ItemStack) -> Option<i16> {
     bridge::custom_data(stack).get(AMOUNT)?.parse().ok()
 }
 
-/// The loot table copies the vis to the item, also when it is 0: without it, an empty capacitor stacks with
-/// new ones.
 pub fn block_drops(level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) {
     if level.state_block(event.state) != Some(BLOCK) {
         return;
@@ -49,7 +43,6 @@ pub fn block_drops(level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) {
     }
 }
 
-/// The item of a capacitor with this vis, like the one its loot table gives.
 fn item(host: &dyn Host, vis: i16) -> Option<ItemStack> {
     let mut stack = ItemStack::new(host.item_key(&Identifier::parse(BLOCK).ok()?)?, 1)?;
     if let Some(patch) = components(vis)
@@ -60,7 +53,6 @@ fn item(host: &dyn Host, vis: i16) -> Option<ItemStack> {
     Some(stack)
 }
 
-/// What an item with this vis has beyond a new one's components.
 fn components(vis: i16) -> Option<Compound> {
     let data = [(AMOUNT.into(), Tag::Short(vis))].into();
     (vis > 0).then(|| [("minecraft:custom_data".into(), Tag::Compound(data))].into())
@@ -79,8 +71,6 @@ impl BlockPart for Capacitor {
         game.sync(event.pos);
     }
 
-    /// A creative break asks no loot table, but the original drops the capacitor then too
-    /// (`BlockCrystal:171-187`). The removal is left to the game.
     fn on_destroyed_by_player(
         &self,
         host: &mut dyn ServerHost,
@@ -123,7 +113,7 @@ impl BlockEntityPart for CapacitorEntity {
         let Some(now) = level.and_then(|level| level.game_time(&*host)) else {
             return;
         };
-        // The low bits are enough to measure a wait.
+
         let now = now as i32;
         if !is_due(now, event.entity.data.first().copied()) {
             return;
@@ -131,7 +121,6 @@ impl BlockEntityPart for CapacitorEntity {
         let centre = event.pos.map(|at| f64::from(at) + 0.5);
         let keys = aura::within_base(host, centre);
         if keys.is_empty() {
-            // As in the original, the wait starts only once there is a node.
             return;
         }
         let nodes: Vec<_> = keys
@@ -152,7 +141,6 @@ impl BlockEntityPart for CapacitorEntity {
         }
     }
 
-    /// The clients get the vis, for the colour of the crystals.
     fn block_entity_update_tag(
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,

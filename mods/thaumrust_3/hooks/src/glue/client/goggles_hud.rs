@@ -1,5 +1,3 @@
-//! The read-out of the Goggles of Revealing: a GUI layer with the nearest node the client knows.
-
 use std::sync::OnceLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -11,7 +9,7 @@ use crate::glue::aura_sync::with_known;
 const LAYER: &str = "thaumrust_3:goggles";
 const SHEET: &str = "thaumrust_3:gui/hud_particles";
 const OPAQUE: u32 = 0xFF00_0000;
-/// The original measures from the eyes, this much above the feet.
+
 const EYES: f64 = 1.62;
 
 static GOGGLES: OnceLock<ItemKey> = OnceLock::new();
@@ -37,7 +35,6 @@ pub fn draw_layer(host: &dyn ClientHost, event: &mut GuiLayerDrawEvent<'_>) {
     }
 }
 
-/// Whether this client's player wears the goggles.
 pub fn worn(host: &dyn ClientHost) -> bool {
     let head = host
         .local_player()

@@ -1,6 +1,3 @@
-//! The aspects of the block looked at, as icons in the world: with the Goggles of Revealing those in a warded jar,
-//! alembic or crucible, and those the Pickaxe of the Core has found (`RenderEventHandler#blockHighlight`).
-
 use crate::glue::client::glow::argb;
 use crate::glue::client::goggles_hud::worn;
 use mod_api::*;
@@ -15,39 +12,35 @@ use tc::warded_jar::{self, Jar};
 
 const ICONS: &str = "thaumrust_3:aspect_tags";
 const DIGITS: &str = "thaumrust_3:aspect_digits";
-/// The original's sheet, 8 icons to a row by the aspect's id.
+
 const SHEET: &str = "thaumrust_3:block/aspect_tags";
 
-/// The size the icons would grow to, in blocks, if they did not shrink as well.
 const FULL: f32 = 0.31;
-/// What each frame of the original takes from the size, with icons shown or without.
+
 const SHRINKS: f32 = 0.005;
-/// The original goes a step a frame; here at this many a second, whatever the frame rate.
+
 const FRAMES: f32 = 60.0;
-/// The most steps at once, after a time with nothing drawn.
+
 const MOST_STEPS: f32 = 3.0;
 
 const IN_A_ROW: usize = 5;
 const OPACITY: f32 = 0.75;
-/// A pixel of the amount, for an icon of 1.
+
 const PIXEL: f64 = 0.04;
 const EDGE: u32 = 0xFF11_1111;
 const WHITE: u32 = 0xFFFF_FFFF;
 
-/// Aspects shown at a block, on the side `face`.
 #[derive(Debug, Clone, PartialEq)]
 struct Tag {
-    /// The corner of the block, moved to where the icons start from.
     at: [f64; 3],
     face: [i32; 3],
     aspects: AspectList,
 }
 
 struct Shown {
-    /// Shrinks while nothing is shown; the pickaxe starts it anew.
     size: f32,
     drawn: Option<Instant>,
-    /// What the pickaxe found last, and the block it was used on.
+
     found: Option<([i32; 3], Tag)>,
 }
 
@@ -71,15 +64,10 @@ impl Shown {
     }
 }
 
-/// For the Pickaxe of the Core, on the client: shows `aspects` on that side of the block while it is looked at,
-/// growing in anew.
 pub fn found(pos: [i32; 3], face: [i32; 3], aspects: AspectList) {
     locked(&SHOWN).find(pos, face, aspects);
 }
 
-/// The size after `steps` frames of the original with so many tags shown. Each frame takes `SHRINKS`, then each tag
-/// adds 0.031 less a tenth of the size. It comes to rest below 0.3, where the original stops the growth, so that
-/// limit is never met.
 fn resized(size: f32, tags: i32, steps: f32) -> f32 {
     if tags == 0 {
         return (size - SHRINKS * steps).max(0.0);
@@ -89,7 +77,6 @@ fn resized(size: f32, tags: i32, steps: f32) -> f32 {
     rest - (rest - size) * kept.powf(steps)
 }
 
-/// What the goggles show at a block, from what the client knows of it.
 fn revealed(block: &str, pos: [i32; 3], face: [i32; 3], nbt: &Compound) -> Option<Tag> {
     let (aspects, face, lift) = match block {
         warded_jar::BLOCK => {
@@ -111,7 +98,6 @@ fn revealed(block: &str, pos: [i32; 3], face: [i32; 3], nbt: &Compound) -> Optio
     (!aspects.is_empty()).then_some(Tag { at, face, aspects })
 }
 
-/// Where each icon goes: steps to the viewer's left and rows up, in the icons' own spacing.
 fn places(count: usize) -> impl Iterator<Item = (f32, f32)> {
     (0..count).map(move |index| {
         let (row, column) = (index / IN_A_ROW, index % IN_A_ROW);
@@ -120,7 +106,6 @@ fn places(count: usize) -> impl Iterator<Item = (f32, f32)> {
     })
 }
 
-/// An upright square that faces the viewer: `right` and `front` are level.
 struct Board {
     centre: [f64; 3],
     right: [f64; 3],
@@ -129,7 +114,6 @@ struct Board {
 }
 
 impl Board {
-    /// The point so far right, up and to the front of the centre, in sizes.
     fn point(&self, [right, up, front]: [f64; 3]) -> [f64; 3] {
         let lift = [0.0, up, 0.0];
         [0, 1, 2].map(|i| {
@@ -138,7 +122,6 @@ impl Board {
         })
     }
 
-    /// `x` from left to right, `y` from top to bottom, `uv` of the top left and the bottom right.
     fn quad(&self, x: [f64; 2], y: [f64; 2], front: f64, uv: [f32; 4], color: u32) -> PipelineQuad {
         let [left, right] = x;
         let [top, bottom] = y;
@@ -159,7 +142,6 @@ impl Board {
         self.quad([-0.5, 0.5], [0.5, -0.5], 0.0, uv, color)
     }
 
-    /// The amount at the bottom right, first its shadow one pixel to the right and down.
     fn amount(&self, amount: i32, quads: &mut Vec<PipelineQuad>) {
         let text = amount.to_string();
         let start = 13.0 - text.len() as f64 * 6.0;
@@ -177,11 +159,10 @@ impl Board {
     }
 }
 
-/// The icons and, over them, the digits of a tag seen from `camera`.
 fn quads(tag: &Tag, size: f32, camera: [f64; 3]) -> [Vec<PipelineQuad>; 2] {
     let size = f64::from(size);
     let middle = [0, 1, 2].map(|i| tag.at[i] + 0.5 + size * 2.0 * f64::from(tag.face[i]));
-    // Turned by the middle of the block, not of the icon.
+
     let [x, z] = [0, 2].map(|i| camera[i] - (tag.at[i] + 0.5));
     let (sin, cos) = x.atan2(z).sin_cos();
     let [right, front] = [[cos, 0.0, -sin], [sin, 0.0, cos]];
@@ -203,7 +184,6 @@ fn quads(tag: &Tag, size: f32, camera: [f64; 3]) -> [Vec<PipelineQuad>; 2] {
     [icons, digits]
 }
 
-/// `register_render_pipelines`.
 pub fn pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     let parsed = [
         ICONS,
@@ -224,7 +204,6 @@ pub fn pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     event.pipelines.push(digits.optional());
 }
 
-/// `client_setup` and `client_resources_reloaded`: a reload makes the pipelines anew.
 pub fn resources_loaded(host: &dyn ClientHost) {
     let get = |id| {
         let id = Identifier::parse(id).ok()?;
@@ -237,7 +216,6 @@ pub fn resources_loaded(host: &dyn ClientHost) {
     *locked(&PIPELINES) = both.map(|(icons, digits)| [icons, digits]);
 }
 
-/// `submit_custom_geometry`.
 pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
     let Some(pipelines) = *locked(&PIPELINES) else {
         return;
@@ -264,7 +242,6 @@ pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
     for tag in [found, in_view].into_iter().flatten() {
         let layers = quads(&tag, shown.size, event.view.camera);
         for (pipeline, quads) in pipelines.into_iter().zip(&layers) {
-            // Refused only when other mods have used up the view's quads: it misses a frame.
             if let Err(error) = event.draw.pipeline_quads(pipeline, quads) {
                 log::debug!("aspects of a block are not drawn: {error:?}");
             }
@@ -312,7 +289,6 @@ mod tests {
         }
     }
 
-    /// A frame of the original: `renderLast` shrinks, then `blockHighlight` grows for each tag below its limit.
     fn original(mut size: f32, limits: &[f32]) -> f32 {
         if size > 0.0 {
             size -= 0.005;
@@ -327,7 +303,6 @@ mod tests {
 
     #[test]
     fn it_grows_by_the_originals_steps_and_rests_below_the_limit() {
-        // The goggles, the pickaxe, and both on one block.
         for (limits, rest) in [
             (&[0.3][..], 0.265),
             (&[0.5][..], 0.265),
@@ -384,7 +359,7 @@ mod tests {
         let tag = jar_tag(&[(Aspect::Fire, 37)]);
         let [icons, _] = quads(&tag, 0.3, [0.5, 1.6, 4.5]);
         assert_eq!(icons.len(), 1);
-        // 0.6 from the middle; top left first, seen from the south.
+
         near(icons[0].corners[0], [0.35, 0.65, 1.1]);
         near(icons[0].corners[2], [0.65, 0.35, 1.1]);
         let id = Aspect::Fire.id();
@@ -392,7 +367,7 @@ mod tests {
         assert_eq!(icons[0].uv[0], cell);
         assert_eq!(icons[0].uv[2], cell.map(|from| from + 0.125));
         assert_eq!(icons[0].color, 191 << 24 | Aspect::Fire.color());
-        // Seen from the west, its right is the south.
+
         let [icons, _] = quads(&tag, 0.3, [-4.0, 1.6, 0.5]);
         near(icons[0].corners[3], [0.5, 0.65, 1.25]);
     }
@@ -419,7 +394,7 @@ mod tests {
         let glyphs = digits.iter().map(|quad| (quad.uv[0][0], quad.color));
         let expected = [(24.0, EDGE), (56.0, EDGE), (24.0, WHITE), (56.0, WHITE)];
         assert_eq!(glyphs.collect::<Vec<_>>(), expected);
-        // 13 - 12 = 1 pixel right of the middle and 6 below it.
+
         near(digits[2].corners[0], [0.54, 0.26, 2.508]);
         near(digits[0].corners[0], [0.58, 0.22, 2.504]);
         near(digits[3].corners[2], [0.98, -0.02, 2.508]);
@@ -449,7 +424,7 @@ mod tests {
             let tag = revealed(block, pos, east, &nbt).unwrap();
             assert_eq!((tag.at, tag.face), ([1.0, 2.4, 3.0], [0, 1, 0]));
             assert_eq!(tag.aspects.len(), count);
-            // 1.5 above the foot of the block at the full size.
+
             let [icons, _] = quads(&tag, 0.3, [1.5, 3.0, 0.0]);
             assert!((centre(&icons[0])[1] - 3.5).abs() < 1e-5);
         }

@@ -1,19 +1,13 @@
-//! Arcane bore digging (`TileArcaneBore#g`, `#dig`, `#findNextBlockToDig`): the swing of the head, the spiral search,
-//! the time and vis a block takes, native clusters, the wear and repair of its tools, and where items are thrown.
-//!
-//! The original saves none of [`Digger`]: a loaded bore starts its spiral anew.
-
 use rekkit_core::side::Direction;
 
 use crate::arcane_bore::{base_side, beside};
 use crate::recipes::bonus::{METALS, cluster};
 use crate::research::entry::Metal;
 
-/// The radius of the hole without Potency.
 pub const RADIUS: u32 = 2;
-/// How far it digs, counted from the place before its head.
+
 pub const REACH: i32 = 64;
-/// The most columns it looks down in one tick.
+
 pub const COLUMNS: u32 = 180;
 
 pub const CORE_PICKAXE: &str = "thaumrust_3:pickaxe_of_the_core";
@@ -25,13 +19,12 @@ pub const REPAIR: &str = "thaumrust_3:repair";
 
 pub const RUMBLE: &str = "thaumrust_3:rumble";
 pub const RUMBLE_VOLUME: f32 = 0.3;
-/// It rumbles until it has found nothing for this many ticks.
+
 const QUIET: i32 = 100;
-/// The least ticks from one rumble to the next, and how many more a random number may add.
+
 const RUMBLE_TICKS: i32 = 24;
 pub const RUMBLE_SPREAD: i32 = 3;
 
-/// The two angles the head turns to for a side: about the vertical, and its tilt.
 pub fn angles(facing: Direction) -> [i32; 2] {
     match facing {
         Direction::Down => [0, 180],
@@ -43,7 +36,6 @@ pub fn angles(facing: Direction) -> [i32; 2] {
     }
 }
 
-/// One tick of one angle: it speeds up on its way and swings back when it went too far.
 pub fn swing(angle: &mut i32, speed: &mut i32, to: i32) {
     let way = (to - *angle).signum();
     if way == 0 {
@@ -58,31 +50,29 @@ pub fn swing(angle: &mut i32, speed: &mut i32, to: i32) {
     }
 }
 
-/// The game's sine, from a table of 65,536 steps.
 fn sine(step: f32) -> f32 {
     let step = f64::from(step as i32 & 0xffff);
     (step * std::f64::consts::TAU / 65536.0).sin() as f32
 }
 
-/// What a bore remembers between ticks.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Digger {
     facing: Direction,
     angles: [i32; 2],
     speeds: [i32; 2],
-    /// Ticks until it digs `target` or looks for the next one.
+
     count: i32,
     target: Option<[i32; 3]>,
-    /// In degrees.
+
     spiral: i32,
     radius: f32,
-    /// What the radius grows by a step; 0 until it is worked out.
+
     growth: f32,
-    /// The column it looked down last.
+
     column: [i32; 3],
-    /// Blocks since it last paid vis.
+
     unpaid: i32,
-    /// Ticks since it last found a block.
+
     quiet: i32,
     rumble: i32,
 }
@@ -105,7 +95,6 @@ impl Digger {
         }
     }
 
-    /// As numbers, which a block entity keeps while it is loaded.
     pub fn save(&self) -> Vec<i32> {
         let [x, y, z] = self.target.unwrap_or_default();
         let [cx, cy, cz] = self.column;
@@ -133,7 +122,6 @@ impl Digger {
         ]
     }
 
-    /// From what [`Digger::save`] gave; `None` for anything else.
     pub fn load(numbers: &[i32]) -> Option<Self> {
         let numbers: [i32; 19] = numbers.try_into().ok()?;
         let [
@@ -177,15 +165,12 @@ impl Digger {
         })
     }
 
-    /// Follows the side of the block, which a command may have changed too.
     pub fn face(&mut self, facing: Direction) {
         if facing != self.facing {
             self.turn(facing);
         }
     }
 
-    /// Turns to a side (`setOrientation`), even the one it faces: it forgets its target, and the head has to
-    /// swing there.
     pub fn turn(&mut self, facing: Direction) {
         self.facing = facing;
         self.target = None;
@@ -194,7 +179,6 @@ impl Digger {
         self.column = [0, self.column[1], 0];
     }
 
-    /// Moves the head for a tick; true when it points where it digs.
     pub fn swing(&mut self) -> bool {
         let to = angles(self.facing);
         for ((angle, speed), to) in self.angles.iter_mut().zip(&mut self.speeds).zip(to) {
@@ -203,7 +187,6 @@ impl Digger {
         self.angles == to
     }
 
-    /// Whether it rumbles in this tick of work; `roll` is a random number below [`RUMBLE_SPREAD`].
     pub fn rumbles(&mut self, roll: i32) -> bool {
         self.quiet = (self.quiet + 1).min(QUIET);
         self.rumble = (self.rumble - 1).max(0);
@@ -214,23 +197,19 @@ impl Digger {
         now
     }
 
-    /// Counts a tick; true when the block's time is over.
     pub fn waited(&mut self) -> bool {
         self.count = self.count.saturating_sub(1);
         self.count <= 0
     }
 
-    /// The block to dig now, once.
     pub fn take_target(&mut self) -> Option<[i32; 3]> {
         self.target.take()
     }
 
-    /// The vis the next block costs: 1 for every third.
     pub fn price(&self) -> i32 {
         i32::from(self.unpaid == 2)
     }
 
-    /// The next block was found and paid for.
     pub fn aim(&mut self, target: [i32; 3], ticks: i32) {
         self.unpaid = (self.unpaid + 1) % 3;
         self.target = Some(target);
@@ -238,8 +217,6 @@ impl Digger {
         self.quiet = 0;
     }
 
-    /// The next block it can dig: down one column after another from `mouth`, the place before its head. `hardness`
-    /// answers for a block that can be dug.
     pub fn search(
         &mut self,
         mouth: [i32; 3],
@@ -259,7 +236,6 @@ impl Digger {
         None
     }
 
-    /// Follows the spiral to the next column.
     fn next_column(&mut self, mouth: [i32; 3], potency: u32) -> [i32; 3] {
         let limit = (RADIUS + potency) as f32;
         if self.growth == 0.0 {
@@ -282,7 +258,6 @@ impl Digger {
         }
     }
 
-    /// Where the spiral is, from the middle of the hole.
     fn offset(&self) -> [f64; 3] {
         let angle = self.spiral as f32 / 180.0 * std::f32::consts::PI * 10430.378;
         let across = f64::from(self.radius) * f64::from(sine(angle));
@@ -297,25 +272,21 @@ impl Digger {
     }
 }
 
-/// The ticks for a block, with the pickaxe's Efficiency as `speed`.
 pub fn dig_ticks(hardness: f32, speed: u32) -> i32 {
     let speed = speed as i32;
     (10 - speed).max((hardness * 2.0) as i32 - speed * 2)
 }
 
-/// Whether the wand wears for a block, by its Frugal; `roll` is in 0..1.
 pub fn wand_wears(frugal: u32, roll: f32) -> bool {
     roll < 1.0 - frugal as f32 / 5.0
 }
 
-/// Whether Unbreaking spares a tool; `roll` is a random number from 0 to the level.
 pub fn spared(unbreaking: u32, roll: i32) -> bool {
     unbreaking > 0 && roll > 0
 }
 
-/// What Charging takes off the wand's damage every 50 ticks, for 1 vis.
 pub const CHARGE: u32 = 5;
-/// What Repair takes off the pickaxe's, for 1 vis.
+
 pub const MEND: u32 = 1;
 
 pub fn charge_period(level: u32) -> Option<i64> {
@@ -330,12 +301,10 @@ pub fn mend_period(level: u32) -> Option<i64> {
     }
 }
 
-/// The chance that the Pickaxe of the Core makes a dropped ore a cluster.
 pub fn cluster_chance(fortune: u32) -> f32 {
     0.275 + fortune as f32 * 0.075
 }
 
-/// The cluster an ore becomes (`Utils#findSpecialMiningResult`). Ores drop raw metal now, which counts as the ore.
 pub fn cluster_of(item: &str, in_tag: impl Fn(&str) -> bool) -> Option<&'static str> {
     match item {
         "minecraft:raw_iron" | "minecraft:iron_ore" | "minecraft:deepslate_iron_ore" => {
@@ -361,19 +330,16 @@ pub fn cluster_of(item: &str, in_tag: impl Fn(&str) -> bool) -> Option<&'static 
     found.map(cluster)
 }
 
-/// An item thrown out of the base: where its bottom is, and its motion.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Throw {
     pub at: [f64; 3],
     pub motion: [f64; 3],
 }
 
-/// How the base of the bore at `pos` throws an item out on the side it faces.
 pub fn throw(pos: [i32; 3], hung: bool, out: Direction) -> Throw {
     let [x, y, z] = beside(pos, base_side(hung)).map(f64::from);
     let [dx, _, dz] = out.offset().map(f64::from);
     Throw {
-        // The original gives the middle of the item, 0.125 higher.
         at: [x + 0.5 + dx * 0.66, y + 0.4 - 0.125, z + 0.5 + dz * 0.66],
         motion: [0.075 * dx, 0.025, 0.075 * dz],
     }
@@ -386,7 +352,6 @@ mod tests {
 
     const MOUTH: [i32; 3] = [10, 60, -4];
 
-    /// All that a bore digs of a wall `depth` blocks before its mouth.
     fn hole(digger: &mut Digger, potency: u32, depth: i32) -> BTreeSet<[i32; 3]> {
         let step = digger.facing.offset();
         let mut dug = BTreeSet::new();

@@ -1,9 +1,5 @@
-//! Tallow candles: one rule for all 16 colours. They stand only on a solid top, fall off as their own item when
-//! it goes, and burn with smoke and a flame. Nothing is saved: the colour is the block itself.
-
 use crate::{arcane_bore_base, infernal_furnace};
 
-/// Every colour, in the order of the original's metadata (white first).
 pub const BLOCKS: [&str; 16] = [
     "thaumrust_3:tallow_candle",
     "thaumrust_3:orange_tallow_candle",
@@ -23,17 +19,12 @@ pub const BLOCKS: [&str; 16] = [
     "thaumrust_3:black_tallow_candle",
 ];
 
-/// Where the flame is in the candle's block.
 const FLAME: [f64; 3] = [0.5, 0.7, 0.5];
 
-/// The block a candle at `pos` stands on.
 pub fn support(pos: [i32; 3]) -> [i32; 3] {
     [pos[0], pos[1] - 1, pos[2]]
 }
 
-/// Whether a block calls its own top solid, whatever its shape: the arcane bore's base
-/// (`BlockWoodenDevice#isBlockSolidOnSide`) and all of the infernal furnace but its heart
-/// (`BlockArcaneFurnace#isBlockSolidOnSide`). `part` is the furnace's state property.
 pub fn calls_itself_solid(block: &str, part: Option<&str>) -> bool {
     match block {
         arcane_bore_base::BLOCK => true,
@@ -42,12 +33,10 @@ pub fn calls_itself_solid(block: &str, part: Option<&str>) -> bool {
     }
 }
 
-/// Whether a candle falls off, by whether its support has a solid top (`None`: not loaded, so it stays).
 pub fn falls(solid_top: Option<bool>) -> bool {
     solid_top == Some(false)
 }
 
-/// Where the smoke and the flame of a candle at `pos` appear; neither moves by itself.
 pub fn flame(pos: [i32; 3]) -> [f64; 3] {
     std::array::from_fn(|axis| f64::from(pos[axis]) + FLAME[axis])
 }

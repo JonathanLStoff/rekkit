@@ -1,8 +1,3 @@
-//! Draws the crystal clusters, the crystal core, its beams to the node, and the crystals in a capacitor. What they
-//! look like at a moment is in `tc::render::crystals`; the runes on the pillars are the core's own (`crystal_core`).
-//!
-//! The clusters' still block models are for the items and the particles.
-
 use super::crystal_capacitor::stored;
 use super::crystal_core::SPINS;
 use super::render_essentia::StillModel;
@@ -21,15 +16,13 @@ use tc::{crystal_capacitor, crystal_core};
 const CRYSTAL_SHEET: &str = "thaumrust_3:block/crystal";
 const CUBE_SHEET: &str = "thaumrust_3:block/crystalcapacitor";
 
-/// The two beams' pipelines, each with the sheet it samples (beam.png and beam1.png of the original).
 const BEAMS: [(&str, &str); 2] = [
     ("thaumrust_3:core_beam", "thaumrust_3:block/beam"),
     ("thaumrust_3:core_beam_inner", "thaumrust_3:block/beam1"),
 ];
-/// The sheet times the colour, without the texels of alpha 0.1 or less.
+
 const BEAM_SHADER: &str = "thaumrust_3:runes";
 
-/// The texture of the rays: a column that fades out downwards.
 const GLOW: &str = "thaumrust_3:core_glow";
 const GLOW_STEPS: u32 = 32;
 
@@ -56,14 +49,12 @@ impl Draws for Seeded {
     }
 }
 
-/// `ModelCrystal`: a box of one block, tilted to stand on a corner.
 static CRYSTAL: LazyLock<ModelPart> = LazyLock::new(|| {
     let tilt = std::f32::consts::FRAC_1_SQRT_2;
     let pose = PartPose::offset_and_rotation(0.0, 32.0, 0.0, tilt, 0.0, tilt);
     boxed([-16.0, -16.0, 0.0], pose)
 });
 
-/// `ModelCube`: a box that fills the block.
 static CUBE: LazyLock<ModelPart> =
     LazyLock::new(|| boxed([-8.0; 3], PartPose::offset(8.0, 8.0, 8.0)));
 
@@ -75,8 +66,6 @@ fn boxed(origin: [f32; 3], pose: PartPose) -> ModelPart {
     LayerDefinition::create(mesh, 64, 32).bake_root()
 }
 
-/// A cluster, by its place in `BLOCKS`. Its crystals stay within the usual margin, and as in the original none is
-/// drawn from more than 64 blocks away.
 struct ClusterLook(usize);
 
 #[mod_api::horizon_part]
@@ -118,7 +107,6 @@ impl BlockPart for CoreLook {}
 
 #[mod_api::horizon_part]
 impl BlockEntityPart for CoreLook {
-    /// At full speed it stands a block higher, and its crystals reach out of the usual margin.
     fn block_entity_render_bounding_box(
         &self,
         _: &dyn ClientHost,
@@ -153,7 +141,6 @@ impl BlockEntityPart for CoreLook {
     }
 }
 
-/// The original adds the rays to what is behind them; a block entity can only lay them over it.
 fn draw_rays(draw: &mut dyn BlockEntityDrawContext, glow: RenderTypeRef, tick: i32) {
     draw.unlit(true);
     for ray in rays(tick, &mut Seeded(LegacyRandom::new(RAY_SEED))) {
@@ -193,9 +180,6 @@ impl BlockEntityPart for CapacitorLook {
     }
 }
 
-// The glow of the core.
-
-/// Made in `client_tick_post`.
 pub static RAYS: RayTexture = RayTexture::new(GLOW, GLOW_STEPS, glow_pixels);
 
 fn glow_pixels() -> Vec<u8> {
@@ -212,8 +196,6 @@ fn glow_pixels() -> Vec<u8> {
         .collect()
 }
 
-// The beams.
-
 struct Shown {
     dimension: String,
     beams: Beams,
@@ -229,7 +211,6 @@ fn shown() -> MutexGuard<'static, Shown> {
     SHOWN.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// `client_tick_post`, when the cores have had their tick. Nothing moves while the game is paused.
 pub fn client_tick(host: &dyn ClientHost) {
     let mut shown = shown();
     if host.local_player().is_none() {
@@ -252,7 +233,6 @@ pub fn client_tick(host: &dyn ClientHost) {
     });
 }
 
-/// `register_render_pipelines`.
 pub fn pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     for (id, sheet) in BEAMS {
         let (Ok(id), Ok(shader), Ok(sheet)) = (
@@ -268,7 +248,6 @@ pub fn pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     }
 }
 
-/// `client_setup` and `client_resources_reloaded`: a reload makes the pipelines anew.
 pub fn resources_loaded(host: &dyn ClientHost) {
     shown().pipelines = BEAMS.map(|(id, sheet)| {
         let found = Identifier::parse(id)
@@ -281,11 +260,10 @@ pub fn resources_loaded(host: &dyn ClientHost) {
     });
 }
 
-/// `submit_custom_geometry`.
 pub fn draw(event: &mut SubmitCustomGeometryEvent<'_>) {
     let shown = shown();
     let camera = event.view.camera;
-    // The original turns them by the time of day, which only shifts where the turn starts.
+
     let time = event.view.game_time as f64 + f64::from(event.view.partial_tick);
     for (which, pipeline) in shown.pipelines.into_iter().enumerate() {
         let Some(pipeline) = pipeline else {
@@ -304,7 +282,7 @@ pub fn draw(event: &mut SubmitCustomGeometryEvent<'_>) {
         if quads.is_empty() {
             continue;
         }
-        // Refused only when other mods have used up the view's quads: the beams miss a frame.
+
         if let Err(error) = event.draw.pipeline_quads(pipeline, &quads) {
             log::debug!("the core's beams are not drawn: {error:?}");
         }
@@ -333,7 +311,7 @@ mod tests {
         let (here, beside) = ([10, 64, -20], [11, 64, -20]);
         assert_eq!(look(here, 7), look(here, 7));
         assert_ne!(shape(here, 7), shape(beside, 7));
-        // Only the light changes with time.
+
         assert_eq!(shape(here, 0), shape(here, 9));
         let lights = |tick| look(here, tick).map(|crystal| crystal.light);
         assert_ne!(lights(0), lights(9));
@@ -341,7 +319,6 @@ mod tests {
 
     #[test]
     fn the_draws_are_those_of_java() {
-        // new Random(0): nextInt(10) is 0, and nextFloat first gives 0.73096776.
         assert_eq!(Seeded(LegacyRandom::new(0)).int(10), 0);
         assert_eq!(Seeded(LegacyRandom::new(0)).float(), 0.730_967_76);
     }

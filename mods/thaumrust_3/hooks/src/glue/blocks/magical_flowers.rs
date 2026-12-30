@@ -1,5 +1,3 @@
-//! Shimmerleaf and cinderpearl in the game: where they stand, when they go, and their wisps, smoke and flames.
-
 use std::sync::{Mutex, OnceLock};
 
 use super::held::{self, Queue};
@@ -7,10 +5,8 @@ use crate::glue::client::{particle_light, particles};
 use mod_api::*;
 use tc::magical_flowers::{Flower, WISP_SIZE, stays, wisp_color, wisp_life};
 
-/// How far a wisp is seen.
 const SIGHT: f64 = 50.0;
 
-/// What the client's display tick needs, for it is asked about every block near the player.
 struct Shown {
     flowers: [(BlockKey, Flower); 2],
     smoke_and_flame: [ParticleKey; 2],
@@ -18,7 +14,6 @@ struct Shown {
 
 static SHOWN: OnceLock<Shown> = OnceLock::new();
 
-/// The flowers a random tick found without light or soil. That hook cannot drop them, so the level's tick does.
 static WITHERED: Mutex<Queue<Flower>> = Mutex::new(Queue::new());
 
 pub fn register(r: &mut dyn Registrar) {
@@ -38,7 +33,6 @@ pub fn register(r: &mut dyn Registrar) {
     });
 }
 
-/// `block_animate_tick`: a shimmerleaf's wisp, a cinderpearl's smoke and flame.
 pub fn animate(host: &mut dyn ClientHost, event: &BlockAnimateTickEvent<'_>) {
     let Some(shown) = SHOWN.get() else {
         return;
@@ -61,7 +55,6 @@ pub fn animate(host: &mut dyn ClientHost, event: &BlockAnimateTickEvent<'_>) {
     }
 }
 
-/// A wisp that hangs still, where those of `particle_light` sink.
 fn wisp(host: &mut dyn ClientHost, at: [f64; 3]) {
     if !particles::in_sight(host, at, SIGHT) {
         return;
@@ -76,12 +69,10 @@ fn wisp(host: &mut dyn ClientHost, at: [f64; 3]) {
     particles::add(host, particles::WISP, data, at, [0.0; 3]);
 }
 
-/// The server stopped.
 pub fn stopped() {
     held::lock(&WITHERED).clear();
 }
 
-/// `level_tick_post` on a server: the withered flowers fall off with their drops.
 pub fn tick(host: &mut dyn ServerHost) {
     let Some(level) = host.level(host.dimension()) else {
         return;
@@ -103,7 +94,6 @@ struct Plant {
 }
 
 impl Plant {
-    /// Whether the block under `pos` is its soil; `None` where it is not loaded.
     fn on_soil(&self, level: &(impl LevelHost + ?Sized), [x, y, z]: [i32; 3]) -> Option<bool> {
         let below = [x, y - 1, z];
         if !level.is_loaded(below) {
@@ -112,7 +102,6 @@ impl Plant {
         Some(self.soils.contains(&level.block_state(below)?.block()))
     }
 
-    /// Whether the one at `pos` has lost its soil or its light.
     fn withers(&self, level: &(impl LevelHost + ?Sized), pos: [i32; 3]) -> bool {
         self.on_soil(level, pos).is_some_and(|on_soil| {
             let light = level.raw_brightness(pos, 0);
@@ -131,20 +120,18 @@ impl BlockPart for Plant {
         Some(self.soils.contains(&event.ground.block()))
     }
 
-    /// Planting asks only for the soil, on both sides.
     fn can_survive(&self, level: &dyn LevelHost, event: &mut CanSurviveEvent) -> Option<bool> {
         let BlockPos { x, y, z } = event.pos;
         self.on_soil(level, [x, y, z])
     }
 
-    /// Air makes the game break the flower with its drops.
     fn update_shape(
         &self,
         level: &mut dyn LevelTicksHost,
         event: &mut UpdateShapeEvent,
     ) -> Option<BlockState> {
         let BlockPos { x, y, z } = event.pos;
-        // Asked before it is in the world too: `can_survive` answers for that.
+
         let placed = level.block_state([x, y, z])?;
         if placed.block() != event.state.block() || !self.withers(level, [x, y, z]) {
             return None;

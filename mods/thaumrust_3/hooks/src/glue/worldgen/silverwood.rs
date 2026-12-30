@@ -1,10 +1,3 @@
-//! The silverwoods of new chunks (`ThaumcraftWorldGenerator#generateSilverwood`, `WorldGenSilverwoodTrees`).
-//!
-//! The feature `silverwood_tree` grows one tree with its shimmerleaf wherever it is placed, by a new chunk or by
-//! `/place`. A feature has no host to make the pure node with, so it notes the node and the level's next [`tick`]
-//! adds it to the aura, which needs no loaded chunk. Whether a chunk gets a tree is decided before it in the placed
-//! feature: by the placement `silverwood_chunk` (in `greatwood.rs`, one roll for both trees) and the biomes.
-
 use std::cell::RefCell;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -18,7 +11,6 @@ use tc::worldgen::tree_shape::{Here, LogAxis};
 
 use crate::glue::aura;
 
-/// The nodes of the trees grown since the last tick, by dimension.
 static GROWN: Mutex<Vec<(String, NewNode)>> = Mutex::new(Vec::new());
 
 fn grown() -> MutexGuard<'static, Vec<(String, NewNode)>> {
@@ -39,12 +31,10 @@ pub fn register(r: &mut dyn Registrar) {
     r.register_feature_type("silverwood", Vec::new(), Silverwood(blocks));
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     grown().clear();
 }
 
-/// `level_tick_post` on a server: makes the pure nodes of the trees grown in this level.
 pub fn tick(host: &mut dyn ServerHost) {
     let new = take(&mut grown(), host.dimension());
     for node in new {
@@ -72,7 +62,6 @@ struct Blocks {
     flower_ground: [BlockKey; 2],
 }
 
-/// The block at a place the feature may reach: reading outside the region would end the feature.
 fn state_at(world: &mut dyn FeatureContext, at: [i32; 3]) -> Option<BlockState> {
     if !world.ensure_can_write(at) {
         return None;
@@ -104,7 +93,6 @@ impl Blocks {
     }
 }
 
-/// Puts a block, unless the feature may not write there.
 fn put(world: &mut dyn FeatureContext, at: [i32; 3], state: BlockState) {
     if world.ensure_can_write(at) {
         let flags = BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS;
@@ -198,7 +186,6 @@ mod tests {
         assert_eq!(grown, [("othermod:moon".to_string(), node(2))]);
     }
 
-    /// The roll itself, 1 in 100 and none in a flat world, is tested in `greatwood.rs`.
     #[test]
     fn a_chunk_gets_one_by_the_shared_roll_in_the_biomes_with_the_flag() {
         let feature = data!("worldgen/feature/silverwood_tree.json");
@@ -214,7 +201,7 @@ mod tests {
         assert_eq!(placements(&placed), expected);
         let added = data!("neoforge/biome_modifier/silverwood_tree.json");
         assert_eq!(added["features"][0], "thaumrust_3:silverwood_tree");
-        // `generateGreatwood` asks for the silverwood's flag, so the biomes are the same.
+
         let greatwood = data!("neoforge/biome_modifier/greatwood_tree.json");
         assert_eq!(added["biomes"], greatwood["biomes"]);
         let biomes = added["biomes"].as_array().unwrap();

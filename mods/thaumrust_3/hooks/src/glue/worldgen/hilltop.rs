@@ -1,9 +1,3 @@
-//! Hilltop stones (`ThaumcraftWorldGenerator#generateSurface`, `WorldGenHilltopStones`) in the world: the blocks
-//! of `tc::worldgen::hilltop`, the wisp spawner, the chest and the unstable node over them.
-//!
-//! `queue.rs` calls [`step`] once per new chunk without a mound. The feature `hilltop_stones` is for `/place`: a
-//! feature can neither fill a block entity nor make a node, so it only checks the site and [`tick`] builds.
-
 use std::cell::RefCell;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -18,15 +12,13 @@ use crate::glue::aura;
 
 const LOOT: &str = "thaumrust_3:chests/hilltop_stones";
 const WISP: &str = "thaumrust_3:wisp";
-/// One chunk without a mound in this many tries.
+
 const ODDS: u64 = 3;
-/// No stones with an unstable node this near.
+
 const UNSTABLE_RANGE: i32 = 250;
-/// How far from the middle the vines reach.
+
 const REACH: i32 = 4;
 
-/// By today's block ids. The original knows stone, grass and dirt; the kinds that have since taken their place in
-/// the terrain count as them, as they do for the mounds.
 const KINDS: [(&str, Here); 13] = [
     ("minecraft:stone", Here::Ground),
     ("minecraft:granite", Here::Ground),
@@ -43,7 +35,6 @@ const KINDS: [(&str, Here); 13] = [
     ("minecraft:poppy", Here::Flower),
 ];
 
-/// The biomes where it snows (`BiomeGenBase#getEnableSnow`, the original's `c()`), and those since made of them.
 const SNOWY: [&str; 11] = [
     "minecraft:snowy_plains",
     "minecraft:ice_spikes",
@@ -58,14 +49,12 @@ const SNOWY: [&str; 11] = [
     "minecraft:deep_frozen_ocean",
 ];
 
-/// Stones a feature asked for.
 struct Wanted {
     dimension: String,
     centre: [i32; 3],
     seed: u64,
 }
 
-/// Built by the next tick of their level. Not saved: the feature is not in the generation of any biome.
 static WANTED: Mutex<Vec<Wanted>> = Mutex::new(Vec::new());
 
 fn wanted() -> MutexGuard<'static, Vec<Wanted>> {
@@ -77,12 +66,10 @@ pub fn register(r: &mut dyn Registrar) {
     r.register_feature_type("hilltop_stones", Vec::new(), Stones(kinds));
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     wanted().clear();
 }
 
-/// `level_tick_post` on a server: builds what the feature asked for.
 pub fn tick(host: &mut dyn ServerHost) {
     if wanted().is_empty() {
         return;
@@ -110,9 +97,6 @@ fn is_loaded(host: &dyn Host, level: LevelRef, [x, y, z]: [i32; 3]) -> bool {
     })
 }
 
-/// Builds the hilltop stones of a new chunk without a mound, and their unstable node: one time in three, where
-/// they fit; not called in a flat world. `column` is where the site starts, `[x, z]` in blocks. True if it made
-/// the node.
 pub fn step(
     host: &mut dyn ServerHost,
     new: &NewChunk,
@@ -137,8 +121,6 @@ fn tries(rng: &mut XorShift64) -> bool {
     rng.below(ODDS) == 0
 }
 
-/// Places the stones with their platform's middle at `centre`, and the node, if the site fits. True if it made
-/// the node.
 fn build(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -153,7 +135,7 @@ fn build(
     let Some(mut stones) = layout(rng, found, centre, is_snowy(&biome)) else {
         return false;
     };
-    // The vines last: by then all they cling to is there.
+
     stones.sort_by_key(|placement| matches!(placement.piece, Piece::Vine(_)));
     for placement in &stones {
         put(host, level, &stones, *placement, top_block(&biome));
@@ -177,7 +159,7 @@ fn put(
         return;
     };
     let mut flags = BlockUpdateFlags::CLIENTS | BlockUpdateFlags::SUPPRESS_DROPS;
-    // A totem's own part sets its look as it is placed, so the one below must hear of the next.
+
     if piece != Piece::ObsidianTotem {
         flags = flags | BlockUpdateFlags::KNOWN_SHAPE;
     }
@@ -198,7 +180,6 @@ fn put(
     }
 }
 
-/// The block state of a piece, by name.
 fn state_name(stones: &[Placement], placement: Placement, top_block: &str) -> String {
     let pos = placement.pos;
     let is_totem = |up: i32| {
@@ -241,8 +222,6 @@ fn is_snowy(biome: &str) -> bool {
     SNOWY.contains(&biome)
 }
 
-/// What a biome's ground is covered with (`BiomeGenBase#topBlock`). The engine does not tell it, so another
-/// mod's biome has grass, the original's default too.
 fn top_block(biome: &str) -> &'static str {
     match biome {
         "minecraft:desert" | "minecraft:beach" | "minecraft:snowy_beach" => "minecraft:sand",
@@ -258,7 +237,6 @@ fn top_block(biome: &str) -> &'static str {
     }
 }
 
-/// What a chest saves until it is first opened. The table holds the dungeon loot twice and the tool.
 fn loot_data(seed: u64) -> Compound {
     [
         ("LootTable".into(), Tag::String(LOOT.into())),
@@ -267,18 +245,15 @@ fn loot_data(seed: u64) -> Compound {
     .into()
 }
 
-/// What a spawner saves when it makes wisps.
 fn wisp_data() -> Compound {
     let entity = Tag::compound([("id", Tag::String(WISP.into()))]);
     [("SpawnData".into(), Tag::compound([("entity", entity)]))].into()
 }
 
-/// The feature, with the blocks it tells apart.
 struct Stones([(BlockKey, Here); KINDS.len()]);
 
 impl Stones {
     fn here(&self, world: &mut dyn FeatureContext, pos: [i32; 3]) -> Here {
-        // Reading outside the region would end the feature.
         if !world.ensure_can_write(pos) {
             return Here::Other;
         }

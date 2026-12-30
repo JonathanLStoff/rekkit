@@ -1,6 +1,3 @@
-//! The operator commands under `/thaumrust_3`, to set up and read what the world makes by itself. The original has
-//! none. The `node` commands are in [`aura`], the `research` commands in [`research`], `generate` in [`regen`].
-
 use super::blocks::{alembic, crucible, warded_jar};
 use super::items::casting_wand;
 use super::worldgen::regen;
@@ -12,15 +9,12 @@ use tc::aspects::aspect::Aspect;
 use tc::aura::flux::{EventSize, FluxEvent};
 use tc::items::wand_vis::CastingWand;
 
-/// A block whose contents `aspect` reads and writes. To add one, implement this and list it in [`HOLDERS`].
 trait AspectHolder: Sync {
-    /// How much of the aspect the block at `pos` holds; none if its block entity is missing.
     fn get(&self, game: &mut Game, pos: [i32; 3], aspect: Aspect) -> Option<i32>;
-    /// Makes it hold this much of the aspect, as far as it fits; false if its block entity is missing.
+
     fn set(&self, game: &mut Game, pos: [i32; 3], aspect: Aspect, amount: i32) -> bool;
 }
 
-/// By block id.
 static HOLDERS: [(&str, &dyn AspectHolder); 3] = [
     (tc::alembic::BLOCK, &AlembicHolder),
     (tc::warded_jar::BLOCK, &WardedJarHolder),
@@ -69,7 +63,6 @@ const COMMANDS: [&str; 6] = [
     "aspect set <pos:block_pos> <aspect:word> <amount:integer>",
     "vis <player:player> <amount:integer>",
     "config get <option:word>",
-    // Without a value a text option becomes empty.
     "config set <option:word> [value:text]",
 ];
 
@@ -93,7 +86,6 @@ pub fn register(event: &mut RegisterCommandsEvent<'_>) {
     }
 }
 
-/// Runs a command of this module, a `node`, `research` or `generate` command; false if it is another one.
 pub fn run(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> bool {
     if aura::run_command(host, event)
         || research::run_command(host, event)
@@ -116,7 +108,6 @@ pub fn run(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> bool {
     true
 }
 
-/// What a command asks for, or why it cannot; none if it is not one of ours.
 fn order(words: &[&str], arguments: &[CommandArgument]) -> Option<Result<Order, String>> {
     let [MOD_ID, words @ ..] = words else {
         return None;
@@ -201,7 +192,6 @@ impl<'a> Arguments<'a> {
     }
 }
 
-/// Does what a command says. The answer, or why not.
 fn obey(host: &mut dyn ServerHost, order: Order) -> Result<String, String> {
     match order {
         Order::FluxEvent(pos, event) => flux_event(host, pos, event),
@@ -284,7 +274,6 @@ fn set_vis(host: &mut dyn ServerHost, player: PlayerRef, amount: i32) -> Result<
     }
 }
 
-/// Whether the held item is a casting wand that can store this much.
 fn check_vis(held: Option<&str>, amount: i32) -> Result<(), String> {
     let wand = held.and_then(CastingWand::from_id);
     let wand = wand.ok_or("No casting wand in the main hand")?;

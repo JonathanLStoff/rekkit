@@ -1,8 +1,3 @@
-//! The screens of the advanced clay and stone golems (`tc::golem_screens_advanced`).
-//!
-//! The golem's slots (its `ENTITY_ITEMS`) are given in `golem_screens`. Only the server knows a golem's state, so
-//! it sends the client what the open screen shows.
-
 use super::golem_screens::{show_slots, slots_anew};
 use crate::glue::entities::golems::{body, render};
 use mod_api::*;
@@ -13,7 +8,7 @@ use tc::golem_screens_advanced::{self as rules, View};
 use tc::golems::state::GolemKind;
 
 const MOD: &str = "thaumrust_3:";
-/// How far from the golem the screen stays open, squared.
+
 const REACH_SQ: f64 = 64.0;
 
 const WHITE: u32 = 0xFFFD_FDFD;
@@ -27,30 +22,27 @@ struct Open {
     window: i32,
     golem: u32,
     at: [f64; 3],
-    /// The golem's level.
+
     level: Option<LevelRef>,
     gone: bool,
-    /// Which of its lines it says, the same as long as the screen is open.
+
     line: usize,
     sent: Option<View>,
-    /// The golem's slots as the player last saw them.
+
     filter: Vec<Option<CoreStack>>,
 }
 
 static OPEN: Mutex<Vec<Open>> = Mutex::new(Vec::new());
 
-/// No other call into the engine while this is held: it may close a menu, and that comes back to [`closed`].
 fn open_menus() -> MutexGuard<'static, Vec<Open>> {
     OPEN.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// The golem's entity id, the number of its line, then its `View`.
 #[derive(PayloadCodec)]
 struct Shown {
     values: Vec<i32>,
 }
 
-/// The client's: the golem of the open screen.
 #[derive(Clone, Copy)]
 struct Showing {
     golem: u32,
@@ -92,8 +84,6 @@ pub fn register(r: &mut dyn Registrar) {
     let _ = SENDER.set(channel);
 }
 
-// Opening and closing.
-
 fn open(host: &mut dyn ServerHost, player: PlayerRef, golem: EntityRef) -> bool {
     let Some(state) = body::state(host, golem) else {
         return false;
@@ -117,7 +107,7 @@ fn open(host: &mut dyn ServerHost, player: PlayerRef, golem: EntityRef) -> bool 
         .flatten()
         .and_then(|line| usize::try_from(line).ok())
         .unwrap_or(0);
-    // Before the screen, so that its first frame is right.
+
     let view = View::of(&state);
     let sent = send(host, player, golem.id(), line, view).then_some(view);
     let title = Text::literal("");
@@ -159,7 +149,6 @@ fn send(host: &mut dyn ServerHost, player: PlayerRef, golem: u32, line: usize, v
     sender.send(host, player, &Shown { values }).is_ok()
 }
 
-/// `menu_closed`: the golem works again once nobody has its screen open.
 pub fn closed(host: &mut dyn ServerHost, event: &MenuClosedEvent) {
     let golem = {
         let mut open = open_menus();
@@ -178,7 +167,6 @@ pub fn closed(host: &mut dyn ServerHost, event: &MenuClosedEvent) {
     }
 }
 
-/// `level_tick_post` on the server: where the golems of the open screens are, and what is new to show.
 pub fn tick(host: &mut dyn ServerHost) {
     let open: Vec<_> = open_menus()
         .iter()
@@ -203,7 +191,6 @@ pub fn tick(host: &mut dyn ServerHost) {
         let mut menus = open_menus();
         let ours = |menu: &&mut Open| menu.player == uuid && menu.window == window;
         if let Some(menu) = menus.iter_mut().find(ours) {
-            // Another part of the level does not know the golem, which is not gone for that.
             let last = menu.level.map(|level| (level, menu.at));
             let holds = last.map(|last| super::held::holds(host, last));
             menu.gone = at.is_none() && super::held::is_gone(menu.gone, holds);
@@ -217,12 +204,9 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     open_menus().clear();
 }
-
-// The screen.
 
 struct GolemMenu(GolemKind);
 
@@ -235,7 +219,6 @@ impl GolemMenu {
     }
 }
 
-/// Draws at places counted from the panel's top left.
 struct Panel<'a> {
     draw: &'a mut dyn DrawContext,
     origin: [f32; 2],
@@ -261,7 +244,6 @@ impl Panel<'_> {
         }
     }
 
-    /// Above the middle of the six slots, whichever of them the pointer is over.
     fn color_name(&mut self, color: i8) {
         let name = plain::color_name(color);
         let half = (self.draw.text_width(name) / 2.0).floor();
@@ -337,7 +319,6 @@ impl MenuPart for GolemMenu {
         _: &dyn ClientHost,
         event: &mut MenuScreenClickEvent<'_>,
     ) -> Option<i32> {
-        // Any mouse button, as in the original.
         rules::button_at(self.0, event.at)
     }
 
@@ -345,7 +326,7 @@ impl MenuPart for GolemMenu {
         let player = event.context.player;
         let golem = {
             let open = open_menus();
-            // The newest: an older one of the same player is about to close.
+
             open.iter()
                 .rev()
                 .find(|menu| menu.player == player)

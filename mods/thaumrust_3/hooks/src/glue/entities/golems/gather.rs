@@ -1,11 +1,3 @@
-//! The wood golem's work: it fetches dropped items and puts them in its home container.
-//!
-//! For another golem that brings its load home: call [`put_home`] every tick from your `EntityPart`, and add the
-//! goal [`AtContainer`] before its other work.
-//!
-//! Taking and putting change the world, which a goal cannot, so the tick does both, whenever the golem stands
-//! still. The goals only walk, or keep it standing.
-
 use super::body;
 use super::errand::{AT_CONTAINER_TICKS, Notes, home_container, left_over, stands_still};
 use super::goals_common::Trip;
@@ -19,28 +11,24 @@ use rekkit_hooks::{Game, bridge, game};
 use tc::golems::state::{GolemKind, GolemState};
 use tc::golems::supply::picks_up;
 
-/// Closer than this to the middle of its home block (squared), a golem reaches its container.
 const HOME_REACH_SQ: f64 = 5.0;
-/// How far around its box a golem picks up.
+
 const REACH: f64 = 1.5;
-/// How near it walks to an item (squared).
+
 const NEAR_SQ: f64 = 1.0;
-/// It takes nothing dropped so lately that this many ticks of its pickup delay are left.
+
 const TOO_FRESH: i32 = 5;
 const LOOK_FOR_ITEMS: u32 = 3;
-/// The original counts an item's place from the middle of its box, the engine from the bottom.
+
 const ITEM_MIDDLE: f64 = 0.125;
 
 pub fn register(r: &mut dyn Registrar) {
     r.entity_part(&body::entity_id(GolemKind::Wood), Gatherer);
 }
 
-/// `entity_leave_level`.
 pub fn left(event: &EntityLeaveLevelEvent<'_>) {
     NOTES.left(event);
 }
-
-// Between the tick and the goals.
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Target {
@@ -52,18 +40,14 @@ struct Target {
 struct Note {
     age: u32,
     target: Option<Target>,
-    /// Ticks left at the container.
+
     at_container: u32,
-    /// The chest whose lid it opened.
+
     lid: Option<[i32; 3]>,
 }
 
 static NOTES: Notes<Note> = Notes::new();
 
-// Bringing home.
-
-/// One tick of bringing home: a golem that stands still near home puts what it carries in its container, as much
-/// as goes in. True if it put something in.
 pub fn put_home(host: &mut dyn ServerHost, entity: EntityRef) -> bool {
     let Some(level) = entity.level(host) else {
         return false;
@@ -119,7 +103,6 @@ fn near_home(golem: &GolemState, at: [f64; 3]) -> bool {
     distance_sq(at, home_middle(golem)) <= HOME_REACH_SQ
 }
 
-/// Keeps a golem at the container it has just put something in.
 pub struct AtContainer;
 
 impl Goal for AtContainer {
@@ -135,8 +118,6 @@ impl Goal for AtContainer {
         "golem_at_container"
     }
 }
-
-// Gathering.
 
 struct Gatherer;
 
@@ -168,7 +149,6 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
     }
 }
 
-/// The stack an entity is, once it may be taken: a dropped item, or a magic or following one, which has no delay.
 fn lying(host: &mut dyn ServerHost, entity: EntityRef) -> Option<ItemStack> {
     if entity.is_alive(host) != Some(true) {
         return None;
@@ -180,7 +160,6 @@ fn lying(host: &mut dyn ServerHost, entity: EntityRef) -> Option<ItemStack> {
     }
 }
 
-/// Leaves `rest` of the stack an entity is. False if that did not work.
 fn leave(host: &mut dyn ServerHost, entity: EntityRef, rest: Option<ItemStack>) -> bool {
     match (host.item_entity(entity), rest) {
         (Some(item), Some(rest)) => item.set_stack(host, rest) == Ok(true),
@@ -190,7 +169,6 @@ fn leave(host: &mut dyn ServerHost, entity: EntityRef, rest: Option<ItemStack>) 
     }
 }
 
-/// The item to go for: of those within its range of home, the one nearest to home.
 fn find(host: &mut dyn ServerHost, entity: EntityRef) -> Option<Target> {
     let golem = body::state(host, entity)?;
     let range = f64::from(golem.item_search_range());
@@ -223,7 +201,6 @@ fn nearest(home: [f64; 3], range: f64, found: &[Target]) -> Option<Target> {
     near.min_by(|a, b| away(a).total_cmp(&away(b))).copied()
 }
 
-/// How many of a stack within reach the golem takes. Unlike when it goes for one, a part will do.
 fn takes(golem: &GolemState, dropped: &CoreStack) -> u32 {
     let one = CoreStack {
         count: dropped.count.min(1),
@@ -243,7 +220,6 @@ fn load(golem: &mut GolemState, dropped: CoreStack, count: u32) {
     }
 }
 
-/// Takes the first item within reach, if the golem stands still.
 fn pick_up(host: &mut dyn ServerHost, entity: EntityRef) -> bool {
     if !stands_still(host, entity) {
         return false;
@@ -279,7 +255,6 @@ fn take_nearby(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     None
 }
 
-/// Walks to the dropped item the tick chose. The tick picks it up when the walk is over.
 #[derive(Default)]
 struct Fetch {
     target: Option<u32>,
@@ -327,8 +302,6 @@ impl Goal for Fetch {
         "golem_fetch_item"
     }
 }
-
-// Places.
 
 fn home_middle(golem: &GolemState) -> [f64; 3] {
     [golem.home.0, golem.home.1, golem.home.2].map(|v| f64::from(v) + 0.5)

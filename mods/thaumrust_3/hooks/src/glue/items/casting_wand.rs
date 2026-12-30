@@ -1,13 +1,3 @@
-//! Glue for the casting wand: its vis charges in the inventory and shows in the tooltip, and it makes a crucible,
-//! a Thaumonomicon, an infernal furnace or a running node magnet of what it is used on. It also crafts from a
-//! crucible, empties alembics and turns golems back into their items.
-//!
-//! `arcane_worktable`, `infusion_altar_structure`, `arcane_bore`, `arcane_bore_base` and `warding` have their own
-//! parts on the wands for their blocks.
-//!
-//! Whatever a wand pays for calls [`spend`] with the full price: the worn discount and the creative
-//! rule are applied here. [`has_charge`] only asks.
-
 use crate::glue::blocks::{alembic, crucible, crystal_core};
 use crate::glue::client::particle_block;
 use crate::glue::entities::golems::body;
@@ -28,19 +18,17 @@ use tc::items::wand_structures::{
 };
 use tc::items::wand_vis::{self, CastingWand, Charge, Payment};
 
-/// The slots a wand charges in: the main inventory and, new since the original, the off hand.
 const MAIN_SLOTS: std::ops::Range<i32> = 0..36;
 const OFF_HAND: i32 = -106;
-/// The colour of the sparkles on a new crucible.
+
 const CRUCIBLE_SPARKLE: i8 = 1;
 
-/// An alembic poured out or spilled.
 const POUR_SOUND: &str = "thaumrust_3:bubble";
 const POUR_VOLUME: f32 = 0.2;
-/// A golem that becomes its item.
+
 const GOLEM_SOUND: &str = "thaumrust_3:zap";
 const GOLEM_VOLUME: f32 = 0.5;
-/// How far above the golem's feet its item appears: 0.5 to the item's middle, which is 0.125 above its bottom.
+
 const PLACER_HEIGHT: f64 = 0.375;
 const PLACER_DELAY: u32 = 10;
 
@@ -55,12 +43,10 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// The vis on a wand; None if it never had any.
 pub fn vis(stack: &ItemStack) -> Option<i32> {
     bridge::custom_data(stack).get(wand_vis::VIS)?.parse().ok()
 }
 
-/// Writes the vis of the wand at `place`; false if it is not there any more.
 pub fn set_vis(host: &mut dyn ServerHost, place: &ItemPlace, vis: i32) -> bool {
     let entry = HashMap::from([(wand_vis::VIS.to_string(), vis.to_string())]);
     let done = host.transaction(|host, tx| {
@@ -72,7 +58,6 @@ pub fn set_vis(host: &mut dyn ServerHost, place: &ItemPlace, vis: i32) -> bool {
     done.is_ok()
 }
 
-/// What `amount` vis cost this player, with what they wear (`getTotalVisDiscount`).
 pub fn cost(host: &dyn Host, player: PlayerRef, amount: i32) -> i32 {
     use EquipmentSlot::{Chest, Feet, Head, Legs};
     let discount = host.living(player.entity()).map_or(0, |living| {
@@ -85,14 +70,11 @@ pub fn cost(host: &dyn Host, player: PlayerRef, amount: i32) -> i32 {
     wand_vis::cost(amount, discount)
 }
 
-/// Whether the wand can pay `amount` for this player (`hasCharge`).
 pub fn has_charge(host: &dyn Host, player: PlayerRef, wand: &ItemStack, amount: i32) -> bool {
     let cost = cost(host, player, amount);
     matches!(wand_vis::pay(vis(wand), cost, false), Payment::Paid(_))
 }
 
-/// Pays `amount` from the wand at `place`, with the wand's sound; or tells the player that it holds too little.
-/// False if it was not paid: then do nothing.
 pub fn spend(host: &mut dyn ServerHost, player: PlayerRef, place: &ItemPlace, amount: i32) -> bool {
     match take(host, player, place, amount) {
         Payment::Paid(_) => {
@@ -167,7 +149,6 @@ impl ItemPart for Vis {
         }
     }
 
-    /// A wand that only charged stays up in the hand.
     fn should_cause_reequip_animation(
         &self,
         _: &dyn ClientHost,
@@ -182,7 +163,6 @@ impl ItemPart for Vis {
     }
 }
 
-/// What stands at `pos`, for the shapes.
 fn cell(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Cell {
     level.block(host, pos).map_or(Cell::Other, |block| {
         Cell::of(&block.id(host), || {
@@ -191,7 +171,6 @@ fn cell(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Cell {
     })
 }
 
-/// A wand used on a block.
 struct Site {
     level: LevelRef,
     pos: [i32; 3],
@@ -199,7 +178,6 @@ struct Site {
     wand: ItemPlace,
 }
 
-/// Each `make_` checks that it can be done, then pays, then does it; None if nothing was made.
 impl Site {
     fn pay(&self, host: &mut dyn ServerHost, make: Make) -> bool {
         spend(host, self.player, &self.wand, make.vis())
@@ -221,7 +199,6 @@ impl Site {
         }
     }
 
-    /// `WandManager#createCrucible`.
     fn make_crucible(&self, host: &mut dyn ServerHost) -> Option<()> {
         let state = host.block_state_id(tc::crucible::BLOCK)?;
         if !self.pay(host, Make::Crucible) {
@@ -241,7 +218,6 @@ impl Site {
         Some(())
     }
 
-    /// `WandManager#createThaumonomicon`.
     fn make_book(&self, host: &mut dyn ServerHost) -> Option<()> {
         let air = host.block_state_id("minecraft:air")?;
         let book = ItemStack::new(host.item_key(&Identifier::parse(BOOK).ok()?)?, 1)?;
@@ -264,7 +240,6 @@ impl Site {
         Some(())
     }
 
-    /// `WandManager#createArcaneFurnace`.
     fn make_furnace(&self, host: &mut dyn ServerHost) -> Option<()> {
         for first in cubes(self.pos) {
             let Some(front) = furnace_front(first, |pos| cell(&*host, self.level, pos)) else {
@@ -277,7 +252,7 @@ impl Site {
             if !self.pay(host, Make::Furnace) {
                 continue;
             }
-            // Without telling the neighbours: a part must not hear of a change before all of them stand.
+
             for &(pos, state) in &parts {
                 self.set(host, pos, state, BlockUpdateFlags::CLIENTS);
             }
@@ -295,7 +270,6 @@ impl Site {
         None
     }
 
-    /// `WandManager#createNodeMagnet`.
     fn make_magnet(&self, host: &mut dyn ServerHost) -> Option<()> {
         for first in cubes(self.pos) {
             let Some(at) = magnet_core(first, |pos| cell(&*host, self.level, pos)) else {
@@ -310,7 +284,6 @@ impl Site {
     }
 }
 
-/// The structures of `ItemWandCasting#onItemUseFirst:209-223`.
 struct Build;
 
 #[mod_api::horizon_part]
@@ -346,8 +319,6 @@ impl ItemPart for Build {
         made.map(|()| InteractionResult::SuccessServer)
     }
 
-    /// Ends the click on the client too, where the wand can make something, so that the off hand is not used after
-    /// it.
     fn use_on(&self, host: HostSide<'_>, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Client(host) = host else {
             return None;
@@ -371,17 +342,15 @@ impl ItemPart for Build {
     }
 }
 
-/// What a wand does to a crucible or an alembic.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Work {
     Craft,
     SpillCrucible,
-    /// Into the crucible behind it.
+
     Pour,
     SpillAlembic,
 }
 
-/// `ItemWandCasting#onItemUseFirst:247-264`: nothing unless it boils with aspects in it.
 fn crucible_work(crucible: &Crucible, sneaking: bool) -> Option<Work> {
     let ready = crucible.is_boiling() && !crucible.aspects().is_empty();
     ready.then_some(if sneaking {
@@ -391,8 +360,6 @@ fn crucible_work(crucible: &Crucible, sneaking: bool) -> Option<Work> {
     })
 }
 
-/// `ItemWandCasting#onItemUseFirst:229-245`: an empty one is still spilled, with its sound. `boiling` is asked of
-/// the crucible behind the alembic.
 fn alembic_work(alembic: &Alembic, sneaking: bool, boiling: impl FnOnce() -> bool) -> Option<Work> {
     if sneaking {
         return Some(Work::SpillAlembic);
@@ -400,7 +367,6 @@ fn alembic_work(alembic: &Alembic, sneaking: bool, boiling: impl FnOnce() -> boo
     (alembic.contents().is_some() && boiling()).then_some(Work::Pour)
 }
 
-/// The place an alembic with this `facing` property is turned to: its crucible's.
 fn behind([x, y, z]: [i32; 3], facing: &str) -> Option<[i32; 3]> {
     Some(match facing {
         "north" => [x, y, z - 1],
@@ -411,12 +377,10 @@ fn behind([x, y, z]: [i32; 3], facing: &str) -> Option<[i32; 3]> {
     })
 }
 
-/// The sound's pitch for a random number from 0 to 1.
 fn pour_pitch(roll: f32) -> f32 {
     1.0 + roll * 0.4
 }
 
-/// The saved data at `pos`; the clients have all of a crucible's and an alembic's.
 fn data(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Compound {
     let entity = host.block_entity(level, pos);
     entity
@@ -424,12 +388,10 @@ fn data(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Compound {
         .unwrap_or_default()
 }
 
-/// The place behind the alembic at `pos`.
 fn alembics_crucible(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<[i32; 3]> {
     behind(pos, &level.block_property(host, pos, "facing")?)
 }
 
-/// What the wand does to the block at `pos`; None for every other block too. Changes nothing.
 fn work(host: &dyn Host, level: LevelRef, pos: [i32; 3], sneaking: bool) -> Option<Work> {
     let block = |pos| level.block(host, pos).map(|block| block.id(host));
     let crucible_at = |pos| machine::load::<Crucible>(&data(host, level, pos)).unwrap_or_default();
@@ -447,7 +409,6 @@ fn work(host: &dyn Host, level: LevelRef, pos: [i32; 3], sneaking: bool) -> Opti
     }
 }
 
-/// Empties the alembic at `pos` and returns what was in it.
 fn empty(game: &mut Game, pos: [i32; 3]) -> Option<(Aspect, i32)> {
     let (aspect, amount) = alembic::get(game, pos)?.contents()?;
     alembic::take(game, pos, aspect, amount).then_some((aspect, amount))
@@ -460,7 +421,6 @@ fn pour_sound(game: &mut Game, pos: [i32; 3]) {
     game.play_sound(POUR_SOUND, at, POUR_VOLUME, pour_pitch(roll.unwrap_or(0.5)));
 }
 
-/// The item of a golem, with its core and accessories and nothing else of it.
 fn placer(
     host: &dyn Host,
     kind: GolemKind,
@@ -479,8 +439,6 @@ fn placer(
     Some(stack)
 }
 
-/// `ItemWandCasting#a`: anyone's golem, for no vis; what it holds and carries falls beside its item. It stays if
-/// its item cannot be made.
 fn take_golem(host: &mut dyn ServerHost, golem: EntityRef, kind: GolemKind) -> Option<()> {
     if golem.is_alive(host) != Some(true) {
         return None;
@@ -509,7 +467,6 @@ fn take_golem(host: &mut dyn ServerHost, golem: EntityRef, kind: GolemKind) -> O
     Some(())
 }
 
-/// The wand on crucibles, alembics and golems.
 struct Service;
 
 #[mod_api::horizon_part]
@@ -558,8 +515,6 @@ impl ItemPart for Service {
         Some(InteractionResult::SuccessServer)
     }
 
-    /// Ends the click on the client where the wand does something, so that the off hand is not used after it. What
-    /// a craft costs only the server knows. The bubbles of a spilled alembic are only for the one who spills it.
     fn use_on(&self, host: HostSide<'_>, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Client(host) = host else {
             return None;
@@ -577,7 +532,6 @@ impl ItemPart for Service {
         Some(InteractionResult::Success)
     }
 
-    /// The golem's own click lets a casting wand through.
     fn item_interact_mob(
         &self,
         host: HostSide<'_>,

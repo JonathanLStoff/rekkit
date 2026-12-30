@@ -1,40 +1,28 @@
-//! What a golem fetches, takes and delivers: pure rules over slot lists.
-//!
-//! A container is given as the list of slots the golem may use: both halves of a double chest one after the
-//! other, or only the slots of the touched side of a sided container.
-
 use super::state::{Core, GolemKind, GolemState};
 use crate::marker::stone_slot_color;
 use rekkit_core::inventory::ItemStack;
 
-/// A slot list, of a container or of a golem's filter.
 pub type Slots = [Option<ItemStack>];
 
-/// Empty phials a tallow golem would like to have, whatever it can hold.
 pub const PHIALS_WANTED: u32 = 64;
 
 fn same_kind(a: &ItemStack, b: &ItemStack) -> bool {
     a.item_id == b.item_id && a.damage == b.damage
 }
 
-/// Same item with the same data; an empty stack matches nothing.
 pub fn same_item(found: &ItemStack, wanted: &ItemStack) -> bool {
     found.count > 0 && same_kind(found, wanted) && found.extra == wanted.extra
 }
 
-/// How many of an item the filter names in all its slots. As in the original this does not look at the item's data.
 pub fn amount_wanted(filter: &Slots, stack: &ItemStack) -> u32 {
     let named = filter.iter().flatten().filter(|f| same_kind(f, stack));
     named.map(|f| f.count).sum()
 }
 
-/// Whether the filter lets a stack through; an empty one lets everything.
 pub fn lets_through(filter: &Slots, stack: &ItemStack) -> bool {
     filter.iter().all(Option::is_none) || amount_wanted(filter, stack) > 0
 }
 
-/// What the home container lacks: the first filtered stack it is short of, with the number still missing. With
-/// `any_amount` it is every filtered stack, uncounted, even when there is no container (`home` is None).
 pub fn missing_items(filter: &Slots, any_amount: bool, home: Option<&Slots>) -> Vec<ItemStack> {
     if any_amount {
         return filter.iter().flatten().cloned().collect();
@@ -49,8 +37,7 @@ pub fn missing_items(filter: &Slots, any_amount: bool, home: Option<&Slots>) -> 
         if found >= total {
             return None;
         }
-        // An item named in two slots: once this slot's own amount is there, the original asks for zero or fewer.
-        // The rest of the total is what it means to fetch.
+
         let count = match wanted.count.saturating_sub(found) {
             0 => total - found,
             own => own,
@@ -63,7 +50,6 @@ pub fn missing_items(filter: &Slots, any_amount: bool, home: Option<&Slots>) -> 
     short.into_iter().collect()
 }
 
-/// The empty phials a tallow golem goes for, given its work slot.
 pub fn missing_phials(slot: Option<&ItemStack>, empty_phial: &ItemStack) -> ItemStack {
     let held = slot.filter(|s| same_kind(s, empty_phial));
     ItemStack {
@@ -72,16 +58,13 @@ pub fn missing_phials(slot: Option<&ItemStack>, empty_phial: &ItemStack) -> Item
     }
 }
 
-/// An item to fetch.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Order {
     pub stack: ItemStack,
-    /// The marker colours it may come from, -1 for any. The golem walks by the first one only; an item named in
-    /// several slots may be taken by the others from a container it already stands beside.
+
     pub colors: Vec<i8>,
 }
 
-/// What a clay golem goes for, in the order it tries: the first order some marked container can serve.
 pub fn supply_orders(golem: &GolemState, home: Option<&Slots>) -> Vec<Order> {
     if !golem.kind.has_toggle() {
         return Vec::new();
@@ -95,7 +78,6 @@ pub fn supply_orders(golem: &GolemState, home: Option<&Slots>) -> Vec<Order> {
         .collect()
 }
 
-/// The colours of the filter slots that name this item, each once.
 fn colors_naming(golem: &GolemState, stack: &ItemStack) -> Vec<i8> {
     let slots = golem.filter().iter().enumerate();
     let naming = slots.filter(|(_, f)| f.as_ref().is_some_and(|f| same_item(stack, f)));
@@ -112,7 +94,6 @@ fn each_once(colors: impl Iterator<Item = i8>) -> Vec<i8> {
     out
 }
 
-/// The slot of a marked container to take an ordered item from, and how many.
 pub fn take_supply(
     container: &Slots,
     wanted: &ItemStack,
@@ -123,7 +104,6 @@ pub fn take_supply(
     first_slot(container, most.min(carry_space), |s| same_item(s, wanted))
 }
 
-/// The slot of its home container a stone golem empties next, and how many it takes.
 pub fn take_from_home(home: &Slots, filter: &Slots, carry_space: u32) -> Option<(usize, u32)> {
     first_slot(home, carry_space, |s| lets_through(filter, s))
 }
@@ -135,8 +115,6 @@ fn first_slot(slots: &Slots, most: u32, fits: impl Fn(&ItemStack) -> bool) -> Op
     })
 }
 
-/// The marker colours a stone golem may bring its load to, -1 for any; empty when it has no load or nowhere to
-/// bring it.
 pub fn delivery_colors(golem: &GolemState) -> Vec<i8> {
     let Some(carried) = &golem.carried else {
         return Vec::new();
@@ -154,8 +132,6 @@ pub fn delivery_colors(golem: &GolemState) -> Vec<i8> {
     }
 }
 
-/// Whether a gathering golem goes for a dropped stack. It adds only whole stacks to what it carries; with empty
-/// hands it goes for a stack of any size.
 pub fn picks_up(golem: &GolemState, dropped: &ItemStack) -> bool {
     let named = golem.core != Core::Intelligence || lets_through(golem.filter(), dropped);
     let fits = golem
@@ -194,7 +170,6 @@ mod tests {
         golem
     }
 
-    /// Clicks a slot's colour round until it shows `color`.
     fn paint(golem: &mut GolemState, slot: usize, color: i8) {
         for _ in 0..17 {
             if golem.slot_color(slot) == color {
@@ -276,7 +251,7 @@ mod tests {
         worn.damage = 1;
         assert!(!same_item(&worn, &ItemStack::new(COBBLE, 1)));
         assert!(!lets_through(&filter, &worn));
-        // What may leave the home container goes by item and damage alone.
+
         assert!(lets_through(&filter, &ItemStack::new(COBBLE, 1)));
     }
 

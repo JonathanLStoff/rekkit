@@ -1,6 +1,3 @@
-//! Research notes and the Discovery held up in both hands: a parchment with the title, the aspects and the text
-//! (`HandheldItemRenderer#renderResearchNotes`). What shows at which progress is in `tc::client::notes_view`.
-
 use std::sync::OnceLock;
 
 use mod_api::text::TextStyle;
@@ -21,11 +18,11 @@ use crate::glue::items::research_items::read;
 use crate::glue::research;
 
 const PARCHMENT: &str = "thaumrust_3:gui/parchment";
-/// The enchanting table's letters.
+
 const SECRET: &str = "minecraft:alt";
-/// The sheet's units in the square of `in_both_hands`.
+
 const UNIT: f32 = 2.0 / SHEET;
-/// How far text and icons lie before the parchment, and the title before those, in units.
+
 const LIFT: f32 = -0.02;
 const TITLE_LIFT: f32 = -0.04;
 const WHITE: u32 = 0xFF_FFFF;
@@ -36,7 +33,6 @@ pub fn register(r: &mut dyn Registrar) {
     ITEMS.get_or_init(|| [NOTES, DISCOVERY].map(|id| r.item_key(id)));
 }
 
-/// True when it drew notes: the item's own model is then to be left out.
 pub fn render_hand(host: &dyn ClientHost, event: &mut RenderHandEvent<'_, '_>) -> bool {
     let Some(stack) = event.render.stack else {
         return false;
@@ -56,7 +52,7 @@ pub fn render_hand(host: &dyn ClientHost, event: &mut RenderHandEvent<'_, '_>) -
             SHEET / 2.0 + MARGIN,
             WHITE,
         );
-        // Blank notes are an empty sheet.
+
         if let Some(note) = &note {
             written(host, draw, &list, note);
         }
@@ -104,7 +100,6 @@ fn letters(text: String, secret: bool) -> Text {
     Text::literal(text).with_style(style)
 }
 
-/// Writes lines one below the other, the first with its top left at `at`.
 fn write<'a>(
     draw: &mut dyn BlockEntityDrawContext,
     lines: impl IntoIterator<Item = &'a Text>,
@@ -117,7 +112,6 @@ fn write<'a>(
     draw.scale([scale, scale, 1.0]);
     let mut top = 0.0;
     for line in lines {
-        // Only text nested too deep is refused; ours is flat.
         let _ = draw.text(line, [0.0, top], INK, false, None);
         top += LINE_HEIGHT;
     }
@@ -141,7 +135,6 @@ fn aspect(draw: &mut dyn BlockEntityDrawContext, icon: &Icon) {
     }
 }
 
-/// A whole sprite, upright on the sheet, facing the player.
 fn square(
     draw: &mut dyn BlockEntityDrawContext,
     sprite: &str,
@@ -163,12 +156,11 @@ fn square(
 mod tests {
     use super::*;
 
-    /// Writes down the quads and texts, with the place the pose gives them.
     #[derive(Default)]
     struct Paper {
         quads: Vec<(String, [[f32; 3]; 4], u32)>,
         texts: Vec<([f32; 2], f32)>,
-        /// Shift and scale.
+
         pose: Vec<([f32; 3], f32)>,
     }
 
@@ -264,7 +256,7 @@ mod tests {
         square(&mut paper, PARCHMENT, [64.0; 2], 71.0, WHITE);
         let [a, b, c, _] = paper.quads[0].1;
         assert_eq!(a, [-7.0, -7.0, 0.0]);
-        // The z of the normal: the player looks from negative z.
+
         let z = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
         assert!(z < 0.0);
     }

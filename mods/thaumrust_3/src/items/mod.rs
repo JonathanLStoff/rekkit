@@ -1,5 +1,3 @@
-//! Items: the rules of what is held, worn and used.
-
 pub mod charged_wand;
 pub mod connected_logs;
 pub mod core_pickaxe;

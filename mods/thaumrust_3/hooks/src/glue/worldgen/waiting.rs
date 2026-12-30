@@ -1,9 +1,3 @@
-//! Places that world generation noted and a level's tick finishes once their chunks are loaded.
-//!
-//! The engine can split a level into regions: the tick then runs once for each part, and each holds only its own
-//! chunks. So the list is here, for all parts, and a place stays on it until the part that holds it comes. Only
-//! the server's own part has the saved data of the level, and it alone saves the list.
-
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
@@ -12,11 +6,10 @@ use crate::glue::aura;
 
 type Pos = [i32; 3];
 
-/// The unfinished places of every level.
 #[derive(Debug, Default)]
 pub struct Waiting {
     places: Vec<(String, Pos)>,
-    /// The levels whose saved places are on the list.
+
     read: Vec<String>,
 }
 
@@ -28,19 +21,16 @@ impl Waiting {
         }
     }
 
-    /// Notes a place, once however often it is told.
     pub fn push(&mut self, dimension: &str, pos: Pos) {
         if !self.of(dimension).contains(&pos) {
             self.places.push((dimension.to_string(), pos));
         }
     }
 
-    /// The level opened: what it saved has to be read.
     pub fn level_opened(&mut self, dimension: &str) {
         self.read.retain(|read| read != dimension);
     }
 
-    /// Adds what the level saved, the first time after it opened.
     fn add_saved(&mut self, dimension: &str, saved: &[Pos]) {
         if self.read.iter().any(|read| read == dimension) {
             return;
@@ -51,7 +41,6 @@ impl Waiting {
         }
     }
 
-    /// Takes the places of a level that are `here`; the others stay.
     fn take(&mut self, dimension: &str, here: impl Fn(Pos) -> bool) -> Vec<Pos> {
         self.places
             .extract_if(.., |(at, pos)| at == dimension && here(*pos))
@@ -69,7 +58,6 @@ pub fn lock(waiting: &Mutex<Waiting>) -> MutexGuard<'_, Waiting> {
     waiting.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// `level_tick_post` on a server: takes the places that are `here`, and saves the others with the level.
 pub fn ready(
     host: &mut dyn ServerHost,
     waiting: &Mutex<Waiting>,
@@ -131,7 +119,7 @@ mod tests {
         waiting.push(OVERWORLD, b);
         waiting.add_saved(OVERWORLD, &[a, b]);
         assert_eq!(waiting.of(OVERWORLD), [b, a]);
-        // Another part finished one; what the level still has saved does not bring it back.
+
         assert_eq!(waiting.take(OVERWORLD, |pos| pos == a), [a]);
         waiting.add_saved(OVERWORLD, &[a, b]);
         assert_eq!(waiting.of(OVERWORLD), [b]);

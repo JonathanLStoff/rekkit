@@ -1,5 +1,3 @@
-//! Glue for the entities: each file registers its own.
-
 use mod_api::*;
 
 pub mod at_rest;
@@ -13,12 +11,10 @@ mod shard_fade;
 pub mod special_items;
 mod voice;
 
-/// Whether an attribute's base is to be written: it is another one, or cannot be read.
 pub(crate) fn must_set(now: Option<f64>, value: f64) -> bool {
     now.is_none_or(|now| (now - value).abs() > 1e-6)
 }
 
-/// Registers every entity of the mod.
 pub fn register(r: &mut dyn Registrar, ctx: &RegistrationContext) {
     attribute_rows::register(r);
     projectiles::register(r, ctx);

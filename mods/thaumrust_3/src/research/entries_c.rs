@@ -1,6 +1,3 @@
-//! Research entries, part c: `Config#initResearch` from the Arcane Bellows to
-//! the tiny Top Hat, in the order the original registers them.
-
 use super::entry::{Entry, Icon};
 use crate::aspects::aspect::Aspect::{
     Armor, Cloth, Control, Crystal, Earth, Eldritch, Evil, Exchange, Flight, Flux, Knowledge,
@@ -68,7 +65,6 @@ pub const ENTRIES: &[Entry] = &[
     )
     .parents(&["MIRROR"])
     .hidden(),
-    // Jars and flux.
     Entry::new(
         "JAR",
         &[(Crystal, 16), (Trap, 16), (Void, 16), (Armor, 8)],
@@ -100,7 +96,6 @@ pub const ENTRIES: &[Entry] = &[
         Index(3),
     )
     .parents(&["JAR"]),
-    // Arcane devices.
     Entry::new(
         "ARCANEDOOR",
         &[
@@ -169,7 +164,6 @@ pub const ENTRIES: &[Entry] = &[
         Item("thaumrust_3:mixed_crystal_cluster"),
     )
     .parents(&["BASICFLUX"]),
-    // Golems again: the advanced ones and the first thing they wear.
     Entry::new(
         "GOLEMSTONEADV",
         &[
@@ -226,8 +220,6 @@ mod tests {
             .collect()
     }
 
-    /// `build` rejects a repeated key or aspect and a link to a missing entry.
-    /// No metal is given: nothing here may hang on a metal's entry.
     #[test]
     fn keys_are_unique_and_links_exist_together_with_parts_a_and_b() {
         let before = ResearchList::build(&[entries_a::ENTRIES, entries_b::ENTRIES], &[]).unwrap();

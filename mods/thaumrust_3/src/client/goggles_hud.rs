@@ -1,22 +1,16 @@
-//! What the Goggles of Revealing show at the bottom left: the nearest node's level, base, flux
-//! word and gauge (`GUITicker#renderGogglesHUD`).
-
 use super::nodes::{KnownNode, Previous};
 
-/// The gauge's height when full, at twice the base level.
 const GAUGE: i16 = 48;
 const WHITE: u32 = 0xFF_FFFF;
 
-/// A line of text with a shadow.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Line {
     pub text: String,
     pub at: [f32; 2],
-    /// 0xRRGGBB.
+
     pub color: u32,
 }
 
-/// A piece of the 256 pixel particle sheet, drawn at its own size.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Piece {
     pub from: [f32; 2],
@@ -24,15 +18,13 @@ pub struct Piece {
     pub size: [f32; 2],
 }
 
-/// The whole read-out, in GUI pixels.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Readout {
     pub lines: [Line; 2],
-    /// In drawing order.
+
     pub pieces: Vec<Piece>,
 }
 
-/// The word for an amount of flux and its colour.
 pub fn flux_word(flux: i16) -> (&'static str, u32) {
     match flux {
         ..=0 => ("None", 0x88_8888),
@@ -43,15 +35,12 @@ pub fn flux_word(flux: i16) -> (&'static str, u32) {
     }
 }
 
-/// The gauge's height in whole pixels. The original lets it grow out of its frame; ours stops at
-/// the top.
 pub fn gauge_height(level: i16, base: i16) -> i16 {
     let full = f32::from(base) * 2.0;
     let height = f32::from(level) / full * f32::from(GAUGE);
     (height as i16).clamp(0, GAUGE)
 }
 
-/// The read-out of `node` on a GUI `height` pixels high. `millis` is any running clock.
 pub fn readout(node: &KnownNode, before: Previous, height: f32, millis: u64) -> Readout {
     let (word, color) = flux_word(node.flux);
     let lines = [
@@ -117,7 +106,6 @@ mod tests {
         Piece { from, at, size }
     }
 
-    /// A node of base 100 with `level` and `flux`, which had `before` of each.
     fn show(level: i16, flux: i16, before: (i16, i16), millis: u64) -> Readout {
         let node = KnownNode {
             key: 1,
@@ -157,7 +145,6 @@ mod tests {
         for (level, base, height) in [
             (0, 100, 0),
             (25, 100, 6),
-            // 7.92, cut off.
             (33, 100, 7),
             (100, 100, 24),
             (200, 100, 48),
@@ -207,7 +194,7 @@ mod tests {
         assert_eq!(bubble(9, 0), at(0.0, 175.0));
         assert_eq!(bubble(9, 50), at(16.0, 177.0));
         assert_eq!(bubble(9, 699), at(208.0, 201.0));
-        // The frames start again after 0.7 s, the way down after 1.25 s.
+
         assert_eq!(bubble(9, 700), at(0.0, 203.0));
         assert_eq!(bubble(9, 1249), at(160.0, 223.0));
         assert_eq!(bubble(9, 1250), at(176.0, 175.0));

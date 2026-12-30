@@ -1,9 +1,3 @@
-//! Draws the wand floating over the infusion altar and makes the motes that stream to it from its sources
-//! (`tc::render::infusion_altar`). The wand and the sources are in what the altar sends its clients.
-//!
-//! Which sources are in use only a client knows whose player looks into the altar, as in the original: it finds the
-//! recipe in the slots it sees. It keeps them when the screen closes, so the streams go on.
-
 use std::sync::{Mutex, PoisonError};
 
 use mod_api::*;
@@ -24,18 +18,15 @@ use crate::glue::client::{particle_light, particles};
 use crate::glue::items::casting_wand;
 use crate::glue::{recipe_types, research};
 
-/// The sources in use of the altars this client's player looked into, as they were then.
 static IN_USE: Mutex<Vec<(BlockEntityRef, Vec<Source>)>> = Mutex::new(Vec::new());
 
 pub fn register(r: &mut dyn Registrar) {
-    // By its type: the client's tick is not asked by block.
     let altar = r.block_entity_type_key(ALTAR);
     if let Err(error) = r.block_entity_part(&altar, AltarLook) {
         log::error!("no wand and no streams are drawn on infusion altars: {error:?}");
     }
 }
 
-/// Notes what is in use of `altar`, and forgets altars that are gone.
 fn note<A: PartialEq>(
     noted: &mut Vec<(A, Vec<Source>)>,
     altar: A,
@@ -48,8 +39,6 @@ fn note<A: PartialEq>(
     }
 }
 
-/// The sources the infusion in the open menu draws from; none if its wand cannot pay the vis, or if the grid makes
-/// something else.
 fn in_use(host: &dyn ClientHost, altar: BlockEntityRef) -> Option<Vec<Source>> {
     let menu = host.screen_menu()?;
     let slot = |slot| menu.slot(host, slot).flatten();
@@ -71,7 +60,7 @@ fn in_use(host: &dyn ClientHost, altar: BlockEntityRef) -> Option<Vec<Source>> {
         |key| known.is_complete(&list, key),
         |item, tag| facts.in_tag(item, tag),
     )?;
-    // Vanilla's and arcane results come first.
+
     if slot(OUTPUT).is_some_and(|made| made.item().id(host) != recipe.output.item_id) {
         return None;
     }
@@ -89,7 +78,6 @@ impl BlockPart for AltarLook {}
 
 #[mod_api::horizon_part]
 impl BlockEntityPart for AltarLook {
-    /// Draws nothing: only here is it known which altar the open menu is of.
     fn screen_draw_v2(&self, host: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
         let altar = event.pos.and_then(|pos| {
             let level = host.level(host.dimension())?;
@@ -144,7 +132,6 @@ impl BlockEntityPart for AltarLook {
         *event.bounds = BOUNDS;
     }
 
-    /// Only the north-west part has a wand.
     fn block_entity_submit(&self, host: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>) {
         let wand: Option<String> = machine::get(&event.entity.nbt, WAND_KEY).flatten();
         let stack = wand.and_then(|id| {
@@ -159,7 +146,7 @@ impl BlockEntityPart for AltarLook {
         draw.translate(hang.corner);
         draw.rotate_about([1.0, 0.0, 0.0], hang.tilt, [0.0; 3]);
         draw.translate(MIDDLE);
-        // The picture faces north, which the tilt turns up.
+
         draw.rotate_about([0.0, 1.0, 0.0], 180.0, [0.0; 3]);
         draw.scale(WAND_SCALE);
         draw.item(&stack, ItemDisplayContext::None, None, 0);

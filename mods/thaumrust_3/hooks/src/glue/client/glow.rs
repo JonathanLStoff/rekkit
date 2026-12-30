@@ -1,15 +1,11 @@
-//! A sprite drawn at full light and added to what is behind it, as quads anywhere in the world.
-
 use mod_api::*;
 use std::sync::{Mutex, PoisonError};
 
-/// Its shader is the sprite in the colour of the quad, without the texels of alpha 0.1 or less.
 const SHADER: &str = "thaumrust_3:runes";
 
-/// One such sprite: call the methods from the hooks they name.
 pub struct Glow {
     id: &'static str,
-    /// A sprite of the block atlas.
+
     sheet: &'static str,
     pipeline: Mutex<Option<RenderPipelineRef>>,
 }
@@ -23,7 +19,6 @@ impl Glow {
         }
     }
 
-    /// `register_render_pipelines`.
     pub fn pipelines(&self, event: &mut RegisterRenderPipelinesEvent<'_>) {
         let parsed = [self.id, SHADER, self.sheet].map(Identifier::parse);
         let [Ok(id), Ok(shader), Ok(sheet)] = parsed else {
@@ -34,7 +29,6 @@ impl Glow {
         event.pipelines.push(pipeline.optional());
     }
 
-    /// `client_setup` and `client_resources_reloaded`: a reload makes the pipeline anew.
     pub fn resources_loaded(&self, host: &dyn ClientHost) {
         let found = Identifier::parse(self.id)
             .ok()
@@ -45,20 +39,18 @@ impl Glow {
         *self.pipeline.lock().unwrap_or_else(PoisonError::into_inner) = found;
     }
 
-    /// `submit_custom_geometry`.
     pub fn draw(&self, event: &mut SubmitCustomGeometryEvent<'_>, quads: &[PipelineQuad]) {
         let pipeline = *self.pipeline.lock().unwrap_or_else(PoisonError::into_inner);
         let Some(pipeline) = pipeline.filter(|_| !quads.is_empty()) else {
             return;
         };
-        // Refused only when other mods have used up the view's quads: it misses a frame.
+
         if let Err(error) = event.draw.pipeline_quads(pipeline, quads) {
             log::debug!("{} is not drawn: {error:?}", self.id);
         }
     }
 }
 
-/// A colour of parts from 0 to 1 as 0xAARRGGBB.
 pub fn argb(alpha: f32, [r, g, b]: [f32; 3]) -> u32 {
     [alpha, r, g, b]
         .map(|part| (part.clamp(0.0, 1.0) * 255.0).round() as u32)
@@ -66,7 +58,6 @@ pub fn argb(alpha: f32, [r, g, b]: [f32; 3]) -> u32 {
         .fold(0, |all, part| all << 8 | part)
 }
 
-/// The world directions that are right, up and back out of the screen.
 pub fn axes(camera: &Camera) -> [[f64; 3]; 3] {
     [0, 1, 2].map(|row| [0, 4, 8].map(|column| f64::from(camera.view[column + row])))
 }

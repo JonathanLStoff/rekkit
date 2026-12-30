@@ -1,6 +1,3 @@
-//! The warded glass's own part: pistons, and the frame that follows the warded glass around it. The rest is in
-//! [`super::warding`], shared by all warded blocks.
-
 use mod_api::*;
 use tc::warded_glass::{BLOCK, SIDES, beside, opposite, state};
 
@@ -13,7 +10,6 @@ fn is_glass(level: &(impl LevelHost + ?Sized), state: BlockState) -> bool {
     level.state_block(state) == Some(BLOCK)
 }
 
-/// The state of the glass at `pos` by the blocks around it. A side that is not loaded stays as in `old`.
 fn state_at(
     level: &(impl LevelHost + ?Sized),
     pos: [i32; 3],
@@ -35,7 +31,6 @@ struct Glass;
 
 #[mod_api::horizon_part]
 impl BlockPart for Glass {
-    /// Whatever the `allow_warded_stone` option says: the original has a tile entity, which no piston moves.
     fn piston_push_reaction(&self, _: &mut PistonPushReactionEvent) -> Option<PushReaction> {
         Some(PushReaction::Immoveable)
     }
@@ -49,9 +44,6 @@ impl BlockPart for Glass {
         state_at(level, [x, y, z], event.state).map(Some)
     }
 
-    /// However it was placed: a glass that is put back is written without telling the glass around it, and what
-    /// is around it may have changed meanwhile. The game leaves out its own updates when the state changes here,
-    /// so the write of this glass does them.
     fn on_place(&self, level: &mut dyn LevelWriteHost, event: &mut OnPlaceEvent) -> Flow {
         if event.old.block() == event.state.block() {
             return Flow::Continue;
@@ -84,7 +76,6 @@ impl BlockPart for Glass {
         Flow::Continue
     }
 
-    /// By the event alone: a glass about to be placed is asked before it is in the world.
     fn update_shape(
         &self,
         level: &mut dyn LevelTicksHost,

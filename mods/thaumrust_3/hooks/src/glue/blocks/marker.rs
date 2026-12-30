@@ -1,7 +1,3 @@
-//! Markers: their block entity keeps the list of loaded markers and of what each touches, for the golems.
-//!
-//! A golem's goal takes [`around`] with its `cx.host()` and asks the functions of `tc::marker`.
-
 use mod_api::*;
 use rekkit_hooks::{Game, game::face};
 use tc::marker::{
@@ -23,15 +19,12 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// `server_stopped`: the next world has markers of its own.
 pub fn stopped() {
     MARKERS.clear();
 }
 
-/// The markers a golem at `from` may work with, nearest first.
 pub fn around(host: &dyn Host, level: LevelRef, from: [f64; 3]) -> Vec<Marker> {
     MARKERS.around(&level.dimension(), from, |pos| {
-        // Not loaded: it comes back with its first tick.
         if !level.is_loaded(host, pos) {
             return None;
         }
@@ -39,8 +32,6 @@ pub fn around(host: &dyn Host, level: LevelRef, from: [f64; 3]) -> Vec<Marker> {
     })
 }
 
-/// Whether the tank next to a marker holds a bucket of water. A cauldron is no tank here: it had none in the
-/// original, and has no block entity.
 fn holds_water(game: &mut Game, at: Pos, side: rekkit_core::side::Direction) -> bool {
     let level = game.level;
     for face in [Some(face(side)), None] {
@@ -101,7 +92,6 @@ impl BlockEntityPart for MarkerEntity {
     }
 
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
-        // Nothing is saved.
         *event.reply = BlockEntityTickReply::Unchanged;
         let Some(mut game) = Game::new(host) else {
             return;

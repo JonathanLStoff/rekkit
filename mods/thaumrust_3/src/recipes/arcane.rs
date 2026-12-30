@@ -1,5 +1,3 @@
-//! Arcane recipes, made on the arcane worktable for vis.
-
 use rekkit_core::inventory::ItemStack;
 
 use super::grid::{CraftGrid, Ingredient, Pattern, is_unlocked, matches_shapeless};
@@ -12,7 +10,6 @@ pub enum ArcaneForm {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ArcaneRecipe {
-    /// The research the player must have finished; empty for none.
     pub research: String,
     pub vis: u32,
     pub form: ArcaneForm,
@@ -20,8 +17,6 @@ pub struct ArcaneRecipe {
 }
 
 impl ArcaneRecipe {
-    /// Whether the grid makes this recipe for a player whose finished research
-    /// `is_complete` knows.
     pub fn matches(&self, grid: &CraftGrid, is_complete: impl Fn(&str) -> bool) -> bool {
         is_unlocked(&self.research, is_complete)
             && match &self.form {

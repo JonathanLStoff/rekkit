@@ -1,9 +1,3 @@
-//! Glue for the items used by right click: the golem placers, the alumentum and the magic hand mirror. The arcane
-//! keys are in `glue::blocks::warding`.
-//!
-//! A placer's `minecraft:custom_data` is `core`, an int from 0 to 4, and `deco`, a string of accessory letters.
-//! Without accessories there is no `deco`, and a basic core alone writes neither, so that equal placers stack.
-
 use crate::glue::blocks::magic_mirror::Worlds;
 use crate::glue::blocks::{hand_mirror_calls, hand_mirror_screen, magic_mirror_transport};
 use crate::glue::entities::golems::body::{NewGolem, spawn_golem};
@@ -18,7 +12,7 @@ use tc::hand_mirror_screen::ITEM as HAND_MIRROR;
 use tc::magic_mirror::{BLOCK as MIRROR, Found, LINK_SOUND, Mirrors, Place};
 
 const MOD: &str = "thaumrust_3:";
-/// The item models' property: the number of a placer's core.
+
 const GOLEM_CORE: &str = "thaumrust_3:golem_core";
 const NOT_HERE: &str = "The golem cannot be placed here.";
 const NO_INVENTORY: &str = "Not a valid inventory.";
@@ -38,7 +32,6 @@ pub fn register(r: &mut dyn Registrar) {
     r.item_part(mirror, HandMirror);
 }
 
-/// The core and accessories a placer's data names.
 fn contents(data: &HashMap<String, String>) -> (Core, Accessories) {
     let core = data.get("core").and_then(|core| core.parse().ok());
     let letters = data.get("deco").map_or("", String::as_str);
@@ -48,9 +41,6 @@ fn contents(data: &HashMap<String, String>) -> (Core, Accessories) {
     )
 }
 
-/// The `minecraft:custom_data` of a placer with this core and these accessories; None for a plain one. For
-/// whoever turns a golem back into its item. Do not use `bridge::set_custom_data`: it writes the core as text,
-/// which neither stacks with the creative tab's placers nor matches the contract.
 pub fn placer_data(core: Core, accessories: &Accessories) -> Option<Compound> {
     let number = Core::ALL.into_iter().position(|c| c == core)?;
     if number == 0 && accessories.is_empty() {
@@ -67,7 +57,6 @@ pub fn placer_data(core: Core, accessories: &Accessories) -> Option<Compound> {
     Some(data)
 }
 
-/// What the player is told if this golem cannot stand at that side of the block; None if it can.
 fn refusal(kind: GolemKind, block: &str, side: Side, inventory: bool) -> Option<&'static str> {
     use GolemKind::{AdvancedStone, IronGuardian, Stone, Straw, Tallow};
     match kind {
@@ -85,7 +74,7 @@ fn refusal(kind: GolemKind, block: &str, side: Side, inventory: bool) -> Option<
             .contains(&block);
             let beside = !matches!(side, Side::Up | Side::Down);
             let wrong_side = furnace && beside && !matches!(kind, Stone | AdvancedStone);
-            // The altar's tile is a kind of the worktable's in the original.
+
             let wand_table =
                 ["thaumrust_3:arcane_worktable", "thaumrust_3:infusion_altar"].contains(&block);
             let fits = inventory && !wrong_side && !wand_table;
@@ -94,8 +83,6 @@ fn refusal(kind: GolemKind, block: &str, side: Side, inventory: bool) -> Option<
     }
 }
 
-/// How far above the floor of its block the golem starts: fences are higher than their block. As in the
-/// original, a nether brick fence lifts it on every side and a wooden one only on top.
 fn lift(wooden_fence: bool, nether_fence: bool, side: Side) -> f64 {
     if nether_fence || (wooden_fence && side == Side::Up) {
         0.5
@@ -104,7 +91,6 @@ fn lift(wooden_fence: bool, nether_fence: bool, side: Side) -> f64 {
     }
 }
 
-/// The middle of the block on that side of `pos`.
 fn beside(pos: [i32; 3], side: Side, lift: f64) -> [f64; 3] {
     let [dx, dy, dz] = side.offset();
     [
@@ -146,7 +132,7 @@ fn place(
         if let Err(error) = player.tell(host, Text::literal(message)) {
             log::error!("a golem placer's refusal was not told: {error:?}");
         }
-        // The block's own use follows, as in the original.
+
         return None;
     }
     let wooden = host.block_in_tag(block, "minecraft:wooden_fences") == Some(true);
@@ -178,7 +164,6 @@ fn slot(hand: Hand) -> EquipmentSlot {
     }
 }
 
-/// Takes one item from that hand.
 pub fn use_one(host: &mut dyn ServerHost, player: PlayerRef, hand: Hand) {
     let slot = slot(hand);
     let Some(living) = host.living(player.entity()) else {
@@ -190,7 +175,6 @@ pub fn use_one(host: &mut dyn ServerHost, player: PlayerRef, hand: Hand) {
     }
 }
 
-/// The tooltip's lines, each with its colour.
 fn tooltip_lines(core: Core, accessories: &Accessories) -> Vec<(String, u32)> {
     placer_tooltip(core, accessories)
         .into_iter()
@@ -205,7 +189,6 @@ pub fn model_properties(event: &mut RegisterSelectItemModelPropertyEvent<'_>) {
     event.properties.push(GOLEM_CORE.into());
 }
 
-/// Answers [`GOLEM_CORE`], whatever accessories the placer has.
 pub fn model_property(event: &mut ItemModelSelectPropertyEvent<'_>) {
     if event.property == GOLEM_CORE {
         *event.value = bridge::custom_data(event.stack).remove("core");
@@ -224,7 +207,6 @@ impl ItemPart for Placer {
         place(host, self.0, event.stack, event.click)
     }
 
-    /// The click ends here on both sides, so that the off hand is not used after it.
     fn use_on(&self, _: HostSide<'_>, _: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         Some(InteractionResult::Fail)
     }
@@ -237,7 +219,6 @@ impl ItemPart for Placer {
     }
 }
 
-/// Throws one alumentum from that hand; used up outside creative. None when nothing was thrown.
 fn throw_one(host: &mut dyn ServerHost, event: &UseItemEvent<'_>) -> Option<()> {
     let player = host.player(event.player)?;
     let level = player.entity().level(host)?;
@@ -255,8 +236,6 @@ struct Alumentum;
 
 #[mod_api::horizon_part]
 impl ItemPart for Alumentum {
-    /// Always answers, on both sides: without one the engine throws the item itself, as a snowball. The
-    /// original does not swing the hand.
     fn use_item(
         &self,
         host: HostSide<'_>,
@@ -280,7 +259,6 @@ impl ItemPart for Alumentum {
     }
 }
 
-/// The frost shard's item is only the picture of the thrown shard: the engine must not throw it by hand.
 struct ShardPicture;
 
 #[mod_api::horizon_part]
@@ -290,7 +268,6 @@ impl ItemPart for ShardPicture {
     }
 }
 
-/// Puts a changed hand mirror back in the hand. False if it was refused.
 fn hold(host: &mut dyn ServerHost, player: PlayerRef, hand: Hand, mirror: ItemStack) -> bool {
     let Some(living) = host.living(player.entity()) else {
         return false;
@@ -302,14 +279,13 @@ fn hold(host: &mut dyn ServerHost, player: PlayerRef, hand: Hand, mirror: ItemSt
     held.is_ok()
 }
 
-/// The hand mirror used on a block (`ItemHandMirror#onItemUseFirst`). None if that is no magic mirror.
 fn link_mirror(host: &mut dyn ServerHost, stack: &ItemStack, click: &BlockClick<'_>) -> Option<()> {
     let place = Place::new(click.dimension.key().id(), click.pos);
     if !matches!(Worlds(host).get(&place), Found::Mirror(_)) {
         return None;
     }
     let player = host.player(click.player)?;
-    // A copy, so that a name given to it stays.
+
     let mut linked = stack.clone();
     bridge::set_custom_data(&mut linked, &place.to_item(), None);
     linked.set_glint_override(host, Some(true));
@@ -323,9 +299,6 @@ fn link_mirror(host: &mut dyn ServerHost, stack: &ItemStack, click: &BlockClick<
     Some(())
 }
 
-/// The linked hand mirror used otherwise (`ItemHandMirror#a:67-90`): its screen, or the end of its link. If
-/// another part of the server has the other mirror, that follows with its answer; nothing if there is no such
-/// dimension.
 fn open_mirror(host: &mut dyn ServerHost, event: &UseItemEvent<'_>, link: &Place) -> Option<()> {
     let player = host.player(event.player)?;
     match Worlds(host).get(link) {
@@ -354,8 +327,6 @@ impl ItemPart for HandMirror {
         link_mirror(host, event.stack, event.click).map(|()| InteractionResult::SuccessServer)
     }
 
-    /// Ends a click on a magic mirror on the client too, also a sneaking one: else the use in the air would follow
-    /// and open the screen at once.
     fn use_on(&self, host: HostSide<'_>, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Client(host) = host else {
             return None;

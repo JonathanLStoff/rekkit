@@ -1,5 +1,3 @@
-//! Glue for the blocks, their screens and their renderers: one file per module.
-
 pub mod alembic;
 pub mod arcane_bore;
 pub mod arcane_bore_base;
@@ -68,7 +66,6 @@ pub mod warding;
 
 use mod_api::*;
 
-/// Registers every block module.
 pub fn register(r: &mut dyn Registrar) {
     alembic::register(r);
     arcane_bore::register(r);

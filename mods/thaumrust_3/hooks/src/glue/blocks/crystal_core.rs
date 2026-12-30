@@ -1,7 +1,3 @@
-//! The crystal core (`TileCrystalCore`): its tick on the server, and its spin and runes on the client.
-//!
-//! The wand that builds a node magnet asks [`get`] whether the core is active already, and calls [`activate`].
-
 use std::sync::OnceLock;
 
 use super::crystal_cluster;
@@ -15,15 +11,13 @@ use tc::crystal_core::{
     rune_color,
 };
 
-/// The cores this client sees, for the renderer: `SPINS.get(pos)` has the speed, the rotation and the node.
 pub static SPINS: Spins<BlockEntityRef> = Spins::new();
 
 static OURS: OnceLock<BlockKey> = OnceLock::new();
 
-// Saved as the original names them.
 const ACTIVE: &str = "active";
 const SPEED: &str = "speed";
-/// The node's key, or -1.
+
 const NODE: &str = "node";
 
 pub fn register(r: &mut dyn Registrar) {
@@ -35,7 +29,6 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// `block_animate_tick`: now and then a sparkle of any colour, as much higher as the core floats.
 pub fn animate(host: &mut dyn ClientHost, event: &mut BlockAnimateTickEvent<'_>) {
     if OURS.get() != Some(&event.state.block()) {
         return;
@@ -46,19 +39,14 @@ pub fn animate(host: &mut dyn ClientHost, event: &mut BlockAnimateTickEvent<'_>)
     }
 }
 
-/// The core at `pos`; none if none stands there.
 pub fn get(game: &mut Game, pos: [i32; 3]) -> Option<Core> {
     edit(game, pos, |core| *core)
 }
 
-/// Starts the core at `pos`; false if none stands there. It does not check the magnet, but stops by itself
-/// once it is at speed and a pillar is not whole.
 pub fn activate(game: &mut Game, pos: [i32; 3]) -> bool {
     edit(game, pos, |core| core.active = true).is_some()
 }
 
-/// Runs `f` on the core at `pos`. A change is saved and sent to the clients. Not for its own tick, when its
-/// block entity is out of the world.
 fn edit<R>(game: &mut Game, pos: [i32; 3], f: impl FnOnce(&mut Core) -> R) -> Option<R> {
     if game.native_block(pos) != BLOCK {
         return None;
@@ -92,7 +80,6 @@ fn load(nbt: &Compound) -> Core {
     }
 }
 
-/// Plain tags, so that `data get block` finds each by its name.
 fn save(nbt: &mut Compound, core: &Core) {
     let node = core.node.and_then(|key| i32::try_from(key).ok());
     nbt.insert(ACTIVE.into(), Tag::Byte(i8::from(core.active)));
@@ -106,7 +93,6 @@ struct InGame<'a> {
 }
 
 impl Around for InGame<'_> {
-    /// A pillar in a chunk that is not loaded counts as whole: it may load later than the core's.
     fn pillars_stand(&self) -> bool {
         PILLARS.iter().all(|offset| {
             let at = std::array::from_fn(|i| self.pos[i] + offset[i]);
@@ -164,7 +150,7 @@ impl BlockEntityPart for CoreBlock {
         };
         let pos = event.pos;
         let mut around = InGame { game, pos };
-        // `data` is not saved, as the count was not.
+
         event.entity.data.resize(1, 0);
         let tell = core.tick(pos, &mut event.entity.data[0], &mut around);
         save(&mut event.entity.nbt, &core);
@@ -173,7 +159,6 @@ impl BlockEntityPart for CoreBlock {
         }
     }
 
-    /// The clients get all of it and go on from there by themselves.
     fn block_entity_update_tag(
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,

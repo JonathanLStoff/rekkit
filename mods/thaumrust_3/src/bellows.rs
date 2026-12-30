@@ -1,7 +1,3 @@
-//! The arcane bellows: where they go, what they serve, how they hurry a furnace, and how the bag pumps.
-//!
-//! The crucible and the infernal furnace count the bellows around them themselves.
-
 use std::collections::BTreeMap;
 use std::sync::{Mutex, PoisonError};
 
@@ -10,26 +6,23 @@ const FURNACE: &str = "minecraft:furnace";
 const CRUCIBLE: &str = "thaumrust_3:crucible";
 const INFERNAL_FURNACE: &str = "thaumrust_3:infernal_furnace";
 
-/// The property of the infernal furnace's state that says which piece of it a block is.
 pub const PART: &str = "part";
 const CORE: &str = "0";
 const BARS: &str = "10";
 
-/// What a block is to the bellows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Cell {
     Furnace,
     Crucible,
-    /// The middle of an infernal furnace.
+
     Core,
-    /// The bars in its front.
+
     Bars,
     #[default]
     Other,
 }
 
 impl Cell {
-    /// `part` is the block's [`PART`], if it has one.
     pub fn of(block: &str, part: Option<&str>) -> Self {
         match (block, part) {
             (FURNACE, _) => Self::Furnace,
@@ -41,7 +34,6 @@ impl Cell {
     }
 }
 
-/// A side the bellows can look to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Facing {
     North,
@@ -51,10 +43,8 @@ pub enum Facing {
 }
 
 impl Facing {
-    /// In the order they are tried.
     pub const ALL: [Self; 4] = [Self::North, Self::South, Self::West, Self::East];
 
-    /// The value of the state property `facing`.
     pub fn name(self) -> &'static str {
         match self {
             Self::North => "north",
@@ -68,7 +58,6 @@ impl Facing {
         Self::ALL.into_iter().find(|side| side.name() == name)
     }
 
-    /// The side that points along `step`; none for up and down.
     pub fn from_step(step: [i32; 3]) -> Option<Self> {
         Self::ALL.into_iter().find(|side| side.step() == step)
     }
@@ -91,15 +80,12 @@ impl Facing {
         }
     }
 
-    /// The place `blocks` away from `pos` on this side.
     pub fn from(self, pos: [i32; 3], blocks: i32) -> [i32; 3] {
         let step = self.step();
         std::array::from_fn(|axis| pos[axis] + step[axis] * blocks)
     }
 }
 
-/// Whether bellows at `pos` that look to `facing` have something to serve there: they may be placed so, and
-/// fall off when it is no longer true.
 pub fn holds(world: impl Fn([i32; 3]) -> Cell, pos: [i32; 3], facing: Facing) -> bool {
     match world(facing.from(pos, 1)) {
         Cell::Furnace | Cell::Crucible => true,
@@ -108,7 +94,6 @@ pub fn holds(world: impl Fn([i32; 3]) -> Cell, pos: [i32; 3], facing: Facing) ->
     }
 }
 
-/// Where bellows placed at `pos` turn to, whichever block was clicked; none if there is nothing to serve.
 pub fn turn(world: impl Fn([i32; 3]) -> Cell, pos: [i32; 3]) -> Option<Facing> {
     Facing::ALL.into_iter().find(|side| {
         world(side.from(pos, 2)) == Cell::Core
@@ -116,18 +101,15 @@ pub fn turn(world: impl Fn([i32; 3]) -> Cell, pos: [i32; 3]) -> Option<Facing> {
     })
 }
 
-/// What a click with the bellows in hand does, before the clicked block hears of it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Click {
-    /// Nothing at all: they do not go there, and the block is not used either.
     Refused,
-    /// They are placed, and the block is not used.
+
     Place,
-    /// The block may answer first.
+
     Normal,
 }
 
-/// A click on the block at `clicked`, on its side `face` (none for the top and the bottom).
 pub fn click(world: impl Fn([i32; 3]) -> Cell, clicked: [i32; 3], face: Option<Facing>) -> Click {
     let Some(face) = face else {
         return Click::Refused;
@@ -141,10 +123,8 @@ pub fn click(world: impl Fn([i32; 3]) -> Cell, clicked: [i32; 3], face: Option<F
     }
 }
 
-/// Every how many ticks a furnace gets one more tick of progress.
 const PERIOD: i32 = 3;
 
-/// Counts one tick of bellows on a furnace; true when the furnace is due a push.
 pub fn due(delay: &mut i32) -> bool {
     *delay += 1;
     let due = *delay >= PERIOD;
@@ -154,7 +134,6 @@ pub fn due(delay: &mut i32) -> bool {
     due
 }
 
-/// The progress of a furnace after a push; none if it is not cooking or about to finish anyway.
 pub fn pushed(progress: i32) -> Option<i32> {
     (1..199).contains(&progress).then_some(progress + 1)
 }
@@ -164,25 +143,20 @@ const LOW: f32 = 0.35;
 const DOWN: f32 = 0.075;
 const UP: f32 = 0.025;
 
-/// The wheeze at the top of a stroke.
 pub const WHEEZE: &str = "minecraft:entity.ghast.shoot";
 pub const WHEEZE_VOLUME: f32 = 0.033;
 
-/// The pitch of a wheeze, from two random numbers in 0..1.
 pub fn wheeze_pitch(a: f32, b: f32) -> f32 {
     0.5 + (a - b) * 0.2
 }
 
-/// The bag of one pair of bellows, on the client only.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Pump {
-    /// How full the bag is, from about 0.35 to 1.
     pub inflation: f32,
     rising: bool,
 }
 
 impl Pump {
-    /// A bag that starts somewhere in its stroke; `random` is in 0..1.
     pub fn new(random: f32) -> Self {
         Self {
             inflation: LOW + random * 0.55,
@@ -190,7 +164,6 @@ impl Pump {
         }
     }
 
-    /// Moves the bag by one tick; true when it wheezes.
     pub fn tick(&mut self) -> bool {
         if self.inflation > LOW && !self.rising {
             self.inflation -= DOWN;
@@ -209,7 +182,6 @@ impl Pump {
     }
 }
 
-/// The pumps a client sees, by place. `O` tells one pair of bellows from a later one at the same place.
 pub struct Pumps<K, O>(Mutex<BTreeMap<K, (O, Pump)>>);
 
 impl<K, O> Default for Pumps<K, O> {
@@ -225,8 +197,6 @@ impl<K, O> Pumps<K, O> {
 }
 
 impl<K: Ord, O: PartialEq> Pumps<K, O> {
-    /// Ticks the pump at `key`; true when it wheezes. One not yet kept for this owner starts at `random`, and
-    /// then those whose owner is no longer `alive` are forgotten.
     pub fn tick(
         &self,
         key: K,
@@ -245,7 +215,6 @@ impl<K: Ord, O: PartialEq> Pumps<K, O> {
         wheezes
     }
 
-    /// How full the bag at `key` is: for the renderer. Full before its first tick.
     pub fn inflation(&self, key: &K) -> f32 {
         let pumps = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         pumps.get(key).map_or(HIGH, |(_, pump)| pump.inflation)
@@ -290,7 +259,7 @@ mod tests {
     #[test]
     fn they_turn_to_each_side_and_take_the_first_of_several() {
         let mut cells = Vec::new();
-        // From the last side tried to the first: each new one wins over those before it.
+
         for side in Facing::ALL.into_iter().rev() {
             for cell in [Cell::Furnace, Cell::Crucible] {
                 let alone = world(vec![(side.from(POS, 1), cell)]);
@@ -335,7 +304,6 @@ mod tests {
         assert_eq!(click(core, POS, north), Click::Normal);
     }
 
-    /// Ticks to smelt so many items with so many bellows on the furnace.
     fn smelt(bellows: usize, items: usize) -> usize {
         let mut delays = vec![0; bellows];
         let (mut progress, mut done, mut ticks) = (0, 0, 0);
@@ -387,7 +355,7 @@ mod tests {
         for tick in 0..200 {
             let wheezed = pump.tick();
             let step = pump.inflation - last;
-            // The tick at the bottom goes down and up.
+
             let steps = [-DOWN, UP, UP - DOWN];
             assert!(steps.iter().any(|s| (s - step).abs() < 1e-5), "{step}");
             assert!((LOW - DOWN..HIGH + UP).contains(&pump.inflation));
@@ -397,7 +365,7 @@ mod tests {
             }
             last = pump.inflation;
         }
-        // About 9 ticks down and 26 up.
+
         assert!(wheezes.len() >= 5);
         for pair in wheezes.windows(2) {
             assert!((33..=38).contains(&(pair[1] - pair[0])), "{wheezes:?}");

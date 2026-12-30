@@ -1,20 +1,13 @@
-//! What the surroundings of a research table add to the aspects it offers: the place, the weather, living things and
-//! blocks. The bonus of each offered aspect grows in steps, in the original's order; a step that would pass
-//! [`CAP`] is left out.
-//!
-//! Where the original asks for a block's material, the rows name the blocks that had it, with their later kin.
-
 use crate::aspects::aspect::Aspect;
 
 pub const CAP: f32 = 5.0;
-/// Blocks count this far from the table along each axis.
+
 pub const BLOCK_REACH: i32 = 10;
-/// Living things count this far from the table's sides.
+
 pub const LIVING_REACH: f64 = 15.0;
 
 const OURS: &str = "thaumrust_3:";
 
-/// The bonuses of the offered aspects while they are added up.
 pub struct Bonuses<'a> {
     aspects: &'a [Aspect],
     sums: Vec<f32>,
@@ -42,13 +35,11 @@ impl<'a> Bonuses<'a> {
         }
     }
 
-    /// In the order of the aspects.
     pub fn sums(self) -> Vec<f32> {
         self.sums
     }
 }
 
-/// An amount for each of some aspects.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Step {
     pub amount: f32,
@@ -59,27 +50,24 @@ const fn step(amount: f32, aspects: &'static [Aspect]) -> Step {
     Step { amount, aspects }
 }
 
-/// Where the table stands, and the hour and weather there.
 #[derive(Clone, Copy, Debug)]
 pub struct Place {
     pub y: i32,
     pub day: bool,
-    /// Light above the table at this hour, 0 to 15.
+
     pub light: i32,
-    /// Whether the sky is seen from above the table.
+
     pub sky: bool,
     pub raining: bool,
     pub thundering: bool,
 }
 
-/// It is day while the sky is darkened by less than this.
 const NIGHT_FROM: i32 = 4;
 
 pub fn is_day(sky_darken: i32) -> bool {
     sky_darken < NIGHT_FROM
 }
 
-/// The original world's height; the winds blow at the same heights in a higher world.
 const HEIGHT: f32 = 256.0;
 
 pub fn place(at: Place) -> Vec<Step> {
@@ -103,14 +91,12 @@ fn holding<const N: usize>(steps: [(bool, Step); N]) -> Vec<Step> {
     kept.map(|(_, step)| step).collect()
 }
 
-/// One living thing near the table.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Living<'a> {
-    /// The id of its kind.
     pub kind: &'a str,
     pub airborne: bool,
     pub hurt: bool,
-    /// Whether the game counts its kind as undead; ours are known here.
+
     pub undead: bool,
     pub poisoned: bool,
     pub regenerating: bool,
@@ -121,7 +107,6 @@ pub struct Living<'a> {
 
 const OUR_UNDEAD: &[&str] = &["thaumrust_3:angry_zombie", "thaumrust_3:giant_angry_zombie"];
 
-/// The game's animals: those of the original's game and their later kin.
 const ANIMALS: &[&str] = &[
     "minecraft:armadillo",
     "minecraft:axolotl",
@@ -182,9 +167,7 @@ pub fn living(it: Living) -> Vec<Step> {
     ])
 }
 
-/// Some blocks and what each of them adds.
 pub struct Row {
-    /// Ids; one that starts with `#` is a tag, which never holds a block of ours here.
     pub blocks: &'static [&'static str],
     pub step: Step,
 }
@@ -196,7 +179,6 @@ const fn row(amount: f32, aspects: &'static [Aspect], blocks: &'static [&'static
     }
 }
 
-/// A block counts for the first row it is in.
 pub const BLOCKS: &[Row] = {
     use Aspect::*;
     &[
@@ -234,7 +216,6 @@ pub const BLOCKS: &[Row] = {
         row(1.0, &[Crystal, Valuable], &["minecraft:diamond_block"]),
         row(0.1, &[Vision], &["minecraft:glass_pane"]),
         row(0.1, &[Crystal], &["minecraft:glass"]),
-        // The original's two rows, rose and dandelion, add the same.
         row(0.2, &[Flower], &["#minecraft:small_flowers"]),
         row(0.1, &[Wood], &["#minecraft:logs"]),
         row(0.2, &[Craft, Tool], &["minecraft:crafting_table"]),
@@ -295,7 +276,6 @@ pub const BLOCKS: &[Row] = {
         row(1.0, &[Magic], &["minecraft:emerald_block"]),
         row(2.0, &[Eldritch, Evil, Magic], &["minecraft:dragon_egg"]),
         row(0.2, &[Cold], &["minecraft:ice", "minecraft:frosted_ice"]),
-        // Not short grass, ferns and vines: they had a material of their own.
         row(
             0.2,
             &[Plant],
@@ -337,7 +317,6 @@ pub const BLOCKS: &[Row] = {
     ]
 };
 
-/// What one block adds. `in_tag` says whether it is in a tag.
 pub fn block(id: &str, in_tag: impl Fn(&str) -> bool) -> Option<Step> {
     let is = |entry: &&str| match entry.strip_prefix('#') {
         Some(tag) => !id.starts_with(OURS) && in_tag(tag),
@@ -378,7 +357,7 @@ mod tests {
     #[test]
     fn a_step_past_the_cap_is_left_out() {
         let iron = plain("minecraft:iron_block").unwrap();
-        // 6 x 0.75 = 4.5; a seventh would make 5.25.
+
         assert_eq!(total(&[Metal], [iron; 6]), [4.5]);
         assert_eq!(total(&[Metal], [iron; 60]), [4.5]);
         let books = plain("minecraft:bookshelf").unwrap();
@@ -494,7 +473,6 @@ mod tests {
         assert_eq!(pigs(20), [5.0]);
     }
 
-    /// The original's list from top to bottom, with one block of each row.
     #[test]
     fn the_whole_table_in_its_order() {
         let expected: &[(&str, f32, &[Aspect])] = &[
@@ -559,7 +537,7 @@ mod tests {
         const LOGS: &str = "minecraft:logs";
         let birch = tagged("minecraft:birch_log", LOGS);
         assert_eq!(birch, Some(step(0.1, &[Wood])));
-        // To the game ours are logs too; to the table silverwood is pure and greatwood nothing.
+
         let silverwood = tagged("thaumrust_3:silverwood_log", LOGS);
         assert_eq!(silverwood, Some(step(0.15, &[Pure])));
         assert_eq!(tagged("thaumrust_3:greatwood_log", LOGS), None);

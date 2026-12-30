@@ -1,9 +1,3 @@
-//! Glue for the wisp, the server's part; `wisp_look` is the client's.
-//!
-//! A living type on the phantom template, which flies without gravity. The template's goals are removed and its AI
-//! step is paused, or its move control would turn and steer it: `think`, after each tick of the template, flies it
-//! from waypoint to waypoint and zaps.
-
 use crate::glue::entities::voice;
 use crate::glue::net_effects;
 use mod_api::*;
@@ -17,24 +11,22 @@ pub const WISP: &str = "thaumrust_3:wisp";
 const ESSENCE: &str = "thaumrust_3:wisp_essence";
 const ZAP: &str = "thaumrust_3:zap";
 
-/// How far it finds a player and how far it zaps.
 const RANGE: f64 = 16.0;
-/// How far off a new waypoint is at most, on each axis.
+
 const ROAM: f64 = 16.0;
-/// A waypoint farther than this, squared, is given up.
+
 const LOST: f64 = 3600.0;
 const PUSH: f64 = 0.1;
-/// There must be ground within so many blocks below a waypoint.
+
 const GROUND: i32 = 11;
-/// Ticks with its target in sight before a zap.
+
 const CHARGE: i32 = 20;
-/// Ticks it stays with who hurt it, and with a player it found itself.
+
 const GRUDGE: i32 = 200;
 const HUNT: i32 = 50;
 
 static ESSENCE_KEY: OnceLock<ItemKey> = OnceLock::new();
 
-/// Registers the wisp.
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     r.entity_part(WISP, Wisp);
     let _ = ESSENCE_KEY.set(r.item_key(ESSENCE));
@@ -48,7 +40,6 @@ fn write(aspect: Aspect) -> Compound {
     [("Type".into(), Tag::Byte(aspect.id() as i8))].into()
 }
 
-/// None if `nbt` has no `Type`.
 fn read(nbt: &Compound) -> Option<Aspect> {
     let id = match nbt.get(&"Type".into())? {
         Tag::Byte(id) => *id as u8,
@@ -59,7 +50,6 @@ fn read(nbt: &Compound) -> Option<Aspect> {
     Some(Aspect::from_id(id))
 }
 
-/// Synced: it is drawn in its colour. The entity's own data has it too, as `Type`.
 pub(super) static TYPE: AttachmentType<Aspect> = AttachmentType {
     namespace: "thaumrust_3",
     name: "wisp",
@@ -72,15 +62,14 @@ pub(super) static TYPE: AttachmentType<Aspect> = AttachmentType {
     sync: true,
 };
 
-/// What it has in mind. The original does not save this either.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Mind {
     target: Option<u32>,
-    /// Ticks it stays with its target; one that attacks first then looks for the nearest player again.
+
     stays: i32,
     charge: i32,
     waypoint: Option<[f64; 3]>,
-    /// Ticks until it pushes itself on.
+
     course: i32,
 }
 
@@ -93,30 +82,25 @@ static MIND: AttachmentType<Mind> = AttachmentType {
     sync: false,
 };
 
-/// What the hooks that cannot read the entity need of it.
 #[derive(Clone, Copy, Debug)]
 struct Known {
     aspect: Aspect,
-    /// Whether the entity's own data has its `Type`.
+
     named: bool,
 }
 
 static KNOWN: Mutex<BTreeMap<u32, Known>> = Mutex::new(BTreeMap::new());
-/// Who hit each wisp since its last tick, and with what: the damage hook cannot write the entity it is about.
-static HITS: Mutex<BTreeMap<u32, [i32; 2]>> = Mutex::new(BTreeMap::new());
 
-// The rules, without the game.
+static HITS: Mutex<BTreeMap<u32, [i32; 2]>> = Mutex::new(BTreeMap::new());
 
 fn square(a: [f64; 3], b: [f64; 3]) -> f64 {
     (0..3).map(|i| (a[i] - b[i]).powi(2)).sum()
 }
 
-/// The yaw that looks along `way`.
 fn yaw(way: [f64; 3]) -> f32 {
     -way[0].atan2(way[2]).to_degrees() as f32
 }
 
-/// The speed after a push toward what is `to` away.
 fn pushed(v: [f64; 3], to: [f64; 3]) -> [f64; 3] {
     let far = square(to, [0.0; 3]).sqrt();
     if far == 0.0 {
@@ -125,14 +109,12 @@ fn pushed(v: [f64; 3], to: [f64; 3]) -> [f64; 3] {
     [0, 1, 2].map(|i| v[i] + to[i] / far * PUSH)
 }
 
-/// The damage of a zap, by a draw of 0 to 1; None if it misses.
 fn zap(target: [f64; 3], draw: f32) -> Option<f32> {
     let moves = target.iter().any(|v| v.abs() > 0.1);
     let (chance, damage) = if moves { (0.4, 3.0) } else { (0.66, 4.0) };
     (draw < chance).then_some(damage)
 }
 
-/// Whether it looks for the nearest player now. Its patience runs twice as fast while it has a target.
 fn hunts(mind: &mut Mind, aspect: Aspect) -> bool {
     mind.stays -= 1;
     if !aspect.is_aggressive() {
@@ -145,12 +127,10 @@ fn hunts(mind: &mut Mind, aspect: Aspect) -> bool {
     mind.stays < 0
 }
 
-/// How many essences it leaves, by a draw of 0 to `looting`.
 fn left(draw: i32) -> u32 {
     1 + draw as u32 / 2
 }
 
-/// The aspect of what it leaves; `draw` gives numbers from 0 to 63.
 fn left_aspect(mut aspect: Aspect, mut draw: impl FnMut() -> u8) -> Aspect {
     while aspect == Aspect::Unknown {
         aspect = Aspect::from_id(draw());
@@ -172,9 +152,6 @@ fn is_fire(damage_type: &str) -> bool {
     )
 }
 
-// The server.
-
-/// `entity_join_level`: takes the template's mind away and reads its aspect from its data.
 pub fn joined(host: &mut dyn ServerHost, event: &EntityJoinLevelEvent<'_>) {
     if event.kind != WISP {
         return;
@@ -200,7 +177,6 @@ pub fn joined(host: &mut dyn ServerHost, event: &EntityJoinLevelEvent<'_>) {
     lock(&KNOWN).insert(entity.id(), Known { aspect, named });
 }
 
-/// `entity_leave_level`.
 pub fn gone(event: &EntityLeaveLevelEvent<'_>) {
     if event.kind == WISP {
         lock(&HITS).remove(&event.entity);
@@ -208,7 +184,6 @@ pub fn gone(event: &EntityLeaveLevelEvent<'_>) {
     }
 }
 
-/// Keeps its aspect, also in the entity's own data. That reloads the entity, which forgets its hurt cooldown.
 fn keep(host: &mut dyn ServerHost, entity: EntityRef, aspect: Aspect) {
     let _ = TYPE.set(host, Holder::Entity(entity.id()), aspect);
     let cooldown = entity.damage_cooldown_time(host);
@@ -221,7 +196,6 @@ fn keep(host: &mut dyn ServerHost, entity: EntityRef, aspect: Aspect) {
     lock(&KNOWN).insert(entity.id(), Known { aspect, named });
 }
 
-/// Makes a wisp of this aspect with its feet at `at`, which calls as it comes. None if the level would not have it.
 pub fn spawn_wisp(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -234,7 +208,6 @@ pub fn spawn_wisp(
     Some(entity)
 }
 
-/// `living_incoming_damage`: notes the hit for its next tick.
 pub fn hurt(event: &LivingIncomingDamageEvent<'_>) {
     if event.kind == WISP {
         let by = [event.source.causing, event.source.direct];
@@ -242,7 +215,6 @@ pub fn hurt(event: &LivingIncomingDamageEvent<'_>) {
     }
 }
 
-/// `entity_invulnerability_check`: fire does nothing to a fire wisp.
 pub fn shrugs_off(event: &mut EntityInvulnerabilityCheckEvent<'_>) {
     if event.kind == WISP && is_fire(event.source.damage_type) {
         let known = lock(&KNOWN).get(&(event.entity as u32)).copied();
@@ -252,7 +224,6 @@ pub fn shrugs_off(event: &mut EntityInvulnerabilityCheckEvent<'_>) {
     }
 }
 
-/// One of its essences, or more: `custom_data` is `aspect`, as in a phial.
 fn essence(aspect: Aspect, count: u32) -> Option<ItemStack> {
     let mut stack = ItemStack::new(*ESSENCE_KEY.get()?, count)?;
     let data = [(ASPECT.to_string(), aspect.key().to_string())].into();
@@ -260,7 +231,6 @@ fn essence(aspect: Aspect, count: u32) -> Option<ItemStack> {
     Some(stack)
 }
 
-/// The looting level of the player who killed it.
 fn looting(host: &dyn ServerHost, killer: i32) -> u32 {
     let level = || {
         let killer = host.living(host.entity(u32::try_from(killer).ok()?)?)?;
@@ -270,7 +240,6 @@ fn looting(host: &dyn ServerHost, killer: i32) -> u32 {
     level().unwrap_or(0)
 }
 
-/// `living_drops`: essence of its own aspect, and nothing of the template's.
 pub fn drops(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) {
     if event.kind != WISP {
         return;
@@ -386,7 +355,6 @@ fn think(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     Some(())
 }
 
-/// Sends it on its way; its speed.
 fn fly(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -420,7 +388,6 @@ fn fly(
     Some(v)
 }
 
-/// Whether it fits all the way from `at` to `to`, which is no liquid and not high over the ground.
 fn clear(
     host: &dyn ServerHost,
     level: LevelRef,
@@ -457,7 +424,6 @@ fn clear(
     (0..GROUND).any(|down| block(y - down).is_some_and(|id| !airs.contains(&id.as_str())))
 }
 
-/// Who is behind a hit: the one who caused it, else what struck, if that lives.
 fn attacker(host: &dyn ServerHost, by: [i32; 2]) -> Option<EntityRef> {
     by.into_iter().find_map(|id| {
         let entity = host.entity(u32::try_from(id).ok().filter(|id| *id != 0)?)?;
@@ -465,7 +431,6 @@ fn attacker(host: &dyn ServerHost, by: [i32; 2]) -> Option<EntityRef> {
     })
 }
 
-/// The nearest player it may attack. It sees one that sneaks only from nearer.
 fn prey(host: &dyn ServerHost, level: LevelRef, at: [f64; 3]) -> Option<EntityRef> {
     let seen = level
         .online_players(host)?
@@ -482,7 +447,6 @@ fn prey(host: &dyn ServerHost, level: LevelRef, at: [f64; 3]) -> Option<EntityRe
         .map(|(_, entity)| entity)
 }
 
-/// Zaps `target`; what its charge starts from again.
 fn strike(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -521,7 +485,6 @@ mod tests {
 
     #[test]
     fn a_still_target_is_hit_more_often_and_harder() {
-        // Standing on the ground is still: gravity alone is under the limit.
         let still = [0.0, -0.0784, 0.0];
         let moves = [0.0, 0.0, -0.2];
         assert_eq!(zap(still, 0.65), Some(4.0));

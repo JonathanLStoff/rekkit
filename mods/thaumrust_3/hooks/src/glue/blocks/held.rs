@@ -1,15 +1,9 @@
-//! Queues of places for the end of a level's tick, which a hook that may not act itself fills.
-//!
-//! The engine can split a level into regions: the tick then runs once for each part, and each holds only its own
-//! chunks. So a place stays queued until the part that holds it comes.
-
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
 
 type Pos = [i32; 3];
 
-/// Places of all levels, each with what is known of it.
 #[derive(Debug)]
 pub struct Queue<T> {
     places: Vec<(String, Pos, T)>,
@@ -24,7 +18,6 @@ impl<T> Queue<T> {
         self.places.push((dimension.to_string(), pos, what));
     }
 
-    /// Queues it unless the same already waits there.
     pub fn push_new(&mut self, dimension: &str, pos: Pos, what: T)
     where
         T: PartialEq,
@@ -34,13 +27,11 @@ impl<T> Queue<T> {
         }
     }
 
-    /// What waits in a level.
     pub fn of(&self, dimension: &str) -> impl Iterator<Item = (Pos, &T)> {
         let here = self.places.iter().filter(move |(of, ..)| of == dimension);
         here.map(|(_, pos, what)| (*pos, what))
     }
 
-    /// All that waits, with its level.
     pub fn all(&self) -> &[(String, Pos, T)] {
         &self.places
     }
@@ -54,7 +45,6 @@ impl<T> Queue<T> {
         self.places.clear();
     }
 
-    /// Takes the places of a level that are `held`; the others stay.
     pub fn take(&mut self, dimension: &str, held: impl Fn(Pos) -> bool) -> Vec<(Pos, T)> {
         self.places
             .extract_if(.., |(of, pos, _)| of == dimension && held(*pos))
@@ -62,13 +52,11 @@ impl<T> Queue<T> {
             .collect()
     }
 
-    /// Takes what is `wanted`, of all levels.
     pub fn take_where(&mut self, wanted: impl Fn(&T) -> bool) -> Vec<T> {
         let taken = self.places.extract_if(.., |(_, _, what)| wanted(what));
         taken.map(|(_, _, what)| what).collect()
     }
 
-    /// Drops the places of a level that are `held` and where the block no longer `stands`.
     fn forget(
         &mut self,
         dimension: &str,
@@ -79,17 +67,14 @@ impl<T> Queue<T> {
     }
 }
 
-/// Do not hold it while the world changes: that calls the hooks that fill the queue.
 pub fn lock<T>(queue: &Mutex<Queue<T>>) -> MutexGuard<'_, Queue<T>> {
     queue.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// `level_tick_post` on a server: takes the places whose chunk this part of the level holds.
 pub fn take<T>(host: &dyn ServerHost, level: LevelRef, queue: &Mutex<Queue<T>>) -> Vec<(Pos, T)> {
     lock(queue).take(host.dimension(), |pos| level.is_loaded(host, pos))
 }
 
-/// Forgets what waits for the own tick of a `block` that is gone. One in a chunk of another part stays.
 pub fn forget_without<T>(
     host: &dyn ServerHost,
     level: LevelRef,
@@ -105,19 +90,15 @@ pub fn forget_without<T>(
     lock(queue).forget(host.dimension(), held, stands);
 }
 
-/// Whether something this part did not find is gone: it was already, or this part `holds` where it was last.
-/// With no known last place, any part can say so.
 pub fn is_gone(was_gone: bool, holds: Option<bool>) -> bool {
     was_gone || holds.unwrap_or(true)
 }
 
-/// Whether this part of its level holds the place where something was last: only that part can say it is gone.
 pub fn holds(host: &dyn ServerHost, (level, at): (LevelRef, [f64; 3])) -> bool {
     host.level(host.dimension()) == Some(level)
         && level.is_loaded(host, at.map(|at| at.floor() as i32))
 }
 
-/// Whether this part of its level holds the chunk a player stands in.
 pub fn holds_player(host: &dyn ServerHost, player: u128) -> bool {
     let body = host.player(player).map(|player| player.entity());
     body.and_then(|body| body.level(host).zip(body.position(host)))
@@ -128,7 +109,6 @@ pub fn holds_player(host: &dyn ServerHost, player: u128) -> bool {
 pub mod tests {
     use super::*;
 
-    /// Two parts of a level tick, west and east of x = 0: each works its own place of the queue, once.
     pub fn each_part_works_its_own<T>(queue: &Mutex<Queue<T>>, what: impl Fn() -> T) {
         const LEVEL: &str = "test:split";
         let (west, east) = ([-20, 64, 0], [20, 64, 0]);
@@ -168,7 +148,7 @@ pub mod tests {
         let (stands, broken) = ([20, 64, 0], [21, 64, 0]);
         queue.push("a", stands, ());
         queue.push("a", broken, ());
-        // The first part does not hold them, so it reads no block there.
+
         queue.forget("a", |[x, ..]| x < 0, |_| false);
         assert_eq!(queue.of("a").count(), 2);
         queue.forget("a", |[x, ..]| x > 0, |pos| pos == stands);
@@ -180,7 +160,7 @@ pub mod tests {
     fn only_the_part_that_holds_the_last_place_says_it_is_gone() {
         assert!(!is_gone(false, Some(false)));
         assert!(is_gone(false, Some(true)));
-        // It stays gone when another part ticks next.
+
         assert!(is_gone(true, Some(false)));
         assert!(is_gone(false, None));
     }

@@ -1,8 +1,3 @@
-//! The hungry chest: its slots and screen, the items it swallows, and its lid on both sides.
-//!
-//! The lid is not saved. The server keeps one for the sounds and tells the clients of viewers and swallows with
-//! one-shot fields; each client moves its own (`LIDS`), which the renderer reads.
-
 use crate::glue::entities::golems::lid;
 use crate::glue::lying_item;
 use mod_api::*;
@@ -13,13 +8,10 @@ use tc::hungry_chest::{
     front, places, steep, swallow, touch_box,
 };
 
-/// The lids this client sees, by position: draw one `LIDS.openness(&pos, partial)` quarter turns open.
 pub static LIDS: Lids<[i32; 3], BlockEntityRef> = Lids::new();
 
-/// The server's lids, for their sounds.
 static HEARD: Lids<(LevelRef, [i32; 3])> = Lids::new();
 
-/// What the clients are told: the number of viewers after a change, and that it swallowed.
 const VIEWERS: &str = "viewers";
 const BITE: &str = "bite";
 
@@ -44,19 +36,16 @@ pub fn register(r: &mut dyn Registrar) {
     );
 }
 
-/// How many hold a chest open: the original has one counter for golems and players.
 fn everyone(golems: usize, players: u32) -> u32 {
     players.saturating_add(u32::try_from(golems).unwrap_or(u32::MAX))
 }
 
-/// The golems and the players who hold a chest open, after a change.
 pub fn set_viewers(level: LevelRef, pos: [i32; 3], golems: usize, players: u32) {
     HEARD.edit((level, pos), (), |lid| {
         lid.set_viewers(everyone(golems, players));
     });
 }
 
-/// The players who look into a chest changed; other containers are not ours.
 pub fn viewers(host: &mut dyn ServerHost, event: &ModContainerViewersEvent<'_>) {
     let Some(level) = host.level(event.dimension) else {
         return;
@@ -71,7 +60,6 @@ fn play(game: &mut Game, at: [f64; 3], sound: Sound) {
     game.play_sound(sound.name, at, sound.volume, sound.pitch);
 }
 
-/// A random number in 0..1 from the level.
 fn roll(game: &mut Game) -> f32 {
     let level = game.level;
     level
@@ -79,7 +67,6 @@ fn roll(game: &mut Game) -> f32 {
         .unwrap_or(0.5)
 }
 
-/// Swallows what it can of one entity, if that is an item; false if nothing went in.
 fn eat(game: &mut Game, items: &mut [Option<ItemStack>], entity: EntityRef) -> bool {
     let Some(item) = game.host.item_entity(entity) else {
         return false;
@@ -103,7 +90,7 @@ fn eat(game: &mut Game, items: &mut [Option<ItemStack>], entity: EntityRef) -> b
         return false;
     }
     let at = entity.position(&*game.host);
-    // First out of the world, then into the slots: a refusal must not double the items.
+
     match kind.to_stack(meal.left) {
         Some(rest) => {
             if let Err(error) = item.set_stack(game.host, rest) {
@@ -142,7 +129,6 @@ impl BlockPart for ChestBlock {
         Some(event.state.with(&states, "facing", side).ok())
     }
 
-    /// Only here is it known where the player stands, which the rule for a steep look needs.
     fn set_placed_by(&self, host: &mut dyn ServerHost, event: &mut SetPlacedByEvent<'_>) {
         let feet = event.placer.and_then(|placer| placer.position(&*host));
         if feet.is_some_and(|feet| steep(feet, event.pos)) {
@@ -152,14 +138,10 @@ impl BlockPart for ChestBlock {
     }
 }
 
-/// The vanilla chest's window, by its name in the GUI atlas: no `textures/`, no `.png`.
 const PICTURE: &str = "minecraft:gui/container/generic_54";
 
-/// A window is drawn every frame: a missing picture is logged once.
 static NO_PICTURE: Once = Once::new();
 
-/// Draws the window's background; false if the picture is missing. The picture has six rows: the top with
-/// three of them, then the player's part.
 fn panel(draw: &mut dyn DrawContext, [x, y]: [f32; 2]) -> bool {
     [(0.0, 0.0, 71.0), (126.0, 71.0, 96.0)]
         .into_iter()
@@ -186,7 +168,6 @@ impl BlockEntityPart for ChestEntity {
     }
 
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
-        // An idle chest writes nothing back.
         *event.reply = BlockEntityTickReply::Unchanged;
         let Some(mut game) = Game::new(host) else {
             return;
@@ -231,7 +212,6 @@ impl BlockEntityPart for ChestEntity {
         }
     }
 
-    /// The tag has only what was just sent, so a swallow is in it once.
     fn block_entity_data_received(
         &self,
         host: &dyn ClientHost,
@@ -263,7 +243,6 @@ impl BlockEntityPart for ChestEntity {
         _: &mut dyn ClientHost,
         event: &mut BlockEntityClientTickEvent<'_>,
     ) {
-        // The server plays the sounds.
         LIDS.edit(event.pos, event.block_entity, Lid::tick);
     }
 
@@ -296,7 +275,6 @@ impl BlockEntityPart for ChestEntity {
 mod tests {
     use super::*;
 
-    /// Writes down the pictures drawn: name and place.
     #[derive(Default)]
     struct Paper(Vec<(String, [f32; 4])>);
 
@@ -313,7 +291,7 @@ mod tests {
         assert!(panel(&mut paper, [10.0, 20.0]));
         let name = "minecraft:gui/container/generic_54".to_owned();
         let top = [10.0, 20.0, SCREEN[0], 71.0];
-        // As in the vanilla chest, the window's last row of pixels has no picture.
+
         let bottom = [10.0, 91.0, SCREEN[0], SCREEN[1] - 72.0];
         assert_eq!(paper.0, [(name.clone(), top), (name, bottom)]);
     }
@@ -330,7 +308,7 @@ mod tests {
             lid.tick();
             assert_eq!(lid.openness(1.0), 1.0);
         }
-        // The golem is done while a player looks, then that one leaves too.
+
         lid.set_viewers(everyone(0, 1));
         lid.tick();
         assert_eq!(lid.openness(1.0), 1.0);

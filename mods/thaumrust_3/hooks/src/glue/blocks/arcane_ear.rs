@@ -1,9 +1,3 @@
-//! The arcane ear (`TileSensor`): the click, the note blocks it hears, its redstone.
-//!
-//! The hooks that tell of a note block and of a changed neighbour may not change the world: they queue, and the
-//! ear's own tick acts. So does a click: writing the saved data from outside would empty the redstone count.
-//! Block events, which play the notes, run before it in the same tick of the level.
-
 use super::held::{self, Queue};
 use mod_api::*;
 use rekkit_hooks::Game;
@@ -13,19 +7,16 @@ use tc::arcane_ear::{
 };
 
 const POWERED: &str = "powered";
-// Saved as the original names them.
+
 const NOTE: &str = "note";
 const TONE: &str = "tone";
 
 static NOTE_PARTICLE: OnceLock<ParticleKey> = OnceLock::new();
 
-/// The note blocks that played in this tick.
 static PLAYED: Mutex<Queue<Played>> = Mutex::new(Queue::new());
 
-/// The ears whose neighbour changed.
 static CHANGED: Mutex<Queue<()>> = Mutex::new(Queue::new());
 
-/// The ears that were clicked, once for each click.
 static CLICKED: Mutex<Queue<()>> = Mutex::new(Queue::new());
 
 pub fn register(r: &mut dyn Registrar) {
@@ -39,7 +30,6 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// A note block plays. Only the game's own note block calls this, so ears do not hear each other.
 pub fn note_block_play(event: &NoteBlockPlayEvent<'_>) {
     let Some(tone) = tone_of(event.instrument.name()) else {
         return;
@@ -53,8 +43,6 @@ pub fn note_block_play(event: &NoteBlockPlayEvent<'_>) {
     held::lock(&PLAYED).push(event.dimension.key().id(), pos, played);
 }
 
-/// The end of a level's tick: the notes of this part of it have been heard, and ears that are gone need no new
-/// instrument.
 pub fn tick(host: &mut dyn ServerHost) {
     let Some(level) = host.level(host.dimension()) else {
         return;
@@ -86,7 +74,6 @@ fn save(nbt: &mut Compound, ear: Ear) {
     nbt.insert(TONE.into(), Tag::Byte(ear.tone.cast_signed()));
 }
 
-/// The instrument of the block below `pos`.
 fn tone_at(game: &Game, [x, y, z]: [i32; 3]) -> u8 {
     let Some(below) = game.level.block(&*game.host, [x, y - 1, z]) else {
         return 0;
@@ -95,7 +82,6 @@ fn tone_at(game: &Game, [x, y, z]: [i32; 3]) -> u8 {
     tone_below(&id, |tag| game.host.block_in_tag(below, tag) == Some(true))
 }
 
-/// Plays `note`, if there is air above.
 fn play(game: &mut Game, pos: [i32; 3], tone: u8, note: u8) {
     let [x, y, z] = pos;
     let above = game.native_block([x, y + 1, z]);
@@ -113,14 +99,13 @@ fn play(game: &mut Game, pos: [i32; 3], tone: u8, note: u8) {
     level.play_sound(game.host, &sound, middle, source, VOLUME, pitch(note));
     if let Some(particle) = NOTE_PARTICLE.get() {
         let particle = ParticleOptions::simple(*particle);
-        // A count of 0 is one particle; its motion is the colour.
+
         let colour = [f64::from(note) / 24.0, 0.0, 0.0];
         let at = [x + 0.5, y + 1.2, z + 0.5];
         level.send_particles(game.host, &particle, None, at, colour, 1.0, 0);
     }
 }
 
-/// Shows the redstone, and tells the blocks around and those behind them, which it powers through a block.
 fn power(game: &mut Game, pos: [i32; 3], on: bool) {
     let text = if on { "true" } else { "false" };
     if !game.native_set_block_property(pos, POWERED, text) {
@@ -141,7 +126,6 @@ fn power(game: &mut Game, pos: [i32; 3], on: bool) {
         [x + 1, y, z],
     ];
     for at in places {
-        // An error is a place that is not loaded.
         let _ = level.update_neighbors(game.host, at, state, NeighbourUpdate::Neighbours);
     }
 }
@@ -168,7 +152,6 @@ impl BlockPart for EarBlock {
         event.source = true;
     }
 
-    /// Weak and strong, on every side.
     fn block_signal(&self, level: &dyn LevelHost, event: &mut BlockSignalEvent) {
         if level.state_property(event.state, POWERED) == Some("true") {
             event.signal = POWER;
@@ -201,7 +184,7 @@ impl BlockEntityPart for EarEntity {
         let Some(mut game) = Game::new(host) else {
             return;
         };
-        // The locks end here: what follows changes blocks, which queues again.
+
         let [clicks, changes] =
             [&CLICKED, &CHANGED].map(|of| held::lock(of).take(dimension, |at| at == pos).len());
         let before = ear;
@@ -211,7 +194,7 @@ impl BlockEntityPart for EarEntity {
                 ear.raise();
                 play(&mut game, pos, below, ear.note);
             }
-            // As in the original, a click alone does not set what it listens for.
+
             if changes > 0 {
                 ear.tone = below;
             }
@@ -223,8 +206,7 @@ impl BlockEntityPart for EarEntity {
         let heard = held::lock(&PLAYED)
             .of(dimension)
             .any(|(_, played)| ear.hears(pos, played));
-        // `data` is not saved, as the count was not. It is empty in the first tick, when the block may still
-        // show the signal it was unloaded with.
+
         let before = event.entity.data.first().copied();
         let left = count(before.unwrap_or(0), heard);
         if before == Some(left) && !heard {
@@ -233,7 +215,6 @@ impl BlockEntityPart for EarEntity {
         event.entity.data = vec![left];
         *event.reply = BlockEntityTickReply::Changed;
         if heard {
-            // The original names no instrument here, which its block plays as the harp.
             play(&mut game, pos, 0, ear.note);
         }
         power(&mut game, pos, left > 0);

@@ -1,11 +1,8 @@
-//! The aspects (`EnumTag`): 48 of them, and `Unknown`.
-
 use serde::{Deserialize, Serialize};
 
 macro_rules! aspects {
     ($($variant:ident $key:literal $id:literal $name:literal $meaning:literal $element:literal $aggressive:literal $color:literal;)*) => {
-        /// One aspect. The discriminant is the original's id, which saves and
-        /// packets use.
+
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
         #[serde(into = "u8", from = "u8")]
         #[repr(u8)]
@@ -14,25 +11,21 @@ macro_rules! aspects {
         }
 
         impl Aspect {
-            /// Every constant, in the original's order (`Unknown` first).
+
             pub const ALL: &'static [Aspect] = &[$(Aspect::$variant,)*];
 
-            /// The constant's own name in lower case ("wind"), for commands and data.
             pub const fn key(self) -> &'static str {
                 match self { $(Self::$variant => $key,)* }
             }
 
-            /// The name players see ("Aura").
             pub const fn name(self) -> &'static str {
                 match self { $(Self::$variant => $name,)* }
             }
 
-            /// What it stands for ("Air, Wind, Breath").
             pub const fn meaning(self) -> &'static str {
                 match self { $(Self::$variant => $meaning,)* }
             }
 
-            /// The element number, 1 to 6.
             pub const fn element(self) -> u8 {
                 match self { $(Self::$variant => $element,)* }
             }
@@ -41,7 +34,6 @@ macro_rules! aspects {
                 match self { $(Self::$variant => $aggressive,)* }
             }
 
-            /// Colour as 0xRRGGBB.
             pub const fn color(self) -> u32 {
                 match self { $(Self::$variant => $color,)* }
             }
@@ -106,7 +98,6 @@ impl Aspect {
         self as u8
     }
 
-    /// The aspect with this id; an id nothing has is `Flux`, as in the original.
     pub fn from_id(id: u8) -> Self {
         Self::ALL
             .iter()
@@ -115,7 +106,6 @@ impl Aspect {
             .unwrap_or(Self::Flux)
     }
 
-    /// The aspect with this [`key`](Self::key). Player-facing names are not keys.
     pub fn from_key(key: &str) -> Option<Self> {
         Self::ALL.iter().copied().find(|a| a.key() == key)
     }

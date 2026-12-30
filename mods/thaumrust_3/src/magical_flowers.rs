@@ -1,13 +1,9 @@
-//! Shimmerleaf and cinderpearl: the soil and the light they need, and their wisps, smoke and flames. What they drop
-//! is in their loot tables, their own light in their block files; nothing is saved.
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Flower {
     Shimmerleaf,
     Cinderpearl,
 }
 
-/// The soils of both, then the one only the cinderpearl takes.
 pub const SOILS: [&str; 4] = [
     "minecraft:grass_block",
     "minecraft:dirt",
@@ -15,10 +11,8 @@ pub const SOILS: [&str; 4] = [
     "minecraft:sand",
 ];
 
-/// The light a flower needs where it does not see the sky. Its own, 7, is not enough.
 pub const LIGHT_NEEDED: i32 = 8;
 
-/// The size of the shimmerleaf's wisps.
 pub const WISP_SIZE: f32 = 0.2;
 
 impl Flower {
@@ -31,7 +25,6 @@ impl Flower {
         }
     }
 
-    /// The blocks it stands on.
     pub fn soils(self) -> &'static [&'static str] {
         match self {
             Self::Shimmerleaf => &SOILS[..3],
@@ -39,7 +32,6 @@ impl Flower {
         }
     }
 
-    /// One display tick in this many shows its particles.
     pub fn display_odds(self) -> i32 {
         match self {
             Self::Shimmerleaf => 3,
@@ -47,7 +39,6 @@ impl Flower {
         }
     }
 
-    /// Where its particles appear, by two draws of 0 to 1 for each axis.
     pub fn particle_at(self, pos: [i32; 3], draws: [f32; 6]) -> [f64; 3] {
         let (middle, spread) = match self {
             Self::Shimmerleaf => ([0.5, 0.5, 0.5], [0.1, 0.15, 0.1]),
@@ -60,18 +51,15 @@ impl Flower {
     }
 }
 
-/// Whether a flower that stands already can stay. Planting one asks only for the soil.
 pub fn stays(on_soil: bool, light: i32, sees_sky: bool) -> bool {
     on_soil && (light >= LIGHT_NEEDED || sees_sky)
 }
 
-/// The pale blue-green of a wisp, by three draws of 0 to 1.
 pub fn wisp_color(draws: [f32; 3]) -> [f32; 3] {
     let [r, g, b] = draws.map(|draw| draw * 0.3);
     [0.3 + r, 0.7 + g, 0.7 + b]
 }
 
-/// The ticks a wisp lives, by a draw of 0 to 1.
 pub fn wisp_life(draw: f32) -> i32 {
     (36.0 / (f64::from(draw) * 0.3 + 0.7)) as i32
 }

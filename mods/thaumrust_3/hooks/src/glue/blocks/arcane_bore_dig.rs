@@ -1,6 +1,3 @@
-//! The arcane bore's work in the game: it digs, hands out what it dug, wears and mends its tools, and shows its
-//! players what it digs. `arcane_bore` calls [`tick`] from the bore's own tick.
-
 use std::sync::Mutex;
 
 use mod_api::*;
@@ -24,16 +21,12 @@ use crate::glue::aspect_table::GameFacts;
 use crate::glue::client::particle_bore;
 use crate::glue::{aura, lying_item, net};
 
-/// The bores a wand was used on. The side may be the one they had, which the block does not tell. One that is gone
-/// before its tick stays here, and does nothing to a new bore, which has no target yet.
 static TURNED: Mutex<Queue<()>> = Mutex::new(Queue::new());
 
-/// A wand turned the bore at `pos`: it starts anew in its next tick.
 pub fn turned(dimension: &str, pos: [i32; 3]) {
     held::lock(&TURNED).push_new(dimension, pos, ());
 }
 
-/// Whether a wand was used on the bore at `pos` since its last tick.
 fn was_turned(dimension: &str, pos: [i32; 3]) -> bool {
     let turned = held::lock(&TURNED).take(dimension, |at| at == pos);
     !turned.is_empty()
@@ -41,37 +34,32 @@ fn was_turned(dimension: &str, pos: [i32; 3]) -> bool {
 
 pub fn register(_r: &mut dyn Registrar) {}
 
-/// A bore in one of its ticks.
 pub struct Bore {
     pub pos: [i32; 3],
     pub facing: Direction,
     pub hung: bool,
-    /// It has power and two good tools.
+
     pub running: bool,
-    /// Whether the right tool is in each slot.
+
     pub tools: [bool; 2],
 }
 
 impl Bore {
-    /// The place before its head.
     fn mouth(&self) -> [i32; 3] {
         beside(self.pos, self.facing)
     }
 
-    /// Where it asks the aura for vis.
     fn spot(&self) -> [f64; 3] {
         self.pos.map(f64::from)
     }
 }
 
-/// The side that a state's property names.
 pub fn side_named(name: Option<&str>) -> Option<Direction> {
     let name = name?;
     let mut sides = Direction::ALL.into_iter();
     sides.find(|side| tc::crystal_cluster::facing_name(*side) == name)
 }
 
-/// One tick. `memory` is the bore's `Digger`, `items` its slots; true if either changed.
 pub fn tick(
     game: &mut Game,
     bore: &Bore,
@@ -96,7 +84,6 @@ pub fn tick(
     changed
 }
 
-/// `dig`, on the server; true if the tools changed.
 fn work(
     game: &mut Game,
     bore: &Bore,
@@ -113,7 +100,6 @@ fn work(
     }
     let target = digger.take_target();
     if let Some(target) = target {
-        // What it dug may be gone or changed since: the tools wear all the same.
         let there = solid(game, target).is_some();
         if there {
             hand_out(game, bore, target, items);
@@ -127,13 +113,12 @@ fn work(
     target.is_some()
 }
 
-/// `findNextBlockToDig`.
 fn aim(game: &mut Game, bore: &Bore, digger: &mut Digger, items: &[Option<ItemStack>]) {
     let stats = Stats::of(
         &enchantments(items, WAND_SLOT),
         &enchantments(items, PICKAXE_SLOT),
     );
-    // Most of what it looks at is the same few blocks.
+
     let mut last: Option<(BlockState, Option<f32>)> = None;
     let found = digger.search(bore.mouth(), stats.area, |pos| {
         let state = game.level.block_state(&*game.host, pos)?;
@@ -149,11 +134,11 @@ fn aim(game: &mut Game, bore: &Bore, digger: &mut Digger, items: &[Option<ItemSt
     let Some((mut target, mut hardness)) = found else {
         return;
     };
-    // The original asks this of every block it finds; one refusal is enough here, the next tick asks again.
+
     if !aura::draw_vis(game.host, bore.spot(), digger.price(), true) {
         return;
     }
-    // A block in the way is dug instead.
+
     let (from, to) = (middle(bore.mouth()), middle(target));
     let hit = game
         .level
@@ -171,13 +156,11 @@ fn aim(game: &mut Game, bore: &Bore, digger: &mut Digger, items: &[Option<ItemSt
     net::to_near(game.host, game.level, bore.spot(), BORE_RANGE, &message);
 }
 
-/// The hardness of the block at `pos` if the bore can dig it.
 fn solid(game: &Game, pos: [i32; 3]) -> Option<f32> {
     let state = game.level.block_state(&*game.host, pos)?;
     hardness(&*game.host, state)
 }
 
-/// Not for air, fluids and all else without collision, nor for what cannot be broken.
 fn hardness(host: &dyn Host, state: BlockState) -> Option<f32> {
     let states = host.block_states();
     let hardness = states.destroy_speed(state)?;
@@ -188,8 +171,6 @@ fn hardness(host: &dyn Host, state: BlockState) -> Option<f32> {
     (solid && hardness > -1.0).then_some(hardness)
 }
 
-/// Gives what the block at `target` drops, and what lies around it, to the inventory before the base; the rest is
-/// thrown out there.
 fn hand_out(game: &mut Game, bore: &Bore, target: [i32; 3], items: &[Option<ItemStack>]) {
     let pickaxe = enchantments(items, PICKAXE_SLOT);
     let fortune = Stats::of(&enchantments(items, WAND_SLOT), &pickaxe).fortune;
@@ -200,7 +181,6 @@ fn hand_out(game: &mut Game, bore: &Bore, target: [i32; 3], items: &[Option<Item
     let core = game.item_id(tool.item()) == CORE_PICKAXE;
     let tool = looting(tool, silk, fortune);
 
-    // Before the block goes, so that the clients still know what it was.
     let message = Message::BoreDug {
         at: bore.pos,
         dig: relative(bore.pos, target),
@@ -253,7 +233,6 @@ fn hand_out(game: &mut Game, bore: &Bore, target: [i32; 3], items: &[Option<Item
     }
 }
 
-/// The pickaxe as it digs: with the higher fortune of both tools. A block that gives itself to silk touch ignores it.
 fn looting(pickaxe: &ItemStack, silk: bool, fortune: u32) -> ItemStack {
     let mut levels = Compound::default();
     if silk {
@@ -270,7 +249,6 @@ fn looting(pickaxe: &ItemStack, silk: bool, fortune: u32) -> ItemStack {
     tool
 }
 
-/// Takes the items that lie within a block of `target`.
 fn pick_up(game: &mut Game, target: [i32; 3]) -> Vec<ItemStack> {
     let min = target.map(|v| f64::from(v) - 1.0);
     let max = target.map(|v| f64::from(v) + 2.0);
@@ -288,7 +266,6 @@ fn pick_up(game: &mut Game, target: [i32; 3]) -> Vec<ItemStack> {
     taken
 }
 
-/// The one cluster that may be in the block at `target`. By the block and its tags, as for the pickaxe in hand.
 fn ore_cluster(game: &Game, target: [i32; 3]) -> Option<ItemStack> {
     let ore = game.level.block_state(&*game.host, target)?.block();
     let cluster = cluster_of(&ore.id(&*game.host), |tag| {
@@ -297,20 +274,17 @@ fn ore_cluster(game: &Game, target: [i32; 3]) -> Option<ItemStack> {
     ItemStack::new(game.key(cluster)?, 1)
 }
 
-/// What a dug block gives: with luck the one `cluster` for all its drops, whatever the Fortune made of them.
 fn dug_up<T>(drops: Vec<T>, cluster: Option<T>, lucky: bool) -> Vec<T> {
     let found = cluster.filter(|_| lucky && !drops.is_empty());
     mined(drops, found)
 }
 
-/// As many clusters as `stack`, which lay beside the dug block, is ore blocks.
 fn clustered(game: &Game, stack: &ItemStack) -> Option<ItemStack> {
     let id = game.item_id(stack.item());
     let cluster = lying_cluster(&id, |tag| GameFacts(&*game.host).in_tag(&id, tag))?;
     ItemStack::new(game.key(cluster)?, stack.count())
 }
 
-/// The cluster of an ore block that lies there as an item. Not of raw metal: one ore may have given many of it.
 fn lying_cluster(item: &str, in_tag: impl Fn(&str) -> bool) -> Option<&'static str> {
     if item.starts_with("minecraft:raw_") {
         return None;
@@ -318,7 +292,6 @@ fn lying_cluster(item: &str, in_tag: impl Fn(&str) -> bool) -> Option<&'static s
     cluster_of(item, |tag| tag.starts_with("c:ores/") && in_tag(tag))
 }
 
-/// One use of each tool. The bore stops before the last, so neither breaks.
 fn wear(game: &mut Game, items: &mut [Option<ItemStack>]) {
     let frugal = level_of(&enchantments(items, WAND_SLOT), FRUGAL);
     let wand = wand_wears(frugal, chance(game));
@@ -334,7 +307,6 @@ fn wear(game: &mut Game, items: &mut [Option<ItemStack>]) {
     }
 }
 
-/// Charging mends the wand and Repair the pickaxe, for 1 vis each time; without power too.
 fn mend(game: &mut Game, bore: &Bore, items: &mut [Option<ItemStack>]) -> bool {
     let now = game.game_time();
     let [wand, pickaxe] = [
@@ -365,26 +337,22 @@ fn middle(pos: [i32; 3]) -> [f64; 3] {
     pos.map(|v| f64::from(v) + 0.5)
 }
 
-/// `pos` as the messages give it, from the bore. It never digs farther than 65 blocks.
 fn relative(bore: [i32; 3], pos: [i32; 3]) -> [i8; 3] {
     std::array::from_fn(|axis| (pos[axis] - bore[axis]) as i8)
 }
 
-/// A random number in 0..1 from the level.
 fn chance(game: &mut Game) -> f32 {
     let level = game.level;
     let roll = level.with_random(game.host, |random| random.next_float());
     roll.unwrap_or(0.5)
 }
 
-/// A random number from 0 to one less than `bound`.
 fn below(game: &mut Game, bound: i32) -> i32 {
     let level = game.level;
     let roll = level.with_random(game.host, |random| random.next_int_bound(bound));
     roll.and_then(Result::ok).unwrap_or(0)
 }
 
-/// The client hears that the bore at `at` dug a block: its sound, and crumbs that fly to the bore.
 pub fn dug(host: &mut dyn ClientHost, at: [i32; 3], dig: [i8; 3]) {
     let pos = std::array::from_fn(|axis| at[axis] + i32::from(dig[axis]));
     let Some(level) = host.level(host.dimension()) else {
@@ -417,7 +385,7 @@ mod tests {
         assert_eq!(dug_up(drops.clone(), cluster, true), [("cluster", 1)]);
         assert_eq!(dug_up(drops.clone(), cluster, false), drops);
         assert_eq!(dug_up(drops.clone(), None, true), drops);
-        // What drops nothing has no cluster either.
+
         assert_eq!(dug_up(Vec::new(), cluster, true), []);
     }
 

@@ -1,27 +1,3 @@
-//! ThaumRust 3 on Horizon 26.4.1 (`mod_api::Hooks`): the one place where the engine reaches the glue modules.
-//!
-//! How a ticket connects its code (the code itself stays in its glue module):
-//! - A part, type, message or key: in your module's own `register`, which is already called from here through
-//!   its parent. A new module with a `register` needs a line in its parent's; the test below fails without it.
-//! - A hook on one of our blocks, items or entities: a part in your module, not a method here
-//!   (`dispense_item`, `use_item`, `general_entity_tick`).
-//! - A hook of the whole mod: one line in its method here. If the method is missing, add it, for example:
-//!   ```ignore
-//!   fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>) {
-//!       glue::research::logged_in(host, event);
-//!   }
-//!   ```
-//!
-//! Each line must do nothing for what is not its own (check `event.kind`, the id or the owner first), so that
-//! the order of the lines never matters. A hook that can cancel joins its lines with `||`, each true to cancel,
-//! and one with an answer with `.or_else(|| ..)`: the first that answers ends it.
-//!
-//! Some hooks stay silent until a second one asks for them. On already: `entity_tick_listened` (for
-//! `entity_tick_pre` and `entity_tick_post`) and `hears_projectile_impacts` (for `projectile_impact`). Look for
-//! such a flag in the hook's own documentation when you add a method.
-//!
-//! Ticks and level hooks with a `HostSide` run on the client too: match the side you want.
-
 mod glue;
 
 use glue::entities::falling_goo;
@@ -34,20 +10,19 @@ use glue::entities::mobs::zombies;
 use glue::entities::projectiles;
 use glue::entities::special_items;
 use mod_api::*;
+use rekkit_hooks::logging;
 
 #[derive(Default)]
 pub struct Thaumcraft3Hooks;
 
-/// The answer of a hook that can cancel.
 fn cancel_if(cancel: bool) -> Flow {
     if cancel { Flow::Cancel } else { Flow::Continue }
 }
 
 #[mod_api::horizon_mod]
 impl mod_api::Hooks for Thaumcraft3Hooks {
-    // Start.
-
     fn register(&self, r: &mut dyn Registrar, ctx: &RegistrationContext) {
+        logging::register();
         glue::blocks::register(r);
         glue::items::register(r);
         glue::entities::register(r, ctx);
@@ -57,8 +32,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         glue::client::register(r);
     }
 
-    /// The first hook with a host, on the client and on a server, and one that may read config files
-    /// (`client_setup` may not). Reads ours; it is not one of the engine's own configs, so none is pushed.
     fn register_configs(&self, host: HostSide<'_>, _: &mut RegisterConfigsEvent<'_>) {
         glue::config::current(match &host {
             HostSide::Server(host) => host.config_files(),
@@ -82,8 +55,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         glue::aspect_table::add_listener(event);
         glue::smelting_bonus::add_listeners(event);
     }
-
-    // Data packs: loaded, sent and received.
 
     fn data_pack_files(&self, _: &mut dyn ServerHost, event: &mut DataPackFilesEvent<'_>) {
         glue::smelting_bonus::data_pack_files(event);
@@ -122,8 +93,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         glue::derived_aspects::forget();
     }
 
-    // Commands. Usages start with `thaumrust_3 `; the glue answers true for its own.
-
     fn register_commands(&self, _: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
         glue::commands::register(event);
     }
@@ -135,8 +104,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
     ) -> Flow {
         cancel_if(glue::commands::run(host, event))
     }
-
-    // Levels.
 
     fn level_load(&self, host: &mut dyn ServerHost, event: &mut LevelLoadEvent<'_>) {
         glue::aura::level_opened(host, event.dimension);
@@ -151,7 +118,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         glue::blocks::magic_mirror_errands::save(host);
     }
 
-    /// Also for a level that is saved alone, without `world_save_start`.
     fn level_save(&self, host: &mut dyn ServerHost, _: &mut LevelSaveEvent<'_>) {
         glue::blocks::magic_mirror_errands::save(host);
     }
@@ -166,10 +132,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         glue::worldgen::regen::chunk_unloaded(event);
     }
 
-    // Ticks.
-
-    /// Once per tick of a level, but once for each part of a level that is split into regions, on their threads:
-    /// a part holds only its own chunks and entities, and has none of the level's saved data.
     fn level_tick_post(&self, host: HostSide<'_>, event: &mut LevelTickPostEvent) {
         if let HostSide::Server(host) = host {
             glue::blocks::research_table_bonus::tick(host, event.level);
@@ -212,7 +174,13 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         }
     }
 
-    // The server's end.
+    fn server_tick(&self, host: &mut dyn ServerHost, _: &mut ServerTickEvent<'_>) {
+        logging::write_down(host);
+    }
+
+    fn server_stopping(&self, host: &mut dyn ServerHost, _: &mut ServerStoppingEvent) {
+        logging::write_down(host);
+    }
 
     fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
         glue::config::server_stopped();
@@ -256,8 +224,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         firebat::stopped();
     }
 
-    // Joining and leaving.
-
     fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>) {
         glue::net::logged_in(host, event);
         glue::aspect_table::logged_in(host, event);
@@ -278,16 +244,12 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         glue::aspect_table::disconnected();
     }
 
-    // A player breaks a block.
-
     fn break_block(&self, host: &mut dyn ServerHost, event: &mut BreakBlockEvent<'_>) -> Flow {
         cancel_if(
             glue::items::tools::breaks(host, event)
                 || glue::items::world_wands::breaks(host, event),
         )
     }
-
-    // How fast a player digs, and whether the block gives anything. On both sides.
 
     fn player_break_speed(&self, host: HostSide<'_>, event: &mut PlayerBreakSpeedEvent) -> Flow {
         glue::items::world_wands::break_speed(&host, event);
@@ -298,14 +260,10 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         glue::items::world_wands::harvests(&host, event);
     }
 
-    // A note block of the game plays.
-
     fn note_block_play(&self, _: &dyn LevelHost, event: &mut NoteBlockPlayEvent<'_>) -> Flow {
         glue::blocks::arcane_ear::note_block_play(event);
         Flow::Continue
     }
-
-    // What a broken block drops.
 
     fn block_drops(&self, level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) -> Flow {
         glue::blocks::crystal_capacitor::block_drops(level, event);
@@ -315,8 +273,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         Flow::Continue
     }
 
-    /// Any change of a block, by whatever made it, commands too. Each line leaves at once when neither the old
-    /// nor the new block is its own.
     fn block_changed_by(&self, level: &dyn LevelHost, event: &mut BlockChangedByEvent<'_>) {
         glue::blocks::warding::changed(level, event);
         glue::blocks::brain_jar::changed(level, event);
@@ -324,8 +280,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         glue::blocks::crucible::changed(level, event);
         glue::blocks::magic_mirror::changed(level, event);
     }
-
-    // Clicks on a block, before its own use. On both sides.
 
     fn right_click_block(
         &self,
@@ -340,8 +294,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
                 || glue::blocks::warding::clicked(&host, event),
         )
     }
-
-    // Containers.
 
     fn mod_container_viewers(
         &self,
@@ -366,8 +318,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         glue::blocks::infusion_altar::closed(event);
         glue::blocks::research_table::closed(event);
     }
-
-    // Entities.
 
     fn entity_tick_listened(&self, _: &mut dyn ServerHost, event: &mut EntityTickListenedEvent) {
         event.listened = true;
@@ -403,7 +353,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         )
     }
 
-    /// Only looks: the explosion always goes on.
     fn explosion_start(
         &self,
         host: &mut dyn ServerHost,
@@ -536,7 +485,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         cancel_if(golems::hurt(event))
     }
 
-    /// The game's own sweep of a sword.
     fn sweep_attack(&self, host: HostSide<'_>, event: &mut SweepAttackEvent<'_>) -> Flow {
         cancel_if(glue::items::tools::sweeps(host, event))
     }
@@ -564,8 +512,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
     ) -> Flow {
         cancel_if(zombies::stays(event) || golems::never(event.kind))
     }
-
-    // The client's tick, particles and sounds.
 
     fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
         firebat::client_tick(host);
@@ -599,19 +545,16 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         glue::items::world_wands::layers(event);
     }
 
-    /// Each line draws its own layer only.
     fn gui_layer_draw(&self, host: &dyn ClientHost, event: &mut GuiLayerDrawEvent<'_>) {
         glue::client::goggles_hud::draw_layer(host, event);
         glue::client::wand_hud::draw_layer(host, event);
         glue::items::world_wands::draw_layer(host, event);
     }
 
-    /// Over the finished GUI, open screens too.
     fn gui_render_post(&self, host: &dyn ClientHost, event: &mut GuiRenderPostEvent<'_>) {
         glue::blocks::research_popup::gui_render_post(host, event);
     }
 
-    /// Over every open screen: each line leaves at once when the screen is not its own.
     fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
         glue::blocks::thaumonomicon_map::draw(host, event);
         glue::blocks::thaumonomicon_pages::draw(host, event);
@@ -656,7 +599,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         cancel_if(glue::blocks::thaumonomicon_map::key_pressed(host, event))
     }
 
-    /// Up to 1,334 picks a tick: each line leaves at once when the block is not its own.
     fn block_animate_tick(&self, host: &mut dyn ClientHost, event: &mut BlockAnimateTickEvent<'_>) {
         glue::blocks::tallow_candle::animate(host, event);
         glue::blocks::crucible::animate(host, event);
@@ -698,9 +640,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         glue::client::particles::providers(event);
     }
 
-    // Drawing.
-
-    /// Once, after the resources first load. `client_resources_reloaded` is for every later time.
     fn client_setup(&self, host: &mut dyn ClientHost, _: &mut ClientSetupEvent) {
         glue::client::particle_block::resources_loaded(host);
         glue::client::particle_bore::resources_loaded(host);
@@ -733,7 +672,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         wisp_look::resources_loaded(host);
     }
 
-    /// The colours of blocks in the world; those of items are in their definitions.
     fn register_block_tint_sources(
         &self,
         _: &RegistrationContext,
@@ -743,7 +681,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         glue::blocks::infused_stone::tints(event.sources);
     }
 
-    /// Quads in the chunks' own meshes, for blocks whose shape depends on their neighbours.
     fn add_section_geometry(
         &self,
         _: &RegistrationContext,
@@ -865,7 +802,6 @@ impl mod_api::Hooks for Thaumcraft3Hooks {
         zombies::layers(event);
     }
 
-    /// One of the player's own hands in first person. True leaves out the item's own model.
     fn render_hand(&self, host: &dyn ClientHost, event: &mut RenderHandEvent<'_, '_>) -> Flow {
         cancel_if(
             glue::client::held_thaumometer::render_hand(host, event)
@@ -889,8 +825,6 @@ mod tests {
     use std::fs;
     use std::path::Path;
 
-    /// Registers everything as the game does at start. `block_entity_part` attaches its part to the blocks as well,
-    /// so a type that is also given to `block_part` for one of them is refused.
     #[test]
     fn the_engine_refuses_no_part() {
         let mods = || vec![ModEntry::new("thaumrust_3", Box::new(Thaumcraft3Hooks))];
@@ -900,7 +834,6 @@ mod tests {
         assert_eq!(installed, Ok(()));
     }
 
-    /// The code of a file, without its comments and unit tests.
     fn code(path: &Path) -> String {
         let text = fs::read_to_string(path).unwrap();
         let text = text.split("#[cfg(test)]").next().unwrap();
@@ -909,8 +842,6 @@ mod tests {
         lines.collect::<Vec<_>>().join("\n")
     }
 
-    /// Adds the modules of `dir` whose `register` the code of their parent does not call.
-    /// `prefix` is how that parent names them.
     fn uncalled(dir: &Path, parent: &str, prefix: &str, found: &mut Vec<String>) {
         for entry in fs::read_dir(dir).unwrap() {
             let path = entry.unwrap().path();
@@ -942,7 +873,7 @@ mod tests {
             found.is_empty(),
             "register is not called by the parent of: {found:#?}"
         );
-        // The check itself: with no call in lib.rs, the four modules it calls are found.
+
         uncalled(&src.join("glue"), "", "glue::", &mut found);
         assert!(found.len() >= 4, "{found:?}");
     }

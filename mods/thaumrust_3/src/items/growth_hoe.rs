@@ -1,45 +1,33 @@
-//! The Hoe of Growth: the 3x3 it tills, and what it grows for how much wear (`ItemElementalHoe`).
-
 use crate::magical_saplings::Sapling;
 
 pub const HOE: &str = "thaumrust_3:hoe_of_growth";
 
-/// The uses of the hoe.
 pub const USES: u32 = 1500;
 
-/// The wear of a click that works as bone meal.
 pub const BONE_MEAL_WEAR: i32 = 5;
 
-/// The colour of the sparkles on what it tilled or grew.
 pub const SPARKLE: i8 = 0;
-/// How many, on each block tilled and on a sapling grown.
+
 pub const SPARKLES: i8 = 2;
-/// How many, on what it grew as bone meal does.
+
 pub const BONE_MEAL_SPARKLES: i8 = 3;
-/// Of growing; tilling has the sound of any hoe.
+
 pub const VOLUME: f32 = 0.75;
 
-/// `roll` is in 0..1.
 pub fn pitch(roll: f32) -> f32 {
     0.9 + roll * 0.2
 }
 
-/// The places tilled by a click on `middle`, in the original's order.
 pub fn tilled([x, y, z]: [i32; 3]) -> impl Iterator<Item = [i32; 3]> {
     (-1..=1).flat_map(move |xx| (-1..=1).map(move |zz| [x + xx, y, z + zz]))
 }
 
-/// The most bone meals that one use stands for.
 const MEALS: usize = 64;
 
-/// Whether one use grows that block whole (`Utils#useBonemealAtLoc`: crops, stems, saplings and cocoa). Anything
-/// else gets a single bone meal.
 pub fn grows_whole(block: &str, in_tag: impl Fn(&str) -> bool) -> bool {
     block == "minecraft:cocoa" || in_tag("minecraft:crops") || in_tag("minecraft:saplings")
 }
 
-/// Feeds a plant for one use. `meal` gives one bone meal: `None` if it was refused, else whether the same plant
-/// is still there. Returns whether any was taken.
 pub fn feed(whole: bool, mut meal: impl FnMut() -> Option<bool>) -> bool {
     let mut fed = false;
     for _ in 0..if whole { MEALS } else { 1 } {
@@ -54,7 +42,6 @@ pub fn feed(whole: bool, mut meal: impl FnMut() -> Option<bool>) -> bool {
     fed
 }
 
-/// The wear of growing the sapling, paid also where no tree fits.
 pub fn sapling_wear(sapling: Sapling) -> i32 {
     match sapling {
         Sapling::Greatwood => 20,
@@ -62,7 +49,6 @@ pub fn sapling_wear(sapling: Sapling) -> i32 {
     }
 }
 
-/// The sapling that block is, if a hoe with this much wear has enough left to grow it.
 pub fn grows(block: &str, damage: u32) -> Option<Sapling> {
     let sapling = Sapling::ALL.into_iter().find(|kind| kind.id() == block)?;
     let left = USES.saturating_sub(damage);

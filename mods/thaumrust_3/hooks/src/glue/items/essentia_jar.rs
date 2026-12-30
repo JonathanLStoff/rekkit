@@ -1,8 +1,3 @@
-//! Glue for the jar of essentia (`ItemJarFilledItem`, `ItemJarFilledRenderer`), what a warded jar with something in
-//! it becomes: its name and tooltip, how it is put down with its contents, and how it is drawn.
-//!
-//! Its `minecraft:custom_data` is written by `glue::blocks::warded_jar` and read by `tc::warded_jar::Jar::from_item`.
-
 use super::use_items::use_one;
 use crate::glue::blocks::warded_jar;
 use crate::glue::tooltip::GREY;
@@ -12,14 +7,13 @@ use std::sync::Arc;
 use tc::render::essentia::liquid;
 use tc::warded_jar::{BLOCK, CAPACITY, FILLED, Jar};
 
-/// "Jar of %s".
 const NAME: &str = "item.thaumrust_3.jar_of_essentia.of";
-/// "Holds %s essentia".
+
 const HOLDS: &str = "item.thaumrust_3.jar_of_essentia.holds";
-/// The type of its special item model, and the two models it is drawn from.
+
 const LOOK: &str = "thaumrust_3:jar_of_essentia";
 const JAR_MODEL: &str = "thaumrust_3:item/jar_of_essentia";
-/// The essentia of a full jar, in grey.
+
 const LIQUID_MODEL: &str = "thaumrust_3:item/jar_of_essentia_liquid";
 
 pub fn register(r: &mut dyn Registrar) {
@@ -31,7 +25,6 @@ fn held(stack: &ItemStack) -> Option<Jar> {
     Jar::from_item(&bridge::custom_data(stack))
 }
 
-/// Where a jar put against that side goes: in place of what gives way, else beside it. None if it does not fit.
 fn target(host: &dyn Host, level: LevelRef, clicked: [i32; 3], face: [i32; 3]) -> Option<[i32; 3]> {
     let gives_way = |pos| {
         let state = level.block_state(host, pos)?;
@@ -44,12 +37,10 @@ fn target(host: &dyn Host, level: LevelRef, clicked: [i32; 3], face: [i32; 3]) -
     gives_way(beside)?.then_some(beside)
 }
 
-/// The volume and pitch a block is put down with, from those of its sounds.
 fn placing(volume: f32, pitch: f32) -> (f32, f32) {
     (f32::midpoint(volume, 1.0), pitch * 0.8)
 }
 
-/// Puts the jar down with what is in it. None when it does not go there.
 fn place(host: &mut dyn ServerHost, event: &UseOnEvent<'_>) -> Option<()> {
     let player = host.player(event.player)?;
     let level = player.entity().level(&*host)?;
@@ -77,7 +68,7 @@ fn place(host: &mut dyn ServerHost, event: &UseOnEvent<'_>) -> Option<()> {
         let (volume, pitch) = placing(sound.volume, sound.pitch);
         level.play_sound(host, &sound.place, at, SoundSource::Blocks, volume, pitch);
     }
-    // The original's game gives a creative player the used one back.
+
     if player.is_creative(&*host) != Some(true) {
         use_one(host, player, event.hand);
     }
@@ -91,7 +82,7 @@ impl ItemPart for JarOfEssentia {
     fn use_on(&self, host: HostSide<'_>, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let placed = match host {
             HostSide::Server(host) => place(host, event).is_some(),
-            // Whether something stands in the way only the server can tell.
+
             HostSide::Client(host) => {
                 let host: &dyn Host = &*host;
                 let level = host.level(host.dimension())?;
@@ -118,7 +109,6 @@ impl ItemPart for JarOfEssentia {
     }
 }
 
-/// What the aspect stands for, then how much of it there is.
 fn lines(jar: Jar) -> Vec<Text> {
     let Some((aspect, amount)) = jar.contents() else {
         return Vec::new();
@@ -144,7 +134,6 @@ impl SpecialModelRenderer for Look {
     }
 }
 
-/// The essentia at its height and in its colour, then the glass one sees it through.
 fn parts(jar: Option<Jar>) -> Vec<SpecialModelPart> {
     let essentia = jar.and_then(|jar| {
         let (_, amount) = jar.contents()?;
@@ -152,7 +141,7 @@ fn parts(jar: Option<Jar>) -> Vec<SpecialModelPart> {
         let share = amount as f32 / CAPACITY as f32;
         let mut pose = SpecialModelPart::IDENTITY;
         pose[5] = share;
-        // Its foot stays where it is.
+
         pose[7] = from[1] / 16.0 * (1.0 - share);
         let part = SpecialModelPart::new(LIQUID_MODEL).with_transform(pose);
         Some(part.with_tints(vec![0xFF00_0000 | colour]))
@@ -238,8 +227,6 @@ mod tests {
         assert_eq!(model["base"], JAR_MODEL);
         assert_eq!(model["model"]["type"], LOOK);
     }
-
-    // Wispy essence is all content: its tints and its place in the creative tab.
 
     #[test]
     fn wispy_essence_is_tinted_in_each_aspects_colour() {

@@ -1,10 +1,3 @@
-//! Burial mounds (`ThaumcraftWorldGenerator#generateSurface`, `WorldGenMound`): the chunk's roll, the site check,
-//! the structure template and the dark node in its middle. `queue.rs` calls [`is_chosen`] and [`step`] once per
-//! new chunk.
-//!
-//! The feature `burial_mound` is for `/place`: a feature can neither fill a block entity nor make a node, so it
-//! only checks the site and [`tick`] builds.
-
 use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -17,24 +10,21 @@ use super::queue::NewChunk;
 use crate::glue::aura;
 
 const TEMPLATE: &str = "thaumrust_3:burial_mound";
-/// How far the template's lowest layer lies below the surface.
+
 const DEPTH: i32 = 9;
-/// The node, from the template's low corner.
+
 const NODE: [i32; 3] = [9, 8, 9];
-/// No mound with a dark node this near to its own.
+
 const DARK_RANGE: i32 = 250;
-/// One chunk in this many rolls a mound.
+
 const CHANCE: i32 = 100;
-/// Sets the mound's roll apart from other uses of the chunk's random.
+
 const SALT: i64 = 957_234_911;
-/// The centre and the corners, as x and z from the low corner.
+
 const SITE_POINTS: [[i32; 2]; 5] = [[9, 9], [0, 0], [18, 0], [0, 18], [18, 18]];
 
-/// How far the mound and the neighbours it shapes reach, as x or z from the low corner. No chunk fits between two.
 const REACH: [i32; 3] = [-1, 9, 19];
 
-/// What the site check knows but for air, by today's block ids. The original knows stone, grass and dirt; the
-/// kinds that have since taken their place in the terrain count as them.
 const KINDS: [(&str, Here); 11] = [
     ("minecraft:stone", Here::Ground),
     ("minecraft:granite", Here::Ground),
@@ -49,15 +39,13 @@ const KINDS: [(&str, Here); 11] = [
     ("minecraft:fern", Here::Cover),
 ];
 
-/// A mound a feature asked for.
 struct Wanted {
     dimension: String,
-    /// The low corner's column at the surface.
+
     start: [i32; 3],
     seed: u64,
 }
 
-/// Built by the next tick of their level. Not saved: the feature is not in the generation of any biome.
 static WANTED: Mutex<Vec<Wanted>> = Mutex::new(Vec::new());
 
 fn wanted() -> MutexGuard<'static, Vec<Wanted>> {
@@ -69,12 +57,10 @@ pub fn register(r: &mut dyn Registrar) {
     r.register_feature_type("burial_mound", Vec::new(), Mound(kinds));
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     wanted().clear();
 }
 
-/// `level_tick_post` on a server: builds what the feature asked for.
 pub fn tick(host: &mut dyn ServerHost) {
     if wanted().is_empty() {
         return;
@@ -102,9 +88,6 @@ fn is_loaded(host: &dyn Host, level: LevelRef, [x, y, z]: [i32; 3]) -> bool {
     })
 }
 
-/// Whether the site of a new chunk is a mound, else hilltop stones: one chunk in 100 by its own seed, with no
-/// dark node within 250 blocks. `column` is where the site starts, `[x, z]` in blocks. A chosen mound that does
-/// not fit its site still keeps the stones away.
 pub fn is_chosen(host: &mut dyn ServerHost, new: &NewChunk, column: [i32; 2]) -> bool {
     let Some(seed) = new.level.seed(host) else {
         return false;
@@ -112,14 +95,13 @@ pub fn is_chosen(host: &mut dyn ServerHost, new: &NewChunk, column: [i32; 2]) ->
     if !rolls_mound(seed, new.chunk) {
         return false;
     }
-    // Without a surface the step gives up, and says so.
+
     surface(host, column).is_none_or(|y| {
         let node = add(origin(column, y), NODE);
         !aura::is_nearby(host, node, DARK_RANGE, Some(NodeType::Dark))
     })
 }
 
-/// Builds the mound of a new chunk and its dark node; not called in a flat world. True if it made the node.
 pub fn step(
     host: &mut dyn ServerHost,
     new: &NewChunk,
@@ -133,7 +115,6 @@ pub fn step(
     raise(host, new.level, column, surface, rng)
 }
 
-/// Builds a mound and its dark node if the site fits. True if it made the node.
 fn raise(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -162,20 +143,16 @@ fn add(a: [i32; 3], b: [i32; 3]) -> [i32; 3] {
     std::array::from_fn(|i| a[i] + b[i])
 }
 
-/// The template's low corner.
 fn origin([x, z]: [i32; 2], surface: i32) -> [i32; 3] {
     [x, surface - DEPTH, z]
 }
 
-/// The y over the highest block of a column that stops movement or is a fluid, leaves too.
 fn surface(host: &dyn ServerHost, [x, z]: [i32; 2]) -> Option<i32> {
     let heights = host.surface_heights(host.dimension(), &[(x, z)], Heightmap::MotionBlocking);
     heights.ok()?.first().copied()?
 }
 
-/// `Chunk#getRandomWithSeed`, then `nextInt(100) == 0`.
 fn rolls_mound(seed: i64, [x, z]: [i32; 2]) -> bool {
-    // The original multiplies these in 32 bits, but for the factor of z squared.
     let chunk = i64::from(x.wrapping_mul(x).wrapping_mul(4_987_142))
         .wrapping_add(i64::from(x.wrapping_mul(5_947_611)))
         .wrapping_add(i64::from(z.wrapping_mul(z)).wrapping_mul(4_392_871))
@@ -183,8 +160,6 @@ fn rolls_mound(seed: i64, [x, z]: [i32; 2]) -> bool {
     java_first_int(seed.wrapping_add(chunk) ^ SALT, CHANCE) == 0
 }
 
-/// The first `nextInt(bound)` of a `java.util.Random` with this seed. `bound` is no power of two, which Java
-/// treats apart.
 fn java_first_int(seed: i64, bound: i32) -> i32 {
     const MULTIPLIER: u64 = 0x5_DEEC_E66D;
     const MASK: u64 = (1 << 48) - 1;
@@ -193,19 +168,18 @@ fn java_first_int(seed: i64, bound: i32) -> i32 {
         state = state.wrapping_mul(MULTIPLIER).wrapping_add(0xB) & MASK;
         let bits = (state >> 17) as i32;
         let value = bits % bound;
-        // The last, incomplete run of values would favour the low ones.
+
         if (bits - value).checked_add(bound - 1).is_some() {
             return value;
         }
     }
 }
 
-/// What the site check tells apart.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Here {
     Air,
     Ground,
-    /// A snow layer or tall grass, which may lie on the ground.
+
     Cover,
     Other,
 }
@@ -223,8 +197,6 @@ fn here(id: &str) -> Here {
         .map_or(Here::Other, |(_, here)| *here)
 }
 
-/// Whether the ground is even enough: at the centre and the corners at most 2 blocks up from the surface of the
-/// mound's column to air, over ground or a covered one. `block` is None where nothing can be read.
 fn site_is_valid(block: impl Fn([i32; 3]) -> Option<Here>, [x, z]: [i32; 2], surface: i32) -> bool {
     SITE_POINTS.iter().all(|[dx, dz]| {
         let at = |y| block([x + dx, y, z + dz]);
@@ -239,7 +211,6 @@ fn site_is_valid(block: impl Fn([i32; 3]) -> Option<Here>, [x, z]: [i32; 2], sur
     })
 }
 
-/// Places the template with its low corner at `origin`, as `/place template` does. False if there is none.
 fn build(host: &mut dyn ServerHost, level: LevelRef, origin: [i32; 3]) -> bool {
     let template = host.structure_template(
         TEMPLATE,
@@ -251,7 +222,7 @@ fn build(host: &mut dyn ServerHost, level: LevelRef, origin: [i32; 3]) -> bool {
         log::error!("no burial mound at {origin:?}: the template {TEMPLATE} was not read");
         return false;
     };
-    // Shapes wait until all blocks are there: a ladder may come before its wall.
+
     let quiet = BlockUpdateFlags::CLIENTS
         | BlockUpdateFlags::KNOWN_SHAPE
         | BlockUpdateFlags::SUPPRESS_DROPS;
@@ -272,7 +243,7 @@ fn build(host: &mut dyn ServerHost, level: LevelRef, origin: [i32; 3]) -> bool {
             }
         }
     }
-    // Stairs and bars join, and what lost its ground around the mound goes.
+
     let shaping = BlockUpdateFlags::CLIENTS | BlockUpdateFlags::SUPPRESS_DROPS;
     for pos in touched {
         let Some(shaped) = level.update_from_neighbour_shapes(host, pos) else {
@@ -287,7 +258,6 @@ fn build(host: &mut dyn ServerHost, level: LevelRef, origin: [i32; 3]) -> bool {
     true
 }
 
-/// A position and the six around it.
 fn with_neighbours(pos: [i32; 3]) -> impl Iterator<Item = [i32; 3]> {
     let around = (0..3).flat_map(move |axis| {
         [-1, 1].map(|by| {
@@ -299,12 +269,10 @@ fn with_neighbours(pos: [i32; 3]) -> impl Iterator<Item = [i32; 3]> {
     std::iter::once(pos).chain(around)
 }
 
-/// The feature, with the blocks it tells apart.
 struct Mound([(BlockKey, Here); KINDS.len()]);
 
 impl Mound {
     fn here(&self, world: &mut dyn FeatureContext, pos: [i32; 3]) -> Option<Here> {
-        // Reading outside the region would end the feature.
         if !world.ensure_can_write(pos) {
             return None;
         }
@@ -319,7 +287,6 @@ impl Mound {
 }
 
 impl FeatureType for Mound {
-    /// `origin` is the low corner's column at the surface, as [`step`] finds it.
     fn place(
         &self,
         world: &mut dyn FeatureContext,
@@ -366,7 +333,6 @@ mod tests {
 
     #[test]
     fn the_roll_is_javas() {
-        // The first `new Random(seed).nextInt(100)`.
         assert_eq!(java_first_int(42, 100), 30);
         assert_eq!(java_first_int(0, 100), 60);
     }
@@ -391,11 +357,10 @@ mod tests {
         let levels: BTreeSet<i32> = (0..10_000).map(|_| node_level(&mut rng)).collect();
         assert_eq!(levels.first(), Some(&400));
         assert_eq!(levels.last(), Some(&599));
-        // 9 below the surface, and the node 8 above that.
+
         assert_eq!(add(origin([100, -20], 70), NODE), [109, 69, -11]);
     }
 
-    /// Ground up to below y 64, but for one column with these blocks from y 62 up and air over them.
     fn site(column: [i32; 2], blocks: &[Here]) -> bool {
         site_is_valid(
             |[x, y, z]| {
@@ -420,7 +385,7 @@ mod tests {
             assert!(site(column, &[Ground, Ground, Ground, Ground]));
             assert!(site(column, &[Ground, Ground, Cover]));
             assert!(site(column, &[Ground, Cover]));
-            // Three up to air, a hole, something else on top, and cover on no ground.
+
             assert!(!site(column, &[Ground; 5]));
             assert!(!site(column, &[Ground, Air]));
             assert!(!site(column, &[Ground, Other]));
@@ -428,9 +393,9 @@ mod tests {
             assert!(!site(column, &[Other, Cover]));
             assert!(!site(column, &[Ground, Cover, Cover]));
         }
-        // Nobody looks elsewhere.
+
         assert!(site([5, 5], &[Other; 9]));
-        // What cannot be read is no ground.
+
         assert!(!site_is_valid(|_| None, [0, 0], 64));
     }
 
@@ -442,7 +407,7 @@ mod tests {
         for id in ["snow", "short_grass", "fern"] {
             assert_eq!(here(&format!("minecraft:{id}")), Here::Cover);
         }
-        // The full block of snow is no layer, and sand no ground.
+
         for id in ["snow_block", "sand", "water", "oak_leaves"] {
             assert_eq!(here(&format!("minecraft:{id}")), Here::Other);
         }

@@ -1,5 +1,3 @@
-//! Glue for the golems. `body` is what all share; their work and looks go in files of their own.
-
 use mod_api::*;
 
 pub mod body;

@@ -1,9 +1,3 @@
-//! Tells the players near an aura node about it (`AuraManager#sendNodePacket` and its two neighbours), and keeps
-//! what the client was told.
-//!
-//! Node keys count per level, so everything here goes only to players in the node's own level, and the client drops
-//! its nodes when it changes level. That is why the messages carry no dimension.
-
 use super::{aura, net};
 use mod_api::*;
 use std::sync::{Mutex, PoisonError};
@@ -12,14 +6,10 @@ use tc::aura::node::AuraNode;
 use tc::client::nodes::{KnownNode, KnownNodes};
 use tc::net::Message;
 
-/// Players hear of the nodes around them at least once in this many ticks.
 const RESEND_TICKS: i64 = 200;
 
-/// The least distance, in blocks, at which a node is known.
 const LEAST_RANGE: f64 = 32.0;
 
-/// Sends what a tick of the host's level changed, and now and then the unchanged nodes too. Call it once a tick:
-/// `update.changed` names a node once, so no player gets a node twice.
 pub fn send(host: &mut dyn ServerHost, update: Update) {
     let Some(level) = host.level(host.dimension()) else {
         return;
@@ -33,7 +23,6 @@ pub fn send(host: &mut dyn ServerHost, update: Update) {
     };
 
     for key in update.deleted {
-        // At any distance: a player who left the range still has the node.
         let gone = Message::AuraNodeGone { key };
         net::to_near(host, level, [0.0; 3], f64::INFINITY, &gone);
     }
@@ -56,7 +45,6 @@ fn node_range(node: &AuraNode) -> f64 {
     node.influence().max(LEAST_RANGE)
 }
 
-/// The point halfway, and how far from it the transfer is seen.
 fn transfer_reach(transfer: &Transfer) -> ([f64; 3], f64) {
     let Transfer { from, to } = transfer;
     let middle = std::array::from_fn(|i| (from[i] + to[i]) / 2.0);
@@ -65,7 +53,6 @@ fn transfer_reach(transfer: &Transfer) -> ([f64; 3], f64) {
 }
 
 fn describe(node: &AuraNode) -> Message {
-    // A number too large for the message becomes the largest that fits. The original's went negative.
     let short = |value: i32| value.clamp(i16::MIN.into(), i16::MAX.into()) as i16;
     Message::AuraNode {
         key: node.key,
@@ -80,13 +67,10 @@ fn describe(node: &AuraNode) -> Message {
 
 static KNOWN: Mutex<Option<KnownNodes>> = Mutex::new(None);
 
-/// Runs `f` on the nodes the client knows, with the number of the dimension it is in; None outside a world.
-/// Nodes of a level the player has left are gone before `f` sees them.
 pub fn with_known<R>(
     host: &dyn ClientHost,
     f: impl FnOnce(&mut KnownNodes, i32) -> R,
 ) -> Option<R> {
-    // The host has a dimension only inside a world.
     let dimension = host
         .local_player()
         .map(|_| dimension_number(host.dimension()));
@@ -96,12 +80,10 @@ pub fn with_known<R>(
     dimension.map(|dimension| f(known, dimension))
 }
 
-/// Drops the nodes of a world the player has left, also when no message comes.
 pub fn client_tick(host: &dyn ClientHost) {
     with_known(host, |_, _| ());
 }
 
-/// A message about a node came in.
 pub fn receive(host: &dyn ClientHost, message: &Message) {
     with_known(host, |known, dimension| apply(known, dimension, message));
 }
@@ -131,8 +113,6 @@ fn apply(known: &mut KnownNodes, dimension: i32, message: &Message) {
     }
 }
 
-/// The client's store numbers dimensions, as the original did; the engine names them. Other dimensions than the
-/// original's three get a number made from their name (FNV-1a).
 fn dimension_number(name: &str) -> i32 {
     match name {
         "minecraft:overworld" => 0,
@@ -165,7 +145,6 @@ mod tests {
         }
     }
 
-    /// What the client makes of a message after its way through bytes.
     fn arrive(known: &mut KnownNodes, message: &Message) {
         let bytes = message.encode().unwrap();
         apply(known, 0, &Message::decode(&bytes).unwrap());

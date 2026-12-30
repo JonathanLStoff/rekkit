@@ -1,26 +1,15 @@
-//! Aura nodes (`AuraNode`, `AuraManager`): their state, and finding, drawing from
-//! and giving to them.
-//!
-//! There is one [`AuraNodes`] per level. A change takes effect at once; the
-//! original queued it for another thread. Functions that only see nodes in
-//! loaded chunks take a closure that is asked with chunk coordinates.
-
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
 use crate::aspects::list::AspectList;
 
-/// The most a node holds of one flux aspect.
 pub const MAX_FLUX: i32 = 100;
 
-/// How many chunks away [`AuraNodes::within_base`] still looks.
 const REACH_CHUNKS: i32 = 16;
 
-/// How many chunks away [`AuraNodes::closest_unlocked`] still looks.
 const CLOSEST_CHUNKS: i32 = 5;
 
-/// What a node does with flux.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(into = "u8", from = "u8")]
 #[repr(u8)]
@@ -39,7 +28,6 @@ impl NodeType {
         self as u8
     }
 
-    /// The type with this id; an id nothing has is `Normal`.
     pub fn from_id(id: u8) -> Self {
         Self::ALL.get(usize::from(id)).copied().unwrap_or_default()
     }
@@ -57,32 +45,28 @@ impl From<u8> for NodeType {
     }
 }
 
-/// One node. Only [`AuraNodes::change`] changes it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AuraNode {
     pub key: u32,
     pub pos: [f64; 3],
     pub level: i32,
-    /// The level it regains by itself, and what its reach depends on.
+
     pub base: i32,
     pub kind: NodeType,
-    /// A locked node is not pulled by others.
+
     pub locked: bool,
     pub flux: AspectList,
 }
 
 impl AuraNode {
-    /// The chunk the node is in.
     pub fn chunk(&self) -> (i32, i32) {
         chunk_of(self.pos)
     }
 
-    /// How far the node serves, in blocks.
     pub fn influence(&self) -> f64 {
         f64::from(self.base) / 4.0
     }
 
-    /// Whether the position is near enough to draw from this node or give to it.
     pub fn serves(&self, pos: [f64; 3]) -> bool {
         reaches(self.influence(), self.distance_sq(pos))
     }
@@ -92,20 +76,17 @@ impl AuraNode {
     }
 }
 
-/// What [`AuraNodes::change`] does to a node; the default changes nothing.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct NodeChange {
     pub level: i32,
     pub base: i32,
     pub toggle_lock: bool,
-    /// Positive amounts are added. Negative ones are taken away, but only from
-    /// an aspect the node has enough of.
+
     pub flux: AspectList,
     pub motion: [f32; 3],
 }
 
 impl NodeChange {
-    /// A change of the level alone.
     pub fn level(amount: i32) -> Self {
         Self {
             level: amount,
@@ -114,8 +95,6 @@ impl NodeChange {
     }
 }
 
-/// The nodes of one level. A save holds the next key and the nodes; the chunk
-/// index is rebuilt from them.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(into = "Saved", from = "Saved")]
 pub struct AuraNodes {
@@ -170,13 +149,10 @@ impl AuraNodes {
         self.nodes.get(&key)
     }
 
-    /// Every node, in key order.
     pub fn iter(&self) -> impl Iterator<Item = &AuraNode> {
         self.nodes.values()
     }
 
-    /// Adds an unlocked node without flux whose base is its level, at an exact
-    /// position. Returns its key; no key is used twice.
     pub fn register(&mut self, level: i32, kind: NodeType, pos: [f64; 3]) -> u32 {
         let key = self.next_key;
         self.next_key += 1;
@@ -193,12 +169,10 @@ impl AuraNodes {
         key
     }
 
-    /// [`register`](Self::register) in the middle of a block.
     pub fn register_at_block(&mut self, level: i32, kind: NodeType, block: [i32; 3]) -> u32 {
         self.register(level, kind, block.map(|c| f64::from(c) + 0.5))
     }
 
-    /// Changes a node; false if there is none with this key.
     pub fn change(&mut self, key: u32, change: &NodeChange) -> bool {
         let Some(node) = self.nodes.get_mut(&key) else {
             return false;
@@ -227,21 +201,17 @@ impl AuraNodes {
         true
     }
 
-    /// Removes a node and returns it.
     pub fn delete(&mut self, key: u32) -> Option<AuraNode> {
         let node = self.nodes.remove(&key)?;
         self.unindex(key, node.chunk());
         Some(node)
     }
 
-    /// Removes every node (`remove_aura_nodes`). Their keys stay used.
     pub fn clear(&mut self) {
         self.nodes.clear();
         self.chunks.clear();
     }
 
-    /// The nodes, loaded or not, that are near enough to this one to exchange
-    /// vis with it: within the larger influence of the two.
     pub fn neighbours(&self, key: u32) -> Vec<u32> {
         let Some(node) = self.get(key) else {
             return Vec::new();
@@ -256,9 +226,6 @@ impl AuraNodes {
             .collect()
     }
 
-    /// Whether a node, of this type if one is given, is near a block; its chunk
-    /// need not be loaded. As in the original the distance is measured from half
-    /// a block below the block's corner on each axis, not from its middle.
     pub fn is_nearby(&self, block: [i32; 3], range: i32, kind: Option<NodeType>) -> bool {
         let range_sq = f64::from(range).powi(2);
         self.iter()
@@ -271,7 +238,6 @@ impl AuraNodes {
             })
     }
 
-    /// The nearest node in range that is loaded and not locked.
     pub fn closest_unlocked(
         &self,
         pos: [f64; 3],
@@ -291,9 +257,6 @@ impl AuraNodes {
         closest.map(|(_, key)| key)
     }
 
-    /// The loaded nodes no farther away than their full base level
-    /// (`getAurasWithin`), four times as far as they serve. The crystal
-    /// capacitor and infused stones look this far.
     pub fn within_base(&self, pos: [f64; 3], loaded: impl Fn(i32, i32) -> bool) -> Vec<u32> {
         self.loaded_around(pos, REACH_CHUNKS, &loaded)
             .filter(|node| reaches(f64::from(node.base), node.distance_sq(pos)))
@@ -301,10 +264,6 @@ impl AuraNodes {
             .collect()
     }
 
-    /// Draws vis from the nodes that serve a position, the nearest first
-    /// (`decreaseClosestAura`). If they do not have it all, nothing is taken and
-    /// the answer is false. An amount of 0 is always granted. Without `doit`
-    /// this only tests.
     pub fn draw_vis(
         &mut self,
         pos: [f64; 3],
@@ -317,7 +276,7 @@ impl AuraNodes {
             .serving(pos, &loaded)
             .map(|node| (node.distance_sq(pos), node.key, node.level))
             .collect();
-        // Stable: of two equally near nodes the first found pays first.
+
         nodes.sort_by(|a, b| a.0.total_cmp(&b.0));
 
         let mut parts = Vec::new();
@@ -339,10 +298,6 @@ impl AuraNodes {
         true
     }
 
-    /// Gives vis to the node with the lowest level of those that serve a
-    /// position; false if there is none (`increaseLowestAura`). With a limit only
-    /// nodes below their base times the limit count
-    /// (`increaseLowestAuraWithLimit`); the vis given may take one past it.
     pub fn give_vis(
         &mut self,
         pos: [f64; 3],
@@ -350,7 +305,6 @@ impl AuraNodes {
         limit: Option<f32>,
         loaded: impl Fn(i32, i32) -> bool,
     ) -> bool {
-        // The first of several equally low nodes, as `min_by_key` picks.
         let lowest = self
             .serving(pos, &loaded)
             .filter(|node| limit.is_none_or(|limit| (node.level as f32) < node.base as f32 * limit))
@@ -359,7 +313,6 @@ impl AuraNodes {
         lowest.is_some_and(|key| self.change(key, &NodeChange::level(amount)))
     }
 
-    /// The loaded nodes that serve a position.
     fn serving<'a>(
         &'a self,
         pos: [f64; 3],
@@ -369,7 +322,6 @@ impl AuraNodes {
             .filter(move |node| node.serves(pos))
     }
 
-    /// The nodes in loaded chunks at most `chunks` chunks away on each axis.
     fn loaded_around<'a>(
         &'a self,
         pos: [f64; 3],
@@ -419,7 +371,6 @@ mod tests {
         true
     }
 
-    /// A normal node `x` blocks east of `ORIGIN`.
     fn node(store: &mut AuraNodes, x: f64, level: i32, base: i32) -> u32 {
         let key = store.register(base, NodeType::Normal, [x, 64.0, 0.0]);
         store.change(key, &NodeChange::level(level - base));
@@ -482,7 +433,7 @@ mod tests {
         store.change(key, &change);
         store.change(key, &change);
         assert_eq!(store.get(key).unwrap().base, 0);
-        // Nothing holds the level to the base.
+
         store.change(key, &NodeChange::level(50));
         assert_eq!(level(&store, key), 50);
     }
@@ -559,10 +510,10 @@ mod tests {
     fn nearby_measures_from_half_a_block_below_the_corner() {
         let mut store = AuraNodes::new();
         store.register_at_block(1, NodeType::Pure, [4, 64, 0]);
-        // Offsets are 5, 1 and 1: 27 squared.
+
         assert!(store.is_nearby([0, 64, 0], 6, None));
         assert!(!store.is_nearby([0, 64, 0], 5, None));
-        // On the other side they are 3, 1 and 1: 11 squared.
+
         assert!(store.is_nearby([8, 64, 0], 4, None));
         assert!(!store.is_nearby([8, 64, 0], 3, None));
         assert!(store.is_nearby([0, 64, 0], 6, Some(NodeType::Pure)));

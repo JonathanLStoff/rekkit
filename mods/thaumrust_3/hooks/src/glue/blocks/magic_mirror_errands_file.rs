@@ -1,8 +1,3 @@
-//! The errands of all levels in one file of the world, as they were at the last save of the world.
-//!
-//! A level's saved data does not do: a mod can write only that of the level that ticks, a region has none, and a
-//! stack sent after the last tick of its target's level would be in neither.
-
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -15,24 +10,21 @@ use super::magic_mirror_errands::Errand;
 use super::removed::Removed;
 
 const NAME: &str = "mirror_errands.json";
-/// Where one that cannot be read is put aside.
+
 const UNREAD: &str = "mirror_errands.unread.json";
 
-/// How long after a save of the server's the regions may still write their parts of it: each does so at the end
-/// of its next tick, and no hook tells when.
 const REGIONS_SAVE: Duration = Duration::from_secs(5);
 
 type Sent = (String, [i32; 3], Errand);
 
-/// What is known of the file of the open world.
 pub struct File(Mutex<State>);
 
 struct State {
     read: bool,
     written: Vec<Sent>,
-    /// The last access failed, which was logged.
+
     failed: bool,
-    /// The last save of the server's.
+
     saved: Option<Instant>,
 }
 
@@ -48,7 +40,6 @@ impl File {
         Self(Mutex::new(State::NEW))
     }
 
-    /// Before the errands of a tick: queues what an earlier run of the server left, once.
     pub fn restore(&self, files: &dyn ConfigFiles, errands: &Removed<Errand>) {
         let mut state = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         if state.read {
@@ -63,7 +54,7 @@ impl File {
                 Vec::new()
             }),
             Err(ConfigFileError::NotFound) => Vec::new(),
-            // Tried again in the next tick, and not written over until then.
+
             Err(error) => return state.fail("read", &error),
         };
         for (dimension, pos, errand) in &saved {
@@ -74,21 +65,17 @@ impl File {
         state.failed = false;
     }
 
-    /// The server saves: writes what waits now, and lets the regions do so for a while.
     pub fn save(&self, files: &dyn ConfigFiles, errands: &Removed<Errand>, now: Instant) {
         self.0.lock().unwrap_or_else(PoisonError::into_inner).saved = Some(now);
         self.keep(files, errands);
     }
 
-    /// Whether a region may still have to write its part of the last save.
     pub fn regions_may_save(&self, now: Instant) -> bool {
         let state = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         (state.saved).is_some_and(|saved| now.saturating_duration_since(saved) < REGIONS_SAVE)
     }
 
-    /// Writes what waits now, if that changed. Only for a save: it waits for the disk.
     pub fn keep(&self, files: &dyn ConfigFiles, errands: &Removed<Errand>) {
-        // Locked first, so that of two regions the later one writes the later state.
         let mut state = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         if !state.read {
             return;
@@ -107,7 +94,6 @@ impl File {
         }
     }
 
-    /// `server_stopped`: the next world has a file of its own.
     pub fn forget(&self) {
         *self.0.lock().unwrap_or_else(PoisonError::into_inner) = State::NEW;
     }
@@ -167,7 +153,6 @@ mod tests {
     const NETHER: &str = "minecraft:the_nether";
     const TO: [i32; 3] = [1, 64, -3];
 
-    /// The world's folder, which outlives a server.
     #[derive(Default)]
     struct Folder {
         files: RefCell<HashMap<String, Vec<u8>>>,
@@ -218,7 +203,6 @@ mod tests {
         }
     }
 
-    /// One run of the server: its memory, which a stop clears.
     struct Server {
         file: File,
         errands: Removed<Errand>,
@@ -232,8 +216,6 @@ mod tests {
             }
         }
 
-        /// The end of a level's tick in the server's own part, as `magic_mirror_errands::tick`: the stacks that
-        /// came out.
         fn tick(&self, folder: &Folder, dimension: &str) -> Vec<Option<Compound>> {
             self.file.restore(folder, &self.errands);
             let ready = self.errands.take_held(dimension, |_| true);
@@ -266,7 +248,7 @@ mod tests {
         let folder = Folder::default();
         let server = Server::start();
         assert!(server.tick(&folder, NETHER).is_empty());
-        // The nether ticked before the overworld, whose tick is the server's last.
+
         server.send(Kind::Arrive, Some(stack()));
         assert!(server.tick(&folder, "minecraft:overworld").is_empty());
         server.save(&folder);
@@ -290,7 +272,7 @@ mod tests {
             server.tick(&folder, "minecraft:overworld");
         }
         assert_eq!(folder.writes.get(), 0);
-        // `world_save_start`, then `level_save` for each level.
+
         server.save(&folder);
         server.save(&folder);
         assert_eq!(folder.writes.get(), 1);

@@ -1,11 +1,7 @@
-//! The research a player knows.
-
 use serde::{Deserialize, Serialize};
 
 use super::list::ResearchList;
 
-/// The finished research of one player, in the order it was finished. Saved as
-/// the list of keys; a key the game no longer has stays in it.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(into = "Vec<String>", from = "Vec<String>")]
 pub struct Known {
@@ -13,18 +9,14 @@ pub struct Known {
 }
 
 impl Known {
-    /// Whether the player finished this key. Unlike [`Self::is_complete`], an
-    /// unknown key is not special.
     pub fn contains(&self, key: &str) -> bool {
         self.keys.iter().any(|k| k == key)
     }
 
-    /// Whether the research is no obstacle: finished, or not in the list.
     pub fn is_complete(&self, list: &ResearchList, key: &str) -> bool {
         list.get(key).is_none() || self.contains(key)
     }
 
-    /// Finishes a research. False, and no change, if it already was.
     pub fn complete(&mut self, key: &str) -> bool {
         let new = !self.contains(key);
         if new {
@@ -33,8 +25,6 @@ impl Known {
         new
     }
 
-    /// Whether all parents and all hidden parents are finished. False for an
-    /// unknown key, which cannot be researched (the original crashes on it).
     pub fn has_requirements(&self, list: &ResearchList, key: &str) -> bool {
         list.get(key).is_some_and(|entry| {
             let mut needed = entry.parents.iter().chain(entry.hidden_parents);
@@ -42,7 +32,6 @@ impl Known {
         })
     }
 
-    /// Adds the entries everyone has, as each login does. Gives the new ones.
     pub fn unlock_auto(&mut self, list: &ResearchList) -> Vec<&'static str> {
         list.iter()
             .filter(|entry| entry.auto_unlock)
@@ -51,14 +40,12 @@ impl Known {
             .collect()
     }
 
-    /// The finished keys, oldest first.
     pub fn iter(&self) -> impl Iterator<Item = &str> {
         self.keys.iter().map(String::as_str)
     }
 }
 
 impl From<Vec<String>> for Known {
-    /// Reads a saved list; a key listed twice counts once.
     fn from(saved: Vec<String>) -> Self {
         let mut known = Self::default();
         for key in &saved {

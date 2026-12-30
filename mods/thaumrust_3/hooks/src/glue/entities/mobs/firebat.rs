@@ -1,10 +1,3 @@
-//! Glue for the fire bat.
-//!
-//! A living type on the blaze template, which gives it its fire immunity, its harm from water and rain, its drag and
-//! its fall. The template's goals are removed when one joins: `think`, after each tick of the template, hangs, flies
-//! and attacks as the original does. The client part draws it, trails its smoke and flame, and drops the
-//! template's own smoke and burning sound.
-
 use crate::glue::entities::credit::count_as_a_players;
 use mod_api::*;
 use std::collections::BTreeMap;
@@ -18,26 +11,25 @@ const HANGING: i8 = 1;
 const SUMMONED: i8 = 2;
 
 const HEIGHT: f64 = 0.9;
-/// It lets go of its perch when any player is this near.
+
 const WAKES: f64 = 4.0;
-/// How far it finds a player to attack.
+
 const SEES: f64 = 12.0;
-/// The attack's reach, or 1.1 times the target's width if that is more.
+
 const REACH: f64 = 2.5;
 const ATTACK_TICKS: i32 = 20;
 const BLAST: f32 = 1.5;
-/// Its half forward input in the air, as the original's movement scales it.
+
 const PUSH: f64 = 0.5 * 0.98 * 0.02;
-/// What is left of its vertical speed after each tick.
+
 const LIFT_DRAG: f64 = 0.6;
-/// `LevelEvent.SOUND_BAT_LIFTOFF`, 1015 in the original's game.
+
 const LIFTOFF: i32 = 1025;
 
 static SMOKE: OnceLock<ParticleKey> = OnceLock::new();
 static LARGE_SMOKE: OnceLock<ParticleKey> = OnceLock::new();
 static FLAME: OnceLock<ParticleKey> = OnceLock::new();
 
-/// Registers the fire bat.
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     r.entity_part(FIREBAT, Firebat);
     let _ = SMOKE.set(r.particle_key("minecraft:smoke"));
@@ -49,7 +41,6 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// What the original saves of it. The entity's own data has both too, as `BatFlags` and `damBonus`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Bat {
     flags: i8,
@@ -57,7 +48,6 @@ struct Bat {
 }
 
 impl Bat {
-    /// A new one hangs.
     const NEW: Self = Self {
         flags: HANGING,
         bonus: 0,
@@ -100,7 +90,6 @@ impl Bat {
         .into()
     }
 
-    /// None if `nbt` has no `BatFlags`.
     fn read(nbt: &Compound) -> Option<Self> {
         let byte = |key: &str| match nbt.get(&key.into()) {
             Some(Tag::Byte(value)) => Some(*value),
@@ -115,7 +104,6 @@ impl Bat {
     }
 }
 
-/// Synced: the client draws a hanging one head down.
 static BAT: AttachmentType<Bat> = AttachmentType {
     namespace: "thaumrust_3",
     name: "firebat",
@@ -128,13 +116,12 @@ static BAT: AttachmentType<Bat> = AttachmentType {
     sync: true,
 };
 
-/// What it has in mind. The original does not save this either.
 #[derive(Clone, Copy, Debug, Default)]
 struct Mind {
     target: Option<u32>,
-    /// Ticks until it can attack again.
+
     rest: i32,
-    /// The cell it flies to while it has no target.
+
     course: Option<[i32; 3]>,
 }
 
@@ -147,17 +134,12 @@ static MIND: AttachmentType<Mind> = AttachmentType {
     sync: false,
 };
 
-/// Who hit each fire bat since its last tick, 0 for nobody. The damage hook cannot write the entity it is about.
 static HITS: Mutex<BTreeMap<u32, u32>> = Mutex::new(BTreeMap::new());
 
-// The rules, without the game.
-
-/// Java's `Math.signum`: 0 for 0.
 fn sign(v: f64) -> f64 {
     if v == 0.0 { 0.0 } else { v.signum() }
 }
 
-/// The speed it moves with next, flying at what is `to` away, from the speed the last tick left it.
 fn steer(v: [f64; 3], to: [f64; 3]) -> [f64; 3] {
     let toward = |v: f64, to: f64, top: f64| v + (sign(to) * top - v) * 0.1;
     let x = toward(v[0], to[0], 0.5);
@@ -168,7 +150,6 @@ fn steer(v: [f64; 3], to: [f64; 3]) -> [f64; 3] {
     [x + x * push, y, z + z * push]
 }
 
-/// The speed to give the entity so that it moves by `v`: the template slows a fall in the air before it moves.
 fn before_template(v: [f64; 3], on_ground: bool) -> [f64; 3] {
     let y = if v[1] < 0.0 && !on_ground {
         v[1] / 0.6
@@ -195,12 +176,10 @@ fn near(a: [i32; 3], b: [i32; 3]) -> bool {
     apart(a.map(f64::from), b.map(f64::from)) < 2.0
 }
 
-/// The height of its feet when it hangs in the cell of `y`.
 fn perch(y: f64) -> f64 {
     y.floor() + 1.0 - HEIGHT
 }
 
-/// Whether it reaches a target `distance` away: `width` is the target's, the heights are feet and top.
 fn reaches(distance: f64, width: f64, own: [f64; 2], target: [f64; 2]) -> bool {
     distance < REACH.max(width * 1.1) && target[1] > own[0] && target[0] < own[1]
 }
@@ -212,7 +191,6 @@ enum Attack {
     Burn,
 }
 
-/// `tenth` is a draw of 0 to 9.
 fn choose(tenth: i32, coin: bool) -> Attack {
     match (tenth, coin) {
         (0, _) => Attack::Blast,
@@ -221,14 +199,10 @@ fn choose(tenth: i32, coin: bool) -> Attack {
     }
 }
 
-/// Whether one may spawn under light `light` and sky light `sky`, by the original's three draws: 0 to 6, 0 to 7
-/// and 0 to 31.
 fn dark_enough(sky: i32, light: i32, draws: [i32; 3]) -> bool {
     light <= draws[0] && light <= draws[1] && sky <= draws[2]
 }
 
-/// What never hurts it: fire, explosions, and a fall, which the original's does not feel. Water and rain do hurt it,
-/// 1 of drowning a hit (`EntityFireBat#c`), as the template's do.
 fn harmless(damage_type: &str) -> bool {
     let name = damage_type.strip_prefix("minecraft:");
     let name = name.unwrap_or(damage_type);
@@ -248,9 +222,6 @@ fn harmless(damage_type: &str) -> bool {
     )
 }
 
-// The server.
-
-/// `entity_join_level`: takes the template's goals away and reads what it is from its data.
 pub fn joined(host: &mut dyn ServerHost, event: &EntityJoinLevelEvent<'_>) {
     if event.kind != FIREBAT {
         return;
@@ -273,7 +244,6 @@ pub fn joined(host: &mut dyn ServerHost, event: &EntityJoinLevelEvent<'_>) {
     let _ = BAT.set(host, holder, bat.unwrap_or(Bat::NEW));
 }
 
-/// Keeps `bat`, also in the entity's own data. That reloads the entity, which forgets its hurt cooldown.
 fn keep(host: &mut dyn ServerHost, entity: EntityRef, bat: Bat) {
     let _ = BAT.set(host, Holder::Entity(entity.id()), bat);
     let cooldown = entity.damage_cooldown_time(host);
@@ -284,8 +254,6 @@ fn keep(host: &mut dyn ServerHost, entity: EntityRef, bat: Bat) {
     }
 }
 
-/// Makes a fire bat at `at`, already flying: one that is `summoned` bites for 2 plus `bonus`, dies when it has no
-/// `target` and drops nothing. None if the level would not have it.
 pub fn spawn_firebat(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -305,7 +273,6 @@ pub fn spawn_firebat(
     Some(entity)
 }
 
-/// `living_incoming_damage`: notes the hit for its next tick.
 pub fn hurt(event: &LivingIncomingDamageEvent<'_>) {
     if event.kind == FIREBAT {
         let by = u32::try_from(event.source.causing).unwrap_or(0);
@@ -313,14 +280,12 @@ pub fn hurt(event: &LivingIncomingDamageEvent<'_>) {
     }
 }
 
-/// `entity_invulnerability_check`.
 pub fn shrugs_off(event: &mut EntityInvulnerabilityCheckEvent<'_>) {
     if event.kind == FIREBAT && harmless(event.source.damage_type) {
         event.invulnerable = true;
     }
 }
 
-/// `entity_leave_level`: one hit and gone before its next tick.
 pub fn gone(event: &EntityLeaveLevelEvent<'_>) {
     forget(event.kind, event.entity);
 }
@@ -331,12 +296,10 @@ fn forget(kind: &str, entity: u32) {
     }
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     lock(&HITS).clear();
 }
 
-/// `living_drops`: a summoned one leaves nothing.
 pub fn drops(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) {
     if event.kind != FIREBAT {
         return;
@@ -348,8 +311,6 @@ pub fn drops(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) {
     }
 }
 
-/// `mob_spawn_placement_check`: only in the dark, also from a spawner. The hook has no random of its own, so the
-/// draws come from the place and the time.
 pub fn may_spawn(host: &dyn Host, event: &mut MobSpawnPlacementCheckEvent<'_>) {
     if event.kind != FIREBAT {
         return;
@@ -367,7 +328,6 @@ pub fn may_spawn(host: &dyn Host, event: &mut MobSpawnPlacementCheckEvent<'_>) {
 fn draws(time: i64, pos: [i32; 3]) -> [i32; 3] {
     let mut seed = time as u64;
     for v in pos {
-        // The steps of splitmix64.
         seed = (seed ^ v as u32 as u64).wrapping_add(0x9E37_79B9_7F4A_7C15);
         seed = (seed ^ (seed >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         seed = (seed ^ (seed >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
@@ -414,7 +374,7 @@ fn think(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
 
     if let Some(by) = hit {
         bat = bat.hanging(false);
-        // Only a hit that did harm names an attacker.
+
         let attacker = host.living(entity).and_then(|own| own.last_attacker(host));
         if let Some(attacker) = attacker
             && attacker.id() == by
@@ -504,7 +464,6 @@ fn think(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     Some(())
 }
 
-/// Where it flies to with no target: a cell of air near it, a new one now and then or when it is there.
 fn course(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -541,7 +500,6 @@ fn player_of(host: &dyn ServerHost, entity: EntityRef) -> Option<PlayerRef> {
     players.into_iter().find(|player| player.entity() == entity)
 }
 
-/// Whose hits a summoned one's count as: the original names no player, but the loot tables of today want one.
 fn nearest_player(host: &dyn ServerHost, level: LevelRef, at: [f64; 3]) -> Option<PlayerRef> {
     let players = level.online_players(host)?.into_iter();
     let away = players.filter_map(|player| {
@@ -552,7 +510,6 @@ fn nearest_player(host: &dyn ServerHost, level: LevelRef, at: [f64; 3]) -> Optio
         .map(|(_, player)| player)
 }
 
-/// A player no mob may hurt.
 fn untouchable(host: &dyn ServerHost, entity: EntityRef) -> bool {
     player_of(host, entity)
         .and_then(|player| player.abilities(host))
@@ -570,7 +527,6 @@ fn player_within(host: &dyn ServerHost, level: LevelRef, at: [f64; 3], range: f6
     })
 }
 
-/// The nearest player it may attack. It sees one that sneaks only from nearer.
 fn prey(host: &dyn ServerHost, level: LevelRef, at: [f64; 3]) -> Option<EntityRef> {
     let players = level.online_players(host)?;
     let seen = players.into_iter().filter_map(|player| {
@@ -637,7 +593,6 @@ fn attack(
             own.discard(host);
         }
         Attack::Bite => {
-            // The original's bite does not push.
             let v = target.velocity(host);
             let hurt = target.hurt(
                 host,
@@ -664,22 +619,17 @@ fn attack(
     attack
 }
 
-// The client.
-
-/// The feet of each fire bat the client has, and whether it hangs.
 static SHOWN: Mutex<Vec<([f64; 3], bool)>> = Mutex::new(Vec::new());
-/// Counts the idle sounds of hanging ones: three of four are not played.
+
 static IDLE: AtomicU32 = AtomicU32::new(0);
-/// How far around the viewer they trail smoke.
+
 const SHOWN_RANGE: f64 = 64.0;
 
-/// Whether `at` is in or just around the box of a fire bat with its feet at `feet`.
 fn beside(feet: [f64; 3], at: [f64; 3]) -> bool {
     let [x, y, z] = [0, 1, 2].map(|i| at[i] - feet[i]);
     x.abs() < 1.0 && z.abs() < 1.0 && (-0.8..HEIGHT + 0.8).contains(&y)
 }
 
-/// `client_tick_post`: the smoke and the flame each trails.
 pub fn client_tick(host: &mut dyn ClientHost) {
     static LAST: Mutex<Option<i64>> = Mutex::new(None);
     let viewer = host.local_player().map(|player| player.entity());
@@ -687,7 +637,7 @@ pub fn client_tick(host: &mut dyn ClientHost) {
         lock(&SHOWN).clear();
         return;
     };
-    // Nothing moves while the game is paused.
+
     let now = level.game_time(host);
     if std::mem::replace(&mut *lock(&LAST), now) == now {
         return;
@@ -717,7 +667,6 @@ pub fn client_tick(host: &mut dyn ClientHost) {
     }
 }
 
-/// A place in the middle of the fire bat at `feet`, up to a fifth of a block off.
 fn scatter(feet: [f64; 3], seed: i64) -> [f64; 3] {
     let off = |axis| {
         let [_, a, b] = draws(seed, [axis, 0, 0]);
@@ -728,7 +677,6 @@ fn scatter(feet: [f64; 3], seed: i64) -> [f64; 3] {
     [x + off(0), y + HEIGHT / 2.0 + off(1), z + off(2)]
 }
 
-/// `client_particle_added`: the template's large smoke, which the original's has not.
 pub fn hides_particle(event: &ClientParticleAddedEvent<'_>) -> bool {
     LARGE_SMOKE.get() == Some(&event.options.ty)
         && event.velocity == [0.0; 3]
@@ -737,13 +685,11 @@ pub fn hides_particle(event: &ClientParticleAddedEvent<'_>) -> bool {
             .any(|(feet, _)| beside(*feet, event.position))
 }
 
-/// `play_sound`: no burning sound of the template, and a hanging one is mostly quiet.
 pub fn hush(event: &mut PlaySoundEvent<'_>) {
     let Some(sound) = event.sound.as_ref().filter(|_| event.starting) else {
         return;
     };
     let silent = match sound.identifier.as_str() {
-        // The template plays it half a block off on each axis.
         "minecraft:entity.blaze.burn" => {
             let at = sound.position.map(|v| v - 0.5);
             lock(&SHOWN).iter().any(|(feet, _)| beside(*feet, at))
@@ -762,19 +708,17 @@ pub fn hush(event: &mut PlaySoundEvent<'_>) {
 }
 
 const SKIN: &str = "thaumrust_3:entity/firebat";
-/// The key of the hanging state among the render values.
+
 const HANGS: &str = "thaumrust_3:hangs";
 const FULL_LIGHT: u32 = 0xF0_00F0;
-/// The hurt overlay's red, as a tint.
+
 const HURT: u32 = 0xFF_B3B3;
 const SIZE: f32 = 0.35;
 
-/// `register_entity_renderers`.
 pub fn renderers(event: &mut RegisterEntityRenderersEvent<'_>) {
     event.renderers.register(FIREBAT.into(), Arc::new(Look));
 }
 
-/// `register_entity_render_state_modifiers`.
 pub fn render_states(event: &mut RegisterEntityRenderStateModifiersEvent<'_>) {
     event.modifiers.register(FIREBAT.into(), Arc::new(Perched));
 }
@@ -826,7 +770,6 @@ impl EntityRenderer for Look {
         draw.translate([0.0, bob, 0.0]);
         draw.rotate_about([0.0, 1.0, 0.0], -living.body_rot, [0.0; 3]);
         if living.death_time > 0.0 {
-            // The original turns half round first, so what it turns one way about z goes the other way here.
             draw.rotate_about([0.0, 0.0, 1.0], -tipped(living.death_time), [0.0; 3]);
         }
         draw.scale([size, -size, -size]);
@@ -842,7 +785,6 @@ impl EntityRenderer for Look {
     }
 }
 
-/// How far a dying one has fallen on its side, in degrees.
 fn tipped(death_time: f32) -> f32 {
     let part = (death_time - 1.0).max(0.0) / 20.0 * 1.6;
     part.sqrt().min(1.0) * 90.0
@@ -851,7 +793,6 @@ fn tipped(death_time: f32) -> f32 {
 const RIGHT: [&str; 2] = ["right_wing", "outer_right_wing"];
 const LEFT: [&str; 2] = ["left_wing", "outer_left_wing"];
 
-/// `ModelFireBat` at `age` ticks, its head turned by `yaw` and `pitch` degrees.
 fn posed(hangs: bool, age: f32, yaw: f32, pitch: f32) -> ModelPart {
     static MODEL: OnceLock<ModelPart> = OnceLock::new();
     let mut root = MODEL.get_or_init(build).clone();
@@ -992,7 +933,6 @@ mod tests {
         assert!(!reaches(1.5, 0.6, own, [0.9, 2.7]));
     }
 
-    /// Flies at a far target as the engine moves it: drag and gravity after each step.
     fn cruise(to: [f64; 3]) -> [f64; 3] {
         let mut v = [0.0; 3];
         let mut moved = v;

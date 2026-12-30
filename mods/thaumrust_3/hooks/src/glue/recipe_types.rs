@@ -1,6 +1,3 @@
-//! Glue for the arcane, infusion and crucible recipe types: declares them, has
-//! them sent to the clients, and keeps the [`RecipeBook`] made of them.
-
 use std::sync::{Arc, RwLock};
 
 use mod_api::*;
@@ -8,8 +5,6 @@ use tc::recipes::book::{RecipeBook, TYPES};
 
 type Cache = RwLock<Option<Arc<RecipeBook>>>;
 
-/// The server's and the client's book; `None` until the first look after a
-/// change. In single player both are in one process and can differ.
 static SERVER: Cache = RwLock::new(None);
 static CLIENT: Cache = RwLock::new(None);
 
@@ -20,12 +15,10 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// The recipes in force on the server.
 pub fn server_book(host: &dyn Host) -> Arc<RecipeBook> {
     cached(&SERVER, host)
 }
 
-/// The recipes the server sent this client.
 pub fn client_book(host: &dyn Host) -> Arc<RecipeBook> {
     cached(&CLIENT, host)
 }
@@ -57,18 +50,15 @@ fn forget(cache: &Cache) {
     }
 }
 
-/// For `tags_updated`: the data packs were loaded, or a client joined.
 pub fn data_changed() {
     forget(&SERVER);
     forget(&CLIENT);
 }
 
-/// For `recipes_received`.
 pub fn received() {
     forget(&CLIENT);
 }
 
-/// For `datapack_sync`: the worktable, the altar and the book show recipes.
 pub fn sync(event: &mut DatapackSyncEvent<'_>) {
     event.recipe_types.extend(TYPES.map(str::to_owned));
 }

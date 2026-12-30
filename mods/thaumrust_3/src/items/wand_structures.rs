@@ -1,6 +1,3 @@
-//! What a casting wand makes of blocks in the world, besides the altar and the worktable: the prices, and the
-//! shapes of the infernal furnace and the node magnet (`WandManager`).
-
 use crate::bellows::Facing;
 use crate::crystal_core::{self, PILLARS};
 use crate::infernal_furnace;
@@ -15,14 +12,12 @@ pub const MAGNET_VIS: i32 = 300;
 pub const FURNACE_RESEARCH: &str = "INFERNALFURNACE";
 pub const MAGNET_RESEARCH: &str = "CRYSTALCORE";
 
-/// The colour of the sparkles on a new book, and on each part of a new furnace.
 pub const BOOK_SPARKLE: i8 = 0;
 pub const FURNACE_SPARKLE: i8 = 4;
 
 pub const BOOK: &str = "thaumrust_3:thaumonomicon";
 const TOTEM: &str = "thaumrust_3:obsidian_totem";
 
-/// What a casting wand can make of a block.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Make {
     Book,
@@ -32,7 +27,6 @@ pub enum Make {
 }
 
 impl Make {
-    /// What the block clicked may become or be a part of.
     pub fn of(block: &str) -> Option<Self> {
         match block {
             "minecraft:bookshelf" => Some(Self::Book),
@@ -66,14 +60,13 @@ impl Make {
     }
 }
 
-/// What stands at a place, as far as the shapes care.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cell {
     Air,
     Brick,
     Obsidian,
     Bars,
-    /// A source of lava; flowing lava does not count.
+
     Lava,
     Totem,
     Core,
@@ -81,7 +74,6 @@ pub enum Cell {
 }
 
 impl Cell {
-    /// `source` is asked for lava only.
     pub fn of(block: &str, source: impl FnOnce() -> bool) -> Self {
         match block {
             "minecraft:air" | "minecraft:cave_air" | "minecraft:void_air" => Self::Air,
@@ -96,13 +88,11 @@ impl Cell {
     }
 }
 
-/// The lowest north-west corners of the 3x3x3 cubes that hold `pos`, in the order they are tried.
 pub fn cubes([x, y, z]: Pos) -> impl Iterator<Item = Pos> {
     (x - 2..=x)
         .flat_map(move |x| (y - 2..=y).flat_map(move |y| (z - 2..=z).map(move |z| [x, y, z])))
 }
 
-/// The places in a cube, seen from its corner: layer by layer from below, each row by row from the north-west.
 fn places() -> impl Iterator<Item = Pos> {
     (0..3).flat_map(|y| (0..3).flat_map(move |z| (0..3).map(move |x| [x, y, z])))
 }
@@ -111,8 +101,6 @@ fn add(a: Pos, b: Pos) -> Pos {
     std::array::from_fn(|i| a[i] + b[i])
 }
 
-/// The side the bars are on, if the cube at `first` is an unlit infernal furnace: nether brick in the edges'
-/// corners, obsidian between them, lava in the middle, nothing above it, and bars for one obsidian around it.
 pub fn furnace_front(first: Pos, look: impl Fn(Pos) -> Cell) -> Option<Facing> {
     let mut front = None;
     for at in places() {
@@ -138,7 +126,6 @@ pub fn furnace_front(first: Pos, look: impl Fn(Pos) -> Cell) -> Option<Facing> {
     front
 }
 
-/// The 26 parts of the furnace at `first` with the state of each. The place above the lava stays open.
 pub fn furnace_parts(first: Pos, front: Facing) -> Vec<(Pos, String)> {
     let bars = front.from([1, 1, 1], 1);
     places()
@@ -161,8 +148,6 @@ pub fn furnace_parts(first: Pos, front: Facing) -> Vec<(Pos, String)> {
         .collect()
 }
 
-/// Where the core is, if the cube at `first` is a node magnet: the core in the middle of the top, a pillar of two
-/// totems under each corner, and nothing else at all.
 pub fn magnet_core(first: Pos, look: impl Fn(Pos) -> Cell) -> Option<Pos> {
     let core = add(first, [1, 2, 1]);
     let whole = places().all(|at| {
@@ -190,7 +175,6 @@ mod tests {
         |pos| world.get(&pos).copied().unwrap_or(Cell::Air)
     }
 
-    /// Layers from below, each from the north.
     fn build(layers: [[&str; 3]; 3]) -> HashMap<Pos, Cell> {
         let mut world = HashMap::new();
         for (y, layer) in (0..).zip(layers) {
@@ -245,7 +229,7 @@ mod tests {
             assert_eq!(found, None, "{middle:?}");
         }
         let good = ["NBN", "OLO", "NON"];
-        // Bars belong in the middle layer, and the top must be open.
+
         let low = build([["NBN", "OOO", "NON"], ["NON", "OLO", "NON"], TOP]);
         assert_eq!(furnace_front(FIRST, look(&low)), None);
         let closed = build([BOTTOM, good, BOTTOM]);

@@ -1,5 +1,3 @@
-//! Research: the entries and the list of them.
-
 pub mod book;
 pub mod entries_a;
 pub mod entries_b;
@@ -14,7 +12,6 @@ pub mod notes;
 use entry::{Entry, Metal};
 use list::ResearchList;
 
-/// Every research of the mod.
 pub const TABLES: [&[Entry]; 4] = [
     entries_a::ENTRIES,
     entries_b::ENTRIES,
@@ -22,7 +19,6 @@ pub const TABLES: [&[Entry]; 4] = [
     entries_d::ENTRIES,
 ];
 
-/// The research list of a game that has these metals of other mods.
 pub fn research_list(found: &[Metal]) -> ResearchList {
     ResearchList::build(&TABLES, found).expect("the tables are checked by a test")
 }
@@ -51,7 +47,6 @@ mod tests {
         )))
     }
 
-    /// The mod's own recipe files of the three types, by path.
     fn recipe_files() -> Vec<(String, Value)> {
         let mut folders = vec![in_mod("content/data/thaumrust_3/recipe")];
         let mut files = Vec::new();
@@ -128,7 +123,7 @@ mod tests {
                 assert!(list.get(book.reference_of(item)).is_some(), "{item}");
             }
         }
-        // A recipe left over names a research that is not in the list.
+
         let locked = book.grid_recipes().filter(|r| !r.research().is_empty());
         assert_eq!(grid, locked.count());
         assert_eq!(crucible, book.crucible_recipes().len());

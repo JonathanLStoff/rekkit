@@ -1,7 +1,3 @@
-//! Greatwood and silverwood saplings (`BlockCustomPlant` 0 and 1): the soil and light they need, how often they grow,
-//! and what a silverwood costs. The trees are those of [`tree_shape`](crate::worldgen::tree_shape); what stays of a
-//! sapling in too little light is [`stays`](crate::magical_flowers::stays), as for the flowers. Nothing is saved.
-
 use rekkit_core::util::XorShift64;
 
 use crate::worldgen::silverwood::SILVERWOOD;
@@ -13,14 +9,12 @@ pub enum Sapling {
     Silverwood,
 }
 
-/// What a sapling stands on. A tree wants grass or dirt, so on farmland it only waits.
 pub const SOILS: [&str; 3] = [
     "minecraft:grass_block",
     "minecraft:dirt",
     "minecraft:farmland",
 ];
 
-/// The light the block above a sapling needs, the sky's as dark as it is at that time.
 pub const LIGHT_TO_GROW: i32 = 9;
 
 impl Sapling {
@@ -33,7 +27,6 @@ impl Sapling {
         }
     }
 
-    /// One random tick in this many grows it.
     pub fn growth_odds(self) -> i32 {
         match self {
             Self::Greatwood => 25,
@@ -49,22 +42,18 @@ impl Sapling {
     }
 }
 
-/// Whether there is light enough to grow, by the lamps' and the sky's light above the sapling.
 pub fn bright_enough(lamps: i32, sky: i32, sky_darken: i32) -> bool {
     lamps.max(sky - sky_darken) >= LIGHT_TO_GROW
 }
 
-/// The level of the pure node a silverwood makes.
 pub fn node_level(rng: &mut XorShift64) -> i32 {
     50 + rng.below(50) as i32
 }
 
-/// The vis a silverwood costs: half as much again as its node gets.
 pub fn silverwood_cost(node_level: i32) -> i32 {
     node_level * 3 / 2
 }
 
-/// Where the node of a silverwood is: in the middle of the block above the sapling's place.
 pub fn node_place([x, y, z]: [i32; 3]) -> [f64; 3] {
     [x, y + 1, z].map(|at| f64::from(at) + 0.5)
 }
@@ -97,7 +86,7 @@ mod tests {
         assert!(bright_enough(9, 0, 0));
         assert!(!bright_enough(8, 0, 0));
         assert!(bright_enough(0, 15, 0));
-        // At midnight the sky is darkened by 11.
+
         assert!(!bright_enough(8, 15, 11));
         assert!(bright_enough(9, 15, 11));
     }
@@ -116,7 +105,6 @@ mod tests {
 
     #[test]
     fn no_tree_grows_from_farmland() {
-        // Farmland is neither grass nor dirt, so the tree is told `Other` there.
         for sapling in Sapling::ALL {
             for seed in 0..50 {
                 let over = |ground: Here| {

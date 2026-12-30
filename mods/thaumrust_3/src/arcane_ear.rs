@@ -1,19 +1,15 @@
-//! The arcane ear (`TileSensor`): its note, the instrument it listens for, and its redstone count.
-
 pub const BLOCK: &str = "thaumrust_3:arcane_ear";
-/// Notes of a note block; the click after the last starts again at 0.
+
 pub const NOTES: u8 = 25;
-/// How long it gives redstone after its note, in ticks.
+
 pub const SIGNAL_TICKS: i32 = 10;
-/// Its redstone, on every side.
+
 pub const POWER: i32 = 15;
-/// How loud it plays.
+
 pub const VOLUME: f32 = 3.0;
-/// 64 blocks, squared.
+
 const RANGE_SQUARED: i64 = 4096;
 
-/// The instruments a block below can give, by the name of the note block's property. The saved tone is the
-/// place in this list; the original's five come first, in its order.
 pub const INSTRUMENTS: [&str; 20] = [
     "harp",
     "basedrum",
@@ -37,13 +33,11 @@ pub const INSTRUMENTS: [&str; 20] = [
     "trumpet_weathered",
 ];
 
-/// The tone of an instrument; none for a mob head's, which no block below gives.
 pub fn tone_of(instrument: &str) -> Option<u8> {
     let at = INSTRUMENTS.iter().position(|name| *name == instrument)?;
     u8::try_from(at).ok()
 }
 
-/// The sound of a tone, as a note block plays it.
 pub fn sound(tone: u8) -> String {
     let name = INSTRUMENTS.get(usize::from(tone)).unwrap_or(&"harp");
     format!("minecraft:block.note_block.{name}")
@@ -53,7 +47,6 @@ pub fn pitch(note: u8) -> f32 {
     ((f32::from(note) - 12.0) / 12.0).exp2()
 }
 
-/// What the block entity keeps. The redstone count is not part of it: it is not saved.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Ear {
     pub note: u8,
@@ -61,15 +54,13 @@ pub struct Ear {
 }
 
 impl Ear {
-    /// A right-click.
     pub fn raise(&mut self) {
         self.note = (self.note + 1) % NOTES;
     }
 
-    /// Whether the ear at `pos` answers to `played`.
     pub fn hears(self, pos: [i32; 3], played: &Played) -> bool {
         let near = |i: usize| i64::from(pos[i]) - i64::from(played.pos[i]);
-        // Farther than the range on one axis is too far, and cannot overflow the sum.
+
         let within = (0..3).all(|i| near(i).abs() <= 64);
         within
             && (0..3).map(|i| near(i).pow(2)).sum::<i64>() <= RANGE_SQUARED
@@ -78,7 +69,6 @@ impl Ear {
     }
 }
 
-/// A note block that played.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Played {
     pub pos: [i32; 3],
@@ -86,7 +76,6 @@ pub struct Played {
     pub note: u8,
 }
 
-/// The redstone count after one more tick.
 pub fn count(left: i32, heard: bool) -> i32 {
     if heard {
         SIGNAL_TICKS
@@ -95,8 +84,6 @@ pub fn count(left: i32, heard: bool) -> i32 {
     }
 }
 
-/// The tone that `block` gives a note block above it. The engine tells no mod a block's instrument, so this
-/// follows the game's tags, and names where they do not say it.
 pub fn tone_below(block: &str, in_tag: impl Fn(&str) -> bool) -> u8 {
     tone_of(instrument_below(block, in_tag)).unwrap_or(0)
 }
@@ -117,7 +104,6 @@ const WOOD_TAGS: [&str; 13] = [
     "minecraft:beehives",
 ];
 
-/// Blocks for the pickaxe that are a harp all the same, by the end of their names.
 const NOT_STONE: [&str; 32] = [
     "rail",
     "iron_door",
@@ -205,11 +191,11 @@ fn instrument_below(block: &str, in_tag: impl Fn(&str) -> bool) -> &'static str 
     if let Some(trumpet) = trumpet(name) {
         return trumpet;
     }
-    // The block itself, its bricks and what is made of them.
+
     if name.starts_with("packed_ice") {
         return "chime";
     }
-    // Stone with silverfish in it is no stone.
+
     if name.starts_with("infested_") {
         return "harp";
     }
@@ -235,7 +221,6 @@ fn instrument_below(block: &str, in_tag: impl Fn(&str) -> bool) -> &'static str 
     if stone { "basedrum" } else { "harp" }
 }
 
-/// Full copper and what is cut from it, by its age; not its bars, bulbs, doors and the like.
 fn trumpet(name: &str) -> Option<&'static str> {
     let name = name.strip_prefix("waxed_").unwrap_or(name);
     let ages = [
@@ -259,7 +244,6 @@ fn trumpet(name: &str) -> Option<&'static str> {
     copper.then_some(trumpet)
 }
 
-/// Another mod's block, by its tool as the original went by material.
 fn by_tool(in_tag: impl Fn(&str) -> bool) -> &'static str {
     if in_tag("minecraft:mineable/pickaxe") {
         "basedrum"
@@ -350,7 +334,6 @@ mod tests {
         assert_eq!(below("minecraft:air", &[]), "harp");
     }
 
-    /// Each as in the game's own data (26.4.1) for the note block, where neither the tool nor a tag says it.
     #[test]
     fn the_instruments_are_the_games_own() {
         for (instrument, names) in [

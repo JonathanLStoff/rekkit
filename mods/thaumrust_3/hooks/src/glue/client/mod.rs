@@ -1,5 +1,3 @@
-//! Glue for the client: HUDs, held items, particles and screens.
-
 pub mod aspect_icon;
 pub mod glow;
 pub mod goggles_hud;
@@ -18,7 +16,6 @@ pub mod wand_hud;
 
 use mod_api::Registrar;
 
-/// Calls every client module's `register`.
 pub fn register(r: &mut dyn Registrar) {
     goggles_hud::register(r);
     held_notes::register(r);

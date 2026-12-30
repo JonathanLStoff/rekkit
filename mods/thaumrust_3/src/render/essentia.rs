@@ -1,6 +1,3 @@
-//! How the crucible's fluid, the essentia in a warded jar or an alembic and the brain in a jar are drawn at a moment
-//! (`TileCrucibleRenderer`, `BlockCrucibleRenderer`, `TileJarRenderer`, `ModelJar`, `ModelBrain`).
-
 use super::devices::Cuboid;
 use crate::alembic::{self, Alembic};
 use crate::crucible::Crucible;
@@ -15,33 +12,22 @@ const fn cuboid(sheet: [i32; 2], origin: [f32; 3], size: [f32; 3], pivot: [f32; 
     }
 }
 
-// The crucible.
-
-/// How high the water stands, in blocks. Only a full crucible shows any.
 pub fn water_height(crucible: &Crucible) -> Option<f32> {
     crucible.is_full().then(|| crucible.fluid_height())
 }
 
-/// A box in blocks (two corners) that is only the water's surface: too thin for its sides to be seen. It reaches
-/// over the walls, which hide it until it runs over.
 pub fn water_surface(height: f32) -> [f32; 6] {
     [0.0, height - 0.0005, 0.0, 1.0, height, 1.0]
 }
 
-// The alembic.
-
-/// The light its essentia is drawn in wherever it stands, packed as in `liquid_light`.
 pub const ALEMBIC_LIGHT: u32 = SHINE << 8;
 
-/// The essentia in an alembic: two corners in texels of the block, and its colour. None in an empty one.
 pub fn alembic_liquid(alembic: &Alembic) -> Option<([[f32; 3]; 2], u32)> {
     let (aspect, amount) = alembic.contents()?;
     let level = amount as f32 / alembic::CAPACITY as f32 * 9.0;
     let corners = [[4.4, 4.0, 4.4], [11.6, 4.0 + level, 11.6]];
     Some((corners, aspect.color()))
 }
-
-// The jar. Its model stands on the origin, y down: a half turn about x puts it upright.
 
 pub const JAR_SHEET: [u32; 2] = [64, 32];
 pub const GLASS: Cuboid = cuboid([0, 0], [-5.0, -12.0, -5.0], [10.0, 12.0, 10.0], [0.0; 3]);
@@ -51,15 +37,13 @@ pub const LID: Cuboid = cuboid(
     [6.0, 2.0, 6.0],
     [0.0, -14.0, 0.0],
 );
-/// What the brain swims in, on a sheet of the jar's size.
+
 pub const BRINE: Cuboid = cuboid([0, 0], [-4.0, -11.0, -4.0], [8.0, 10.0, 8.0], [0.0; 3]);
 
-/// Where the jar stands in its block. A tilted one is lifted, so that its edge stays out of the ground.
 pub fn jar_at([x, z]: [f32; 2]) -> [f32; 3] {
     [0.5, 0.01 + x.abs().max(z.abs()) / 150.0, 0.5]
 }
 
-/// The essentia: two corners in texels of the upright block, and its colour. None in an empty jar.
 pub fn liquid(jar: &Jar) -> Option<([[f32; 3]; 2], u32)> {
     let (aspect, amount) = jar.contents()?;
     let level = amount as f32 / CAPACITY as f32 * 10.0;
@@ -67,11 +51,8 @@ pub fn liquid(jar: &Jar) -> Option<([[f32; 3]; 2], u32)> {
     Some((corners, aspect.color()))
 }
 
-/// The light of essentia itself, 16 times the blocks'.
 const SHINE: u32 = 200;
 
-/// Essentia shines a little where no sky light comes in. The light is 16 times the sky's in the low byte and 16
-/// times the blocks' in the next; the original compares one number with the sky's on top.
 pub fn liquid_light(light: u32) -> u32 {
     let (sky, blocks) = (light & 0xFF, (light >> 8) & 0xFF);
     if sky > 0 {
@@ -81,22 +62,18 @@ pub fn liquid_light(light: u32) -> u32 {
     }
 }
 
-// The brain, in the jar's frame.
-
 pub const BRAIN_SHEET: [u32; 2] = [128, 64];
 pub const BRAIN: Cuboid = cuboid([0, 0], [0.0; 3], [12.0, 10.0, 16.0], [-6.0, 8.0, -8.0]);
 pub const CEREBELLUM: Cuboid = cuboid([64, 0], [0.0; 3], [8.0, 3.0, 7.0], [-4.0, 18.0, 0.0]);
 pub const STEM: Cuboid = cuboid([0, 32], [0.0; 3], [2.0, 6.0, 2.0], [-1.0, 18.0, -2.0]);
-/// Radians about x.
+
 pub const STEM_TURN: f32 = 0.408_964_7;
 pub const BRAIN_SCALE: f32 = 0.4;
 
-/// How far the brain is moved along y (down) at a time in ticks: it bobs by 0.06.
 pub fn brain_shift(ticks: f64) -> f32 {
     (ticks / 14.0).sin() as f32 * 0.03 + 0.03 - 0.8
 }
 
-/// Degrees about y for a brain that looks to `turn` (radians).
 pub fn brain_turn(turn: f32) -> f32 {
     turn.to_degrees() - 90.0
 }
@@ -117,7 +94,6 @@ mod tests {
         crucible
     }
 
-    /// The lowest and highest point of an upright part of the jar, in texels above its foot.
     fn heights(part: Cuboid) -> [f32; 2] {
         let top = part.pivot[1] + part.origin[1];
         [-(top + part.size[1]), -top]

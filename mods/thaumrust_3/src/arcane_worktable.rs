@@ -1,28 +1,21 @@
-//! Arcane worktable (`TileArcaneWorkbench`, `TileMagicWorkbench`, `ContainerArcaneWorkbench`): its slots, which
-//! result it shows, where a shift-click goes and how the wand on it charges.
-
 use std::ops::Range;
 
 use crate::items::wand_vis::{self, CastingWand, Charge, Payment};
 
 pub const BLOCK: &str = "thaumrust_3:arcane_worktable";
-/// The plain table, which a casting wand turns into a worktable.
+
 pub const TABLE: &str = "thaumrust_3:table";
 
-/// The block's slots, in the order of the menu (the original's tile has the grid first).
 pub const SLOTS: usize = 11;
 pub const OUTPUT: usize = 0;
 pub const WAND: usize = 1;
 pub const GRID: Range<usize> = 2..SLOTS;
 
-/// The screen: its size, and where the player's inventory starts.
 pub const SCREEN: [f32; 2] = [176.0, 176.0];
 pub const INVENTORY: [f32; 2] = [8.0, 94.0];
 
-/// The sound of a wand put on a table: its name, volume and pitch.
 pub const WAND_SOUND: (&str, f32, f32) = ("minecraft:block.lever.click", 0.15, 0.5);
 
-/// Where the slots are on the screen, in index order.
 pub fn places() -> Vec<[f32; 2]> {
     let grid = (0u8..3).flat_map(|row| (0u8..3).map(move |col| [col, row]));
     let grid = grid.map(|[col, row]| [30.0 + 18.0 * f32::from(col), 17.0 + 18.0 * f32::from(row)]);
@@ -32,7 +25,6 @@ pub fn places() -> Vec<[f32; 2]> {
         .collect()
 }
 
-/// Whether a player may put the item into one of the block's slots.
 pub fn accepts(slot: usize, item: &str) -> bool {
     match slot {
         OUTPUT => false,
@@ -41,18 +33,13 @@ pub fn accepts(slot: usize, item: &str) -> bool {
     }
 }
 
-/// A result the table offers.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Offer<T> {
     pub made: T,
-    /// The vis on the wand after the craft; None if the craft leaves the wand alone.
+
     pub wand_left: Option<i32>,
 }
 
-/// The result: what vanilla makes of the grid, else the arcane one if a wand lies there that can pay it.
-///
-/// `wand` is None without a casting wand, else its vis entry. `arcane` gives the arcane result and its cost for
-/// this player, discounts taken off.
 pub fn choose<T>(
     vanilla: Option<T>,
     wand: Option<Option<i32>>,
@@ -76,19 +63,15 @@ pub fn choose<T>(
     }
 }
 
-/// Where a shift-click on a slot of the menu moves its stack.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Route {
-    /// Craft as long as the same result comes and all of it fits into these slots of the player, in this order.
     Craft(Vec<u32>),
-    /// Into these slots of the player, in this order.
+
     Player(Vec<u32>),
-    /// Onto the wand's slot, if that is empty.
+
     Wand,
 }
 
-/// `ContainerArcaneWorkbench#b`. `slot` counts the block's slots, the main inventory, then the hotbar. A wand goes to
-/// its slot from the main inventory only.
 pub fn route(slot: usize, is_wand: bool) -> Option<Route> {
     const MAIN: Range<u32> = 9..36;
     const HOTBAR: Range<u32> = 0..9;
@@ -102,7 +85,6 @@ pub fn route(slot: usize, is_wand: bool) -> Option<Route> {
     }
 }
 
-/// The player's own number of a menu slot; None for the block's slots and past the end.
 pub fn player_slot(slot: usize) -> Option<u32> {
     let own = match slot {
         11..38 => slot - 11 + 9,
@@ -112,25 +94,20 @@ pub fn player_slot(slot: usize) -> Option<u32> {
     u32::try_from(own).ok()
 }
 
-/// One tick of a wand with `vis` on the table (`TileMagicWorkbench#g`), at the wand's own interval.
 pub fn charge(wand: CastingWand, vis: Option<i32>, time: i64) -> Charge {
-    // Every interval divides 70, so the wrap is not noticed.
     let age = i32::try_from(time.rem_euclid(70)).unwrap_or(0);
     wand.charge(vis, age)
 }
 
-/// The players who look into one table, the last to open it at the end: the result is made for that one.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Viewers(Vec<u128>);
 
 impl Viewers {
-    /// Opened it, now.
     pub fn opened(&mut self, player: u128) {
         self.left(player);
         self.0.push(player);
     }
 
-    /// Still has it open; keeps their place.
     pub fn seen(&mut self, player: u128) {
         if !self.0.contains(&player) {
             self.0.push(player);
@@ -202,10 +179,10 @@ mod tests {
         assert_eq!(left(Some(Some(14)), false), Some(Some(9)));
         assert_eq!(left(Some(Some(5)), false), Some(Some(0)));
         assert_eq!(left(Some(Some(4)), false), None);
-        // A wand that never had vis, and no wand.
+
         assert_eq!(left(Some(None), false), None);
         assert_eq!(left(None, false), None);
-        // A creative player needs the vis but keeps it.
+
         assert_eq!(left(Some(Some(5)), true), Some(Some(5)));
         assert_eq!(left(Some(Some(4)), true), None);
         assert_eq!(choose::<()>(None, Some(Some(50)), false, || None), None);

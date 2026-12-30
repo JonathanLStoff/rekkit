@@ -1,5 +1,3 @@
-//! Every name a player can see has an entry in the language file: the game shows the raw key of one that has none.
-
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 
@@ -15,7 +13,6 @@ fn json(file: &Path) -> Value {
     serde_json::from_str(&text).unwrap_or_else(|e| panic!("{}: {e}", file.display()))
 }
 
-/// The JSON files under a folder, at any depth; none when the mod has no such folder.
 fn files(folder: &Path) -> Vec<PathBuf> {
     let mut found = Vec::new();
     for entry in std::fs::read_dir(folder).into_iter().flatten() {
@@ -29,7 +26,6 @@ fn files(folder: &Path) -> Vec<PathBuf> {
     found
 }
 
-/// The names of the files of one registry.
 fn ids(folder: &str) -> Vec<String> {
     let files = files(&path(&format!("{DATA}/{folder}")));
     let stems = files.iter().map(|file| file.file_stem().unwrap());
@@ -38,7 +34,6 @@ fn ids(folder: &str) -> Vec<String> {
         .collect()
 }
 
-/// Every string under one of these fields, at any depth.
 fn strings(value: &Value, fields: &[&str], found: &mut Vec<String>) {
     match value {
         Value::Object(object) => {
@@ -56,7 +51,6 @@ fn strings(value: &Value, fields: &[&str], found: &mut Vec<String>) {
     }
 }
 
-/// The profession the hooks register; no data file has it.
 fn wizard() -> String {
     let code = std::fs::read_to_string(path("hooks/src/glue/worldgen/villager.rs")).unwrap();
     let (_, rest) = code.split_once("const WIZARD: &str = \"").expect("WIZARD");
@@ -91,7 +85,7 @@ fn every_name_a_player_sees_is_in_the_language_file() {
     for file in files(&path("content")) {
         strings(&json(&file), &["translate", "subtitle"], &mut written);
     }
-    // A key of the game's own is in the game's language file.
+
     keys.extend(written.into_iter().filter(|key| !key.contains("minecraft")));
 
     let lang = json(&path(LANG));

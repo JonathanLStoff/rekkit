@@ -1,10 +1,3 @@
-//! The Thaumonomicon's window: the research map (`GuiResearchWindow`), and which research's pages are open over it.
-//! The map's rules are in `tc::thaumonomicon_map`. Client only.
-//!
-//! - The book opens the map with [`open`].
-//! - A click on a finished research opens its pages: [`page`] names it from then on, and this module draws nothing
-//!   and leaves the mouse alone. The pages' own module draws them. Escape there goes back to the map, from here.
-
 use super::research_popup::take_last_learnt;
 use crate::glue::named_item::{first_of, named_item};
 use crate::glue::research::{client_known, list};
@@ -20,30 +13,29 @@ use tc::thaumonomicon_map::{self as map, Limits, Map, Tip};
 
 const WINDOW: &str = "thaumrust_3:gui/gui_research";
 const BACKGROUND: &str = "thaumrust_3:gui/gui_researchback";
-/// The background's picture has 4 pixels to a unit of the original's.
+
 const BACKGROUND_SCALE: i32 = 4;
 const ICONS: &str = "thaumrust_3:gui/ss_research";
-/// The enchanting table's letters.
+
 const GALACTIC: &str = "minecraft:alt";
-/// Behind any window of the original's time, from top to bottom.
+
 const DIMMED: [u32; 2] = [0xC010_1010, 0xD010_1010];
 
 const ESCAPE: &str = "key.keyboard.escape";
-/// The inventory key closes the window too. The engine does not tell a mod which one it is: the default.
+
 const INVENTORY: &str = "key.keyboard.e";
 const LEFT: i32 = 0;
 
 struct Window {
     map: Map,
-    /// The left mouse button is down.
+
     held: bool,
     page: Option<&'static Entry>,
-    /// Its top left corner when it was last drawn: the mouse hooks are not told the size of the GUI.
+
     origin: Option<[i32; 2]>,
 }
 
 impl Window {
-    /// The mouse from the window's corner, while the map is up and was drawn.
     fn mouse(&self, mouse: [f32; 2]) -> Option<[i32; 2]> {
         let origin = self.origin.filter(|_| self.page.is_none())?;
         Some(mouse_in(origin, mouse))
@@ -51,11 +43,10 @@ impl Window {
 }
 
 struct State {
-    /// Asked for since the last tick.
     opening: bool,
     closing: bool,
     window: Option<Window>,
-    /// The column and row at which the map was closed.
+
     last: [i32; 2],
 }
 
@@ -82,7 +73,6 @@ fn is_open(host: &dyn ClientHost) -> bool {
 }
 
 impl State {
-    /// The map goes away, for the pages or for good. What was learnt while it was open does not move it.
     fn leave_map(&mut self) {
         if let Some(window) = &self.window {
             self.last = window.map.cell();
@@ -91,17 +81,14 @@ impl State {
     }
 }
 
-/// Opens the map at the next client tick, at the research finished last or else where it was closed.
 pub fn open() {
     state().opening = true;
 }
 
-/// The research whose pages are open.
 pub fn page() -> Option<&'static Entry> {
     state().window.as_ref()?.page
 }
 
-/// The host is never called with the state locked: opening a screen runs hooks.
 pub fn client_tick(host: &mut dyn ClientHost) {
     let (opening, closing) = {
         let mut state = state();
@@ -140,7 +127,6 @@ pub fn client_tick(host: &mut dyn ClientHost) {
     }
 }
 
-/// The window's top left corner in a GUI of this size.
 fn origin([width, height]: [f32; 2]) -> [i32; 2] {
     [
         (width as i32 - map::SIZE[0]) / 2,
@@ -148,7 +134,6 @@ fn origin([width, height]: [f32; 2]) -> [i32; 2] {
     ]
 }
 
-/// The mouse from the window's corner, in whole pixels.
 fn mouse_in(origin: [i32; 2], mouse: [f32; 2]) -> [i32; 2] {
     [0, 1].map(|axis| mouse[axis].floor() as i32 - origin[axis])
 }
@@ -168,7 +153,6 @@ pub fn mouse_pressed(host: &dyn ClientHost, event: &ScreenMouseButtonPressedPreE
     let nodes = map::nodes(&list, &known, window.map.offset(1.0), now_ms());
     let pointed = map::pointed(&nodes, mouse);
     if let Some(entry) = pointed.filter(|entry| known.contains(entry.key)) {
-        // Every entry has pages, which the tests of `tc::research::book` prove. Any button opens them.
         window.page = Some(entry);
         state.leave_map();
     } else if event.button == LEFT {
@@ -178,7 +162,6 @@ pub fn mouse_pressed(host: &dyn ClientHost, event: &ScreenMouseButtonPressedPreE
     true
 }
 
-/// The mouse moved with a button down.
 pub fn mouse_dragged(host: &dyn ClientHost, screen: &ScreenView<'_>) -> bool {
     if !is_open(host) {
         return false;
@@ -200,7 +183,6 @@ pub fn mouse_released(
     host: &dyn ClientHost,
     event: &ScreenMouseButtonReleasedPreEvent<'_>,
 ) -> bool {
-    // A quick drag may end before the next frame.
     let ours = mouse_dragged(host, event.screen);
     if event.button == LEFT
         && let Some(window) = &mut state().window
@@ -211,7 +193,6 @@ pub fn mouse_released(
     ours
 }
 
-/// Escape and the inventory key go back from the pages to the map, and close the map.
 pub fn key_pressed(host: &dyn ClientHost, event: &ScreenKeyPressedPreEvent<'_>) -> bool {
     if !is_open(host) || ![ESCAPE, INVENTORY].contains(&event.key) {
         return false;
@@ -220,7 +201,7 @@ pub fn key_pressed(host: &dyn ClientHost, event: &ScreenKeyPressedPreEvent<'_>) 
     let Some(window) = &mut state.window else {
         return false;
     };
-    // A key held down counts once.
+
     if !event.repeat {
         if window.page.take().is_some() {
             window.map = window.map.reopened();
@@ -315,7 +296,6 @@ pub fn draw(host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
     }
 }
 
-/// The item that stands for a research. The nuggets of a metal are those of a mod that is there.
 pub fn icon_item(host: &dyn ClientHost, entry: &Entry) -> Option<ItemStack> {
     let Icon::Item(id) = entry.icon else {
         return None;
@@ -356,7 +336,7 @@ fn draw_tip(
         letters(Tip::MISSING.to_owned(), false)
     };
     let body = host.text_split(&body, width).unwrap_or_default();
-    // An empty text takes a line too.
+
     let lines = body.len().max(1) as i32;
 
     let [left, top, wide, high] = tip.area(width, lines);

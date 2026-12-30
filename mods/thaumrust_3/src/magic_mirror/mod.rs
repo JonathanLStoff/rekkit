@@ -1,8 +1,3 @@
-//! Magic mirror (`TileMirror`, `BlockMirrorItem`): the link between two mirrors, on the block and on the item.
-//!
-//! The rules see the world through [`Mirrors`], so that they hold across dimensions and can be tested without
-//! a game. `transport` is what goes through a linked pair.
-
 pub mod transport;
 
 use std::collections::HashMap;
@@ -10,13 +5,12 @@ use std::collections::HashMap;
 use serde::{Deserialize, Serialize};
 
 pub const BLOCK: &str = "thaumrust_3:magic_mirror";
-/// The state property that shows a mirror as linked. The truth is in [`Mirror`].
+
 pub const LINKED: &str = "linked";
-/// On making a linked mirror: sound, volume, pitch.
+
 pub const LINK_SOUND: (&str, f32, f32) = ("thaumrust_3:jar", 1.0, 2.0);
 pub const ALREADY_LINKED: &str = "That mirror is already linked to a valid destination.";
 
-/// Where a mirror hangs.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Place {
     pub dimension: String,
@@ -38,7 +32,6 @@ impl Place {
         [self.pos[0] >> 4, self.pos[2] >> 4]
     }
 
-    /// The entries of a linked item's custom data.
     pub fn to_item(&self) -> HashMap<String, String> {
         let pos = POS_KEYS.iter().zip(self.pos);
         let mut data: HashMap<_, _> = pos
@@ -48,7 +41,6 @@ impl Place {
         data
     }
 
-    /// The link an item carries, if any.
     pub fn from_item(data: &HashMap<String, String>) -> Option<Self> {
         let mut pos = [0; 3];
         for (at, key) in pos.iter_mut().zip(POS_KEYS) {
@@ -57,7 +49,6 @@ impl Place {
         Some(Self::new(data.get(DIMENSION_KEY)?, pos))
     }
 
-    /// The line in the tooltip of an item with this link.
     pub fn tooltip(&self) -> String {
         let [x, y, z] = self.pos;
         format!(
@@ -67,7 +58,6 @@ impl Place {
     }
 }
 
-/// The name of a dimension as the original shows it; for one of another mod, made from its id.
 pub fn dimension_name(id: &str) -> String {
     match id {
         "minecraft:overworld" => "Overworld".into(),
@@ -85,36 +75,28 @@ pub fn dimension_name(id: &str) -> String {
     }
 }
 
-/// What a placed mirror saves.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Mirror {
-    /// The other mirror, as long as this one takes itself for linked.
     pub link: Option<Place>,
-    /// Items passed since the last vis was paid.
+
     pub item_count: i32,
 }
 
-/// What is at a place.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Found {
-    /// Its dimension or chunk cannot be had now, so nothing is known.
     Unreachable,
-    /// No mirror.
+
     Nothing,
     Mirror(Mirror),
 }
 
-/// The mirrors of all dimensions.
 pub trait Mirrors {
-    /// Loads the chunk if need be.
     fn get(&mut self, at: &Place) -> Found;
     fn is_loaded(&self, at: &Place) -> bool;
-    /// Saves a mirror that `get` found, and shows it to the players.
+
     fn set(&mut self, at: &Place, mirror: &Mirror);
 }
 
-/// The partner of the mirror at `here` if it is there and points back (`isLinkValid`). A broken link is
-/// forgotten; one into a dimension that cannot be had now stays, but is not valid.
 pub fn valid_link(world: &mut impl Mirrors, here: &Place) -> Option<Place> {
     let Found::Mirror(mut mirror) = world.get(here) else {
         return None;
@@ -131,14 +113,11 @@ pub fn valid_link(world: &mut impl Mirrors, here: &Place) -> Option<Place> {
     }
 }
 
-/// Links the mirror just placed at `here` with the one its item names, both ways (`restoreLink`), unless that
-/// one is gone or has a valid link by now. True if they are linked.
 pub fn restore(world: &mut impl Mirrors, here: &Place, link: &Place) -> bool {
     if !matches!(world.get(link), Found::Mirror(_)) || valid_link(world, link).is_some() {
         return false;
     }
     for (at, to) in [(link, here), (here, link)] {
-        // Read again: the check may have changed it, and both may be the same one.
         let Found::Mirror(mut mirror) = world.get(at) else {
             return false;
         };
@@ -148,8 +127,6 @@ pub fn restore(world: &mut impl Mirrors, here: &Place, link: &Place) -> bool {
     true
 }
 
-/// Unlinks the partner of a broken mirror (`invalidateLink`). One in a chunk that is not loaded finds out by
-/// itself when it is next used.
 pub fn unlink(world: &mut impl Mirrors, link: &Place) {
     if !world.is_loaded(link) {
         return;
@@ -217,7 +194,6 @@ mod tests {
     fn places() -> [Place; 3] {
         [
             Place::new(OVERWORLD, [1, 64, -3]),
-            // The same numbers in another dimension are another place.
             Place::new(NETHER, [1, 64, -3]),
             Place::new(OVERWORLD, [-17, 70, 33]),
         ]

@@ -1,5 +1,3 @@
-//! Recipes: arcane, infusion and crucible matching, and the loaded recipes.
-
 pub mod arcane;
 pub mod bonus;
 pub mod book;

@@ -1,5 +1,3 @@
-//! Aspects: the aspects, lists of them and the object table.
-
 pub mod aspect;
 pub mod bonus;
 pub mod derive;

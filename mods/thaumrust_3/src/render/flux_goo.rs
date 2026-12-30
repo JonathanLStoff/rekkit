@@ -1,49 +1,38 @@
-//! The surface of flux goo (`BlockFluxGooRenderer`): like a fluid's, each corner as high as the highest of the
-//! four cells round it.
-
 use crate::flux_goo::FULL;
 
 pub const SPRITE: &str = "thaumrust_3:block/flux_goo_all";
 
-/// How far faces are drawn inside the cell, so that they do not flicker against the block beside it.
 const INSET: f32 = 0.001;
 
-/// What the goo's faces depend on in a cell.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cell {
-    /// Goo of so many layers. Clay counts as one layer, wherever it is: the original looks at the material,
-    /// and it gave goo that of clay.
     Goo(u8),
-    /// It hides the goo's sides and bottom though one sees through it.
+
     Ice,
-    /// An opaque full block.
+
     Opaque,
-    /// Anything else.
+
     Open,
 }
 
-/// One face of the goo, in blocks from the cell's lowest corner.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Face {
-    /// Counter-clockwise, seen from the side it faces.
     pub corners: [[f32; 3]; 4],
-    /// Each corner's place in the sprite, 0 to 1.
+
     pub uvs: [[f32; 2]; 4],
-    /// How bright it is drawn, by its direction alone.
+
     pub shade: f32,
-    /// The cell, from the goo's own, whose light falls on it.
+
     pub lit_by: [i32; 3],
 }
 
 impl Face {
-    /// ARGB.
     pub fn color(&self) -> u32 {
         let grey = (self.shade * 255.0).round() as u32;
         0xFF00_0000 | grey << 16 | grey << 8 | grey
     }
 }
 
-/// `getFluidHeight`: the height of the corner at the low x and z of the cell `x`, `z` from the goo's own.
 fn corner_height(cell: &impl Fn([i32; 3]) -> Cell, x: i32, z: i32) -> f32 {
     let mut highest: f32 = 0.0;
     for [x, z] in [[x, z], [x - 1, z], [x, z - 1], [x - 1, z - 1]] {
@@ -57,7 +46,6 @@ fn corner_height(cell: &impl Fn([i32; 3]) -> Cell, x: i32, z: i32) -> f32 {
     highest
 }
 
-/// `renderWorldBlock`: the faces of the goo whose surroundings `cell` tells, by the offset from it.
 pub fn faces(cell: impl Fn([i32; 3]) -> Cell) -> Vec<Face> {
     let mut faces = Vec::new();
     let corners = [[0, 0], [0, 1], [1, 1], [1, 0]];
@@ -89,7 +77,7 @@ pub fn faces(cell: impl Fn([i32; 3]) -> Cell) -> Vec<Face> {
 
     let [north_west, south_west, south_east, north_east] = heights;
     let far = 1.0 - INSET;
-    // The cell beside, the shade, and the two upper corners.
+
     let sides = [
         (
             [0, 0, -1],
@@ -139,7 +127,6 @@ mod tests {
         [0, 0, -1],
     ];
 
-    /// Goo of `own` layers among `others`, with air everywhere else.
     fn among(own: u8, others: &[([i32; 3], Cell)]) -> Vec<Face> {
         faces(|at| {
             if at == [0, 0, 0] {
@@ -154,7 +141,6 @@ mod tests {
         faces.iter().find(|face| face.lit_by == lit_by)
     }
 
-    /// The top's corners: north-west, south-west, south-east, north-east.
     fn top(faces: &[Face]) -> [f32; 4] {
         let top = facing(faces, [0, 0, 0]).expect("a top");
         top.corners.map(|[_, y, _]| y + INSET)
@@ -196,7 +182,7 @@ mod tests {
     fn goo_above_a_corner_makes_it_full() {
         let faces = among(1, &[([1, 1, 0], Cell::Goo(1))]);
         assert_heights(top(&faces), [0.125, 0.125, 1.0, 1.0]);
-        // Right above, there is no top, and the sides reach all the way up.
+
         let faces = among(1, &[([0, 1, 0], Cell::Goo(1))]);
         assert_eq!(facing(&faces, [0, 0, 0]), None);
         assert_eq!(facing(&faces, [1, 0, 0]).unwrap().corners[0][1], 1.0);

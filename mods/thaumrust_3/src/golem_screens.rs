@@ -1,11 +1,7 @@
-//! The screens of the clay, stone, tallow and wood golems and of the iron guardian: where their parts are, what a
-//! click changes and what they say. All places are from the panel's top left.
-
 use crate::golems::state::{Core, GolemKind, GolemState, TallowJob, TargetSwitch, Targets};
 
 pub const SIZE: [f32; 2] = [176.0, 166.0];
 
-/// The kinds with a screen here.
 pub const KINDS: [GolemKind; 5] = [
     GolemKind::Clay,
     GolemKind::Wood,
@@ -14,7 +10,6 @@ pub const KINDS: [GolemKind; 5] = [
     GolemKind::IronGuardian,
 ];
 
-/// The marker colours' names, white first.
 pub const COLOR_NAMES: [&str; 16] = [
     "White",
     "Orange",
@@ -34,7 +29,6 @@ pub const COLOR_NAMES: [&str; 16] = [
     "Black",
 ];
 
-/// The marker colours, 0xRRGGBB.
 pub const COLORS: [u32; 16] = [
     0xF0_F0F0, 0xEB_8844, 0xC3_54CD, 0x66_89D3, 0xDE_CF2A, 0x41_CD34, 0xD8_8198, 0x43_4343,
     0xA0_A0A0, 0x28_7697, 0x7B_2FBE, 0x25_3192, 0x51_301A, 0x3B_511A, 0xB3_312C, 0x1E_1B1B,
@@ -47,12 +41,10 @@ pub fn color_name(color: i8) -> &'static str {
         .unwrap_or("Any color")
 }
 
-/// None for "any", which has no swatch.
 pub fn color_rgb(color: i8) -> Option<u32> {
     COLORS.get(usize::try_from(color).ok()?).copied()
 }
 
-/// The menu type of a golem's screen. One with the intelligence core has its own, as it has other slots.
 pub fn menu_name(kind: GolemKind, smart: bool) -> Option<&'static str> {
     Some(match (kind, smart) {
         (GolemKind::Clay, false) => "golem_clay",
@@ -75,7 +67,6 @@ pub fn menus() -> impl Iterator<Item = (GolemKind, bool)> {
         .flat_map(|kind| [(kind, false), (kind, true)])
 }
 
-/// The golem a menu type is for, and whether it has the intelligence core.
 pub fn menu_of(name: &str) -> Option<(GolemKind, bool)> {
     menus().find(|&(kind, smart)| menu_name(kind, smart) == Some(name))
 }
@@ -93,18 +84,14 @@ pub fn slots(kind: GolemKind, smart: bool) -> &'static [[f32; 2]] {
     }
 }
 
-/// How many of the shown slots hold something. The original's smart tallow golem shows a second slot that its
-/// inventory of one does not have.
 pub fn usable_slots(kind: GolemKind, smart: bool) -> usize {
     slots(kind, smart).len().min(kind.slots())
 }
 
-/// How many more of an item fit in a slot with `held` of the same.
 pub fn room(slot_limit: u32, item_limit: u32, held: u32) -> u32 {
     slot_limit.min(item_limit).saturating_sub(held)
 }
 
-/// The x of the colour picker's minus arrow; its swatch and plus arrow are 8 and 14 further right.
 pub fn picker_x(kind: GolemKind) -> Option<f32> {
     match kind {
         GolemKind::Clay | GolemKind::Stone => Some(139.0),
@@ -116,10 +103,9 @@ pub fn picker_x(kind: GolemKind) -> Option<f32> {
 pub const PICKER_Y: f32 = 10.0;
 const ARROW: [f32; 2] = [8.0, 8.0];
 const PLUS: f32 = 14.0;
-/// The clay golem's amount switch, `[x, y, w, h]`.
+
 const AMOUNT: [f32; 4] = [102.0, 50.0, 18.0, 13.0];
 
-/// The guardian's check of this target, `[x, y, w, h]`.
 pub fn check(switch: TargetSwitch) -> [f32; 4] {
     let row = match switch {
         TargetSwitch::Hostiles => 0.0,
@@ -130,7 +116,6 @@ pub fn check(switch: TargetSwitch) -> [f32; 4] {
     [124.0, 5.0 + 16.0 * row, 13.0, 13.0]
 }
 
-/// A check's label and its 0xRRGGBB.
 pub fn check_label(switch: TargetSwitch) -> (&'static str, u32) {
     match switch {
         TargetSwitch::Hostiles => ("Monsters", 0xFF_CCCC),
@@ -144,12 +129,10 @@ pub fn inside([x, y, w, h]: [f32; 4], at: [f32; 2]) -> bool {
     at[0] >= x && at[1] >= y && at[0] < x + w && at[1] < y + h
 }
 
-/// Whether the pointer is over the colour picker, which then shows the colour's name.
 pub fn over_picker(kind: GolemKind, at: [f32; 2]) -> bool {
     picker_x(kind).is_some_and(|x| inside([x, PICKER_Y, 22.0, 8.0], at))
 }
 
-/// The number of the button at a place, as the original counts them.
 pub fn button_at(kind: GolemKind, smart: bool, at: [f32; 2]) -> Option<i32> {
     if let Some(x) = picker_x(kind) {
         let arrow = |x| inside([x, PICKER_Y, ARROW[0], ARROW[1]], at);
@@ -170,8 +153,6 @@ pub fn button_at(kind: GolemKind, smart: bool, at: [f32; 2]) -> Option<i32> {
     }
 }
 
-/// How the golem in the screen holds its head: the yaw from its body and the pitch, in degrees. A wood golem
-/// without the intelligence core hangs it.
 pub fn head(kind: GolemKind, smart: bool) -> [f32; 2] {
     match (kind, smart) {
         (GolemKind::Wood, false) => [-10.0, 30.0],
@@ -180,7 +161,6 @@ pub fn head(kind: GolemKind, smart: bool) -> [f32; 2] {
     }
 }
 
-/// Presses a button; false for one this golem does not have. `pvp` is whether players may fight on this server.
 pub fn press(golem: &mut GolemState, id: i32, pvp: bool) -> bool {
     match (golem.kind, id) {
         (GolemKind::Clay | GolemKind::Stone | GolemKind::Tallow, 0 | 1) => {
@@ -199,11 +179,10 @@ pub fn press(golem: &mut GolemState, id: i32, pvp: bool) -> bool {
     true
 }
 
-/// What the client's screen shows of a golem.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct View {
     pub color: i8,
-    /// "Any amount".
+
     pub any_amount: bool,
     pub targets: Targets,
     pub job: TallowJob,
@@ -250,7 +229,6 @@ pub fn amount_text(any_amount: bool) -> &'static str {
     }
 }
 
-/// What the golem says, and how wide its lines may be.
 pub fn line(kind: GolemKind, smart: bool, job: TallowJob) -> (&'static str, f32) {
     match (kind, smart) {
         (GolemKind::Clay, _) => (
@@ -292,7 +270,6 @@ pub fn line(kind: GolemKind, smart: bool, job: TallowJob) -> (&'static str, f32)
     }
 }
 
-/// Breaks a text at its spaces into lines of at most `most`; a longer word has a line of its own.
 pub fn wrap(text: &str, most: f32, width: impl Fn(&str) -> f32) -> Vec<String> {
     let mut lines: Vec<String> = Vec::new();
     for word in text.split_whitespace() {
@@ -439,7 +416,7 @@ mod tests {
     #[test]
     fn the_players_check_stays_off_without_pvp() {
         let mut smart = golem(GolemKind::IronGuardian, Core::Intelligence);
-        // Pressed all the same: the original clicks.
+
         assert!(press(&mut smart, 2, false));
         assert_eq!(smart.targets().bits(), 1);
         assert!(press(&mut smart, 2, true));

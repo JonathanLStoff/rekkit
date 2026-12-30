@@ -1,6 +1,3 @@
-//! The arcane levitator (`TileLifter`): the server measures its range, moves mobs, boats and carts, and pays the
-//! vis. A player is moved by their own client, which is told the range.
-
 use std::sync::OnceLock;
 
 use crate::glue::aura;
@@ -13,7 +10,7 @@ use tc::arcane_levitator::{
 };
 
 const POWERED: &str = "powered";
-/// The range in what the clients are sent; the server saves neither.
+
 const ABOVE: &str = "above";
 const BELOW: &str = "below";
 
@@ -48,13 +45,11 @@ fn sent_range(nbt: &Compound) -> Range {
     }
 }
 
-/// Whether a levitator's state on this client says redstone has turned it off.
 fn is_off(host: &dyn ClientHost, state: BlockState) -> bool {
     let state = host.block_state_string(state);
     state.is_none_or(|state| state.contains("powered=true"))
 }
 
-/// The levitators next to this one that lengthen its range.
 fn stack(game: &Game<'_>, [x, y, z]: [i32; 3]) -> Stack {
     Stack::count(|dy| {
         let at = [x, y + dy, z];
@@ -74,7 +69,6 @@ fn measure(game: &Game<'_>, stack: Stack, [x, y, z]: [i32; 3]) -> Range {
     )
 }
 
-/// Moves what is in one column and returns how many that were.
 fn carry(game: &mut Game<'_>, column: Option<Bounds>, speed: fn(f64) -> f64) -> i32 {
     let Some([low, high]) = column else {
         return 0;
@@ -95,7 +89,7 @@ fn carry(game: &mut Game<'_>, column: Option<Bounds>, speed: fn(f64) -> f64) -> 
             if player.is_spectator(&*game.host) == Some(true) {
                 continue;
             }
-            // Their client moves them; here they do not fall, and are not taken for a flying cheat.
+
             player.hold_up(game.host);
         } else if let Some([x, up, z]) = entity.velocity(&*game.host) {
             let next = speed(up);
@@ -109,7 +103,6 @@ fn carry(game: &mut Game<'_>, column: Option<Bounds>, speed: fn(f64) -> f64) -> 
     bodies
 }
 
-/// `block_animate_tick`: sparkles above and below, while it reaches there.
 pub fn animate(host: &mut dyn ClientHost, event: &BlockAnimateTickEvent<'_>) {
     if LEVITATOR.get() != Some(&event.state.block()) || is_off(host, event.state) {
         return;
@@ -129,7 +122,6 @@ struct Lifter;
 
 #[mod_api::horizon_part]
 impl BlockPart for Lifter {
-    /// Dust turns to its four sides (`canConnectRedstone`), so that it powers the levitator.
     fn should_redstone_wire_connect_to(
         &self,
         _: &dyn LevelHost,
@@ -171,7 +163,6 @@ impl BlockEntityPart for LifterEntity {
         let before = Levitator::from_data(&event.entity.data);
         let mut now = before;
 
-        // The low bits are enough to measure a wait.
         let time = game.game_time() as i32;
         let stack = stack(&game, pos);
         if now.must_measure(time, stack) {
@@ -188,7 +179,6 @@ impl BlockEntityPart for LifterEntity {
             let bodies = carry(&mut game, now.range.lifts(pos), lift)
                 + carry(&mut game, now.range.cushions(pos), cushion);
             if is_vis_due(&mut now.cost, bodies) {
-                // Without a node that has it, it works all the same.
                 aura::draw_vis(game.host, pos.map(f64::from), VIS, true);
             }
         }
@@ -209,7 +199,6 @@ impl BlockEntityPart for LifterEntity {
         Some(range_tag(Levitator::from_data(&event.entity.data).range))
     }
 
-    /// This client's own player: the server cannot set their speed.
     fn block_entity_client_tick(
         &self,
         host: &mut dyn ClientHost,

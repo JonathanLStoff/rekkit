@@ -1,6 +1,3 @@
-//! Items through the mirrors in the game: dropped ones that touch a placed mirror, and those put in a hand
-//! mirror, for which its screen calls [`send_by_hand`].
-
 use std::sync::{Mutex, OnceLock};
 
 use mod_api::text::TextStyle;
@@ -21,10 +18,8 @@ use crate::glue::lying_item;
 
 static MOTE: OnceLock<ParticleKey> = OnceLock::new();
 
-/// The items that touched a mirror in this tick: the hook that hears of it may not change the world.
 static TOUCHED: Mutex<Queue<u32>> = Mutex::new(Queue::new());
 
-/// `server_stopped`.
 pub fn stopped() {
     held::lock(&TOUCHED).clear();
     calls::stopped();
@@ -50,7 +45,6 @@ impl BlockPart for Touch {
     }
 }
 
-/// Sends what touched a mirror of this level. Call it once per tick of the level.
 pub fn tick(host: &mut dyn ServerHost) {
     let dimension = host.dimension();
     let Some(level) = host.level(dimension) else {
@@ -63,7 +57,6 @@ pub fn tick(host: &mut dyn ServerHost) {
     calls::tick(host);
 }
 
-/// One dropped item into the mirror at `here`. It stays if it cannot be sent.
 fn send(host: &mut dyn ServerHost, here: &Place, entity: u32) -> Option<()> {
     let entity = host.entity(entity)?;
     let item = host.item_entity(entity)?;
@@ -73,7 +66,7 @@ fn send(host: &mut dyn ServerHost, here: &Place, entity: u32) -> Option<()> {
     let stack = item.stack(&*host)?;
     let count = i32::try_from(stack.count()).ok()?;
     let corner = here.pos.map(f64::from);
-    // Before anything is paid.
+
     let saved = stack.to_nbt(&*host)?;
     let mut worlds = Trusting::new(host);
     let link = transport::send(&mut worlds, here, count, |worlds, amount, doit| {
@@ -90,7 +83,6 @@ fn send(host: &mut dyn ServerHost, here: &Place, entity: u32) -> Option<()> {
     }
     let sent = emerge(host, &link, stack)?;
     if !lying_item::remove(host, item) {
-        // Never twice.
         log::error!("an item could not enter the mirror at {here:?}");
         sent.discard(host);
         return None;
@@ -100,13 +92,11 @@ fn send(host: &mut dyn ServerHost, here: &Place, entity: u32) -> Option<()> {
     Some(())
 }
 
-/// The way the mirror at `at` looks.
 fn facing(host: &dyn Host, at: &Place) -> Option<rekkit_core::side::Direction> {
     let level = host.level(&at.dimension)?;
     facing_from_name(&level.block_property(host, at.pos, FACING)?)
 }
 
-/// The whole stack comes out of the mirror at `link`.
 pub(super) fn emerge(
     host: &mut dyn ServerHost,
     link: &Place,
@@ -124,7 +114,6 @@ pub(super) fn emerge(
     }
 }
 
-/// The sound and the dark motes at one mirror.
 pub(super) fn effects(host: &mut dyn ServerHost, at: &Place) -> Option<()> {
     let facing = facing(&*host, at)?;
     let level = host.level(&at.dimension)?;
@@ -136,13 +125,12 @@ pub(super) fn effects(host: &mut dyn ServerHost, at: &Place) -> Option<()> {
     for _ in 0..MOTES {
         let draws = level.with_random(host, |random| [(); 3].map(|()| random.next_float()))?;
         let mote = mote(at.pos, facing, draws);
-        // A count of 0 is one particle with this motion.
+
         level.send_particles(host, &dark, None, mote.at, mote.motion, 1.0, 0);
     }
     Some(())
 }
 
-/// Tells the player something in the mirrors' style.
 pub fn tell(host: &mut dyn ServerHost, player: PlayerRef, message: &'static str) {
     let mut style = TextStyle::default();
     style.color = Some("dark_purple".into());
@@ -152,8 +140,6 @@ pub fn tell(host: &mut dyn ServerHost, player: PlayerRef, message: &'static str)
     }
 }
 
-/// The hand mirror `mirror` of `player` loses its link and its glint, with the sound and the message. The caller
-/// writes it back.
 pub fn break_link(host: &mut dyn ServerHost, player: PlayerRef, mirror: &mut ItemStack) {
     if let Some(link) = Place::from_item(&bridge::custom_data(mirror)) {
         for entry in link.to_item().keys() {
@@ -169,9 +155,6 @@ pub fn break_link(host: &mut dyn ServerHost, player: PlayerRef, mirror: &mut Ite
     }
 }
 
-/// Sends `items` from the hand mirror `mirror` of `player`, in the player's level. The caller empties the slot
-/// if they are [`Sent::Gone`]: they are at the other mirror, or on the way to the part of the server that has it,
-/// and come back to the player if there is none. If it is [`Sent::Broken`], `mirror` has lost its link: write it back.
 pub fn send_by_hand(
     host: &mut dyn ServerHost,
     player: PlayerRef,
@@ -184,7 +167,7 @@ pub fn send_by_hand(
     let (Some(link), Some(at), Ok(count)) = (link, at, count) else {
         return Sent::Kept;
     };
-    // One in another dimension can be seen to be gone, before anything is paid.
+
     if errands::is_away(host, &link) && Worlds(host).get(&link) != Found::Nothing {
         return send_away(host, player, &link, items, (at, count)).unwrap_or(Sent::Kept);
     }
@@ -210,7 +193,6 @@ pub fn send_by_hand(
     sent
 }
 
-/// The same to a mirror in another dimension, or that another part of the server holds. `None` if they stay.
 fn send_away(
     host: &mut dyn ServerHost,
     player: PlayerRef,
@@ -220,7 +202,7 @@ fn send_away(
 ) -> Option<Sent> {
     let from = calls::place_of(host, player)?;
     let level = host.level(&from.dimension)?;
-    // Before anything is paid.
+
     let saved = items.to_nbt(&*host)?;
     if !draw_vis(host, at, hand_price(count), true) {
         return None;

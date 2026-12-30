@@ -1,25 +1,17 @@
-//! The obsidian totem (`BlockCosmeticSolid` meta 0): which sides a totem shows.
-//!
-//! The original chose the sprite of each side while drawing. Here the block state holds the choice: `part`
-//! says what kind of sides, `carving` how the four carvings go round. The models have the same numbers.
-
 pub const BLOCK: &str = "thaumrust_3:obsidian_totem";
 const PART: &str = "part";
 const CARVING: &str = "carving";
 
-/// What the sides of a totem show.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Look {
-    /// No totem above or below: the plain sides.
     Single,
-    /// Another totem stands on it.
+
     Body,
-    /// The top of a stack, with the arrangement of its carvings, 0 to 9.
+
     Top(u8),
 }
 
 impl Look {
-    /// Of a totem at `pos`. Only totems count as neighbours, not obsidian tiles.
     pub fn of(totem_above: bool, totem_below: bool, pos: [i32; 3]) -> Self {
         match (totem_above, totem_below) {
             (true, _) => Self::Body,
@@ -28,7 +20,6 @@ impl Look {
         }
     }
 
-    /// The whole block state by name, also for whoever places totems without the game's updates.
     pub fn state(self) -> String {
         let (part, carving) = match self {
             Self::Single => ("single", 0),
@@ -39,12 +30,6 @@ impl Look {
     }
 }
 
-/// The number, 0 to 9, of the arrangement of carvings at `pos`.
-///
-/// A side (north 2, south 3, west 4, east 5) has carving `|(side + x % 4 + y % 4 + z % 4) % 4|`, where a
-/// remainder has the sign of its coordinate. While the sum for north is not negative the carvings count up
-/// from side to side (0 to 3, named by north's). Far enough below zero they count down (6 to 9), and in
-/// between they turn round at the side whose sum is zero (4 and 5).
 fn arrangement(pos: [i32; 3]) -> u8 {
     let north = 2 + pos.iter().map(|along| along % 4).sum::<i32>();
     match north {
@@ -59,7 +44,6 @@ fn arrangement(pos: [i32; 3]) -> u8 {
 mod tests {
     use super::*;
 
-    /// The carvings on north, south, west and east in the models `obsidian_totem_carved_0` to `_9`.
     const MODELS: [[i32; 4]; 10] = [
         [0, 1, 2, 3],
         [1, 2, 3, 0],
@@ -113,7 +97,7 @@ mod tests {
         assert_eq!(Look::of(true, false, pos), Look::Body);
         assert_eq!(Look::of(true, true, pos), Look::Body);
         assert_eq!(Look::of(false, true, pos), Look::Top(3));
-        // The stack beside it.
+
         assert_eq!(Look::of(false, true, [2, 64, 0]), Look::Top(0));
     }
 

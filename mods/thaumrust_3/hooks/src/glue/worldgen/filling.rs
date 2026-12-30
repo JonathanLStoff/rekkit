@@ -1,11 +1,5 @@
-//! Fills the block entities of blocks that a feature placed.
-//!
-//! In a chunk that the generator made, the engine makes them as the chunk is loaded. A feature placed in a loaded
-//! chunk, as `/place` does, leaves its blocks without.
-
 use mod_api::*;
 
-/// Gives the block at `at` this data, and first a block entity if it has none. `what` names it in the log.
 pub fn fill(host: &mut dyn ServerHost, level: LevelRef, at: [i32; 3], data: Compound, what: &str) {
     ensure_entity(&mut Placed { host, level, at });
     let filled = host
@@ -16,7 +10,6 @@ pub fn fill(host: &mut dyn ServerHost, level: LevelRef, at: [i32; 3], data: Comp
     }
 }
 
-/// One block of a level.
 trait Spot {
     type State: Copy;
 
@@ -26,8 +19,6 @@ trait Spot {
     fn set(&mut self, state: Self::State);
 }
 
-/// Puts a block without its block entity down again. The engine makes one only where the block changes to another,
-/// so there is air in between.
 fn ensure_entity(spot: &mut impl Spot) {
     if spot.has_entity() {
         return;
@@ -60,7 +51,6 @@ impl Spot for Placed<'_> {
     }
 
     fn set(&mut self, state: BlockState) {
-        // No drops, and no neighbour hears of it.
         let flags = BlockUpdateFlags::CLIENTS
             | BlockUpdateFlags::KNOWN_SHAPE
             | BlockUpdateFlags::SUPPRESS_DROPS;
@@ -77,7 +67,6 @@ mod tests {
     const AIR: &str = "minecraft:air";
     const CHEST: &str = "minecraft:chest[facing=west]";
 
-    /// As the engine: a block entity comes only with a change to another block.
     struct Fake {
         block: &'static str,
         entity: bool,

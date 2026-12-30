@@ -1,16 +1,3 @@
-//! Smelting bonus rules: what the infernal furnace adds to a smelted result, and what the metals of other
-//! mods bring with them (`Config#initModCompatibility`).
-//!
-//! The bonuses are data, `data/thaumrust_3/smelting_bonus/*.json`, each file a list of rows:
-//! ```json
-//! [
-//!   { "item": "minecraft:iron_ingot", "bonus": "minecraft:iron_nugget" },
-//!   { "tag": "c:ingots/tin", "bonus": "#thaumrust_3:tin_nuggets" }
-//! ]
-//! ```
-//! `item` or `tag` is the smelted result. A bonus with a `#` is the first item of that tag. A result's own
-//! row wins over a tag's, and a later row over an earlier one.
-
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -18,12 +5,10 @@ use crate::aspects::aspect::Aspect;
 use crate::aspects::list::AspectList;
 use crate::research::entry::Metal;
 
-/// Inputs in this item tag give no bonus.
 pub const NO_BONUS: &str = "thaumrust_3:no_smelting_bonus";
 
 pub const METALS: [Metal; 4] = [Metal::Copper, Metal::Tin, Metal::Silver, Metal::Lead];
 
-/// The tag of a metal's ingots.
 pub fn ingots(metal: Metal) -> &'static str {
     match metal {
         Metal::Copper => "c:ingots/copper",
@@ -42,7 +27,6 @@ pub fn cluster(metal: Metal) -> &'static str {
     }
 }
 
-/// Our own nugget of a metal; copper's is vanilla.
 pub fn nugget(metal: Metal) -> Option<&'static str> {
     match metal {
         Metal::Copper => None,
@@ -52,20 +36,15 @@ pub fn nugget(metal: Metal) -> Option<&'static str> {
     }
 }
 
-/// The item a tag stands for: the first of another mod or the game, else the first of ours. The order of a
-/// tag's items is that of the packs, which must not decide whose nugget is made.
 pub fn others_first<T: Copy>(items: &[T], id: impl Fn(T) -> String) -> Option<T> {
     let others = |item: &&T| !id(**item).starts_with("thaumrust_3:");
     items.iter().find(others).or(items.first()).copied()
 }
 
-/// Whether the game has the metal. Copper is vanilla; the others need an item in their ingot tag, which
-/// `has_items` answers.
 pub fn is_found(metal: Metal, has_items: impl Fn(&str) -> bool) -> bool {
     metal == Metal::Copper || has_items(ingots(metal))
 }
 
-/// The clusters and nuggets the creative tab leaves out.
 pub fn hidden_items(found: impl Fn(Metal) -> bool) -> Vec<&'static str> {
     let missing = METALS.into_iter().filter(|metal| !found(*metal));
     missing
@@ -74,7 +53,6 @@ pub fn hidden_items(found: impl Fn(Metal) -> bool) -> Vec<&'static str> {
         .collect()
 }
 
-/// The aspects of a found metal's cluster. Without the metal it has only what the table says.
 pub fn cluster_aspects(item: &str, found: impl Fn(Metal) -> bool) -> Option<AspectList> {
     let metal = METALS.into_iter().find(|metal| cluster(*metal) == item)?;
     let own = match metal {
@@ -95,12 +73,10 @@ struct Row {
     bonus: String,
 }
 
-/// The loaded bonuses.
 #[derive(Debug, Clone, Default)]
 pub struct Bonuses(Vec<Row>);
 
 impl Bonuses {
-    /// Adds a file's rows; one with an error adds none.
     pub fn load(&mut self, json: &[u8]) -> Result<(), String> {
         let rows: Vec<Row> = serde_json::from_slice(json).map_err(|why| why.to_string())?;
         if rows
@@ -113,7 +89,6 @@ impl Bonuses {
         Ok(())
     }
 
-    /// The bonus for a smelted result: an item, or a tag with its `#`.
     pub fn of(&self, result: &str, in_tag: impl Fn(&str, &str) -> bool) -> Option<&str> {
         let rows = || self.0.iter().rev();
         let tagged = |row: &&Row| row.tag.as_deref().is_some_and(|tag| in_tag(result, tag));
@@ -123,7 +98,6 @@ impl Bonuses {
             .map(|row| &*row.bonus)
     }
 
-    /// The bonus for a result smelted from `input`: none for a dust.
     pub fn after(
         &self,
         input: &str,
@@ -137,8 +111,6 @@ impl Bonuses {
     }
 }
 
-/// How many the bonus is: one time in four one, or with bellows a coin flip for each.
-/// `below` gives a random number under its argument.
 pub fn roll(bellows: u32, mut below: impl FnMut(i32) -> i32) -> u32 {
     if bellows == 0 {
         u32::from(below(4) == 0)
@@ -147,7 +119,6 @@ pub fn roll(bellows: u32, mut below: impl FnMut(i32) -> i32) -> u32 {
     }
 }
 
-/// The items of `tag` in the order its files name them, tags in it included. `read` gives a tag's file.
 pub fn tag_items<'a>(tag: &str, read: &impl Fn(&str) -> Option<&'a [u8]>) -> Vec<String> {
     fn add<'a>(
         tag: &str,
@@ -185,17 +156,13 @@ fn missing(item: &str) -> Value {
     json!({ "type": "neoforge:not", "value": exists(item) })
 }
 
-/// The conditions that hold for the first of the ingots that exists, and for no other.
 fn is_first(ingots: &[String], index: usize) -> Vec<Value> {
     let earlier = ingots[..index].iter().map(|item| missing(item));
     earlier.chain([exists(&ingots[index])]).collect()
 }
 
-/// The mods here with nuggets of these metals, by the name `<mod>:<metal>_nugget`.
 const NUGGET_MODS: [&str; 2] = ["rustpower_2", "thermal_expansion"];
 
-/// The crafting recipes of our nugget of a metal, by id (`Config:2904`, `Config:2909`): nine make the first
-/// ingot that exists, and each ingot makes nine where no other mod has the nugget (and so its own recipe).
 pub fn nugget_recipes(metal: Metal, ingots: &[String]) -> Vec<(String, Value)> {
     let Some(nugget) = nugget(metal) else {
         return Vec::new();
@@ -233,8 +200,6 @@ pub fn nugget_recipes(metal: Metal, ingots: &[String]) -> Vec<(String, Value)> {
     recipes
 }
 
-/// The smelting recipes of a metal's cluster, by id: one for each ingot, of which the game loads only that of
-/// the first ingot that exists.
 pub fn cluster_recipes(metal: Metal, ingots: &[String]) -> Vec<(String, Value)> {
     let recipe = |(index, ingot): (usize, &String)| {
         let name = cluster(metal).trim_start_matches("thaumrust_3:");
@@ -243,7 +208,7 @@ pub fn cluster_recipes(metal: Metal, ingots: &[String]) -> Vec<(String, Value)> 
             "type": "minecraft:smelting",
             "category": "misc",
             "cookingtime": 200,
-            // The original's 1.0 is for each of the two ingots; a recipe's here is for the whole smelt.
+
             "experience": 2.0,
             "ingredient": cluster(metal),
             "result": { "count": 2, "id": ingot },
@@ -275,7 +240,6 @@ mod tests {
         false
     }
 
-    /// `java.util.Random`'s `nextInt`, for the powers of two the roll asks for.
     fn random(seed: i64) -> impl FnMut(i32) -> i32 {
         let mut state = (seed ^ 0x5DEE_CE66D) & ((1 << 48) - 1);
         move |bound| {
@@ -445,7 +409,6 @@ mod tests {
         }
     }
 
-    /// Whether the game loads a recipe, when it has only these items.
     fn loads(recipe: &Value, items: &[&str]) -> bool {
         let holds = |condition: &Value| match condition["type"].as_str() {
             Some("neoforge:not") => {

@@ -1,41 +1,33 @@
-//! The config file (`Config#initialize`): its sections, names, comments and defaults, read into one [`Config`].
-//!
-//! The text keeps Forge's layout (`B:allow_cheat_sheet=false` in `general { }`). The aura backup options and the numeric
-//! block, item, entity and enchantment ids of the original have no use here and are not written.
-
 use Setting::{Bool, Int, Text};
 
-/// The file's name in the game's `config/` folder.
 pub const FILE: &str = "thaumrust_3.cfg";
 
-/// Every option, as read once at start.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Config {
-    /// One node per this many chunks on average. Not checked: a value under 1 is the reader's to refuse.
     pub node_rarity: i32,
-    /// One node in this many is special. Not checked, as `node_rarity`.
+
     pub special_node_rarity: i32,
-    /// Aspects show without shift, and shift hides them.
+
     pub display_aspects: bool,
-    /// A Thaumonomicon used in creative mode teaches all research.
+
     pub allow_cheat_sheet: bool,
-    /// Warded blocks are hardened; off, they are only decoration.
+
     pub allow_warded_stone: bool,
-    /// Golems play the chest's animation and sound.
+
     pub golem_chest_interact: bool,
-    /// Full names (`minecraft:iron_door`) of the blocks a portable hole stops at, besides the built-in ones.
+
     pub portable_hole_blacklist: Vec<String>,
-    /// Marks generated chunks; another key generates the enabled features again.
+
     pub regen_key: String,
     pub regen_aura_nodes: bool,
-    /// Drop the saved auras this run. True for one run only: the file goes back to false.
+
     pub remove_aura_nodes: bool,
     pub regen_structures: bool,
     pub regen_cinnibar_ore: bool,
     pub regen_amber_ore: bool,
     pub regen_infused_stone: bool,
     pub regen_trees: bool,
-    /// Research chances, in percent.
+
     pub base_exp_chance: i32,
     pub base_safe_chance: i32,
     pub base_safe_loss: i32,
@@ -46,8 +38,6 @@ pub struct Config {
 }
 
 impl Config {
-    /// Whether the creature may spawn by nature (`Config#initEntitySpawns`). The switches leave its spawners, eggs
-    /// and flux events alone.
     pub fn spawns_naturally(&self, creature: &str) -> bool {
         match creature {
             "thaumrust_3:angry_zombie" => self.spawn_angry_zombies,
@@ -63,8 +53,6 @@ impl Default for Config {
     }
 }
 
-/// Reads the file's text (empty when there is no file). Returns the values and the text the file should now hold: missing
-/// options are added, bad values are back at their defaults and `remove_aura_nodes` is false.
 pub fn load(text: &str) -> (Config, String) {
     let entries = parse(text);
     let values = Values(
@@ -76,7 +64,6 @@ pub fn load(text: &str) -> (Config, String) {
     (values.config(), values.to_text(&entries))
 }
 
-/// An option's default, which also sets its type.
 #[derive(Clone, Copy)]
 enum Setting {
     Int(i32),
@@ -85,7 +72,6 @@ enum Setting {
 }
 
 impl Setting {
-    /// The type letter before the key.
     fn letter(self) -> &'static str {
         match self {
             Int(_) => "I",
@@ -103,7 +89,6 @@ struct Opt {
 }
 
 impl Opt {
-    /// The file's value, or the default where it is missing or not of the option's type.
     fn resolve(&self, entries: &[Entry]) -> String {
         let found = entries
             .iter()
@@ -127,7 +112,6 @@ impl Opt {
     }
 }
 
-/// One `letter:key=value` line of a file.
 struct Entry {
     section: String,
     letter: String,
@@ -160,7 +144,6 @@ fn parse(text: &str) -> Vec<Entry> {
     entries
 }
 
-/// Every option with its value as text.
 struct Values(Vec<(&'static Opt, String)>);
 
 impl Values {
@@ -206,7 +189,6 @@ impl Values {
         }
     }
 
-    /// The whole file. Entries of `read` that are no option of ours stay in it, as Forge keeps them.
     fn to_text(&self, read: &[Entry]) -> String {
         let unknown: Vec<&Entry> = read
             .iter()
@@ -252,8 +234,6 @@ impl Values {
     }
 }
 
-/// The block names of a comma-delimited list. A name without a namespace is Minecraft's; what is no name (a numeric id of
-/// the original too) is skipped, as the original skips what is no number.
 fn block_names(list: &str) -> Vec<String> {
     list.split(',')
         .filter_map(|name| {
@@ -278,7 +258,6 @@ const RESEARCH: &str = "Research";
 const SPAWNING: &str = "Monster_Spawning";
 const REMOVE_AURA: &str = "remove_aura_nodes";
 
-/// The sections and their comments.
 const SECTIONS: [(&str, &str); 4] = [
     (GENERAL, ""),
     (

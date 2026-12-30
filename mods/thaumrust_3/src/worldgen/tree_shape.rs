@@ -1,10 +1,3 @@
-//! The shape of the magical trees (`WorldGenGreatwoodTrees`, `WorldGenSilverwoodTrees`).
-//!
-//! Both are the big oak's algorithm with other numbers ([`TreeShape`]), run once for each tier, every tier
-//! starting at the top log of the one below. [`grow`] is that algorithm, for a sapling and for world generation
-//! alike: it only asks what stands at a place, and answers with the blocks to put.
-//! [`generate_greatwood`] adds what only world generation does: one greatwood in eight has spiders.
-
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::PI;
 
@@ -14,32 +7,28 @@ use super::biomes::trees_generate;
 
 type Pos = [i32; 3];
 
-/// A tier's trunk ends at this part of its height limit.
 const HEIGHT_ATTENUATION: f64 = 0.618;
 const LEAF_DENSITY: f64 = 1.5;
-/// How many layers of leaves a leaf node has.
+
 const LEAF_LAYERS: i32 = 4;
-/// Under this many free blocks over a trunk column, no tree grows.
+
 const LEAST_FREE: i32 = 6;
 
-/// A chunk has a silverwood in one of this many.
 const SILVERWOOD_ODDS: u64 = 100;
-/// A chunk without that roll has a greatwood in one of this many.
+
 const GREATWOOD_ODDS: u64 = 20;
-/// A generated greatwood has spiders in one of this many.
+
 const SPIDER_ODDS: u64 = 8;
 const WEB_TRIES: usize = 50;
 
-/// The numbers in which the two trees differ.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TreeShape {
-    /// The trunk is this many blocks wide, to the east and south of the base.
     pub trunk: i32,
-    /// The height limit is this and a roll below it.
+
     pub height: i32,
-    /// How far a branch falls towards the trunk for each block out; below 0 it rises.
+
     pub branch_slope: f64,
-    /// How wide each tier is, from the lowest up.
+
     pub tiers: &'static [f64],
 }
 
@@ -50,15 +39,14 @@ pub const GREATWOOD: TreeShape = TreeShape {
     tiers: &[1.25, 1.66],
 };
 
-/// What stands at a place, as far as a tree cares. A sapling that grows is `Free`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Here {
     Free,
-    /// Greatwood or silverwood leaves: a tree grows through them.
+
     Leaves,
-    /// A greatwood or silverwood log.
+
     Log,
-    /// Grass or dirt.
+
     Soil,
     Other,
 }
@@ -70,20 +58,16 @@ pub enum LogAxis {
     Z,
 }
 
-/// The blocks of a tree, each place once and in the order of the places.
-/// Logs replace whatever is there, as the original's do.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Tree {
     pub logs: Vec<(Pos, LogAxis)>,
     pub leaves: Vec<Pos>,
 }
 
-/// What a spider tree has besides its wood.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Spiders {
-    /// A cave spider spawner, in the ground under the base.
     pub spawner: Pos,
-    /// A chest with dungeon loot, under the spawner.
+
     pub chest: Pos,
     pub webs: Vec<Pos>,
 }
@@ -94,14 +78,12 @@ pub struct GeneratedGreatwood {
     pub spiders: Option<Spiders>,
 }
 
-/// The tree a new chunk tries to grow.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ChunkTree {
     Silverwood,
     Greatwood,
 }
 
-/// Which tree a new chunk tries, if any. `biome` is the one at the place the tree would stand.
 pub fn chunk_tree(rng: &mut XorShift64, flat_world: bool, biome: &str) -> Option<ChunkTree> {
     if flat_world {
         return None;
@@ -116,8 +98,6 @@ pub fn chunk_tree(rng: &mut XorShift64, flat_world: bool, biome: &str) -> Option
     trees_generate(biome).then_some(tree)
 }
 
-/// Grows a tree with its lowest north-west log at `base`, or `None` where it cannot stand.
-/// The same seed in the same place gives the same tree.
 pub fn grow(shape: &TreeShape, seed: u64, base: Pos, here: impl Fn(Pos) -> Here) -> Option<Tree> {
     let mut rng = XorShift64::new(spread(seed));
     let rolled = shape.height + rng.below(shape.height.max(0) as u64) as i32;
@@ -160,7 +140,6 @@ pub fn grow(shape: &TreeShape, seed: u64, base: Pos, here: impl Fn(Pos) -> Here)
     Some(tree)
 }
 
-/// A greatwood of world generation, one in eight with spiders. A sapling's is [`grow`] alone.
 pub fn generate_greatwood(
     rng: &mut XorShift64,
     base: Pos,
@@ -176,7 +155,6 @@ pub fn generate_greatwood(
     Some(GeneratedGreatwood { tree, spiders })
 }
 
-/// Fifty tries for a cobweb in the air beside the wood or leaves of a greatwood.
 fn webs(rng: &mut XorShift64, base: Pos, tree: &Tree, here: impl Fn(Pos) -> Here) -> Vec<Pos> {
     let grown: BTreeSet<Pos> = tree
         .logs
@@ -215,7 +193,6 @@ fn offset(at: Pos, by: Pos) -> Pos {
     std::array::from_fn(|axis| at[axis] + by[axis])
 }
 
-/// Seeds next to each other must not give trees like each other, and xorshift's first draws would.
 fn spread(seed: u64) -> u64 {
     let mixed = seed.wrapping_add(0x9E37_79B9_7F4A_7C15);
     let mixed = (mixed ^ (mixed >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
@@ -229,7 +206,6 @@ enum Part {
     Leaves,
 }
 
-/// A ball of leaves, and the height on the trunk at which its branch starts.
 struct LeafNode {
     at: Pos,
     branch_y: i32,
@@ -255,8 +231,7 @@ impl Tier {
             at: [x, y + highest, z],
             branch_y: trunk_top,
         }];
-        // The original steps the height down once before its first layer, so that a layer has the
-        // width of the one above it.
+
         for layer in (0..=highest).rev() {
             let Some(radius) = self.radius(layer) else {
                 continue;
@@ -287,7 +262,6 @@ impl Tier {
         nodes
     }
 
-    /// How far from the trunk the leaf nodes of a layer are, `None` for the bare part of the trunk.
     fn radius(&self, layer: i32) -> Option<f32> {
         if f64::from(layer) < f64::from(self.limit) * 0.3 {
             return None;
@@ -298,14 +272,12 @@ impl Tier {
     }
 }
 
-/// The world with what has grown so far.
 struct Site<F> {
     here: F,
     parts: BTreeMap<Pos, Part>,
 }
 
 impl<F: Fn(Pos) -> Here> Site<F> {
-    /// Whether a branch or leaves can go through a place.
     fn passes(&self, at: Pos) -> bool {
         match self.parts.get(&at) {
             Some(Part::Log(_)) => false,
@@ -314,7 +286,6 @@ impl<F: Fn(Pos) -> Here> Site<F> {
         }
     }
 
-    /// The height limit after a look at the ground and the free blocks of every trunk column.
     fn height_limit(&self, trunk: i32, rolled: i32, base: Pos) -> Option<i32> {
         let mut limit = rolled;
         for x in 0..trunk {
@@ -333,7 +304,6 @@ impl<F: Fn(Pos) -> Here> Site<F> {
         Some(limit)
     }
 
-    /// How many blocks of the line are free before the first that is not, `None` when all are.
     fn blocked_after(&self, from: Pos, to: Pos) -> Option<i32> {
         line(from, to, 0.0)
             .position(|at| !self.passes(at))
@@ -369,7 +339,6 @@ impl<F: Fn(Pos) -> Here> Site<F> {
         }
     }
 
-    /// A line of logs, each lying the way it is further from the start.
     fn put_logs(&mut self, from: Pos, to: Pos) {
         for at in line(from, to, 0.5) {
             let x = (at[0] - from[0]).abs();
@@ -386,8 +355,6 @@ impl<F: Fn(Pos) -> Here> Site<F> {
     }
 }
 
-/// The blocks from one place to another, one for each step along the longest side; none when the two are
-/// the same. `round` is added before rounding down: the original looks along a line with 0 and builds with 0.5.
 fn line(from: Pos, to: Pos, round: f64) -> impl Iterator<Item = Pos> {
     let by: Pos = std::array::from_fn(|axis| to[axis] - from[axis]);
     let mut longest = 0;
@@ -418,12 +385,10 @@ mod tests {
     const BASE: Pos = [100, 64, -40];
     const COLUMNS: [[i32; 2]; 4] = [[0, 0], [1, 0], [0, 1], [1, 1]];
 
-    /// A meadow, with grass up to under the base.
     fn meadow([_, y, _]: Pos) -> Here {
         if y < BASE[1] { Here::Soil } else { Here::Free }
     }
 
-    /// The meadow with one other block, `at` counted from the base.
     fn meadow_with(at: Pos, block: Here) -> impl Fn(Pos) -> Here {
         move |pos| {
             if pos == offset(BASE, at) {
@@ -438,8 +403,6 @@ mod tests {
         grow(&GREATWOOD, seed, BASE, here)
     }
 
-    /// How high the logs reach from the base without a gap, in all four columns. Not all of them are
-    /// upright: a branch that starts through another column lays its log down, as in the original.
     fn trunk_height(tree: &Tree) -> i32 {
         let logs: BTreeSet<Pos> = tree.logs.iter().map(|(at, _)| *at).collect();
         (0..)
@@ -474,7 +437,7 @@ mod tests {
             let bottom = tree.logs.iter().map(|(at, _)| at[1]).min();
             assert_eq!(bottom, Some(BASE[1]));
         }
-        // Two tiers of 4 to 9 and the lowest log.
+
         assert_eq!(heights, BTreeSet::from([9, 11, 13, 15, 17, 19]));
     }
 
@@ -576,7 +539,7 @@ mod tests {
                 .max()
                 .unwrap()
         };
-        // The furthest node of the widest layer, and the two blocks its leaves add.
+
         assert!(reach(&[1.25]) <= 8);
         assert!((9..=10).contains(&reach(&[1.66])));
     }
@@ -592,7 +555,7 @@ mod tests {
         for seed in 0..100 {
             let tree = grow(&shape, seed, BASE, meadow).unwrap();
             let logs: BTreeSet<Pos> = tree.logs.iter().map(|(at, _)| *at).collect();
-            // Three tiers of at least 3, and the lowest log.
+
             assert!((0..10).all(|y| logs.contains(&offset(BASE, [0, y, 0]))));
             assert!(!logs.contains(&offset(BASE, [1, 0, 1])));
         }
@@ -668,10 +631,10 @@ mod tests {
         };
         let [silverwoods, greatwoods] = count(false, "forest");
         assert!((850..=1150).contains(&silverwoods), "{silverwoods}");
-        // 1 in 20 of the 99 in 100 that are left.
+
         assert!((4650..=5250).contains(&greatwoods), "{greatwoods}");
         assert_eq!(count(true, "forest"), [0, 0]);
-        // The taiga has the greatwood flag only, which nothing asks for.
+
         assert_eq!(count(false, "taiga"), [0, 0]);
     }
 }

@@ -46,7 +46,7 @@ def settle(step, state):
 
 
 def potion(seed):
-    """FXAnimatedPotion#onTick: random sparks in a hidden bottom row rise and fade."""
+    """Potion surface: random sparks in a hidden bottom row rise and fade."""
     rng = random.Random(seed)
     rows = SIZE + (SIZE >> 2)
     r = rng.random
@@ -78,7 +78,7 @@ def heats_up(kicks):
 
 
 def lava(seed):
-    """FXAnimatedLava#onTick, which FXAnimatedInfusedOre#onTick repeats."""
+    """Lava surface, also used for the infused ore: hot spots spread, glow and cool."""
     rng = random.Random(seed)
     cells = SIZE * SIZE
     kicks = None

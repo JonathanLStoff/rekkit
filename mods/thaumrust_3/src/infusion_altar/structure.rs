@@ -1,26 +1,21 @@
-//! The altar's shape: a flat 2x2 of arcane stone that a wand makes into four parts, and when it falls apart.
-
 use super::OUTPUT;
 
-/// The unformed block.
 pub const STONE: &str = "thaumrust_3:arcane_stone_block";
-/// The formed one, all four parts of it.
+
 pub const ALTAR: &str = "thaumrust_3:infusion_altar";
-/// The altar's block state property that says which part it is.
+
 pub const PART: &str = "part";
-/// The research without which a wand does nothing to the stones.
+
 pub const RESEARCH: &str = "MAGBLOCK";
-/// What forming costs, before any discount.
+
 pub const VIS: i32 = 25;
 
-/// Sound and volume of a part turning back.
 pub const FIZZ: (&str, f32) = ("minecraft:block.fire.extinguish", 0.5);
-/// Puffs of large smoke from a part turning back.
+
 pub const SMOKE: usize = 8;
 
 type Pos = [i32; 3];
 
-/// One of the four parts. The north-west one holds the slots.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Part {
     NorthWest,
@@ -37,7 +32,6 @@ impl Part {
         Self::SouthEast,
     ];
 
-    /// The value of the state property.
     pub fn name(self) -> &'static str {
         match self {
             Self::NorthWest => "1",
@@ -51,7 +45,6 @@ impl Part {
         Self::ALL.into_iter().find(|part| part.name() == name)
     }
 
-    /// Steps east and south from the north-west part.
     fn offset(self) -> [i32; 2] {
         match self {
             Self::NorthWest => [0, 0],
@@ -61,45 +54,37 @@ impl Part {
         }
     }
 
-    /// Where this part is in the altar whose north-west part is at `first`.
     pub fn at(self, first: Pos) -> Pos {
         let [dx, dz] = self.offset();
         [first[0] + dx, first[1], first[2] + dz]
     }
 
-    /// The north-west part's place, for this part at `pos`.
     pub fn first(self, pos: Pos) -> Pos {
         let [dx, dz] = self.offset();
         [pos[0] - dx, pos[1], pos[2] - dz]
     }
 
-    /// The altar's state as `/setblock` writes it.
     pub fn state(self) -> String {
         format!("{ALTAR}[{PART}={}]", self.name())
     }
 }
 
-/// The north-west corners of the squares that a wand on `clicked` tries, in this order
-/// (`createInfusionWorkbench`).
 pub fn squares([x, y, z]: Pos) -> [Pos; 4] {
     [[x - 1, y, z - 1], [x - 1, y, z], [x, y, z - 1], [x, y, z]]
 }
 
-/// Whether all four of the square are unformed stones (`fitInfusionWorkbench`).
 pub fn fits(first: Pos, stone: impl Fn(Pos) -> bool) -> bool {
     Part::ALL.iter().all(|part| stone(part.at(first)))
 }
 
-/// What stands at a place of the altar.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cell {
     Part(Part),
     Other,
-    /// Not loaded: no reason to fall apart.
+
     Unknown,
 }
 
-/// Whether `part` at `pos` still has its three others.
 pub fn stands(part: Part, pos: Pos, cell: impl Fn(Pos) -> Cell) -> bool {
     let first = part.first(pos);
     Part::ALL
@@ -112,7 +97,6 @@ pub fn stands(part: Part, pos: Pos, cell: impl Fn(Pos) -> Cell) -> bool {
         })
 }
 
-/// What the north-west part throws out of its slots: the grid and the wand, not the result.
 pub fn thrown<T: Clone>(slots: &[Option<T>]) -> Vec<T> {
     slots
         .iter()
@@ -122,7 +106,6 @@ pub fn thrown<T: Clone>(slots: &[Option<T>]) -> Vec<T> {
         .collect()
 }
 
-/// The pitch of the fizz, from two draws of 0 to 1.
 pub fn fizz_pitch([up, down]: [f32; 2]) -> f32 {
     2.6 + (up - down) * 0.8
 }
@@ -161,7 +144,6 @@ mod tests {
 
     #[test]
     fn the_north_west_square_goes_first_then_the_south_west_one() {
-        // The middle of a 3x3.
         let stone = |[x, y, z]: Pos| (0..3).contains(&x) && y == 0 && (0..3).contains(&z);
         let made = |stone: &dyn Fn(Pos) -> bool| {
             squares([1, 0, 1])
@@ -211,7 +193,6 @@ mod tests {
         }
     }
 
-    /// Neighbours hear only of what touches them, so the far corner goes last.
     #[test]
     fn whichever_part_is_mined_all_others_turn_back() {
         for mined in Part::ALL {

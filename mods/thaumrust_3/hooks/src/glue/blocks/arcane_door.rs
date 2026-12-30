@@ -1,9 +1,3 @@
-//! The arcane door in the world: hanging it, clicks, and the plates beside it. Its owner, keys, breaking, coming
-//! back and the wand are in [`warding`].
-//!
-//! The template is the iron door, which opens on redstone. It does so only when its `powered` differs from the
-//! signal, so the door writes the signal there itself, first and without opening.
-
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, PoisonError};
 
@@ -20,14 +14,10 @@ const HALF: &str = "half";
 const OPEN: &str = "open";
 const POWERED: &str = "powered";
 
-/// The halves a plate's change reached, by dimension: the hook that hears of it cannot read the owners, so the end
-/// of the level's tick acts.
 static DUE: Mutex<Queue<()>> = Mutex::new(Queue::new());
 
-/// Whether wards are enforced as of the last tick, for the hook on drops, which cannot reach the config.
 static ENFORCED: AtomicBool = AtomicBool::new(true);
 
-/// The door's item, for the same hook, which cannot look it up. Every registration sets it anew.
 static ITEM: Mutex<Option<ItemKey>> = Mutex::new(None);
 
 pub fn register(r: &mut dyn Registrar) {
@@ -43,7 +33,6 @@ pub fn stopped() {
     ENFORCED.store(true, Ordering::Relaxed);
 }
 
-/// `level_tick_post` on a server, after the plates' own.
 pub fn tick(host: &mut dyn ServerHost) {
     ENFORCED.store(warding::enforced(host), Ordering::Relaxed);
     let Some(level) = host.level(host.dimension()) else {
@@ -56,7 +45,6 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// `block_drops`: a door drops itself while wards are not enforced (`BlockArcaneDoor#idDropped`).
 pub fn block_drops(level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) {
     if level.state_block(event.state) != Some(BLOCK) {
         return;
@@ -80,7 +68,6 @@ fn is_open(game: &Game, pos: [i32; 3]) -> bool {
     game.native_block_property(pos, OPEN).as_deref() == Some("true")
 }
 
-/// Moves both halves of the door that has one at `pos`.
 fn set_open(game: &mut Game, [x, y, z]: [i32; 3], open: bool) {
     let upper = game.native_block_property([x, y, z], HALF).as_deref() == Some("upper");
     let lower = if upper { y - 1 } else { y };
@@ -144,7 +131,6 @@ fn click(host: &mut dyn ServerHost, click: &BlockClick<'_>) -> Option<()> {
     Some(())
 }
 
-/// How the door hangs at `event.context.pos`. None: not there (`ItemArcaneDoor`, `canPlaceBlockAt`).
 fn hang(level: &dyn LevelHost, event: &StateForPlacementEvent<'_>) -> Option<BlockState> {
     if event.context.face != Direction::Up {
         return None;
@@ -192,7 +178,6 @@ impl BlockPart for Door {
         Some(hang(level, event))
     }
 
-    /// Once hung it needs nothing below; [`hang`] asks for that.
     fn can_survive(&self, _: &dyn LevelHost, _: &mut CanSurviveEvent) -> Option<bool> {
         Some(true)
     }
@@ -216,7 +201,7 @@ impl BlockPart for Door {
         if event.changed == self.plate {
             held::lock(&DUE).push_new(event.dimension.key().id(), pos, ());
         }
-        // The state may have changed since the update was sent.
+
         let Some(state) = level.block_state(pos) else {
             return;
         };

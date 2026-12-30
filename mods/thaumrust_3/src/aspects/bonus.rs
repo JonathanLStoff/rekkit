@@ -1,13 +1,3 @@
-//! Aspects one stack has beside those of its kind of item.
-//!
-//! - [`with_contents`]: a filled jar's essentia and a potion's effects, the end
-//!   of `ThaumcraftCraftingManager#getObjectTags`. Every look-up has these, an
-//!   ingredient's too.
-//! - [`with_bonus`]: gear and enchantments, `#getBonusTags`. Only for the stack
-//!   itself: in the crucible, the research table and the hover display.
-//!
-//! All of it is merged: of an aspect given twice the larger amount stays.
-
 use serde_json::Value;
 
 use super::aspect::Aspect;
@@ -15,21 +5,18 @@ use super::list::AspectList;
 use super::table::{Item, cull};
 use crate::warded_jar;
 
-/// Gear, with what its bonus depends on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Gear {
-    /// `ItemArmor`, with its armour points.
     Armor(i32),
-    /// `ItemSword`, with its damage: 4 and its material's, so 6 for iron.
+
     Sword(i32),
     Bow,
-    /// `ItemTool` (pickaxe, axe, shovel), with its harvest level: 0 for wood.
+
     Tool(i32),
-    /// The classes `uo` (hoe) and `vi` (shears), with their durability.
+
     HoeOrShears(i32),
 }
 
-/// The game's and this mod's gear. None for anything else.
 pub fn gear(id: &str) -> Option<Gear> {
     if let Some(own) = id.strip_prefix("thaumrust_3:") {
         return own_gear(own);
@@ -42,7 +29,7 @@ pub fn gear(id: &str) -> Option<Gear> {
         _ => {}
     }
     let (material, kind) = id.split_once('_')?;
-    // Helmet, chestplate, leggings, boots.
+
     let armor = match material {
         "leather" => Some([1, 3, 2, 1]),
         "copper" => Some([2, 4, 3, 1]),
@@ -52,7 +39,7 @@ pub fn gear(id: &str) -> Option<Gear> {
         "diamond" | "netherite" => Some([3, 8, 6, 3]),
         _ => None,
     };
-    // Sword damage, harvest level, durability.
+
     let tools = match material {
         "wooden" => Some((4, 0, 59)),
         "golden" => Some((4, 0, 32)),
@@ -75,7 +62,6 @@ pub fn gear(id: &str) -> Option<Gear> {
     }
 }
 
-/// By the materials in `ThaumcraftApi:22-25`.
 fn own_gear(id: &str) -> Option<Gear> {
     Some(match id {
         "goggles_of_revealing" | "boots_of_the_traveller" | "thaumaturges_boots" => Gear::Armor(1),
@@ -98,8 +84,6 @@ fn own_gear(id: &str) -> Option<Gear> {
     })
 }
 
-/// The item's aspects with its essentia or its effects, at most five. None if
-/// there are none at all.
 pub fn with_contents(list: Option<AspectList>, item: Item<'_>) -> Option<AspectList> {
     let mut list = list;
     if item.id == warded_jar::FILLED {
@@ -112,8 +96,6 @@ pub fn with_contents(list: Option<AspectList>, item: Item<'_>) -> Option<AspectL
     list.map(cull)
 }
 
-/// The stack's aspects with those of its gear and enchantments, at most five.
-/// For `gear` see [`gear`]; another mod's comes from the game's numbers.
 pub fn with_bonus(list: Option<AspectList>, item: Item<'_>, gear: Option<Gear>) -> AspectList {
     let mut list = list.unwrap_or_default();
     if let Some(gear) = gear {
@@ -129,8 +111,7 @@ fn add_gear(list: &mut AspectList, gear: Gear) {
         Gear::Sword(damage) => list.merge(Aspect::Weapon, damage * 2 - 4),
         Gear::Bow => list.merge(Aspect::Weapon, 6).merge(Aspect::Flight, 2),
         Gear::Tool(level) => list.merge(Aspect::Tool, (level + 1) * 2),
-        // Up to the uses of wood, stone and iron. Gold has fewer than wood, so
-        // the original's own test for it never decides anything.
+
         Gear::HoeOrShears(durability) => list.merge(
             Aspect::Tool,
             match durability {
@@ -143,8 +124,6 @@ fn add_gear(list: &mut AspectList, gear: Gear) {
     };
 }
 
-/// What an enchantment gives and how much for each level. Nothing for one the
-/// original does not know; its levels still count for Magic.
 fn of_enchantment(id: &str) -> (&'static [Aspect], i32) {
     use Aspect::*;
     match id {
@@ -190,14 +169,12 @@ fn add_enchantments(list: &mut AspectList, enchantments: &[(&str, i32)]) {
     }
 }
 
-/// The stack's enchantments with their levels; a book's stored ones if it has
-/// none itself.
 fn enchantments(item: Item<'_>) -> Vec<(&str, i32)> {
     let read = |component: &str| -> Vec<(&str, i32)> {
         let Some(value) = item.components.get(component) else {
             return Vec::new();
         };
-        // Older versions of the game have them one step deeper.
+
         let levels = value.get("levels").unwrap_or(value).as_object();
         let levels = levels.into_iter().flatten();
         levels
@@ -211,7 +188,6 @@ fn enchantments(item: Item<'_>) -> Vec<(&str, i32)> {
     own
 }
 
-/// What a filled jar holds.
 fn essentia(item: Item<'_>) -> Option<(Aspect, i32)> {
     let data = item.components.get("minecraft:custom_data")?;
     let aspect = Aspect::from_key(data.get(warded_jar::ASPECT)?.as_str()?)?;
@@ -219,7 +195,6 @@ fn essentia(item: Item<'_>) -> Option<(Aspect, i32)> {
     warded_jar::Jar::holding(aspect, amount).contents()
 }
 
-/// Whether a potion is one to throw; None for what is no potion.
 fn is_thrown(id: &str) -> Option<bool> {
     match id {
         "minecraft:potion" => Some(false),
@@ -228,7 +203,6 @@ fn is_thrown(id: &str) -> Option<bool> {
     }
 }
 
-/// The effects of a kind of potion with their levels, from 1.
 fn effects_of_kind(potion: &str) -> Vec<(&'static str, i32)> {
     let potion = potion.strip_prefix("minecraft:").unwrap_or(potion);
     let (kind, strong) = match potion.strip_prefix("strong_") {
@@ -259,13 +233,12 @@ fn effects_of_kind(potion: &str) -> Vec<(&'static str, i32)> {
         "weaving" => "weaving",
         "oozing" => "oozing",
         "infested" => "infested",
-        // Water, awkward, mundane and thick have none.
+
         _ => return Vec::new(),
     };
     vec![(effect, level)]
 }
 
-/// A potion's effects with their levels: those of its kind and its own.
 fn effects(item: Item<'_>) -> Vec<(&str, i32)> {
     let Some(contents) = item.components.get("minecraft:potion_contents") else {
         return Vec::new();
@@ -312,14 +285,13 @@ fn add_potion(list: &mut AspectList, thrown: bool, effects: &[(&str, i32)]) {
             "invisibility" | "night_vision" => Aspect::Vision,
             "blindness" => Aspect::Dark,
             "poison" => Aspect::Poison,
-            // Newer than the original: Magic only.
+
             _ => continue,
         };
         list.merge(aspect, level * 3);
     }
 }
 
-/// A whole number, also one kept as text, as custom data can be.
 fn number(value: &Value) -> Option<i32> {
     match value {
         Value::String(text) => text.parse().ok(),
@@ -342,7 +314,6 @@ mod tests {
         with_contents(None, Item { id, components })
     }
 
-    /// The bonus of an item without aspects of its own.
     fn bonus(id: &str, components: Value) -> AspectList {
         let components = &components;
         with_bonus(None, Item { id, components }, gear(id))
@@ -468,7 +439,7 @@ mod tests {
             { "id": "minecraft:poison", "amplifier": 1 },
         ]);
         let components = json!({ "minecraft:potion_contents": { "custom_effects": own } });
-        // Water 1 is the smallest of six.
+
         assert_eq!(
             contents("minecraft:splash_potion", components).unwrap(),
             list(&[

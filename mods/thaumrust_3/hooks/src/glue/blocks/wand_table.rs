@@ -1,6 +1,3 @@
-//! What the arcane worktable and the infusion altar share: who looks into one, the result they are shown, shift-clicks,
-//! using up the grid, and the wand that charges there. Both have the same slots in the same order.
-
 use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError};
 
@@ -16,7 +13,6 @@ use crate::glue::items::casting_wand;
 
 pub type Items = Vec<Option<ItemStack>>;
 
-/// Slots for its menu only: hoppers neither fill nor empty it.
 pub fn slots(menu: &str) -> ModContainer {
     ModContainer {
         slots: SLOTS,
@@ -27,30 +23,26 @@ pub fn slots(menu: &str) -> ModContainer {
     }
 }
 
-/// A result as it stands in the output slot.
 struct Shown {
-    /// The slots it was made from; the output's own is left empty.
     from: Items,
-    /// The viewers it is right for: another's research, discount or creative mode may give another one.
+
     entitled: Vec<u128>,
 }
 
-/// What is known of a table somebody looks into. Nothing of it is saved.
 pub struct Open<X> {
     level: LevelRef,
     pos: [i32; 3],
     pub viewers: Viewers,
-    /// Shift-clicks not done yet: the player and the menu slot.
+
     pub clicks: Vec<(u128, usize)>,
     shown: Option<Shown>,
-    /// What only this kind of table remembers.
+
     pub own: X,
 }
 
-/// The tables of one kind that somebody looks into.
 pub struct Tables<X> {
     open: Mutex<Vec<Open<X>>>,
-    /// Players whose menu the server found open, with the menu's block.
+
     seen: Mutex<Vec<(u128, [i32; 3])>>,
 }
 
@@ -62,8 +54,6 @@ impl<X: Default> Tables<X> {
         }
     }
 
-    /// Runs `f` on the table's entry, a new one if there is none; entries without viewers go afterwards. `f` must not
-    /// call the engine: it may ask [`Tables::check_pickup`], which takes the same lock.
     pub fn edit<R>(&self, level: LevelRef, pos: [i32; 3], f: impl FnOnce(&mut Open<X>) -> R) -> R {
         let mut open = self.open.lock().unwrap_or_else(PoisonError::into_inner);
         let known = open.iter().position(|o| o.level == level && o.pos == pos);
@@ -85,24 +75,20 @@ impl<X: Default> Tables<X> {
         out
     }
 
-    /// `mod_container_viewers`: nobody looks into it any more, or the block is gone.
     pub fn viewers(&self, host: &dyn Host, event: &ModContainerViewersEvent<'_>) {
         if event.viewers == 0
             && let Some(level) = host.level(event.dimension)
         {
-            // Players at the same place in another dimension are asked again next tick.
             self.forget_seen(|_, pos| pos == event.pos);
             self.edit(level, event.pos, |open| open.viewers = Viewers::default());
         }
     }
 
-    /// Without this, someone seen just before the menu closed would count as a viewer again.
     fn forget_seen(&self, gone: impl Fn(u128, [i32; 3]) -> bool) {
         let mut seen = self.seen.lock().unwrap_or_else(PoisonError::into_inner);
         seen.retain(|&(player, pos)| !gone(player, pos));
     }
 
-    /// `menu_closed`: this player looks into none now.
     pub fn closed(&self, event: &MenuClosedEvent) {
         self.forget_seen(|player, _| player == event.uuid);
         let mut open = self.open.lock().unwrap_or_else(PoisonError::into_inner);
@@ -112,7 +98,6 @@ impl<X: Default> Tables<X> {
         open.retain(|table| !table.viewers.is_empty());
     }
 
-    /// `server_stopped`: the next world starts with none.
     pub fn stopped(&self) {
         let open = &mut *self.open.lock().unwrap_or_else(PoisonError::into_inner);
         open.clear();
@@ -120,7 +105,6 @@ impl<X: Default> Tables<X> {
         seen.clear();
     }
 
-    /// `menu_still_valid`, asked each tick for everyone who has the menu open, however it was opened.
     pub fn still_valid(&self, event: &MenuStillValidEvent<'_>) {
         if event.valid {
             let mut seen = self.seen.lock().unwrap_or_else(PoisonError::into_inner);
@@ -131,7 +115,6 @@ impl<X: Default> Tables<X> {
         }
     }
 
-    /// Takes out the players seen at this table since its last tick.
     pub fn take_seen(&self, game: &Game, pos: [i32; 3]) -> Vec<u128> {
         let mut here = Vec::new();
         self.seen
@@ -143,7 +126,7 @@ impl<X: Default> Tables<X> {
                 }
                 at != pos
             });
-        // The menu's block has no level with it: the player's own tells which table it is.
+
         here.retain(|&player| {
             let player = game.host.player(player);
             player.and_then(|player| player.entity().level(&*game.host)) == Some(game.level)
@@ -151,10 +134,7 @@ impl<X: Default> Tables<X> {
         here
     }
 
-    /// `menu_quick_move`. Only notes the click for the next tick: the engine writes the clicked stack back over its
-    /// slot after this hook, and a stack cannot be empty, so nothing can be moved out of a slot here.
     pub fn note_click(&self, host: &dyn ServerHost, event: &MenuQuickMoveEvent<'_>) {
-        // A guest is always the acting player; the engine may leave the world's owner unnamed.
         let owner = || host.player(host.players().singleplayer_profile()?.uuid);
         if let Some(player) = host.acting_player().or_else(owner)
             && let Some(level) = player.entity().level(host)
@@ -167,8 +147,6 @@ impl<X: Default> Tables<X> {
         }
     }
 
-    /// `menu_slot_pickup`: refuses a result that the slots do not make any more, and one that is not this player's.
-    /// A client of another computer's game knows of no table and leaves it to the server.
     pub fn check_pickup(&self, event: &mut MenuSlotPickupEvent<'_>) {
         if event.container != MenuContainer::Main || event.slot != OUTPUT {
             return;
@@ -191,8 +169,6 @@ impl<X: Default> Tables<X> {
         }
     }
 
-    /// Puts the right result into the output, none if nobody looks, and remembers what it was made from. `result`
-    /// gives what the slots make for a player.
     pub fn refresh(
         &self,
         game: &mut Game,
@@ -217,15 +193,11 @@ impl<X: Default> Tables<X> {
     }
 }
 
-/// What one craft makes, and what each cell of the grid keeps.
 pub struct Made {
     pub output: ItemStack,
     pub kept: Vec<Option<Stack>>,
 }
 
-/// Uses up the grid for one craft and pays its vis. What a cell keeps goes to the player, else back into its emptied
-/// cell, else to the player's feet (`SlotCraftingArcaneWorkbench#a`, `SlotCraftingInfusionWorkbench#a`). `game` has the
-/// player.
 pub fn consume(
     game: &mut Game,
     items: &mut [Option<ItemStack>],
@@ -258,8 +230,6 @@ fn set_vis(wand: &mut ItemStack, vis: i32) {
     bridge::set_custom_data(wand, &entry, None);
 }
 
-/// Puts what fits of `stack` into the player's slots of `order`, or nothing if `whole` and not all fits. The number
-/// left over.
 pub fn put(
     game: &mut Game,
     player: PlayerRef,
@@ -299,7 +269,6 @@ pub fn put(
     left
 }
 
-/// One shift-click on a slot of the menu. `craft` makes the result as often as it fits into these slots of the player.
 pub fn shift_click(
     game: &mut Game,
     items: &mut [Option<ItemStack>],
@@ -342,14 +311,13 @@ pub fn shift_click(
     };
     if let Err(error) = who.set_inventory_slot(game.host, own, left) {
         log::error!("slot {own} of a player was not emptied: {error:?}");
-        // The wand must not be in both places.
+
         if is_wand && route(slot, true) == Some(Route::Wand) {
             items[WAND] = None;
         }
     }
 }
 
-/// Charges the wand that lies there from the closest node.
 pub fn charge_wand(game: &mut Game, pos: [i32; 3], wand: &mut ItemStack) {
     let Some(kind) = CastingWand::from_id(&game.item_id(wand.item())) else {
         return;

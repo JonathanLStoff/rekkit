@@ -1,5 +1,3 @@
-//! The infused stones in the world: vis traded with aura nodes, experience, colours and sparkles.
-
 use std::sync::{Mutex, PoisonError};
 
 use super::held::{self, Queue};
@@ -14,11 +12,8 @@ use tc::worldgen::biomes::biome_info;
 const STONE: &str = "minecraft:stone";
 const FORTUNE: &str = "minecraft:fortune";
 
-/// The stones whose random tick has hit. A random tick has no host that reaches the nodes, so they trade at
-/// the end of the level's tick.
 static DUE: Mutex<Queue<()>> = Mutex::new(Queue::new());
 
-/// The drops hook may not draw from the level's random numbers.
 static RANDOM: Mutex<XorShift64> = Mutex::new(XorShift64::new(0x1F_5ED5));
 
 pub fn register(r: &mut dyn Registrar) {
@@ -28,7 +23,6 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// `register_block_tint_sources`: the colour of the overlay in the world.
 pub fn tints(sources: &mut dyn BlockTintSources) {
     for kind in Kind::ALL {
         let tint = VanillaTint::Constant(kind.color()).into();
@@ -57,7 +51,6 @@ impl BlockPart for Stone {
     }
 }
 
-/// `level_tick_post` on a server, before the nodes' own tick: the trades of this level's stones.
 pub fn tick(host: &mut dyn ServerHost) {
     let Some(level) = host.level(host.dimension()) else {
         return;
@@ -67,13 +60,11 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     held::lock(&DUE).clear();
 }
 
 fn deal(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
-    // An earlier trade of this tick may have changed the stone.
     let Beside::Infused(kind) = look(host, level, pos) else {
         return;
     };
@@ -127,8 +118,6 @@ fn add(pos: [i32; 3], step: [i32; 3]) -> [i32; 3] {
     std::array::from_fn(|i| pos[i] + step[i])
 }
 
-/// `block_drops`: the experience, here because the engine takes away a part's own for silk touch. The original
-/// gives it whenever the block drops, also to an explosion.
 pub fn block_drops(level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) {
     if level
         .state_block(event.state)
@@ -137,7 +126,7 @@ pub fn block_drops(level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) {
     {
         return;
     }
-    // A player's break always gives a shard, unless the tool was wrong.
+
     if event.breaker.is_some() && event.drops.is_empty() {
         return;
     }

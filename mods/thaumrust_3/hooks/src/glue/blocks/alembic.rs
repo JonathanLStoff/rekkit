@@ -1,5 +1,3 @@
-//! The arcane alembic (`TileAlembic`): placing it, what others put in and take out, and the flux it leaves.
-
 use super::removed::{self, Removed, Saved};
 use crate::glue::aura;
 use mod_api::*;
@@ -18,18 +16,15 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// What the alembic at `pos` holds; none if no alembic stands there.
 pub fn get(game: &mut Game, pos: [i32; 3]) -> Option<Alembic> {
     edit(game, pos, |alembic| *alembic)
 }
 
-/// Takes the whole amount, or nothing and answers false.
 #[must_use = "nothing was taken if this is false"]
 pub fn take(game: &mut Game, pos: [i32; 3], aspect: Aspect, amount: i32) -> bool {
     edit(game, pos, |alembic| alembic.take(aspect, amount)).unwrap_or(false)
 }
 
-/// Replaces what is inside, for a command; false if no alembic stands there.
 pub fn set(game: &mut Game, pos: [i32; 3], aspect: Aspect, amount: i32) -> bool {
     edit(game, pos, |alembic| {
         *alembic = Alembic::holding(aspect, amount);
@@ -37,7 +32,6 @@ pub fn set(game: &mut Game, pos: [i32; 3], aspect: Aspect, amount: i32) -> bool 
     .is_some()
 }
 
-/// Runs `f` on the alembic at `pos`. A change is saved and sent to the clients.
 fn edit<R>(game: &mut Game, pos: [i32; 3], f: impl FnOnce(&mut Alembic) -> R) -> Option<R> {
     if game.native_block(pos) != BLOCK {
         return None;
@@ -57,10 +51,8 @@ fn edit<R>(game: &mut Game, pos: [i32; 3], f: impl FnOnce(&mut Alembic) -> R) ->
     Some(out)
 }
 
-/// Where a broken alembic stood, and what it held, as it is saved.
 type Spill = ([i32; 3], Aspect, i32);
 
-/// The saved copy of [`GONE`], so that a stop before the next tick loses nothing.
 static SPILLS: Saved<(Aspect, i32)> = AttachmentType {
     namespace: "thaumrust_3",
     name: "alembic_spills",
@@ -86,20 +78,16 @@ static SPILLS: Saved<(Aspect, i32)> = AttachmentType {
     sync: false,
 };
 
-/// Every alembic with contents that went. The hook that hears of it may not change the world, so `tick` spills them.
 static GONE: Removed<(Aspect, i32)> = Removed::new();
 
-/// `block_changed_by`.
 pub fn changed(level: &dyn LevelHost, event: &BlockChangedByEvent<'_>) {
     GONE.changed(level, event, BLOCK, contents);
 }
 
-/// `level_load`.
 pub fn level_opened(dimension: &str) {
     GONE.level_opened(dimension);
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     GONE.clear();
 }
@@ -108,7 +96,6 @@ fn contents(nbt: &Compound) -> Option<(Aspect, i32)> {
     machine::load::<Alembic>(nbt)?.contents()
 }
 
-/// Makes flux of what broken alembics held. Call it once per tick of the level, before the aura's.
 pub fn tick(host: &mut dyn ServerHost) {
     for (pos, (aspect, amount)) in GONE.ready(host, &SPILLS) {
         let centre = pos.map(|at| f64::from(at) + 0.5);
@@ -179,7 +166,6 @@ impl BlockEntityPart for AlembicEntity {
         Some(Compound::default())
     }
 
-    /// The clients get all of it, for what draws the contents.
     fn block_entity_update_tag(
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,

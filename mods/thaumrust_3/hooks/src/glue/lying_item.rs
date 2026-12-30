@@ -1,17 +1,8 @@
-//! Taking a dropped item out of the world, once.
-//!
-//! The engine only marks a discarded item and drops it from its lists after the next pass over the items. In that
-//! pass the item still merges: one that was melted gave its count to its neighbour, and was melted again with it.
-//! An item nobody may ever pick up merges with none, so it becomes that first.
-
 use mod_api::*;
 
-/// `ItemEntity.setNeverPickUp`.
 const NEVER: i32 = i16::MAX as i32;
 
-/// The items of a world, as far as [`take_out`] needs them.
 trait Items<Id: Copy> {
-    /// How many it holds; none for one that was removed.
     fn count(&self, item: Id) -> Option<u32>;
     fn delay(&self, item: Id) -> Option<i32>;
     fn set_delay(&mut self, item: Id, ticks: i32) -> bool;
@@ -41,8 +32,6 @@ impl Items<ItemEntityRef> for InGame<'_> {
     }
 }
 
-/// Removes a dropped item whose stack someone takes. False, with nothing changed, if it is gone or empty or cannot
-/// be removed: then nothing may be made of its stack.
 #[must_use = "the stack may only be used if the item is gone"]
 pub fn remove(host: &mut dyn ServerHost, item: ItemEntityRef) -> bool {
     take_out(&mut InGame(host), item)
@@ -75,7 +64,6 @@ mod tests {
         marked: bool,
     }
 
-    /// Items on one spot, which the engine keeps, marked, for one more pass after they are discarded.
     struct World {
         items: Vec<Option<Item>>,
         refuses: bool,
@@ -106,7 +94,6 @@ mod tests {
                 .is_some_and(|item| item.delay != NEVER)
         }
 
-        /// The engine's pass (`merge_with_neighbours`, which does not ask for the mark), then its sweep.
         fn pass(&mut self) {
             for from in 0..self.items.len() {
                 let to = (0..self.items.len()).find(|&to| to != from && self.merges(to));
@@ -151,7 +138,6 @@ mod tests {
 
     #[test]
     fn a_melted_item_gives_nothing_to_its_neighbour() {
-        // The first falls in a tick before the others, as in a game run where three melted as four.
         let mut world = World::of(&[1, 1, 1]);
         let mut melted = world.melt(0);
         world.pass();
@@ -165,7 +151,6 @@ mod tests {
 
     #[test]
     fn an_item_that_merged_into_another_melts_only_there() {
-        // Both touched it, then one merged into the other before the crucible's turn.
         let mut world = World::of(&[1, 2]);
         world.pass();
         assert_eq!(world.melt(0) + world.melt(1), 3);

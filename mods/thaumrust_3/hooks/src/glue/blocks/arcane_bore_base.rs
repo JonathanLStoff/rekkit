@@ -1,5 +1,3 @@
-//! The arcane bore's base in the game: it faces the player who places it, and a casting wand turns it.
-
 use mod_api::*;
 use rekkit_core::side::Direction as Side;
 use rekkit_hooks::Game;
@@ -17,13 +15,11 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// The side that was clicked.
 pub fn clicked(click: &BlockClick<'_>) -> Option<Side> {
     let mut sides = Side::ALL.into_iter();
     sides.find(|side| side.offset() == click.hit.face)
 }
 
-/// Turns the bore or base at `pos`. Only the player who clicked hears the wand (`ItemWandCasting:195, 204`).
 pub fn turn(game: &mut Game, pos: [i32; 3], property: &str, to: Side, player: u128) {
     game.native_set_block_property(pos, property, facing_name(to));
     let level = game.level;
@@ -31,7 +27,6 @@ pub fn turn(game: &mut Game, pos: [i32; 3], property: &str, to: Side, player: u1
     ring(game.host, player, turn_pitch(roll.unwrap_or(0.5)));
 }
 
-/// The wand's sound, for one player.
 fn ring(host: &mut dyn ServerHost, player: u128, pitch: f32) {
     if let Some(player) = host.player(player) {
         player.play_sound(host, TURN_SOUND, SoundSource::Blocks, TURN_VOLUME, pitch);
@@ -42,7 +37,6 @@ struct Base;
 
 #[mod_api::horizon_part]
 impl BlockPart for Base {
-    /// Dust turns to its four sides (`BlockWoodenDevice#canConnectRedstone`), so that it powers the bore on it.
     fn should_redstone_wire_connect_to(
         &self,
         _: &dyn LevelHost,
@@ -62,7 +56,6 @@ impl BlockPart for Base {
     }
 }
 
-/// A casting wand used on a base (`ItemWandCasting#onItemUseFirst:200-207`).
 struct OnBase;
 
 #[mod_api::horizon_part]
@@ -90,7 +83,6 @@ mod tests {
     use mod_api::__private::{ModPhase, PhaseOwner};
     use mod_api::testing::{FakeHost, with_mods};
 
-    /// The fake host keeps the sounds that everyone near hears, and refuses one for a single player by name.
     #[test]
     #[should_panic(expected = "player_play_sound")]
     fn only_the_player_who_clicked_hears_the_turn() {

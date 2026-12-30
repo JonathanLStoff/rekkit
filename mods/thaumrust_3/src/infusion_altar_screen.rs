@@ -1,31 +1,23 @@
-//! What the infusion altar's screen shows over its panel (`GuiInfusionWorkbench`): the aspects an infusion needs, and
-//! the texts and the dim result of the arcane worktable's screen at the places this panel has for them.
-
 use crate::arcane_worktable_screen::{self as worktable, Line, Overlay};
 use crate::aspects::aspect::Aspect;
 use crate::items::wand_vis::CastingWand;
 
-/// Where the result is shown while the wand cannot pay: on the empty output slot.
 pub const RESULT_AT: [f32; 2] = [132.0, 28.0];
 
-/// This panel's right column lies 8 to the right of the worktable's.
 const COLUMN_SHIFT: f32 = 8.0;
 const WARNING_Y: f32 = 85.0;
 
 const ICON: f32 = 16.0;
 const ICONS_X: f32 = 24.0;
 const ICONS_Y: f32 = 72.0;
-/// The row is centred as if it had room for this many.
+
 const ICONS_ROOM: f32 = 5.0;
 
-/// The top left on the panel of aspect `n` of a recipe with `count` of them.
 pub fn icon_at(n: usize, count: usize) -> [f32; 2] {
     let left = ICONS_X + ICON * n as f32 + (ICONS_ROOM - count as f32) * ICON / 2.0;
     [left, ICONS_Y]
 }
 
-/// How solid aspect `n` is drawn. One without a source that holds enough pulses faintly, each a little after the one
-/// before it.
 pub fn opacity(found: bool, ticks: i64, n: usize) -> f32 {
     if found {
         return 1.0;
@@ -34,7 +26,6 @@ pub fn opacity(found: bool, ticks: i64, n: usize) -> f32 {
     phase.sin() as f32 * 0.125 + 0.25
 }
 
-/// The aspect under the point `at` of the panel, of a recipe with these, in the order they are drawn.
 pub fn hovered(aspects: &[Aspect], at: [f32; 2]) -> Option<Aspect> {
     let over = |n| {
         let [left, top] = icon_at(n, aspects.len());
@@ -44,18 +35,15 @@ pub fn hovered(aspects: &[Aspect], at: [f32; 2]) -> Option<Aspect> {
     icons.find(|(n, _)| over(*n)).map(|(_, aspect)| *aspect)
 }
 
-/// The texts, and whether the dim result shows, with this wand on the altar. `cost` is the player's price of the
-/// arcane recipe or infusion in the grid, None without one whose research the player has.
 pub fn overlay(wand: CastingWand, charge: i32, cost: Option<i32>) -> Overlay {
     let mut shown = worktable::overlay(wand, charge, cost);
-    // The warning is the only line without a shadow, and the only one at another height here.
+
     for line in shown.lines.iter_mut().filter(|line| !line.shadow) {
         line.y = WARNING_Y;
     }
     shown
 }
 
-/// The top left on the panel of a line of [`overlay`], `width` wide at full size.
 pub fn line_at(line: &Line, width: f32) -> [f32; 2] {
     let [x, y] = line.at(width);
     [x + COLUMN_SHIFT, y]
@@ -82,7 +70,7 @@ mod tests {
         for ticks in 0..200 {
             let now = opacity(false, ticks, 0);
             (least, most) = (least.min(now), most.max(now));
-            // The next one is 10 ticks behind.
+
             assert_eq!(opacity(false, ticks + 10, 1), now);
         }
         assert!((0.125..0.13).contains(&least) && (0.37..=0.375).contains(&most));

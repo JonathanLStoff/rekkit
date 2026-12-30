@@ -1,8 +1,3 @@
-//! Draws the crucible's water, the warded jar with its essentia, the essentia in the arcane alembic, and the brain
-//! in a jar. How they look at a moment is in `tc::render::essentia`; froth and bubbles are particles (`super::crucible`).
-//!
-//! The jars wobble, so they are drawn whole here: their still block models are for the items and the particles.
-
 use super::brain_jar::LOOKS;
 use super::warded_jar::WOBBLES;
 use mod_api::*;
@@ -22,14 +17,13 @@ use tc::{brain_jar, crucible, warded_jar};
 const JAR: &str = "thaumrust_3:block/jar";
 const JAR_BRINE: &str = "thaumrust_3:block/jarbrine";
 const JAR_BRAIN: &str = "thaumrust_3:block/brain2";
-/// What the essentia is drawn with, the first that is loaded. Both are grey and take its colour.
+
 const LIQUIDS: [&str; 2] = ["thaumrust_3:block/jar_liquid", "block/water_still"];
 const WHITE: u32 = 0xFF_FFFF;
 
 static WATER: OnceLock<FluidKey> = OnceLock::new();
 
 pub fn register(r: &mut dyn Registrar) {
-    // The same key each time.
     let _ = WATER.set(r.fluid_key("minecraft:water"));
     let block = r.block_key(crucible::BLOCK);
     r.block_entity_part_on_block(block, CrucibleLook);
@@ -46,7 +40,6 @@ pub fn register(r: &mut dyn Registrar) {
     r.block_entity_part_on_block(block, BrainLook);
 }
 
-/// Leaves a block's model out of the world, for one that is drawn whole as a block entity.
 pub(super) struct StillModel;
 
 #[mod_api::horizon_part]
@@ -55,8 +48,6 @@ impl BlockPart for StillModel {
         event.hidden = true;
     }
 }
-
-// The crucible.
 
 struct CrucibleLook;
 
@@ -81,9 +72,6 @@ impl BlockEntityPart for CrucibleLook {
     }
 }
 
-// Essentia.
-
-/// Draws a box of essentia between two corners in texels, all its sides as bright.
 fn essentia(
     draw: &mut dyn BlockEntityDrawContext,
     ([from, to], colour): ([[f32; 3]; 2], u32),
@@ -101,7 +89,6 @@ fn essentia(
     draw.set_light(around);
 }
 
-/// The alembic itself is its block model.
 struct AlembicLook;
 
 #[mod_api::horizon_part]
@@ -116,8 +103,6 @@ impl BlockEntityPart for AlembicLook {
         }
     }
 }
-
-// The jars.
 
 fn model(sheet: [u32; 2], parts: &[(&str, Cuboid)]) -> ModelPart {
     let mut mesh = MeshDefinition::new();
@@ -155,13 +140,10 @@ static MODELS: LazyLock<Models> = LazyLock::new(|| {
     }
 });
 
-/// Half a turn about x: into the frame of the jar's model, whose y points down, and out of it.
 fn flip(draw: &mut dyn BlockEntityDrawContext) {
     draw.rotate_about([1.0, 0.0, 0.0], 180.0, [0.0; 3]);
 }
 
-/// Draws a jar tilted by `wobble` degrees around what `inside` draws in the frame of its model. The glass comes
-/// last, since one sees through it.
 fn jar(
     draw: &mut dyn BlockEntityDrawContext,
     wobble: [f32; 2],

@@ -1,44 +1,3 @@
-//! The loaded arcane, infusion and crucible recipes, and how to find one.
-//!
-//! One recipe is one file, `data/thaumrust_3/recipe/<name>.json`:
-//!
-//! ```json
-//! { "type": "thaumrust_3:arcane", "order": 10, "research": "TALLOW", "recipe_key": "TALLOW", "vis": 3,
-//!   "pattern": ["S", "T", "T"],
-//!   "key": { "S": "minecraft:string", "T": "thaumrust_3:magic_tallow" },
-//!   "result": { "id": "thaumrust_3:white_tallow_candle", "count": 2 } }
-//!
-//! { "type": "thaumrust_3:infusion", "order": 900, "research": "GOLEMFAST", "vis": 20,
-//!   "aspects": { "motion": 12 },
-//!   "ingredients": ["thaumrust_3:basic_core", { "item": "minecraft:shears", "damage": "any" }],
-//!   "result": { "id": "thaumrust_3:speed_core" } }
-//!
-//! { "type": "thaumrust_3:crucible", "order": 3, "research": "THAUMIUM", "vis": 5,
-//!   "aspects": { "metal": 8, "magic": 4 },
-//!   "result": { "id": "thaumrust_3:thaumium_ingot" } }
-//! ```
-//!
-//! These show the shape; the values are not all the original's.
-//!
-//! - `order` (needed): the recipe's place in `Config#initRecipes`; the line number there will do. Arcane and
-//!   infusion recipes share one count, crucible recipes have their own. The first match wins; equal
-//!   numbers go by file id.
-//! - `research`: the key that unlocks it; left out for none. `vis` (needed): the cost.
-//! - `recipe_key`: the name a page of the book finds it by, the second string of the original's `add..Recipe`
-//!   call. Give it only where the original does. A crucible recipe without one uses its research. If
-//!   two arcane or infusion recipes have the same one, the later is found; of crucible recipes, the first.
-//! - Arcane and infusion: `pattern` (1 to 3 rows of up to 3; a space is an empty cell) with `key`, or
-//!   `ingredients` (1 to 9) for a shapeless one. `aspects`: infusion and crucible only, by [`Aspect::key`].
-//! - An ingredient is an item id, a tag (`"#minecraft:logs"`: use it where the original takes any damage of
-//!   what are now different items), or an object:
-//!   - `item`: the id or tag. Do not name an item beside a tag it is in: it then counts only as itself.
-//!   - `damage`: 0 if left out; `"any"` is the original's -1. A block or item without durability always has 0.
-//!   - `components`: each has to be equal on the input, which may have more; of `minecraft:custom_data` the
-//!     entries are compared one by one. Numbers compare by value, and `true` is 1.
-//! - `with_components` beside `ingredients` (infusion only): every input must have at least one of these
-//!   (the original's NBT kind).
-//! - `result`: `id`, `count` (1 if left out) and `components`.
-
 use std::collections::BTreeMap;
 
 use rekkit_core::inventory::ItemStack;
@@ -55,12 +14,11 @@ use crate::aspects::list::AspectList;
 pub const ARCANE: &str = "thaumrust_3:arcane";
 pub const INFUSION: &str = "thaumrust_3:infusion";
 pub const CRUCIBLE: &str = "thaumrust_3:crucible";
-/// The three recipe types.
+
 pub const TYPES: [&str; 3] = [ARCANE, INFUSION, CRUCIBLE];
 
 const CUSTOM_DATA: &str = "minecraft:custom_data";
 
-/// A recipe made in a grid.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GridRecipe {
     Arcane(ArcaneRecipe),
@@ -105,7 +63,6 @@ struct GridEntry {
     recipe: GridRecipe,
 }
 
-/// All loaded recipes, in their fixed order.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RecipeBook {
     grid: Vec<GridEntry>,
@@ -113,8 +70,6 @@ pub struct RecipeBook {
 }
 
 impl RecipeBook {
-    /// Reads recipe files, each an id with its JSON. Gives the book, and for each
-    /// file left out its id and why.
     pub fn load<'a>(
         files: impl IntoIterator<Item = (&'a str, &'a Value)>,
     ) -> (Self, Vec<(String, String)>) {
@@ -136,18 +91,14 @@ impl RecipeBook {
         (Self { grid, crucible }, refused)
     }
 
-    /// The arcane and infusion recipes.
     pub fn grid_recipes(&self) -> impl Iterator<Item = &GridRecipe> {
         self.grid.iter().map(|entry| &entry.recipe)
     }
 
-    /// The crucible recipes, for [`choose`](super::crucible_choice::choose).
     pub fn crucible_recipes(&self) -> &[CrucibleRecipe] {
         &self.crucible
     }
 
-    /// The first arcane recipe the grid makes. `in_tag` says whether an item (its
-    /// id) is in a tag (without the `#`).
     pub fn find_arcane(
         &self,
         grid: &CraftGrid,
@@ -162,7 +113,6 @@ impl RecipeBook {
         })
     }
 
-    /// The first infusion recipe the grid makes, as [`find_arcane`](Self::find_arcane).
     pub fn find_infusion(
         &self,
         grid: &CraftGrid,
@@ -177,26 +127,21 @@ impl RecipeBook {
         })
     }
 
-    /// The first arcane or infusion recipe that makes the item.
     pub fn grid_recipe_of(&self, item: &str) -> Option<&GridRecipe> {
         self.grid_recipes()
             .find(|recipe| recipe.output().item_id == item)
     }
 
-    /// The first crucible recipe that makes the item.
     pub fn crucible_recipe_of(&self, item: &str) -> Option<&CrucibleRecipe> {
         self.crucible
             .iter()
             .find(|recipe| recipe.output.item_id == item)
     }
 
-    /// The research of the first arcane or infusion recipe that makes the item, ""
-    /// if none does (`getCraftingRecipeKey`).
     pub fn research_of(&self, item: &str) -> &str {
         self.grid_recipe_of(item).map_or("", GridRecipe::research)
     }
 
-    /// The arcane and infusion recipes a research unlocks.
     pub fn grid_recipes_for_research<'a>(
         &'a self,
         research: &'a str,
@@ -205,7 +150,6 @@ impl RecipeBook {
             .filter(move |recipe| recipe.research() == research)
     }
 
-    /// The crucible recipes a research unlocks.
     pub fn crucible_recipes_for_research<'a>(
         &'a self,
         research: &'a str,
@@ -215,8 +159,6 @@ impl RecipeBook {
             .filter(move |recipe| recipe.research == research)
     }
 
-    /// What the book opens for an item on a page: the own key of its crucible
-    /// recipe, else [`research_of`](Self::research_of) (`findRecipeReference`).
     pub fn reference_of(&self, item: &str) -> &str {
         match self.crucible_recipe_of(item) {
             Some(recipe) => &recipe.key,
@@ -224,8 +166,6 @@ impl RecipeBook {
         }
     }
 
-    /// The arcane or infusion recipe a page names. The last one, as each
-    /// takes the key over from the one before.
     pub fn grid_recipe_for(&self, recipe_key: &str) -> Option<&GridRecipe> {
         self.grid
             .iter()
@@ -234,14 +174,11 @@ impl RecipeBook {
             .map(|entry| &entry.recipe)
     }
 
-    /// The crucible recipe a page names: the first with the key.
     pub fn crucible_recipe_for(&self, recipe_key: &str) -> Option<&CrucibleRecipe> {
         self.crucible.iter().find(|recipe| recipe.key == recipe_key)
     }
 }
 
-/// The grid as a recipe with tags sees it: an item in one of the recipe's tags
-/// is called by the tag, unless the recipe also asks for that very item.
 fn named_by_tag(
     grid: &CraftGrid,
     recipe: &GridRecipe,
@@ -264,8 +201,6 @@ fn named_by_tag(
     grid
 }
 
-/// A stack as the recipes see it. Its components are read from
-/// [`ItemStack::extra`].
 pub fn grid_item(stack: &ItemStack) -> GridItem {
     let extra = stack.extra.as_deref();
     let typed: Option<Value> = extra.and_then(|text| serde_json::from_str(text).ok());
@@ -277,8 +212,6 @@ pub fn grid_item(stack: &ItemStack) -> GridItem {
     }
 }
 
-/// Components as the matching's tags: one each, and one for each entry of
-/// `minecraft:custom_data`.
 fn tags(components: &Map<String, Value>) -> Tags {
     let mut tags = Tags::new();
     for (name, value) in components {
@@ -296,14 +229,12 @@ fn tags(components: &Map<String, Value>) -> Tags {
     tags
 }
 
-/// The value with its fields sorted, `true` as 1, and whole numbers without a
-/// fraction, so that equal values have equal text.
 fn comparable(value: &Value) -> Value {
     match value {
         Value::Bool(b) => json!(i64::from(*b)),
         Value::Number(n) => match n.as_f64() {
             Some(f) if n.is_f64() && f.fract() == 0.0 && f.abs() < 1e15 => json!(f as i64),
-            // A data file's 0.1 and the game's 32-bit 0.1 are the same.
+
             Some(f) if n.is_f64() => json!(f as f32),
             _ => value.clone(),
         },
@@ -317,7 +248,6 @@ fn comparable(value: &Value) -> Value {
     }
 }
 
-/// A compound of [`ItemStack::extra`] (`[name, [NBT type, value]]` pairs) as plain JSON.
 fn plain_entries(typed: &Value) -> Map<String, Value> {
     let pairs = typed.as_array().into_iter().flatten();
     pairs
@@ -325,7 +255,6 @@ fn plain_entries(typed: &Value) -> Map<String, Value> {
         .collect()
 }
 
-/// Floats and doubles are kept as their bits, in types 5 and 6.
 fn plain(typed: &Value) -> Value {
     let value = &typed[1];
     match typed[0].as_u64() {
@@ -337,7 +266,6 @@ fn plain(typed: &Value) -> Value {
     }
 }
 
-/// Plain JSON components as the text of [`ItemStack::extra`].
 fn typed_entries(entries: &Map<String, Value>) -> Value {
     entries.iter().map(|(k, v)| json!([k, typed(v)])).collect()
 }
@@ -357,7 +285,6 @@ fn typed(value: &Value) -> Value {
     }
 }
 
-/// A recipe file. Fields of the game itself, such as load conditions, are let through.
 #[derive(Deserialize)]
 struct File {
     r#type: String,
@@ -585,18 +512,31 @@ mod tests {
         false
     }
 
-    /// The examples at the top of this file.
+    const ARCANE_EXAMPLE: &str = r##"
+{ "type": "thaumrust_3:arcane", "order": 10, "research": "TALLOW", "recipe_key": "TALLOW", "vis": 3,
+  "pattern": ["S", "T", "T"],
+  "key": { "S": "minecraft:string", "T": "thaumrust_3:magic_tallow" },
+  "result": { "id": "thaumrust_3:white_tallow_candle", "count": 2 } }
+"##;
+    const INFUSION_EXAMPLE: &str = r##"
+{ "type": "thaumrust_3:infusion", "order": 900, "research": "GOLEMFAST", "vis": 20,
+  "aspects": { "motion": 12 },
+  "ingredients": ["thaumrust_3:basic_core", { "item": "minecraft:shears", "damage": "any" }],
+  "result": { "id": "thaumrust_3:speed_core" } }
+"##;
+    const CRUCIBLE_EXAMPLE: &str = r##"
+{ "type": "thaumrust_3:crucible", "order": 3, "research": "THAUMIUM", "vis": 5,
+  "aspects": { "metal": 8, "magic": 4 },
+  "result": { "id": "thaumrust_3:thaumium_ingot" } }
+"##;
+
     fn examples() -> Vec<(String, Value)> {
-        let source = include_str!("book.rs");
-        let start = source.find("//! ```json").unwrap();
-        let text = &source[start + "//! ```json".len()..];
-        let text = text[..text.find("//! ```").unwrap()].replace("//!", "");
-        let files = serde_json::Deserializer::from_str(&text).into_iter::<Value>();
-        let files = files.map(Result::unwrap).enumerate();
+        let texts = [ARCANE_EXAMPLE, INFUSION_EXAMPLE, CRUCIBLE_EXAMPLE];
+        let files = texts.map(|text| serde_json::from_str(text).unwrap());
+        let files = files.into_iter().enumerate();
         files.map(|(i, json)| (format!("t:{i}"), json)).collect()
     }
 
-    /// The shipped files of our three types under `dir`, each with its path.
     fn shipped(dir: &std::path::Path, found: &mut Vec<(String, Value)>) {
         for entry in std::fs::read_dir(dir).unwrap() {
             let path = entry.unwrap().path();
@@ -611,8 +551,6 @@ mod tests {
         }
     }
 
-    /// What the contract's facts and a file both say of a recipe. Of the ingredients of a shapeless one only
-    /// how many: the file may name a tag.
     fn summary(kind: &str, result: &Value, count: &Value, recipe: &Value, loose: &Value) -> String {
         let or = |value: &Value, or: Value| if value.is_null() { or } else { value.clone() };
         json!([
@@ -701,7 +639,7 @@ mod tests {
         let core = book.find_infusion(&both, |_| true, no_tags).unwrap();
         assert_eq!((core.vis, core.aspects.amount(Aspect::Motion)), (20, 12));
         assert_eq!(book.research_of("thaumrust_3:speed_core"), "GOLEMFAST");
-        // It has no `recipe_key`, so no page names it.
+
         assert_eq!(book.grid_recipe_for("GOLEMFAST"), None);
 
         let ingot = "thaumrust_3:thaumium_ingot";
@@ -726,7 +664,7 @@ mod tests {
             let book = book(&files);
             let order: Vec<_> = book.grid_recipes().map(GridRecipe::research).collect();
             assert_eq!(order, ["FIRST", "SECOND", "LAST"]);
-            // The first by its result and in the grid, the last by its page.
+
             assert_eq!(book.research_of("t:candle"), "FIRST");
             let dye = grid(["d  ", "   ", "   "], &[('d', GridItem::new("t:dye", 0))]);
             let found = book.find_arcane(&dye, |key| key != "FIRST", no_tags);
@@ -751,7 +689,7 @@ mod tests {
         assert_eq!((&*tin.output.item_id, &*tin.research), ("t:tin", "TRANS"));
         assert_eq!(book.crucible_recipe_for("TRANS"), None);
         assert_eq!(book.reference_of("t:tin"), "TIN");
-        // By research they come in their order; a page's key is no research.
+
         let results = |research| -> Vec<&str> {
             let recipes = book.crucible_recipes_for_research(research);
             recipes.map(|r| &*r.output.item_id).collect()
@@ -799,7 +737,7 @@ mod tests {
             grid.cells[4] = Some(grid_item(&jar));
             book.find_infusion(&grid, |_| false, no_tags).cloned()
         };
-        // As the game keeps them: bytes, 32-bit floats, and entries of its own.
+
         let size = json!([5, 0.1f32.to_bits()]);
         let data = json!([10, [["size", size], ["tier", [1, 2]], ["own", [8, "x"]]]]);
         let full = json!([["minecraft:custom_data", data], ["t:full", [1, 1]]]);

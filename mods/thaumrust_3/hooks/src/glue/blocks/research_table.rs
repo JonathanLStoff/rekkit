@@ -1,12 +1,3 @@
-//! The research table: its slots and menu, the aspects it offers, its two buttons and what it saves. The rules are in
-//! `tc::research_table`; how it is built and broken is `research_table_structure`'s.
-//!
-//! Two other modules hand their part over in their `register`:
-//! - `research_table_bonus`: what the surroundings add to the offered aspects, with [`bonuses_with`].
-//! - `research_table_screen`: what is drawn over the panel, and the tooltips, with [`look_with`]. It reads the
-//!   offered aspects and the switch with `Shown::from_data(event.data)` and asks [`button_usable`]. The panel, the
-//!   slots and the clicks are here.
-
 use std::collections::HashMap;
 use std::hash::Hash;
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
@@ -31,7 +22,7 @@ use crate::glue::items::research_items;
 use crate::glue::{config, research};
 
 const PICTURE: &str = "thaumrust_3:gui/guiresearchtable";
-/// 1 while the switch is at "Cursory", as the original saves it. A new table has none and is at "Cursory" too.
+
 const SAFE: &str = "Safe";
 
 pub fn register(r: &mut dyn Registrar) {
@@ -43,7 +34,7 @@ pub fn register(r: &mut dyn Registrar) {
         log::error!("{BLOCK}: {error:?}");
     }
     let all: Vec<usize> = (0..SLOTS).collect();
-    // Without `block_container_keeps_contents`: the engine scatters what is in it.
+
     r.block_container(
         &block,
         ModContainer {
@@ -57,18 +48,14 @@ pub fn register(r: &mut dyn Registrar) {
     r.menu_part(BLOCK, Slots);
 }
 
-/// The bonuses of these aspects around a table, in the same order. Asked when the contents change, after every press
-/// of the research button, when the screen opens and when the table is loaded.
 pub type Bonuses = fn(&mut dyn ServerHost, LevelRef, [i32; 3], &[Aspect]) -> Vec<f32>;
 
 static BONUSES: OnceLock<Bonuses> = OnceLock::new();
 
 pub fn bonuses_with(bonuses: Bonuses) {
-    // A second registration brings the same function.
     let _ = BONUSES.set(bonuses);
 }
 
-/// What `research_table_screen` adds to the panel.
 pub struct Look {
     pub draw: fn(&dyn ClientHost, &mut ScreenDrawV2Event<'_>),
     pub tooltip: fn(&dyn ClientHost, &mut ScreenTooltipEvent<'_>),
@@ -77,7 +64,6 @@ pub struct Look {
 static LOOK: OnceLock<Look> = OnceLock::new();
 
 pub fn look_with(look: Look) {
-    // As above.
     let _ = LOOK.set(look);
 }
 
@@ -87,11 +73,10 @@ fn lock<T>(of: &Mutex<T>) -> MutexGuard<'_, T> {
 
 type Items = Vec<Option<ItemStack>>;
 
-/// What a table offers, and the contents it was worked out from. Not saved.
 struct Worked {
     items: Items,
     offered: Offered,
-    /// The last tick the table was there: after a gap it was loaded anew.
+
     tick: i64,
 }
 
@@ -103,7 +88,6 @@ fn lives(worked: &Worked, now: i64) -> bool {
     (0..=1).contains(&(now - worked.tick))
 }
 
-/// What the table offers, if that was worked out from these contents and not forgotten since.
 fn kept<K: Hash + Eq>(
     tables: &mut Option<Tables<K>>,
     table: &K,
@@ -118,14 +102,12 @@ fn kept<K: Hash + Eq>(
     Some(worked.offered)
 }
 
-/// The table works out its aspects and bonuses again, also if its contents stay the same.
 fn forget<K: Hash + Eq>(tables: &mut Option<Tables<K>>, table: &K) {
     if let Some(tables) = tables {
         tables.remove(table);
     }
 }
 
-/// Works out what the table offers if its contents changed or it was forgotten, else gives what it did.
 fn offers(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], items: &Items) -> Offered {
     let now = level.game_time(&*host).unwrap_or(0);
     let old = kept(&mut lock(&WORKED), &(level, pos), items, now);
@@ -142,7 +124,7 @@ fn offers(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], items: &Ite
     let offered = offered(&best, &bonuses);
     let mut tables = lock(&WORKED);
     let tables = tables.get_or_insert_default();
-    // Those that are gone or unloaded.
+
     tables.retain(|&(there, _), worked| there != level || lives(worked, now));
     let new = Worked {
         items: items.clone(),
@@ -153,21 +135,17 @@ fn offers(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], items: &Ite
     offered
 }
 
-/// Players with a table open, and where the half with its contents stands.
 static VIEWERS: Mutex<Vec<(u128, [i32; 3])>> = Mutex::new(Vec::new());
 
-/// `menu_closed`.
 pub fn closed(event: &MenuClosedEvent) {
     lock(&VIEWERS).retain(|&(player, _)| player != event.uuid);
 }
 
-/// `server_stopped`: the next world starts with none.
 pub fn stopped() {
     lock(&VIEWERS).clear();
     *lock(&WORKED) = None;
 }
 
-/// Closes the screen of everyone who went too far away.
 fn check_reach(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
     let here: Vec<u128> = lock(&VIEWERS)
         .iter()
@@ -177,7 +155,7 @@ fn check_reach(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
     for uuid in here {
         let entity = host.player(uuid).map(|player| player.entity());
         let there = entity.and_then(|entity| entity.level(&*host));
-        // Changing the dimension closes a menu, so this one is open at the same place in another.
+
         if there.is_some_and(|there| there != level) {
             continue;
         }
@@ -189,9 +167,7 @@ fn check_reach(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
     }
 }
 
-/// What `can_place_item` needs, which has no host to ask.
 struct Keys {
-    /// The states of the half with the contents.
     mains: Vec<BlockState>,
     notes: Option<ItemKey>,
     paper: Option<ItemKey>,
@@ -235,7 +211,6 @@ fn take_one(slot: &mut Option<ItemStack>) {
     *slot = slot.take().and_then(|stack| stack.shrink(1));
 }
 
-/// Does what a press of the research button does to the slots; false if it does nothing.
 fn research(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -284,12 +259,10 @@ fn research(
     true
 }
 
-/// Opens the half with the contents, whichever was clicked.
 struct Opened;
 
 #[mod_api::horizon_part]
 impl BlockPart for Opened {
-    /// Always answers: else the engine would open the clicked half, for a sneaking player too.
     fn use_item_on(
         &self,
         host: &mut dyn ServerHost,
@@ -306,11 +279,10 @@ impl BlockPart for Opened {
         let Some((pos, entity)) = entity else {
             return Some(InteractionResult::Fail);
         };
-        // The bonuses are looked up again for each opening.
+
         forget(&mut lock(&WORKED), &(level, pos));
         match player.open_menu(host, entity) {
             Ok(true) => {
-                // `closed` has heard of the menu this one replaced by now.
                 let mut viewers = lock(&VIEWERS);
                 viewers.retain(|&(viewer, _)| viewer != click.player);
                 viewers.push((click.player, pos));
@@ -337,7 +309,6 @@ impl BlockEntityPart for TableEntity {
         event.ticks = true;
     }
 
-    /// Keeps what the screen is told up to date.
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
         *event.reply = BlockEntityTickReply::Unchanged;
         let pos = event.pos;
@@ -361,9 +332,7 @@ impl BlockEntityPart for TableEntity {
         }
     }
 
-    /// Every side fills it, but only the half with the contents, and each slot takes what it takes by hand.
     fn can_place_item(&self, event: &mut CanPlaceItemEvent<'_>) -> Option<bool> {
-        // Unknown before the first tick of any table.
         let Some(keys) = KEYS.get() else {
             return Some(false);
         };
@@ -400,7 +369,7 @@ impl BlockEntityPart for TableEntity {
                 event.entity.items.resize(SLOTS, None);
                 let items = &mut event.entity.items;
                 let done = research(host, level, pos, player, items, thorough);
-                // `TileResearchTable#startResearch`: whatever came of the press, and only after it.
+
                 forget(&mut lock(&WORKED), &(level, pos));
                 if !done {
                     return;
@@ -460,15 +429,12 @@ impl BlockEntityPart for TableEntity {
     }
 }
 
-/// Until when this client's buttons are dead after a press.
 static PAUSED: Mutex<Option<Instant>> = Mutex::new(None);
 
-/// Whether a press was so short ago that the buttons are still dead.
 pub fn paused() -> bool {
     lock(&PAUSED).is_some_and(|until| Instant::now() < until)
 }
 
-/// Whether the research button of the open screen does anything, [`paused`] aside; `data` is the screen event's.
 pub fn button_usable(host: &dyn ClientHost, data: &[i32]) -> bool {
     let Some(menu) = host.screen_menu() else {
         return false;
@@ -513,7 +479,7 @@ mod tests {
         for now in 10..15 {
             assert!(kept(&mut tables, &TABLE, &items, now).is_some());
         }
-        // Loaded anew.
+
         assert!(kept(&mut tables, &TABLE, &items, 20).is_none());
     }
 

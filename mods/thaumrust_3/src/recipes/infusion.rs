@@ -1,5 +1,3 @@
-//! Infusion recipes, made on the infusion altar for vis and aspects.
-
 use rekkit_core::inventory::ItemStack;
 
 use super::grid::{
@@ -11,7 +9,7 @@ use crate::aspects::list::AspectList;
 pub enum InfusionForm {
     Shaped(Pattern),
     Shapeless(Vec<Ingredient>),
-    /// Shapeless, with one of `tags` (name and value) on every input.
+
     ShapelessWithTags {
         ingredients: Vec<Ingredient>,
         tags: Vec<(String, String)>,
@@ -20,18 +18,15 @@ pub enum InfusionForm {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InfusionRecipe {
-    /// The research the player must have finished; empty for none.
     pub research: String,
     pub vis: u32,
-    /// What the altar takes from the jars around it.
+
     pub aspects: AspectList,
     pub form: InfusionForm,
     pub output: ItemStack,
 }
 
 impl InfusionRecipe {
-    /// Whether the grid makes this recipe for a player whose finished research
-    /// `is_complete` knows. Its [`aspects`](Self::aspects) are not checked here.
     pub fn matches(&self, grid: &CraftGrid, is_complete: impl Fn(&str) -> bool) -> bool {
         is_unlocked(&self.research, is_complete)
             && match &self.form {

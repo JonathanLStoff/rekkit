@@ -1,11 +1,3 @@
-//! The crucible (`BlockCrucible`, `TileCrucible`): filling it by bucket and pipe, heating it, what it melts and
-//! burns, and where its aspects go.
-//!
-//! The engine's tank takes what pipes bring. The tick follows it and turns a full one into water.
-//!
-//! For a recipe made in it: [`get`] what it holds, [`eject`] the result, then [`spill`] with the aspects the recipe
-//! left.
-
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
 use super::alembic;
@@ -26,7 +18,7 @@ use tc::crucible::{self as rules, *};
 use tc::{bellows, bellows::Facing};
 
 const WATER: &str = "minecraft:water";
-/// The sparkle where something was made in it (`performCrucibleCrafting`).
+
 const MADE_SPARKLE: i8 = -1;
 
 static KEY: OnceLock<BlockKey> = OnceLock::new();
@@ -43,7 +35,6 @@ pub fn register(r: &mut dyn Registrar) {
     r.block_fluids(&block, tanks());
 }
 
-/// One tank that every side fills with any liquid and none drains.
 fn tanks() -> ModFluidTanks {
     let mut own = ModFluidTanks::default();
     own.tanks = vec![CAPACITY_MB as i32];
@@ -52,29 +43,23 @@ fn tanks() -> ModFluidTanks {
     own
 }
 
-/// The crucible at `pos`; none if none stands there.
 pub fn get(game: &mut Game, pos: [i32; 3]) -> Option<Crucible> {
     edit(game, pos, |crucible| crucible.clone())
 }
 
-/// Replaces how much of one aspect is inside, for a command; false if no crucible stands there.
 pub fn set_aspect(game: &mut Game, pos: [i32; 3], aspect: Aspect, amount: i32) -> bool {
     edit(game, pos, |crucible| crucible.set_aspect(aspect, amount)).is_some()
 }
 
-/// Adds an aspect, for a wand that pours an alembic back; false if no crucible stands there.
 pub fn add(game: &mut Game, pos: [i32; 3], aspect: Aspect, amount: i32) -> bool {
     edit(game, pos, |crucible| crucible.add(aspect, amount)).is_some()
 }
 
-/// Takes the whole amount, and what is left spills at the crucible's next tick; or takes nothing and answers false.
 #[must_use = "nothing was taken if this is false"]
 pub fn take(game: &mut Game, pos: [i32; 3], aspect: Aspect, amount: i32) -> bool {
     edit(game, pos, |crucible| crucible.take(aspect, amount)).unwrap_or(false)
 }
 
-/// Empties the crucible, dry and cold. `left` goes into the alembics beside it and then becomes flux; none spills
-/// what it holds. False if no crucible stands there.
 pub fn spill(game: &mut Game, pos: [i32; 3], left: Option<AspectList>) -> bool {
     let Some(held) = edit(game, pos, Crucible::spill) else {
         return false;
@@ -83,7 +68,6 @@ pub fn spill(game: &mut Game, pos: [i32; 3], left: Option<AspectList>) -> bool {
     true
 }
 
-/// Throws out `count` of `made`, which can be more than a stack, with the sparkle for the players near `by`.
 pub fn eject(game: &mut Game, by: EntityRef, pos: [i32; 3], made: &ItemStack, count: u32) {
     let max = game.host.max_stack_size(made.item()).unwrap_or(1);
     for (i, size) in stacks(count, max).enumerate() {
@@ -98,7 +82,6 @@ pub fn eject(game: &mut Game, by: EntityRef, pos: [i32; 3], made: &ItemStack, co
     block_sparkle(game.host, by, pos, MADE_SPARKLE, SPARKLES);
 }
 
-/// Spills aspects at `pos` into the alembics on the four sides; the rest is flux.
 fn pour_out(game: &mut Game, pos: [i32; 3], spilled: AspectList) {
     if spilled.is_empty() {
         return;
@@ -120,8 +103,6 @@ fn pour_out(game: &mut Game, pos: [i32; 3], spilled: AspectList) {
     }
 }
 
-/// Runs `f` on the crucible at `pos`. A change is saved and sent to the clients. Not for its own tick, when
-/// its block entity is out of the world.
 pub fn edit<R>(game: &mut Game, pos: [i32; 3], f: impl FnOnce(&mut Crucible) -> R) -> Option<R> {
     if game.native_block(pos) != BLOCK {
         return None;
@@ -146,8 +127,6 @@ fn load(nbt: &Compound) -> Crucible {
     machine::load(nbt).unwrap_or_default()
 }
 
-/// Saves it, and fills the tank of a full one with water, so that pipes bring no more. The tank of one that was full
-/// `before` and spilled is empty.
 fn save(nbt: &mut Compound, before: &Crucible, crucible: &Crucible) {
     machine::store(nbt, crucible);
     if crucible.is_full() || before.is_full() {
@@ -163,7 +142,6 @@ fn centre(pos: [i32; 3]) -> [f64; 3] {
     pos.map(|at| f64::from(at) + 0.5)
 }
 
-/// `N` draws from 0 to 1.
 fn draws<const N: usize>(game: &mut Game) -> [f32; N] {
     let drawn = game
         .level
@@ -171,7 +149,6 @@ fn draws<const N: usize>(game: &mut Game) -> [f32; N] {
     drawn.unwrap_or([0.5; N])
 }
 
-/// A draw from 0 up to `bound`.
 fn below(game: &mut Game, bound: i32) -> i32 {
     let level = game.level;
     let drawn = level.with_random(game.host, |random| random.next_int_bound(bound));
@@ -182,14 +159,11 @@ fn beside([x, y, z]: [i32; 3], [dx, dy, dz]: [i32; 3]) -> [i32; 3] {
     [x + dx, y + dy, z + dz]
 }
 
-/// The bellows on the four sides, whichever way they look (`getBellows`).
 fn bellows_around(game: &Game, pos: [i32; 3]) -> i32 {
     let sides = Facing::ALL.into_iter();
     let blocks = sides.filter(|side| game.native_block(beside(pos, side.step())) == bellows::BLOCK);
     blocks.count() as i32
 }
-
-// What touches it.
 
 #[derive(PartialEq)]
 struct Contact {
@@ -197,7 +171,6 @@ struct Contact {
     spared: bool,
 }
 
-/// What touched a crucible in this tick: the hook that hears of it may not change the world.
 static TOUCHED: Mutex<Queue<Contact>> = Mutex::new(Queue::new());
 static CONTACTS: Mutex<Contacts> = Mutex::new(Contacts::new());
 
@@ -205,8 +178,6 @@ fn locked<T>(of: &'static Mutex<T>) -> MutexGuard<'static, T> {
     of.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Melts and burns what touched the crucibles of this level, and spills the broken ones. Call it once per tick of
-/// the level, before the aura's.
 pub fn tick(host: &mut dyn ServerHost) {
     let Some(level) = host.level(host.dimension()) else {
         return;
@@ -225,24 +196,20 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// `block_changed_by`.
 pub fn changed(level: &dyn LevelHost, event: &BlockChangedByEvent<'_>) {
     GONE.changed(level, event, BLOCK, contents);
 }
 
-/// `level_load`.
 pub fn level_opened(dimension: &str) {
     GONE.level_opened(dimension);
 }
 
-/// `server_stopped`: the statics outlive a world in single player.
 pub fn stopped() {
     held::lock(&TOUCHED).clear();
     GONE.clear();
     *locked(&CONTACTS) = Contacts::new();
 }
 
-/// `BlockCrucible#onEntityCollidedWithBlock`.
 fn meet(game: &mut Game, pos: [i32; 3], contact: &Contact) -> Option<()> {
     let boils = get(game, pos)?.is_boiling();
     let entity = game.host.entity(contact.entity)?;
@@ -264,7 +231,6 @@ fn meet(game: &mut Game, pos: [i32; 3], contact: &Contact) -> Option<()> {
     Some(())
 }
 
-/// The whole stack melts, or flies out again if it has no aspects (`TileCrucible#attemptSmelt`; there it is lost).
 fn melt(game: &mut Game, pos: [i32; 3], entity: EntityRef, item: ItemEntityRef) -> Option<()> {
     let stack = item.stack(&*game.host)?;
     let at = entity.position(&*game.host)?;
@@ -277,7 +243,6 @@ fn melt(game: &mut Game, pos: [i32; 3], entity: EntityRef, item: ItemEntityRef) 
         return Some(());
     }
     if !lying_item::remove(game.host, item) {
-        // Never twice.
         log::error!("an item in the crucible at {pos:?} could not melt");
         return None;
     }
@@ -288,7 +253,6 @@ fn melt(game: &mut Game, pos: [i32; 3], entity: EntityRef, item: ItemEntityRef) 
     Some(())
 }
 
-/// What each broken crucible held, until `tick` spills it.
 static GONE: Removed<AspectList> = Removed::new();
 
 fn contents(nbt: &Compound) -> Option<AspectList> {
@@ -296,7 +260,6 @@ fn contents(nbt: &Compound) -> Option<AspectList> {
     (!held.is_empty()).then_some(held)
 }
 
-/// The saved copy of [`GONE`], so that a stop before the next tick loses nothing.
 static SPILLS: Saved<AspectList> = AttachmentType {
     namespace: "thaumrust_3",
     name: "crucible_spills",
@@ -317,8 +280,6 @@ static SPILLS: Saved<AspectList> = AttachmentType {
     sync: false,
 };
 
-// What a client shows.
-
 struct Seen {
     dimension: String,
     watched: Watched,
@@ -329,11 +290,8 @@ static SEEN: Mutex<Seen> = Mutex::new(Seen {
     watched: Watched::new(),
 });
 
-/// How often a melted stack makes the crucible boil up.
 const BOILS: u32 = 10;
 
-/// `client_tick_post`: froth on the crucibles in view, what runs over, and bubbles in the colours of their aspects
-/// (`TileCrucible#handleColors`).
 pub fn client_tick(host: &mut dyn ClientHost) {
     let shown = {
         let mut seen = locked(&SEEN);
@@ -388,7 +346,6 @@ fn show(host: &mut dyn ClientHost, one: &Shown) {
     }
 }
 
-/// `block_animate_tick`: a boiling one with aspects in it pops now and then.
 pub fn animate(host: &mut dyn ClientHost, event: &mut BlockAnimateTickEvent<'_>) {
     if KEY.get() != Some(&event.state.block()) {
         return;
@@ -421,11 +378,10 @@ impl BlockPart for CrucibleBlock {
             entity: event.entity.cast_unsigned(),
             spared: is_spared(event.kind),
         };
-        // A creature that moves in steps is told more than once a tick.
+
         held::lock(&TOUCHED).push_new(event.dimension, [x, y, z], contact);
     }
 
-    /// A water bucket fills it and comes back empty. A full one leaves the bucket to the game.
     fn use_item_on(
         &self,
         host: &mut dyn ServerHost,
@@ -519,13 +475,11 @@ impl BlockEntityPart for CrucibleEntity {
         }
     }
 
-    /// Draws nothing itself: it tells which crucibles are in view.
     fn block_entity_submit(&self, _: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>) {
         let nbt = &event.entity.nbt;
         locked(&SEEN).watched.drawn(event.pos, || load(nbt));
     }
 
-    /// The clients get all of it, for what draws the fluid.
     fn block_entity_update_tag(
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,

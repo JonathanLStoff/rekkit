@@ -1,5 +1,3 @@
-//! Greatwood and silverwood logs and leaves in the world: marking leaves, their decay, fire, drips and the sparkle.
-
 use std::sync::{Mutex, OnceLock};
 
 use super::held::{self, Queue};
@@ -16,23 +14,19 @@ const LEAVES: &str = "minecraft:leaves";
 
 const DECAYING: &str = "decaying";
 const PERSISTENT: &str = "persistent";
-/// The template's own measure of how far a log is, and the value at which it lets a leaf decay.
+
 const DISTANCE: &str = "distance";
 const TOO_FAR: &str = "7";
 
-/// For a change no other block has to hear of.
 const QUIET: BlockUpdateFlags = BlockUpdateFlags::CLIENTS;
 
-/// The silverwood's sparkle: its size and its colour's number.
 const SPARKLE_SIZE: f32 = 2.0;
 const SPARKLE_KIND: i32 = 7;
 
 static WATER: OnceLock<ParticleKey> = OnceLock::new();
-/// The greatwood's leaves and the silverwood's.
+
 static OURS: OnceLock<[BlockKey; 2]> = OnceLock::new();
 
-/// The logs and leaves that went, with how far around them leaves are to be marked. The hook that hears of
-/// it can write nothing, so the level's tick does.
 static GONE: Mutex<Queue<i32>> = Mutex::new(Queue::new());
 
 pub fn register(r: &mut dyn Registrar) {
@@ -50,7 +44,6 @@ pub fn register(r: &mut dyn Registrar) {
     let _ = OURS.set(ours);
 }
 
-/// Any log or leaf, of any mod: when it goes, ours this far around it are looked at.
 struct Holds(i32);
 
 #[mod_api::horizon_part]
@@ -82,8 +75,6 @@ impl BlockPart for Leaves {
         Some(FIRE_ODDS)
     }
 
-    /// Instead of the template's, which goes by its own distance. A leaf that decays is left to it, with that
-    /// distance set: it drops what the loot table says and tells other mods.
     fn random_tick(&self, level: &mut dyn LevelWriteHost, event: &mut RandomTickEvent) -> Flow {
         let BlockPos { x, y, z } = event.pos;
         let pos = [x, y, z];
@@ -123,12 +114,10 @@ fn cell(level: &dyn LevelHost, pos: [i32; 3]) -> Cell {
     }
 }
 
-/// The server stopped.
 pub fn stopped() {
     held::lock(&GONE).clear();
 }
 
-/// `level_tick_post` on a server: marks the leaves around the logs and leaves that went.
 pub fn mark(host: &mut dyn ServerHost) {
     let Some(level) = host.level(host.dimension()) else {
         return;
@@ -151,7 +140,6 @@ pub fn mark(host: &mut dyn ServerHost) {
     }
 }
 
-/// The state of our leaf at `pos` once it is marked; none if nothing there is to be marked.
 fn marked(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<BlockState> {
     let state = level.block_state(host, pos)?;
     let id = state.block().id(host);
@@ -166,8 +154,6 @@ fn marked(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<BlockState>
     state.with(&states, DECAYING, "true").ok()
 }
 
-/// `block_animate_tick`: rain drips from our leaves, and the silverwood's sparkle.
-/// The game gives its own leaves their drops by name, so not to a copy of them.
 pub fn animate(host: &mut dyn ClientHost, event: &mut BlockAnimateTickEvent<'_>) {
     let Some([greatwood, silverwood]) = OURS.get() else {
         return;
@@ -195,7 +181,6 @@ pub fn animate(host: &mut dyn ClientHost, event: &mut BlockAnimateTickEvent<'_>)
     }
 }
 
-/// Whether it rains on the leaf at `pos` and nothing solid is right under it.
 fn drips(host: &dyn ClientHost, [x, y, z]: [i32; 3]) -> Option<bool> {
     let level = host.client_session().client_level()?;
     let (above, below) = ([x, y + 1, z], [x, y - 1, z]);

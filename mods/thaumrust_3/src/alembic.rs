@@ -1,5 +1,3 @@
-//! The arcane alembic (`TileAlembic`): what it holds, and where it may be placed (`BlockCrucibleItem`).
-
 use rekkit_core::side::Direction;
 use serde::{Deserialize, Serialize};
 
@@ -8,10 +6,9 @@ use crate::aspects::list::AspectList;
 
 pub const BLOCK: &str = "thaumrust_3:arcane_alembic";
 pub const CRUCIBLE: &str = "thaumrust_3:crucible";
-/// The most an alembic holds.
+
 pub const CAPACITY: i32 = 16;
 
-/// One aspect and its amount. An empty one takes any aspect.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Alembic {
     aspect: Aspect,
@@ -25,7 +22,6 @@ impl Default for Alembic {
 }
 
 impl Alembic {
-    /// One with this in it, as far as it fits.
     pub fn holding(aspect: Aspect, amount: i32) -> Self {
         Self {
             aspect,
@@ -33,7 +29,6 @@ impl Alembic {
         }
     }
 
-    /// Adds what fits and returns the rest: all of it when another aspect is inside.
     #[must_use = "the rest is still the caller's"]
     pub fn add(&mut self, aspect: Aspect, amount: i32) -> i32 {
         if amount <= 0 || (self.amount > 0 && aspect != self.aspect) {
@@ -45,7 +40,6 @@ impl Alembic {
         amount - added
     }
 
-    /// Takes the whole amount, or nothing and answers false.
     #[must_use = "nothing was taken if this is false"]
     pub fn take(&mut self, aspect: Aspect, amount: i32) -> bool {
         let taken = amount >= 0 && self.has(aspect, amount);
@@ -59,7 +53,6 @@ impl Alembic {
         aspect == self.aspect && self.amount >= amount
     }
 
-    /// How much of this aspect is inside.
     pub fn amount(&self, aspect: Aspect) -> i32 {
         if aspect == self.aspect {
             self.amount
@@ -68,28 +61,23 @@ impl Alembic {
         }
     }
 
-    /// What is inside; none when empty.
     pub fn contents(&self) -> Option<(Aspect, i32)> {
         (self.amount > 0).then_some((self.aspect, self.amount))
     }
 
-    /// The same as a list, empty when the alembic is.
     pub fn aspects(&self) -> AspectList {
         self.contents().into_iter().collect()
     }
 }
 
-/// The block a player clicks with an alembic in hand.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Clicked {
     Crucible,
-    /// One the alembic takes the place of, such as tall grass.
+
     Replaceable,
     Other,
 }
 
-/// Which way an alembic turns when placed: to the first crucible beside it, in the original's order.
-/// None where it cannot be placed. `crucible_at` tells whether one stands on that side of the new block.
 pub fn placement(
     clicked: Clicked,
     face: Direction,
@@ -168,7 +156,7 @@ mod tests {
             assert_eq!(placement(Clicked::Replaceable, Up, beside), Some(side));
             assert_eq!(placement(Clicked::Other, face, beside), None);
         }
-        // Between two, the original's order decides, not the click.
+
         let two = |at| matches!(at, North | East);
         assert_eq!(placement(Clicked::Crucible, West, two), Some(North));
     }

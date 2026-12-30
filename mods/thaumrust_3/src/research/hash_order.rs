@@ -1,20 +1,11 @@
-//! The order in which the original's `HashMap` of researches gives them out. It
-//! decides which of two that fit equally well a player gets.
-//!
-//! This is the map of Java 6, whose order follows from the keys, how many there
-//! are and the order they were put in.
-
-/// The buckets of a new map.
 const BUCKETS: usize = 16;
 
-/// `String#hashCode`; the keys are plain ASCII.
 fn string_hash(key: &str) -> u32 {
     key.bytes().fold(0, |hash: u32, byte| {
         hash.wrapping_mul(31).wrapping_add(u32::from(byte))
     })
 }
 
-/// Which of `buckets`, a power of two, a key goes to.
 fn bucket(key: &str, buckets: usize) -> usize {
     let mut hash = string_hash(key);
     hash ^= (hash >> 20) ^ (hash >> 12);
@@ -22,16 +13,12 @@ fn bucket(key: &str, buckets: usize) -> usize {
     hash as usize & (buckets - 1)
 }
 
-/// Different keys in the order a map gives them out, after they were put in as
-/// listed.
 pub fn hash_order<'a>(keys: impl IntoIterator<Item = &'a str>) -> Vec<&'a str> {
-    // Each bucket has its newest key last: the map reads it from that end.
     let mut table: Vec<Vec<&str>> = vec![Vec::new(); BUCKETS];
     for (before, key) in keys.into_iter().enumerate() {
         let size = table.len();
         table[bucket(key, size)].push(key);
-        // Three quarters full before this key: it doubles, and moving a bucket
-        // newest first turns it around.
+
         if before >= size / 4 * 3 {
             let mut larger = vec![Vec::new(); size * 2];
             for key in newest_first(&table) {
@@ -53,7 +40,6 @@ mod tests {
     use super::super::research_list;
     use super::*;
 
-    /// Worked out apart from this code, for a game without metals of other mods.
     const REAL: [&str; 81] = [
         "PORTABLEHOLE",
         "NITOR",
@@ -152,7 +138,6 @@ mod tests {
 
     #[test]
     fn the_last_put_in_a_bucket_comes_first_until_the_map_grows() {
-        // "Aa" and "BB" have the same hash, so they always share a bucket.
         assert_eq!(hash_order(["Aa", "BB"]), ["BB", "Aa"]);
         let pair = |others: usize| {
             let others = &["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"][..others];

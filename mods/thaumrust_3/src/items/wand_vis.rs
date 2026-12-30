@@ -1,20 +1,12 @@
-//! Vis on the casting wands: how much they hold, how they charge, and what they pay
-//! (`ItemWandCasting`, `WandManager`).
-
-/// The entry of a wand's `minecraft:custom_data` that holds its vis.
 pub const VIS: &str = "vis";
 
-/// What a player is told whose wand holds too little.
 pub const TOO_LITTLE: &str = "The wand does not have enough charge to do that.";
 
-/// The sound of a payment, and its volume.
 pub const SOUND: &str = "thaumrust_3:wand";
 pub const SOUND_VOLUME: f32 = 0.5;
 
-/// The most that worn gear takes off a cost, in percent.
 pub const MOST_DISCOUNT: i32 = 50;
 
-/// The three casting wands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CastingWand {
     Apprentice,
@@ -22,13 +14,12 @@ pub enum CastingWand {
     Thaumaturge,
 }
 
-/// What a wand does in one tick in an inventory.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Charge {
     Nothing,
-    /// It never had vis: it gets this much, for nothing.
+
     Fill(i32),
-    /// It asks the aura for 1 vis, and holds this much if it gets it.
+
     Draw(i32),
 }
 
@@ -47,7 +38,6 @@ impl CastingWand {
         Self::ALL.into_iter().find(|wand| wand.id() == id)
     }
 
-    /// The most vis it holds.
     pub fn max_vis(self) -> i32 {
         match self {
             Self::Apprentice => 50,
@@ -56,7 +46,6 @@ impl CastingWand {
         }
     }
 
-    /// The ticks from one vis to the next.
     pub fn recharge_interval(self) -> i32 {
         match self {
             Self::Apprentice => 10,
@@ -65,7 +54,6 @@ impl CastingWand {
         }
     }
 
-    /// One tick with `vis` on it (None: no entry), carried by someone `age` ticks old.
     pub fn charge(self, vis: Option<i32>, age: i32) -> Charge {
         match vis {
             None => Charge::Fill(self.max_vis()),
@@ -77,12 +65,10 @@ impl CastingWand {
     }
 }
 
-/// The line under a wand's name. A wand that never had vis has none.
 pub fn tooltip(vis: Option<i32>) -> Option<String> {
     vis.map(|vis| format!("This wand currently holds {vis} vis"))
 }
 
-/// What a worn piece takes off, in percent (`IVisDiscounter`).
 pub fn discount_of(item: &str) -> i32 {
     match item {
         "thaumrust_3:goggles_of_revealing" => 5,
@@ -92,24 +78,19 @@ pub fn discount_of(item: &str) -> i32 {
     }
 }
 
-/// What `amount` costs with worn discounts of `discount` percent in all.
 pub fn cost(amount: i32, discount: i32) -> i32 {
     let share = (100 - discount.min(MOST_DISCOUNT)) as f32 / 100.0;
-    // `Math.round`: a half goes up.
+
     (amount as f32 * share + 0.5).floor() as i32
 }
 
-/// What comes of asking a wand to pay.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Payment {
-    /// It pays, and this much is left on it.
     Paid(i32),
-    /// It holds too little. `tell`: the player hears about it.
+
     Refused { tell: bool },
 }
 
-/// Pays `cost` (discounts are off it already) from a wand with `vis`. A creative player needs the vis but
-/// keeps it. A wand without an entry pays for nothing and says nothing.
 pub fn pay(vis: Option<i32>, cost: i32, creative: bool) -> Payment {
     match vis {
         Some(vis) if vis >= cost => Payment::Paid(if creative { vis } else { vis - cost }),
@@ -177,8 +158,8 @@ mod tests {
     #[test]
     fn costs_round_a_half_up() {
         assert_eq!(cost(25, 0), 25);
-        assert_eq!(cost(25, 5), 24); // 23.75
-        assert_eq!(cost(25, 10), 23); // 22.5
+        assert_eq!(cost(25, 5), 24);
+        assert_eq!(cost(25, 10), 23);
         assert_eq!(cost(100, 10), 90);
         assert_eq!([5, 2, 1].map(|worn| cost(100, worn)), [95, 98, 99]);
         assert_eq!(cost(20, 10), 18);

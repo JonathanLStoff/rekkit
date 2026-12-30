@@ -1,14 +1,3 @@
-//! Glue for the two entities that hold a stack: the magic item, which hangs where it is, and the following
-//! item, which flies to an entity or a point.
-//!
-//! Both are thrown types on the snowball template (`horizon/entity_type/magic_item.json` and
-//! `following_item.json`): the engine cannot move a general entity, nor keep the saved keys of these two. The
-//! template only carries them. Before each of its ticks this file works out the original's move, blocks and
-//! all, and gives the engine the velocity that makes it.
-//!
-//! The original counts an item's place from the middle of its box, the engine from the bottom. The spawn
-//! functions take the original's.
-
 use super::projectiles::around;
 use crate::glue::client::particle_block;
 use crate::glue::client::particle_light::{self, SPARKLE_SIZE};
@@ -21,61 +10,56 @@ use tc::items::special_item::blast_damage;
 pub const MAGIC_ITEM: &str = "thaumrust_3:magic_item";
 pub const FOLLOWING_ITEM: &str = "thaumrust_3:following_item";
 
-/// The width and height of the box, and from its bottom to its middle.
 const SIZE: f64 = 0.25;
 const HALF: f64 = SIZE / 2.0;
 const AIR_DRAG: f64 = 0.875;
 const GROUND_DRAG: f64 = 0.98;
-/// The slipperiness of most blocks.
+
 const FRICTION: f64 = 0.6;
-/// How near a following item lets go of its target.
+
 const ARRIVED: f64 = 0.5;
-/// How much further than a player's own box a player picks up, to each side.
+
 const REACH: f64 = 1.0;
-/// The slots of a player that take items.
+
 const SLOTS: u32 = 36;
 const LAVA_DAMAGE: i32 = 4;
 const FIRE_DAMAGE: i32 = 1;
-/// How far into a cell a box must reach to touch the block there.
+
 const SKIN: f64 = 0.001;
-/// The type of following item that trails bubbles instead of sparkles.
+
 const BUBBLES: i16 = 10;
 const BUBBLE_COLOR: [f32; 3] = [0.33, 0.33, 1.0];
-/// The trail of an item that flies nowhere.
+
 const NO_TRAIL: i16 = -1;
 
-/// What the engine does to a thrown entity without gravity before it moves it.
 const ENGINE_DRAG: f64 = 0.99;
 const ENGINE_WATER_DRAG: f64 = 0.8;
-/// How far the engine may leave it from its own place before it is put back.
+
 const ASTRAY: f64 = 1.0e-3;
 const TOUCH: f64 = 1.0e-7;
 
 #[derive(Clone, Debug, PartialEq)]
 struct Held {
-    /// The stack as it is saved.
     item: Compound,
     health: i32,
-    /// Ticks it still burns.
+
     alight: i32,
     age: i32,
     lifespan: i32,
     gravity: f64,
-    /// The sparkle of a following item.
+
     kind: i16,
     velocity: [f64; 3],
 
-    // Not saved, as in the original: loaded again, a following item has no target and falls.
-    /// The entity it follows, by its id.
     follows: Option<u32>,
     goal: Option<[f64; 3]>,
-    /// It passes through blocks.
+
     through: bool,
-    /// Counts from 20 to 1; it flies 1/20 of a block a tick, up to 1.
+
     haste: i32,
-    /// Where its last step ends, by the bottom of its box: the engine stops a thrown entity at a creature.
+
     at: [f64; 3],
-    /// Not ticked yet since it was made or loaded.
+
     fresh: bool,
 }
 
@@ -112,7 +96,6 @@ static HELD: AttachmentType<Held> = AttachmentType {
     sync: false,
 };
 
-/// The stack, for the renderer.
 static SHOWN: AttachmentType<Compound> = AttachmentType {
     namespace: "thaumrust_3",
     name: "special_item_shown",
@@ -125,7 +108,6 @@ static SHOWN: AttachmentType<Compound> = AttachmentType {
     sync: true,
 };
 
-/// The type of a following item while it flies to its goal, for the client's trail.
 static TRAIL: AttachmentType<i16> = AttachmentType {
     namespace: "thaumrust_3",
     name: "special_item_trail",
@@ -151,7 +133,6 @@ fn number(tag: Option<&Tag>) -> Option<f64> {
 }
 
 impl Held {
-    /// The original's own keys, and the velocity.
     fn save(&self) -> Compound {
         let mut nbt = Compound::default();
         nbt.insert("Item".into(), Tag::Compound(self.item.clone()));
@@ -167,7 +148,6 @@ impl Held {
         nbt
     }
 
-    /// From its own data, or from the keys of a summoned entity. What is missing is as in a new one.
     fn load(nbt: &Compound) -> Self {
         let new = Self::default();
         let read = |key: &str| number(nbt.get(&key.into()));
@@ -188,7 +168,6 @@ impl Held {
         }
     }
 
-    /// `EntityFollowingItem#j_`, for one whose middle is at `middle`. True while it flies to its goal.
     fn steer(&mut self, middle: [f64; 3]) -> bool {
         let Some(goal) = self.goal else {
             self.velocity[1] -= self.gravity;
@@ -208,7 +187,6 @@ impl Held {
         true
     }
 
-    /// Gravity takes from a rise only: at rest it hangs.
     fn weigh(&mut self) {
         if self.velocity[1] > 0.0 {
             self.velocity[1] -= self.gravity;
@@ -218,8 +196,6 @@ impl Held {
         }
     }
 
-    /// The step it makes among `blocks`. What it meets stops it on that axis. The answer's second part is
-    /// whether it lies on ground.
     fn go(&mut self, blocks: &[[f64; 6]]) -> ([f64; 3], bool) {
         if self.through {
             return (self.velocity, false);
@@ -234,7 +210,6 @@ impl Held {
         (step, wanted[1] < 0.0 && step[1] != wanted[1])
     }
 
-    /// Drag, after a step. `friction` is that of the ground it lies on.
     fn slow(&mut self, friction: Option<f64>) {
         let drag = friction.map_or(AIR_DRAG, |friction| friction * GROUND_DRAG);
         self.velocity = self.velocity.map(|c| c * drag);
@@ -243,8 +218,6 @@ impl Held {
         }
     }
 
-    /// What burning on takes this tick, in `block`: 1 each second, for 8 seconds after fire and 15 after lava.
-    /// `wet`, in water or rain, puts it out, and fire does not light it.
     fn smoulder(&mut self, block: &str, wet: bool) -> i32 {
         let damage = i32::from(self.alight > 0 && self.alight % 20 == 0);
         let left = (self.alight - 1).max(0);
@@ -257,21 +230,17 @@ impl Held {
         damage
     }
 
-    /// False if `damage` ends it.
     fn survives(&mut self, damage: i32) -> bool {
         self.health -= damage;
         self.health > 0
     }
 
-    /// A tick older. False at the end of its life.
     fn lives_on(&mut self, damage: i32) -> bool {
         self.age += 1;
         self.health -= damage;
         self.age < self.lifespan && (damage == 0 || self.health > 0)
     }
 }
-
-// The rules, without the game.
 
 fn box_at([x, y, z]: [f64; 3]) -> [f64; 6] {
     [x - HALF, y, z - HALF, x + HALF, y + SIZE, z + HALF]
@@ -285,7 +254,6 @@ fn cell(at: [f64; 3]) -> [i32; 3] {
     at.map(|c| c.floor() as i32)
 }
 
-/// How far the box at `at` gets on a step of `v` past `blocks`: up or down first, then x, then z.
 fn sweep(at: [f64; 3], v: [f64; 3], blocks: &[[f64; 6]]) -> [f64; 3] {
     let mut own = box_at(at);
     let mut step = v;
@@ -308,7 +276,6 @@ fn sweep(at: [f64; 3], v: [f64; 3], blocks: &[[f64; 6]]) -> [f64; 3] {
     step
 }
 
-/// The cells that can stop a step of `v`. A fence reaches out of its cell, so the row under counts too.
 fn cells(at: [f64; 3], v: [f64; 3]) -> Vec<[i32; 3]> {
     let own = box_at(at);
     let low = cell(std::array::from_fn(|i| own[i] + v[i].min(0.0)));
@@ -322,8 +289,6 @@ fn cells(at: [f64; 3], v: [f64; 3]) -> Vec<[i32; 3]> {
     found
 }
 
-/// The way out of the full block that `at` is in: the axis and the sign of the nearest side that is open.
-/// `open` tells it of west, east, down, up, north and south.
 fn way_out(at: [f64; 3], open: [bool; 6]) -> Option<(usize, f64)> {
     let mut best: Option<(f64, usize, f64)> = None;
     for (side, _) in open.iter().enumerate().filter(|(_, open)| **open) {
@@ -341,8 +306,6 @@ fn way_out(at: [f64; 3], open: [bool; 6]) -> Option<(usize, f64)> {
     best.map(|(_, axis, sign)| (axis, sign))
 }
 
-/// How many of `count` go into a player's slots. `held` is the full or part-full ones: whether each has the
-/// same item, and how many of it.
 fn fits(held: &[(bool, u32)], most: u32, count: u32) -> u32 {
     let beside = held.iter().filter(|(alike, _)| *alike);
     let beside: u32 = beside.map(|(_, there)| most.saturating_sub(*there)).sum();
@@ -350,14 +313,12 @@ fn fits(held: &[(bool, u32)], most: u32, count: u32) -> u32 {
     count.min(beside + empty * most)
 }
 
-/// Whether a player whose box is `player` touches the item at `at`.
 fn in_reach([low, high]: [[f64; 3]; 2], at: [f64; 3]) -> bool {
     let own = box_at(at);
     let reach = [REACH, 0.0, REACH];
     (0..3).all(|i| own[i] < high[i] + reach[i] && own[i + 3] > low[i] - reach[i])
 }
 
-/// What a block does to an item in it.
 fn burns(block: &str) -> i32 {
     match block {
         "minecraft:lava" => LAVA_DAMAGE,
@@ -366,7 +327,6 @@ fn burns(block: &str) -> i32 {
     }
 }
 
-/// The cells its box at `at` is in, less a hair, as the game looks for blocks that hurt what touches them.
 fn touched(at: [f64; 3]) -> Vec<[i32; 3]> {
     let own = box_at(at);
     let low = cell(std::array::from_fn(|i| own[i] + SKIN));
@@ -380,16 +340,11 @@ fn touched(at: [f64; 3]) -> Vec<[i32; 3]> {
     found
 }
 
-/// The velocity to give the engine so that, its own drag applied, the entity moves by `step`.
 fn for_engine(step: [f64; 3], wet: bool) -> [f64; 3] {
     let drag = if wet { ENGINE_WATER_DRAG } else { ENGINE_DRAG };
     step.map(|c| c / drag)
 }
 
-// Spawning. `at` is the middle of the item, as the original counts.
-
-/// A magic item that rises slowly out of the crucible (`TileCrucible#ejectItem`). The `first` stack goes straight
-/// up, the others drift a little.
 pub fn spawn_rising_magic_item(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -414,7 +369,6 @@ fn rising([east, south]: [f64; 2]) -> Held {
     }
 }
 
-/// A magic item that hangs where it is made, as a wand's Thaumonomicon.
 pub fn spawn_still_magic_item(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -428,7 +382,6 @@ pub fn spawn_still_magic_item(
     spawn(host, level, MAGIC_ITEM, at, stack, held)
 }
 
-/// An item that follows `target` through blocks, as the elemental axe and shovel make it. `kind` is its sparkle, 10 for bubbles.
 pub fn spawn_following_item(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -467,15 +420,11 @@ fn spawn(
     Some(entity)
 }
 
-// For those who take one, as the golems do.
-
-/// The stack a magic or following item holds. None for any other entity, and for one not ticked yet.
 pub fn stack(host: &mut dyn ServerHost, entity: EntityRef) -> Option<ItemStack> {
     let held = HELD.get_existing(host, Holder::Entity(entity.id()));
     ItemStack::from_saved_nbt(&*host, &held.ok().flatten()?.item)
 }
 
-/// Changes the stack a magic or following item holds. False if it holds none, or cannot keep it.
 pub fn set_stack(host: &mut dyn ServerHost, entity: EntityRef, stack: &ItemStack) -> bool {
     let holder = Holder::Entity(entity.id());
     let Some(mut held) = HELD.get_existing(host, holder).ok().flatten() else {
@@ -493,9 +442,6 @@ pub fn set_stack(host: &mut dyn ServerHost, entity: EntityRef, stack: &ItemStack
     true
 }
 
-// In the game.
-
-/// `N` draws from 0 to 1.
 fn draws<const N: usize>(host: &mut dyn ServerHost, level: LevelRef) -> [f32; N] {
     let drawn = level.with_random(host, |random| [(); N].map(|()| random.next_float()));
     drawn.unwrap_or([0.5; N])
@@ -507,7 +453,6 @@ fn middle_of(host: &dyn ServerHost, entity: EntityRef) -> Option<[f64; 3]> {
     Some([x, (low[1] + high[1]) / 2.0, z])
 }
 
-/// The collision boxes of the block at `pos`, in the block.
 fn shape(host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Vec<[f64; 6]> {
     let state = level.block_state(host, pos);
     let shape =
@@ -529,8 +474,6 @@ fn is_full(host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> bool {
     shape(host, level, pos) == [[0.0, 0.0, 0.0, 1.0, 1.0, 1.0]]
 }
 
-/// The points of a box that a blast must see, as the original's game picks them: from its low corner, each
-/// 1 / (2 x its side + 1) of the box further.
 fn seen_points([low, high]: [[f64; 3]; 2]) -> Vec<[f64; 3]> {
     let along = |i: usize| {
         let side = high[i] - low[i];
@@ -546,7 +489,6 @@ fn seen_points([low, high]: [[f64; 3]; 2]) -> Vec<[f64; 3]> {
     points
 }
 
-/// The part of the box that no block hides from `center`, 0 to 1.
 fn exposure(
     host: &dyn ServerHost,
     level: LevelRef,
@@ -561,10 +503,9 @@ fn exposure(
     points.iter().filter(open).count() as f64 / points.len() as f64
 }
 
-/// `explosion_start`: a blast hurts the magic and following items in its reach, which the engine's own does not.
 pub fn blasted(host: &mut dyn ServerHost, event: &ExplosionStartEvent<'_>) {
     let blast = event.explosion;
-    // A wind burst only pushes.
+
     if blast.interaction == BlockInteraction::TriggerBlock {
         return;
     }
@@ -600,13 +541,10 @@ pub fn blasted(host: &mut dyn ServerHost, event: &ExplosionStartEvent<'_>) {
     }
 }
 
-/// `projectile_impact`: they find their own way among blocks and pass through creatures, so the engine's hits
-/// never count. True cancels the impact.
 pub fn impact(event: &ProjectileImpactEvent<'_>) -> bool {
     event.kind == MAGIC_ITEM || event.kind == FOLLOWING_ITEM
 }
 
-/// `entity_tick_pre`. True cancels the engine's tick of the entity.
 pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPreEvent<'_>) -> bool {
     let following = event.kind == FOLLOWING_ITEM;
     if !following && event.kind != MAGIC_ITEM {
@@ -626,14 +564,13 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPreEvent<'_>) -> bool {
         let stack = ItemStack::from_saved_nbt(&*host, &held.item)?;
         Some((held, stack))
     }) else {
-        // It holds nothing, or an item the game no longer has.
         entity.discard(host);
         return true;
     };
     if held.fresh {
         held.fresh = false;
         held.at = real;
-        // The engine's gravity is not the original's, and a client would let it sink between two updates.
+
         entity.set_no_gravity(host, true);
         show(host, holder, &held.item);
     } else if (0..3).any(|i| (held.at[i] - real[i]).abs() > ASTRAY) {
@@ -677,7 +614,6 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPreEvent<'_>) -> bool {
     let in_water = entity.is_in_water(&*host).unwrap_or(false);
     entity.set_velocity(host, for_engine(step, in_water));
     if let Err(error) = HELD.set(host, holder, held) {
-        // Without it, it would start over each tick and could be picked up twice.
         log::error!("{} cannot keep its state: {error:?}", event.kind);
         entity.discard(host);
         return true;
@@ -685,7 +621,6 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPreEvent<'_>) -> bool {
     false
 }
 
-/// What the cactuses it touches take from it this tick, one each.
 fn pricks(host: &dyn ServerHost, level: LevelRef, at: [f64; 3]) -> i32 {
     let blocks = touched(at).into_iter();
     let blocks = blocks.filter_map(|pos| level.block(host, pos));
@@ -694,7 +629,6 @@ fn pricks(host: &dyn ServerHost, level: LevelRef, at: [f64; 3]) -> i32 {
         .count() as i32
 }
 
-/// The state of one that `/summon` made: the keys it was given.
 fn summoned(host: &mut dyn ServerHost, entity: EntityRef) -> Option<Held> {
     let nbt = entity.nbt(host)?;
     Some(Held {
@@ -709,7 +643,6 @@ fn show(host: &mut dyn ServerHost, holder: Holder, item: &Compound) {
     }
 }
 
-/// Lava throws it up; a full block it is in pushes it out.
 fn disturb(host: &mut dyn ServerHost, level: LevelRef, held: &mut Held) {
     let at = middle(held.at);
     let pos = cell(at);
@@ -750,7 +683,6 @@ fn ground_friction(host: &dyn ServerHost, level: LevelRef, at: [f64; 3]) -> f64 
     friction.map_or(FRICTION, f64::from)
 }
 
-/// Offers the stack to the players it touches. False when none of it is left.
 fn offer(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -785,7 +717,6 @@ fn offer(
     true
 }
 
-/// Gives the player what fits. How many the stack loses: in creative all of it, room or not, as always.
 fn give(host: &mut dyn ServerHost, player: PlayerRef, stack: &ItemStack) -> u32 {
     let Some(slots) = player.inventory_slots(&*host) else {
         return 0;
@@ -798,7 +729,7 @@ fn give(host: &mut dyn ServerHost, player: PlayerRef, stack: &ItemStack) -> u32 
     let room = fits(&main, most, stack.count());
     if room > 0 {
         let mut part = stack.clone();
-        // The engine plays the pickup sound.
+
         if part.set_count(room).is_err() || player.give_stack(host, part).is_err() {
             return 0;
         }
@@ -810,7 +741,6 @@ fn give(host: &mut dyn ServerHost, player: PlayerRef, stack: &ItemStack) -> u32 
     }
 }
 
-/// Tells the clients what the item trails, when that changes.
 fn mark_trail(host: &mut dyn ServerHost, holder: Holder, kind: i16) {
     let known = TRAIL.get_existing(host, holder).ok().flatten();
     if known.unwrap_or(NO_TRAIL) != kind
@@ -820,7 +750,6 @@ fn mark_trail(host: &mut dyn ServerHost, holder: Holder, kind: i16) {
     }
 }
 
-/// The sparkle or bubble behind a following item at `at`, once a client tick (`projectiles::client_tick`).
 pub fn trail(host: &mut dyn ClientHost, entity: EntityRef, at: [f64; 3]) {
     let kind = TRAIL.get_existing(host, Holder::Entity(entity.id()));
     let from = around(middle(at), 0.125);
@@ -833,20 +762,16 @@ pub fn trail(host: &mut dyn ClientHost, entity: EntityRef, at: [f64; 3]) {
     }
 }
 
-// Drawing.
-
 const GLOW: &str = "thaumrust_3:dynamic/magic_item_glow";
 const GLOW_STEPS: u32 = 64;
 const RAYS: usize = 10;
-/// The most stacks kept for drawing before they are looked up anew.
+
 const KEPT: usize = 512;
 
-/// Made in `client_tick_post`.
 pub static RAY_TEXTURE: RayTexture = RayTexture::new(GLOW, GLOW_STEPS, glow_pixels);
-/// The stacks of the entities in view, by entity id: a renderer has no host to read one with.
+
 static STACKS: Mutex<BTreeMap<u32, (Compound, ItemStack)>> = Mutex::new(BTreeMap::new());
 
-/// `register_entity_renderers`.
 pub fn renderers(event: &mut RegisterEntityRenderersEvent<'_>) {
     for (kind, glows) in [(MAGIC_ITEM, true), (FOLLOWING_ITEM, false)] {
         let renderer = Arc::new(Floating { glows });
@@ -854,14 +779,12 @@ pub fn renderers(event: &mut RegisterEntityRenderersEvent<'_>) {
     }
 }
 
-/// `register_entity_render_state_modifiers`: finds the stack to draw.
 pub fn render_states(event: &mut RegisterEntityRenderStateModifiersEvent<'_>) {
     for kind in [MAGIC_ITEM, FOLLOWING_ITEM] {
         event.modifiers.register(kind.into(), Arc::new(Carried));
     }
 }
 
-/// From white at the root of a ray to clear magenta at its end.
 fn glow_pixels() -> Vec<u8> {
     let steps = 0..GLOW_STEPS;
     steps
@@ -902,7 +825,6 @@ impl EntityRenderStateModifier for Carried {
     }
 }
 
-/// How many items a stack is drawn as.
 fn copies(count: u32) -> u32 {
     match count {
         0..=1 => 1,
@@ -913,12 +835,10 @@ fn copies(count: u32) -> u32 {
     }
 }
 
-/// How high it bobs, in blocks.
 fn bob(age: f32, phase: f32) -> f32 {
     (age / 10.0 + phase).sin() * 0.1 + 0.1
 }
 
-/// A stack as an item lying in the world: it bobs and turns. A magic item has rays of light around it.
 struct Floating {
     glows: bool,
 }
@@ -962,7 +882,6 @@ impl EntityRenderer for Floating {
     }
 }
 
-/// `RenderSpecialItem#doRenderItem`: ten rays that grow in the first ten ticks and turn slowly.
 fn rays(draw: &mut dyn BlockEntityDrawContext, glow: RenderTypeRef, age: f32) {
     let grown = age.min(10.0) / 10.0 / 30.0;
     let mut random = LegacyRandom::new(245);
@@ -1010,7 +929,6 @@ mod tests {
 
     #[test]
     fn an_item_touches_the_cactus_it_lies_against() {
-        // A cactus stops it a sixteenth inside its cell.
         let beside = 1.0 - 1.0 / 16.0 + HALF;
         assert_eq!(touched([beside, 0.0, 0.5]), [[0, 0, 0], [1, 0, 0]]);
         assert_eq!(touched([1.0 + HALF, 0.0, 0.5]), [[1, 0, 0]]);
@@ -1124,7 +1042,7 @@ mod tests {
         assert!(on_ground && close(step, [0.1, -0.1, 0.0]));
         held.slow(Some(FRICTION));
         assert!(close(held.velocity, [0.0588, 0.0, 0.0]));
-        // Beside the block it falls past.
+
         assert_eq!(sweep([1.5, 1.1, 0.5], [0.0, -0.3, 0.0], &[FLOOR])[1], -0.3);
     }
 
@@ -1172,7 +1090,7 @@ mod tests {
         assert_eq!(after(&mut wet), 0);
         rained_on.smoulder("minecraft:air", true);
         assert_eq!(after(&mut rained_on), 0);
-        // A fire in the rain hurts, but does not set it alight.
+
         rained_on.smoulder("minecraft:fire", true);
         assert_eq!(after(&mut rained_on), 0);
         held.smoulder("minecraft:lava", false);

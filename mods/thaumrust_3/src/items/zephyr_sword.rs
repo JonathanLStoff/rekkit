@@ -1,16 +1,11 @@
-//! The Sword of the Zephyr: whom a blow reaches besides its target, and the wind around one who holds it up
-//! (`ItemElementalSword`).
-
 pub const SWORD: &str = "thaumrust_3:sword_of_the_zephyr";
 
-/// How long it can be held up, in ticks: an hour, as every sword of the original.
 pub const HOLD_TICKS: i32 = 72_000;
-/// Between two gusts, each with its sound and 1 wear.
+
 const GUST_TICKS: i32 = 20;
 
-/// How far around the target's box a blow sweeps.
 pub const SWEEP_REACH: f64 = 1.1;
-/// How far around the holder's box the wind pushes.
+
 pub const WIND_REACH: f64 = 2.5;
 
 pub const SWING: &str = "thaumrust_3:swing";
@@ -18,45 +13,36 @@ pub const SWING_VOLUME: f32 = 1.0;
 pub const WIND: &str = "thaumrust_3:wind";
 pub const WIND_VOLUME: f32 = 0.5;
 
-/// The radius of the smoke around the holder.
 pub const SMOKE_RADIUS: f32 = 1.5;
 
-/// What the speed and the distance of a fall are divided by each tick.
 const SLOWING: f64 = 1.2;
 
-/// Of either sound; `roll` is in 0..1.
 pub fn pitch(roll: f32) -> f32 {
     0.9 + roll * 0.2
 }
 
-/// Whether the wind blows up anew with `remaining` ticks left to hold: at once, then every second.
 pub fn gusts(remaining: i32) -> bool {
     (HOLD_TICKS - remaining) % GUST_TICKS == 0
 }
 
-/// A box, as its lowest and highest corner, with `reach` more on every side.
 pub fn grown([low, high]: [[f64; 3]; 2], reach: f64) -> [[f64; 3]; 2] {
     [low.map(|c| c - reach), high.map(|c| c + reach)]
 }
 
-/// The speed the wind adds in a tick to what stands at `at`, away from the `holder`.
 pub fn push(holder: [f64; 3], at: [f64; 3]) -> [f64; 3] {
     let way: [f64; 3] = std::array::from_fn(|i| at[i] - holder[i]);
     let distance = way.iter().map(|c| c * c).sum::<f64>().sqrt() + 0.1;
     way.map(|c| c / 2.5 / distance)
 }
 
-/// The next vertical speed of a holder who moves by `up`: only a fall is slowed.
 pub fn slowed(up: f64) -> f64 {
     if up < 0.0 { up / SLOWING } else { up }
 }
 
-/// How far a holder counts as fallen after another tick of it.
 pub fn fallen(distance: f64) -> f64 {
     distance / SLOWING
 }
 
-/// The height the smoke does not sink below, for a holder with the feet at `feet`.
 pub fn smoke_floor(feet: f64, on_ground: bool) -> i32 {
     if on_ground {
         feet.floor() as i32
@@ -65,7 +51,6 @@ pub fn smoke_floor(feet: f64, on_ground: bool) -> i32 {
     }
 }
 
-/// The speed of the puff along the ground; `roll` is in 0..1.
 pub fn ground_smoke(roll: f32) -> [f64; 3] {
     let (sin, cos) = (f64::from(roll) * std::f64::consts::TAU).sin_cos();
     [-sin / 5.0, 0.0, cos / 5.0]

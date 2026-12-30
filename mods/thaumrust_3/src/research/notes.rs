@@ -1,7 +1,3 @@
-//! Research notes: which research a table picks, and how presses and crucible
-//! crafts add to it. The callers own the items; the results here say what to
-//! do with them.
-
 use rekkit_core::util::XorShift64;
 use serde::{Deserialize, Serialize};
 
@@ -10,17 +6,14 @@ use super::known::Known;
 use super::list::ResearchList;
 use crate::aspects::aspect::Aspect;
 
-/// How many failed counts a note has, one for each possible aspect id.
 pub const FAILED_COUNTS: usize = 64;
-/// A failed count at or over this no longer grows.
+
 const FAILED_FULL: u8 = 100;
-/// What a success leaves of the chance of the next try.
+
 const AFTER_SUCCESS: f32 = 0.9;
 
-/// The five aspects a table offers, with their amounts.
 pub type Offer = [Option<(Aspect, i32)>; 5];
 
-/// The data of written notes. Blank notes have none.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(from = "SavedNote", into = "SavedNote")]
 pub struct Note {
@@ -29,7 +22,6 @@ pub struct Note {
     failed: [u8; FAILED_COUNTS],
 }
 
-/// A note as the item keeps it, under the original's names.
 #[derive(Serialize, Deserialize)]
 struct SavedNote {
     project: String,
@@ -69,7 +61,6 @@ impl From<Note> for SavedNote {
 }
 
 impl Note {
-    /// Notes of a research without any progress, `None` for an unknown key.
     pub fn new(list: &ResearchList, key: &str) -> Option<Self> {
         list.get(key).map(Self::of)
     }
@@ -86,7 +77,6 @@ impl Note {
         &self.key
     }
 
-    /// The progress count of each aspect.
     pub fn counts(&self) -> &[(Aspect, i32)] {
         &self.counts
     }
@@ -98,16 +88,10 @@ impl Note {
             .map(|&(_, count)| count)
     }
 
-    /// The failed count of an aspect: it grows when a table offers the aspect
-    /// and the research does not have it.
     pub fn failed(&self, aspect: Aspect) -> u8 {
         self.failed[usize::from(aspect.id())]
     }
 
-    /// Rebuilds a note whose aspects are not those of its research any more.
-    /// The aspects still there keep their counts; the failed counts are lost.
-    /// Reading a note from an item should always do this. A note of an unknown
-    /// research stays as it is.
     pub fn repair(&mut self, list: &ResearchList) {
         let Some(entry) = list.get(&self.key) else {
             return;
@@ -123,7 +107,6 @@ impl Note {
         }
     }
 
-    /// The counts over the amounts of the research, 0 to 1; 0 if it is unknown.
     pub fn total_progress(&self, list: &ResearchList) -> f32 {
         let (mut done, mut needed) = (0, 0);
         for &(aspect, count) in &self.counts {
@@ -133,18 +116,15 @@ impl Note {
         fraction(done, needed)
     }
 
-    /// The count of one aspect over its amount; 0 if the note does not have it.
     pub fn aspect_progress(&self, list: &ResearchList, aspect: Aspect) -> f32 {
         self.count(aspect)
             .map_or(0.0, |count| fraction(count, list.amount(&self.key, aspect)))
     }
 
-    /// Whether the notes are complete and must become a Discovery.
     pub fn is_finished(&self, list: &ResearchList) -> bool {
         self.total_progress(list) >= 1.0
     }
 
-    /// Adds 1 to an aspect, unless it is at the research's amount.
     fn learn(&mut self, aspect: Aspect, amount: i32) -> bool {
         match self.counts.iter_mut().find(|(a, _)| *a == aspect) {
             Some((_, count)) if *count < amount => {
@@ -158,7 +138,6 @@ impl Note {
     fn fail(&mut self, aspect: Aspect, loss: u32, rng: &mut XorShift64) {
         let count = &mut self.failed[usize::from(aspect.id())];
         if *count < FAILED_FULL {
-            // A tenth, rounded to the nearest, a half up.
             let step = (2 + rng.below(u64::from(loss)) + 5) / 10;
             *count = count.saturating_add(u8::try_from(step).unwrap_or(u8::MAX));
         }
@@ -173,8 +152,6 @@ fn fraction(done: i32, needed: i32) -> f32 {
     }
 }
 
-/// Whether the player can research this now, at a table (`lost` false) or from
-/// blank notes (`lost` true).
 fn is_open(list: &ResearchList, known: &Known, entry: &Entry, lost: bool) -> bool {
     !entry.stub
         && !entry.alternate
@@ -183,9 +160,6 @@ fn is_open(list: &ResearchList, known: &Known, entry: &Entry, lost: bool) -> boo
         && known.has_requirements(list, entry.key)
 }
 
-/// The open research that has the most of the offered aspects. On a tie it is
-/// the first in the order of the original's `HashMap`. `None` when no open
-/// research has any.
 pub fn find_matching(list: &ResearchList, known: &Known, offer: &Offer) -> Option<&'static str> {
     let mut best = None;
     let mut most = 0;
@@ -204,7 +178,6 @@ pub fn find_matching(list: &ResearchList, known: &Known, offer: &Offer) -> Optio
     best
 }
 
-/// A random open lost research, `None` when there is none left.
 pub fn find_lost(list: &ResearchList, known: &Known, rng: &mut XorShift64) -> Option<&'static str> {
     let open: Vec<_> = list
         .iter()
@@ -215,26 +188,21 @@ pub fn find_lost(list: &ResearchList, known: &Known, rng: &mut XorShift64) -> Op
     open.get(pick).copied()
 }
 
-/// What a press at the table does to the notes in it.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Press {
-    /// The slot holds these notes now. Finished ones become a Discovery.
     Notes {
         note: Note,
         progressed: bool,
         finished: bool,
     },
-    /// The slot holds this many knowledge fragments now, 7 to 9.
+
     Fragments(u8),
 }
 
-/// The tries an offered amount gives.
 fn tries(amount: i32) -> i32 {
     1 + amount.max(0) / 2
 }
 
-/// One press at the table. `note` is `None` for blank notes, which first become
-/// a lost research. `chance` is in percent; `loss` is the loss chance.
 pub fn press(
     list: &ResearchList,
     known: &Known,
@@ -279,14 +247,12 @@ pub fn press(
     }
 }
 
-/// What a crucible may do with a recipe's research.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Craft {
-    /// Finished, or no research at all: always gives the item.
     Known,
-    /// Needs notes, then [`experiment`] says how likely the item is.
+
     Experiment,
-    /// Requirements are missing: no notes and no item.
+
     Refused,
 }
 
@@ -300,14 +266,10 @@ pub fn crucible_craft(list: &ResearchList, known: &Known, key: &str) -> Craft {
     }
 }
 
-/// Whether new notes can be written in the pack: it costs one use of scribing
-/// tools and one paper. Notes of the same research in the pack are used
-/// instead, for nothing.
 pub fn can_write(ink_uses: u32, paper: u32) -> bool {
     ink_uses > 0 && paper > 0
 }
 
-/// The percent an experiment starts at, for a recipe that makes `count` items.
 pub fn experiment_chance(base: u32, count: u32) -> u32 {
     base.saturating_add(count.saturating_mul(8).isqrt())
 }
@@ -316,25 +278,21 @@ fn after_experiment_success(chance: u32) -> u32 {
     (chance as f32 * AFTER_SUCCESS) as u32
 }
 
-/// What a crucible craft of an unfinished research did to its notes.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Experiment {
     pub progressed: bool,
-    /// The notes become a Discovery now.
+
     pub finished: bool,
-    /// How likely the craft gives its item, 0 to 1; 0 if nothing was learnt.
+
     pub item_chance: f32,
 }
 
 impl Experiment {
-    /// Rolls whether the craft gives its item.
     pub fn gives_item(&self, rng: &mut XorShift64) -> bool {
         rng.unit() < self.item_chance
     }
 }
 
-/// One craft: a try for each aspect of the research, starting at `chance`
-/// (see [`experiment_chance`]).
 pub fn experiment(
     list: &ResearchList,
     note: &mut Note,
@@ -425,8 +383,6 @@ mod tests {
         }
     }
 
-    /// A press that must leave notes: them, whether they progressed, whether
-    /// they are finished.
     fn pressed(
         note: Note,
         aspects: &[(Aspect, i32)],
@@ -453,7 +409,7 @@ mod tests {
     fn the_most_shared_aspects_win_and_the_first_of_the_hash_map_on_a_tie() {
         assert_eq!(matching(&[], &[(Fire, 1), (Light, 1)]), Some("NITOR"));
         assert_eq!(matching(&[], &[(Earth, 1), (Fire, 1)]), Some("ALUMENTUM"));
-        // Of these eleven keys ALUMENTUM comes first, then NITOR, then BIG.
+
         assert_eq!(matching(&[], &[(Power, 2), (Fire, 2)]), Some("ALUMENTUM"));
         assert_eq!(matching(&["ALUMENTUM"], &[(Fire, 2)]), Some("NITOR"));
     }
@@ -543,7 +499,7 @@ mod tests {
     #[test]
     fn a_press_adds_up_to_the_amount_and_then_finishes() {
         let mut rng = rng();
-        // At 90% or less after the first success, 100 tries are always enough.
+
         let all = [(Flesh, 200), (Magic, 200)];
         let (half, progressed, finished) = pressed(note("TALLOW"), &all[..1], 100, 1, &mut rng);
         assert_eq!(half.counts(), [(Flesh, 4), (Magic, 0)]);
@@ -565,7 +521,7 @@ mod tests {
             let (note, ..) = pressed(note("BIG"), &[(Fire, 2)], 50, 1, &mut rng);
             seen[note.counts()[0].1 as usize] += 1;
         }
-        // Two successes: 0.5 x 0.45. None: 0.5 x 0.5, as a failure changes nothing.
+
         let rate = |n: usize| f64::from(seen[n]) / f64::from(runs);
         assert!((rate(2) - 0.225).abs() < 0.01, "{}", rate(2));
         assert!((rate(0) - 0.25).abs() < 0.01, "{}", rate(0));
@@ -606,7 +562,7 @@ mod tests {
         for _ in 0..500 {
             note = pressed(note, &[(Fire, 1)], 0, 75, &mut rng).0;
         }
-        // The last step starts below 100 and is 8 at most.
+
         assert!((100..=107).contains(&note.failed(Fire)));
         let full = note.clone();
         assert_eq!(pressed(note, &[(Fire, 1)], 0, 75, &mut rng).0, full);
@@ -679,7 +635,6 @@ mod tests {
 
     #[test]
     fn an_experiment_starts_higher_for_more_items() {
-        // The roots are 2.8, 4 and 22.6.
         assert_eq!([1, 2, 64].map(|n| experiment_chance(33, n)), [35, 37, 55]);
     }
 
@@ -706,13 +661,12 @@ mod tests {
             }
             sums.map(|sum| f64::from(sum) / f64::from(runs))
         };
-        // The roll is 0 to 99: 99 never fails, then the chance is 89, then 80
-        // after a success or still 89.
+
         let [first, second, third] = rates(99);
         assert_eq!(first, 1.0);
         assert!((second - 0.90).abs() < 0.01, "{second}");
         assert!((third - 0.819).abs() < 0.01, "{third}");
-        // Chance 0 still succeeds on a 0.
+
         let [first, ..] = rates(0);
         assert!((first - 0.01).abs() < 0.003, "{first}");
     }
@@ -726,7 +680,6 @@ mod tests {
         assert_eq!(last.item_chance, 1.0);
         assert!((0..1000).all(|_| last.gives_item(&mut rng)));
 
-        // Full notes learn nothing more, so they give no item.
         let none = experiment(&list, &mut note, 100, &mut rng);
         assert!(!none.progressed && !none.finished);
         assert!((0..1000).all(|_| !none.gives_item(&mut rng)));

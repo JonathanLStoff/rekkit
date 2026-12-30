@@ -1,6 +1,3 @@
-//! The pictures the mod names in its code. The game draws nothing for a name it does not know, so a wrong one
-//! is only seen in the game.
-
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -21,7 +18,6 @@ fn sources(dir: &Path, into: &mut Vec<PathBuf>) {
     }
 }
 
-/// Is it `namespace:path`, and not a sentence or a format of one?
 fn is_id(text: &str) -> bool {
     let plain = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || "_-./".contains(c);
     text.split_once(':').is_some_and(|(space, path)| {
@@ -29,7 +25,6 @@ fn is_id(text: &str) -> bool {
     })
 }
 
-/// Every id between quotes in the glue and in the logic it draws from, with its file.
 fn ids() -> Vec<(PathBuf, String)> {
     let mut files = Vec::new();
     for dir in ["hooks/src", "src"] {
@@ -59,7 +54,6 @@ fn every_window_picture_of_ours_exists() {
     let textures = mod_dir().join("content/assets/thaumrust_3/textures/gui");
     let mut seen = 0;
     for (file, id) in ids() {
-        // One that ends in a slash is only the start of a name.
         let Some(name) = id.strip_prefix(OURS).filter(|name| !name.is_empty()) else {
             continue;
         };

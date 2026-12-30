@@ -1,11 +1,7 @@
-//! The colours of the lines added to item tooltips, their alpha in the highest byte. The engine makes room for a line
-//! without alpha but draws it transparent, so every colour of a line comes from here.
-
-/// An ordinary line.
 pub const GREY: u32 = 0xFFAA_AAAA;
-/// The dark purple of an arcane key's link.
+
 pub const PURPLE: u32 = 0xFFAA_00AA;
-/// A golem's accessories.
+
 pub const DARK_GREEN: u32 = 0xFF00_AA00;
 
 #[cfg(test)]
@@ -14,7 +10,6 @@ mod tests {
     use std::fs;
     use std::path::{Path, PathBuf};
 
-    /// `colour` is the golem placer's, whose own test checks what `tooltip_lines` gives.
     const NAMES: [&str; 4] = ["GREY", "PURPLE", "DARK_GREEN", "colour"];
 
     fn sources(dir: &Path, found: &mut Vec<PathBuf>) {
@@ -35,7 +30,6 @@ mod tests {
         }
     }
 
-    /// Reads the hooks' code: a colour written beside a line, or named by its own file, could lack alpha again.
     #[test]
     fn every_added_line_has_a_colour_of_this_module() {
         let mut files = Vec::new();

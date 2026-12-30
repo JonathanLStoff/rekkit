@@ -5,7 +5,7 @@ fn list_mod(mods: &mut Vec<NativeMod>) {
     mods.push(NativeMod {
         id: "thaumrust_3".into(),
         title: "ThaumRust 3 0.1.0".into(),
-        description: "Rekkit's port of Thaumcraft 3.".into(),
+        description: "Aspects, wands, research, infusion and the aura.".into(),
         keys: Vec::new(),
     });
 }

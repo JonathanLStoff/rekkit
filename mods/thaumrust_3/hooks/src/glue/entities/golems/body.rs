@@ -1,15 +1,3 @@
-//! What every golem shares, whatever its work: its saved state, home, healing, right-click and drops.
-//!
-//! For the other golem files:
-//! - [`state`] reads a golem, [`update`] changes one (it also sets the attributes the change gives).
-//! - [`pause`] and [`resume`] stop and restart its work; a hit resumes it too.
-//! - [`set_screen`] says how a screen of the original's number opens; [`spawn_golem`] places a golem.
-//! - A golem's own goals must be named `golem_..` (`Goal::name`): [`joined`] removes every other one, as those
-//!   are the zombie template's.
-//!
-//! The state is an attachment. The original's saved keys (`GolemType`, `Decoration`, ..) are kept beside it at
-//! the root of the entity's data, where `/data get` shows them; what `/data merge` changes there is taken over.
-
 use super::render;
 use crate::glue::aura;
 use crate::glue::entities::voice;
@@ -28,15 +16,15 @@ use tc::golems::state::{
 const MOD: &str = "thaumrust_3:";
 const COOKIE: &str = "minecraft:cookie";
 const SPEED: &str = "minecraft:speed";
-/// These give a golem back as an item, which is their own file's work.
+
 const CASTING_WANDS: [&str; 3] = [
     "thaumrust_3:wand_of_the_apprentice",
     "thaumrust_3:wand_of_the_adept",
     "thaumrust_3:wand_of_the_thaumaturge",
 ];
-/// Every how many ticks the saved keys are looked at for a change by `/data merge`.
+
 const LOOK_AT_KEYS: u32 = 4;
-/// How far around its eyes, sideways and up, a block can hold the golem.
+
 const STUCK: [f64; 2] = [0.16, 0.05];
 
 static HEART: OnceLock<ParticleKey> = OnceLock::new();
@@ -52,14 +40,10 @@ pub fn entity_id(kind: GolemKind) -> String {
     format!("{MOD}{}", kind.entity_name())
 }
 
-/// The golem an entity type is, None for all else.
 pub fn kind_of(entity_kind: &str) -> Option<GolemKind> {
     GolemKind::from_entity_name(entity_kind.strip_prefix(MOD)?)
 }
 
-// The saved state.
-
-/// None only before a golem's first tick. Clients have it too, for its looks.
 static STATE: AttachmentType<Option<GolemState>> = AttachmentType {
     namespace: "thaumrust_3",
     name: "golem",
@@ -100,13 +84,12 @@ fn decode(saved: &Compound) -> Result<Option<GolemState>, AttachmentError> {
     Ok(Some(state))
 }
 
-/// What a golem needs between two ticks and no save.
 #[derive(Default)]
 struct Moment {
     regen: u32,
     age: u32,
     hit: bool,
-    /// The saved keys as they were last seen.
+
     keys: Option<Compound>,
 }
 
@@ -116,13 +99,11 @@ fn moments() -> MutexGuard<'static, BTreeMap<u32, Moment>> {
     MOMENTS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// The golem's state; None for what is no golem of ours, or one not yet ticked.
 pub fn state(host: &mut dyn ServerHost, entity: EntityRef) -> Option<GolemState> {
     let held = STATE.get_existing(host, Holder::Entity(entity.id()));
     held.ok().flatten().flatten()
 }
 
-/// Changes a golem and saves it if that made a difference. None if it is no golem.
 pub fn update<R>(
     host: &mut dyn ServerHost,
     entity: EntityRef,
@@ -142,7 +123,7 @@ fn save(host: &mut dyn ServerHost, entity: EntityRef, state: &GolemState) {
         log::error!("a golem's state was not saved: {error:?}");
         return;
     }
-    // The tests' fake host has neither entity data nor attributes.
+
     if cfg!(test) {
         return;
     }
@@ -170,9 +151,6 @@ fn set_attributes(host: &mut dyn ServerHost, entity: EntityRef, state: &GolemSta
     }
 }
 
-// The original's saved keys.
-
-/// Those `/data merge` can change. `Watched`, `colors` and `TallowType` are shown only.
 const KEYS: [&str; 11] = [
     "HomeX",
     "HomeY",
@@ -204,7 +182,6 @@ fn number(tag: &Tag) -> Option<i32> {
     }
 }
 
-/// The state under the original's keys and in its types, without its stacks.
 fn plain_keys(state: &GolemState) -> Compound {
     let mut keys: Compound = [
         ("HomeX".into(), Tag::Int(state.home.0)),
@@ -238,7 +215,6 @@ fn plain_keys(state: &GolemState) -> Compound {
     keys
 }
 
-/// The guardian's switches as they are kept, also while its core does not use them.
 fn kept_targets(state: &GolemState) -> Targets {
     let mut smart = state.clone();
     smart.core = Core::Intelligence;
@@ -249,7 +225,7 @@ fn show_keys(host: &mut dyn ServerHost, entity: EntityRef, state: &GolemState) {
     let mut keys = plain_keys(state);
     let carried = state.carried.as_ref();
     let carried = carried.and_then(|stack| stack_nbt(host, entity, stack));
-    // Empty, as the original's, since a merge cannot take a key away.
+
     let carried = Tag::Compound(carried.unwrap_or_default());
     keys.insert("ItemCarried".into(), carried);
     let mut watched = Vec::new();
@@ -277,7 +253,6 @@ fn shown_keys(host: &mut dyn ServerHost, entity: EntityRef) -> Option<Compound> 
     Some(keys)
 }
 
-/// Takes over the keys of `now` that are not as in `before`, except the carried stack.
 fn take_over(state: &mut GolemState, before: &Compound, now: &Compound) {
     for key in KEYS {
         let value = now.get(&key.into());
@@ -309,7 +284,6 @@ fn take_over(state: &mut GolemState, before: &Compound, now: &Compound) {
     }
 }
 
-/// The UUID in an `Owner` key that was changed to one, as `/data modify` writes it: four ints.
 fn new_owner_uuid(before: &Compound, now: &Compound) -> Option<u128> {
     let key = "Owner".into();
     let value = now
@@ -335,8 +309,6 @@ fn uuid_text(uuid: u128) -> String {
     parts.join("-")
 }
 
-/// `flip_target` is the only way to change them, and only a smart golem has it. Saved switches are taken as they
-/// are, also players on a server without PvP, as in the original.
 fn set_targets(state: &mut GolemState, wanted: Targets) {
     let core = std::mem::replace(&mut state.core, Core::Intelligence);
     for switch in TargetSwitch::ALL {
@@ -347,7 +319,6 @@ fn set_targets(state: &mut GolemState, wanted: Targets) {
     state.core = core;
 }
 
-/// The golem's state as its saved keys are now, also before its first tick or just after a `/data merge`.
 pub fn current(
     host: &mut dyn ServerHost,
     entity: EntityRef,
@@ -356,7 +327,6 @@ pub fn current(
     look(host, entity, kind)
 }
 
-/// The golem's state after a look at its keys, made new for one that has none (`/summon`, a spawn egg).
 fn look(host: &mut dyn ServerHost, entity: EntityRef, kind: GolemKind) -> Option<GolemState> {
     let known = state(host, entity);
     let Some(now) = shown_keys(host, entity) else {
@@ -366,7 +336,7 @@ fn look(host: &mut dyn ServerHost, entity: EntityRef, kind: GolemKind) -> Option
     let (before, mut state) = match (known, seen) {
         (Some(state), Some(seen)) if seen == now => return Some(state),
         (Some(state), Some(seen)) => (seen, state),
-        // Just loaded: the keys were saved with the state.
+
         (Some(state), None) => {
             show_keys(host, entity, &state);
             set_attributes(host, entity, &state);
@@ -381,7 +351,6 @@ fn look(host: &mut dyn ServerHost, entity: EntityRef, kind: GolemKind) -> Option
     };
     take_over(&mut state, &before, &now);
     if let Some(uuid) = new_owner_uuid(&before, &now) {
-        // Owners are known by name; of a player who is not here only the UUID is known.
         let player = host.player(uuid);
         let name = player.and_then(|player| player.entity().name(host));
         state.owner = name.unwrap_or_else(|| uuid_text(uuid));
@@ -397,15 +366,11 @@ fn look(host: &mut dyn ServerHost, entity: EntityRef, kind: GolemKind) -> Option
     Some(state)
 }
 
-// Stacks.
-
-/// Gives an entity of a test its state, as its first tick would.
 #[cfg(test)]
 pub fn set_state(host: &mut dyn ServerHost, entity: EntityRef, state: &GolemState) {
     save(host, entity, state);
 }
 
-/// An engine stack as the golem's state keeps it.
 pub fn core_stack(
     host: &mut dyn ServerHost,
     entity: EntityRef,
@@ -417,7 +382,6 @@ pub fn core_stack(
     Some(bridge::stack(&stack).with_max_stack(most))
 }
 
-/// A stack of the golem's state as the engine takes it.
 pub fn engine_stack(
     host: &mut dyn ServerHost,
     entity: EntityRef,
@@ -430,8 +394,6 @@ pub fn engine_stack(
 fn stack_nbt(host: &mut dyn ServerHost, entity: EntityRef, stack: &CoreStack) -> Option<Compound> {
     engine_stack(host, entity, stack)?.to_nbt(host)
 }
-
-// Each tick.
 
 struct Body(GolemKind);
 
@@ -472,7 +434,6 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef, kind: GolemKind) {
     go_home(host, entity, &golem);
 }
 
-/// One tick of the wait between two heals; true when it is over, and then it starts again.
 fn heals_now(wait: &mut u32, interval: u32) -> bool {
     if *wait > 0 {
         *wait -= 1;
@@ -516,7 +477,6 @@ fn too_far(at: [f64; 3], home: BlockPos) -> bool {
     away.iter().map(|d| d * d).sum::<f64>() >= TELEPORT_DISTANCE_SQ
 }
 
-/// The first place beside home with a floor and no full block in it, from a block above home to one below.
 fn free_spot(
     home: BlockPos,
     has_floor: impl Fn([i32; 3]) -> bool,
@@ -535,7 +495,6 @@ fn free_spot(
     None
 }
 
-/// Whether a block it cannot breathe in is around its eyes.
 fn is_stuck(host: &dyn Host, level: LevelRef, eyes: [f64; 3]) -> bool {
     let [wide, tall] = STUCK;
     (0..8).any(|corner: u8| {
@@ -574,9 +533,6 @@ fn go_home(host: &mut dyn ServerHost, entity: EntityRef, golem: &GolemState) {
     }
 }
 
-// Pause.
-
-/// Stops the golem's work, as an open screen does. It still falls and can be hurt.
 pub fn pause(host: &mut dyn ServerHost, entity: EntityRef) {
     set_paused(host, entity, true);
 }
@@ -594,14 +550,10 @@ fn set_paused(host: &mut dyn ServerHost, entity: EntityRef, paused: bool) {
     }
 }
 
-// Right-click.
-
-/// Opens a golem's screen for a player; false if it did not open.
 pub type OpenScreen = fn(&mut dyn ServerHost, PlayerRef, EntityRef) -> bool;
 
 static SCREENS: [OnceLock<OpenScreen>; 7] = [const { OnceLock::new() }; 7];
 
-/// Says how the screen of this number opens (`GolemKind::screen`). Call it from `register`.
 pub fn set_screen(number: u8, open: OpenScreen) {
     if let Some(screen) = SCREENS.get(usize::from(number)) {
         let _ = screen.set(open);
@@ -615,7 +567,6 @@ enum Click {
     Screen(u8),
 }
 
-/// What a right-click with this item does. An accessory a worker cannot wear is like any other item to it.
 fn click(kind: GolemKind, held: Option<&str>) -> Option<Click> {
     if held.is_some_and(|id| CASTING_WANDS.contains(&id)) {
         return None;
@@ -631,7 +582,6 @@ fn click(kind: GolemKind, held: Option<&str>) -> Option<Click> {
         .or_else(|| kind.screen().map(Click::Screen))
 }
 
-/// `entity_interact`. The client only answers, so that it does not use the item in the air as well.
 pub fn interact(host: HostSide<'_>, event: &EntityInteractEvent<'_>) -> Option<InteractionResult> {
     let kind = kind_of(event.kind)?;
     if event.hand != Hand::Main {
@@ -649,7 +599,7 @@ pub fn interact(host: HostSide<'_>, event: &EntityInteractEvent<'_>) -> Option<I
     let click = click(kind, held.as_deref())?;
     let player = host.acting_player()?;
     let entity = host.entity(event.entity.cast_unsigned())?;
-    // Its keys may have been changed since its last look.
+
     look(host, entity, kind)?;
     match click {
         Click::Fit(accessory) => {
@@ -671,7 +621,6 @@ pub fn interact(host: HostSide<'_>, event: &EntityInteractEvent<'_>) -> Option<I
     Some(InteractionResult::Success)
 }
 
-/// One of the held item, in creative too, as in the original.
 fn use_up(host: &mut dyn ServerHost, player: PlayerRef) {
     let Some(living) = host.living(player.entity()) else {
         return;
@@ -712,9 +661,6 @@ fn eat(host: &mut dyn ServerHost, entity: EntityRef) {
     );
 }
 
-// Hooks of the whole mod.
-
-/// `entity_join_level`: only our own goals stay. The engine makes the goals anew each time a mob joins.
 pub fn joined(host: &mut dyn ServerHost, event: &EntityJoinLevelEvent<'_>) {
     if kind_of(event.kind).is_none() {
         return;
@@ -735,7 +681,7 @@ pub fn joined(host: &mut dyn ServerHost, event: &EntityJoinLevelEvent<'_>) {
         }
     }
     mob.set_persistence_required(host);
-    // The engine saves its pause, but no screen is open after a load.
+
     resume(host, entity);
 }
 
@@ -743,14 +689,12 @@ fn is_the_zombies(goal: &str) -> bool {
     !goal.starts_with("golem_")
 }
 
-/// `entity_leave_level`.
 pub fn left(event: &EntityLeaveLevelEvent<'_>) {
     if kind_of(event.kind).is_some() {
         moments().remove(&event.entity);
     }
 }
 
-/// `finalize_spawn`: true, to skip it. A golem is no baby and has no gear.
 pub fn finalize(event: &mut FinalizeSpawnEvent<'_>) -> bool {
     let ours = kind_of(event.kind).is_some();
     if ours {
@@ -763,7 +707,6 @@ pub fn finalize(event: &mut FinalizeSpawnEvent<'_>) -> bool {
     ours
 }
 
-/// `living_incoming_damage`: any hit ends the pause at the next tick; true for a cactus, which does no harm.
 pub fn hurt(event: &LivingIncomingDamageEvent<'_>) -> bool {
     if kind_of(event.kind).is_none() {
         return false;
@@ -773,17 +716,12 @@ pub fn hurt(event: &LivingIncomingDamageEvent<'_>) -> bool {
     event.source.damage_type == "minecraft:cactus"
 }
 
-/// `living_fall`, `living_drown`, `living_conversion_pre`: a golem feels no fall, like the original game's golems,
-/// and neither drowns nor turns into a drowned.
 pub fn never(kind: &str) -> bool {
     kind_of(kind).is_some()
 }
 
-/// How far above its feet a golem lets go of what it carries: 0.5 to the item's middle, which is 0.125 above
-/// its bottom.
 const CARRIED_HEIGHT: f64 = 0.375;
 
-/// Empties the golem (`EntityGolemBase#x`): each stack, and how far above its feet it appears.
 fn let_go(golem: &mut GolemState) -> Vec<(f64, CoreStack)> {
     let carried = golem.carried.take();
     let held = golem.take_drops().into_iter().map(|stack| (0.0, stack));
@@ -791,8 +729,6 @@ fn let_go(golem: &mut GolemState) -> Vec<(f64, CoreStack)> {
         .collect()
 }
 
-/// Takes from a golem all it holds and carries, with the height of each above its feet. The emptied golem is saved
-/// first: whatever ends it next finds nothing left.
 pub fn unload(
     host: &mut dyn ServerHost,
     entity: EntityRef,
@@ -813,7 +749,6 @@ pub fn unload(
     load
 }
 
-/// `living_drops`: what it holds and carries, once, and nothing of a zombie's.
 pub fn drops(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) {
     let Some(kind) = kind_of(event.kind) else {
         return;
@@ -838,23 +773,19 @@ pub fn drops(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) {
     }
 }
 
-// Placing.
-
-/// A golem to place: what its placer item and the click say.
 pub struct NewGolem {
     pub kind: GolemKind,
     pub core: Core,
     pub accessories: Accessories,
-    /// The marker colour, -1 for any.
+
     pub color: i8,
-    /// Where it stands; the block of it is its home.
+
     pub position: [f64; 3],
-    /// The clicked side: its container is behind it.
+
     pub side: Side,
     pub owner: String,
 }
 
-/// Puts a golem in the level, facing at random, at the health it has without a Top Hat.
 pub fn spawn_golem(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -879,7 +810,6 @@ pub fn spawn_golem(
     Some(entity)
 }
 
-/// What a tallow golem works at on this block.
 fn job_at(block: Option<&str>) -> TallowJob {
     match block {
         Some("thaumrust_3:arcane_alembic") => TallowJob::Alembic,
@@ -973,7 +903,7 @@ mod tests {
         assert_eq!(count(200, 1), 1);
         assert_eq!(count(200, 201), 1);
         assert_eq!(count(200, 202), 2);
-        // The contract's 620 ticks: three heals or four.
+
         assert_eq!(count(200, 620), 4);
     }
 
@@ -1003,7 +933,7 @@ mod tests {
         let home = BlockPos::new(10, 64, 10);
         let flat = |pos: [i32; 3]| pos[1] < 64;
         assert_eq!(free_spot(home, flat, flat), Some([9.5, 64.0, 9.5]));
-        // On a step beside home, which is looked at first.
+
         let step = |pos: [i32; 3]| flat(pos) || pos == [11, 64, 10];
         assert_eq!(free_spot(home, step, step), Some([11.5, 65.0, 10.5]));
         assert_eq!(free_spot(home, |_| false, |_| false), None);
@@ -1017,7 +947,7 @@ mod tests {
         let fit = |accessory| Some(Click::Fit(accessory));
         assert_eq!(click(GolemKind::Wood, hat), fit(Accessory::TopHat));
         assert_eq!(click(GolemKind::IronGuardian, visor), fit(Accessory::Visor));
-        // A worker knows no visor: its screen opens.
+
         assert_eq!(click(GolemKind::Wood, visor), Some(Click::Screen(1)));
         assert_eq!(click(GolemKind::Straw, visor), None);
         assert_eq!(click(GolemKind::Straw, Some(COOKIE)), Some(Click::Cookie));
@@ -1036,7 +966,7 @@ mod tests {
         state.owner = "Steve".into();
         let before = plain_keys(&state);
         let mut now = before.clone();
-        // `GolemType` comes as a short or, without a suffix, as an int.
+
         now.insert("GolemType".into(), Tag::Int(2));
         now.insert("Owner".into(), Tag::String("nobody".into()));
         now.insert("Decoration".into(), Tag::String("HV".into()));
@@ -1045,7 +975,7 @@ mod tests {
         take_over(&mut state, &before, &now);
         assert_eq!((state.core, state.home), (Core::Intelligence, home));
         assert_eq!(state.targets().bits(), 6);
-        // The keys then show what was taken over.
+
         let shown = plain_keys(&state);
         for key in ["Owner", "Decoration", "Targets"] {
             assert_eq!(shown.get(&key.into()), now.get(&key.into()));
@@ -1061,7 +991,7 @@ mod tests {
         assert_eq!(new_owner_uuid(&named, &ints), Some(uuid));
         assert_eq!(uuid_text(uuid), "01234567-ffff-ffff-0000-000000000001");
         assert_eq!(uuid_text(1), "00000000-0000-0000-0000-000000000001");
-        // Not changed, a name, or too short.
+
         assert_eq!(new_owner_uuid(&ints, &ints), None);
         assert_eq!(new_owner_uuid(&ints, &named), None);
         let short = owner(Tag::IntArray(vec![1, 2, 3]));

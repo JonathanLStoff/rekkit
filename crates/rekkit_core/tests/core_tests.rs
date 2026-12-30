@@ -1,18 +1,3 @@
-//! Comprehensive unit & integration tests for `rekkit_core` (`planning/mods/rekkit_core.md`).
-//!
-//! Covers:
-//! 1. IC2 EU voltage tiers, over-voltage explosion threshold, and cable distance losses.
-//! 2. BuildRust / Thermal Expansion MJ buffers, thermal engine stages, and 5% conduit loss.
-//! 3. RustPower 2 Blutricity ($V, I, Q$) Ohm's law charge transfer and operating voltage threshold.
-//! 4. Applied Energistics (`AE1`) idle drain & power-off state, plus cross-mod `convert_energy` ratios.
-//! 5. ItemStack merging, sided Inventory insertion/extraction, and comparator signal (`0..=15`).
-//! 6. FluidTank millibucket fill/drain simulation and NBT persistence roundtrips.
-//! 7. 6-face `Direction`, `ConnectionMask` bitmasks, and CoFH `SideConfig` -> `ModContainer.faces`.
-//! 8. `UnionFind` connected components and RustPower 2 Dijkstra pneumatic tube routing (color tags + 500-weight restrictors).
-//! 9. 16-color `DyeColor`, `BundledSignal` 16-bit masks, and 4,096-channel `FrequencyKey` roundtrips.
-//! 10. Solid and hollow 3D `MultiblockShape` validation (Coke Oven 3x3x3 and Blast Furnace 3x3x4).
-//! 11. `HorizonNativeMod` trait defaults, `TickTimer`, and deterministic `XorShift64` RNG.
-
 use rekkit_core::energy::{
     convert_energy, AeEnergyBuffer, BlutricityNode, EnergyUnit, EngineHeatStage, EuCableKind,
     EuPacket, EuStorage, EuTier, MjBuffer, OverVoltageError,
@@ -35,12 +20,10 @@ fn test_ic2_eu_voltage_tiers_overvoltage_and_cable_loss() {
     assert_eq!(EuTier::HV.max_voltage(), 512);
     assert_eq!(EuTier::EV.max_voltage(), 2048);
 
-    // Macerator (LV max 32 EU/p) receiving 32 EU packet succeeds
     let mut macerator = EuStorage::new(800.0, EuTier::LV);
     assert_eq!(macerator.receive_packet(EuPacket::new(32.0, 32)), Ok(32.0));
     assert_eq!(macerator.stored, 32.0);
 
-    // Sending 128 EU MV packet into LV Macerator triggers OverVoltageError (explosion!)
     assert_eq!(
         macerator.receive_packet(EuPacket::new(128.0, 128)),
         Err(OverVoltageError {
@@ -49,19 +32,16 @@ fn test_ic2_eu_voltage_tiers_overvoltage_and_cable_loss() {
         })
     );
 
-    // Copper cable loses 0.20 EU/block (1 EU every 5 blocks)
     let pkt = EuPacket::new(32.0, 32);
     let delivered_copper = pkt.after_cable_loss(EuCableKind::Copper, 10).unwrap();
     assert!((delivered_copper - 30.0).abs() < 1e-6);
 
-    // Glass Fibre cable loses 0.025 EU/block (1 EU every 40 blocks) and handles 512 EU/p
     let hv_pkt = EuPacket::new(512.0, 512);
     let delivered_glass = hv_pkt
         .after_cable_loss(EuCableKind::GlassFibre, 40)
         .unwrap();
     assert!((delivered_glass - 511.0).abs() < 1e-6);
 
-    // Sending 512 EU packet into Copper cable melts it
     assert!(hv_pkt.after_cable_loss(EuCableKind::Copper, 1).is_err());
 }
 
@@ -82,7 +62,7 @@ fn test_mj_buffer_conduit_loss_and_engine_heat_stages() {
 
     let mut pulverizer = MjBuffer::new(1_000.0, 100.0, 0.0);
     let accepted = cell.transmit_via_conduit(&mut pulverizer, 100.0);
-    // 5% conduit loss -> 95 MJ delivered
+
     assert!((accepted - 95.0).abs() < 1e-6);
     assert!((pulverizer.stored_mj - 95.0).abs() < 1e-6);
     assert!(cell.stored_mj.abs() < 1e-6);
@@ -92,7 +72,7 @@ fn test_mj_buffer_conduit_loss_and_engine_heat_stages() {
 fn test_blutricity_ohm_transfer_and_ae_idle_drain() {
     let mut battery = BlutricityNode::new(10.0);
     let mut furnace = BlutricityNode::new(10.0);
-    battery.add_charge(1000.0); // 100V
+    battery.add_charge(1000.0);
     assert!(battery.is_operational());
     assert!(!furnace.is_operational());
 
@@ -102,13 +82,12 @@ fn test_blutricity_ohm_transfer_and_ae_idle_drain() {
 
     let mut ae = AeEnergyBuffer::new(1000.0, 5.0);
     ae.stored_ae = 7.0;
-    assert!(ae.tick_idle()); // 2.0 AE left, powered = true
-    assert!(!ae.tick_idle()); // < 5.0 AE, powered = false
+    assert!(ae.tick_idle());
+    assert!(!ae.tick_idle());
 }
 
 #[test]
 fn test_cross_mod_energy_conversion_ratios() {
-    // 1 MJ = 2.5 EU = 5 AE = 10 RF
     assert!((convert_energy(2.0, EnergyUnit::MJ, EnergyUnit::EU) - 5.0).abs() < 1e-6);
     assert!((convert_energy(5.0, EnergyUnit::EU, EnergyUnit::MJ) - 2.0).abs() < 1e-6);
     assert!((convert_energy(1.0, EnergyUnit::EU, EnergyUnit::AE) - 2.0).abs() < 1e-6);
@@ -121,11 +100,10 @@ fn test_inventory_slot_rules_and_comparator_signal() {
     let mut inv = Inventory::new(3);
     assert_eq!(inv.redstone_signal(), 0);
 
-    // Insert 40 iron into slots [0, 1]
     assert!(inv
         .insert_into_slots(ItemStack::new("minecraft:iron_ingot", 40), &[0, 1])
         .is_none());
-    // Insert 40 more iron -> merges 24 into slot 0 (reaching 64) and puts 16 into slot 1
+
     assert!(inv
         .insert_into_slots(ItemStack::new("minecraft:iron_ingot", 40), &[0, 1])
         .is_none());
@@ -145,7 +123,7 @@ fn test_fluid_tank_fill_drain_and_nbt_roundtrip() {
         tank.fill(FluidStack::new("buildrust:oil", 5_000), true),
         5_000
     );
-    // Rejects different fluid while non-empty
+
     assert_eq!(
         tank.fill(FluidStack::new("minecraft:water", 1_000), true),
         0
@@ -189,13 +167,12 @@ fn test_direction_connection_mask_and_cofh_side_config() {
 #[test]
 fn test_grid_graph_union_find_and_redpower_tube_dijkstra() {
     let mut graph = GridGraph::new();
-    // Path A (top, 3 steps, has a 500-weight Restrictor Tube at (1, 1, 0))
+
     graph.insert_node(BlockPos(0, 0, 0), GridNode::STANDARD);
     graph.insert_node(BlockPos(0, 1, 0), GridNode::STANDARD);
     graph.insert_node(BlockPos(1, 1, 0), GridNode::restrictor(None));
     graph.insert_node(BlockPos(2, 1, 0), GridNode::STANDARD);
 
-    // Path B (bottom, 4 physical steps, standard tubes -> lower virtual cost than Restrictor)
     graph.insert_node(BlockPos(0, -1, 0), GridNode::STANDARD);
     graph.insert_node(BlockPos(1, -1, 0), GridNode::STANDARD);
     graph.insert_node(BlockPos(2, -1, 0), GridNode::STANDARD);
@@ -204,7 +181,6 @@ fn test_grid_graph_union_find_and_redpower_tube_dijkstra() {
     let comps = graph.connected_components();
     assert_eq!(comps.len(), 1);
 
-    // Goals: chest at (2, 1, 0) behind restrictor vs chest at (2, 0, 0) via normal tubes
     let (chosen, _path, cost) = graph
         .shortest_path(
             BlockPos(0, 0, 0),
@@ -243,7 +219,6 @@ fn test_dye_color_bundled_signal_and_frequency_key() {
 
 #[test]
 fn test_multiblock_solid_coke_oven_and_hollow_blast_furnace() {
-    // 1. 3x3x3 Solid Coke Oven
     let coke_oven = MultiblockShape::SolidCuboid {
         width: 3,
         height: 3,
@@ -253,7 +228,7 @@ fn test_multiblock_solid_coke_oven_and_hollow_blast_furnace() {
     assert!(coke_oven.validate_at(BlockPos(0, 64, 0), |_pos| {
         Some("rustyrails:coke_oven_brick".into())
     }));
-    // Missing center brick fails solid check
+
     assert!(!coke_oven.validate_at(BlockPos(0, 64, 0), |pos| {
         if pos == BlockPos(1, 65, 1) {
             Some("minecraft:air".into())
@@ -262,7 +237,6 @@ fn test_multiblock_solid_coke_oven_and_hollow_blast_furnace() {
         }
     }));
 
-    // 2. 3x3x4 Hollow Blast Furnace (interior (1, 65..=66, 1) must be air)
     let blast_furnace = MultiblockShape::HollowCuboid {
         width: 3,
         height: 4,
@@ -313,7 +287,7 @@ fn below_is_in_range_and_even() {
         seen[rng.below(6) as usize] += 1;
     }
     assert!(seen.iter().all(|n| (9_500..10_500).contains(n)), "{seen:?}");
-    // At 3/4 of the range a plain remainder draws the lowest third twice as often.
+
     let n = 3u64 << 62;
     let low = (0..30_000).filter(|_| rng.below(n) < n / 3).count();
     assert!((9_500..10_500).contains(&low), "{low}");
@@ -336,7 +310,6 @@ fn unit_is_from_0_up_to_but_not_1() {
     assert!((0.49..0.51).contains(&mean), "{mean}");
 }
 
-/// A stack whose `extra` is what `rekkit_hooks::component_text` writes for these tags.
 fn stack_with(custom_data: &str) -> ItemStack {
     let mut stack = ItemStack::new("thaumrust_3:wand", 1);
     stack.extra = Some(format!(

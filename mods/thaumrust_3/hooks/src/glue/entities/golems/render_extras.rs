@@ -1,21 +1,15 @@
-//! What a golem carries, held out before it (`RenderGolemBase#renderCarriedItems` and `#renderItem`).
-//! `render` draws the golem, its accessories among its pieces, and calls [`draw`] under the model's pose.
-
 use mod_api::*;
 use tc::warded_jar::FILLED;
 
-/// How the original holds a stack.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Hold {
-    /// A block, tilted towards the one who looks.
     Block,
-    /// An item as the picture it is.
+
     Flat,
-    /// A jar with essentia: an item to the original, but with a body, so it is held further out.
+
     Jar,
 }
 
-/// Blocks of this mod that are pictures in the hand: they have no renderer that says otherwise.
 const PICTURES: [&str; 7] = [
     "arcane_door",
     "cinderpearl",
@@ -26,13 +20,12 @@ const PICTURES: [&str; 7] = [
     "silverwood_sapling",
 ];
 
-/// How a block is held, by its id. None when its look must tell.
 fn known(id: &str) -> Option<Hold> {
     match id.split_once(':')? {
         ("thaumrust_3", path) if PICTURES.contains(&path) => Some(Hold::Flat),
-        // Each is held as a block, however thin: candles, markers, crystals.
+
         ("thaumrust_3", _) => Some(Hold::Block),
-        // Drawn by code: their models have no faces to go by.
+
         ("minecraft", path) if path.ends_with("chest") || path.ends_with("shulker_box") => {
             Some(Hold::Block)
         }
@@ -73,7 +66,6 @@ fn looks_solid(host: &dyn ClientHost, block: BlockKey) -> bool {
     })
 }
 
-/// A torch's top is too narrow, a rail or a ladder lacks sides or top.
 fn has_body(mut top: impl Iterator<Item = [f32; 4]>, sides: bool) -> bool {
     sides && top.any(|[a0, b0, a1, b1]| (a1 - a0).abs().min((b1 - b0).abs()) >= 0.25)
 }
@@ -81,12 +73,11 @@ fn has_body(mut top: impl Iterator<Item = [f32; 4]>, sides: bool) -> bool {
 #[derive(Clone, Copy)]
 enum Step {
     Move([f32; 3]),
-    /// About an axis, in degrees.
+
     Turn([f32; 3], f32),
     Grow(f32),
 }
 
-/// From the model's pose to the middle of what is drawn, in blocks before the model's scale, y down.
 fn steps(hold: Hold) -> Vec<Step> {
     use Step::{Grow, Move, Turn};
     let [x, y, z] = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
@@ -103,17 +94,15 @@ fn steps(hold: Hold) -> Vec<Step> {
         Turn(y, 180.0),
         Turn(z, 25.0),
         Turn(y, -50.0),
-        // The game's own hold of an item, from here on.
         Move([0.0, -0.3, 0.0]),
         Grow(1.5),
         Turn(y, 50.0),
         Turn(z, -25.0),
     ];
-    // The original's corner is at (-0.9375, -0.0625, 0); ours is drawn about its middle.
+
     if hold == Hold::Jar {
         steps.push(Move([-0.4375, 0.4375, 0.5]));
     } else {
-        // Its picture faces -z.
         steps.extend([Move([-0.4375, 0.4375, -0.03125]), Turn(y, 180.0)]);
     }
     steps
@@ -136,7 +125,6 @@ pub fn draw(draw: &mut dyn BlockEntityDrawContext, stack: &ItemStack, hold: Hold
 mod tests {
     use super::*;
 
-    /// Where a point of the drawn stack comes to be in the model.
     fn put(hold: Hold, point: [f32; 3]) -> [f32; 3] {
         steps(hold).into_iter().rev().fold(point, |at, step| {
             let [x, y, z] = at;
@@ -162,13 +150,13 @@ mod tests {
         for hold in [Hold::Block, Hold::Flat, Hold::Jar] {
             let middle = put(hold, [0.0; 3]);
             assert!(middle[0].abs() < 0.05, "{hold:?} is at {middle:?}");
-            // The body's front is 6 texels before the middle, its top 28 texels down, the soles 60.
+
             assert!(middle[2] < -6.0 / 16.0, "{hold:?} is at {middle:?}");
             assert!(
                 (1.75..3.75).contains(&middle[1]),
                 "{hold:?} is at {middle:?}"
             );
-            // Down is positive in a model.
+
             let top = put(hold, [0.0, 0.5, 0.0]);
             assert!(top[1] < middle[1] - 0.4, "{hold:?} stands on its head");
         }

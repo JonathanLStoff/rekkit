@@ -1,13 +1,3 @@
-//! The aura nodes of the world (`AuraManager`, `AuraWorldTicker`): saved with their level, ticked with it,
-//! and what the rest of the mod does with them.
-//!
-//! Every function here works on the level the host is in: call it from that level's tick, block or command.
-//! Without a level nothing happens, and the answer is the one of a level without nodes.
-//!
-//! The engine can split a level into regions, each with its own chunks and its own tick on its own thread. They
-//! share the nodes of the level, and each part works those in its chunks. Only the server's own part has the
-//! saved data of the level.
-
 use mod_api::*;
 use rekkit_core::util::XorShift64;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -20,26 +10,21 @@ use tc::aura::flux::{self, FluxEvent};
 use tc::aura::node::{AuraNode, AuraNodes, NodeChange, NodeType};
 use tc::worldgen::biomes::biome_info;
 
-/// A flux event whose turn it is. It is off the queue already: one that fails is not tried again.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DueEvent {
-    /// The node it happens at and that [`pay`]s for it.
     pub key: u32,
     pub event: FluxEvent,
 }
 
-/// What came of a tick.
 #[derive(Debug, Default, PartialEq)]
 pub struct Ticked {
-    /// What the players have to be told: all changes since the last tick, whoever made them.
     pub update: Update,
     pub event: Option<DueEvent>,
 }
 
-/// What the nodes ask of the level around them.
 trait World {
     fn loaded(&self, x: i32, z: i32) -> bool;
-    /// The aspect of the biome at a position.
+
     fn biome(&self, pos: [f64; 3]) -> Aspect;
 }
 
@@ -60,23 +45,21 @@ impl World for InGame<'_> {
     }
 }
 
-/// How long a chunk's last turn is remembered: longer than one part of a level can be behind another.
 const WORKED_TICKS: i64 = 200;
 
-/// The nodes of one level, and what is not saved with them.
 struct Store {
     nodes: AuraNodes,
     events: VecDeque<DueEvent>,
-    /// What changed since the last tick.
+
     update: Update,
-    /// The latest game time any part of the level has ticked at.
+
     last_tick: Option<i64>,
-    /// The game time at which the nodes of a chunk last had their turn.
+
     worked: BTreeMap<(i32, i32), i64>,
-    /// The game time of the last event.
+
     last_event: Option<i64>,
     rng: XorShift64,
-    /// Whether the engine has to be told that the nodes changed.
+
     unsaved: bool,
 }
 
@@ -122,7 +105,6 @@ impl Store {
         }
     }
 
-    /// Lets `f` change the levels of the nodes that serve a position, and notes which it changed.
     fn trade(
         &mut self,
         pos: [f64; 3],
@@ -162,7 +144,6 @@ impl Store {
         Some(key)
     }
 
-    /// The nearest node, however far and loaded or not.
     fn nearest(&self, pos: [f64; 3]) -> Option<&AuraNode> {
         let distance = |node: &AuraNode| node.distance_sq(pos);
         self.nodes
@@ -170,16 +151,13 @@ impl Store {
             .min_by(|a, b| distance(a).total_cmp(&distance(b)))
     }
 
-    /// The tick of a part of the level at this game time: the nodes in the chunks it holds, each once however
-    /// often it is called. The changes go out with the first call of a game time. None if there is nothing to
-    /// tell or do, as while the time stands still.
     fn tick(&mut self, time: i64, world: &dyn World) -> Option<Ticked> {
         let first = self.last_tick.is_none_or(|last| last < time);
         if first {
             self.last_tick = Some(time);
             self.worked.retain(|_, at| time - *at < WORKED_TICKS);
         }
-        // By chunk and not for the level: the parts tick at the same time or one behind the other.
+
         let mut worked = std::mem::take(&mut self.worked);
         let ours = |x, z| worked.get(&(x, z)).is_none_or(|at| *at < time) && world.loaded(x, z);
         let now = time as u64;
@@ -205,14 +183,13 @@ impl Store {
         }
         self.update.transfers.extend(done.transfers);
 
-        // `checkFlux` is the end of a node's update, so it goes by the turns of `exchange::tick`.
         for node in self.nodes.iter() {
             let key = node.key;
             let (x, z) = node.chunk();
             if !has_turn(key) || !ours(x, z) {
                 continue;
             }
-            // It may have moved here from another chunk.
+
             done_here.push((x, z));
             if !node.flux.is_empty()
                 && let Some(event) = flux::roll_event(&mut self.rng, &node.flux)
@@ -237,8 +214,6 @@ impl Store {
         })
     }
 
-    /// Takes one event off the queue, one in a game time. One whose node is gone does nothing, but had its turn;
-    /// one whose node is in no chunk of this part waits.
     fn next_event(&mut self, time: i64, world: &dyn World) -> Option<DueEvent> {
         if self.last_event.is_some_and(|last| last >= time) {
             return None;
@@ -253,8 +228,6 @@ impl Store {
     }
 }
 
-/// The attachment's value. The engine hands out copies of a value: these share the one store, so that no
-/// tick copies every node of the level.
 #[derive(Clone)]
 struct Shared(Arc<Mutex<Store>>);
 
@@ -282,7 +255,6 @@ static AURA: AttachmentType<Shared> = AttachmentType {
     sync: false,
 };
 
-/// JSON in a byte array: a string tag ends at 65,535 bytes, which some hundred nodes fill.
 fn save(nodes: &AuraNodes) -> Result<Compound, AttachmentError> {
     let bytes = serde_json::to_vec(nodes).map_err(|error| {
         log::error!("the aura nodes were not saved: {error}");
@@ -301,18 +273,14 @@ fn load(saved: &Compound) -> Result<AuraNodes, AttachmentError> {
     })
 }
 
-/// The dimensions opened in this run of the game: `remove_aura_nodes` has had its turn there.
 static OPENED: Mutex<BTreeSet<&'static str>> = Mutex::new(BTreeSet::new());
 
-/// The nodes of the open levels, for every part of a level: a region's own data of the level is empty. None
-/// where the saved ones cannot be read.
 static LIVE: Mutex<BTreeMap<String, Option<Shared>>> = Mutex::new(BTreeMap::new());
 
 fn live() -> MutexGuard<'static, BTreeMap<String, Option<Shared>>> {
     LIVE.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// The nodes of the level the host is in, read from its data the first time.
 fn shared(host: &mut dyn ServerHost) -> Option<Shared> {
     let dimension = host.dimension();
     if let Some(known) = live().get(dimension) {
@@ -322,27 +290,22 @@ fn shared(host: &mut dyn ServerHost) -> Option<Shared> {
     live().entry(dimension.to_string()).or_insert(read).clone()
 }
 
-/// `level_load`: the nodes are those the level has saved. Before its first chunk, so before it has regions.
 pub fn level_opened(host: &mut dyn ServerHost, dimension: &str) {
     live().remove(dimension);
-    // A level a mod opens can be another than the host's: its first tick reads the nodes.
+
     if host.dimension() == dimension {
         shared(host);
     }
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     live().clear();
 }
 
-/// Whether the host has the saved data of its level: the server's own part does, a region does not.
 pub fn keeps_level(host: &mut dyn ServerHost) -> bool {
     !matches!(AURA.get_existing(host, Holder::Level), Ok(None))
 }
 
-/// Runs `f` on the nodes of the level the host is in. None without a level, or if its saved nodes cannot be
-/// read; those are left as they are.
 fn with<R>(host: &mut dyn ServerHost, f: impl FnOnce(&mut Store, &InGame<'_>) -> R) -> Option<R> {
     let dimension = host.dimension();
     let level = host.level(dimension)?;
@@ -361,9 +324,6 @@ fn with<R>(host: &mut dyn ServerHost, f: impl FnOnce(&mut Store, &InGame<'_>) ->
     Some(f(&mut store, &InGame { host, level }))
 }
 
-/// Gives the engine the nodes to save, if they changed. It encodes all of them at once, not when the world is
-/// saved: so this is done once a tick and not at each change. A region has nothing to save them in: the
-/// server's own part does it in its tick.
 pub fn keep<S: AttachmentStore + ?Sized>(level: &mut S) {
     let Ok(Some(shared)) = AURA.get_existing(level, Holder::Level) else {
         return;
@@ -374,7 +334,6 @@ pub fn keep<S: AttachmentStore + ?Sized>(level: &mut S) {
     }
 }
 
-/// Runs the nodes whose turn it is. Call it in each tick of the level, from every part of it.
 pub fn tick(host: &mut dyn ServerHost) -> Option<Ticked> {
     let ticked = with(host, |store, world| {
         let now = world.level.game_time(world.host)?;
@@ -384,7 +343,6 @@ pub fn tick(host: &mut dyn ServerHost) -> Option<Ticked> {
     ticked.flatten()
 }
 
-/// Adds a node whose base is its level, and returns its key.
 pub fn add_node(
     host: &mut dyn ServerHost,
     level: i32,
@@ -394,23 +352,18 @@ pub fn add_node(
     with(host, |store, _| store.add(level, kind, pos))
 }
 
-/// Draws vis from the nodes that serve a position, the nearest first, all or nothing. Without `doit` it only
-/// tests. An amount of 0 is always granted.
 pub fn draw_vis(host: &mut dyn ServerHost, pos: [f64; 3], amount: i32, doit: bool) -> bool {
     with(host, |store, world| store.draw(pos, amount, doit, world)).unwrap_or(amount <= 0)
 }
 
-/// Gives vis to the lowest node that serves a position, with a limit only to one below its base times it.
 pub fn give_vis(host: &mut dyn ServerHost, pos: [f64; 3], amount: i32, limit: Option<f32>) -> bool {
     with(host, |store, world| store.give(pos, amount, limit, world)).unwrap_or(false)
 }
 
-/// Makes spilled aspects flux of the nearest node that serves the position, and returns its key.
 pub fn spill_flux(host: &mut dyn ServerHost, pos: [f64; 3], spilled: &AspectList) -> Option<u32> {
     with(host, |store, world| store.spill(pos, spilled, world)).flatten()
 }
 
-/// The nearest loaded node in range that is not locked.
 pub fn closest(host: &mut dyn ServerHost, pos: [f64; 3], range: f64) -> Option<u32> {
     with(host, |store, world| {
         let nodes = &store.nodes;
@@ -419,7 +372,6 @@ pub fn closest(host: &mut dyn ServerHost, pos: [f64; 3], range: f64) -> Option<u
     .flatten()
 }
 
-/// The loaded nodes no farther away than their base level (`getAurasWithin`).
 pub fn within_base(host: &mut dyn ServerHost, pos: [f64; 3]) -> Vec<u32> {
     with(host, |store, world| {
         store.nodes.within_base(pos, |x, z| world.loaded(x, z))
@@ -427,7 +379,6 @@ pub fn within_base(host: &mut dyn ServerHost, pos: [f64; 3]) -> Vec<u32> {
     .unwrap_or_default()
 }
 
-/// The keys of all nodes of the level, loaded or not.
 pub fn all_keys(host: &mut dyn ServerHost) -> BTreeSet<u32> {
     with(host, |store, _| {
         store.nodes.iter().map(|node| node.key).collect()
@@ -435,7 +386,6 @@ pub fn all_keys(host: &mut dyn ServerHost) -> BTreeSet<u32> {
     .unwrap_or_default()
 }
 
-/// Whether a node, of this type if one is given, is near a block, loaded or not.
 pub fn is_nearby(
     host: &mut dyn ServerHost,
     block: [i32; 3],
@@ -445,22 +395,18 @@ pub fn is_nearby(
     with(host, |store, _| store.nodes.is_nearby(block, range, kind)).unwrap_or(false)
 }
 
-/// A copy of the nearest node, however far and loaded or not: for commands.
 pub fn nearest(host: &mut dyn ServerHost, pos: [f64; 3]) -> Option<AuraNode> {
     with(host, |store, _| store.nearest(pos).cloned()).flatten()
 }
 
-/// A copy of a node.
 pub fn node(host: &mut dyn ServerHost, key: u32) -> Option<AuraNode> {
     with(host, |store, _| store.nodes.get(key).cloned()).flatten()
 }
 
-/// Changes a node; false if it is gone.
 pub fn change(host: &mut dyn ServerHost, key: u32, change: &NodeChange) -> bool {
     with(host, |store, _| store.change(key, change)).unwrap_or(false)
 }
 
-/// Takes the cost of a flux event that worked from its node; false if the node is gone.
 pub fn pay(host: &mut dyn ServerHost, due: DueEvent) -> bool {
     with(host, |store, _| {
         let paid = flux::pay(&mut store.nodes, due.key, due.event);
@@ -472,26 +418,24 @@ pub fn pay(host: &mut dyn ServerHost, due: DueEvent) -> bool {
     .unwrap_or(false)
 }
 
-/// What an operator can do with nodes, to set up and test a place. The original has no commands.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Order {
-    /// A node exactly at the whole coordinates.
     Add {
         level: i32,
         base: i32,
         kind: NodeType,
     },
-    /// Removes the nodes that serve the position.
+
     Clear,
-    /// Draws vis as a machine there would.
+
     Drain(i32),
-    /// Adds flux to the nearest node, and answers how much of the aspect it has then.
+
     Flux(Aspect, i32),
-    /// The nearest node's level; the first number of the answer.
+
     Level,
-    /// All about the nearest node.
+
     Info,
-    /// All about every node in this range, loaded or not, the nearest first.
+
     List(i32),
 }
 
@@ -512,7 +456,6 @@ pub fn commands(event: &mut RegisterCommandsEvent<'_>) {
     }
 }
 
-/// Runs a `node` command; false if it is another one.
 pub fn run_command(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> bool {
     let command = &event.command;
     let words: Vec<&str> = command.literals.iter().map(String::as_str).collect();
@@ -523,7 +466,7 @@ pub fn run_command(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) ->
         let answer = with(host, |store, world| store.obey(order, block, world));
         answer.unwrap_or_else(|| Err("The aura of this dimension cannot be read".into()))
     });
-    // The level of a command need not tick.
+
     keep(host);
     let told = match answer {
         Ok(line) => host.commands().feedback(Text::literal(line)),
@@ -585,7 +528,6 @@ fn kind_named(name: &str) -> Result<NodeType, String> {
 }
 
 impl Store {
-    /// Does what a command says. The answer, or why not.
     fn obey(&mut self, order: Order, block: [i32; 3], world: &dyn World) -> Result<String, String> {
         let pos = block.map(f64::from);
         let nearest = self.nearest(pos).cloned().ok_or("No aura node");
@@ -633,7 +575,6 @@ impl Store {
         }
     }
 
-    /// All about a node, as it is after a command.
     fn state(&self, key: u32) -> Result<String, String> {
         let node = self.nodes.get(key).ok_or("No aura node")?;
         Ok(describe(node))
@@ -659,7 +600,6 @@ mod tests {
     use super::*;
     use tc::aura::flux::EventSize;
 
-    /// Loaded where x is not negative.
     struct Plain;
 
     impl World for Plain {
@@ -772,7 +712,6 @@ mod tests {
         assert_eq!(level(&store, key), 1);
     }
 
-    /// The other part of the level that [`Plain`] is one of.
     struct West;
 
     impl World for West {
@@ -788,7 +727,7 @@ mod tests {
     fn each_part_of_a_level_works_its_own_nodes_once_a_game_time() {
         let mut store = empty();
         let east = store.add(8, NodeType::Normal, AT);
-        // 1200 keys on, so that both regenerate at the same time.
+
         let mut west = east;
         while west < east + 1200 {
             west = store.add(8, NodeType::Normal, [-900.0, 1.0, 2.0]);
@@ -799,7 +738,7 @@ mod tests {
         for key in [east, west] {
             store.change(key, &NodeChange::level(-8));
         }
-        // Both regenerate at this time: once, whichever part calls and however often.
+
         let regen = (1..=1200)
             .find(|now| {
                 let mut probe = Store::new(store.nodes.clone());
@@ -815,7 +754,7 @@ mod tests {
             assert_eq!(store.tick(regen, &Plain), None);
             assert_eq!((level(&store, east), level(&store, west)), (1, 1));
         }
-        // What the later part changed goes out with the next game time.
+
         let update = store.tick(regen + 1, &Plain).unwrap().update;
         assert!(update.changed.contains(&west));
     }
@@ -837,7 +776,7 @@ mod tests {
             ticked.and_then(|ticked| ticked.event).map(|due| due.key)
         };
         assert_eq!(next(1, &Plain), Some(east));
-        // One event for the whole level in a game time.
+
         assert_eq!(next(1, &West), None);
         assert_eq!(next(2, &Plain), None);
         assert_eq!(next(2, &West), Some(west));
@@ -855,7 +794,7 @@ mod tests {
             aspect: Aspect::Fire,
             size: EventSize::Minor,
         };
-        // The first cannot happen, and nobody pays for the second.
+
         for key in [gone, kept, kept] {
             store.events.push_back(DueEvent { key, event });
         }
@@ -877,7 +816,7 @@ mod tests {
                 .filter(|&now| store.tick(now, &Plain).unwrap().event.is_some())
                 .count()
         };
-        // 10,000 updates with a chance of 20 in 2,500 each.
+
         assert!((50..=110).contains(&events(2.0)));
         assert_eq!(events(-20.0), 0);
     }

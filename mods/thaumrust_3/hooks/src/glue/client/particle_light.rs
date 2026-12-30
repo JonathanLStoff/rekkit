@@ -1,25 +1,18 @@
-//! Glue for the light particles: the sparkle, the wisp and the arc of essentia.
-//!
-//! The makers are named by what the original's client proxy does with them. Each sends its particle four numbers:
-//! the colour packed in one, the half size, the gravity, and one of the type's own.
-
 use super::particles::{self, ARC, DARK_SPARKLE, DARK_WISP, SPARKLE, WISP};
 use mod_api::*;
 use std::sync::Arc;
 
-/// The colour number whose particles cover what is behind them; the others glow.
 pub const BLACK: i32 = 5;
 pub const WHITE: i32 = 6;
-/// A sparkle of no size of its own.
+
 pub const SPARKLE_SIZE: f32 = 1.5;
-/// How far wisps and arcs are seen, on fancy graphics; the engine has no fast ones.
+
 const SIGHT: f64 = 50.0;
-/// The ticks a sparkle shows each of its sprites.
+
 const SPARKLE_FRAME_TICKS: i32 = 6;
 const SPARKLE_FRAMES: i32 = 3;
 const ARC_SIZE: f32 = 0.1;
 
-/// `register_particle_providers`, for the types of this file.
 pub fn providers(event: &mut RegisterParticleProvidersEvent<'_>) {
     for id in [SPARKLE, DARK_SPARKLE] {
         event.providers.register(id.into(), Arc::new(Sparkle));
@@ -30,21 +23,16 @@ pub fn providers(event: &mut RegisterParticleProvidersEvent<'_>) {
     event.providers.register(ARC.into(), Arc::new(EssentiaArc));
 }
 
-// The makers.
-
-/// `ClientProxy#sparkle`: four times in six on all particles, two on decreased, never on minimal.
 pub fn sparkle(host: &mut dyn ClientHost, at: [f64; 3], size: f32, kind: i32, gravity: f32) {
     if particles::below(6) < particles::count_here(host, 2) {
         add_sparkle(host, at, size, kind, gravity, SPARKLE_FRAME_TICKS);
     }
 }
 
-/// `ClientProxy#blockSparkle`: sparkles all over the block at `pos`, by the setting. No `kind`, any of five.
 pub fn block_sparkle(host: &mut dyn ClientHost, pos: [i32; 3], kind: Option<i32>, count: i32) {
     all_over(host, pos, kind, count, 0.2);
 }
 
-/// `UtilsFX#infusedStoneSparkle`: the same, but they fall half as fast.
 pub fn infused_stone_sparkle(host: &mut dyn ClientHost, pos: [i32; 3], kind: i32, count: i32) {
     all_over(host, pos, Some(kind), count, 0.1);
 }
@@ -78,20 +66,17 @@ fn add_sparkle(
     particles::add(host, id, data, at, [0.0; 3]);
 }
 
-/// How a wisp's size goes: it grows and shrinks, or only shrinks.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Swell {
     GrowsFirst,
     Shrinks,
 }
 
-/// `ClientProxy#wispFX`: a wisp of a colour that hangs in the air and sinks a little.
 pub fn colored_wisp(host: &mut dyn ClientHost, at: [f64; 3], size: f32, rgb: [f32; 3]) {
     let look = (WISP, no_black_red(rgb));
     add_wisp(host, at, None, size, look, Swell::GrowsFirst, 0.02);
 }
 
-/// `ClientProxy#wispFX2`: one of a numbered colour, and `#wispFX3` with a place `to` drift towards.
 pub fn wisp(
     host: &mut dyn ClientHost,
     at: [f64; 3],
@@ -129,7 +114,6 @@ fn add_wisp(
     particles::add(host, id, data, at, velocity);
 }
 
-/// `ClientProxy#sourceStreamFX`: a mote that arcs from a source over to its target, in the colour of its aspect.
 pub fn essentia_arc(host: &mut dyn ClientHost, source: [f64; 3], target: [f64; 3], color: u32) {
     if !particles::in_sight(host, target, SIGHT) {
         return;
@@ -142,14 +126,10 @@ pub fn essentia_arc(host: &mut dyn ClientHost, source: [f64; 3], target: [f64; 3
     particles::add(host, ARC, data, source, way);
 }
 
-// Their numbers.
-
-/// A wisp's or an arc's ticks, by a draw of 0 to 1: 36 to 51.
 fn lifetime(draw: f32) -> i32 {
     (36.0 / (f64::from(draw) * 0.3 + 0.7)) as i32
 }
 
-/// The numbered colours the sparkle and the wisp share, by three draws of 0 to 1.
 fn color(kind: i32, [r, g, b]: [f32; 3]) -> [f32; 3] {
     match kind {
         0 => [0.75 + r * 0.25, 0.25 + g * 0.25, 0.75 + b * 0.25],
@@ -163,7 +143,6 @@ fn color(kind: i32, [r, g, b]: [f32; 3]) -> [f32; 3] {
     }
 }
 
-/// Only the sparkle has the seventh.
 fn sparkle_color(kind: i32, draws: [f32; 3]) -> [f32; 3] {
     let [_, g, b] = draws;
     match kind {
@@ -176,12 +155,10 @@ fn wisp_color(kind: i32, draws: [f32; 3]) -> [f32; 3] {
     color(kind, draws)
 }
 
-/// The original takes a red of 0 for "none given" and makes it 1.
 pub fn no_black_red([r, g, b]: [f32; 3]) -> [f32; 3] {
     [if r == 0.0 { 1.0 } else { r }, g, b]
 }
 
-/// A colour of 24 bits in one number, which an `f32` holds exactly.
 pub fn pack(rgb: [f32; 3]) -> f32 {
     let [r, g, b] = rgb.map(|c| (c.clamp(0.0, 1.0) * 255.0).round() as u32);
     (r << 16 | g << 8 | b) as f32
@@ -191,8 +168,6 @@ pub fn unpack(packed: f64) -> [f32; 3] {
     let packed = packed as u32;
     [16, 8, 0].map(|shift| f32::from((packed >> shift) as u8) / 255.0)
 }
-
-// Their motion. In the first tick `state` is what the maker sent: colour, half size, gravity, the type's own.
 
 fn tint(particle: &mut ModParticle, alpha: f32) {
     let [r, g, b] = unpack(particle.state[0]);
@@ -207,7 +182,6 @@ fn fall(particle: &mut ModParticle, gravity: f64, drag: f64) {
     }
 }
 
-/// How big a wisp or an arc that grows first is, of its full size.
 fn swelling(age: i32, lifetime: i32) -> f32 {
     let of_half = age as f32 / (lifetime / 2) as f32;
     let left = if of_half > 1.0 {
@@ -218,7 +192,6 @@ fn swelling(age: i32, lifetime: i32) -> f32 {
     left.max(0.0)
 }
 
-/// Shrinks from the start and passes through its four sprites. Its own number: the ticks of each sprite.
 struct Sparkle;
 impl ParticleProvider for Sparkle {
     fn tick(&self, particle: &mut ModParticle) {
@@ -235,7 +208,6 @@ impl ParticleProvider for Sparkle {
     }
 }
 
-/// Its own number: its ticks, negative if it only shrinks.
 struct Wisp;
 impl ParticleProvider for Wisp {
     fn tick(&self, particle: &mut ModParticle) {
@@ -255,8 +227,6 @@ impl ParticleProvider for Wisp {
     }
 }
 
-/// Goes from where it is made along the velocity it was given, backwards, and a block higher on the way.
-/// Its own number: its ticks. After the first tick `state` is the place it goes to and the half size.
 struct EssentiaArc;
 impl ParticleProvider for EssentiaArc {
     fn tick(&self, particle: &mut ModParticle) {

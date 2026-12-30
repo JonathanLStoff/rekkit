@@ -1,10 +1,3 @@
-//! The screens of the clay, stone, tallow and wood golems and of the iron guardian (`tc::golem_screens`).
-//!
-//! A golem's slots are its `ENTITY_ITEMS`, read and written only in its saved state: the menu shows those, so a
-//! click changes the golem at once and nothing is copied back. All golems with slots have them, the advanced too.
-//! They are registered before the game's own answer, which for a mob is its equipment: slots 0 and 1 its hands.
-//! Only the server knows a golem's state, so it sends the client what the open screen shows.
-
 use crate::glue::entities::golems::{body, lid, render};
 use mod_api::*;
 use rekkit_core::inventory::ItemStack as CoreStack;
@@ -13,18 +6,17 @@ use tc::golem_screens::{self as rules, View};
 use tc::golems::state::{Core, GolemKind, GolemState, TargetSwitch};
 
 const MOD: &str = "thaumrust_3:";
-/// The rule that lets players hurt each other.
+
 const PVP: &str = "minecraft:pvp";
-/// How far from the golem the screen stays open, squared.
+
 const REACH_SQ: f64 = 64.0;
-/// Outside the window. A menu type has at least one slot and the screen must place it, also for a golem with none.
+
 const NOWHERE: [f32; 2] = [-10_000.0, -10_000.0];
 
 const WHITE: u32 = 0xFFFD_FDFD;
 const GREY: u32 = 0xFFDD_DDDD;
 const LINE_HEIGHT: f32 = 9.0;
 
-/// The colour of a marker colour's name over the picker (`GuiGolemStone:48`, `GuiGolemClay:48`, `GuiGolemTallow:54`).
 fn name_color(kind: GolemKind) -> u32 {
     match kind {
         GolemKind::Stone => GREY,
@@ -37,29 +29,27 @@ struct Open {
     window: i32,
     golem: u32,
     at: [f64; 3],
-    /// The golem's level.
+
     level: Option<LevelRef>,
     gone: bool,
     sent: Option<View>,
-    /// The golem's slots as the player last saw them.
+
     filter: Vec<Option<CoreStack>>,
 }
 
 static OPEN: Mutex<Vec<Open>> = Mutex::new(Vec::new());
 
-/// No other call into the engine while this is held: it may close a menu, and that comes back to [`closed`].
 fn open_menus() -> MutexGuard<'static, Vec<Open>> {
     OPEN.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// The golem's entity id, then its `View`.
 #[derive(PayloadCodec)]
 struct Shown {
     values: Vec<i32>,
 }
 
 static SENDER: OnceLock<ToClient<Shown>> = OnceLock::new();
-/// The client's: the golem of the open screen.
+
 static SHOWN: Mutex<Option<(u32, View)>> = Mutex::new(None);
 
 pub fn register(r: &mut dyn Registrar) {
@@ -87,8 +77,6 @@ pub fn register(r: &mut dyn Registrar) {
     );
     let _ = SENDER.set(channel);
 }
-
-// The slots.
 
 fn register_slots(r: &mut dyn Registrar) {
     for kind in GolemKind::ALL {
@@ -200,8 +188,6 @@ impl ResourceHandler<ItemResource> for GolemSlots {
     }
 }
 
-// Opening and closing.
-
 fn is_smart(golem: &GolemState) -> bool {
     golem.core == Core::Intelligence
 }
@@ -223,7 +209,7 @@ fn open(host: &mut dyn ServerHost, player: PlayerRef, golem: EntityRef) -> bool 
     let (Some(at), Some(uuid)) = (golem.position(host), player.entity().uuid(host)) else {
         return false;
     };
-    // Before the screen, so that its first frame is right.
+
     let view = View::of(&state);
     let sent = send(host, player, golem.id(), view).then_some(view);
     let title = Text::literal("");
@@ -256,7 +242,6 @@ fn open(host: &mut dyn ServerHost, player: PlayerRef, golem: EntityRef) -> bool 
     true
 }
 
-/// Lets the menu show the golem's first `slots` slots. The engine sends them now and after the player's own clicks.
 pub(super) fn show_slots(
     host: &mut dyn ServerHost,
     player: PlayerRef,
@@ -276,8 +261,6 @@ pub(super) fn show_slots(
     player.back_mod_menu_slots(host, window, places)
 }
 
-/// Shows the golem's slots anew if they (`now`) are not those the player last saw (`seen`): another player may have
-/// changed them. What the player sees then.
 pub(super) fn slots_anew(
     host: &mut dyn ServerHost,
     (player, window): (u128, i32),
@@ -305,7 +288,6 @@ fn send(host: &mut dyn ServerHost, player: PlayerRef, golem: u32, view: View) ->
     sender.send(host, player, &Shown { values }).is_ok()
 }
 
-/// `menu_closed`: the golem works again once nobody has its screen open.
 pub fn closed(host: &mut dyn ServerHost, event: &MenuClosedEvent) {
     let golem = {
         let mut open = open_menus();
@@ -324,8 +306,6 @@ pub fn closed(host: &mut dyn ServerHost, event: &MenuClosedEvent) {
     }
 }
 
-/// `level_tick_post` on the server: where the golems of the open screens are, and what is new to show.
-/// Also shuts the chests of the golems that left.
 pub fn tick(host: &mut dyn ServerHost) {
     lid::tick(host);
     let open: Vec<_> = open_menus()
@@ -351,7 +331,6 @@ pub fn tick(host: &mut dyn ServerHost) {
         let mut menus = open_menus();
         let ours = |menu: &&mut Open| menu.player == uuid && menu.window == window;
         if let Some(menu) = menus.iter_mut().find(ours) {
-            // Another part of the level does not know the golem, which is not gone for that.
             let last = menu.level.map(|level| (level, menu.at));
             let holds = last.map(|last| super::held::holds(host, last));
             menu.gone = at.is_none() && super::held::is_gone(menu.gone, holds);
@@ -365,13 +344,10 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     lid::stopped();
     open_menus().clear();
 }
-
-// The screen.
 
 struct GolemMenu(GolemKind, bool);
 
@@ -386,7 +362,6 @@ impl GolemMenu {
         }
     }
 
-    /// The frames of the slots only a smart golem has: where they are on the sheet, and where they go.
     fn smart_frames(&self) -> Option<([f32; 4], [f32; 2])> {
         match self.0 {
             _ if !self.1 => None,
@@ -398,7 +373,6 @@ impl GolemMenu {
     }
 }
 
-/// Draws at places counted from the panel's top left.
 struct Panel<'a> {
     draw: &'a mut dyn DrawContext,
     origin: [f32; 2],
@@ -516,7 +490,6 @@ impl MenuPart for GolemMenu {
         _: &dyn ClientHost,
         event: &mut MenuScreenClickEvent<'_>,
     ) -> Option<i32> {
-        // Any mouse button, as in the original.
         rules::button_at(self.0, self.1, event.at)
     }
 
@@ -524,7 +497,7 @@ impl MenuPart for GolemMenu {
         let player = event.context.player;
         let golem = {
             let open = open_menus();
-            // The newest: an older one of the same player is about to close.
+
             open.iter()
                 .rev()
                 .find(|menu| menu.player == player)
@@ -545,7 +518,7 @@ impl MenuPart for GolemMenu {
             return;
         }
         event.may_place &= event.slot < rules::usable_slots(self.0, self.1);
-        // A tallow golem's limit depends on its work, which only the server's slots know.
+
         if matches!(self.0, GolemKind::Stone | GolemKind::Wood) {
             event.max_stack = event.max_stack.min(1);
         }
@@ -575,8 +548,6 @@ mod tests {
     const COBBLE: &str = "minecraft:cobblestone";
     const BUCKET: &str = "minecraft:bucket";
 
-    /// Stands for a mob's two hands: the fake host has no equipment. Asked before every mod but one that comes
-    /// before the game, as the game's own answer is.
     struct Hands;
 
     impl ResourceHandler<ItemResource> for Hands {
@@ -635,7 +606,6 @@ mod tests {
         }
     }
 
-    /// The mod with nothing but the slots: all of it would need its every item.
     struct Slots;
 
     impl Hooks for Slots {
@@ -648,7 +618,6 @@ mod tests {
         }
     }
 
-    /// A world with one golem and its slots.
     fn with_golem(kind: GolemKind, core: Core, test: impl FnOnce(&mut dyn ServerHost, EntityRef)) {
         let mods = || {
             vec![
@@ -672,7 +641,6 @@ mod tests {
         });
     }
 
-    /// The slots as a menu gets them.
     fn slots(
         host: &mut dyn ServerHost,
         golem: EntityRef,
@@ -716,7 +684,7 @@ mod tests {
             expected[0] = Some((COBBLE.to_owned(), 16));
             expected[5] = Some((BUCKET.to_owned(), 2));
             assert_eq!(filter(host, golem), expected);
-            // Another item does not go on top, and what is out is gone from the golem.
+
             assert_eq!(insert(host, golem, 0, BUCKET, 1), 0);
             let slots = slots(host, golem);
             let cobble = item(host, COBBLE);
@@ -734,7 +702,7 @@ mod tests {
             assert_eq!(insert(host, golem, 0, BUCKET, 1), 1);
             let slots = slots(host, golem);
             let (bucket, cobble) = (item(host, BUCKET), item(host, COBBLE));
-            // As the engine swaps five on the cursor with the one in the slot.
+
             let swapped = host.transaction(|host, tx| {
                 assert_eq!(slots.extract(host, tx, 0, &bucket, 1), 1);
                 match slots.insert(host, tx, 0, &cobble, 5) {
@@ -772,8 +740,6 @@ mod tests {
         }
     }
 
-    /// A shift-click on `n` of an item, in the order in which the engine asks the slots: those that hold it, then
-    /// the empty ones. What stays with the player.
     fn shift_in(host: &mut dyn ServerHost, golem: EntityRef, id: &str, n: u32) -> u32 {
         let (slots, item) = (slots(host, golem), item(host, id));
         let mut left = n;
@@ -839,13 +805,13 @@ mod tests {
             with_golem(kind, core, |host, golem| {
                 assert_eq!(shift_in(host, golem, COBBLE, 5), left, "{kind:?}");
                 assert_eq!(counts(host, golem, COBBLE), held, "{kind:?}");
-                // Again: a slot at its limit takes no more.
+
                 if left > 0 {
                     assert_eq!(shift_in(host, golem, COBBLE, 5), 5, "{kind:?}");
                 }
             });
         }
-        // These two show the player's slots only.
+
         assert_eq!(rules::usable_slots(Wood, false), 0);
         assert_eq!(rules::usable_slots(IronGuardian, false), 0);
     }
@@ -855,7 +821,7 @@ mod tests {
         with_golem(GolemKind::Clay, Core::Intelligence, |host, golem| {
             assert_eq!(insert(host, golem, 1, COBBLE, 30), 30);
             let (slots, cobble) = (slots(host, golem), item(host, COBBLE));
-            // The player had room for 20, and then for the rest.
+
             for (room, left) in [(20, 10), (64, 0)] {
                 host.transaction(|host, tx| Ok::<_, ()>(slots.extract(host, tx, 1, &cobble, room)))
                     .unwrap();

@@ -1,6 +1,3 @@
-//! Research entries, part d: `Config#initResearch` from the tiny Fez to the
-//! end, in the order the original registers them.
-
 use super::entry::{Entry, Icon};
 use crate::aspects::aspect::Aspect::{
     Armor, Beast, Cloth, Control, Crop, Crystal, Death, Earth, Exchange, Flesh, Flower, Flux,
@@ -10,7 +7,6 @@ use crate::aspects::aspect::Aspect::{
 use Icon::{Index, Item};
 
 pub const ENTRIES: &[Entry] = &[
-    // What golems wear. Only found by chance, so nothing links to these.
     Entry::new(
         "TINYFEZ",
         &[(Cloth, 24), (Valuable, 24), (Life, 24), (Knowledge, 24)],
@@ -65,7 +61,6 @@ pub const ENTRIES: &[Entry] = &[
     )
     .hidden()
     .lost(),
-    // The second theory and what it leads to.
     Entry::new(
         "TTOE",
         &[
@@ -170,9 +165,6 @@ mod tests {
             .collect()
     }
 
-    /// `build` rejects a repeated key or aspect and a link to a missing entry.
-    /// The whole table has the 85 projects of `research.xml`; without the
-    /// other mods' metals four are left out and no link breaks.
     #[test]
     fn keys_are_unique_and_links_exist_in_the_whole_table() {
         assert_eq!(ENTRIES.len(), 11);

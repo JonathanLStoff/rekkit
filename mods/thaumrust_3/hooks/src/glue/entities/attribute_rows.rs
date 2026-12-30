@@ -1,17 +1,9 @@
-//! The attribute rows of our living mobs.
-//!
-//! The engine gives a mod's mob a live attribute map (what its gear adds, `/attribute`, `LivingRef`'s reads) only
-//! when the mod declares the mob's row. The values are those of the entity type files, which the packed hooks
-//! cannot read; a test compares every one.
-
 use mod_api::*;
 
-/// A mob's name, its template and the attributes it sets.
 type Row = (&'static str, &'static str, &'static [(&'static str, f64)]);
 
 const ZOMBIE: &str = "minecraft:zombie";
 
-/// The attributes of a golem without armour or an attack of its own, by its health.
 macro_rules! golem {
     ($health:literal) => {
         &[
@@ -24,7 +16,6 @@ macro_rules! golem {
     };
 }
 
-/// The attributes of an angry zombie, by its health and attack.
 macro_rules! angry {
     ($health:literal, $attack:literal) => {
         &[
@@ -37,7 +28,6 @@ macro_rules! angry {
     };
 }
 
-/// Every living mob of ours.
 const MOBS: [Row; 12] = [
     ("angry_zombie", ZOMBIE, angry!(25.0, 6.0)),
     ("giant_angry_zombie", ZOMBIE, angry!(60.0, 8.0)),
@@ -94,7 +84,6 @@ mod tests {
     use serde_json::Value;
     use std::collections::BTreeMap;
 
-    /// Each file of `entity_type/` that sets attributes, by the id of its mob.
     fn files() -> BTreeMap<String, Value> {
         let folder = concat!(
             env!("CARGO_MANIFEST_DIR"),
@@ -129,7 +118,6 @@ mod tests {
         assert!(files.is_empty(), "no row for {:?}", files.keys());
     }
 
-    /// The live map adds what is worn to the row, so the row has the zombie's own 5 only.
     #[test]
     fn a_zombies_own_armour_is_five() {
         for name in ["angry_zombie", "giant_angry_zombie"] {

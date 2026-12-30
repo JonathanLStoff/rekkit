@@ -1,5 +1,3 @@
-//! The research list (`ResearchList`): every entry by key, and the map's bounds.
-
 use std::collections::{HashMap, HashSet};
 use std::fmt;
 
@@ -7,7 +5,6 @@ use super::entry::{Entry, Metal};
 use super::hash_order::hash_order;
 use crate::aspects::aspect::Aspect;
 
-/// The columns and rows the map spans. It always holds column 0, row 0.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Bounds {
     pub min_column: i32,
@@ -25,7 +22,6 @@ impl Bounds {
     }
 }
 
-/// A mistake in the tables.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TableError {
     DuplicateKey(&'static str),
@@ -55,19 +51,16 @@ impl fmt::Display for TableError {
 
 impl std::error::Error for TableError {}
 
-/// The entries of this game, in the order of the tables.
 #[derive(Debug, Clone, Default)]
 pub struct ResearchList {
     entries: Vec<&'static Entry>,
-    /// The same in the order of the original's `HashMap`.
+
     hashed: Vec<&'static Entry>,
     by_key: HashMap<&'static str, usize>,
     bounds: Bounds,
 }
 
 impl ResearchList {
-    /// Builds the list from the tables. An entry that needs a metal the game
-    /// does not have is left out. Links may point forward and across tables.
     pub fn build(tables: &[&'static [Entry]], found: &[Metal]) -> Result<Self, TableError> {
         let mut list = Self::default();
         for entry in tables.iter().copied().flatten() {
@@ -108,7 +101,6 @@ impl ResearchList {
         self.entries.iter().copied()
     }
 
-    /// The entries as the original walks them ([`hash_order`]).
     pub fn in_hash_order(&self) -> impl Iterator<Item = &'static Entry> + '_ {
         self.hashed.iter().copied()
     }
@@ -125,25 +117,20 @@ impl ResearchList {
         self.bounds
     }
 
-    /// The English name ([`Entry::name`]), "" for an unknown key.
     pub fn name(&self, key: &str) -> &'static str {
         self.get(key).map_or("", Entry::name)
     }
 
-    /// The aspects in listed order, `None` for an unknown key.
     pub fn aspects(&self, key: &str) -> Option<&'static [(Aspect, i32)]> {
         self.get(key).map(|e| e.aspects)
     }
 
-    /// The id of the main aspect; 0 for an unknown key or an entry without
-    /// aspects, as in the original (0 is also the id of `Aspect::Wind`).
     pub fn main_aspect_id(&self, key: &str) -> u8 {
         self.get(key)
             .and_then(Entry::main_aspect)
             .map_or(0, Aspect::id)
     }
 
-    /// How much of an aspect the research has, 0 for an unknown key.
     pub fn amount(&self, key: &str, aspect: Aspect) -> i32 {
         self.get(key).map_or(0, |e| e.amount(aspect))
     }

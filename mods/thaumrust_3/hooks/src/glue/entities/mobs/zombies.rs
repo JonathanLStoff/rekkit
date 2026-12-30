@@ -1,9 +1,3 @@
-//! Glue for the brainy zombies: the angry zombie and the giant angry zombie.
-//!
-//! Both are living types on the zombie template, which walks, burns, bites and wears armour as the original's
-//! zombie does. Ours are whom they hunt, the giant's anger (its size, its damage, its leap), where they may
-//! spawn, and the two skins, drawn over the template's hidden body in the pose the engine gave it.
-
 use crate::glue::entities::must_set;
 use mod_api::*;
 use std::collections::BTreeMap;
@@ -13,12 +7,12 @@ pub const ANGRY: &str = "thaumrust_3:angry_zombie";
 pub const GIANT: &str = "thaumrust_3:giant_angry_zombie";
 
 const ATTACK: &str = "minecraft:attack_damage";
-/// The attribute modifier a held weapon gives its damage with.
+
 const WEAPON: &str = "minecraft:base_attack_damage";
 
 const SMITE: &str = "minecraft:smite";
 const SMITE_A_LEVEL: f32 = 2.5;
-/// The most a critical hit does, in full hits.
+
 const CRITICAL: f32 = 1.5;
 const HAIR: f32 = 1.0e-3;
 
@@ -26,12 +20,12 @@ const CALM: f32 = 1.0;
 const FURIOUS: f32 = 2.0;
 const ANGER_A_HIT: f32 = 0.1;
 const ANGER_LOST_A_TICK: f32 = 0.002;
-/// The giant's box is this plus its anger, times a zombie's.
+
 const GIANT_SIZE: f32 = 1.2;
 const LEAP: f32 = 0.4;
-/// The chance that a zombie the game spawns was a villager.
+
 const VILLAGER_CHANCE: f32 = 0.05;
-/// How long the zombies of a flux event keep their Strength.
+
 const FLUX_STRENGTH_TICKS: i32 = 32_000;
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -43,8 +37,6 @@ fn ours(kind: &str) -> bool {
     kind == ANGRY || kind == GIANT
 }
 
-/// The giant's anger, 1 to 2. The client draws by it, and only a value with a codec reaches the client. The
-/// original does not save it: `joined` calms a loaded giant.
 static ANGER: AttachmentType<f32> = AttachmentType {
     namespace: "thaumrust_3",
     name: "giant_zombie_anger",
@@ -60,7 +52,6 @@ static ANGER: AttachmentType<f32> = AttachmentType {
     sync: true,
 };
 
-/// Whether the zombie was a villager. It only chooses the skin. Unset until its first tick.
 static VILLAGER: AttachmentType<bool> = AttachmentType {
     namespace: "thaumrust_3",
     name: "brainy_zombie_villager",
@@ -76,14 +67,12 @@ static VILLAGER: AttachmentType<bool> = AttachmentType {
     sync: true,
 };
 
-/// The hits each giant took since its last tick. The damage hook cannot write the entity it is about.
 static HITS: Mutex<BTreeMap<u32, u32>> = Mutex::new(BTreeMap::new());
 
 fn hits() -> std::sync::MutexGuard<'static, BTreeMap<u32, u32>> {
     HITS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// `entity_leave_level`: one hit and gone before its next tick.
 pub fn gone(event: &EntityLeaveLevelEvent<'_>) {
     forget(event.kind, event.entity);
 }
@@ -94,16 +83,13 @@ fn forget(kind: &str, entity: u32) {
     }
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     hits().clear();
 }
 
-/// The anger after a tick in which the giant took `hits`.
 fn next_anger(anger: f32, hits: u32) -> f32 {
     let anger = (anger + ANGER_A_HIT * hits as f32).min(FURIOUS);
     if anger > CALM {
-        // The original can end a rounding error below 1 and then hit for 7; ours stops at 1.
         (anger - ANGER_LOST_A_TICK).max(CALM)
     } else {
         CALM
@@ -114,31 +100,25 @@ fn giant_scale(anger: f32) -> f32 {
     GIANT_SIZE + anger
 }
 
-/// What the giant hits for with a weapon that adds `weapon`: whole points, the weapon's times its anger.
 fn giant_damage(anger: f32, weapon: f32) -> f32 {
     let bare = (8.0 + (anger - CALM) * 5.0).trunc();
     (bare + weapon * anger).trunc()
 }
 
-/// The base that gives the giant its damage. The weapon's own modifier adds `weapon` again.
 fn giant_base(anger: f32, weapon: f32) -> f64 {
     f64::from(giant_damage(anger, weapon) - weapon)
 }
 
-/// The width, height and eye height at `anger`, from those of a calm giant, which its entity type has.
 fn giant_size(calm: [f32; 3], anger: f32) -> [f32; 3] {
     calm.map(|side| side * giant_scale(anger) / giant_scale(CALM))
 }
 
-/// A giant's anger as either side knows it: calm if it does not.
 fn anger_of(host: &dyn Host, entity: EntityRef) -> f32 {
     let known = host.query(&ANGER).ok();
     let anger = known.and_then(|all| all.get(AttachmentHolder::Entity(entity)).ok().flatten());
     anger.unwrap_or(CALM)
 }
 
-/// `entity_size`: the giant grows with its anger. The engine asks for a client's copy only when it appears, so
-/// that one's box stays a calm giant's.
 pub fn size(host: &dyn Host, event: &mut EntitySizeEvent<'_>) {
     let kind = event.entity.kind(host);
     if kind.is_some_and(|kind| kind.id(host) == GIANT) {
@@ -148,8 +128,6 @@ pub fn size(host: &dyn Host, event: &mut EntitySizeEvent<'_>) {
 
 const REINFORCEMENTS: &str = "minecraft:spawn_reinforcements";
 
-/// What the engine's zombie finish adds by chance and the original's zombies do not have: the leader's health and
-/// calls for help, and the changes to the follow range and the knockback.
 const MODERN_BONUSES: [(&str, &str); 5] = [
     (REINFORCEMENTS, "minecraft:leader_zombie_bonus"),
     ("minecraft:max_health", "minecraft:leader_zombie_bonus"),
@@ -164,7 +142,6 @@ const MODERN_BONUSES: [(&str, &str); 5] = [
     ),
 ];
 
-/// The attributes and health of one zombie.
 trait Vitals {
     fn remove_modifier(&mut self, attribute: &str, id: &str);
     fn set_base(&mut self, attribute: &str, base: f64);
@@ -201,8 +178,6 @@ impl Vitals for Joined<'_> {
     }
 }
 
-/// Takes the engine's modern bonuses off again. The gear stays, and so does the health of a hurt one loaded from
-/// disk: only what is above the maximum goes.
 fn make_plain(body: &mut impl Vitals) {
     let before = body.health();
     for (attribute, id) in MODERN_BONUSES {
@@ -245,7 +220,6 @@ fn choose_skin(host: &mut dyn ServerHost, entity: EntityRef) {
     let _ = VILLAGER.set(host, holder, villager);
 }
 
-/// One tick of the giant's anger, and the size and damage it gives.
 fn rage(host: &mut dyn ServerHost, entity: EntityRef) {
     let holder = Holder::Entity(entity.id());
     let hits = hits().remove(&entity.id()).unwrap_or(0);
@@ -268,8 +242,6 @@ fn rage(host: &mut dyn ServerHost, entity: EntityRef) {
     }
 }
 
-/// `living_incoming_damage`: each attempt angers the giant, also one its hurt cooldown then refuses. Smite does its
-/// extra damage to both.
 pub fn hurt(level: &dyn LevelRandomHost, event: &mut LivingIncomingDamageEvent<'_>) {
     if !ours(event.kind) {
         return;
@@ -294,7 +266,6 @@ pub fn hurt(level: &dyn LevelRandomHost, event: &mut LivingIncomingDamageEvent<'
     event.container.set_new_damage(amount + extra);
 }
 
-/// A blow with the weapon in hand, not its arrow, its thorns or a mace's smash.
 fn is_blow(damage_type: &str) -> bool {
     matches!(
         damage_type,
@@ -302,12 +273,6 @@ fn is_blow(damage_type: &str) -> bool {
     )
 }
 
-/// What Smite of `level` adds to a hit of `amount`, before armour. `full` is what the attacker hits for with a
-/// rested arm.
-///
-/// The engine leaves Smite out for a mod's undead, whatever its entity type tags say. If it counts it some day,
-/// the hit is larger than any without it, or exactly the full one and the extra, and nothing is added. A weak
-/// level on a tired or critical hit cannot be told apart: drop this function once the engine reads the tag.
 fn smite_extra(amount: f32, full: Option<f32>, level: u32) -> f32 {
     let extra = SMITE_A_LEVEL * level as f32;
     let full = full.filter(|full| *full > 0.0).unwrap_or(amount);
@@ -315,14 +280,11 @@ fn smite_extra(amount: f32, full: Option<f32>, level: u32) -> f32 {
     if amount <= 0.0 || counted {
         return 0.0;
     }
-    // An arm of strength s hits for 0.2 + 0.8 x s x s of the full damage and for s of the enchantment's. A sweep,
-    // which does little more than 1, gets little or nothing.
+
     let strength = ((amount / full - 0.2) / 0.8).clamp(0.0, 1.0).sqrt();
     extra * strength
 }
 
-/// `entity_join_level`: the zombie hunts players it sees and villagers anywhere within its 24 blocks (its follow
-/// range), and nothing else; the giant leaps. The engine builds the goals anew each time one joins.
 pub fn joined(host: &mut dyn ServerHost, event: &EntityJoinLevelEvent<'_>) {
     if !ours(event.kind) {
         return;
@@ -331,7 +293,7 @@ pub fn joined(host: &mut dyn ServerHost, event: &EntityJoinLevelEvent<'_>) {
     let Some(entity) = host.entity(event.entity) else {
         return;
     };
-    // The engine finishes a spawned mob before it joins, however it was spawned.
+
     if let Some(living) = host.living(entity) {
         make_plain(&mut Joined(host, living));
     }
@@ -350,7 +312,7 @@ pub fn joined(host: &mut dyn ServerHost, event: &EntityJoinLevelEvent<'_>) {
         prey,
         must_see,
         must_reach: false,
-        // `EntityBrainyZombie#<init>:12`: it looks for prey each time, not one time in some.
+
         interval: 0,
     };
     let villagers = MobFilter::Species(vec!["minecraft:villager".into()]);
@@ -358,19 +320,14 @@ pub fn joined(host: &mut dyn ServerHost, event: &EntityJoinLevelEvent<'_>) {
     mob.add_target_goal(host, 2, &hunt(MobFilter::Player, true));
     mob.add_target_goal(host, 2, &hunt(villagers, false));
     if event.kind == GIANT {
-        // Before the attack goal, which would otherwise hold the legs whenever it has a target.
         mob.add_goal(host, 1, &GoalSpec::LeapAtTarget { yd: LEAP });
     }
 }
 
-/// `living_conversion_pre`: the original's do not drown into another mob.
 pub fn stays(event: &LivingConversionPreEvent<'_>) -> bool {
     ours(event.kind)
 }
 
-/// `finalize_spawn`: no babies, as the original has none of its own. True, to skip it, for those of a flux event,
-/// which the original spawns with no gear. The others keep the engine's finish for its gear and door breaking;
-/// `joined` undoes the rest of it.
 pub fn finalize(event: &mut FinalizeSpawnEvent<'_>) -> bool {
     if !ours(event.kind) {
         return false;
@@ -383,7 +340,6 @@ pub fn finalize(event: &mut FinalizeSpawnEvent<'_>) -> bool {
     event.reason == SpawnReason::Event
 }
 
-/// `mob_spawn_placement_check`: also a spawner makes none in the Nether or a mushroom biome.
 pub fn may_spawn(host: &dyn Host, event: &mut MobSpawnPlacementCheckEvent<'_>) {
     if ours(event.kind) && !welcome(host, event.level, [event.pos.x, event.pos.y, event.pos.z]) {
         *event.result = SpawnCheck::Fail;
@@ -401,18 +357,14 @@ fn cell(at: [f64; 3]) -> [i32; 3] {
     at.map(|v| v.floor() as i32)
 }
 
-/// Whether a monster may be in light `light` (0 to 15) under a sky light of `sky`, by the original's two draws.
 fn dark_enough(sky: i32, light: i32, sky_draw: i32, draw: i32) -> bool {
     sky <= sky_draw && light <= draw
 }
 
-/// The flux event that spews a giant forth. `at` is the event's own spot, 5 blocks above the ground. False if it
-/// may not spawn there (light, room, liquid, biome); the event tells the players only when it is true.
 pub fn spawn_giant(host: &mut dyn ServerHost, level: LevelRef, at: [f64; 3]) -> bool {
     spawn(host, level, GIANT, at, giant_scale(CALM)).is_some()
 }
 
-/// The flux event that raises an angry zombie, strong for a while: it stands on the first ground under `at`.
 pub fn spawn_angry(host: &mut dyn ServerHost, level: LevelRef, at: [f64; 3]) -> bool {
     let mut at = at;
     while at[1] > 10.0 && is_air(host, level, cell([at[0], at[1] - 2.0, at[2]])) {
@@ -469,20 +421,18 @@ fn spawn(
         return None;
     }
     let entity = level.spawn_mob(host, kind, at, SpawnReason::Event)?;
-    // The original makes these without the roll that turns one in twenty into a villager.
+
     let _ = VILLAGER.set(host, Holder::Entity(entity.id()), false);
     Some(entity)
 }
 
-// Drawing.
-
 const SKIN: &str = "thaumrust_3:entity/bzombie";
 const VILLAGER_SKIN: &str = "thaumrust_3:entity/bzombievil";
-/// The key of `VILLAGER` in the render state.
+
 const WAS_VILLAGER: &str = "thaumrust_3:villager";
-/// The key of `ANGER` in the render state.
+
 const HOW_ANGRY: &str = "thaumrust_3:anger";
-/// The hurt overlay's red, as a tint.
+
 const HURT: u32 = 0xFF_B3B3;
 
 const LIMBS: [HumanoidPart; 6] = [
@@ -494,7 +444,6 @@ const LIMBS: [HumanoidPart; 6] = [
     HumanoidPart::LeftLeg,
 ];
 
-/// `register_entity_render_state_modifiers`: tells the layer which skin to draw, and how large.
 pub fn render_states(event: &mut RegisterEntityRenderStateModifiersEvent<'_>) {
     for kind in [ANGRY, GIANT] {
         event.modifiers.register(kind.into(), Arc::new(Origin));
@@ -520,7 +469,6 @@ impl EntityRenderStateModifier for Origin {
     }
 }
 
-/// `render_living_pre`: hides the template's own body. Its pose, armour and held items stay.
 pub fn hide_body(event: &mut RenderLivingPreEvent<'_>) {
     if ours(event.entity.kind) {
         for limb in LIMBS {
@@ -529,7 +477,6 @@ pub fn hide_body(event: &mut RenderLivingPreEvent<'_>) {
     }
 }
 
-/// `render_worn_equipment`: the original draws nothing of what the giant wears or holds.
 pub fn hide_gear(event: &mut RenderWornEquipmentEvent<'_>) {
     use EquipmentRenderSlot as Slot;
     if event.entity.kind == GIANT {
@@ -546,11 +493,10 @@ pub fn hide_gear(event: &mut RenderWornEquipmentEvent<'_>) {
     }
 }
 
-/// `register_entity_layers`: our body over the hidden one.
 pub fn layers(event: &mut RegisterEntityLayersEvent<'_>) {
     for (kind, giant) in [(ANGRY, false), (GIANT, true)] {
         let target = LayerTarget::Entity(kind.into());
-        // A refusal is logged by the game, with the target's name.
+
         let _ = event.layers.add(target, Arc::new(Body { giant }));
     }
 }
@@ -559,7 +505,6 @@ struct Body {
     giant: bool,
 }
 
-/// How large the giant is drawn: the original scales its model by the anger alone, not by its box.
 fn drawn_size(anger: Option<&Tag>) -> f32 {
     match anger {
         Some(Tag::Float(anger)) => f32::from_bits(*anger),
@@ -578,7 +523,7 @@ impl EntityRenderLayer for Body {
             return Ok(());
         };
         let villager = entity.values.get(WAS_VILLAGER).is_some();
-        // The giant has the zombie's head under either skin.
+
         let mut body = tree(villager && !self.giant).clone();
         for limb in LIMBS {
             let turned = parts.get(limb).map(|part| part.pose);
@@ -607,7 +552,6 @@ impl EntityRenderLayer for Body {
     }
 }
 
-/// Where the original's biped joins a limb to its body, in texels, y down from the neck.
 fn joint(limb: HumanoidPart) -> [f32; 3] {
     match limb {
         HumanoidPart::RightArm => [-5.0, 2.0, 0.0],
@@ -618,8 +562,6 @@ fn joint(limb: HumanoidPart) -> [f32; 3] {
     }
 }
 
-/// The limb at the original's joint, turned as the engine turned its own. A baby has the original's half-sized
-/// body and three-quarter head.
 fn pose(limb: HumanoidPart, turned: PartPose, baby: bool) -> PartPose {
     let (size, down) = match (baby, limb) {
         (false, _) => (1.0, 0.0),
@@ -638,7 +580,6 @@ fn pose(limb: HumanoidPart, turned: PartPose, baby: bool) -> PartPose {
     .with_scale(size)
 }
 
-/// `ModelZombie`, or `ModelZombieVillager` with its tall head and nose, on their 64 by 64 skins.
 fn tree(villager: bool) -> &'static ModelPart {
     static TREES: [OnceLock<ModelPart>; 2] = [OnceLock::new(), OnceLock::new()];
     TREES[usize::from(villager)].get_or_init(|| build(villager))
@@ -691,7 +632,6 @@ fn build(villager: bool) -> ModelPart {
 mod tests {
     use super::*;
 
-    /// A zombie as the engine finishes it, with one modifier that is not the engine's.
     struct Finished {
         modifiers: Vec<(String, String)>,
         bases: BTreeMap<String, f64>,
@@ -773,7 +713,7 @@ mod tests {
         assert_eq!(smite_extra(6.0, Some(6.0), 5), 12.5);
         assert_eq!(smite_extra(9.0, Some(6.0), 5), 12.5);
         assert_eq!(smite_extra(6.0, None, 1), 2.5);
-        // Half a swing: 0.2 + 0.8 / 4 of the damage, half of the extra.
+
         assert!((smite_extra(2.4, Some(6.0), 5) - 6.25).abs() < 1e-4);
         assert_eq!(smite_extra(0.0, Some(6.0), 5), 0.0);
     }
@@ -818,7 +758,7 @@ mod tests {
     fn a_giant_whose_attributes_cannot_be_read_still_gets_them() {
         assert_eq!(giant_base(FURIOUS, 0.0), 13.0);
         assert!(must_set(None, giant_base(FURIOUS, 0.0)));
-        // A sword of 4 adds its own 4 to the base: 8 + 4 * 1 when calm, 13 + 4 * 2 when furious.
+
         assert_eq!(giant_base(CALM, 4.0), 8.0);
         assert_eq!(giant_base(FURIOUS, 4.0), 17.0);
     }
@@ -846,7 +786,6 @@ mod tests {
         serde_json::from_str(file).unwrap()
     }
 
-    /// `EntityGiantBrainyZombie#<init>:13` and `#c:21`; the eyes are at 0.85 of the height.
     #[test]
     fn the_giant_is_3_96_blocks_tall_and_5_76_when_furious() {
         let file = entity_type();
@@ -858,11 +797,10 @@ mod tests {
                 assert!((ours - java).abs() < 1e-4, "{ours} is not {java}");
             }
         }
-        // The width and height have the giant's size already: a scale beside them would count it twice.
+
         assert!(file["attributes"].get("minecraft:scale").is_none());
     }
 
-    /// `ClientProxy:237`; it does not grow with the anger.
     #[test]
     fn the_giants_shadow_is_half_a_block_wide_from_its_middle() {
         assert_eq!(entity_type()["shadow_radius"].as_f64(), Some(0.5));

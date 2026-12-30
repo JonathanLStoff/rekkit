@@ -1,7 +1,3 @@
-//! The aura nodes in the world, and the sparkle that flies from one to another when vis moves: only for a player
-//! who wears the Goggles of Revealing (`RenderEventHandler#renderAuraNodes`,
-//! `PacketHandler#handleAuraTransferFXPacket`).
-
 use std::f64::consts::TAU;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -14,15 +10,12 @@ use super::client::glow;
 use super::client::goggles_hud::worn;
 use super::client::particles;
 
-/// The original measures from the eyes, this much above the feet.
 const EYES: f64 = 1.62;
 const MOST_NODES: usize = 10;
 const SIGHT: f64 = 64.0;
 const WHITE: u32 = 0xFFFF_FFFF;
-/// The sprite in the colour of the quad, without its faint texels.
-const SHADER: &str = "thaumrust_3:runes";
 
-// The textures. A pipeline samples only the block atlas.
+const SHADER: &str = "thaumrust_3:runes";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Sheet {
@@ -33,11 +26,10 @@ enum Sheet {
     Vortex,
     Chaos,
     Lock,
-    /// Four sprites side by side.
+
     Sparkle,
 }
 
-/// In the order of `Sheet`.
 const SHEETS: [(&str, &str, PipelineBlend); 8] = [
     (
         "thaumrust_3:node_1",
@@ -59,7 +51,6 @@ const SHEETS: [(&str, &str, PipelineBlend); 8] = [
         "thaumrust_3:block/pure",
         PipelineBlend::Additive,
     ),
-    // The dark node darkens what is behind it.
     (
         "thaumrust_3:node_vortex",
         "thaumrust_3:block/vortex",
@@ -85,7 +76,7 @@ const SHEETS: [(&str, &str, PipelineBlend); 8] = [
 type Pipelines = [Option<RenderPipelineRef>; SHEETS.len()];
 
 static PIPELINES: Mutex<Pipelines> = Mutex::new([None; SHEETS.len()]);
-/// The local player's eyes at the last two ticks, the older first.
+
 static EYES_AT: Mutex<Option<[[f64; 3]; 2]>> = Mutex::new(None);
 static TRANSFERS: Mutex<Transfers> = Mutex::new(Transfers::new());
 
@@ -93,7 +84,6 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// `register_render_pipelines`.
 pub fn pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     for (id, sheet, blend) in SHEETS {
         let [Ok(id), Ok(shader), Ok(sheet)] = [id, SHADER, sheet].map(Identifier::parse) else {
@@ -105,7 +95,6 @@ pub fn pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     }
 }
 
-/// `client_setup` and `client_resources_reloaded`: a reload makes the pipelines anew.
 pub fn resources_loaded(host: &dyn ClientHost) {
     let found = SHEETS.map(|(id, ..)| {
         let parsed = Identifier::parse(id).ok()?;
@@ -118,7 +107,6 @@ pub fn resources_loaded(host: &dyn ClientHost) {
     *lock(&PIPELINES) = found;
 }
 
-/// `submit_custom_geometry`.
 pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
     if !worn(host) {
         return;
@@ -129,7 +117,7 @@ pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
     let [right, up, _] = glow::axes(&camera);
     let time = event.view.game_time;
     let partial = event.view.partial_tick;
-    // The nodes turn about the line from the player's eyes, not from a camera behind them.
+
     let ticks = lock(&EYES_AT).filter(|_| !host.camera_type().is_first_person());
     let view = View {
         eye: ticks.map_or(event.view.camera, |ticks| between(ticks, partial)),
@@ -141,7 +129,6 @@ pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
     });
     let pipelines = *lock(&PIPELINES);
 
-    // One after another: the vortex covers what is drawn before it, the lock is on top of it.
     for (node, at) in nodes.unwrap_or_default() {
         for layer in layers(&node, at, time) {
             let quad = PipelineQuad::new(view.turned(at, &layer), TURNED_UV, WHITE);
@@ -168,7 +155,7 @@ fn submit(
     let Some(pipeline) = pipelines[sheet as usize].filter(|_| !quads.is_empty()) else {
         return;
     };
-    // Refused only when other mods have used up the view's quads: it misses a frame.
+
     if let Err(error) = event.draw.pipeline_quads(pipeline, quads) {
         log::debug!("{sheet:?} of a node is not drawn: {error:?}");
     }
@@ -183,14 +170,12 @@ fn between([from, to]: [[f64; 3]; 2], partial: f32) -> [f64; 3] {
     std::array::from_fn(|i| from[i] + (to[i] - from[i]) * f64::from(partial))
 }
 
-/// Vis moved between two nodes: a message told so.
 pub fn transfer(host: &dyn ClientHost, from: [f32; 3], to: [f32; 3]) {
     if worn(host) {
         lock(&TRANSFERS).start(from.map(f64::from), to.map(f64::from), particles::draws());
     }
 }
 
-/// `client_tick_post`.
 pub fn client_tick(host: &dyn ClientHost) {
     if !host.is_paused() {
         let now = eye(host);
@@ -205,9 +190,6 @@ pub fn client_tick(host: &dyn ClientHost) {
     }
 }
 
-// The nodes.
-
-/// The nodes to draw, and where: each trails its real place. The limits count from the real one.
 fn visible(
     known: &mut KnownNodes,
     dimension: i32,
@@ -226,20 +208,18 @@ fn visible(
         .collect()
 }
 
-/// One picture of a node.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Layer {
     sheet: Sheet,
-    /// Radians, clockwise as the player sees it.
+
     angle: f64,
-    /// Half its edge, in blocks.
+
     half: f64,
 }
 
-/// A node's pictures at a game time, the first drawn first.
 fn layers(node: &KnownNode, at: [f32; 3], time: i64) -> Vec<Layer> {
     let size = f64::from(node.level) / 1000.0;
-    // A turn takes `period` ticks, the other way round if that is negative.
+
     let turn = |period: i64| time.rem_euclid(period.abs()) as f64 / period as f64 * TAU;
     let pulse = |along: f32, slowness: f64| ((time as f64 + f64::from(along)) / slowness).sin();
     let [x, y, z] = at;
@@ -271,9 +251,6 @@ fn layers(node: &KnownNode, at: [f32; 3], time: i64) -> Vec<Layer> {
     all
 }
 
-// Quads that face the player. Corners go top left, bottom left, bottom right, top right.
-
-/// The original lays its node textures a quarter turn round.
 const TURNED_UV: [[f32; 2]; 4] = [[1.0, 0.0], [0.0, 0.0], [0.0, 1.0], [1.0, 1.0]];
 
 fn sparkle_cell(frame: i32) -> [[f32; 2]; 4] {
@@ -289,7 +266,6 @@ struct View {
 }
 
 impl View {
-    /// The four corners seen from the middle.
     fn offsets(&self, half: f64) -> [[f64; 3]; 4] {
         [[-1.0, 1.0], [-1.0, -1.0], [1.0, -1.0], [1.0, 1.0]].map(|[across, along]| {
             std::array::from_fn(|i| (self.right[i] * across + self.up[i] * along) * half)
@@ -301,7 +277,6 @@ impl View {
             .map(|offset| std::array::from_fn(|i| at[i] + offset[i]))
     }
 
-    /// Turned about the line from the eye to its middle, as the original does.
     fn turned(&self, at: [f32; 3], layer: &Layer) -> [[f64; 3]; 4] {
         let at = at.map(f64::from);
         let line: [f64; 3] = std::array::from_fn(|i| at[i] - self.eye[i]);
@@ -321,7 +296,6 @@ fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
     a.iter().zip(b).map(|(a, b)| a * b).sum()
 }
 
-/// By the right hand about `axis`, which has length 1.
 fn rotate(v: [f64; 3], axis: [f64; 3], angle: f64) -> [f64; 3] {
     let (sin, cos) = angle.sin_cos();
     let along = dot(v, axis) * (1.0 - cos);
@@ -332,14 +306,9 @@ fn rotate(v: [f64; 3], axis: [f64; 3], angle: f64) -> [f64; 3] {
     })
 }
 
-// The transfers: `FXSparkle` with its `leyLineEffect`.
-
-/// Ticks for each of its first three sprites; it lives three times that, and shows the fourth at the very end.
 const FRAMES: i32 = 3;
 
-/// The random numbers a trail needs.
 trait Draws {
-    /// Of 0 to 1.
     fn draws<const N: usize>(&mut self) -> [f32; N];
     fn below(&mut self, bound: i32) -> i32;
 }
@@ -365,7 +334,7 @@ struct Sparkle {
     full_half: f32,
     age: i32,
     frame_ticks: i32,
-    /// The one that flies does not shrink, and leaves the others behind.
+
     flies: bool,
 }
 
@@ -403,7 +372,6 @@ impl Sparkle {
         std::array::from_fn(|i| self.previous[i] + (self.position[i] - self.previous[i]) * partial)
     }
 
-    /// False once it is gone.
     fn tick(&mut self) -> bool {
         self.previous = self.position;
         let lives = self.age < self.lifetime();
@@ -432,7 +400,6 @@ impl Transfers {
         self.sparkles.iter()
     }
 
-    /// Those of a world the player has left are gone.
     fn track_world(&mut self, dimension: Option<&str>) {
         if self.dimension.as_deref() != dimension {
             self.sparkles.clear();
@@ -440,7 +407,6 @@ impl Transfers {
         }
     }
 
-    /// Nothing flies less than 2 blocks: the original divides by zero there.
     fn start(&mut self, from: [f64; 3], to: [f64; 3], draws: [f32; 4]) {
         let way: [f64; 3] = std::array::from_fn(|i| to[i] - from[i]);
         let frame_ticks = dot(way, way).sqrt() as i32 / 2;
@@ -476,7 +442,7 @@ mod tests {
     use super::*;
 
     const EYE: [f64; 3] = [0.0, 64.0, 0.0];
-    /// The view to the north: right is east.
+
     const NORTH: View = View {
         eye: EYE,
         right: [1.0, 0.0, 0.0],
@@ -572,7 +538,7 @@ mod tests {
         }
         big.kind = NodeType::Pure.id();
         assert!((0..200).all(|time| (1.5..=2.0).contains(&halves(&big, time)[3])));
-        // A quarter of the first layer's wave.
+
         assert!(near(halves(&big, 22)[0], 2.0 + (22.0_f64 / 14.0).sin()));
         big.level = 0;
         assert_eq!(halves(&big, 7), [0.0; 5]);
@@ -636,7 +602,6 @@ mod tests {
         assert!(corners.iter().flatten().all(|part| part.is_finite()));
     }
 
-    /// Always the middle: no spread.
     struct Middle;
 
     impl Draws for Middle {
@@ -653,7 +618,7 @@ mod tests {
     fn a_transfer_flies_from_node_to_node_and_leaves_a_trail() {
         let mut transfers = Transfers::new();
         transfers.start([0.0; 3], [9.0, 0.0, 0.0], [0.5; 4]);
-        // 9 blocks: 4 ticks a sprite, 12 in all.
+
         for tick in 1..=12 {
             transfers.tick(&mut Middle);
             let flying = transfers.sparkles().find(|s| s.flies).unwrap();

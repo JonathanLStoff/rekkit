@@ -1,8 +1,3 @@
-//! The crystal clusters in the game: placing, falling off, and feeding the aura; their sparkles.
-//!
-//! The side they hang on is the state's `facing`. When they give next is in the entity's `data`, which is not
-//! saved: as in the original, a loaded cluster starts anew at a random time.
-
 use std::sync::OnceLock;
 
 use mod_api::*;
@@ -16,7 +11,6 @@ use tc::crystal_cluster::{
 use crate::glue::aura;
 use crate::glue::client::{particle_light, particles};
 
-/// The clusters in the order of `BLOCKS`, for the display tick asks about every block near the player.
 static OURS: OnceLock<[BlockKey; 6]> = OnceLock::new();
 
 pub fn register(r: &mut dyn Registrar) {
@@ -33,7 +27,6 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// `block_animate_tick`: now and then a sparkle in the cluster's colour.
 pub fn animate(host: &mut dyn ClientHost, event: &mut BlockAnimateTickEvent<'_>) {
     let block = event.state.block();
     let ours = OURS.get();
@@ -45,8 +38,6 @@ pub fn animate(host: &mut dyn ClientHost, event: &mut BlockAnimateTickEvent<'_>)
     }
 }
 
-/// A crystal's sparkle, `rise` blocks higher than the block; no `kind`, any colour. It is always made, where
-/// `particle_light::sparkle` leaves some out by the setting; on minimal the engine shows none.
 pub fn sparkle(host: &mut dyn ClientHost, pos: [i32; 3], rise: f32, kind: Option<i32>) {
     let kind = kind.unwrap_or_else(|| particles::below(SPARKLE_KINDS));
     let at = sparkle_at(pos, rise, particles::draws());
@@ -54,7 +45,6 @@ pub fn sparkle(host: &mut dyn ClientHost, pos: [i32; 3], rise: f32, kind: Option
     particles::add(host, particles::SPARKLE, data, at, [0.0; 3]);
 }
 
-/// What the sparkle's provider takes: colour, half size, gravity and the ticks of a sprite.
 fn sparkle_data(kind: i32, [scale, r, g, b]: [f32; 4]) -> [f32; 4] {
     [
         particle_light::pack(sparkle_color(kind, [r, g, b])),
@@ -86,8 +76,6 @@ fn block_face(side: Side) -> BlockFace {
     }
 }
 
-/// Whether a cluster at `pos` that points to `facing` has a solid side behind it; `None` where that is not
-/// loaded.
 fn holds(level: &(impl LevelHost + ?Sized), pos: BlockPos, facing: Side) -> Option<bool> {
     let BlockPos { x, y, z } = pos;
     let behind = support([x, y, z], facing);
@@ -102,7 +90,6 @@ struct Cluster;
 
 #[mod_api::horizon_part]
 impl BlockPart for Cluster {
-    /// It hangs on the side that was clicked, or is not placed at all.
     fn state_for_placement(
         &self,
         level: &dyn LevelHost,
@@ -120,14 +107,13 @@ impl BlockPart for Cluster {
         holds(level, event.pos, facing_of(level, event.state)?)
     }
 
-    /// Air makes the game break the cluster with its drops.
     fn update_shape(
         &self,
         level: &mut dyn LevelTicksHost,
         event: &mut UpdateShapeEvent,
     ) -> Option<BlockState> {
         let BlockPos { x, y, z } = event.pos;
-        // Asked before it is in the world too: `can_survive` answers for that.
+
         let placed = level.block_state([x, y, z])?;
         let facing = facing_of(level, event.state)?;
         if placed.block() != event.state.block() || holds(level, event.pos, facing) != Some(false) {

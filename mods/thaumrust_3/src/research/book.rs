@@ -1,60 +1,8 @@
-//! The Thaumonomicon's data: the pages of each entry, the recipes they show and
-//! the structures.
-//!
-//! # `assets/thaumrust_3/research_book/pages.json`
-//!
-//! Every entry by its research key, with its pages in the book's order. A page
-//! has one member, named as the page's type in the original's `research.xml`:
-//! `text` holds a lang key, any other kind a recipe key.
-//!
-//! ```json
-//! {
-//!   "SCRIBE": [
-//!     { "text": "research.thaumrust_3.scribe.page.0" },
-//!     { "crafting": "SCRIBE1" },
-//!     { "crafting": "SCRIBE2" }
-//!   ]
-//! }
-//! ```
-//!
-//! The kinds are `text`, `crucible`, `crafting`, `arcanecrafting`,
-//! `infusioncrafting` and `compoundcrafting`. The number in a text's lang key is
-//! the page's place in the entry, from 0 ([`page_lang_key`]). Recipe keys are
-//! the original's, with `C_` where it has that. `TALLOW` is a crucible recipe
-//! and an arcane one, so a key means something only together with its kind.
-//!
-//! An entry's other texts have the lang keys `research.thaumrust_3.scribe.name`,
-//! `.popup` and `.long` ([`lang_key`]); an entry without a long text has no
-//! `.long`.
-//!
-//! # Recipe keys
-//!
-//! [`recipe_ids`] turns a kind and a key into recipe ids, which are the recipe's
-//! file under `data/thaumrust_3/recipe/`. The file is named after the result,
-//! except where two recipes have the same one. More than one id is a list of
-//! alternatives: the page shows the next one each second ([`shown`]).
-//!
-//! # `assets/thaumrust_3/research_book/structures.json`
-//!
-//! What a `compoundcrafting` page draws, by recipe key:
-//!
-//! ```json
-//! { "RESTABLE": { "size": [1, 2, 2], "vis": 0, "layers": [
-//!     [[null], ["thaumrust_3:scribing_tools"]],
-//!     [["thaumrust_3:table"], ["thaumrust_3:table"]]
-//! ] } }
-//! ```
-//!
-//! `size` is x, y, z. `layers` go from the top one down, the rows of a layer
-//! from the last z to the first, the blocks of a row from the last x to the
-//! first: the order they are drawn in. `null` is an empty place.
-
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use serde::Deserialize;
 
-/// What a recipe page shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Kind {
     Crucible,
@@ -65,7 +13,6 @@ pub enum Kind {
 }
 
 impl Kind {
-    /// The line at the top of the page.
     pub const fn title(self) -> &'static str {
         match self {
             Kind::Crucible => "Crucible",
@@ -77,7 +24,6 @@ impl Kind {
     }
 }
 
-/// A page, as `pages.json` writes it.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Page {
@@ -90,7 +36,6 @@ pub enum Page {
 }
 
 impl Page {
-    /// The kind and recipe key of a page that is not text.
     pub fn recipe(&self) -> Option<(Kind, &str)> {
         match self {
             Page::Text(_) => None,
@@ -103,26 +48,20 @@ impl Page {
     }
 }
 
-/// Every entry's pages, by research key.
 pub type Pages = BTreeMap<String, Vec<Page>>;
 
-/// Reads `pages.json`.
 pub fn parse_pages(json: &str) -> Result<Pages, serde_json::Error> {
     serde_json::from_str(json)
 }
 
-/// The lang key of one of an entry's texts: `name`, `popup` or `long`.
 pub fn lang_key(research: &str, text: &str) -> String {
     format!("research.thaumrust_3.{}.{text}", research.to_lowercase())
 }
 
-/// The lang key of the text on page `index` of an entry.
 pub fn page_lang_key(research: &str, index: usize) -> String {
     lang_key(research, &format!("page.{index}"))
 }
 
-/// A research text in English, "" for a key that is none. `data/` has this crate's own copies of content
-/// files: a build from the packed bundle has no `content/`. A test keeps them the same.
 pub fn english(lang_key: &str) -> &'static str {
     static ALL: OnceLock<BTreeMap<String, String>> = OnceLock::new();
     ALL.get_or_init(|| {
@@ -133,34 +72,28 @@ pub fn english(lang_key: &str) -> &'static str {
     .map_or("", String::as_str)
 }
 
-/// A structure of a compound page. Read it with [`parse_structures`], which
-/// checks that the layers have the size.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct Structure {
-    /// x, y, z.
     pub size: [usize; 3],
     pub vis: u32,
     pub layers: Vec<Vec<Vec<Option<String>>>>,
 }
 
-/// A block of a structure, where the page draws its 16 x 16 icon.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Placed<'a> {
     pub block: &'a str,
-    /// From the page's left and top edge.
+
     pub x: i32,
     pub y: i32,
-    /// 0 is the top layer. A higher layer covers the ones under it.
+
     pub layer: usize,
 }
 
 impl Structure {
-    /// The line under the structure; none when it costs nothing.
     pub fn vis_line(&self) -> Option<String> {
         (self.vis > 0).then(|| format!("{} vis", self.vis))
     }
 
-    /// The blocks in the order they are drawn.
     pub fn placed(&self) -> Vec<Placed<'_>> {
         let [dx, dy, dz] = self.size.map(|n| n as i32);
         let left = 64 - (dx * 16 + dz * 16) / 2;
@@ -197,7 +130,6 @@ impl Structure {
 
 pub type Structures = BTreeMap<String, Structure>;
 
-/// Reads `structures.json`; the error says what is wrong with it.
 pub fn parse_structures(json: &str) -> Result<Structures, String> {
     let all: Structures = serde_json::from_str(json).map_err(|e| e.to_string())?;
     match all.iter().find(|(_, structure)| !structure.fits()) {
@@ -206,7 +138,6 @@ pub fn parse_structures(json: &str) -> Result<Structures, String> {
     }
 }
 
-/// The mod's own structures.
 pub fn structures() -> &'static Structures {
     static ALL: OnceLock<Structures> = OnceLock::new();
     ALL.get_or_init(|| {
@@ -215,7 +146,6 @@ pub fn structures() -> &'static Structures {
     })
 }
 
-/// One recipe id for each wool colour, in the order of wool's old metas.
 macro_rules! each_colour {
     ($before:literal, $after:literal) => {
         &[
@@ -239,7 +169,6 @@ macro_rules! each_colour {
     };
 }
 
-/// The same for things whose metas were a dye's: wool's order backwards.
 macro_rules! each_dye {
     ($before:literal, $after:literal) => {
         &[
@@ -263,16 +192,12 @@ macro_rules! each_dye {
     };
 }
 
-/// A golem's recipes, one for each core it takes.
 macro_rules! golem {
     ($golem:literal: $($core:literal)+) => {
         &[$(concat!("thaumrust_3:infusion/golems/", $golem, "_", $core)),+]
     };
 }
 
-/// The recipe ids behind a page's key: one, or the alternatives in the order
-/// they take turns. None for a key the book does not know, and for a compound
-/// page, which has a structure instead.
 pub fn recipe_ids(kind: Kind, key: &str) -> Option<&'static [&'static str]> {
     match kind {
         Kind::Crafting => crafting(key),
@@ -286,7 +211,7 @@ pub fn recipe_ids(kind: Kind, key: &str) -> Option<&'static [&'static str]> {
 fn crafting(key: &str) -> Option<&'static [&'static str]> {
     Some(match key {
         "MARKERBLOCK" => each_colour!("thaumrust_3:crafting/blocks/", "_marker"),
-        // One recipe: its planks and slabs, which are tags, take turns.
+
         "TABLE" => &["thaumrust_3:crafting/blocks/table"],
         "KNOWLEDGE" => &["thaumrust_3:crafting/research_notes"],
         "PHIAL" => &["thaumrust_3:crafting/glass_phial"],
@@ -378,7 +303,7 @@ fn infusion(key: &str) -> Option<&'static [&'static str]> {
         "C_GOLEMIRON" => {
             golem!("iron_golem_guardian": "basic" "speed" "intelligence" "perception" "strength")
         }
-        // Tallow takes no core of intelligence, straw none of strength.
+
         "C_GOLEMTALLOW" => golem!("tallow_golem": "basic" "speed" "perception" "strength"),
         "C_GOLEMSTRAW" => golem!("straw_golem": "basic" "speed" "intelligence" "perception"),
         "GOLEMSTONEADV" => &["thaumrust_3:infusion/golems/advanced_stone_golem"],
@@ -417,25 +342,20 @@ fn crucible(key: &str) -> Option<&'static [&'static str]> {
     })
 }
 
-/// Which of a list of alternatives is on the page: the next one each second,
-/// and the first again after the last. `ticks` is any clock of 20 a second.
 pub fn shown<T>(alternatives: &[T], ticks: u64) -> Option<&T> {
     let count = alternatives.len() as u64;
     (count > 0).then(|| &alternatives[(ticks / 20 % count) as usize])
 }
 
-/// A recipe page that cannot be drawn.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Missing {
     pub research: String,
     pub kind: Kind,
     pub key: String,
-    /// The recipe that is not loaded; none when the book does not know the key.
+
     pub recipe: Option<&'static str>,
 }
 
-/// Every page whose key leads to no recipe or structure. `loaded` says whether
-/// a recipe id is there.
 pub fn missing(
     pages: &Pages,
     structures: &Structures,
@@ -498,7 +418,6 @@ mod tests {
         assert_eq!(ours.as_object().unwrap().len(), texts.len());
     }
 
-    /// The contract's facts, taken from the Java and `research.xml`.
     fn facts(part: &str) -> Value {
         let path = in_mod("../../planning/mods/thaumrust_3.contract/research_book.json");
         let text = std::fs::read_to_string(path).expect("the contract");
@@ -506,7 +425,6 @@ mod tests {
         contract["facts"][part].clone()
     }
 
-    /// A page as the facts write it: `text`, or `<kind>:<recipe key>`.
     fn fact_form(page: &Page) -> String {
         let (kind, key) = match page {
             Page::Text(_) => return "text".to_owned(),
@@ -519,7 +437,6 @@ mod tests {
         format!("{kind}:{key}")
     }
 
-    /// The original's pages, written in our format and read back.
     fn original_pages() -> Pages {
         let research = facts("b")["research"].clone();
         let mut json = serde_json::Map::new();
@@ -607,7 +524,7 @@ mod tests {
             let found = furnace.iter().find(|placed| placed.block == block).unwrap();
             (found.x, found.y, found.layer)
         };
-        // x + 16 + (i + k) * 16 and y + 116 - 75 + (k - i) * 8 + layer * 50.
+
         assert_eq!(at("minecraft:nether_bricks"), (80, 41, 0));
         assert_eq!(at("minecraft:lava"), (48, 91, 1));
         assert_eq!(at("minecraft:iron_bars"), (32, 99, 1));
@@ -637,7 +554,7 @@ mod tests {
                 assert!(seen.insert(*id), "{id} twice");
             }
         }
-        // 30 golems and 6 clusters, 16 markers and 16 warded stones among them.
+
         let golems = seen.iter().filter(|id| id.contains("/golems/")).count();
         assert_eq!(golems, 30);
     }

@@ -1,10 +1,3 @@
-//! Glue for the aspects of any item: gives `tc::aspects::derive` the game's
-//! recipes, tags and container items, and looks stacks up.
-//!
-//! [`on_server`] and [`on_client`] are the calls for everyone else. Recipes are
-//! gathered at the first look-up after a change, and an item's aspects are worked
-//! out when someone asks for them.
-
 use std::sync::{Arc, PoisonError, RwLock};
 
 use mod_api::*;
@@ -23,15 +16,12 @@ use super::{recipe_types, smelting_bonus};
 
 const CUSTOM_DATA: &str = "minecraft:custom_data";
 
-/// Whether to count what a stack's gear and enchantments add. The crucible, the
-/// research table and the hover display do.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Bonus {
     With,
     Without,
 }
 
-/// What look-ups on one side need.
 struct Known {
     table: Arc<AspectTable>,
     recipes: Recipes,
@@ -39,11 +29,9 @@ struct Known {
 
 type Cache = RwLock<Option<Arc<Known>>>;
 
-/// In single player both sides are in one process and can differ.
 static SERVER: Cache = RwLock::new(None);
 static CLIENT: Cache = RwLock::new(None);
 
-/// The aspects of one of `stack` by the server's recipes, at most five; empty for none.
 pub fn on_server(host: &dyn Host, stack: &ItemStack, bonus: Bonus) -> AspectList {
     let known = cached(&SERVER, || Known {
         table: aspect_table::server_table(),
@@ -52,7 +40,6 @@ pub fn on_server(host: &dyn Host, stack: &ItemStack, bonus: Bonus) -> AspectList
     look_up(host, &known, stack, bonus)
 }
 
-/// The same on the client, by what its server sent.
 pub fn on_client(host: &dyn ClientHost, stack: &ItemStack, bonus: Bonus) -> AspectList {
     let known = cached(&CLIENT, || Known {
         table: aspect_table::client_table(),
@@ -61,7 +48,6 @@ pub fn on_client(host: &dyn ClientHost, stack: &ItemStack, bonus: Bonus) -> Aspe
     look_up(host, &known, stack, bonus)
 }
 
-/// The recipes, the tags or the table changed.
 pub fn forget() {
     for cache in [&SERVER, &CLIENT] {
         *cache.write().unwrap_or_else(PoisonError::into_inner) = None;
@@ -110,8 +96,6 @@ impl Game for FromGame<'_> {
     }
 }
 
-// Recipes.
-
 fn gather(host: &dyn Host, book: &RecipeBook) -> Recipes {
     let crafting = host.recipes_of_type("minecraft:crafting");
     let crafting = crafting.iter().filter_map(|recipe| by_hand(host, recipe));
@@ -119,7 +103,6 @@ fn gather(host: &dyn Host, book: &RecipeBook) -> Recipes {
     Recipes::new(own.into_iter().chain(crafting))
 }
 
-/// The items of a tag, in its order.
 fn items_of(host: &dyn Host, tag: &str) -> Vec<String> {
     let find = || {
         let tags = host.tags();
@@ -129,7 +112,6 @@ fn items_of(host: &dyn Host, tag: &str) -> Vec<String> {
     items.into_iter().map(|item| item.id(host)).collect()
 }
 
-/// None for the special ones (dyeing, repairing): they make no fixed item.
 fn by_hand(host: &dyn Host, recipe: &Recipe) -> Option<Source> {
     let result = recipe.results.first()?;
     Some(Source {
@@ -146,8 +128,6 @@ fn by_hand(host: &dyn Host, recipe: &Recipe) -> Option<Source> {
     })
 }
 
-/// The items a crafting ingredient takes, with the components it asks for.
-/// Those are in the recipe's file: `Ingredient::rule` is a type mods cannot name.
 fn taken(ingredient: &Ingredient, file: &Value) -> Vec<Input> {
     let components = match &ingredient.rule {
         Some(_) => asked_components(file, &ingredient.order).unwrap_or_default(),
@@ -156,7 +136,6 @@ fn taken(ingredient: &Ingredient, file: &Value) -> Vec<Input> {
     with_components(ingredient.order.iter().cloned(), &components)
 }
 
-/// What the first `neoforge:components` ingredient in `file` for one of `items` asks for.
 fn asked_components(file: &Value, items: &[String]) -> Option<Value> {
     let inside = match file {
         Value::Object(fields) => {
@@ -194,7 +173,6 @@ fn with_components(ids: impl IntoIterator<Item = String>, components: &Value) ->
         .collect()
 }
 
-/// The mod's own recipes. `items_of` gives the items of a tag.
 fn from_book(book: &RecipeBook, items_of: &dyn Fn(&str) -> Vec<String>) -> Vec<Source> {
     let shaped = |pattern: &grid::Pattern| -> Vec<Vec<Input>> {
         let filled = pattern.cells().iter().flatten();
@@ -251,8 +229,6 @@ fn inputs(wanted: &grid::Ingredient, items_of: &dyn Fn(&str) -> Vec<String>) -> 
     with_components(ids, &components(&wanted.tags))
 }
 
-/// The components a grid ingredient's tags stand for: the other way round than
-/// `tc::recipes::book` makes them.
 fn components(tags: &grid::Tags) -> Value {
     let mut components = Map::new();
     for (name, text) in tags {
@@ -277,9 +253,6 @@ fn components(tags: &grid::Tags) -> Value {
         Value::Object(components)
     }
 }
-
-// Gear of other mods, which `bonus::gear` does not know: by the game's tags and
-// numbers.
 
 fn other_gear(host: &dyn Host, item: ItemKey, id: &str) -> Option<Gear> {
     let sum = |slot, attribute: &str| -> i32 {
@@ -314,15 +287,14 @@ fn other_gear(host: &dyn Host, item: ItemKey, id: &str) -> Option<Gear> {
     })
 }
 
-/// An item that wears.
 struct Numbers<'a> {
     in_tag: &'a dyn Fn(&str) -> bool,
-    /// Armour points.
+
     armor: i32,
-    /// What it adds to the hand's damage of 1.
+
     damage: i32,
     durability: i32,
-    /// The component `minecraft:tool`.
+
     tool: Value,
 }
 
@@ -343,8 +315,6 @@ fn gear_by(item: &Numbers<'_>) -> Option<Gear> {
     }
 }
 
-/// By the blocks the tool says it cannot harvest; for a mod's own tag of them by
-/// the uses of wood, stone and iron.
 fn harvest_level(tool: &Value, durability: i32) -> i32 {
     let rules = tool.get("rules").and_then(Value::as_array);
     let known = rules.into_iter().flatten().find_map(|rule| {
@@ -494,7 +464,7 @@ mod tests {
             })
         };
         assert_eq!(gear("", 6, 0, 240), Some(Gear::Armor(6)));
-        // Iron's sword adds 5 to the hand's 1; the original's has 6.
+
         assert_eq!(gear("minecraft:swords", 0, 5, 250), Some(Gear::Sword(6)));
         assert_eq!(gear("c:tools/bow", 0, 0, 384), Some(Gear::Bow));
         assert_eq!(gear("minecraft:axes", 0, 8, 250), Some(Gear::Tool(2)));

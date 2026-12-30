@@ -1,10 +1,3 @@
-//! The infusion altar: its slots and menu, the result for who looks into it, paying with vis and aspects, and the
-//! wand that charges on it. Only the north-west part has contents and ticks; the others open its menu.
-//!
-//! It works as `arcane_worktable`: the result is made each tick while someone looks, `menu_slot_pickup` lets it go
-//! only while the slots are still those it was made from, and `menu_slot_take` pays. New here are the sources
-//! (`infusion_altar_sources`): looked for again when the grid changes, kept in the block entity for the clients.
-
 use mod_api::*;
 use rekkit_hooks::game::Stack;
 use rekkit_hooks::{Game, bridge, machine};
@@ -38,38 +31,32 @@ pub fn register(r: &mut dyn Registrar) {
         log::error!("{ALTAR}: {error:?}");
     }
     r.block_container(&block, slots(ALTAR));
-    // `pre_remove_side_effects` drops what is in it, without the result.
+
     r.block_container_keeps_contents(&block);
     r.menu_part(ALTAR, AltarMenu);
 }
 
-/// What an altar somebody looks into remembers beside the rest. It is known by its north-west part.
 #[derive(Default)]
 struct Looked {
-    /// The grid the sources were last looked for with; None before the first time.
     searched: Option<Items>,
-    /// What the shown result is paid from.
+
     sources: Sources,
 }
 
 static OPEN: Tables<Looked> = Tables::new();
 
-/// `mod_container_viewers`.
 pub fn viewers(host: &dyn Host, event: &ModContainerViewersEvent<'_>) {
     OPEN.viewers(host, event);
 }
 
-/// `menu_closed`.
 pub fn closed(event: &MenuClosedEvent) {
     OPEN.closed(event);
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     OPEN.stopped();
 }
 
-/// The result of the slots for this player (`ContainerInfusionWorkbench#a`).
 fn offer(
     game: &mut Game,
     items: &[Option<ItemStack>],
@@ -136,8 +123,6 @@ fn offer(
     )
 }
 
-/// Takes the aspects of one craft from the sources `found` links, and looks again who holds most now. As in the
-/// original, a source that went or ran low since the last search does not stop the craft.
 fn pay_aspects(game: &mut Game, pos: [i32; 3], found: &mut Sources, aspects: &AspectList) {
     if aspects.is_empty() {
         return;
@@ -146,7 +131,6 @@ fn pay_aspects(game: &mut Game, pos: [i32; 3], found: &mut Sources, aspects: &As
     *found = sources::find(game, pos);
 }
 
-/// Puts the right result into the output, none if nobody looks, and remembers what it is paid from.
 fn refresh(game: &mut Game, pos: [i32; 3], items: &mut [Option<ItemStack>], sources: &Sources) {
     OPEN.edit(game.level, pos, |open| open.own.sources = sources.clone());
     OPEN.refresh(game, pos, items, |game, items, player| {
@@ -154,8 +138,6 @@ fn refresh(game: &mut Game, pos: [i32; 3], items: &mut [Option<ItemStack>], sour
     });
 }
 
-/// Crafts while `offer` has the same kind of result as at first and `craft` can: at most once for each item a cell
-/// can hold.
 fn repeat<S, K: PartialEq + Copy, O>(
     table: &mut S,
     offer: impl Fn(&mut S) -> Option<(K, O)>,
@@ -173,8 +155,6 @@ fn repeat<S, K: PartialEq + Copy, O>(
     }
 }
 
-/// A shift-click on the result. As in the original, the first craft is paid from the sources `found` links, even if
-/// one ran low since the search; each later one from the search in `pay_aspects`.
 fn craft_all(
     game: &mut Game,
     pos: [i32; 3],
@@ -200,7 +180,6 @@ fn craft_all(
     );
 }
 
-/// `menu_slot_take`: a player took the result. The block's slots are written back already.
 pub fn taken(host: &mut dyn ServerHost, event: &MenuSlotTakeEvent<'_>) {
     if event.menu != ALTAR || usize::try_from(event.slot) != Ok(OUTPUT) {
         return;
@@ -218,13 +197,13 @@ pub fn taken(host: &mut dyn ServerHost, event: &MenuSlotTakeEvent<'_>) {
         return;
     }
     let mut items = before.clone();
-    // Those the result was shown for; the next tick writes the new ones into the block entity.
+
     let mut found = OPEN.edit(level, pos, |open| open.own.sources.clone());
     match offer(&mut game, &items, &found, event.player) {
         Some(offer) if offer.made.output.item() == event.taken.item() => {
             pay_aspects(&mut game, pos, &mut found, &offer.aspects);
             consume(&mut game, &mut items, offer.wand_left, offer.made.kept);
-            // The original gives the whole result, whatever the click asked for.
+
             if let Some(rest) = event.left {
                 let rest = game.stack(rest);
                 game.give(&rest);
@@ -245,8 +224,6 @@ struct Opened;
 
 #[mod_api::horizon_part]
 impl BlockPart for Opened {
-    /// Opens the north-west part, whichever was clicked. Always answers: else the engine would open the clicked one,
-    /// for a sneaking player too.
     fn use_item_on(
         &self,
         host: &mut dyn ServerHost,
@@ -262,7 +239,6 @@ impl BlockPart for Opened {
             return Some(InteractionResult::Fail);
         };
         if Game::at(host, level).open_menu(pos, player) {
-            // `closed` has heard of the menu this one replaced by now.
             OPEN.edit(level, pos, |open| open.viewers.opened(click.player));
         }
         Some(InteractionResult::SuccessServer)
@@ -290,7 +266,7 @@ impl BlockEntityPart for AltarEntity {
             return;
         };
         let (level, pos) = (game.level, event.pos);
-        // The engine does not say which part it asks `block_entity_ticks` for, so all four tick.
+
         if first(&*game.host, level, pos) != Some(pos) {
             return;
         }
@@ -304,7 +280,7 @@ impl BlockEntityPart for AltarEntity {
             for player in seen {
                 open.viewers.seen(player);
             }
-            // Unused, it does not look; the first use after that does.
+
             let grid = used.then(|| items[GRID].to_vec());
             let new_grid = !open.viewers.is_empty() && grid.is_some() && open.own.searched != grid;
             open.own.searched = grid;
@@ -324,7 +300,7 @@ impl BlockEntityPart for AltarEntity {
                 craft_all(game, pos, who, order, items, &mut found);
             });
         }
-        // After the clicks: they were on the result of the sources linked till now.
+
         if !new_grid {
             sources::tick(&mut game, pos, used, &mut found);
         }
@@ -346,7 +322,6 @@ impl BlockEntityPart for AltarEntity {
         }
     }
 
-    /// The sources and the wand, for the screen and for what is drawn over the altar.
     fn block_entity_update_tag(
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,
@@ -384,7 +359,6 @@ impl BlockEntityPart for AltarEntity {
         })
     }
 
-    /// The panel. The texts, the aspects and the dim result are `infusion_altar_screen`'s.
     fn screen_draw_v2(&self, host: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
         let [x, y] = event.origin;
         let [width, height] = SCREEN;
@@ -432,15 +406,12 @@ mod tests {
         assert_eq!(own.menu.as_deref(), Some(ALTAR));
     }
 
-    /// An altar whose crafts cost 10 of a source.
     struct Altar {
-        /// What the last search found in the source, and what is in it now.
         linked: u32,
         holds: u32,
         crafts: u32,
     }
 
-    /// How often a shift-click crafts.
     fn shift_clicked(linked: u32, holds: u32) -> u32 {
         let mut altar = Altar {
             linked,
@@ -463,7 +434,7 @@ mod tests {
     #[test]
     fn a_shift_click_uses_the_linked_sources_first_and_searches_after_each_craft() {
         assert_eq!(shift_clicked(30, 30), 3);
-        // It ran low since the search: the first craft goes through, as with a normal click.
+
         assert_eq!(shift_clicked(30, 5), 1);
         assert_eq!(shift_clicked(5, 30), 0);
         assert_eq!(shift_clicked(1000, 1000), 64);

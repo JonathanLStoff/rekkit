@@ -1,9 +1,3 @@
-//! What the Thaumometer and the research notes share in first person: held up in both hands like a map
-//! (`HandheldItemRenderer#renderItem`).
-//!
-//! The pose is the map's, as the spec says. The Java adds 0.6 blocks upwards to it (line 55). That is left out:
-//! it would put the item mostly above the view, and the game's code it was meant to undo is not at hand.
-
 use std::f32::consts::{PI, TAU};
 use std::sync::OnceLock;
 
@@ -15,11 +9,6 @@ const X: [f32; 3] = [1.0, 0.0, 0.0];
 const Y: [f32; 3] = [0.0, 1.0, 0.0];
 const Z: [f32; 3] = [0.0, 0.0, 1.0];
 
-/// Draws `content` in place of the held item when the main hand holds `item`. The original knew one hand: in the
-/// off hand the item stays a flat one. True when it drew: the item's own model is then to be left out.
-///
-/// `content` gets the tilt of the map (0 to 1) and a square from 0 to 2: x to the right, y down, and the player
-/// looking from the side of negative z. What it does to the pose is undone after it.
 pub fn in_both_hands(
     host: &dyn ClientHost,
     event: &mut RenderHandEvent<'_, '_>,
@@ -54,13 +43,12 @@ pub fn in_both_hands(
     true
 }
 
-/// Where a swing has the hands.
 #[derive(Debug, PartialEq)]
 struct Swing {
     shift: [f32; 3],
-    /// Highest early in the swing.
+
     early: f32,
-    /// Highest late in the swing.
+
     late: f32,
 }
 
@@ -80,7 +68,6 @@ impl Swing {
     }
 }
 
-/// The player's arms, one at each side. The original drew the right arm twice.
 fn arms(host: &dyn ClientHost, draw: &mut dyn BlockEntityDrawContext) {
     static WIDE: OnceLock<Option<ModelPart>> = OnceLock::new();
     static SLIM: OnceLock<Option<ModelPart>> = OnceLock::new();
@@ -106,7 +93,6 @@ fn arms(host: &dyn ClientHost, draw: &mut dyn BlockEntityDrawContext) {
     }
 }
 
-/// The arm at rest, a tenth of a radian outwards.
 fn right_arm(host: &dyn ClientHost, layer: &str) -> Option<ModelPart> {
     let mut arm = host.bake_layer(layer)?.get_child("right_arm")?.clone();
     arm.z_rot = 0.1;

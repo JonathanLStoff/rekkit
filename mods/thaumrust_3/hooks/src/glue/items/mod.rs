@@ -1,5 +1,3 @@
-//! Glue for the items: one file per module.
-
 pub mod attack_wands;
 pub mod casting_wand;
 pub mod essentia;
@@ -15,7 +13,6 @@ pub mod worn_draw;
 
 use mod_api::*;
 
-/// Calls every item module's `register`.
 pub fn register(r: &mut dyn Registrar) {
     attack_wands::register(r);
     casting_wand::register(r);

@@ -1,31 +1,21 @@
-//! Glue for the arcane bore's particles: crumbs of the block it digs and sparkles, which fly to it and vanish there.
-//!
-//! The sparkle is a particle of the engine. No particle of a mod's own can show a block's texture, and the
-//! game's block particle only falls: the crumbs are kept here, moved by `client_tick` and drawn by `draw`
-//! with a pipeline that reads their texels from a buffer.
-
 use super::particle_light::pack;
 use super::particles::{self, BORE_SPARKLE};
 use mod_api::*;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-/// How many particles a dug block gives, before the setting.
 const COUNT: i32 = 10;
-/// How far they are seen, on fancy graphics; the engine has no fast ones. It ends its own at 32.
+
 const SIGHT: f64 = 64.0;
 const MOST_SPEED: f64 = 0.35;
-/// The grey a crumb's texture is darkened by.
+
 const CRUMB_SHADE: f32 = 0.6;
 
-/// `register_particle_providers`, for the type of this file.
 pub fn providers(event: &mut RegisterParticleProvidersEvent<'_>) {
     event
         .providers
         .register(BORE_SPARKLE.into(), Arc::new(BoreSparkle));
 }
 
-/// What a bore's client does when it has dug `state` at `pos` (`TileArcaneBore#b`, without the sound):
-/// `ClientProxy#boreDigFx` as often as the setting says. `mouth` is the place before the bore's head.
 pub fn bore_dig(host: &mut dyn ClientHost, pos: [i32; 3], state: BlockState, mouth: [i32; 3]) {
     let target = mouth.map(|v| f64::from(v) + 0.5);
     for _ in 0..particles::count_here(host, COUNT) {
@@ -46,9 +36,6 @@ pub fn bore_dig(host: &mut dyn ClientHost, pos: [i32; 3], state: BlockState, mou
     }
 }
 
-// Their motion, the same for both.
-
-/// Their ticks, by the way to go: three a block, give or take half.
 fn lifetime(from: [f64; 3], to: [f64; 3]) -> i32 {
     let base = (distance(from, to) * 3.0) as i32;
     if base < 1 {
@@ -66,8 +53,6 @@ fn cell(at: [f64; 3]) -> [i32; 3] {
     at.map(|v| v.floor() as i32)
 }
 
-/// After a move: slows down a little and pulls towards `target`, harder within four blocks of it.
-/// Says how much of its size it keeps.
 fn pull(at: [f64; 3], velocity: &mut [f64; 3], target: [f64; 3]) -> f32 {
     let away = distance(at, target);
     let (strength, kept) = if away < 4.0 { (0.6, 0.9) } else { (0.3, 1.0) };
@@ -78,7 +63,6 @@ fn pull(at: [f64; 3], velocity: &mut [f64; 3], target: [f64; 3]) -> f32 {
     kept
 }
 
-/// `state`: the way to its target, then its size. From the first tick on the first three are the target itself.
 struct BoreSparkle;
 impl ParticleProvider for BoreSparkle {
     fn tick(&self, particle: &mut ModParticle) {
@@ -108,19 +92,17 @@ impl ParticleProvider for BoreSparkle {
     }
 }
 
-// The crumbs.
-
 const PIPELINE: &str = "thaumrust_3:crumbs";
-/// The name the shader reads the texels by.
+
 const BUFFER: &str = "crumbs";
-/// A quarter of the quads all mods share in a view.
+
 const MOST_CRUMBS: usize = 1024;
-/// A crumb shows a quarter of its texture each way: this many texels of sixteen.
+
 const TEXELS: usize = 4;
 const CRUMB_BYTES: usize = TEXELS * TEXELS * 4;
-/// A texel that is a hole.
+
 const HOLE: f32 = -1.0;
-/// The blocks whose textures are kept.
+
 const MOST_LOOKS: usize = 128;
 
 type Patch = [[f32; TEXELS]; TEXELS];
@@ -139,14 +121,13 @@ struct Crumb {
 }
 
 impl Crumb {
-    /// False once it is there or its time is over. `solid`: whether a place is inside a block.
     fn tick(&mut self, solid: &dyn Fn([f64; 3]) -> bool) -> bool {
         self.previous = self.at;
         if self.age >= self.lifetime || cell(self.at) == cell(self.target) {
             return false;
         }
         self.age += 1;
-        // One that starts inside a block, as the dug one may still be there, gets out of it.
+
         let stuck = solid(self.at);
         for i in [1, 0, 2] {
             let mut to = self.at;
@@ -166,7 +147,6 @@ impl Crumb {
         std::array::from_fn(|i| self.previous[i] + (self.at[i] - self.previous[i]) * partial)
     }
 
-    /// Its corners on a view whose right and up are given: top left, bottom left, bottom right, top right.
     fn corners(&self, center: [f64; 3], [right, up]: [[f64; 3]; 2]) -> [[f64; 3]; 4] {
         let half = 0.1 * f64::from(self.scale);
         [[-1.0, 1.0], [-1.0, -1.0], [1.0, -1.0], [1.0, 1.0]]
@@ -178,7 +158,6 @@ impl Crumb {
     }
 }
 
-/// The rows of the buffer the crumb drawn as number `index` has, for each corner. Just inside their edges.
 fn uv(index: usize) -> [[f32; 2]; 4] {
     let (near, far) = (0.01, TEXELS as f32 - 0.01);
     let row = (index * TEXELS) as f32;
@@ -190,7 +169,6 @@ fn uv(index: usize) -> [[f32; 2]; 4] {
     ]
 }
 
-/// One side of a block: its texture as 16 x 16 packed colours, and its tint index.
 #[derive(Clone)]
 struct Side {
     texels: Arc<[f32]>,
@@ -198,13 +176,11 @@ struct Side {
 }
 
 impl Side {
-    /// Four by four texels from `column` and `row`.
     fn patch(&self, column: usize, row: usize) -> Patch {
         std::array::from_fn(|y| std::array::from_fn(|x| self.texels[(row + y) * 16 + column + x]))
     }
 }
 
-/// A square picture of RGBA bytes, of any size, as 16 x 16 packed colours. None if it is not square.
 fn texels(rgba: &[u8]) -> Option<Arc<[f32]>> {
     let edge = (rgba.len() / 4).isqrt();
     if edge == 0 || edge * edge * 4 != rgba.len() {
@@ -226,12 +202,11 @@ struct Crumbs {
     dimension: String,
     flying: Vec<Crumb>,
     pipeline: Option<RenderPipelineRef>,
-    /// The six sides of the blocks dug so far; a side with nothing to show is None.
+
     looks: Vec<(BlockState, [Option<Side>; 6])>,
 }
 
 impl Crumbs {
-    /// The crumbs of another dimension are gone.
     fn enter(&mut self, dimension: &str) {
         if self.dimension != dimension {
             self.dimension = dimension.into();
@@ -262,12 +237,11 @@ fn crumbs() -> MutexGuard<'static, Crumbs> {
     CRUMBS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Reads a block's textures. Slow, as the engine unpacks all of them for it: once a block.
 fn look(host: &dyn ClientHost, state: BlockState) -> [Option<Side>; 6] {
     let Some(sprites) = host.block_sprites(&[state]).into_iter().next().flatten() else {
         return Default::default();
     };
-    // A side without a face, as all of a flower's, shows what breaking the block does.
+
     let shown: [Option<(SpriteRef, i32)>; 6] = std::array::from_fn(|side| {
         let face = sprites.sides[side].first();
         let face = face.map(|face| (face.sprite, face.tint_index));
@@ -321,26 +295,23 @@ fn add_crumb(
     });
 }
 
-/// What a crumb's texture is multiplied by, for its block's tint.
 fn shade(tint: Option<u32>) -> [f32; 3] {
     let tint = tint.unwrap_or(0xFF_FFFF);
     [16, 8, 0].map(|shift| CRUMB_SHADE * f32::from((tint >> shift) as u8) / 255.0)
 }
 
-/// How bright the world is at a place, 0 to 1.
 fn light(host: &dyn ClientHost, at: [f64; 3]) -> f32 {
     let Some(level) = host.level(host.dimension()) else {
         return 1.0;
     };
     let of = |layer| level.brightness(host, layer, cell(at));
-    // A place that is not loaded has no light to read.
+
     let (Some(block), Some(sky)) = (of(LightLayer::Block), of(LightLayer::Sky)) else {
         return 1.0;
     };
     brightness(block.max(sky - level.get_sky_darken(host).unwrap_or(0)))
 }
 
-/// The game's curve from a light level of 0 to 15.
 fn brightness(level: i32) -> f32 {
     let part = level.clamp(0, 15) as f32 / 15.0;
     part / (4.0 - 3.0 * part) * 0.96 + 0.04
@@ -357,7 +328,6 @@ fn solid(host: &dyn ClientHost, at: [f64; 3]) -> bool {
     host.block_collision(pos).iter().any(inside)
 }
 
-/// `client_tick_post`. Nothing moves while the game is paused.
 pub fn client_tick(host: &dyn ClientHost) {
     let mut crumbs = crumbs();
     if host.local_player().is_none() {
@@ -376,7 +346,6 @@ pub fn client_tick(host: &dyn ClientHost) {
     });
 }
 
-/// `register_render_pipelines`.
 pub fn pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     let Ok(id) = Identifier::parse(PIPELINE) else {
         return;
@@ -387,7 +356,6 @@ pub fn pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     event.pipelines.push(pipeline.optional());
 }
 
-/// `client_setup` and `client_resources_reloaded`: a reload makes the pipeline and the textures anew.
 pub fn resources_loaded(host: &dyn ClientHost) {
     let found = Identifier::parse(PIPELINE)
         .ok()
@@ -400,7 +368,6 @@ pub fn resources_loaded(host: &dyn ClientHost) {
     crumbs.looks.clear();
 }
 
-/// `submit_custom_geometry`.
 pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
     let crumbs = crumbs();
     let Some(pipeline) = crumbs.pipeline.filter(|_| !crumbs.flying.is_empty()) else {
@@ -414,7 +381,7 @@ pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
     let eye = event.view.camera;
     let placed = crumbs.flying.iter();
     let mut placed: Vec<_> = placed.map(|crumb| (crumb, crumb.place(partial))).collect();
-    // The far ones first: they write no depth.
+
     placed.sort_by(|(_, a), (_, b)| distance(*b, eye).total_cmp(&distance(*a, eye)));
     let mut bytes = Vec::with_capacity(placed.len() * CRUMB_BYTES);
     let mut quads = Vec::with_capacity(placed.len());
@@ -428,13 +395,12 @@ pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
         .draw
         .write_pipeline_buffer(pipeline, 0, 0, &bytes)
         .and_then(|()| event.draw.pipeline_quads(pipeline, &quads));
-    // Refused only when other mods have used up the view's quads: the crumbs miss a frame.
+
     if let Err(error) = drawn {
         log::debug!("the crumbs are not drawn: {error:?}");
     }
 }
 
-/// The world directions that are right and up on the screen, from a view matrix by columns.
 fn axes(view: &[f32; 16]) -> [[f64; 3]; 2] {
     [0, 1].map(|row| [0, 4, 8].map(|column| f64::from(view[column + row])))
 }
@@ -505,7 +471,6 @@ mod tests {
 
     #[test]
     fn a_sparkle_flies_to_the_bore_and_vanishes_there() {
-        // Some draw a life too short to get there, as in the original.
         let arrived = (0..100).any(|_| {
             let [x, y, z] = [0, 1, 2].map(|i| (MOUTH[i] - START[i]) as f32);
             let mut sparkle = spawned(START, [0.0; 3], [x, y, z, 1.0]);
@@ -523,7 +488,6 @@ mod tests {
     #[test]
     fn a_picture_of_any_size_becomes_sixteen_texels_a_side() {
         for edge in [16_usize, 32, 64] {
-            // Red counts the columns, green the rows; the last row is a hole.
             let pixel = |i: usize| {
                 let [x, y] = [i % edge, i / edge].map(|v| (v * 16 / edge) as u8);
                 [x, y, 7, if y == 15 { 0 } else { 255 }]
@@ -555,7 +519,6 @@ mod tests {
 
     #[test]
     fn a_crumb_faces_the_view_and_has_rows_of_its_own() {
-        // A view turned to the east: right is south.
         let mut view = [0.0; 16];
         (view[8], view[5], view[2]) = (1.0, 1.0, -1.0);
         let [left, _, right, _] = crumb().corners([0.0; 3], axes(&view));

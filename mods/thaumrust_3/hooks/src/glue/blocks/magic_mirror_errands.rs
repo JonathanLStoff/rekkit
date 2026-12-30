@@ -1,6 +1,3 @@
-//! What a mirror wants of a partner in another dimension, or that another part of a split level holds: errands,
-//! which wait until a part with the partner ticks, also over a stop of the server (`magic_mirror_errands_file`). A mirror of another dimension can be read, but not changed. An item is in the world or in one errand, never in both.
-
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant, SystemTime};
 
@@ -15,35 +12,31 @@ use super::magic_mirror_transport::{effects, emerge};
 use super::removed::{Removed, Saved};
 use crate::glue::aura;
 
-/// How long the parts with loaded chunks have, before the server's own part loads the partner's.
 const LOAD_AFTER: Duration = Duration::from_millis(500);
-/// How long a stack waits for a dimension that does not tick, before it goes back.
+
 pub(super) const BACK_AFTER: Duration = Duration::from_secs(10);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Kind {
-    /// A stack comes out, if the mirrors are a pair.
     Arrive,
-    /// A stack that found no partner; the mirror forgets its link.
+
     Back,
-    /// The partner broke.
+
     Unlink,
-    /// The mirror just placed at `from` names this one.
+
     Link,
-    /// The answer to `Link`: it is linked.
+
     Linked,
-    /// A stack out of the hand mirror of this player comes out, if there is a mirror.
+
     HandArrive(u128),
-    /// A stack that found no mirror, to where its player was.
+
     HandBack(u128),
-    /// This player's hand mirror wants to know whether there is a mirror.
+
     Ask(u128),
 }
 
-/// To a mirror, from another.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Errand {
-    /// Tells two equal stacks apart.
     id: u64,
     kind: Kind,
     from: Place,
@@ -68,13 +61,11 @@ impl Errand {
         Self { stack, ..self }
     }
 
-    /// Nobody waits for the answer to a question once the server stopped.
     pub(super) fn outlives_the_server(&self) -> bool {
         !matches!(self.kind, Kind::Ask(_))
     }
 }
 
-/// Where the errands to a level were saved before they had a file: only read, and emptied.
 static SAVED: Saved<Errand> = AttachmentType {
     namespace: "thaumrust_3",
     name: "mirror_errands",
@@ -118,7 +109,6 @@ static SAVED: Saved<Errand> = AttachmentType {
 static ERRANDS: Removed<Errand> = Removed::new();
 static FILE: File = File::new();
 
-/// `server_stopped`.
 pub fn stopped() {
     ERRANDS.clear();
     FILE.forget();
@@ -126,7 +116,7 @@ pub fn stopped() {
 
 pub(super) fn errand(kind: Kind, from: Place, stack: Option<Compound>) -> Errand {
     static COUNT: AtomicU64 = AtomicU64::new(0);
-    // Also other than those saved by an earlier run.
+
     let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH);
     let now = now.map_or(0, |now| now.as_micros() as u64);
     Errand {
@@ -142,29 +132,23 @@ pub fn post(to: &Place, kind: Kind, from: Place, stack: Option<Compound>) {
     ERRANDS.push(&to.dimension, to.pos, errand(kind, from, stack));
 }
 
-/// Whether another part of the server may have the place. The server's own part knows which dimensions are open;
-/// a region sees only its own.
 fn may_be_elsewhere(host: &mut dyn ServerHost, at: &Place) -> bool {
     host.level(&at.dimension).is_some() || !aura::keeps_level(host)
 }
 
-/// Whether this part cannot change the place, but another may: that is so for all of an open other dimension.
 pub fn is_away(host: &mut dyn ServerHost, at: &Place) -> bool {
     let other_level = at.dimension != host.dimension();
     (other_level || Worlds(host).get(at) == Found::Unreachable) && may_be_elsewhere(host, at)
 }
 
-/// Whether the mirror `at` is still to hear that the one at `from` took its link.
 fn is_linking(from: &Place, at: &Place) -> bool {
     let answer = |errand: &Errand| errand.kind == Kind::Linked && errand.from == *from;
     ERRANDS.places(&at.dimension, answer).contains(&at.pos)
 }
 
-/// [`Worlds`], but a partner that another part holds is taken to point back: that part will see. One in another
-/// dimension is read.
 pub struct Trusting<'a> {
     pub worlds: Worlds<'a>,
-    /// Whether one that was asked for is only to be reached by an errand.
+
     pub trusted: bool,
     last: Option<Place>,
 }
@@ -179,8 +163,6 @@ impl<'a> Trusting<'a> {
     }
 }
 
-/// What to take for the truth about a mirror, asked for after the one at `last`; and whether it takes an errand to
-/// reach it. One in another level that does not know of its link yet (`linking`) counts as linked.
 fn trust(
     found: Found,
     last: Option<&Place>,
@@ -227,21 +209,19 @@ impl Mirrors for Trusting<'_> {
     }
 }
 
-/// What is left to do for an errand.
 #[derive(Debug, PartialEq, Eq)]
 enum Next {
     Nothing,
-    /// The stack comes out here.
+
     Out,
-    /// This goes to the mirror it came from, with the stack if there is one.
+
     Answer(Kind),
-    /// The stack goes back to this player, whose hand mirror forgets its link.
+
     Return(u128),
-    /// This player hears whether there is a mirror.
+
     Tell(u128, bool),
 }
 
-/// Does what an errand asks of the mirror `at`, which this part holds.
 fn work(world: &mut impl Mirrors, at: &Place, kind: Kind, from: &Place) -> Next {
     let mut mirror = match world.get(at) {
         Found::Mirror(mirror) => Some(mirror),
@@ -266,7 +246,6 @@ fn work(world: &mut impl Mirrors, at: &Place, kind: Kind, from: &Place) -> Next 
         }
         Kind::Link if is_pair => Next::Answer(Kind::Linked),
         Kind::Link => {
-            // As `restore`: not if it is gone or has a valid link by now.
             if mirror.is_none() || valid_link(world, at).is_some() {
                 return Next::Nothing;
             }
@@ -286,7 +265,7 @@ fn work(world: &mut impl Mirrors, at: &Place, kind: Kind, from: &Place) -> Next 
             }
             _ => Next::Answer(Kind::Unlink),
         },
-        // The mirror needs no link for a hand mirror.
+
         Kind::HandArrive(_) if mirror.is_some() => Next::Out,
         Kind::HandArrive(player) => Next::Answer(Kind::HandBack(player)),
         Kind::HandBack(player) => Next::Return(player),
@@ -294,7 +273,6 @@ fn work(world: &mut impl Mirrors, at: &Place, kind: Kind, from: &Place) -> Next 
     }
 }
 
-/// Does the errands to the mirrors this part holds. Call it once per tick of the level.
 pub fn tick(host: &mut dyn ServerHost) {
     let dimension = host.dimension();
     let Some(level) = host.level(dimension) else {
@@ -305,7 +283,6 @@ pub fn tick(host: &mut dyn ServerHost) {
     let late = ERRANDS.places(dimension, |errand| errand.since.elapsed() > LOAD_AFTER);
     if !late.is_empty() && aura::keeps_level(host) {
         for pos in late {
-            // Refused for the chunks of a region, which does the errand itself.
             if !level.is_loaded(&*host, pos) {
                 level.load_chunk(host, Place::new(dimension, pos).chunk());
             }
@@ -332,19 +309,16 @@ pub fn tick(host: &mut dyn ServerHost) {
             (_, None) => {}
         }
     }
-    // Nobody waits for these any more.
+
     ERRANDS.take_where(|errand| {
         matches!(errand.kind, Kind::Ask(_)) && errand.since.elapsed() > BACK_AFTER
     });
-    // A region writes its chunks at the end of a tick after the server's save, without a hook: what went
-    // through a mirror in between must be in the file first.
+
     if FILE.regions_may_save(Instant::now()) && !aura::keeps_level(host) {
         FILE.keep(host.world_data_files(), &ERRANDS);
     }
 }
 
-/// `world_save_start` and `level_save`: the errands are saved with the world. A clean stop saves it after the last
-/// tick of every part.
 pub fn save(host: &mut dyn ServerHost) {
     FILE.save(host.world_data_files(), &ERRANDS, Instant::now());
 }
@@ -368,7 +342,6 @@ fn run(host: &mut dyn ServerHost, at: &Place, errand: Errand) {
     }
 }
 
-/// The stack comes out of the mirror `at`, or falls where that was.
 fn out(host: &mut dyn ServerHost, at: &Place, saved: &Compound) {
     let Some(stack) = ItemStack::from_nbt(&*host, saved) else {
         log::error!("what went to the mirror at {at:?} is no item any more: {saved:?}");
@@ -389,7 +362,6 @@ mod tests {
     use crate::glue::blocks::removed;
     use tc::magic_mirror::transport;
 
-    /// The mirrors of a level in two parts, of which the one west or east of x = 0 ticks.
     struct Split {
         mirrors: Vec<(Place, Mirror)>,
         east: bool,
@@ -432,7 +404,6 @@ mod tests {
             }
         }
 
-        /// In the tick of the part that holds `at`.
         fn work(&mut self, at: &Place, kind: Kind, from: &Place) -> Next {
             self.east = at.pos[0] > 0;
             self.last = None;
@@ -461,7 +432,7 @@ mod tests {
         let [west, east, _] = places();
         let mut world = Split::new(&[&west, &east]);
         world.pair(&west, &east);
-        // The sender's part takes the pair for valid; the other one knows.
+
         (world.east, world.last) = (false, None);
         assert_eq!(valid_link(&mut world, &west), Some(east.clone()));
         assert_eq!(world.work(&east, Kind::Arrive, &west), Next::Out);
@@ -503,7 +474,7 @@ mod tests {
         world.pair(&west, &east);
         assert_eq!(world.work(&west, Kind::Link, &other), Next::Nothing);
         assert_eq!(world.link(&west), Some(east.clone()));
-        // The new mirror broke before the answer came.
+
         world.mirrors.retain(|(at, _)| *at != east);
         let next = world.work(&east, Kind::Linked, &west);
         assert_eq!(next, Next::Answer(Kind::Unlink));
@@ -529,11 +500,8 @@ mod tests {
         assert_eq!(next, Next::Return(7));
     }
 
-    /// To, what, from, and the size of the stack.
     type Sent = (Place, Kind, Place, Option<i32>);
 
-    /// Mirrors in two dimensions, of which only those in the one that ticks can be written, and the errands
-    /// between them.
     struct Dimensions {
         mirrors: Vec<(Place, Mirror)>,
         ticking: String,
@@ -591,7 +559,6 @@ mod tests {
             (self.last, self.away) = (None, false);
         }
 
-        /// One tick of a dimension: the errands to it, as `run` does them.
         fn tick(&mut self, dimension: &str) {
             let here = |sent: &mut Sent| sent.0.dimension == dimension;
             let ready: Vec<_> = self.errands.extract_if(.., here).collect();
@@ -618,7 +585,6 @@ mod tests {
             self.errands.push((to.clone(), kind, from.clone(), stack));
         }
 
-        /// A stack thrown into the mirror `at`. False if it stays.
         fn throw(&mut self, at: &Place, count: i32) -> bool {
             self.enter(&at.dimension);
             let sent = transport::send(self, at, count, |world, amount, doit| {
@@ -648,12 +614,10 @@ mod tests {
     const OVERWORLD: &str = "minecraft:overworld";
     const NETHER: &str = "minecraft:the_nether";
 
-    /// Two at the same coordinates, and another in the nether.
     fn far_places() -> [Place; 3] {
         [(OVERWORLD, 1), (NETHER, 1), (NETHER, 30)].map(|(of, x)| Place::new(of, [x, 64, -3]))
     }
 
-    /// The first two of them linked, by placing the second.
     fn far_pair() -> (Dimensions, [Place; 3]) {
         let places = far_places();
         let [a, b, c] = &places;
@@ -712,7 +676,7 @@ mod tests {
         world.post(&a, Kind::Link, &b, None);
         world.post(&a, Kind::Link, &c, None);
         world.tick(OVERWORLD);
-        // `b` does not know yet, but `a` neither forgets it nor goes to `c`.
+
         assert_eq!(world.link(&b), None);
         assert_eq!(world.link(&a), Some(b.clone()));
         assert!(world.throw(&a, 1));
@@ -746,7 +710,7 @@ mod tests {
     fn errands_are_saved_with_their_stacks_until_their_part_ticks() {
         let [west, east, _] = places();
         let stack: Compound = [("count".into(), Tag::Int(64))].into();
-        // Two equal ones are two.
+
         let [a, b] = [(); 2].map(|()| errand(Kind::Arrive, west.clone(), Some(stack.clone())));
         assert_ne!(a, b);
         let codec = SAVED.codec.as_ref().unwrap();

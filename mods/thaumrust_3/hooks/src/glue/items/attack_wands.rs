@@ -1,5 +1,3 @@
-//! Glue for the attack wands, and for what all charged wands share: wear, Charging and the count of a pull.
-
 use crate::glue::aura;
 use crate::glue::entities::projectiles::shoot_frost_shard;
 use mod_api::*;
@@ -7,7 +5,6 @@ use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 use tc::items::charged_wand::{ChargedWand, Enchants, MEND_VIS, PULL_TICKS, Pulls};
 
-/// The slots a wand charges in: the main inventory and, new since the original, the off hand.
 const MAIN_SLOTS: std::ops::Range<i32> = 0..36;
 const OFF_HAND: i32 = -106;
 const BREAK_SOUND: &str = "minecraft:entity.item.break";
@@ -22,7 +19,7 @@ const FROST_SOUND: &str = "thaumrust_3:ice";
 const FROST_VOLUME: f32 = 0.4;
 
 static PULLS: LazyLock<Mutex<Pulls>> = LazyLock::new(Mutex::default);
-/// The hotbar slot each player's stream is held in. A pull that ends by choosing another slot wears it there.
+
 static SLOTS: LazyLock<Mutex<HashMap<u128, usize>>> = LazyLock::new(Mutex::default);
 
 pub fn register(r: &mut dyn Registrar) {
@@ -38,7 +35,6 @@ pub fn register(r: &mut dyn Registrar) {
     r.item_part(item, Frost);
 }
 
-/// The pulls of all players, on the server. Do not hold it over a call of the host.
 pub fn pulls() -> MutexGuard<'static, Pulls> {
     PULLS.lock().unwrap_or_else(PoisonError::into_inner)
 }
@@ -61,8 +57,6 @@ pub fn enchants(wand: &ItemStack) -> Enchants {
     Enchants::of(&wand.enchantments())
 }
 
-/// Wears the wand held in `hand`, less what Frugal spares (`damageWand`). The engine adds Unbreaking, breaks
-/// the wand with its effects and spares it in creative.
 pub fn wear(host: &mut dyn ServerHost, player: PlayerRef, hand: EquipmentSlot, amount: i32) {
     let Some(living) = host.living(player.entity()) else {
         return;
@@ -76,7 +70,6 @@ pub fn wear(host: &mut dyn ServerHost, player: PlayerRef, hand: EquipmentSlot, a
     }
 }
 
-/// [`wear`] for a wand in a slot of the main inventory, held or not. False once it is gone.
 pub fn wear_slot(host: &mut dyn ServerHost, player: PlayerRef, slot: u32, amount: i32) -> bool {
     let place = ItemPlace::PlayerSlot {
         player: player.uuid(),
@@ -126,7 +119,6 @@ fn after_frugal(
     worn.unwrap_or(amount)
 }
 
-/// Charging, and the look of a wand that wears or mends.
 struct Charged(ChargedWand);
 
 #[mod_api::horizon_part]
@@ -151,7 +143,7 @@ impl ItemPart for Charged {
         let Some(at) = player.entity().position(&*host) else {
             return;
         };
-        // As in the original, a creative player's wand takes the vis but does not mend.
+
         if !aura::draw_vis(host, at, MEND_VIS, true) || player.is_creative(&*host) == Some(true) {
             return;
         }
@@ -168,7 +160,6 @@ impl ItemPart for Charged {
         }
     }
 
-    /// `canRepair = false`: two worn ones do not make a better one, in the crafting grid or the grindstone.
     fn is_combine_repairable(&self, _: &dyn LoopContext, event: &mut IsCombineRepairableEvent<'_>) {
         event.repairable = false;
     }
@@ -177,7 +168,6 @@ impl ItemPart for Charged {
         event.can_repair = false;
     }
 
-    /// A wand that only wore or mended stays up in the hand.
     fn should_cause_reequip_animation(
         &self,
         _: &dyn ClientHost,
@@ -192,8 +182,6 @@ impl ItemPart for Charged {
     }
 }
 
-/// The two wands that are held down for a stream (`ItemWandFire`, `ItemWandLightning`). What it looks like is
-/// drawn elsewhere.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Stream {
     Fire,
@@ -208,7 +196,6 @@ impl Stream {
         }
     }
 
-    /// The sound of the `count`th tick of a pull, from 1.
     fn sound(self, count: i32) -> Option<&'static str> {
         let (sound, period) = match self {
             Self::Fire => ("thaumrust_3:fireloop", 10),
@@ -225,7 +212,6 @@ impl Stream {
         (base + potency) as f32
     }
 
-    /// What the stream reaches in this tick.
     fn strike(self, host: &mut dyn ServerHost, player: PlayerRef, potency: u32) {
         let me = Some(player.entity());
         let damage = self.damage(potency);
@@ -244,7 +230,6 @@ impl Stream {
         }
     }
 
-    /// What a blow with the wand does, besides the blow itself.
     fn hit(self, host: &mut dyn ServerHost, player: PlayerRef, target: EntityRef) {
         let at = target.position(&*host);
         let level = target.level(&*host);
@@ -269,7 +254,6 @@ impl Stream {
         }
     }
 
-    /// Charges a pull that is over to the wand, also when another slot was chosen meanwhile.
     fn charge(self, host: &mut dyn ServerHost, player: PlayerRef, hand: Hand) {
         let wand = self.wand();
         let id = player.uuid();
@@ -327,7 +311,6 @@ impl ItemPart for Stream {
         let count = {
             let mut pulls = pulls();
             if event.remaining >= PULL_TICKS {
-                // A pull that ended without a word, as when the wand was taken out of the hand.
                 pulls.forget(id);
             }
             pulls.add(id, wand, 1)
@@ -351,7 +334,6 @@ impl ItemPart for Stream {
         }
     }
 
-    /// Every end of a pull: let go, run out, or another slot chosen.
     fn on_stop_using(&self, host: HostSide<'_>, event: &mut OnStopUsingEvent<'_>) {
         if let HostSide::Server(host) = host
             && event.entity.is_none()
@@ -361,7 +343,6 @@ impl ItemPart for Stream {
         }
     }
 
-    /// A blow that landed on a mob.
     fn hurt_enemy(&self, host: &mut dyn ServerHost, event: &mut HurtEnemyEvent<'_>) {
         if let Some(player) = host.acting_player()
             && let Some(target) = event.entity_ref(&*host)
@@ -370,7 +351,6 @@ impl ItemPart for Stream {
         }
     }
 
-    /// A blow at another player, of which `hurt_enemy` is not told.
     fn on_left_click_entity(
         &self,
         host: &mut dyn ServerHost,
@@ -387,7 +367,6 @@ impl ItemPart for Stream {
     }
 }
 
-/// The Wand of Frost (`ItemWandFrost`): a shard for every click, with no cooldown.
 struct Frost;
 
 #[mod_api::horizon_part]
@@ -406,12 +385,11 @@ impl ItemPart for Frost {
             };
             throw_shard(host, player, hand, enchants(event.stack).potency);
         }
-        // The client swings the hand and tells the server.
+
         Some(InteractionResult::Success)
     }
 }
 
-/// Only a shard that was thrown wears the wand; the sound comes either way.
 fn throw_shard(host: &mut dyn ServerHost, player: PlayerRef, hand: EquipmentSlot, potency: u32) {
     let me = player.entity();
     let (Some(owner), Some(level)) = (host.living(me), me.level(&*host)) else {
@@ -430,12 +408,10 @@ fn throw_shard(host: &mut dyn ServerHost, player: PlayerRef, hand: EquipmentSlot
     }
 }
 
-/// From 1.0 to 1.1, for a `roll` from 0 to 1.
 fn frost_pitch(roll: f32) -> f32 {
     1.0 + roll * 0.1
 }
 
-/// Burns for so many seconds, or on if it burns for longer already.
 fn ignite(host: &mut dyn ServerHost, target: EntityRef, seconds: i32) {
     let ticks = seconds * 20;
     if target.fire_ticks(&*host).unwrap_or(0) < ticks {
@@ -443,7 +419,6 @@ fn ignite(host: &mut dyn ServerHost, target: EntityRef, seconds: i32) {
     }
 }
 
-/// False only for a player that this one may not hurt.
 fn may_harm(host: &dyn ServerHost, player: PlayerRef, target: EntityRef) -> bool {
     let other = host.living(target).and_then(|living| living.player(host));
     other.is_none_or(|other| {
@@ -451,7 +426,6 @@ fn may_harm(host: &dyn ServerHost, player: PlayerRef, target: EntityRef) -> bool
     })
 }
 
-/// The things without life that the original can hit (`canBeCollidedWith`).
 fn hittable(kind: &str) -> bool {
     const WHOLE: [&str; 7] = [
         "painting",
@@ -467,7 +441,6 @@ fn hittable(kind: &str) -> bool {
         .is_some_and(|name| WHOLE.contains(&name) || ENDS.iter().any(|end| name.ends_with(end)))
 }
 
-/// What the player can see and hit within `range` along `look`, with its box.
 fn in_sight(
     host: &dyn ServerHost,
     player: PlayerRef,
@@ -495,7 +468,6 @@ fn in_sight(
     Some(boxed.collect())
 }
 
-/// All that the fire reaches. As in the original, its line starts at the player's feet.
 fn burnt(host: &dyn ServerHost, player: PlayerRef) -> Option<Vec<EntityRef>> {
     let me = player.entity();
     let (from, look) = (me.position(host)?, me.view_vector(host)?);
@@ -507,7 +479,6 @@ fn burnt(host: &dyn ServerHost, player: PlayerRef) -> Option<Vec<EntityRef>> {
     Some(found.into_iter().map(|(other, _)| other).collect())
 }
 
-/// The nearest thing on the look line (`Utils#getPointedEntity`): what the lightning hits and is drawn to.
 pub(super) fn pointed(host: &dyn ServerHost, player: PlayerRef) -> Option<EntityRef> {
     let me = player.entity();
     let (from, look) = (me.eye_position(host)?, me.view_vector(host)?);
@@ -520,7 +491,6 @@ pub(super) fn pointed(host: &dyn ServerHost, player: PlayerRef) -> Option<Entity
     nearest.map(|(other, _)| other)
 }
 
-/// The lowest and the highest corner.
 type Box3 = [[f64; 3]; 2];
 
 fn grown([min, max]: Box3, by: [f64; 3]) -> Box3 {
@@ -530,7 +500,6 @@ fn grown([min, max]: Box3, by: [f64; 3]) -> Box3 {
     ]
 }
 
-/// The box around all that `bounds` passes on its way along `look`, and `grow` more.
 fn swept([min, max]: Box3, look: [f64; 3], range: f64, grow: f64) -> Box3 {
     let way = look.map(|part| part * range);
     let passed = [
@@ -540,7 +509,6 @@ fn swept([min, max]: Box3, look: [f64; 3], range: f64, grow: f64) -> Box3 {
     grown(passed, [grow; 3])
 }
 
-/// How far along `look` the box is entered, 0 from inside it; `None` if not within `range`.
 fn enters([min, max]: Box3, from: [f64; 3], look: [f64; 3], range: f64) -> Option<f64> {
     let (mut near, mut far) = (0.0_f64, range);
     for i in 0..3 {
@@ -628,7 +596,6 @@ mod tests {
         assert!(!hittable("other:oak_boat"));
     }
 
-    /// Those with `canRepair = false` or `setNoRepair`; the inkwell sets `canRepair = true`.
     #[test]
     fn the_wands_and_the_hole_refuse_to_be_joined() {
         use mod_api::__private::{item_listens, part_tests::install_parts_fixture};

@@ -1,7 +1,3 @@
-//! The obsidian totem in the world: its state follows the totems above and below it.
-//!
-//! A world generation feature asks no block for its state: it places `Look::state` itself.
-
 use mod_api::*;
 use tc::obsidian_totem::{BLOCK, Look};
 
@@ -16,7 +12,6 @@ fn is_totem(level: &(impl LevelHost + ?Sized), pos: [i32; 3]) -> bool {
         .is_some_and(|state| level.state_block(state) == Some(BLOCK))
 }
 
-/// The state of a totem at `pos`, from the blocks in the world.
 fn state_at(level: &(impl LevelHost + ?Sized), pos: BlockPos) -> Option<BlockState> {
     let BlockPos { x, y, z } = pos;
     let above = is_totem(level, [x, y + 1, z]);
@@ -36,8 +31,6 @@ impl BlockPart for Totem {
         state_at(level, event.context.pos).map(Some)
     }
 
-    /// However it was placed. The game leaves out its own updates when the state changes here, so this write
-    /// does them: the totems above and below hear of it.
     fn on_place(&self, level: &mut dyn LevelWriteHost, event: &mut OnPlaceEvent) -> Flow {
         let BlockPos { x, y, z } = event.pos;
         if let Some(state) = state_at(level, event.pos)

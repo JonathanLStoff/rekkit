@@ -1,11 +1,3 @@
-//! The iron guardian's fight: whom it attacks, how it strikes back, its blows, and the Visor's credit.
-//!
-//! The tick chooses the target and deals the blows; the goal only walks and looks, as it cannot write the
-//! world. What the two tell each other is in [`FIGHTS`]. [`target`] is for a second way to attack.
-//!
-//! As in the original, the guardian turns on whoever hurt it but only fights one its switches allow: hit by
-//! its owner, it stands and watches while the owner is near.
-
 use super::body;
 use super::render::{self, Motion};
 use crate::glue::entities::credit::count_as_a_players;
@@ -15,11 +7,10 @@ use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use tc::golems::state::{Accessory, GolemKind, GolemState, TargetSwitch, Targets};
 
-/// Every how many ticks it looks for a target.
 const CHOOSE: u32 = 3;
-/// How far above and below its box it looks.
+
 const LOOK_UP: f64 = 4.0;
-/// It forgets who hurt it beyond this, squared.
+
 const GRUDGE_SQ: f64 = 256.0;
 const BLOW_TICKS: u32 = 20;
 
@@ -27,7 +18,6 @@ pub fn register(r: &mut dyn Registrar) {
     r.entity_part(&body::entity_id(GolemKind::IronGuardian), Guard);
 }
 
-/// `entity_leave_level`.
 pub fn left(event: &EntityLeaveLevelEvent<'_>) {
     if body::kind_of(event.kind) == Some(GolemKind::IronGuardian) {
         fights().remove(&event.entity);
@@ -37,15 +27,15 @@ pub fn left(event: &EntityLeaveLevelEvent<'_>) {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 struct Fight {
     age: u32,
-    /// Whom it has its eye on.
+
     target: Option<u32>,
-    /// The target hurt it, so it is kept until dead or far away.
+
     grudge: bool,
-    /// The target, if it may be attacked.
+
     aim: Option<u32>,
-    /// Whom its goal is after, which stays the same while others come nearer.
+
     foe: Option<u32>,
-    /// Ticks until the next blow.
+
     wait: u32,
 }
 
@@ -59,14 +49,10 @@ fn fight(id: u32) -> Fight {
     fights().get(&id).copied().unwrap_or_default()
 }
 
-/// Whom the guardian may attack now, as a goal may ask.
 pub fn target(guardian: EntityRef) -> Option<u32> {
     fight(guardian.id()).aim
 }
 
-// Who is a target.
-
-/// What a living entity is to the guardian.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Creature {
     Owner,
@@ -74,7 +60,7 @@ enum Creature {
     Creeper,
     Hostile,
     Animal,
-    /// Tamed animals, golems, villagers, bats.
+
     Spared,
 }
 
@@ -125,7 +111,6 @@ fn what_is(host: &dyn Host, golem: &GolemState, entity: EntityRef) -> Option<Cre
     Some(creature(&kind.id(host), kind.category(host), tamed))
 }
 
-/// Within its range of home, by whole blocks.
 fn near_home(at: [f64; 3], home: BlockPos, range: f32) -> bool {
     let away = [
         at[0].floor() - f64::from(home.0),
@@ -139,9 +124,6 @@ fn distance_sq(a: [f64; 3], b: [f64; 3]) -> f64 {
     a.iter().zip(b).map(|(a, b)| (a - b) * (a - b)).sum()
 }
 
-// Choosing.
-
-/// One who hurt it lately and is in its range; a creative player and one it cannot see too.
 fn who_hurt_it(host: &dyn Host, golem: &GolemState, own: LivingRef) -> Option<EntityRef> {
     let by = own.last_attacker(host)?;
     let at = by.position(host)?;
@@ -152,7 +134,6 @@ fn who_hurt_it(host: &dyn Host, golem: &GolemState, own: LivingRef) -> Option<En
     fits.then_some(by)
 }
 
-/// The nearest it may attack and can see.
 fn nearest(host: &dyn Host, golem: &GolemState, own: LivingRef, at: [f64; 3]) -> Option<EntityRef> {
     let me = own.entity();
     let range = golem.range();
@@ -184,7 +165,6 @@ fn nearest(host: &dyn Host, golem: &GolemState, own: LivingRef, at: [f64; 3]) ->
         .find(|entity| own.has_line_of_sight(host, *entity) == Some(true))
 }
 
-/// A player in creative or spectator mode.
 fn cannot_be_hurt(host: &dyn Host, entity: EntityRef) -> bool {
     host.living(entity)
         .and_then(|living| living.player(host))
@@ -216,14 +196,10 @@ fn choose(
     attacker.or_else(|| nearest(host, golem, own, at))
 }
 
-// The blow.
-
-/// How near the target must be, from feet to feet: twice its longer side and a quarter.
 fn reach(width: f64, height: f64) -> f64 {
     width.max(height) * 2.0 + 0.25
 }
 
-/// The damage of a blow; the effects are given by their level, from 0.
 fn blow_damage(melee: u32, strength: Option<u32>, weakness: Option<u32>) -> f32 {
     let of = |per: i64, level: Option<u32>| level.map_or(0, |level| per << level.min(30));
     let damage = i64::from(melee) + of(3, strength) - of(2, weakness);
@@ -262,7 +238,6 @@ fn strike(host: &mut dyn ServerHost, golem: &GolemState, own: LivingRef, foe: En
     }
 }
 
-/// The golem's owner, if online in the foe's level.
 fn owner(host: &dyn ServerHost, golem: &GolemState, foe: EntityRef) -> Option<PlayerRef> {
     let players = foe.level(host)?.online_players(host)?;
     players.into_iter().find(|player| {
@@ -270,8 +245,6 @@ fn owner(host: &dyn ServerHost, golem: &GolemState, foe: EntityRef) -> Option<Pl
         name.is_some_and(|name| name == golem.owner)
     })
 }
-
-// Each tick.
 
 struct Guard;
 
@@ -314,7 +287,6 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
     }
     now.age = now.age.wrapping_add(1);
 
-    // The foe is fought until dead or out of range, or until there is no target left.
     let foe = now.foe.filter(|_| now.target.is_some()).and_then(|id| {
         let foe = host.entity(id)?;
         let there = foe.position(host)?;
@@ -331,19 +303,15 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
             strikes = Some(foe);
         }
     }
-    // Noted first: the blow may end in hooks that ask, or in the guardian's own death.
+
     fights().insert(entity.id(), now);
     if let Some(foe) = strikes {
         strike(host, &golem, own, foe);
     }
 }
 
-// The walk.
-
-/// Goes after the target the tick chose.
 #[derive(Default)]
 struct Attack {
-    /// Ticks until it asks for the way again.
     ask: i32,
 }
 
@@ -471,7 +439,7 @@ mod tests {
         }
         let bat = Some(MobCategory::Ambient);
         assert_eq!(tell("minecraft:bat", bat), Creature::Spared);
-        // Our golems are zombies to the engine.
+
         for kind in GolemKind::ALL {
             let golem = creature(&body::entity_id(kind), monster, false);
             assert_eq!(golem, Creature::Spared);

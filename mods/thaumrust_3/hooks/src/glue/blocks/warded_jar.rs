@@ -1,12 +1,9 @@
-//! The warded jar (`TileJarFillable`): what others put in and take out, its drop, and that it takes a click.
-
 use crate::glue::client::particles::below;
 use mod_api::*;
 use rekkit_hooks::{Game, machine};
 use tc::aspects::aspect::Aspect;
 use tc::warded_jar::{AMOUNT, ASPECT, BLOCK, FILLED, Jar, Wobbles};
 
-/// The jars that wobble on this client.
 pub static WOBBLES: Wobbles = Wobbles::new();
 
 pub fn register(r: &mut dyn Registrar) {
@@ -24,29 +21,24 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// What the jar at `pos` holds; none if no warded jar stands there.
 pub fn get(game: &mut Game, pos: [i32; 3]) -> Option<Jar> {
     edit(game, pos, |jar| *jar)
 }
 
-/// Puts an aspect in and returns the rest: all of it where no jar stands.
 #[must_use = "the rest is still the caller's"]
 pub fn add(game: &mut Game, pos: [i32; 3], aspect: Aspect, amount: i32) -> i32 {
     edit(game, pos, |jar| jar.add(aspect, amount)).unwrap_or(amount)
 }
 
-/// Takes the whole amount, or nothing and answers false.
 #[must_use = "nothing was taken if this is false"]
 pub fn take(game: &mut Game, pos: [i32; 3], aspect: Aspect, amount: i32) -> bool {
     edit(game, pos, |jar| jar.take(aspect, amount)).unwrap_or(false)
 }
 
-/// Replaces what is inside, for a command or a placed jar of essentia; false if no jar stands there.
 pub fn set(game: &mut Game, pos: [i32; 3], aspect: Aspect, amount: i32) -> bool {
     edit(game, pos, |jar| *jar = Jar::holding(aspect, amount)).is_some()
 }
 
-/// Runs `f` on the jar at `pos`. A change is saved and sent to the clients.
 fn edit<R>(game: &mut Game, pos: [i32; 3], f: impl FnOnce(&mut Jar) -> R) -> Option<R> {
     if game.native_block(pos) != BLOCK {
         return None;
@@ -66,8 +58,6 @@ fn edit<R>(game: &mut Game, pos: [i32; 3], f: impl FnOnce(&mut Jar) -> R) -> Opt
     Some(out)
 }
 
-/// `right_click_block`: the jar takes the click and does nothing else; only a brain's jar wobbles and rings at it
-/// (`BlockJar#a:136-186`). The client must know, or it would show the block in hand as placed.
 pub fn clicked(host: &mut HostSide<'_>, event: &mut RightClickBlockEvent<'_>) -> bool {
     let HostSide::Client(host) = host else {
         return false;
@@ -86,7 +76,6 @@ pub fn clicked(host: &mut HostSide<'_>, event: &mut RightClickBlockEvent<'_>) ->
     true
 }
 
-/// A sneaking player with something in a hand uses that, not the block.
 fn passes(host: &dyn Host, player: u128) -> bool {
     let sneaking = host
         .player(player)
@@ -99,8 +88,6 @@ fn passes(host: &dyn Host, player: u128) -> bool {
         .any(|slot| living.equipment(host, slot).is_some())
 }
 
-/// The `minecraft:custom_data` of a jar of essentia. The amount is a number, which `bridge::set_custom_data`
-/// would write as text.
 fn item_data(aspect: Aspect, amount: i32) -> Compound {
     [
         (ASPECT.into(), Tag::String(aspect.key().into())),
@@ -116,7 +103,6 @@ struct WardedJar {
 }
 
 impl WardedJar {
-    /// What a broken jar leaves.
     fn left(self, jar: Jar) -> Option<ItemStack> {
         let Some((aspect, amount)) = jar.contents() else {
             return ItemStack::new(self.empty, 1);
@@ -138,14 +124,12 @@ struct JarBlock;
 
 #[mod_api::horizon_part]
 impl BlockPart for JarBlock {
-    /// `BlockJar#addBlockHitEffects`: a hit makes a jar that stands still wobble, and no crumbs fly.
     fn add_hit_effects(&self, _: &mut dyn ClientHost, event: &mut AddHitEffectsEvent<'_>) {
         *event.material = None;
         let BlockPos { x, y, z } = event.pos;
         WOBBLES.hit([x, y, z], event.face.normal(), below);
     }
 
-    /// `BlockJar#addBlockDestroyEffects`: no crumbs fly when it breaks either.
     fn add_destroy_effects(&self, _: &mut dyn ClientHost, event: &mut AddDestroyEffectsEvent<'_>) {
         *event.material = None;
     }
@@ -165,7 +149,6 @@ impl BlockEntityPart for WardedJar {
         Some(Compound::default())
     }
 
-    /// The clients get all of it, for what draws the contents.
     fn block_entity_update_tag(
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,
@@ -189,7 +172,6 @@ impl BlockEntityPart for WardedJar {
         WOBBLES.tick(event.pos);
     }
 
-    /// Its loot table is empty: this drops the jar however it goes, in creative mode too, as the original.
     fn pre_remove_side_effects(
         &self,
         _: &mut dyn LevelRandomHost,

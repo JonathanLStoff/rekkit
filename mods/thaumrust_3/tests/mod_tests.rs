@@ -1,5 +1,3 @@
-//! The skeleton's own check: every manifest names this mod and its version.
-
 use std::path::Path;
 use thaumrust_3::MOD_ID;
 

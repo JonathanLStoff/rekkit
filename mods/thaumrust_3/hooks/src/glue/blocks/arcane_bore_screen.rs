@@ -1,16 +1,9 @@
-//! The arcane bore's screen: its panel, the mark on a nearly broken tool and the text (`tc::arcane_bore_screen`).
-//! The client works them out from the stacks it sees in the slots.
-//!
-//! A shift-click is the engine's own: out of the bore from the hotbar's end, into it by `menu_slot_rules`, and nowhere
-//! for anything else, as in `ContainerArcaneBore`.
-
 use mod_api::*;
 use tc::arcane_bore::{PICKAXE_SLOT, PLACES, SCREEN, SLOTS, WAND_SLOT, Wear};
 use tc::arcane_bore_screen::{CORE_PICKAXE, MARK, SCALE, lines, marked};
 
 const PICTURE: &str = "thaumrust_3:gui/gui_arcanebore";
 
-/// Nothing of its own: the bore's block entity part calls [`draw`].
 pub fn register(_r: &mut dyn Registrar) {}
 
 pub fn draw(host: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {

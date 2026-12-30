@@ -1,8 +1,3 @@
-//! Glue for the phials (`ItemEssence`): a glass phial takes 8 essentia out of an alembic or a warded jar, an essentia
-//! phial pours them into a warded jar.
-//!
-//! A filled phial's `minecraft:custom_data` is `aspect`, the aspect's key, and nothing else, so that equal ones stack.
-
 use super::use_items::use_one;
 use crate::glue::blocks::{alembic, warded_jar};
 use crate::glue::tooltip::GREY;
@@ -16,13 +11,13 @@ use tc::warded_jar::{ASPECT, BLOCK as JAR, CAPACITY};
 
 const EMPTY: &str = "thaumrust_3:glass_phial";
 const FILLED: &str = "thaumrust_3:essentia_phial";
-/// "Essentia %s".
+
 const NAME: &str = "item.thaumrust_3.essentia_phial.of";
-/// What one phial holds.
+
 const DOSE: i32 = 8;
 const VOLUME: f32 = 0.25;
 const PITCH: f32 = 1.0;
-/// The slots a picked up item can go to.
+
 const SLOTS: usize = 36;
 const MAX_STACK: u32 = 64;
 
@@ -33,7 +28,6 @@ pub fn register(r: &mut dyn Registrar) {
     r.item_part(filled, EssentiaPhial);
 }
 
-/// The aspect in a phial with this custom data.
 fn aspect_in(data: &HashMap<String, String>) -> Option<Aspect> {
     Aspect::from_key(data.get(ASPECT)?)
 }
@@ -42,26 +36,22 @@ fn data_of(aspect: Aspect) -> HashMap<String, String> {
     [(ASPECT.to_string(), aspect.key().to_string())].into()
 }
 
-/// One phial of this aspect.
 fn phial(filled: ItemKey, aspect: Aspect) -> Option<ItemStack> {
     let mut stack = ItemStack::new(filled, 1)?;
     bridge::set_custom_data(&mut stack, &data_of(aspect), None);
     Some(stack)
 }
 
-/// What a phial can be filled with from something that holds this.
 fn dose(contents: Option<(Aspect, i32)>) -> Option<Aspect> {
     contents
         .filter(|(_, amount)| *amount >= DOSE)
         .map(|(aspect, _)| aspect)
 }
 
-/// Whether a whole phial of `aspect` goes into a jar that holds this: the jar itself would also take a part.
 fn has_room(contents: Option<(Aspect, i32)>, aspect: Aspect) -> bool {
     contents.is_none_or(|(inside, amount)| inside == aspect && amount <= CAPACITY - DOSE)
 }
 
-/// Whether one more item fits: `alike` are the sizes of the stacks it could join.
 fn fits(used_slots: usize, mut alike: impl Iterator<Item = u32>) -> bool {
     used_slots < SLOTS || alike.any(|count| count < MAX_STACK)
 }
@@ -79,7 +69,6 @@ fn has_space(host: &dyn Host, player: PlayerRef, stack: &ItemStack) -> bool {
     fits(main().count(), alike)
 }
 
-/// Into the player's inventory, or out of the block when that is full.
 fn hand_over(game: &mut Game, player: PlayerRef, pos: [i32; 3], stack: ItemStack) {
     let level = game.level;
     let done = if has_space(&*game.host, player, &stack) {
@@ -100,14 +89,12 @@ fn swim_sound(game: &mut Game, player: PlayerRef) {
     }
 }
 
-/// The game in the level of a click, and who clicked.
 fn clicked<'a>(host: &'a mut dyn ServerHost, click: &BlockClick) -> Option<(Game<'a>, PlayerRef)> {
     let level = host.level(click.dimension.key().id())?;
     let player = host.player(click.player)?;
     Some((Game::at(host, level), player))
 }
 
-/// `ItemEssence#onItemUseFirst` with an empty phial. None when nothing was taken.
 fn fill(host: &mut dyn ServerHost, click: &BlockClick, filled: ItemKey) -> Option<()> {
     let (mut game, player) = clicked(host, click)?;
     let pos = click.pos;
@@ -127,14 +114,13 @@ fn fill(host: &mut dyn ServerHost, click: &BlockClick, filled: ItemKey) -> Optio
     if !taken {
         return None;
     }
-    // Before the empty one goes: its slot, even with the last one in it, is not free for the filled one.
+
     hand_over(&mut game, player, pos, stack);
     use_one(game.host, player, click.hand);
     swim_sound(&mut game, player);
     Some(())
 }
 
-/// The same with a filled one: no glass phial comes back. None when nothing was poured.
 fn pour(host: &mut dyn ServerHost, click: &BlockClick, aspect: Aspect) -> Option<()> {
     let (mut game, player) = clicked(host, click)?;
     let jar = warded_jar::get(&mut game, click.pos)?;
@@ -147,7 +133,6 @@ fn pour(host: &mut dyn ServerHost, click: &BlockClick, aspect: Aspect) -> Option
     Some(())
 }
 
-/// Ends a click on one of these blocks on both sides, whatever came of it: else the off hand would be used after it.
 fn ends_on(host: &HostSide<'_>, pos: [i32; 3], blocks: &[&str]) -> Option<InteractionResult> {
     let host: &dyn Host = match host {
         HostSide::Server(host) => &**host,
@@ -209,7 +194,6 @@ impl ItemPart for EssentiaPhial {
     }
 }
 
-/// What the aspect inside stands for; none without one.
 fn tooltip_line(data: &HashMap<String, String>) -> Option<&'static str> {
     aspect_in(data).map(Aspect::meaning)
 }

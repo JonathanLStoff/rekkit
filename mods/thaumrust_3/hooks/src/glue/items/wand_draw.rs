@@ -1,8 +1,3 @@
-//! What the held wands look like: the scorch of the Wand of Fire, the bolts of the Wand of Lightning, and the beam and
-//! the cracks of the Wand of Excavation. What they do is in `attack_wands` and `world_wands`.
-//!
-//! A client knows only of its own player that it uses something, so the server tells everyone near, each held tick.
-
 use super::attack_wands::{LIGHTNING_RANGE, pointed};
 use super::world_wands::{aim_at, block_hit, look_hit};
 use crate::glue::client::glow::{self, Glow};
@@ -20,9 +15,8 @@ use tc::render::lightning::{Bolt, Strip};
 
 type Vec3 = [f64; 3];
 
-/// How far off a player's stream is drawn, as the beam's on fancy graphics.
 const SIGHT: f64 = 50.0;
-/// The ticks a stream goes on without a word from the server.
+
 const PATIENCE: i32 = 10;
 
 static WORDS: OnceLock<ToClient<Word>> = OnceLock::new();
@@ -54,7 +48,6 @@ pub fn register(r: &mut dyn Registrar) {
     let _ = WORDS.set(words);
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     cracks().clear();
 }
@@ -76,7 +69,6 @@ impl Kind {
     }
 }
 
-/// What the server tells of a player: the wand in use, or that it rests, and what the lightning hits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Word {
     user: u32,
@@ -85,7 +77,7 @@ struct Word {
 }
 
 const WORD_BYTES: usize = 9;
-/// No entity has this id.
+
 const NOTHING: u32 = u32::MAX;
 
 impl Word {
@@ -102,7 +94,6 @@ impl Word {
         bytes
     }
 
-    /// What is missing from a word that is too short reads as nothing.
     fn unpack(bytes: &[u8]) -> Self {
         let number = |at: usize| {
             let part = bytes.get(at..at + 4).and_then(|part| part.try_into().ok());
@@ -135,9 +126,6 @@ impl PayloadCodec for Word {
     }
 }
 
-// The server's side.
-
-/// A second part on each of the three wands, beside the one that does its work.
 struct Held(Kind);
 
 #[mod_api::horizon_part]
@@ -170,7 +158,7 @@ impl ItemPart for Held {
             return;
         };
         tell(host, player, None, None);
-        // The digging goes on where it was after a pull that ran its whole time.
+
         if self.0 == Kind::Excavation && event.time_left > 0 {
             let crack = cracks().remove(&player.uuid());
             show(host, player, crack.and_then(|mut crack| crack.clear()));
@@ -201,16 +189,14 @@ fn tell(host: &mut dyn ServerHost, player: PlayerRef, kind: Option<Kind>, target
     }
 }
 
-/// How far a player has dug, for the cracks: the same sum as in `excavation::Digs`, which keeps its own to itself.
 #[derive(Debug, Default)]
 struct Crack {
     pos: Option<[i32; 3]>,
     sum: f32,
-    /// The stage the clients show, from 0 to 9.
+
     shown: Option<i32>,
 }
 
-/// A block and the stage of its cracks; `OFF` takes them off.
 type Mark = ([i32; 3], i32);
 const OFF: i32 = -1;
 
@@ -220,7 +206,6 @@ impl Crack {
         last.shown.and(last.pos).map(|pos| (pos, OFF))
     }
 
-    /// One held tick (`ItemWandExcavation#onUsingItemTick`). Gives what the clients must hear, if anything.
     fn dig(&mut self, aim: Option<Aim>) -> Option<Mark> {
         let Some(aim) = aim else {
             return self.clear();
@@ -248,7 +233,6 @@ fn show(host: &mut dyn ServerHost, player: PlayerRef, mark: Option<Mark>) {
     if let Some((pos, stage)) = mark
         && let Some(level) = player.entity().level(&*host)
     {
-        // Not the player's own id: the game does not send players the cracks they make themselves.
         let breaker = i32::MIN.wrapping_add(player.entity().id().cast_signed());
         level.set_break_progress(host, breaker, pos, stage);
     }
@@ -260,13 +244,9 @@ fn aim(host: &mut dyn ServerHost, player: PlayerRef, potency: u32) -> Option<Aim
     aim_at(host, level, player, pos, potency)
 }
 
-// Both sides.
-
 fn along(from: Vec3, look: Vec3, far: f64) -> Vec3 {
     std::array::from_fn(|i| from[i] + look[i] * far)
 }
-
-// The client's side: what there is to see.
 
 #[derive(Default)]
 struct Scene {
@@ -277,13 +257,12 @@ struct Scene {
     beams: HashMap<u32, Beam>,
 }
 
-/// A wand in use.
 #[derive(Debug, Clone, Copy)]
 struct Stream {
     kind: Kind,
     target: Option<u32>,
     ticks: i32,
-    /// The ticks since the server's last word.
+
     silent: i32,
 }
 
@@ -304,7 +283,6 @@ impl Scene {
         self.streams.insert(word.user, stream);
     }
 
-    /// The streams that go on this tick, each with its count from 1.
     fn running(&mut self) -> Vec<(u32, Stream)> {
         self.streams.retain(|_, stream| {
             stream.silent += 1;
@@ -315,12 +293,11 @@ impl Scene {
     }
 }
 
-/// `client_tick_post`.
 pub fn client_tick(host: &mut dyn ClientHost) {
     if host.is_paused() {
         return;
     }
-    // Taken out, so that no lock is held over a call of the host.
+
     let mut now = std::mem::take(&mut *scene());
     if host.local_player().is_none() {
         return;
@@ -348,7 +325,6 @@ pub fn client_tick(host: &mut dyn ClientHost) {
     *scene() = now;
 }
 
-/// One tick of a player's stream; `None` if the player is not to be seen.
 fn stream_tick(
     host: &mut dyn ClientHost,
     scene: &mut Scene,
@@ -412,7 +388,6 @@ fn lowered([x, y, z]: Vec3, by: f64) -> Vec3 {
     [x, y - by, z]
 }
 
-/// The place beside the eyes, or for another player the chest, where the streams start.
 fn hand(host: &dyn ClientHost, user: EntityRef) -> Option<Vec3> {
     let mine = host.local_player().is_some_and(|me| me.entity() == user);
     let middle = if mine {
@@ -431,7 +406,6 @@ fn beside([x, y, z]: Vec3, yaw: f32) -> Vec3 {
     [x - cos * 0.16, y, z - sin * 0.16]
 }
 
-/// Five where a bolt ends, up to `spread` off.
 fn sparkles(host: &mut dyn ClientHost, at: Vec3, spread: f64) {
     for _ in 0..5 {
         let d: [f32; 8] = particles::draws();
@@ -440,24 +414,21 @@ fn sparkles(host: &mut dyn ClientHost, at: Vec3, spread: f64) {
     }
 }
 
-// Fire (`FXScorch`).
-
-/// The scorches a tick.
 const SCORCHES: usize = 3;
 const FIRE_RANGE: f64 = 17.0;
 const SCORCH_TICKS: i32 = 50;
-/// The most drawn in one view, which all the mods share 4,096 of.
+
 const MOST_SCORCHES: usize = 512;
 
 #[derive(Debug, Clone, Copy)]
 struct Scorch {
     at: Vec3,
     before: Vec3,
-    /// The far place it flies towards.
+
     to: Vec3,
     age: i32,
     base: f32,
-    /// Lava's sprite instead of the flame's.
+
     lava: bool,
 }
 
@@ -474,7 +445,6 @@ impl Scorch {
         }
     }
 
-    /// False once it is out. It stops in a solid block and is soon over.
     fn tick(&mut self, solid: &dyn Fn(Vec3) -> bool, d: [f32; 3]) -> bool {
         self.before = self.at;
         if self.age > 1 && solid(self.at) {
@@ -491,37 +461,31 @@ impl Scorch {
         self.age < SCORCH_TICKS
     }
 
-    /// Half its width in blocks: it grows as it flies.
     fn half(&self) -> f64 {
         let age = self.age as f32 / SCORCH_TICKS as f32;
         f64::from(0.1 * self.base * (age + 0.25) * 2.0)
     }
 
-    /// Blue at first, and then in the colours of its sprite.
     fn rgb(&self) -> [f32; 3] {
         let warm = (self.age as f32 * 9.0 / SCORCH_TICKS as f32).min(1.0);
         [warm, warm, 1.0]
     }
 }
 
-// Lightning.
-
 const BOLT_SPEED: i32 = 5;
 const BOLT_MULTIPLIER: f64 = 0.5;
 const BOLT_DURATION: i32 = 6;
-/// How much wider it is than the bolts of `Bolt`: 0.125 to 0.03.
+
 const BOLT_WIDER: f64 = 0.125 / 0.03;
-/// The original's type 2: the wide glow and the narrow core.
+
 const BOLT_COLORS: [[f32; 3]; 2] = [[0.1, 0.1, 0.6], [0.1, 0.1, 1.0]];
-/// The most quads of all bolts in one pass.
+
 const MOST_BOLTS: usize = 1024;
 
-/// The point `part` of the way from `a` to `b`.
 fn between(a: Vec3, b: Vec3, part: f64) -> Vec3 {
     std::array::from_fn(|i| a[i] + (b[i] - a[i]) * part)
 }
 
-/// The strip `wider` times as wide, and a cap at an end as much longer.
 fn widened(strip: &Strip, wider: f64) -> [Vec3; 4] {
     let [a, b, c, d] = strip.corners;
     let (mut to, mut from) = (between(a, d, 0.5), between(b, c, 0.5));
@@ -529,7 +493,7 @@ fn widened(strip: &Strip, wider: f64) -> [Vec3; 4] {
         std::array::from_fn(|i| (edge[i] - middle[i]) * wider)
     };
     let (far, near) = (half(a, to), half(b, from));
-    // The caps are the strips on which the sprite runs out: to 0 on the side that is free.
+
     if strip.uv[0][0] == 0.0 {
         to = between(from, to, wider);
     } else if strip.uv[1][0] == 0.0 {
@@ -543,17 +507,13 @@ fn widened(strip: &Strip, wider: f64) -> [Vec3; 4] {
     ]
 }
 
-// Digging (`FXBeamWand`).
-
-/// 65382.
 const BEAM_RGB: [f32; 3] = [0.0, 1.0, 0.4];
 const BEAM_HALF: f64 = 0.15;
-/// How many times wider the beam is where it hits a block. It runs to a point where it hits none.
+
 const BEAM_END: f64 = 2.0;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Beam {
-    /// The hand and the end, a tick ago and now.
     before: [Vec3; 2],
     now: [Vec3; 2],
     hits: bool,
@@ -574,7 +534,6 @@ impl Beam {
         }
     }
 
-    /// A held tick, after [`Self::tick`]. The original aims first, so its 5 and 4 ticks are one less here.
     fn aim(&mut self, from: Vec3, to: Vec3, hits: bool) {
         self.now = [from, to];
         self.hits = hits;
@@ -582,7 +541,6 @@ impl Beam {
         self.max_age = self.max_age.max(self.age + 3);
     }
 
-    /// False once it is over.
     fn tick(&mut self) -> bool {
         self.before = self.now;
         self.impact = (self.impact - 1).max(0);
@@ -590,43 +548,41 @@ impl Beam {
         self.age <= self.max_age
     }
 
-    /// The hand and the end, between two ticks.
     fn ends(&self, partial: f32) -> [Vec3; 2] {
         [0, 1].map(|end| between(self.before[end], self.now[end], partial.into()))
     }
 
-    /// It shoots out in its first four ticks, 0 to 1.
     fn size(&self, partial: f32) -> f64 {
         (f64::from(self.age as f32 - 1.0 + partial) / 4.0).clamp(0.0, 1.0)
     }
 
-    /// It fades in its last four.
     fn alpha(&self) -> f32 {
         0.4 - (4 - (self.max_age - self.age)).max(0) as f32 * 0.1
     }
 
-    /// Half the size of the flash where it hits, and its frame.
     fn flash(&self) -> Option<(f64, i32)> {
         let half = BEAM_END / 2.0 / f64::from(6 - self.impact);
         (self.hits && self.impact > 0).then_some((half, self.age % FLASH_FRAMES))
     }
 }
 
-// Drawing.
-
 static BOLT_GLOWS: [Glow; 2] = [
     Glow::new("thaumrust_3:wand_bolt_glow", "thaumrust_3:block/bolt_glow"),
     Glow::new("thaumrust_3:wand_bolt_core", "thaumrust_3:block/bolt_core"),
 ];
 static BEAM: Glow = Glow::new("thaumrust_3:wand_beam", "thaumrust_3:block/beam2");
-/// Where the beam hits.
+
 static FLASH: Glow = Glow::new("thaumrust_3:wand_flash", "thaumrust_3:block/wisp_core");
 
-/// The scorches' pipelines and the game's sprites they show. A pipeline reads only the block and item atlases, so our
-/// `assets/minecraft/atlases/blocks.json` adds the two.
 const SCORCH_LOOKS: [(&str, &str); 2] = [
-    ("thaumrust_3:scorch_flame", "minecraft:particle/flame"),
-    ("thaumrust_3:scorch_lava", "minecraft:particle/lava"),
+    (
+        "thaumrust_3:scorch_flame",
+        "thaumrust_3:particle/scorch_flame",
+    ),
+    (
+        "thaumrust_3:scorch_lava",
+        "thaumrust_3:particle/scorch_lava",
+    ),
 ];
 static SCORCH_PIPELINES: Mutex<[Option<RenderPipelineRef>; 2]> = Mutex::new([None; 2]);
 
@@ -634,7 +590,6 @@ fn glows() -> impl Iterator<Item = &'static Glow> {
     BOLT_GLOWS.iter().chain([&BEAM, &FLASH])
 }
 
-/// `register_render_pipelines`.
 pub fn pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     for glow in glows() {
         glow.pipelines(event);
@@ -650,7 +605,6 @@ pub fn pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     }
 }
 
-/// `client_setup` and `client_resources_reloaded`.
 pub fn resources_loaded(host: &dyn ClientHost) {
     for glow in glows() {
         glow.resources_loaded(host);
@@ -669,7 +623,6 @@ pub fn resources_loaded(host: &dyn ClientHost) {
         .unwrap_or_else(PoisonError::into_inner) = found;
 }
 
-/// `submit_custom_geometry`.
 pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
     let scene = scene();
     if scene.scorches.is_empty() && scene.bolts.is_empty() && scene.beams.is_empty() {
@@ -684,7 +637,6 @@ pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
     draw_scorches(event, &scene.scorches, axes);
 }
 
-/// A square that faces the player.
 fn facing(at: Vec3, half: f64, [right, up, _]: [Vec3; 3]) -> [Vec3; 4] {
     [[-1.0, 1.0], [-1.0, -1.0], [1.0, -1.0], [1.0, 1.0]]
         .map(|[x, y]| [0, 1, 2].map(|i| at[i] + (right[i] * x + up[i] * y) * half))
@@ -744,7 +696,7 @@ fn draw_scorches(event: &mut SubmitCustomGeometryEvent<'_>, scorches: &[Scorch],
         .lock()
         .unwrap_or_else(PoisonError::into_inner);
     let mut sprites = [Vec::new(), Vec::new()];
-    // The newest, if there are too many.
+
     for scorch in scorches.iter().rev().take(MOST_SCORCHES) {
         let at = between(scorch.before, scorch.at, partial);
         let corners = facing(at, scorch.half(), axes);
@@ -828,7 +780,7 @@ mod tests {
     #[test]
     fn cracks_grow_and_go_with_the_block() {
         let mut crack = Crack::default();
-        // The first tick only marks the block, the second starts at 0.
+
         assert_eq!(crack.dig(aim(1, Some(3.0), 1.0)), None);
         assert_eq!(crack.dig(aim(1, Some(3.0), 1.0)), None);
         assert_eq!(crack.dig(aim(1, Some(3.0), 1.0)), Some(([0, 0, 1], 3)));
@@ -850,7 +802,7 @@ mod tests {
         assert_eq!(started().dig(None), off);
         assert_eq!(started().dig(aim(2, Some(10.0), 1.0)), off);
         assert_eq!(started().clear(), off);
-        // Bedrock does not take the last block's place, and never cracks.
+
         assert_eq!(started().dig(aim(2, None, 0.1)), None);
         assert_eq!(Crack::default().dig(aim(2, None, 0.1)), None);
     }
@@ -884,7 +836,6 @@ mod tests {
 
     #[test]
     fn the_hand_is_right_of_the_eyes() {
-        // Yaw 0 looks along +z, with -x to the right.
         assert!(far(beside([0.0; 3], 0.0), [-0.16, 0.0, 0.0]) < 1e-9);
         assert!(far(beside([0.0; 3], 90.0), [0.0, 0.0, -0.16]) < 1e-6);
     }

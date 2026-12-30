@@ -1,9 +1,3 @@
-//! The tallow golem's work at an alembic: it fills glass phials from the alembics around its crucible, pours them into
-//! marked jars or puts them in marked containers, and fetches new glass phials from marked containers.
-//!
-//! The tick fills, pours, puts and takes; the goals only walk, or keep the golem standing. What to do next is
-//! [`plan`], which asks the world only through [`Look`]. Its slot holds the glass phials, its hands the filled ones.
-
 use super::body;
 use super::errand::{
     Errand, GoTo, Notes, StayAt, home_container, left_over, stands_still, takeable,
@@ -23,43 +17,38 @@ use tc::warded_jar::{ASPECT, CAPACITY, Jar};
 
 const EMPTY: &str = "thaumrust_3:glass_phial";
 const FILLED: &str = "thaumrust_3:essentia_phial";
-/// What one phial holds.
+
 const DOSE: i32 = 8;
 
-/// How near it stands to the middle of its alembic to empty it, squared.
 const HOME_REACH_SQ: f64 = 6.0;
-/// Containers further than this (squared) are out of reach without a look into them.
+
 const MAYBE_IN_REACH_SQ: f64 = 9.0;
 const FILL_VOLUME: f32 = 0.25;
 const POUR_VOLUME: f32 = 0.15;
 
-/// The sides of the crucible in the order it looks for alembics.
 const AROUND: [Side; 4] = [Side::North, Side::South, Side::West, Side::East];
 
 pub fn register(r: &mut dyn Registrar) {
     r.entity_part(&body::entity_id(GolemKind::Tallow), EssenceCarrier);
 }
 
-/// `entity_leave_level`.
 pub fn left(event: &EntityLeaveLevelEvent<'_>) {
     NOTES.left(event);
 }
 
 static NOTES: Notes<Errand> = Notes::new();
 
-// What to do.
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Plan {
     Nothing,
     Walk(Pos),
-    /// Fill a phial at this alembic.
+
     Fill(Pos, Aspect),
-    /// Pour the filled phials into this jar.
+
     Pour(Pos, Aspect),
-    /// Put the load in this container.
+
     Put(Marked),
-    /// Take glass phials.
+
     Take {
         from: Marked,
         slot: usize,
@@ -67,15 +56,13 @@ enum Plan {
     },
 }
 
-/// What a golem asks the world.
 trait Look {
-    /// The crucible its alembic at `home` hangs on; None without an alembic there.
     fn crucible(&mut self, home: Pos) -> Option<Pos>;
     fn alembic(&mut self, pos: Pos) -> Option<Alembic>;
     fn jar(&mut self, pos: Pos) -> Option<Jar>;
-    /// Whether this container takes any of the golem's load.
+
     fn fits(&mut self, to: Marked) -> bool;
-    /// The slots this container shows on that side.
+
     fn slots(&mut self, from: Marked) -> Vec<Option<CoreStack>>;
 }
 
@@ -83,13 +70,12 @@ struct View<'a> {
     golem: &'a GolemState,
     at: [f64; 3],
     markers: &'a [Marker],
-    /// Where it is walking to: it keeps to that while it is of use.
+
     going: Option<Pos>,
-    /// Whether it stands still, and so may use its hands.
+
     still: bool,
 }
 
-/// The next thing, in the order of the original's goals.
 fn plan(view: &View<'_>, look: &mut impl Look) -> Plan {
     let golem = view.golem;
     if golem.tallow_job != TallowJob::Alembic {
@@ -127,12 +113,10 @@ fn plan(view: &View<'_>, look: &mut impl Look) -> Plan {
     container_away(view, |from| offer(from).is_some()).map_or(Plan::Nothing, Plan::Walk)
 }
 
-/// What is in its slot.
 fn held(golem: &GolemState) -> Option<&CoreStack> {
     golem.filter().first()?.as_ref()
 }
 
-/// The aspect in a stack of filled phials.
 fn aspect_in(stack: &CoreStack) -> Option<Aspect> {
     if stack.item_id != FILLED {
         return None;
@@ -141,7 +125,6 @@ fn aspect_in(stack: &CoreStack) -> Option<Aspect> {
     Aspect::from_key(data.get(ASPECT)?)
 }
 
-/// An alembic around its crucible with a whole phial of what it may add to its load.
 fn fill(view: &View<'_>, look: &mut impl Look) -> Option<Plan> {
     let golem = view.golem;
     held(golem).filter(|phials| phials.item_id == EMPTY && phials.count > 0)?;
@@ -161,7 +144,6 @@ fn fill(view: &View<'_>, look: &mut impl Look) -> Option<Plan> {
     })
 }
 
-/// Pours into a marked jar in reach, or walks to one. Jars that have the aspect come before empty ones.
 fn to_jar(view: &View<'_>, aspect: Aspect, look: &mut impl Look) -> Option<Plan> {
     let golem = view.golem;
     let mut best = |found: Vec<Marked>| {
@@ -185,7 +167,6 @@ fn to_jar(view: &View<'_>, aspect: Aspect, look: &mut impl Look) -> Option<Plan>
     best(away).map(Plan::Walk)
 }
 
-/// How many whole phials of `aspect` go into a jar that holds this.
 fn doses_into(contents: Option<(Aspect, i32)>, aspect: Aspect) -> u32 {
     let amount = match contents {
         Some((inside, _)) if inside != aspect => return 0,
@@ -195,7 +176,6 @@ fn doses_into(contents: Option<(Aspect, i32)>, aspect: Aspect) -> u32 {
     u32::try_from((CAPACITY - amount) / DOSE).unwrap_or(0)
 }
 
-/// First the place it is on its way to, then the nearest.
 fn by_way(view: &View<'_>, a: Pos, b: Pos) -> std::cmp::Ordering {
     let other = |pos: Pos| view.going != Some(pos);
     let away = |pos: Pos| marker::middle_sq(view.at, pos);
@@ -208,7 +188,6 @@ fn walk_range(golem: &GolemState) -> f64 {
     marker::walk_range(perceptive, golem.accessories.has(Accessory::Spectacles))
 }
 
-/// The marked container in reach that is of use. A nearer one that is not does not hide it.
 fn container_beside(view: &View<'_>, mut of_use: impl FnMut(Marked) -> bool) -> Option<Marked> {
     if !view.still {
         return None;
@@ -229,7 +208,6 @@ fn container_beside(view: &View<'_>, mut of_use: impl FnMut(Marked) -> bool) -> 
     beside.first().copied()
 }
 
-/// The marked container to walk to.
 fn container_away(view: &View<'_>, mut of_use: impl FnMut(Marked) -> bool) -> Option<Pos> {
     let golem = view.golem;
     let range = marker::container_range(golem.core == Core::Perception);
@@ -240,8 +218,6 @@ fn container_away(view: &View<'_>, mut of_use: impl FnMut(Marked) -> bool) -> Op
     let to = found.into_iter().find(|to| of_use(*to));
     to.map(|to| to.pos)
 }
-
-// Each tick.
 
 struct EssenceCarrier;
 
@@ -283,7 +259,6 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
     }
 }
 
-/// Does what it can from where it stands; else answers where to walk.
 fn work(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef) -> Option<Pos> {
     if entity.is_alive(host) != Some(true) {
         return None;
@@ -375,7 +350,6 @@ impl Look for Eyes<'_> {
     }
 }
 
-/// None when nothing was filled.
 fn fill_phial(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -383,7 +357,6 @@ fn fill_phial(
     pos: Pos,
     aspect: Aspect,
 ) -> Option<()> {
-    // Made first: what is taken out must have somewhere to go.
     let filled = host.item_key(&Identifier::parse(FILLED).ok()?)?;
     let mut phial = ItemStack::new(filled, 1)?;
     let data = [(ASPECT.to_string(), aspect.key().to_string())].into();
@@ -395,7 +368,6 @@ fn fill_phial(
     body::update(host, entity, |golem| filled_one(golem, phial))
 }
 
-/// A glass phial out of its slot, a filled one into its hands.
 fn filled_one(golem: &mut GolemState, phial: CoreStack) {
     let glass = held(golem).cloned().and_then(|held| {
         let left = held.count.saturating_sub(1);
@@ -408,7 +380,6 @@ fn filled_one(golem: &mut GolemState, phial: CoreStack) {
     }
 }
 
-/// None when nothing was poured.
 fn pour(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -441,7 +412,6 @@ fn put(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef, to: Marked
     }
 }
 
-/// Keeps this many of what it carries.
 fn keep(host: &mut dyn ServerHost, entity: EntityRef, count: u32) {
     body::update(host, entity, |golem| {
         golem.carried = golem.carried.take().and_then(|load| left_over(load, count));
@@ -462,7 +432,7 @@ fn take(
         return;
     }
     let taken = CoreStack::new(EMPTY, count);
-    // Once through the engine's stack, for the item's own stack size.
+
     let sized = body::engine_stack(host, entity, &taken)
         .and_then(|stack| body::core_stack(host, entity, &stack));
     body::update(host, entity, |golem| {
@@ -484,7 +454,6 @@ mod tests {
     use rekkit_core::grid::BlockPos;
     use tc::marker::Neighbours;
 
-    /// It stands north of its alembic, which hangs on the crucible south of that.
     const HOME: [f64; 3] = [0.5, 64.0, 0.5];
     const ALEMBIC: Pos = [0, 64, 1];
     const CRUCIBLE: Pos = [0, 64, 2];
@@ -543,7 +512,6 @@ mod tests {
         golem
     }
 
-    /// A marker at `x` with what lies west of it.
     fn marker(x: i32, near: Neighbours) -> Marker {
         let pos = [x, 64, 0];
         Marker {
@@ -620,7 +588,7 @@ mod tests {
         ] {
             assert_eq!(next(&other, HOME[0], &[], &mut world), Plan::Nothing);
         }
-        // Out of reach of its alembic.
+
         assert_eq!(next(&golem(3, None), 4.5, &[], &mut world), Plan::Nothing);
     }
 
@@ -680,7 +648,7 @@ mod tests {
         let load = golem(0, Some(filled(Aspect::Fire, 2)));
         let walk = |x| Plan::Walk([x, 64, 0]);
         assert_eq!(next(&load, HOME[0], &markers, &mut world), walk(9));
-        // 57 leaves no room for a whole phial.
+
         world.jars[1].1 = Jar::holding(Aspect::Fire, 57);
         assert_eq!(next(&load, HOME[0], &markers, &mut world), walk(5));
         let pour = Plan::Pour([5, 64, 0], Aspect::Fire);

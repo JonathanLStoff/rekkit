@@ -1,5 +1,3 @@
-//! Glue for the bolts (`FXLightningBolt`): `add` starts one, and a wisp's zaps are started here.
-
 use super::glow::{self, Glow};
 use super::particles;
 use crate::glue::net_effects;
@@ -7,25 +5,22 @@ use mod_api::*;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use tc::render::lightning::{Bolt, DURATION};
 
-/// How far a bolt's start is seen, on fancy graphics; the engine has no fast ones.
 const SIGHT: f64 = 100.0;
-/// The most quads of all bolts in one pass: with both passes, half of what the mods share in a view.
+
 const MOST_QUADS: usize = 1024;
-/// `ClientProxy#bolt`.
+
 const WISP_SPEED: i32 = 4;
 const WISP_MULTIPLIER: f64 = 0.4;
 
 static GLOW: Glow = Glow::new("thaumrust_3:bolt_glow", "thaumrust_3:block/bolt_glow");
 static CORE: Glow = Glow::new("thaumrust_3:bolt_core", "thaumrust_3:block/bolt_core");
 
-/// The colours of its wide glow and its narrow core.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Colors {
     pub glow: [f32; 3],
     pub core: [f32; 3],
 }
 
-/// The original's type 0.
 pub const VIOLET: Colors = Colors {
     glow: [0.6, 0.3, 0.6],
     core: [1.0, 0.6, 1.0],
@@ -44,7 +39,6 @@ fn flying() -> MutexGuard<'static, Flying> {
     FLYING.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Starts a bolt. It runs from `from` to `to`, `speed` thirds of a block a tick, straying by `multiplier`.
 pub fn add(
     host: &dyn ClientHost,
     from: [f64; 3],
@@ -69,7 +63,6 @@ pub fn add(
     flying.bolts.push((bolt, colors));
 }
 
-/// `client_tick_post`. Nothing moves while the game is paused.
 pub fn client_tick(host: &dyn ClientHost) {
     if host.is_paused() {
         return;
@@ -85,19 +78,16 @@ pub fn client_tick(host: &dyn ClientHost) {
     }
 }
 
-/// `register_render_pipelines`.
 pub fn pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     GLOW.pipelines(event);
     CORE.pipelines(event);
 }
 
-/// `client_setup` and `client_resources_reloaded`.
 pub fn resources_loaded(host: &dyn ClientHost) {
     GLOW.resources_loaded(host);
     CORE.resources_loaded(host);
 }
 
-/// `submit_custom_geometry`.
 pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
     let flying = flying();
     if flying.bolts.is_empty() {

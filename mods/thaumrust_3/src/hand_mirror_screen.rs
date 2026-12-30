@@ -1,32 +1,25 @@
-//! Hand mirror screen (`GuiHandMirror`, `ContainerHandMirror`): one slot that sends what is put in it to the
-//! linked mirror. What cannot go stays, and comes back on closing. The price is in `magic_mirror::transport`.
-
 pub const ITEM: &str = "thaumrust_3:magic_hand_mirror";
 pub const MENU: &str = "thaumrust_3:magic_hand_mirror";
 pub const SHEET: &str = "thaumrust_3:gui/guihandmirror";
 pub const SIZE: [f32; 2] = [176.0, 166.0];
 pub const SLOT: [f32; 2] = [80.0, 24.0];
-/// The first of the player's own slots.
+
 pub const INVENTORY: [f32; 2] = [8.0, 84.0];
 
-/// What the screen does next.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Step<T> {
     Nothing,
-    /// The mirror was put in its own screen.
+
     Close,
-    /// Try to send this, whole.
+
     Send(T),
 }
 
-/// One open screen; `T` is a stack.
 #[derive(Clone, Debug)]
 pub struct HandMirror<T> {
-    /// The mirror that was used, as it is now.
     pub mirror: T,
     pub input: Option<T>,
-    /// What the slot held at the last try. The original tries once for each change of the slot, so that a stack
-    /// it lacked the vis for does not leave by itself later.
+
     tried: Option<T>,
 }
 
@@ -50,7 +43,6 @@ impl<T: Clone + PartialEq> HandMirror<T> {
         self.input.clone().map_or(Step::Nothing, Step::Send)
     }
 
-    /// `sent` is at the other mirror. False if the slot no longer holds it.
     pub fn gone(&mut self, sent: &T) -> bool {
         let same = self.input.as_ref() == Some(sent);
         if same {
@@ -61,7 +53,6 @@ impl<T: Clone + PartialEq> HandMirror<T> {
     }
 }
 
-/// How many of `amount` fit on `held` in a slot that takes `limit`.
 pub fn fitting(held: u32, limit: u32, amount: u32) -> u32 {
     amount.min(limit.saturating_sub(held))
 }
@@ -91,7 +82,7 @@ mod tests {
             assert_eq!(screen.step(), Step::Send(("stone", 64)));
             assert!(screen.gone(&("stone", 64)));
             assert_eq!(screen.input, None);
-            // The same again, before the empty slot was looked at.
+
             screen.input = Some(("stone", 64));
         }
     }
@@ -114,7 +105,7 @@ mod tests {
         assert_eq!(with(MIRROR).step(), Step::Close);
         let other = ("mirror to 4,5,6", 1);
         assert_eq!(with(other).step(), Step::Send(other));
-        // Also after it lost its link.
+
         let mut screen = with(("mirror", 1));
         screen.mirror = ("mirror", 1);
         assert_eq!(screen.step(), Step::Close);

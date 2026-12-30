@@ -1,5 +1,3 @@
-//! The sound of the crystal blocks (BlockCrystal:24).
-
 use super::step_sound::StepSound;
 use mod_api::*;
 use tc::{crystal_capacitor, crystal_cluster, crystal_core};
@@ -13,7 +11,6 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// The original's one crystal block: the clusters, the core and the capacitor.
 fn blocks() -> impl Iterator<Item = &'static str> {
     let others = [crystal_core::BLOCK, crystal_capacitor::BLOCK];
     crystal_cluster::BLOCKS.into_iter().chain(others)

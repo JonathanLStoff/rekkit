@@ -1,7 +1,3 @@
-//! The 16 warded stones (`BlockWarded`, `BlockWardedItem`): their colours' names and the creative tab. Owner,
-//! breaking, coming back and the wand are the rules of all warded blocks, in [`crate::warding`].
-
-/// The stones without the namespace, each with its tooltip line, in the original's order (black is 0).
 pub const STONES: [(&str, &str); 16] = [
     ("black_warded_stone", "Black"),
     ("red_warded_stone", "Red"),
@@ -21,7 +17,6 @@ pub const STONES: [(&str, &str); 16] = [
     ("white_warded_stone", "White"),
 ];
 
-/// Whether the stones are taken out of that creative tab: they are only in it while wards are enforced.
 pub fn hidden_in(tab: &str, enforced: bool) -> bool {
     !enforced && ["thaumrust_3:thaumrust_3", "minecraft:search"].contains(&tab)
 }
@@ -50,7 +45,6 @@ mod tests {
         assert_eq!(ours[..], warded);
     }
 
-    /// `BlockWardedItem.colors`, in the order of the stones.
     #[test]
     fn stones_have_the_originals_colours() {
         let colours = [
@@ -64,7 +58,6 @@ mod tests {
         }
     }
 
-    /// `setResistance(999)`, times 3 when set and through 5 when asked for in 1.4.7.
     #[test]
     fn stones_resist_explosions_like_the_original() {
         let resistance = 999.0 * 3.0 / 5.0;

@@ -1,8 +1,3 @@
-//! The wizard's look: the vanilla villager body in `wizard.png`. Nothing to register: the engine draws
-//! `textures/entity/villager/profession/wizard.png` over the biome's skin for our profession by itself. The
-//! skin is opaque on every part of the 1.4.7 body, so no robe shows through, and `"hat": "full"` in its
-//! `.mcmeta` hides the biome's head and hat. The tests keep both so.
-
 use mod_api::*;
 
 pub fn register(_r: &mut dyn Registrar) {}
@@ -22,9 +17,6 @@ mod tests {
     const SKIN_META: &[u8] =
         content!("assets/thaumrust_3/textures/entity/villager/profession/wizard.png.mcmeta");
 
-    /// FNV-1a of the skin file that was compared with the original's pixel by pixel: the same and opaque
-    /// everywhere but the hat (32,0 32x18) and its rim (30,47 34x17), which the original body does not have.
-    /// Compare again before changing this.
     const COMPARED_SKIN: u64 = 0x6a32_17e7_cc39_8768;
 
     fn fnv1a(bytes: &[u8]) -> u64 {

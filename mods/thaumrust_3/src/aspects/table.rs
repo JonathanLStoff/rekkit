@@ -1,39 +1,3 @@
-//! The object to aspects table (`ThaumcraftApi#registerObjectTag` and
-//! `#registerComplexObjectTag`), read from `data/thaumrust_3/item_aspects/*.json`.
-//!
-//! A file is a list of entries:
-//!
-//! ```json
-//! [
-//!   { "item": "minecraft:stone", "aspects": { "rock": 1 } },
-//!   { "item": ["minecraft:fern", "minecraft:dead_bush"], "aspects": { "plant": 1 } },
-//!   { "tag": "minecraft:planks", "aspects": { "wood": 1 } },
-//!   { "item": "minecraft:potion",
-//!     "components": { "minecraft:potion_contents": { "potion": "minecraft:water" } },
-//!     "aspects": { "water": 1 } },
-//!   { "item": "minecraft:melon", "complex": true,
-//!     "aspects": { "crop": 4 }, "remove": { "life": 5 } },
-//!   { "item": "thaumrust_3:thaumonomicon", "from": "minecraft:bookshelf",
-//!     "aspects": { "magic": 4 }, "merge": { "knowledge": 8 } }
-//! ]
-//! ```
-//!
-//! - `item` or `tag`, exactly one: an id, or a list of ids that get the same
-//!   entry each. No `#` before a tag.
-//! - `components`: only stacks whose components contain these values. Fields
-//!   the entry leaves out do not matter.
-//! - `from`: start from the aspects of this item, `new ObjectTags(id, meta)`.
-//! - `remove`, `aspects` and `merge`: `ObjectTags#remove`, `#add` and `#merge`,
-//!   done in this order. Aspects by [`Aspect::key`], amounts from 1 up.
-//! - `complex`: true for `registerComplexObjectTag`. What the item's recipes
-//!   give is added.
-//!
-//! An item's own entry (the original's exact damage) wins over a tag's (any
-//! damage), and one with components over one without. Of entries for the same
-//! thing a plain one wins over a complex one, the last plain one over those
-//! before it, and the first complex one over those after it. So the order of
-//! the files matters only when two of them have the same kind for one thing.
-
 use std::collections::{BTreeMap, HashMap};
 use std::num::NonZeroU16;
 
@@ -43,11 +7,8 @@ use serde_json::Value;
 use super::aspect::Aspect;
 use super::list::AspectList;
 
-/// The most aspects an entry keeps.
 pub const MAX_ASPECTS: usize = 5;
 
-/// `ThaumcraftApiHelper#cullTags`: while there are more than five aspects the
-/// smallest goes, of equal ones the lowest id. Amounts of 0 go first of all.
 pub fn cull(mut list: AspectList) -> AspectList {
     let zeros: Vec<_> = list.iter().filter(|&(_, n)| n == 0).collect();
     for (aspect, amount) in zeros {
@@ -62,16 +23,14 @@ pub fn cull(mut list: AspectList) -> AspectList {
     list
 }
 
-/// The item a look-up is about.
 #[derive(Debug, Clone, Copy)]
 pub struct Item<'a> {
     pub id: &'a str,
-    /// Its components by id, as a JSON object; null for none.
+
     pub components: &'a Value,
 }
 
 impl<'a> Item<'a> {
-    /// An item without components.
     pub fn plain(id: &'a str) -> Self {
         Self {
             id,
@@ -80,13 +39,9 @@ impl<'a> Item<'a> {
     }
 }
 
-/// What the table has to ask the game.
 pub trait Facts {
     fn in_tag(&self, item: &str, tag: &str) -> bool;
 
-    /// The aspects worked out from the item's recipes alone, without its own
-    /// entry (`generateTagsFromRecipes`). It may look ingredients up in the
-    /// table, and has to stop at an item it is already working on.
     fn derived(&self, _item: Item<'_>) -> Option<AspectList> {
         None
     }
@@ -138,8 +93,6 @@ fn amounts(from: Amounts) -> Result<Vec<(Aspect, i32)>, String> {
         .collect()
 }
 
-/// Whether `value` has everything in `wanted`. NBT has no booleans, so true is
-/// also 1.
 fn contains(value: &Value, wanted: &Value) -> bool {
     fn number(v: &Value) -> Option<f64> {
         v.as_f64()
@@ -166,28 +119,24 @@ impl Entry {
     }
 }
 
-/// The best match: the most components, then the last one.
 fn best<'t>(entries: impl Iterator<Item = &'t Entry>, item: Item<'_>) -> Option<&'t Entry> {
     entries
         .filter(|e| e.matches(item))
         .max_by_key(|e| e.components.len())
 }
 
-/// Puts an entry in, by the original's rules for one that is there already.
 fn put(entries: &mut Vec<Entry>, new: Entry) {
     match entries.iter_mut().find(|e| e.components == new.components) {
-        // `registerComplexObjectTag` merges the old amounts into themselves.
         Some(_) if new.complex => {}
         Some(old) => *old = new,
         None => entries.push(new),
     }
 }
 
-/// All entries.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct AspectTable {
     items: HashMap<String, Vec<Entry>>,
-    /// In the order the tags first came in.
+
     tags: Vec<(String, Vec<Entry>)>,
 }
 
@@ -196,7 +145,6 @@ impl AspectTable {
         Self::default()
     }
 
-    /// Adds the entries of one file. With an error in it none are added.
     pub fn load(&mut self, json: &[u8]) -> Result<(), String> {
         let rows: Vec<Row> = serde_json::from_slice(json).map_err(|e| e.to_string())?;
         let mut parsed = Vec::with_capacity(rows.len());
@@ -254,16 +202,10 @@ impl AspectTable {
         })
     }
 
-    /// `ThaumcraftApi#exists`: whether the item has an entry.
     pub fn exists(&self, item: Item<'_>, facts: &dyn Facts) -> bool {
         self.entry(item, facts).is_some()
     }
 
-    /// The aspects of one of the item, at most [`MAX_ASPECTS`]: from its entry,
-    /// or without one from its recipes. None if neither gives any.
-    ///
-    /// What the original adds at look-up for a potion's effects or a filled
-    /// jar is not in it.
     pub fn aspects_of(&self, item: Item<'_>, facts: &dyn Facts) -> Option<AspectList> {
         self.look_up(item, facts, &mut Vec::new())
             .filter(|list| !list.is_empty())
@@ -278,7 +220,7 @@ impl AspectTable {
         let Some(entry) = self.entry(item, facts) else {
             return facts.derived(item).map(cull);
         };
-        // Entries that start from each other end here.
+
         if open.iter().any(|&e| std::ptr::eq(e, entry)) {
             return None;
         }
@@ -313,7 +255,6 @@ mod tests {
     use Aspect::*;
     use serde_json::json;
 
-    /// `*_log` items are in `minecraft:logs`; the recipes of item `0` give `1`.
     struct Game(&'static str, AspectList);
 
     impl Facts for Game {
@@ -410,7 +351,7 @@ mod tests {
         let t = table(&[json!([
             { "item": "a:x", "complex": true, "aspects": { "rock": 2 }, "remove": { "earth": 2 } }
         ])]);
-        // Until something works recipes out there are only the listed ones.
+
         assert_eq!(of(&t, "a:x").amount(Rock), 2);
         for (earth, left) in [(8, 6), (2, 0), (1, -1)] {
             let recipe = Game("a:x", list(&[(Earth, earth), (Rock, 1)]));
@@ -553,7 +494,6 @@ mod tests {
         }
     }
 
-    /// Every file of the mod, also one no other test names.
     #[test]
     fn every_file_of_the_mod_loads() {
         let folder = concat!(

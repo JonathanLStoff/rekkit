@@ -1,9 +1,3 @@
-//! Warded blocks in the world: their saved owner and guests, keys, breaking, coming back, and the casting wand.
-//!
-//! The door, plate, stone and glass modules add their own parts for the rest. They ask [`ward`], [`person`] and
-//! [`enforced`]. All warded blocks have the one block entity made here; a door's halves both carry the record, and
-//! the lower one's counts.
-
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -23,20 +17,17 @@ use tc::warding::{
 const IRON_KEY: &str = "thaumrust_3:iron_arcane_key";
 const GOLD_KEY: &str = "thaumrust_3:gold_arcane_key";
 
-/// Our entries in the block entity's data. A plate also keeps its `setting` there.
 const OWNER: &str = "owner";
 const OWNER_ID: &str = "owner_id";
 const ACCESS: &str = "access";
 const NAME: &str = "name";
 const ID: &str = "id";
-/// Set just before a removal after which the block stays away (`safeToRemove`).
+
 const RELEASED: &str = "released";
 
-/// Blocks that need no special tool, dug faster by a pickaxe and by an axe, with their hardness: how fast a player
-/// digs them says how fast ours go, whose own hardness forbids digging.
 const LIKE_ROCK: (&str, f32) = ("minecraft:packed_ice", 0.5);
 const LIKE_WOOD: (&str, f32) = ("minecraft:oak_planks", 2.0);
-/// Rock that is dug slowly without a pickaxe, any of which will do: the glass.
+
 const NEEDS_PICKAXE: (&str, f32) = ("minecraft:stone", 1.5);
 
 pub fn register(r: &mut dyn Registrar) {
@@ -58,15 +49,12 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// [`enforced`] as of the last tick, for the hook on drops, which cannot reach the config.
 static ENFORCED: AtomicBool = AtomicBool::new(true);
 
-/// Whether warded blocks resist everyone but their owner, on a server.
 pub fn enforced(host: &dyn ServerHost) -> bool {
     config::current(host.config_files()).allow_warded_stone
 }
 
-/// The player as wards know them.
 pub fn person(host: &dyn Host, player: PlayerRef) -> Person {
     Person {
         name: player.entity().name(host).unwrap_or_default(),
@@ -74,7 +62,6 @@ pub fn person(host: &dyn Host, player: PlayerRef) -> Person {
     }
 }
 
-/// Where the record of the warded block at `pos` is: a door's is in its lower half. None if there is no such block.
 fn place(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<(Kind, [i32; 3])> {
     let kind = Kind::of(&level.block(host, pos)?.id(host))?;
     let upper =
@@ -83,7 +70,6 @@ fn place(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<(Kind, [i32;
     Some((kind, if upper { [x, y - 1, z] } else { pos }))
 }
 
-/// The other half of the door at `pos`, if it stands.
 fn other_half(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<[i32; 3]> {
     let (Kind::Door, lower) = place(host, level, pos)? else {
         return None;
@@ -94,14 +80,12 @@ fn other_half(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<[i32; 3
     same.then_some(other)
 }
 
-/// Who may do what with the warded block at `pos`, by either half of a door.
 pub fn ward(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<Ward> {
     let (_, pos) = place(host, level, pos)?;
     let data = host.block_entity(level, pos)?.data(host)?;
     Some(load(&data))
 }
 
-/// Writes the record of the block at `pos`, on both halves of a door.
 fn set_ward(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], ward: &Ward) {
     let other = other_half(host, level, pos);
     for pos in [Some(pos), other].into_iter().flatten() {
@@ -169,7 +153,6 @@ fn load(data: &Compound) -> Ward {
     }
 }
 
-/// Leaves what else is in the data, such as a plate's setting.
 fn store(data: &mut Compound, ward: &Ward) {
     for key in [OWNER, OWNER_ID, ACCESS] {
         data.remove(&key.into());
@@ -191,7 +174,6 @@ fn store(data: &mut Compound, ward: &Ward) {
     data.insert(ACCESS.into(), Tag::List(guests.collect()));
 }
 
-/// Lets the block at `pos`, with the other half of a door, go for good.
 fn release(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
     let other = other_half(host, level, pos);
     for pos in [Some(pos), other].into_iter().flatten() {
@@ -201,20 +183,15 @@ fn release(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
     }
 }
 
-/// A warded block to be put back.
 #[derive(Debug, PartialEq)]
 struct Gone<S> {
     state: S,
     data: Compound,
 }
 
-/// What is known of the warded blocks beside the world.
 struct Wards<S> {
-    /// The data of those that are loaded, by dimension. The engine may drop a block entity before it tells of the
-    /// change, and then gives no data with it.
     records: BTreeMap<(String, [i32; 3]), Compound>,
-    /// What went since the level's last tick. The hook that hears of it runs inside the change, so the tick puts it
-    /// back, as the original does.
+
     gone: Queue<Gone<S>>,
 }
 
@@ -234,12 +211,11 @@ impl<S> Wards<S> {
         self.records.remove(&(dimension.to_string(), pos))
     }
 
-    /// A warded block was taken away, with the data the engine still had of it.
     fn removed(&mut self, dimension: &str, pos: [i32; 3], state: S, data: Option<Compound>) {
         let record = self.forget(dimension, pos);
         let data = data.or(record).unwrap_or_default();
         let released = data.contains_key(&RELEASED.into());
-        // The first that went is the one to come back, not what was put in its place and went as well.
+
         if comes_back(true, released) && !self.gone.contains(dimension, pos) {
             self.gone.push(dimension, pos, Gone { state, data });
         }
@@ -248,12 +224,10 @@ impl<S> Wards<S> {
 
 static WARDS: Mutex<Wards<BlockState>> = Mutex::new(Wards::new());
 
-/// Never held while the world changes: that calls the hooks that write here.
 fn wards() -> MutexGuard<'static, Wards<BlockState>> {
     WARDS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// `block_changed_by`: whatever took a warded block away. This hook alone also hears of `/fill` and `/setblock`.
 pub fn changed(level: &dyn LevelHost, event: &mut BlockChangedByEvent<'_>) {
     let ours = level.state_block(event.old).and_then(Kind::of).is_some();
     if !ours || event.old.block() == event.new.block() {
@@ -264,7 +238,6 @@ pub fn changed(level: &dyn LevelHost, event: &mut BlockChangedByEvent<'_>) {
     wards().removed(event.dimension.key().id(), [x, y, z], event.old, data);
 }
 
-/// `level_tick_post` on a server: puts back what went in this level.
 pub fn tick(host: &mut dyn ServerHost) {
     let enforced = enforced(host);
     ENFORCED.store(enforced, Ordering::Relaxed);
@@ -277,10 +250,9 @@ pub fn tick(host: &mut dyn ServerHost) {
     if !enforced {
         due.clear();
     }
-    // All of them before any neighbour hears of it: half a door would fall at once.
+
     let quiet = BlockUpdateFlags::CLIENTS | BlockUpdateFlags::KNOWN_SHAPE;
     for (pos, block) in &due {
-        // Another warded block put in its place must not come back in turn, or the two would never stop.
         if place(host, level, *pos).is_some() {
             edit(host, level, *pos, |data| {
                 data.insert(RELEASED.into(), Tag::Byte(1));
@@ -305,7 +277,6 @@ pub fn stopped() {
     ENFORCED.store(true, Ordering::Relaxed);
 }
 
-/// `block_drops`: a warded block drops nothing while wards are enforced.
 pub fn block_drops(level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) {
     let ours = level.state_block(event.state).and_then(Kind::of).is_some();
     if ours && ENFORCED.load(Ordering::Relaxed) {
@@ -342,7 +313,6 @@ impl BlockPart for Warded {
         }
     }
 
-    /// A creative player's break is for good; anyone else's does nothing, however fast their tool.
     fn on_destroyed_by_player(
         &self,
         host: &mut dyn ServerHost,
@@ -379,8 +349,6 @@ fn server_progress(host: &mut dyn ServerHost, event: &DestroyProgressEvent) -> O
     Some(dig(kind, false, progress, hardness))
 }
 
-/// The client cannot ask how fast its player digs another block: it goes by the tool alone, and the server's
-/// answer decides.
 fn client_progress(host: &dyn ClientHost, event: &DestroyProgressEvent) -> Option<f32> {
     let kind = Kind::of(&event.state.block().id(host))?;
     if net::client_config(host).allow_warded_stone {
@@ -424,8 +392,6 @@ impl BlockEntityPart for WardedEntity {
     }
 }
 
-/// `right_click_block`: a key takes every click on a block, whatever the block is. The client must know, or it
-/// would show a trapdoor open; the server answers in [`Key`].
 pub fn clicked(host: &HostSide<'_>, event: &mut RightClickBlockEvent<'_>) -> bool {
     let HostSide::Client(host) = host else {
         return false;
@@ -470,7 +436,6 @@ fn purple(line: impl Into<String>) -> Text {
     Text::literal(line.into()).with_style(style)
 }
 
-/// A key used on a block (`ItemKey#onItemUseFirst`). None where it has nothing to do.
 fn use_key(
     host: &mut dyn ServerHost,
     key: Access,
@@ -490,7 +455,6 @@ fn use_key(
         KeyUse::NotLinked => (NOT_LINKED.to_string(), None),
         KeyUse::HasAccess => (HAS_ACCESS.to_string(), None),
         KeyUse::Link => {
-            // A copy, so that a name given to it stays.
             let mut new = stack.clone();
             new.set_count(1).ok()?;
             bridge::set_custom_data(&mut new, &Link::new(pos, lock).to_item(), None);
@@ -509,7 +473,7 @@ fn use_key(
     if let Err(error) = player.tell(host, purple(message)) {
         log::error!("a key's message was not told: {error:?}");
     }
-    // Only a key that did something sounds and is used up.
+
     if let Some(pitch) = pitch {
         let at = click.pos.map(f64::from);
         level.play_sound(host, SOUND, at, SoundSource::Blocks, 1.0, pitch);
@@ -534,7 +498,6 @@ fn use_one(host: &mut dyn ServerHost, player: PlayerRef, hand: Hand) {
     }
 }
 
-/// The casting wand on a warded block (`ItemWandCasting#onItemUseFirst:150-189`), but not on a pressed plate.
 struct TakeBack;
 
 #[mod_api::horizon_part]
@@ -560,7 +523,6 @@ impl ItemPart for TakeBack {
         let item = ItemStack::new(host.item_key(&Identifier::parse(&id).ok()?)?, 1)?;
         release(host, level, click.pos);
         if let Some(other) = other_half(host, level, click.pos) {
-            // Quietly, so that the half that is left does not fall and drop a second door.
             let air = host.block_state_id("minecraft:air")?;
             let quiet = BlockUpdateFlags::CLIENTS | BlockUpdateFlags::KNOWN_SHAPE;
             if let Err(error) = level.set_block(host, other, air, quiet) {
@@ -568,7 +530,7 @@ impl ItemPart for TakeBack {
                 return None;
             }
         }
-        // With the sound and the bits of a broken block, but without its drops: they depend on the option.
+
         if let Err(error) = level.destroy_block(host, click.pos, false, None, false) {
             log::error!("a warded block was not taken: {error:?}");
             return None;
@@ -606,7 +568,6 @@ mod tests {
         data
     }
 
-    /// What comes back, with the name of its owner.
     fn back(wards: &mut Wards<&'static str>) -> Vec<([i32; 3], &'static str, Option<String>)> {
         let gone = wards.gone.take(LEVEL, |_| true);
         gone.into_iter()
@@ -614,7 +575,6 @@ mod tests {
             .collect()
     }
 
-    /// `/setblock`, `/fill`, an explosion, an enderman and a mod give the data; the agent's `setblock` does not.
     #[test]
     fn a_ward_comes_back_with_its_owner_with_and_without_the_engines_data() {
         for state in ["door", "stone", "glass", "plate[setting=1]"] {
@@ -628,7 +588,6 @@ mod tests {
         }
     }
 
-    /// One half goes without its data, and the other falls with it; or a fill takes both.
     #[test]
     fn both_halves_of_a_door_come_back_with_their_owner() {
         for (lower, upper) in [
@@ -654,7 +613,7 @@ mod tests {
             wards.record(LEVEL, LOWER, released(owned_by("Ann")));
             wards.removed(LEVEL, LOWER, "stone", data);
             assert!(back(&mut wards).is_empty());
-            // Its record is gone with it: what is placed there next is not released.
+
             wards.removed(LEVEL, LOWER, "glass", None);
             assert_eq!(back(&mut wards), [(LOWER, "glass", None)]);
         }

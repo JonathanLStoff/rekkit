@@ -1,7 +1,3 @@
-//! The Thaumometer held up in both hands: the still dial, and over it the needle that turns to the nearest aura
-//! node the client knows (`HandheldItemRenderer#renderThaumometer`). It takes the place of the item's own model,
-//! whose needle stands still.
-
 use std::sync::{Mutex, OnceLock, PoisonError};
 use std::time::Instant;
 
@@ -14,18 +10,17 @@ use crate::glue::aura_sync::with_known;
 const DIAL: &str = "thaumrust_3:item/thaumometer";
 const NEEDLE: &str = "thaumrust_3:item/thaumometer_needle";
 const ORIGIN: [f32; 3] = [0.0; 3];
-/// A texel, which is also how thick the item is.
+
 const TEXEL: f32 = 1.0 / 16.0;
 
 static ITEM: OnceLock<ItemKey> = OnceLock::new();
-/// The needle and when it last moved.
+
 static MOVED: Mutex<Option<(Angles, Instant)>> = Mutex::new(None);
 
 pub fn register(r: &mut dyn Registrar) {
     ITEM.get_or_init(|| r.item_key("thaumrust_3:thaumometer"));
 }
 
-/// True when it drew the Thaumometer: the item's own model is then to be left out.
 pub fn render_hand(host: &dyn ClientHost, event: &mut RenderHandEvent<'_, '_>) -> bool {
     let Some(item) = ITEM.get() else {
         return false;
@@ -49,7 +44,6 @@ pub fn render_hand(host: &dyn ClientHost, event: &mut RenderHandEvent<'_, '_>) -
     })
 }
 
-/// The angles to the nearest node; None without one.
 fn goal(host: &dyn ClientHost, tilt: f32, bob: f32) -> Option<Angles> {
     let eye = host.camera()?.position;
     let [yaw, pitch] = host.local_rotation()?;
@@ -59,7 +53,6 @@ fn goal(host: &dyn ClientHost, tilt: f32, bob: f32) -> Option<Angles> {
     Some(aim(node, View { eye, yaw, pitch }, tilt, bob))
 }
 
-/// Moves the needle on for the time since it was last drawn.
 fn moved(goal: Angles) -> Angles {
     let now = Instant::now();
     let mut kept = MOVED.lock().unwrap_or_else(PoisonError::into_inner);
@@ -69,7 +62,6 @@ fn moved(goal: Angles) -> Angles {
     *needle
 }
 
-/// A flat item from 0 to 1, a texel thick towards negative z (`renderItemIn2D`), its picture turned half round.
 fn flat_item(draw: &mut dyn BlockEntityDrawContext, sprite: &str) {
     for (corners, uv) in faces() {
         draw.quad(sprite, corners, uv, 0xFF_FFFF);
@@ -78,7 +70,6 @@ fn flat_item(draw: &mut dyn BlockEntityDrawContext, sprite: &str) {
 
 type Face = ([[f32; 3]; 4], [f32; 4]);
 
-/// The two sides, then the edges of every column and row of texels; the empty ones do not show.
 fn faces() -> impl Iterator<Item = Face> {
     let back = -TEXEL;
     let sides = [
@@ -153,7 +144,6 @@ fn faces() -> impl Iterator<Item = Face> {
 mod tests {
     use super::*;
 
-    /// The way a face looks: across its first two edges, as the engine takes it for the light.
     fn normal([a, b, c, _]: [[f32; 3]; 4]) -> [f32; 3] {
         let u: [f32; 3] = std::array::from_fn(|i| b[i] - a[i]);
         let v: [f32; 3] = std::array::from_fn(|i| c[i] - a[i]);
@@ -181,7 +171,6 @@ mod tests {
 
     #[test]
     fn edges_have_the_texel_they_border() {
-        // On the sides, u is 16 - 16x and v is 16 - 16y.
         for (i, edges) in faces().skip(2).collect::<Vec<_>>().chunks(4).enumerate() {
             let middle = (i as f32 + 0.5) * TEXEL;
             assert_eq!(edges[0].1[0], 16.0 - 16.0 * middle);

@@ -1,7 +1,3 @@
-//! Glue for the object to aspects table: reads `item_aspects/*.json` of every
-//! data pack at a reload, and sends them to the clients. For the aspects of a
-//! stack ask [`super::derived_aspects`].
-
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock};
 
@@ -13,16 +9,14 @@ use tc::net::{TableParts, table_messages};
 
 use super::{derived_aspects, net};
 
-/// The table of the server in this process.
 static TABLE: RwLock<Option<Arc<AspectTable>>> = RwLock::new(None);
-/// The entries of the data packs, as they are sent.
+
 static ROWS: RwLock<Option<Arc<Vec<u8>>>> = RwLock::new(None);
-/// The table a server sent this client. None after a reload in this process: then
-/// [`TABLE`] is newer.
+
 static SENT: RwLock<Option<Arc<AspectTable>>> = RwLock::new(None);
-/// What has arrived of the next one.
+
 static ARRIVING: Mutex<TableParts> = Mutex::new(TableParts::new());
-/// The players who have joined, by id: they get the table anew at a reload.
+
 static JOINED: Mutex<Option<HashSet<u128>>> = Mutex::new(None);
 
 fn read<T>(from: &RwLock<Option<Arc<T>>>) -> Option<Arc<T>> {
@@ -37,17 +31,14 @@ fn lock<T>(of: &Mutex<T>) -> MutexGuard<'_, T> {
     of.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// The server's table as of the last reload.
 pub fn server_table() -> Arc<AspectTable> {
     read(&TABLE).unwrap_or_default()
 }
 
-/// The table of the server this client is on.
 pub fn client_table() -> Arc<AspectTable> {
     read(&SENT).or_else(|| read(&TABLE)).unwrap_or_default()
 }
 
-/// The game's tags, for look-ups in the table.
 pub struct GameFacts<'a>(pub &'a dyn Host);
 
 impl Facts for GameFacts<'_> {
@@ -61,7 +52,6 @@ impl Facts for GameFacts<'_> {
     }
 }
 
-/// Components as JSON.
 pub fn object(compound: &Compound) -> Value {
     let entries = compound.iter();
     Value::Object(
@@ -71,7 +61,6 @@ pub fn object(compound: &Compound) -> Value {
     )
 }
 
-/// A tag as plain JSON, the way data files write it.
 pub fn value(tag: &Tag) -> Value {
     match tag {
         Tag::End => Value::Null,
@@ -126,8 +115,6 @@ impl ServerReloadListener for Loader {
     }
 }
 
-/// The table before the data packs' files, which can replace its entries: the
-/// items of other mods.
 fn base_table() -> AspectTable {
     let mut table = AspectTable::new();
     if let Err(why) = objects_mods::add_to(&mut table) {
@@ -136,7 +123,6 @@ fn base_table() -> AspectTable {
     table
 }
 
-/// For `player_logged_in`.
 pub fn logged_in(host: &mut dyn ServerHost, event: &PlayerLoggedInEvent<'_>) {
     lock(&JOINED).get_or_insert_default().insert(event.player);
     if let Some(player) = host.player(event.player) {
@@ -144,8 +130,6 @@ pub fn logged_in(host: &mut dyn ServerHost, event: &PlayerLoggedInEvent<'_>) {
     }
 }
 
-/// For `datapack_sync`: after a reload. A player who is only joining gets the
-/// table in [`logged_in`].
 pub fn sync(host: &mut dyn ServerHost, event: &DatapackSyncEvent<'_>) {
     let uuid = event.player.uuid();
     let joined = lock(&JOINED)
@@ -167,18 +151,15 @@ fn send(host: &mut dyn ServerHost, player: PlayerRef) {
     }
 }
 
-/// For `player_logged_out`.
 pub fn logged_out(event: &PlayerLoggedOutEvent<'_>) {
     lock(&JOINED).get_or_insert_default().remove(&event.player);
 }
 
-/// For `server_stopped`.
 pub fn stopped() {
     *lock(&JOINED) = None;
     derived_aspects::forget();
 }
 
-/// A part of the server's table reached this client.
 pub fn receive(part: u8, last: bool, bytes: &[u8]) {
     let Some(rows) = lock(&ARRIVING).add(part, last, bytes) else {
         return;
@@ -193,13 +174,11 @@ pub fn receive(part: u8, last: bool, bytes: &[u8]) {
     }
 }
 
-/// For `client_player_logging_out`.
 pub fn disconnected() {
     write(&SENT, None);
     derived_aspects::forget();
 }
 
-/// For the mod's `add_server_reload_listeners` hook.
 pub fn add_listener(event: &mut AddServerReloadListenersEvent<'_>) {
     let (Ok(id), Ok(files)) = (
         Identifier::parse("thaumrust_3:item_aspects"),

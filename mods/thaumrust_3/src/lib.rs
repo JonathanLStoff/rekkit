@@ -1,7 +1,3 @@
-//! ThaumRust 3: the domain crate of the Thaumcraft 3 (Minecraft 1.4.7) port.
-//!
-//! Pure rules, testable without the engine. `hooks/` connects them to Horizon.
-
 pub mod alembic;
 pub mod arcane_bore;
 pub mod arcane_bore_base;
@@ -60,5 +56,4 @@ pub mod warded_stone;
 pub mod warding;
 pub mod worldgen;
 
-/// The mod's id and the namespace of everything it registers.
 pub const MOD_ID: &str = "thaumrust_3";

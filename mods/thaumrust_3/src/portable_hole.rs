@@ -1,38 +1,33 @@
-//! The hole a portable hole opens (`TileHole`, `ItemPortableHole.createHole`): how it digs on, when it
-//! closes and what it does not replace. And the item's click: how far it counts, what that costs.
-
 use rekkit_core::side::Direction;
 use serde::{Deserialize, Serialize};
 
 pub const BLOCK: &str = "thaumrust_3:empty_space";
-/// The blocks no hole replaces, besides the config's own list.
+
 pub const BLACKLIST: &str = "thaumrust_3:portable_hole_blacklist";
-/// Ticks until the old block is back.
+
 pub const OPEN_TICKS: u16 = 120;
 
 pub const ITEM: &str = "thaumrust_3:portable_hole";
-/// The wear at which the item is empty. It never breaks.
+
 pub const FULL_CHARGE: u32 = 321;
 pub const CHARGE_PER_BLOCK: u32 = 10;
-/// The item counts no further. A full one pays for one block less.
+
 pub const COUNT_LIMIT: u8 = 33;
-/// The charge regained for [`REGEN_VIS`].
+
 pub const REGEN_CHARGE: u32 = 10;
 pub const REGEN_VIS: i32 = 1;
 pub const SOUND: &str = "minecraft:entity.enderman.teleport";
 pub const TOO_LITTLE: &str = "The portable hole does not have enough charge to do that.";
 
-/// What an open hole keeps besides the block it replaced.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Hole {
     countdown: u16,
-    /// Blocks still to open inward, this one included.
+
     count: u8,
-    /// The face the tunnel was opened from; none in the ring round it, which never digs on.
+
     side: Option<Direction>,
 }
 
-/// What a hole opens on its first tick: first the ring, then the next hole of the tunnel.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Dig {
     pub ring: [[i32; 3]; 8],
@@ -56,12 +51,10 @@ impl Hole {
         }
     }
 
-    /// The ticks since it opened.
     pub fn age(&self) -> u16 {
         self.countdown
     }
 
-    /// `TileHole.updateEntity` on the server, for the hole at `pos`.
     pub fn tick(&mut self, pos: [i32; 3]) -> Step {
         let dig = match self.side {
             Some(side) if self.countdown == 0 && self.count > 1 => Some(Dig {
@@ -84,7 +77,6 @@ fn add(a: [i32; 3], b: [i32; 3]) -> [i32; 3] {
     [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
 }
 
-/// The 8 blocks round `pos` in the plane across `side`.
 fn ring(pos: [i32; 3], side: Direction) -> [[i32; 3]; 8] {
     const ROUND: [[i32; 2]; 8] = [
         [-1, -1],
@@ -106,7 +98,6 @@ fn ring(pos: [i32; 3], side: Direction) -> [[i32; 3]; 8] {
     })
 }
 
-/// What stands where a hole would open.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Ground {
     pub air: bool,
@@ -114,25 +105,20 @@ pub struct Ground {
     pub blacklisted: bool,
     pub unbreakable: bool,
     pub block_entity: bool,
-    /// Things can walk through it (`walk_through`).
+
     pub walk_through: bool,
 }
 
 impl Ground {
-    /// Where the item stops counting the blocks it charges for. It does not look at block entities or
-    /// blocks to walk through, so those are paid for although the tunnel ends at them.
     pub fn ends_count(self) -> bool {
         self.air || self.hole || self.blacklisted || self.unbreakable
     }
 
-    /// Whether a hole may replace it (`ItemPortableHole.createHole`).
     pub fn opens(self) -> bool {
         !(self.ends_count() || self.block_entity || self.walk_through)
     }
 }
 
-/// `Block.getBlocksMovement`, which goes by the block's material and not by its boxes: a repeater or a
-/// lily pad counts as open, a pressure plate or a sign as solid. `boxless`: it has no collision box.
 pub fn walk_through(block: &str, boxless: bool) -> bool {
     let name = block.strip_prefix("minecraft:").unwrap_or(block);
     if name.ends_with("_pressure_plate") || name.ends_with("_sign") {
@@ -146,37 +132,31 @@ pub fn walk_through(block: &str, boxless: bool) -> bool {
         )
 }
 
-/// Whether no hole replaces `block`: by the tag, or by the config's own list.
 pub fn blacklisted(block: &str, tagged: bool, listed: &[String]) -> bool {
     tagged || listed.iter().any(|name| name == block)
 }
 
-/// The wear after a tick near a node, if the item takes vis at all.
 pub fn recharged(wear: u32) -> Option<u32> {
     wear.checked_sub(REGEN_CHARGE)
 }
 
-/// The wear after paying for `blocks`; none when the charge is too low.
 pub fn worn(wear: u32, blocks: u8) -> Option<u32> {
     let after = wear.checked_add(u32::from(blocks) * CHARGE_PER_BLOCK)?;
     (after <= FULL_CHARGE).then_some(after)
 }
 
-/// What a click with the item needs of the world.
 pub trait Clicked {
     fn ground(&mut self, pos: [i32; 3]) -> Option<Ground>;
-    /// The item's wear now.
+
     fn wear(&mut self) -> Option<u32>;
-    /// Gives the item this wear; false if it could not.
+
     fn set_wear(&mut self, wear: u32) -> bool;
     fn tell_too_little(&mut self);
-    /// False when what stands there may not be replaced.
+
     fn open(&mut self, pos: [i32; 3], hole: &Hole) -> bool;
     fn sound(&mut self, pos: [i32; 3]);
 }
 
-/// `ItemPortableHole.onItemUseFirst` on the server, on the face `side` of the block at `pos`. True when a
-/// hole opened. The sound comes in any case.
 pub fn click(world: &mut impl Clicked, pos: [i32; 3], side: Direction) -> bool {
     let blocks = count(world, pos, side);
     let opened = match world.wear().map(|wear| (wear, worn(wear, blocks))) {
@@ -194,7 +174,6 @@ pub fn click(world: &mut impl Clicked, pos: [i32; 3], side: Direction) -> bool {
     opened
 }
 
-/// The blocks the item charges for, from `pos` inward.
 fn count(world: &mut impl Clicked, pos: [i32; 3], side: Direction) -> u8 {
     let inward = side.opposite().offset();
     let mut at = pos;
@@ -211,10 +190,9 @@ fn count(world: &mut impl Clicked, pos: [i32; 3], side: Direction) -> u8 {
 mod tests {
     use super::*;
 
-    /// A row of solid blocks southward from `AT`, then air.
     struct Row {
         blocks: i32,
-        /// What stands at one step of the row instead.
+
         other: Option<(i32, Ground)>,
         wear: u32,
         told: u32,

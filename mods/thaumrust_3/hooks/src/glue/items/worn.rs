@@ -1,10 +1,3 @@
-//! Glue for the worn items, and for what all gear shares: the Repair enchantment mends it with vis.
-//!
-//! The Boots of the Traveller (`EventHandler#livingTick`, `#playerJumps`) are transient attribute modifiers that
-//! the server puts on while they are worn and takes off otherwise; clients get them with the game's own sync.
-//! Haste is its enchantment file's. Here is what that cannot say: it does nothing while its player flies, and adds
-//! less on these boots.
-
 use crate::glue::aura;
 use mod_api::*;
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -15,32 +8,25 @@ const NAMESPACE: &str = "thaumrust_3:";
 
 const BOOTS: &str = "thaumrust_3:boots_of_the_traveller";
 const PLAYER: &str = "minecraft:player";
-/// Our own attribute: a player's acceleration in the air, as a multiple of the game's.
+
 const AIR_SPEED: &str = "thaumrust_3:air_speed";
-/// What the boots add to a player's attributes.
+
 const BOOT_POWERS: [(&str, f64); 5] = [
-    // 0.155 instead of 0.1.
     ("minecraft:movement_speed", 0.055),
-    // 0.033 instead of 0.02.
     (AIR_SPEED, 0.65),
-    // One block instead of 0.6.
     ("minecraft:step_height", 0.4),
     ("minecraft:jump_strength", 0.275),
-    // The original multiplied the motion in water by 1.133 a tick: 0.214 blocks a tick instead of 0.1. This
-    // gives the same on the ground, and cannot run away with the weaker drag of sprint swimming.
     ("minecraft:water_movement_efficiency", 0.28),
 ];
 const HASTE: &str = "thaumrust_3:haste";
-/// What a level of Haste adds too much on the boots: its file gives any boots 0.015 and 0.495, the original gave
-/// these 0.007 and 0.231 (0.007 * 0.66 of the game's 0.02).
+
 const HASTE_EXCESS: [(&str, f64); 2] = [("minecraft:movement_speed", 0.008), (AIR_SPEED, 0.264)];
-/// The blocks of a fall that the boots forget each tick.
+
 const FALL_RELIEF: f64 = 0.25;
 
-/// The entity ids of the players who fly, as of each side's last tick: the speed event does not say.
 struct Flyers {
     server: Vec<u32>,
-    /// The client only moves its own player.
+
     client: Option<u32>,
 }
 
@@ -73,14 +59,12 @@ impl Flyers {
     }
 }
 
-/// `client_tick_post`.
 pub fn client_tick(host: &dyn ClientHost) {
     let player = host.local_player();
     let flying = player.filter(|player| player.abilities(host).is_some_and(|a| a.flying));
     flyers().client = flying.map(|player| player.entity().id());
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     flyers().server.clear();
 }
@@ -105,7 +89,6 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// The boots' powers follow what the player wears; none while flying.
 pub fn player_tick(host: &mut dyn ServerHost, player: PlayerRef) {
     let entity = player.entity();
     let flying = player.abilities(&*host).is_some_and(|a| a.flying);
@@ -129,7 +112,7 @@ pub fn player_tick(host: &mut dyn ServerHost, player: PlayerRef) {
         let amount = beside_haste(attribute, amount, haste);
         let on = living.attribute_modifiers(&*host, attribute);
         let mut on = on.iter().flatten();
-        // Each change is sent to the clients.
+
         if on.any(|modifier| modifier.id == id && modifier.amount == amount) {
             continue;
         }
@@ -141,7 +124,6 @@ pub fn player_tick(host: &mut dyn ServerHost, player: PlayerRef) {
     }
 }
 
-/// `LivingEntity#getFlyingSpeed`, on both sides: what the synced attribute says, but not for creative flight.
 pub fn air_speed(side: LoopSide, event: &mut LivingFlyingSpeedEvent<'_>) {
     if event.kind != PLAYER || flyers().flies(side, event.entity) {
         return;
@@ -155,14 +137,12 @@ fn boots_work(worn: Option<&str>, flying: bool) -> bool {
     worn == Some(BOOTS) && !flying
 }
 
-/// What the boots add when they have Haste of this level too.
 fn beside_haste(attribute: &str, amount: f64, haste: u32) -> f64 {
     let mut excess = HASTE_EXCESS.iter();
     let excess = excess.find(|(name, _)| *name == attribute);
     amount - excess.map_or(0.0, |(_, a_level)| a_level * f64::from(haste))
 }
 
-/// The fall distance after a tick in the boots, if it changes.
 fn shorter_fall(distance: f64) -> Option<f64> {
     (distance > FALL_RELIEF).then_some(distance - FALL_RELIEF)
 }
@@ -171,7 +151,6 @@ fn quicker(speed: f32, factor: f64) -> f32 {
     (f64::from(speed) * factor) as f32
 }
 
-/// Mends gear in the hotbar and in the armour slots of a player.
 struct VisRepair;
 
 #[mod_api::horizon_part]
@@ -190,14 +169,14 @@ impl ItemPart for VisRepair {
         let Some(left) = mended(&event.stack.enchantments(), damage, age) else {
             return;
         };
-        // A data pack may add other mods' items to the tag.
+
         if !event.stack.item().id(&*host).starts_with(NAMESPACE) {
             return;
         }
         let Some(at) = player.entity().position(&*host) else {
             return;
         };
-        // As in the original, a creative player's gear takes the vis but does not mend.
+
         if !aura::draw_vis(host, at, MEND_VIS, true) || player.is_creative(&*host) == Some(true) {
             return;
         }
@@ -247,7 +226,6 @@ mod tests {
         assert!(!flyers.flies(LoopSide::Server, 7));
     }
 
-    /// What the enchantment file adds to an attribute at a level.
     fn haste_adds(attribute: &str, level: u32) -> f64 {
         let file = include_str!("../../../../content/data/thaumrust_3/enchantment/haste.json");
         let file: serde_json::Value = serde_json::from_str(file).unwrap();
@@ -307,7 +285,6 @@ mod tests {
         assert!((0.42 + power("minecraft:jump_strength") - 0.695).abs() < 1e-9);
     }
 
-    /// The steady speed on the ground in water: the game's formula against the original's.
     #[test]
     fn wading_is_as_fast_as_the_originals() {
         let share = power("minecraft:water_movement_efficiency");

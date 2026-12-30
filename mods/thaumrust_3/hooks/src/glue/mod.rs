@@ -1,5 +1,3 @@
-//! The glue between the domain crate (`tc`) and Horizon's hooks.
-
 pub mod aspect_table;
 pub mod aura;
 pub mod aura_render;

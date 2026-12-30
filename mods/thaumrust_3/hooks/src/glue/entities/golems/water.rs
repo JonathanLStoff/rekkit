@@ -1,8 +1,3 @@
-//! The tallow golem's work at a crucible: it fills its bucket with marked water and pours it in.
-//!
-//! The tick takes water and pours; the goal only walks. What to do next is [`plan`], which asks nothing of the
-//! engine. The job is chosen when the golem is placed (`body`); one that works at an alembic is left alone here.
-
 use super::body;
 use super::errand::{Errand, GoTo, Notes, home_container, stands_still};
 use crate::glue::blocks::{crucible, marker::around};
@@ -15,12 +10,11 @@ use tc::marker::{self, Marked, Marker, Pos};
 
 const WATER: &str = "minecraft:water";
 const AIR: &str = "minecraft:air";
-/// What a bucket takes out of a tank, in mB.
+
 const BUCKET_MB: u32 = 1000;
 
-/// Ticks until it looks again at a crucible it found full.
 const FULL_TICKS: u32 = 20;
-/// How near it stands to the middle of its crucible to pour, squared.
+
 const POUR_SQ: f64 = 6.0;
 const POUR_VOLUME: f32 = 0.25;
 
@@ -28,27 +22,22 @@ pub fn register(r: &mut dyn Registrar) {
     r.entity_part(&body::entity_id(GolemKind::Tallow), WaterCarrier);
 }
 
-/// `entity_leave_level`.
 pub fn left(event: &EntityLeaveLevelEvent<'_>) {
     NOTES.left(event);
     FULL.left(event);
 }
 
-// Between the tick and the goal.
-
 static NOTES: Notes<Errand> = Notes::new();
-/// Ticks left until a golem looks at its full crucible again.
-static FULL: Notes<u32> = Notes::new();
 
-// What to do.
+static FULL: Notes<u32> = Notes::new();
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Plan {
     Nothing,
     Walk(Pos),
-    /// Fill the bucket here.
+
     Take(Marked),
-    /// Pour it into the crucible here.
+
     Pour(Pos),
 }
 
@@ -57,8 +46,6 @@ fn holds(golem: &GolemState, item: &str) -> bool {
     slot.is_some_and(|held| held.as_ref().is_some_and(|stack| stack.item_id == item))
 }
 
-/// The next thing for a golem at `at`. `markers` have only water that is there now; `going` is where it walks to,
-/// which it keeps to while the water lasts; one that is not `still` neither takes nor pours.
 fn plan(
     golem: &GolemState,
     at: [f64; 3],
@@ -94,8 +81,6 @@ fn plan(
     marker::nearest_water(markers, at, golem.color, range).map_or(Plan::Nothing, Plan::Walk)
 }
 
-// Each tick.
-
 struct WaterCarrier;
 
 #[mod_api::horizon_part]
@@ -119,7 +104,6 @@ impl EntityPart for WaterCarrier {
     }
 }
 
-/// Takes or pours if it can; else answers where to walk.
 fn work(host: &mut dyn ServerHost, entity: EntityRef) -> Option<Pos> {
     if entity.is_alive(host) != Some(true) {
         return None;
@@ -148,7 +132,6 @@ fn work(host: &mut dyn ServerHost, entity: EntityRef) -> Option<Pos> {
     None
 }
 
-/// The markers with only the water that is still there.
 fn with_water(host: &mut dyn ServerHost, level: LevelRef, mut markers: Vec<Marker>) -> Vec<Marker> {
     let mut game = Game::at(host, level);
     for marker in &mut markers {
@@ -171,7 +154,6 @@ fn is_source(game: &Game, pos: Pos) -> bool {
         && game.native_block_property(pos, "level").as_deref() == Some("0")
 }
 
-/// One bucket out of the source block or the tank there.
 fn take(game: &mut Game, water: Marked) -> bool {
     if is_source(game, water.pos) {
         game.set_block(water.pos, AIR)
@@ -180,8 +162,6 @@ fn take(game: &mut Game, water: Marked) -> bool {
     }
 }
 
-/// Whether a tank there gives a whole bucket of water; with `commit` it is taken. The side with the marker comes
-/// first, then the tanks of no side.
 fn drain(game: &mut Game, water: Marked, commit: bool) -> bool {
     let level = game.level;
     for face in [Some(game::face(water.side)), None] {
@@ -227,10 +207,9 @@ fn pour(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef, home: Pos
     }
 }
 
-/// Puts one of `item` in its slot in place of what was there.
 fn hold(host: &mut dyn ServerHost, entity: EntityRef, item: &str) {
     let stack = CoreStack::new(item, 1);
-    // Once through the engine's stack, for the item's own stack size.
+
     let sized = body::engine_stack(host, entity, &stack)
         .and_then(|stack| body::core_stack(host, entity, &stack));
     body::update(host, entity, |golem| {
@@ -245,7 +224,6 @@ mod tests {
     use rekkit_core::side::Direction as Side;
     use tc::marker::Neighbours;
 
-    /// Its home is north of the crucible.
     const HOME: [f64; 3] = [0.5, 64.0, 0.5];
     const CRUCIBLE: Pos = [0, 64, 1];
 
@@ -256,7 +234,6 @@ mod tests {
         golem
     }
 
-    /// Water in the floor at `x`, with a marker south of it.
     fn water(x: i32, color: u8) -> Marker {
         let near = Neighbours {
             water: vec![[x, 63, 0]],
@@ -299,7 +276,7 @@ mod tests {
         let markers = [water(9, 0), water(5, 0)];
         let near = Plan::Walk([5, 63, 0]);
         assert_eq!(plan(&golem, HOME, &markers, None, true), near);
-        // It keeps to its way, until that water is gone.
+
         let going = Some([9, 63, 0]);
         assert_eq!(
             plan(&golem, HOME, &markers, going, false),

@@ -1,5 +1,3 @@
-//! Glue for the golem animation cores: the grey line under the name that tells the five apart.
-
 use crate::glue::tooltip::GREY;
 use mod_api::*;
 use tc::golems::state::Core;
@@ -21,7 +19,6 @@ impl ItemPart for GolemCore {
     }
 }
 
-/// The line and its colour.
 fn tooltip_line(core: Core) -> (Text, u32) {
     (Text::literal(core_tooltip(core)), GREY)
 }

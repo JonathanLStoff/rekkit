@@ -1,9 +1,3 @@
-//! Glue for the thrown and shot entities: the alumentum and the frost shard.
-//!
-//! Both are thrown types on the snowball template. The alumentum flies as the template does, which is the
-//! original's own flight; only its impact is ours. The shard is steered: before each of its ticks this file
-//! works out the step the original would take and gives the engine the velocity that makes it.
-
 use super::at_rest::{self, Rest, landing};
 use super::{shard_fade, special_items};
 use crate::glue::client::particle_light::{self, BLACK, SPARKLE_SIZE, Swell, WHITE};
@@ -15,28 +9,24 @@ pub const ALUMENTUM: &str = "thaumrust_3:alumentum";
 pub const FROST_SHARD: &str = "thaumrust_3:frost_shard";
 const FIREBAT: &str = "thaumrust_3:firebat";
 
-/// The speed a hand throws alumentum at, and a dispenser's speed and spread.
 const HAND_SPEED: f32 = 0.75;
 const DISPENSER_SPEED: f64 = 1.1;
 const DISPENSER_SPREAD: f64 = 6.0;
 const BLAST: f32 = 1.5;
-/// The level event of a dispenser shooting a fireball (1009 in the original's version).
+
 const FIREBALL_EVENT: i32 = 1018;
 
-/// What the engine does to a thrown entity's velocity before it moves it: gravity, then drag, then the move, all
-/// after `entity_tick_pre`, so a velocity set there counts in the same tick.
 const ENGINE_GRAVITY: f64 = 0.03;
 const ENGINE_DRAG: f64 = 0.99;
 const ENGINE_WATER_DRAG: f64 = 0.8;
 
 const SHARD_GRAVITY: f64 = 0.05;
 const REST_TICKS: i32 = 200;
-/// The ticks a shard cannot hit who shot it.
+
 const OWNER_SAFE_TICKS: i32 = 5;
 
-/// The large fireball, which a hit sends where the shooter looks.
 const FIREBALL: &str = "minecraft:fireball";
-/// The armour in the order the original looks through it for Thorns.
+
 const ARMOUR: [EquipmentSlot; 4] = [
     EquipmentSlot::Feet,
     EquipmentSlot::Legs,
@@ -50,17 +40,16 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     let _ = BUBBLE.set(r.particle_key("minecraft:bubble"));
 }
 
-/// What a frost shard remembers between ticks.
 #[derive(Clone, Debug, PartialEq)]
 struct Shard {
     damage: f64,
-    /// It has moved since it was made or came loose: drag and gravity apply before the next step.
+
     flown: bool,
     air: i32,
-    /// The block it lies on and that block's state, and for how long it has lain.
+
     on: Option<([i32; 3], String)>,
     rest: i32,
-    /// The speed it lay down with: some of it is left when it comes loose.
+
     left: [f64; 3],
 }
 
@@ -89,7 +78,6 @@ static SHARD: AttachmentType<Shard> = AttachmentType {
     sync: false,
 };
 
-/// How a shard lies, for its renderer.
 static LYING: AttachmentType<Rest> = AttachmentType {
     namespace: "thaumrust_3",
     name: "frost_shard_lying",
@@ -102,7 +90,6 @@ static LYING: AttachmentType<Rest> = AttachmentType {
     sync: true,
 };
 
-/// The keys of [`Shard::left`].
 const LEFT: [&str; 3] = ["left_x", "left_y", "left_z"];
 
 impl Shard {
@@ -150,8 +137,6 @@ impl Shard {
     }
 }
 
-// The rules, without the game.
-
 fn length(v: [f64; 3]) -> f64 {
     v.iter().map(|c| c * c).sum::<f64>().sqrt()
 }
@@ -160,11 +145,9 @@ fn add(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
     std::array::from_fn(|i| a[i] + b[i])
 }
 
-/// What a shard's hit takes: speed times damage, rounded up. Against what fears frost (`weak`) twice the
-/// damage, cut to a whole number, stands in for the speed.
 fn hit_damage(speed: f64, damage: f64, weak: bool) -> f32 {
     let force = if weak { (damage * 2.0).trunc() } else { speed };
-    // Through f32, as the original: 0.8 x 1 must not round up past a stray last bit.
+
     ((force as f32) * (damage as f32)).ceil()
 }
 
@@ -172,27 +155,22 @@ fn fears_frost(kind: &str) -> bool {
     matches!(kind, "minecraft:blaze" | "minecraft:enderman" | FIREBAT)
 }
 
-/// Whether a shard breaks a block of this hardness.
 fn breaks(hardness: f32) -> bool {
     hardness > -1.0 && hardness <= 0.33
 }
 
-/// Whether a shard that meets this face stays there: a floor, or anything once it is slow.
 fn settles(normal: [i32; 3], v: [f64; 3]) -> bool {
     normal == [0, 1, 0] || v.iter().all(|c| c.abs() < 0.1)
 }
 
-/// The velocity off a wall: straight out of it, at about a tenth. `spread` is a draw from -1 to 1 an axis.
 fn bounce(normal: [i32; 3], v: [f64; 3], spread: [f64; 3]) -> [f64; 3] {
     std::array::from_fn(|i| f64::from(normal[i]) * v[i].abs() * (0.1 + spread[i] * 0.1))
 }
 
-/// What is left of a lying shard's speed when it comes loose, for a draw from 0 to 1 an axis.
 fn loosened(left: [f64; 3], draws: [f32; 3]) -> [f64; 3] {
     std::array::from_fn(|i| left[i] * f64::from(draws[i]) * 0.2)
 }
 
-/// Whether something that is not alive stops a shard: what a player can hit, in the original's version.
 fn stops_a_shard(kind: &str) -> bool {
     const KINDS: [&str; 9] = [
         "boat",
@@ -208,7 +186,6 @@ fn stops_a_shard(kind: &str) -> bool {
     KINDS.iter().any(|end| kind.ends_with(end))
 }
 
-/// The damage Thorns of this level answers a hit with, for two draws from 0 to 1. None when it does not.
 fn thorns_damage(level: u32, [chance, force]: [f32; 2]) -> Option<f32> {
     if chance >= 0.15 * level as f32 {
         return None;
@@ -220,7 +197,6 @@ fn thorns_damage(level: u32, [chance, force]: [f32; 2]) -> Option<f32> {
     })
 }
 
-/// Water in a cell: how high, from 1 to 8, and how it stands there.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Water {
     amount: u8,
@@ -228,9 +204,6 @@ struct Water {
     source: bool,
 }
 
-/// Whether this water flows on no more: a source, or a height that the water around it holds up. Its next tick
-/// would leave it as it is, which is when the original's version made it still water. `above` is whether there is
-/// water over it, `sides` how high the water beside it is.
 fn is_still(own: Water, above: bool, sides: [u8; 4]) -> bool {
     if own.source {
         return true;
@@ -242,20 +215,17 @@ fn is_still(own: Water, above: bool, sides: [u8; 4]) -> bool {
     fed > 0 && own.amount == fed
 }
 
-/// Drag, then gravity, between two steps of a shard.
 fn slowed(v: [f64; 3], wet: bool) -> [f64; 3] {
     let drag = if wet { 0.1 } else { 0.99 };
     [v[0] * drag, v[1] * drag - SHARD_GRAVITY, v[2] * drag]
 }
 
-/// The velocity to give the engine so that, its own gravity and drag applied, the entity moves by `step`.
 fn for_engine(step: [f64; 3], wet: bool) -> [f64; 3] {
     let drag = if wet { ENGINE_WATER_DRAG } else { ENGINE_DRAG };
     let [x, y, z] = step.map(|c| c / drag);
     [x, y + ENGINE_GRAVITY, z]
 }
 
-/// A direction made a throw: normalised, spread by a gaussian draw an axis, times the speed.
 fn throw(way: [f64; 3], gauss: [f64; 3], spread: f64, speed: f64) -> [f64; 3] {
     let far = length(way);
     if far == 0.0 {
@@ -264,29 +234,23 @@ fn throw(way: [f64; 3], gauss: [f64; 3], spread: f64, speed: f64) -> [f64; 3] {
     std::array::from_fn(|i| (way[i] / far + gauss[i] * 0.0075 * spread) * speed)
 }
 
-/// A dispenser's aim: along its facing and 0.1 up. The original's dispensers could not face up or down.
 fn dispenser_aim(normal: [i32; 3]) -> [f64; 3] {
     let [x, y, z] = normal.map(f64::from);
     [x, y + 0.1, z]
 }
 
-/// The speed of a Wand of Frost's shard: the original's constructor makes 1.5 of the speed it is given.
 fn shard_speed(potency: u32) -> f64 {
     (1.0 + f64::from(potency) / 2.0) * 1.5
 }
 
-/// The pitch of the throwing sound for a draw from 0 to 1.
 fn throw_pitch(draw: f32) -> f32 {
     0.4 / (draw * 0.4 + 0.8)
 }
 
-/// The pitch of a shard's hit for a draw from 0 to 1.
 fn hit_pitch(draw: f32) -> f32 {
     1.2 / (draw * 0.2 + 0.9)
 }
 
-/// The velocity of a shard at rest and whether it is without gravity: still while its block is there, then falling
-/// again from the speed `loose`.
 fn grounded(block_stays: bool, loose: [f64; 3]) -> ([f64; 3], bool) {
     if block_stays {
         ([0.0; 3], true)
@@ -295,17 +259,14 @@ fn grounded(block_stays: bool, loose: [f64; 3]) -> ([f64; 3], bool) {
     }
 }
 
-/// How far into the floor a shard has sunk after lying `ticks`.
 fn sunk(ticks: f32) -> f32 {
     ticks.clamp(0.0, REST_TICKS as f32) / REST_TICKS as f32 * 0.2
 }
 
-/// How much of a shard still shows after lying `ticks`: all of it for 50, then ever less.
 fn shown(ticks: f32) -> f32 {
     ((REST_TICKS as f32 - ticks) / 150.0).clamp(0.0, 1.0)
 }
 
-/// The sizes of a shard's two crystals, drawn from its entity id so that they stay the same.
 fn crystal_sizes(id: u32) -> [[f32; 3]; 2] {
     let mut random = LegacyRandom::new(i64::from(id));
     [(); 2].map(|()| [(); 3].map(|()| 0.1 + random.next_float() * 0.1))
@@ -338,22 +299,15 @@ fn cell(at: [f64; 3]) -> [i32; 3] {
     at.map(|c| c.floor() as i32)
 }
 
-/// Where an alumentum explodes. The original's impact comes before the tick's move, so the blast begins in the air
-/// where the tick `began`; the engine has by then put the entity on the `hit` point, which can lie in the wall's own
-/// block, and a hard wall would swallow the blast.
 fn blast_place(began: Option<[f64; 3]>, hit: [f64; 3]) -> [f64; 3] {
     began.unwrap_or(hit)
 }
 
-// Draws from the level.
-
-/// `N` draws from 0 to 1.
 fn draws<const N: usize>(host: &mut dyn ServerHost, level: LevelRef) -> [f32; N] {
     let drawn = level.with_random(host, |random| [(); N].map(|()| random.next_float()));
     drawn.unwrap_or([0.5; N])
 }
 
-/// Three differences of two draws, each from -1 to 1.
 fn spreads(host: &mut dyn ServerHost, level: LevelRef) -> [f64; 3] {
     let d: [f32; 6] = draws(host, level);
     std::array::from_fn(|i| f64::from(d[2 * i] - d[2 * i + 1]))
@@ -364,10 +318,6 @@ fn gaussians(host: &mut dyn ServerHost, level: LevelRef) -> [f64; 3] {
     drawn.unwrap_or([0.0; 3])
 }
 
-// Throwing.
-
-/// A player throws alumentum: the bow's sound and the projectile. The caller uses up the item, and must keep
-/// the engine from throwing it as a snowball too. False when nothing was thrown.
 pub fn throw_alumentum(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -390,8 +340,6 @@ pub fn throw_alumentum(
     true
 }
 
-/// `dispense_item` for the alumentum item: throws one a pulse. None for any other stack, or when nothing could
-/// be thrown, so that the dispenser drops it.
 pub fn dispense_alumentum(
     host: &mut dyn ServerHost,
     event: &DispenseItemEvent<'_>,
@@ -416,7 +364,6 @@ pub fn dispense_alumentum(
     Some((rest, FIREBALL_EVENT))
 }
 
-/// The Wand of Frost, at `potency`, shoots a shard from half a block before the eyes. False when none was shot.
 pub fn shoot_frost_shard(
     host: &mut dyn ServerHost,
     dimension: &str,
@@ -453,10 +400,6 @@ fn moving(motion: [f64; 3]) -> Compound {
     [("Motion".into(), Tag::List(motion.into()))].into()
 }
 
-// The hooks.
-
-/// `projectile_impact`: the alumentum explodes where its tick began; the shard finds its own hits, so the engine's
-/// never count. True cancels the impact.
 pub fn impact(host: &mut dyn ServerHost, event: &ProjectileImpactEvent<'_>) -> bool {
     if event.kind == FROST_SHARD {
         return true;
@@ -470,7 +413,7 @@ pub fn impact(host: &mut dyn ServerHost, event: &ProjectileImpactEvent<'_>) -> b
     };
     let at = blast_place(entity.previous_position(&*host), event.at);
     entity.discard(host);
-    // `Mob` with no source: the mob_griefing rule alone decides whether blocks break.
+
     let blast = level.explode(
         host,
         None,
@@ -486,7 +429,6 @@ pub fn impact(host: &mut dyn ServerHost, event: &ProjectileImpactEvent<'_>) -> b
     true
 }
 
-/// `entity_tick_pre`. True cancels the engine's tick of the entity.
 pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPreEvent<'_>) -> bool {
     let shard = event.kind == FROST_SHARD;
     if !shard && event.kind != ALUMENTUM {
@@ -505,8 +447,6 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPreEvent<'_>) -> bool {
         false
     }
 }
-
-// The shard.
 
 fn shard_tick(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef, at: [f64; 3]) -> bool {
     let holder = Holder::Entity(entity.id());
@@ -528,7 +468,6 @@ fn shard_tick(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef, at:
     still
 }
 
-/// A tick at rest: gone after 200 of them, loose again once the block under it changes.
 fn lie(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef, shard: &mut Shard) -> bool {
     let Some((pos, state)) = &shard.on else {
         return true;
@@ -557,7 +496,6 @@ fn lie(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef, shard: &mu
     true
 }
 
-/// A tick in the air. False when the shard is spent.
 fn fly(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -593,7 +531,6 @@ fn fly(
     alive
 }
 
-/// The nearest creature or thing that stops it between `from` and `to`.
 fn first_hit(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -625,7 +562,6 @@ fn kind_of(host: &dyn ServerHost, entity: EntityRef) -> String {
         .unwrap_or_default()
 }
 
-/// Hurts `victim`. False when the shard is spent on it; one it cannot hurt throws it back.
 fn strike(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -665,11 +601,10 @@ fn strike(
         1.0,
         pitch,
     );
-    // An enderman does not stop it, as in the original.
+
     kind == "minecraft:enderman"
 }
 
-/// A fireball flies where `by` looks, and is theirs from now on. The engine's own damage does not reach it.
 fn send_back(host: &mut dyn ServerHost, fireball: EntityRef, by: Option<EntityRef>) -> bool {
     let Some(fireball) = host.projectile(fireball) else {
         return false;
@@ -677,7 +612,6 @@ fn send_back(host: &mut dyn ServerHost, fireball: EntityRef, by: Option<EntityRe
     fireball.deflect(host, Deflection::AimDeflect, by, by, true, [1.0; 3])
 }
 
-/// The Thorns on the armour of `victim` answers `shooter`. The engine leaves this to the projectile.
 fn prick(host: &mut dyn ServerHost, level: LevelRef, shooter: EntityRef, victim: LivingRef) {
     let worn = ARMOUR.map(|slot| {
         let thorns = victim.enchantment_level(&*host, slot, "minecraft:thorns");
@@ -699,7 +633,6 @@ fn prick(host: &mut dyn ServerHost, level: LevelRef, shooter: EntityRef, victim:
     victim.hurt_and_break(host, piece, if answer.is_some() { 3 } else { 1 });
 }
 
-/// A player hears that their shard hit another player, as with an arrow.
 fn tell_of_hit(host: &mut dyn ServerHost, shooter: EntityRef, victim: LivingRef) {
     if victim.entity() == shooter || victim.player(&*host).is_none() {
         return;
@@ -719,7 +652,6 @@ fn tell_of_hit(host: &mut dyn ServerHost, shooter: EntityRef, victim: LivingRef)
     }
 }
 
-/// Bounces off a block or comes to rest on it, and breaks it if it is weak. The step to take this tick.
 fn meet_block(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -781,7 +713,6 @@ fn state_name(host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> String {
         .unwrap_or_default()
 }
 
-/// The water at `pos`, also in a waterlogged block.
 fn water(host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<Water> {
     let fluid = level.fluid_state(host, pos)?;
     let id = fluid.fluid.id(host);
@@ -792,7 +723,6 @@ fn water(host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<Water>
     })
 }
 
-/// Whether the water at `pos` flows on no more.
 fn stands(host: &dyn ServerHost, level: LevelRef, [x, y, z]: [i32; 3]) -> bool {
     let Some(own) = water(host, level, [x, y, z]) else {
         return false;
@@ -803,10 +733,9 @@ fn stands(host: &dyn ServerHost, level: LevelRef, [x, y, z]: [i32; 3]) -> bool {
     is_still(own, above, sides)
 }
 
-/// Turns the still water at `at` to ice.
 fn freeze(host: &mut dyn ServerHost, level: LevelRef, at: [f64; 3]) -> bool {
     let pos = cell(at);
-    // A waterlogged block is another block.
+
     let name = level.block(&*host, pos).map(|block| block.id(&*host));
     if name.as_deref() != Some("minecraft:water") || !stands(&*host, level, pos) {
         return false;
@@ -820,13 +749,8 @@ fn freeze(host: &mut dyn ServerHost, level: LevelRef, at: [f64; 3]) -> bool {
     level.set_block(host, pos, ice, flags).unwrap_or(false)
 }
 
-// Particles.
-
-/// How far around the viewer the trails are made: the engine shows no particle beyond 32 blocks.
 const TRAIL_RANGE: f64 = 33.0;
 
-/// `client_tick_post`: the trails of the alumentum, of the shards in the air and of following items. The original's client makes
-/// them too, so their number follows its own particle setting.
 pub fn client_tick(host: &mut dyn ClientHost) {
     static LAST: Mutex<Option<i64>> = Mutex::new(None);
     let viewer = host.local_player().map(|player| player.entity());
@@ -835,7 +759,7 @@ pub fn client_tick(host: &mut dyn ClientHost) {
         at_rest::forget();
         return;
     };
-    // Nothing moves while the game is paused.
+
     let now = level.game_time(host);
     let last = std::mem::replace(
         &mut *LAST.lock().unwrap_or_else(PoisonError::into_inner),
@@ -878,13 +802,11 @@ pub fn client_tick(host: &mut dyn ClientHost) {
     }
 }
 
-/// Up to `reach` off `at` on each axis, more often near it.
 pub fn around(at: [f64; 3], reach: f64) -> [f64; 3] {
     let d: [f32; 6] = particles::draws();
     std::array::from_fn(|i| at[i] + f64::from(d[2 * i] - d[2 * i + 1]) * reach)
 }
 
-/// Three times a tick: a black wisp at the alumentum, one half a step behind, and a white sparkle.
 fn alumentum_trail(host: &mut dyn ClientHost, at: [f64; 3], v: [f64; 3]) {
     let behind = add(at, v.map(|c| c * -0.5));
     for _ in 0..3 {
@@ -903,11 +825,8 @@ fn bubbles(host: &mut dyn ServerHost, level: LevelRef, at: [f64; 3], v: [f64; 3]
     level.send_particles(host, &options, None, from, [0.0; 3], 0.0, 4);
 }
 
-// Drawing.
-
 const TEXTURE: &str = "thaumrust_3:entity/frostshard";
 
-/// `register_entity_renderers`: the alumentum shows only its particles, the shard its two crystals.
 pub fn renderers(event: &mut RegisterEntityRenderersEvent<'_>) {
     event.renderers.register(ALUMENTUM.into(), Arc::new(Unseen));
     event
@@ -915,7 +834,6 @@ pub fn renderers(event: &mut RegisterEntityRenderersEvent<'_>) {
         .register(FROST_SHARD.into(), Arc::new(Crystals));
 }
 
-/// `register_entity_render_state_modifiers`: tells the shard's renderer where it lies and since when.
 pub fn render_states(event: &mut RegisterEntityRenderStateModifiersEvent<'_>) {
     event
         .modifiers
@@ -973,8 +891,6 @@ impl EntityRenderer for Crystals {
     }
 }
 
-/// The faces of `ModelCrystal`'s box on its 64 by 32 texture, in texels of 16 a side: down, up, north, south,
-/// west, east. The original draws the model without turning it over, so its sides stand on their heads.
 const FACES: [[f32; 4]; 6] = [
     [4.0, 0.0, 8.0, 8.0],
     [8.0, 8.0, 12.0, 0.0],
@@ -984,7 +900,6 @@ const FACES: [[f32; 4]; 6] = [
     [12.0, 16.0, 8.0, 8.0],
 ];
 
-/// `ModelCrystal`: a block-sized box standing on a corner, two blocks up.
 fn crystal(
     draw: &mut dyn BlockEntityDrawContext,
     size: [f32; 3],
@@ -1167,15 +1082,15 @@ mod tests {
             ..flowing(8)
         };
         assert!(is_still(source, false, [0; 4]));
-        // Beside a source, and at the end of a stream.
+
         assert!(is_still(flowing(7), false, [8, 0, 6, 0]));
         assert!(is_still(flowing(1), false, [2, 0, 0, 0]));
-        // It rises, or it runs dry.
+
         assert!(!is_still(flowing(5), false, [8, 0, 0, 0]));
         assert!(!is_still(flowing(7), false, [6, 0, 0, 0]));
         assert!(!is_still(flowing(1), false, [1, 0, 0, 0]));
         assert!(!is_still(flowing(7), true, [8, 0, 0, 0]));
-        // A waterfall stands as long as it is fed from above.
+
         assert!(is_still(fall, true, [0; 4]));
         assert!(!is_still(fall, false, [8, 0, 0, 0]));
     }

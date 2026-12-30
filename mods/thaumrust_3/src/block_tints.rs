@@ -1,19 +1,11 @@
-//! The colours of the blocks whose models are grey. A block's item has the same, in its own definition.
-
 const AIR: u32 = 0xFFFF_FF92;
 const FIRE: u32 = 0xFFFF_4601;
 const WATER: u32 = 0xFF00_A7FF;
 const EARTH: u32 = 0xFF00_B900;
 const VIS: u32 = 0xFFC5_3AFF;
 
-/// The leaves with the foliage colour of their biome.
 pub const FOLIAGE: &str = "thaumrust_3:greatwood_leaves";
 
-/// Blocks of fixed colours (ARGB), one for each `tintindex` of the model: silverwood leaves
-/// (`BlockMagicalLeaves`), the body and drips of candles (`BlockCandle#b`), the five crystals of a cluster,
-/// the big one first (`BlockCustomOreItem.colors`, each channel over 220 and cut at 1), the overlay of
-/// infused stones (the same colours as they are), warded stone (`BlockWardedItem.colors`) and markers
-/// (`BlockMarkerItem.colors`).
 pub const FIXED: [(&str, &[u32]); 61] = [
     ("thaumrust_3:silverwood_leaves", &[0xFF88_99AA]),
     ("thaumrust_3:tallow_candle", &[0xFFF0_F0F0]),

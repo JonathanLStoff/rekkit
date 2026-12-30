@@ -1,29 +1,21 @@
-//! The star field on the walls of an open hole and in a linked mirror (`TileHoleRenderer`,
-//! `TileMirrorRenderer`), and the sparkles along a hole's edges (`TileHole.surroundwithsparkles`).
-//!
-//! The original draws each face 16 times with a texture projected from the eye. Here a face is one quad a
-//! sheet, and the shader `starfield.wgsl` adds up the layers from the numbers of [`shader_data`].
-
 use rekkit_core::side::Direction;
 
 pub const LAYERS: usize = 16;
-/// The seed of the layers' tints.
+
 pub const TINT_SEED: i64 = 31100;
-/// The first layer is of tunnel.png and covers the wall; the others are of particlefield.png and glow.
+
 pub const TUNNEL_LAYERS: [f32; 2] = [0.0, 1.0];
 pub const FIELD_LAYERS: [f32; 2] = [1.0, LAYERS as f32];
-/// How far block entities are drawn in the original.
+
 pub const SIGHT: f64 = 64.0;
-/// From the eye to the point the layers are projected from: the original's near plane.
+
 const NEAR: f32 = 0.05;
 
-/// The eye's entry, then four entries a layer, of four numbers each.
 pub const DATA_LEN: usize = 4 * (1 + 4 * LAYERS);
 
-/// The colour number of a hole's sparkles along its edges, and when it opens or closes.
 pub const EDGE_SPARKLE: i32 = 2;
 pub const BLOCK_SPARKLE: i32 = 5;
-/// A hole a client first hears of at this age or later was open before.
+
 pub const FRESH_TICKS: u64 = 5;
 
 pub const SIDES: [Direction; 6] = [
@@ -37,14 +29,12 @@ pub const SIDES: [Direction; 6] = [
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Layer {
-    /// How far behind the wall it seems to lie, in blocks.
     depth: f32,
     scale: f32,
     degrees: f32,
     tint: [f32; 3],
 }
 
-/// The layers, back to front, from the draws of Java's `new Random(TINT_SEED)`.
 fn layers(mut draw: impl FnMut() -> f32) -> [Layer; LAYERS] {
     std::array::from_fn(|i| {
         let (depth, scale, bright) = match i {
@@ -66,7 +56,6 @@ fn layers(mut draw: impl FnMut() -> f32) -> [Layer; LAYERS] {
     })
 }
 
-/// The two world axes a face's texture lies along, by the axis the face looks along.
 const fn plane(axis: usize) -> [usize; 2] {
     match axis {
         0 => [2, 1],
@@ -75,12 +64,6 @@ const fn plane(axis: usize) -> [usize; 2] {
     }
 }
 
-/// What the shader reads. A layer's texture coordinate at `p`, relative to the camera, with `q` the same point
-/// seen from the near plane, is `offset + scale * turn(-(p + q * depth / distance))`; the offset holds the
-/// camera's place and the drift. It is worked out here, where numbers far from the origin are still exact.
-///
-/// Entry 0: the near plane's point. Then for each layer: depth, scale, cosine, sine; the tint; the offsets of
-/// faces along x and y; the offset of faces along z.
 pub fn shader_data(
     camera: [f64; 3],
     look: [f32; 3],
@@ -108,12 +91,10 @@ pub fn shader_data(
     data
 }
 
-/// A rectangle with the star field on it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Face {
-    /// Top left, bottom left, bottom right, top right for one who looks at it.
     pub corners: [[f64; 3]; 4],
-    /// Out of the wall, to the one who looks.
+
     pub normal: Direction,
 }
 
@@ -124,17 +105,14 @@ fn axis(side: Direction) -> usize {
         .unwrap_or(1)
 }
 
-/// The axis as a colour, which is how the shader is told.
 pub fn axis_color(normal: Direction) -> u32 {
     [0xFFFF_0000, 0xFF00_FF00, 0xFF00_00FF][axis(normal)]
 }
 
 impl Face {
-    /// `rect` is left, top, right, bottom in sixteenths on the wall of the cell at `pos` which `normal` looks
-    /// out of, `out` blocks in front of that wall.
     fn new(pos: [i32; 3], normal: Direction, out: f64, rect: [f64; 4]) -> Self {
         let n = normal.offset().map(f64::from);
-        // The top of a sheet on a floor is north, on a ceiling south: as the mirror's model has it.
+
         let up = match normal {
             Direction::Up => [0.0, 0.0, -1.0],
             Direction::Down => [0.0, 0.0, 1.0],
@@ -171,7 +149,6 @@ impl Face {
         squares.sum::<f64>().sqrt()
     }
 
-    /// Whether the eye is in front of it and near enough.
     pub fn seen_from(&self, eye: [f64; 3]) -> bool {
         let n = self.normal.offset();
         let front: f64 = (0..3)
@@ -181,7 +158,6 @@ impl Face {
     }
 }
 
-/// The nearest `most` faces the eye sees.
 pub fn seen(faces: impl Iterator<Item = Face>, eye: [f64; 3], most: usize) -> Vec<Face> {
     let mut seen: Vec<Face> = faces.filter(|face| face.seen_from(eye)).collect();
     if seen.len() > most {
@@ -191,15 +167,12 @@ pub fn seen(faces: impl Iterator<Item = Face>, eye: [f64; 3], most: usize) -> Ve
     seen
 }
 
-/// What a hole has on one side.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Neighbour {
-    /// A full block that hides what is behind it.
     pub solid: bool,
     pub hole: bool,
 }
 
-/// The walls of the hole at `pos`: `around` is in the order of [`SIDES`].
 pub fn hole_faces(pos: [i32; 3], around: [Neighbour; 6]) -> Vec<Face> {
     let walls = SIDES.into_iter().zip(around);
     let walls = walls.filter(|(_, next)| next.solid && !next.hole);
@@ -208,7 +181,6 @@ pub fn hole_faces(pos: [i32; 3], around: [Neighbour; 6]) -> Vec<Face> {
         .collect()
 }
 
-/// The opening of the mirror's frame (sprite 112 of ss_core.png), in sixteenths of the sheet.
 const OPENING: [[f64; 4]; 5] = [
     [6.0, 3.0, 10.0, 4.0],
     [5.0, 4.0, 11.0, 5.0],
@@ -216,21 +188,17 @@ const OPENING: [[f64; 4]; 5] = [
     [5.0, 11.0, 11.0, 12.0],
     [6.0, 12.0, 10.0, 13.0],
 ];
-/// The front of the mirror's model, a sixteenth thick, and a little more.
+
 const GLASS_OUT: f64 = 0.0625 + 0.001;
 
-/// The glass of a linked mirror at `pos` that looks to `facing`, inside its frame.
 pub fn mirror_faces(pos: [i32; 3], facing: Direction) -> [Face; 5] {
     OPENING.map(|rect| Face::new(pos, facing, GLASS_OUT, rect))
 }
 
-/// The sheen (sprite 114) on that glass, a whole sheet.
 pub fn mirror_sheen(pos: [i32; 3], facing: Direction) -> Face {
     Face::new(pos, facing, GLASS_OUT + 0.001, [0.0, 0.0, 16.0, 16.0])
 }
 
-/// Where the hole at `pos` sparkles this tick: on each edge between an open side without a hole behind it and
-/// a solid side. `draw` places a sparkle along its edge.
 pub fn edge_sparkles(
     pos: [i32; 3],
     around: [Neighbour; 6],
@@ -292,7 +260,6 @@ mod tests {
         }
     }
 
-    /// The original's matrices, step by step, for a point on a wall along x, y or z.
     fn by_matrices(
         layer: &Layer,
         at: usize,
@@ -313,7 +280,6 @@ mod tests {
         ]
     }
 
-    /// What `starfield.wgsl` does with the numbers.
     fn by_shader(data: &[f32], layer: usize, at: usize, p: [f64; 3]) -> [f64; 2] {
         let entry = |i: usize| f64::from(data[i]);
         let base = 4 + 16 * layer;
@@ -340,7 +306,6 @@ mod tests {
                 let wanted = by_matrices(layer, at, p, camera, 1.0);
                 let got = by_shader(&data, i, at, p);
                 for (wanted, got) in wanted.into_iter().zip(got) {
-                    // The texture repeats, so whole steps do not matter.
                     let off = (wanted - got + 0.5).rem_euclid(1.0) - 0.5;
                     assert!(near(off, 0.0), "layer {i}, axis {at}: {wanted} {got}");
                 }
@@ -352,7 +317,7 @@ mod tests {
     fn the_layers_start_at_the_near_plane_and_drift() {
         let data = |millis| shader_data([0.0; 3], [0.0, 0.0, -1.0], millis, || 0.0);
         assert_eq!(data(0)[..4], [0.0, 0.0, -0.05, 0.0]);
-        // The offset of layer 1 for faces along x: a quarter of a sheet in 62.5 seconds.
+
         let v = |millis| f64::from(data(millis)[4 + 16 + 9]);
         assert!(near((v(62_500) - v(0)).rem_euclid(1.0), 0.25));
         assert_eq!(data(700_000), data(0));
@@ -360,14 +325,13 @@ mod tests {
 
     #[test]
     fn a_hole_shows_stars_only_on_solid_walls() {
-        // Down solid, up open, north a hole, south solid.
         let faces = hole_faces([1, 2, 3], [WALL, OPEN, HOLE, WALL, OPEN, HOLE]);
         assert_eq!(faces.len(), 2);
         assert_eq!(faces[0].normal, Direction::Up);
         assert!(faces[0].corners.iter().all(|at| near(at[1], 2.001)));
         assert_eq!(faces[1].normal, Direction::North);
         assert!(faces[1].corners.iter().all(|at| near(at[2], 3.999)));
-        // A hole may count as solid nowhere, whatever the game says of it.
+
         let odd = Neighbour {
             solid: true,
             hole: true,
@@ -387,13 +351,12 @@ mod tests {
 
     #[test]
     fn a_mirrors_stars_stay_in_its_frame() {
-        // On a north side the one who looks sees east on the left.
         let [first, ..] = mirror_faces([0; 3], Direction::North);
         let [top_left, _, bottom_right, _] = first.corners;
         assert!(near(top_left[0], 0.625) && near(top_left[1], 0.8125));
         assert!(near(bottom_right[0], 0.375) && near(bottom_right[1], 0.75));
         assert!(near(top_left[2], 1.0 - 0.0635));
-        // On a floor the sheet's top is north.
+
         let sheen = mirror_sheen([0; 3], Direction::Up);
         assert!(near(sheen.corners[0][0], 0.0) && near(sheen.corners[0][2], 0.0));
         assert!(near(sheen.corners[0][1], 0.0645));
@@ -403,16 +366,15 @@ mod tests {
 
     #[test]
     fn sparkles_run_along_the_edges_of_the_opening() {
-        // A floor, and only the west side leads out.
         let around = [WALL, HOLE, HOLE, HOLE, OPEN, HOLE];
         let found = edge_sparkles([10, 20, 30], around, || 0.25);
         assert_eq!(found, [[10.0, 20.0, 30.25]]);
-        // The mouth of a one wide tunnel: four walls, open to the east.
+
         let around = [WALL, WALL, WALL, WALL, HOLE, OPEN];
         let found = edge_sparkles([0; 3], around, || 0.5);
         assert_eq!(found.len(), 4);
         assert!(found.iter().all(|at| at[0] == 1.0));
-        // All four sides open over a floor: an edge each, none to the open top across from it.
+
         let around = [WALL, OPEN, OPEN, OPEN, OPEN, OPEN];
         assert_eq!(edge_sparkles([0; 3], around, || 0.5).len(), 4);
         assert!(edge_sparkles([0; 3], [WALL; 6], || 0.5).is_empty());

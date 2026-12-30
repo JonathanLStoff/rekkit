@@ -1,8 +1,3 @@
-//! Warded blocks: who owns one, whom keys let in, and what the `allow_warded_stone` option changes
-//! (`TileOwned`, `ItemKey`, `ItemWandCasting:150-189`).
-//!
-//! `enforced` is that option everywhere here.
-
 use std::collections::HashMap;
 
 pub const DOOR: &str = "thaumrust_3:arcane_door";
@@ -10,7 +5,6 @@ pub const PLATE: &str = "thaumrust_3:arcane_pressure_plate";
 pub const GLASS: &str = "thaumrust_3:warded_glass";
 const STONE_SUFFIX: &str = "_warded_stone";
 
-/// The names of all warded blocks, without the namespace.
 pub const BLOCKS: [&str; 19] = [
     "arcane_door",
     "arcane_pressure_plate",
@@ -33,7 +27,6 @@ pub const BLOCKS: [&str; 19] = [
     "black_warded_stone",
 ];
 
-/// The key's sound; higher when it lets someone in than when it is linked.
 pub const SOUND: &str = "thaumrust_3:key";
 pub const LINK_PITCH: f32 = 0.9;
 pub const ACCESS_PITCH: f32 = 1.1;
@@ -63,7 +56,6 @@ impl Kind {
         }
     }
 
-    /// How hard it is to break when wards are not enforced.
     pub fn hardness(self) -> f32 {
         match self {
             Self::Stone => 10.0,
@@ -73,7 +65,6 @@ impl Kind {
         }
     }
 
-    /// The kind a key can be linked to, if it is one.
     pub fn lock(self) -> Option<Lock> {
         match self {
             Self::Door => Some(Lock::Door),
@@ -83,7 +74,6 @@ impl Kind {
     }
 }
 
-/// A block that keys open.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Lock {
     Door,
@@ -116,8 +106,6 @@ impl Lock {
     }
 }
 
-/// What a guest may do: with an iron key only use the block, with a gold one also link iron keys and change a
-/// plate's setting.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Access {
     Use,
@@ -133,8 +121,6 @@ impl Access {
     }
 }
 
-/// A player. The original knows them by name alone; the id is what counts here, so that a new name changes
-/// nothing. Without one (data written by a command) the name does.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Person {
     pub name: String,
@@ -157,7 +143,6 @@ pub struct Guest {
 }
 
 impl Guest {
-    /// The original's entry: the access level's digit, then the name.
     pub fn entry(&self) -> String {
         format!("{}{}", self.access.digit(), self.person.name)
     }
@@ -174,7 +159,6 @@ impl Guest {
     }
 }
 
-/// Who may do what with one block.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Ward {
     pub owner: Option<Person>,
@@ -191,25 +175,18 @@ impl Ward {
         guests.any(|guest| guest.access == access && guest.person.is(player))
     }
 
-    /// Whether the player opens the door or counts as the plate's owner.
     pub fn may_use(&self, player: &Person) -> bool {
         self.has(player, Access::Use) || self.may_share(player)
     }
 
-    /// Whether the player may link iron keys and change a plate's setting.
     pub fn may_share(&self, player: &Person) -> bool {
         self.is_owner(player) || self.has(player, Access::Share)
     }
 
-    /// Whether a plate with this ward works a door with that one: when the plate's owner may open the door. The
-    /// plate's guests never count: the original compares their entries, access digit and all, with bare names
-    /// (`BlockArcaneDoor:259, 274, 284`).
     pub fn works_door(&self, door: &Self) -> bool {
         self.owner.as_ref().is_some_and(|owner| door.may_use(owner))
     }
 
-    /// A player uses a key on the block at `here` (a door's lower half); `linked` is where the key belongs.
-    /// Someone let in is added.
     pub fn use_key(
         &mut self,
         player: &Person,
@@ -235,7 +212,6 @@ impl Ward {
         KeyUse::LetIn
     }
 
-    /// Whether this player's casting wand takes the block back.
     pub fn wand_takes(&self, player: &Person, enforced: bool) -> bool {
         !enforced || self.is_owner(player)
     }
@@ -243,17 +219,15 @@ impl Ward {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum KeyUse {
-    /// One of the keys becomes a key for this block.
     Link,
-    /// The player was added; the key is spent.
+
     LetIn,
     NotLinked,
     HasAccess,
-    /// An unlinked key of someone who may not link it: not even a message.
+
     Nothing,
 }
 
-/// The data of a key linked to a block.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Link {
     pub location: String,
@@ -307,19 +281,14 @@ impl Link {
     }
 }
 
-/// How a key names a place.
 pub fn location([x, y, z]: [i32; 3]) -> String {
     format!("{x},{y},{z}")
 }
 
-/// Whether a warded block that is gone comes back. `released` is what a creative player's break and the owner's
-/// wand set (`safeToRemove`).
 pub fn comes_back(enforced: bool, released: bool) -> bool {
     enforced && !released
 }
 
-/// Whether `block` has the hardness -1, which a portable hole stops at. A warded block has it only while wards are
-/// enforced (`BlockWarded:20`, `BlockCosmeticOpaque:107`), whatever `speed`, the fixed one of its state, says.
 pub fn unbreakable(block: &str, enforced: bool, speed: f32) -> bool {
     match Kind::of(block) {
         Some(_) => enforced,
@@ -327,8 +296,6 @@ pub fn unbreakable(block: &str, enforced: bool, speed: f32) -> bool {
     }
 }
 
-/// The share of the block one tick of digging breaks. `like` is the share the same player breaks of a block of
-/// `like_hardness` that the same tools dig.
 pub fn dig(kind: Kind, enforced: bool, like: f32, like_hardness: f32) -> f32 {
     if enforced {
         0.0
@@ -337,8 +304,6 @@ pub fn dig(kind: Kind, enforced: bool, like: f32, like_hardness: f32) -> f32 {
     }
 }
 
-/// The share a tool of `speed` digs in a tick of a block of hardness 1. The glass alone wants a pickaxe
-/// (`BlockCosmeticOpaque` is rock and, unlike the others, leaves `canHarvestBlock` as it is).
 pub fn share(kind: Kind, speed: f32, pickaxe: bool) -> f32 {
     if kind == Kind::Glass && !pickaxe {
         speed / 100.0
@@ -351,7 +316,6 @@ pub fn share(kind: Kind, speed: f32, pickaxe: bool) -> f32 {
 mod tests {
     #[test]
     fn only_the_glass_wants_a_pickaxe() {
-        // Hardness 5: 500 ticks by hand, 150 with a pickaxe no faster than it.
         let ticks = |kind, pickaxe| 1.0 / dig(kind, false, share(kind, 1.0, pickaxe), 1.0);
         assert!((ticks(Kind::Glass, false) - 500.0).abs() < 1e-2);
         assert!((ticks(Kind::Glass, true) - 150.0).abs() < 1e-2);
@@ -428,9 +392,9 @@ mod tests {
         ward.use_key(&bob, Access::Share, Some(HERE), HERE);
         assert!(ward.is_owner(&person("Anna", 1)));
         assert!(ward.may_share(&person("Rob", 2)));
-        // Another player who takes the name gets nothing.
+
         assert!(!ward.may_use(&person("Ann", 9)));
-        // Data without an id goes by the name.
+
         ward.owner = Some(Person {
             name: "Ann".into(),
             id: None,
@@ -461,7 +425,7 @@ mod tests {
         assert_eq!(open(&ann, Access::Share, HERE), KeyUse::HasAccess);
         assert_eq!(open(&bob, Access::Use, HERE), KeyUse::LetIn);
         assert_eq!(open(&bob, Access::Use, HERE), KeyUse::HasAccess);
-        // A gold key adds to what an iron one gave, and an iron one then nothing.
+
         assert_eq!(open(&bob, Access::Share, HERE), KeyUse::LetIn);
         assert_eq!(open(&bob, Access::Use, HERE), KeyUse::HasAccess);
         assert_eq!(open(&bob, Access::Share, HERE), KeyUse::HasAccess);
@@ -481,7 +445,7 @@ mod tests {
             let mut open_to_bob = door.clone();
             open_to_bob.use_key(&bob, key, Some(HERE), HERE);
             assert!(plate.works_door(&open_to_bob));
-            // The door's owner as the plate's guest does not count.
+
             plate.use_key(&ann, key, Some(HERE), HERE);
             assert!(plate.may_use(&ann) && !plate.works_door(&door));
         }
@@ -514,7 +478,7 @@ mod tests {
         for kind in [Kind::Stone, Kind::Glass, Kind::Door, Kind::Plate] {
             assert_eq!(dig(kind, true, 1.0, 0.5), 0.0);
         }
-        // A bare hand digs 1 / hardness / 30 a tick.
+
         let hand = 1.0 / 0.5 / 30.0;
         for (kind, hardness) in [
             (Kind::Stone, 10.0),

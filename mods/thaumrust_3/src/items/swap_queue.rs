@@ -1,41 +1,29 @@
-//! The Wand of Equal Trade: the block it remembers, and the queue of swaps with their spread (`ItemWandTrade`,
-//! `WorldTicker#swapTicks`).
-
 use std::collections::{HashMap, VecDeque};
 
-/// The wand's `custom_data` entry with the remembered block state, as `id[key=value,..]`.
 pub const PICKED: &str = "picked";
 
 pub const SOUND: &str = "thaumrust_3:wand";
 pub const SOUND_VOLUME: f32 = 0.25;
 
-/// The colour of a swap's sparkles.
 pub const SPARKLES: i8 = 3;
 
-/// The wear of one swap.
 pub const WEAR: i32 = 1;
 
-/// The speed at which the wand digs: a struck block breaks at once, and is swapped instead.
 pub const DIG_SPEED: f32 = 2000.0;
 
 const STEPS: u32 = 3;
 
-/// Where the block pops up over the hotbar slot, from the bottom of the screen; lower without the hearts.
 const HUD_RISE: f32 = 50.0;
 const HUD_HEARTS: f32 = 20.0;
 
-/// What a block takes on from its neighbours. The original had none of it in a block's data, so two blocks that
-/// differ only here are the same.
 const FROM_NEIGHBOURS: [&str; 9] = [
     "north", "south", "east", "west", "up", "down", "distance", "snowy", "shape",
 ];
 
-/// How far a right click reaches. A left click reaches 0 steps.
 pub fn steps(potency: u32) -> u32 {
     STEPS + potency
 }
 
-/// A block state as text: what the wand remembers. Never waterlogged: a swap makes no water.
 pub fn describe(id: &str, mut properties: Vec<(String, String)>) -> String {
     properties.sort();
     let listed: Vec<String> = properties
@@ -52,7 +40,6 @@ pub fn describe(id: &str, mut properties: Vec<(String, String)>) -> String {
     }
 }
 
-/// A described state without what its neighbours give it: equal for the same blocks.
 pub fn kind(state: &str) -> String {
     let kept: Vec<String> = properties(state)
         .filter(|(key, _)| !FROM_NEIGHBOURS.contains(key))
@@ -71,8 +58,6 @@ fn properties(state: &str) -> impl Iterator<Item = (&str, &str)> {
     listed.split(',').filter_map(|pair| pair.split_once('='))
 }
 
-/// Whether one item pays for the whole block. A double slab, a pile of snow or a grown crop is worth more, and the
-/// original finds no item for those either.
 pub fn one_item_pays(state: &str) -> bool {
     properties(state).all(|(key, value)| match key {
         "type" => value != "double",
@@ -84,52 +69,44 @@ pub fn one_item_pays(state: &str) -> bool {
     })
 }
 
-/// The top left of the remembered block's 16 pixel icon, over the chosen hotbar slot.
 pub fn hud_place([width, height]: [f32; 2], slot: u8, creative: bool) -> [f32; 2] {
     let hearts = if creative { 0.0 } else { HUD_HEARTS };
     let x = (width / 2.0).floor() - 88.0 + f32::from(slot) * 20.0;
     [x, height - HUD_RISE - hearts]
 }
 
-/// The sparkle behind the icon in the 8 cells wide particle sheet, as `[x, y, w, h]`.
 pub fn hud_sparkle(tick: i64) -> [f32; 4] {
     let frame = tick.rem_euclid(32);
     let (column, row) = (frame % 8, 3 + frame / 16);
     [column as f32 * 32.0, row as f32 * 32.0, 32.0, 32.0]
 }
 
-/// One block to turn into another.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Swap {
     pub pos: [i32; 3],
-    /// The [`kind`] that must still be there.
+
     pub from: String,
-    /// The remembered state.
+
     pub to: String,
-    /// How many steps it spreads from here.
+
     pub steps: u32,
     pub player: u128,
-    /// The hotbar slot the wand must still be in.
+
     pub slot: u32,
 }
 
-/// What the queue needs of the level it works in.
 pub trait Ground {
-    /// The [`kind`] of the block there; `None` where nothing is loaded.
     fn kind(&mut self, pos: [i32; 3]) -> Option<String>;
-    /// Whether a side of it is not covered by a full block.
+
     fn exposed(&mut self, pos: [i32; 3]) -> bool;
-    /// Swaps the block, wears the wand and moves the items. False, with nothing changed, if the wand has left its
-    /// slot, no remembered block is left or the player may not.
+
     fn swap(&mut self, swap: &Swap) -> bool;
 }
 
-/// The waiting swaps of each dimension.
 #[derive(Debug, Default)]
 pub struct SwapQueues(HashMap<String, VecDeque<Swap>>);
 
 impl SwapQueues {
-    /// Queues a swap. False if the block is the remembered one already.
     pub fn add(&mut self, dimension: &str, swap: Swap) -> bool {
         if swap.from == kind(&swap.to) {
             return false;
@@ -138,12 +115,10 @@ impl SwapQueues {
         true
     }
 
-    /// Takes a dimension's queue out, to work on it without holding the others; [`Self::put_back`] ends that.
     pub fn take(&mut self, dimension: &str) -> Option<VecDeque<Swap>> {
         self.0.remove(dimension)
     }
 
-    /// Puts what is left before anything queued since.
     pub fn put_back(&mut self, dimension: &str, mut left: VecDeque<Swap>) {
         left.extend(self.take(dimension).unwrap_or_default());
         if !left.is_empty() {
@@ -156,7 +131,6 @@ impl SwapQueues {
     }
 }
 
-/// A dimension's tick: drops the swaps that no longer hold until one is done, and queues those around it.
 pub fn tick(queue: &mut VecDeque<Swap>, ground: &mut impl Ground) {
     while let Some(swap) = queue.pop_front() {
         if ground.kind(swap.pos).as_ref() != Some(&swap.from) || !ground.swap(&swap) {
@@ -177,7 +151,6 @@ pub fn tick(queue: &mut VecDeque<Swap>, ground: &mut impl Ground) {
     }
 }
 
-/// The 26 places that touch this one, corners included.
 fn around([x, y, z]: [i32; 3]) -> impl Iterator<Item = [i32; 3]> {
     (0..27)
         .filter(|n| *n != 13)

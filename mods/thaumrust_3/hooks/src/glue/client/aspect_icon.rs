@@ -1,5 +1,3 @@
-//! An aspect's icon, as every screen, HUD and tooltip shows it (`UtilsFX#drawTag`).
-
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use mod_api::*;
@@ -9,27 +7,25 @@ const SHEET: &str = "thaumrust_3:gui/hud_particles";
 const BACKING: u32 = 0xAA00_0000;
 const WHITE: u32 = 0xFFFF_FFFF;
 const BLACK: u32 = 0xFF00_0000;
-/// The grey form is never more opaque than this.
+
 const GREY_OPACITY: f32 = 0.8;
-/// The original draws the icon and its numbers at double size in a half-size frame.
+
 const HALF: f32 = 0.5;
 
-/// Game ticks seen by this client, for the sparkle under a bonus.
 static TICKS: AtomicU32 = AtomicU32::new(0);
 
-/// What to show. `AspectIcon::new(aspect)` is the plain coloured icon; set the rest as needed.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct AspectIcon {
     pub aspect: Aspect,
-    /// Written at the bottom right when above 1.
+
     pub amount: i32,
-    /// Written at the top left, over a sparkle, when above 0.
+
     pub bonus: i32,
-    /// A dark square behind it, one pixel wider on each side.
+
     pub backing: bool,
-    /// The grey form, for an aspect that is missing or not reached yet.
+
     pub grey: bool,
-    /// 0 to 1, of the icon alone: the backing and the numbers do not fade.
+
     pub opacity: f32,
 }
 
@@ -45,7 +41,6 @@ impl AspectIcon {
         }
     }
 
-    /// Draws it 16 GUI pixels square with its top left at `at`.
     pub fn draw(&self, draw: &mut dyn DrawContext, at: [f32; 2]) {
         self.draw_at_tick(draw, at, TICKS.load(Ordering::Relaxed));
     }
@@ -73,7 +68,7 @@ impl AspectIcon {
                 None,
             );
             let text = self.bonus.to_string();
-            // The original halves the width in whole pixels.
+
             let left = 8.0 - (draw.text_width(&text) * HALF).floor();
             outlined(draw, &text, [x + left * HALF, y + 3.0]);
         }
@@ -91,15 +86,12 @@ impl AspectIcon {
     }
 }
 
-/// The sparkle's cell in the sheet, one a tick. The original counts 16 cells to a row on a sheet
-/// of 8, whose texture repeats: each of its two rows plays twice.
 fn sparkle_cell(tick: u32) -> [f32; 4] {
     let column = tick % 8;
     let row = 3 + tick % 32 / 16;
     [column as f32 * 32.0, row as f32 * 32.0, 32.0, 32.0]
 }
 
-/// White half-size text with a black edge on its four sides.
 fn outlined(draw: &mut dyn DrawContext, text: &str, [x, y]: [f32; 2]) {
     for [dx, dy] in [[-HALF, 0.0], [0.0, -HALF], [0.0, HALF], [HALF, 0.0]] {
         draw.text_scaled(text, [x + dx, y + dy], BLACK, false, HALF);
@@ -107,7 +99,6 @@ fn outlined(draw: &mut dyn DrawContext, text: &str, [x, y]: [f32; 2]) {
     draw.text_scaled(text, [x, y], WHITE, false, HALF);
 }
 
-/// Moves the sparkle on; it stands still while the game is paused.
 pub fn client_tick(host: &dyn ClientHost) {
     if !host.is_paused() {
         TICKS.fetch_add(1, Ordering::Relaxed);
@@ -125,7 +116,6 @@ mod tests {
         Text(String, [f32; 2], u32, bool, f32),
     }
 
-    /// Writes down what is drawn; a character is 6 wide, as the font's digits are.
     #[derive(Default)]
     struct Paper(Vec<Call>);
 
@@ -196,7 +186,7 @@ mod tests {
         let calls = drawn(icon, 17);
         assert_eq!(calls.len(), 13);
         assert_eq!(calls[0], Call::Fill([99.0, 49.0, 18.0, 18.0], 0xAA00_0000));
-        // (33 - 12) / 2 across, (33 - 9) / 2 down.
+
         let text = |text: &str, at, color| Call::Text(text.into(), at, color, false, 0.5);
         assert_eq!(calls[2], text("12", [110.0, 62.0], BLACK));
         assert_eq!(calls[6], text("12", [110.5, 62.0], WHITE));
@@ -209,7 +199,7 @@ mod tests {
                 None
             )
         );
-        // (8 - 3) / 2 across, (15 - 9) / 2 down.
+
         assert_eq!(calls[12], text("3", [102.5, 53.0], WHITE));
     }
 

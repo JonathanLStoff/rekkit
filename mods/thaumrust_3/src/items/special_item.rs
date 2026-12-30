@@ -1,8 +1,3 @@
-//! The magic item and the following item: what an explosion takes from their health (`EntitySpecialItem#a` takes
-//! any damage, and the original game's blast decides how much there is).
-
-/// The damage of a blast of `power` (4 for TNT) at `distance` blocks. `exposure` is the part of the item the blast
-/// sees, from 0 to 1. None out of its reach, which is twice its power.
 pub fn blast_damage(distance: f64, power: f64, exposure: f64) -> Option<i32> {
     let reach = power * 2.0;
     if reach <= 0.0 || distance > reach {

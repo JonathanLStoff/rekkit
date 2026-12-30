@@ -1,17 +1,14 @@
-//! Crucible recipes, made from the aspects dissolved in a crucible.
-
 use rekkit_core::inventory::ItemStack;
 
 use crate::aspects::list::AspectList;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CrucibleRecipe {
-    /// The research the recipe belongs to.
     pub research: String,
-    /// The recipe's own key, the same as `research` unless one is given.
+
     pub key: String,
     pub output: ItemStack,
-    /// What one craft takes from the crucible.
+
     pub aspects: AspectList,
     pub vis: u32,
 }
@@ -38,15 +35,12 @@ impl CrucibleRecipe {
         self
     }
 
-    /// Whether the crucible holds at least the recipe's amount of each aspect.
-    /// The research and the vis are not checked here.
     pub fn matches(&self, held: &AspectList) -> bool {
         self.aspects
             .iter()
             .all(|(aspect, amount)| held.amount(aspect) >= amount)
     }
 
-    /// What is left of `held` after one craft; `None` if there is too little.
     pub fn remove_matching(&self, held: &AspectList) -> Option<AspectList> {
         let mut left = held.clone();
         self.aspects

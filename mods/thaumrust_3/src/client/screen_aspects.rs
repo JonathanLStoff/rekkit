@@ -1,19 +1,12 @@
-//! The aspects of the item under the cursor, in container screens
-//! (`GUITicker#guiTicker`): when they show and where each icon goes.
-
 use crate::aspects::aspect::Aspect;
 use crate::aspects::list::AspectList;
 
-/// From one icon to the next.
 const SPACING: i32 = 18;
 
-/// Whether the aspects show: with Shift, or without it when the `display_aspects`
-/// option is on.
 pub fn shows(shift: bool, display_aspects: bool) -> bool {
     shift != display_aspects
 }
 
-/// One icon, 16 wide, by its top left corner.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Shown {
     pub aspect: Aspect,
@@ -21,14 +14,10 @@ pub struct Shown {
     pub at: [i32; 2],
 }
 
-/// How many GUI pixels a unit of [`row`] is. With the GUI Scale option at 1 the
-/// original draws its icons twice as large; 0 is automatic.
 pub fn unit(gui_scale_option: u32) -> i32 {
     if gui_scale_option == 1 { 2 } else { 1 }
 }
 
-/// The row of icons right of the cursor, sorted by name. `mouse` is in GUI pixels, the
-/// places are in units of `unit` GUI pixels.
 pub fn row(aspects: &AspectList, mouse: [f32; 2], unit: i32) -> Vec<Shown> {
     let [x, y] = mouse.map(|v| v as i32);
     let left = (x + 17) / unit;
@@ -86,7 +75,7 @@ mod tests {
     fn at_gui_scale_1_they_are_twice_as_large() {
         assert_eq!([0, 1, 2, 3].map(unit), [1, 2, 1, 1]);
         let shown = row(&list(), [140.0, 101.0], 2);
-        // 157 and 108, halved in whole numbers.
+
         assert_eq!(shown[0].at, [78, 29]);
         assert_eq!(shown[1].at, [96, 29]);
     }

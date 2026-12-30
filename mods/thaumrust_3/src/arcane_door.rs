@@ -1,34 +1,26 @@
-//! Arcane door: who opens it, what the plates beside it do, and how it is hung (`BlockArcaneDoor`,
-//! `ItemArcaneDoor`). Owner, guests and coming back are in [`crate::warding`].
-
 use crate::warding::{Person, Ward};
 
 pub const BLOCK: &str = crate::warding::DOOR;
 
 pub const REFUSAL: &str = "The door refuses to budge.";
-/// The sound of a refusal, its volume and its pitch.
+
 pub const REFUSED: (&str, f32, f32) = ("thaumrust_3:doorfail", 0.66, 1.0);
 
-/// Either sound comes at random, whichever way the door moves, as in the original.
 const SOUNDS: [&str; 2] = [
     "minecraft:block.wooden_door.open",
     "minecraft:block.wooden_door.close",
 ];
 
-/// The sound of a moving door and its pitch, from two random numbers in 0..1.
 pub fn sound(which: f32, pitch: f32) -> (&'static str, f32) {
     let [open, close] = SOUNDS;
     let sound = if which < 0.5 { open } else { close };
     (sound, pitch * 0.1 + 0.9)
 }
 
-/// Whether the door is open after a player's click. None: it refuses.
 pub fn clicked(ward: &Ward, player: &Person, open: bool) -> Option<bool> {
     ward.may_use(player).then_some(!open)
 }
 
-/// Whether the door must be open by the plates on the four sides of one half: each with its ward and whether it is
-/// pressed. None: no plate here has an owner who may open the door, so it stays as it is.
 pub fn plates_want<'a>(
     door: &Ward,
     plates: impl IntoIterator<Item = (&'a Ward, bool)>,
@@ -36,17 +28,15 @@ pub fn plates_want<'a>(
     let theirs = plates
         .into_iter()
         .filter(|(plate, _)| plate.works_door(door));
-    // One pressed plate outweighs any number of others.
+
     theirs.map(|(_, pressed)| pressed).max()
 }
 
-/// The way a player with this yaw looks, which a new door faces.
 pub fn facing(yaw: f32) -> &'static str {
     let quarter = (f64::from(yaw) * 4.0 / 360.0 + 0.5).floor() as i64;
     ["south", "west", "north", "east"][(quarter & 3) as usize]
 }
 
-/// The step to the left of someone who looks along `facing`; to the right is its opposite.
 pub fn left_of(facing: &str) -> [i32; 3] {
     match facing {
         "south" => [1, 0, 0],
@@ -56,12 +46,10 @@ pub fn left_of(facing: &str) -> [i32; 3] {
     }
 }
 
-/// What stands on one side of a new door, beside both halves.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Side {
-    /// How many of the two are whole solid blocks.
     pub solid: u8,
-    /// Whether one of them is an arcane door.
+
     pub door: bool,
 }
 
@@ -73,7 +61,6 @@ pub fn hinge(left: Side, right: Side) -> &'static str {
     }
 }
 
-/// Whether a broken half drops the door: only the lower one, and only while wards are not enforced.
 pub fn drops(half: Option<&str>, enforced: bool) -> bool {
     !enforced && half == Some("lower")
 }
@@ -122,7 +109,7 @@ mod tests {
         let door = ward(&ann, &[(&bob, Access::Use)]);
         let own = ward(&ann, &[]);
         let guests = ward(&bob, &[]);
-        // The door's people are only guests of this plate.
+
         let shared = ward(&dan, &[(&ann, Access::Use), (&bob, Access::Share)]);
         let strange = ward(&dan, &[]);
         let nobodys = Ward::default();
@@ -157,7 +144,7 @@ mod tests {
         for (yaw, expected) in cases {
             assert_eq!(facing(yaw), expected, "{yaw}");
         }
-        // As `placeDoorBlock` counts: south looks towards +z, with +x on the left.
+
         assert_eq!(left_of("south"), [1, 0, 0]);
         assert_eq!(left_of("west"), [0, 0, 1]);
         assert_eq!(left_of("north"), [-1, 0, 0]);

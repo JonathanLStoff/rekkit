@@ -1,16 +1,10 @@
-//! What the arcane bore's screen shows beside its two slots (`GuiArcaneBore`): the mark of a nearly broken tool and
-//! the half-size text about what the tools give the bore. The layout is in `arcane_bore`.
-
 use crate::arcane_bore::{Stats, Wear, level_of};
 
-/// The mark in the screen's picture, `[x, y, width, height]`.
 pub const MARK: [f32; 4] = [184.0, 0.0, 16.0, 16.0];
 
-/// Where the text starts, and its size; a [`Line`]'s own place is in its small units.
 pub const TEXT_AT: [f32; 2] = [112.0, 8.0];
 pub const SCALE: f32 = 0.5;
 
-/// The radius of the hole without Potency (`TileArcaneBore.maxRadius`).
 pub const RADIUS: u32 = 2;
 
 pub const CORE_PICKAXE: &str = "thaumrust_3:pickaxe_of_the_core";
@@ -21,37 +15,31 @@ const CLUSTERS: u32 = 0xFFC0_C0C0;
 const FORTUNE: u32 = 0xFFEE_C64A;
 const SILK: u32 = 0xFF80_80FF;
 
-/// The height of a line of the properties.
 const STEP: f32 = 9.0;
 
-/// Whether a slot has the mark: its tool has one use left, or cannot wear at all. An empty slot has none.
 pub fn marked(tool: Option<Wear>) -> bool {
     tool.is_some_and(Wear::nearly_broken)
 }
 
-/// A line of the text, drawn with a shadow.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Line {
     pub text: String,
-    /// In half-size units from [`TEXT_AT`].
+
     pub at: [f32; 2],
-    /// 0xAARRGGBB.
+
     pub color: u32,
 }
 
 impl Line {
-    /// Its place on the panel.
     pub fn place(&self) -> [f32; 2] {
         std::array::from_fn(|axis| TEXT_AT[axis] + self.at[axis] * SCALE)
     }
 }
 
-/// How many blocks wide the hole is.
 pub fn width(area: u32) -> u32 {
     1 + (area + RADIUS) * 2
 }
 
-/// The text for the tools in the slots: their enchantments, and whether the pickaxe is the one of the core.
 pub fn lines(wand: &[(String, u32)], pickaxe: &[(String, u32)], core: bool) -> Vec<Line> {
     let stats = Stats::of(wand, pickaxe);
     let line = |text: String, at, color| Line { text, at, color };
@@ -141,7 +129,7 @@ mod tests {
         let shown = lines(&[], &pickaxe, false);
         assert_eq!(shown.len(), 4);
         assert_eq!(shown[3].place(), [114.0, 25.0]);
-        // Silk touch counts on the pickaxe only.
+
         assert_eq!(lines(&pickaxe, &[], false).len(), 3);
     }
 }

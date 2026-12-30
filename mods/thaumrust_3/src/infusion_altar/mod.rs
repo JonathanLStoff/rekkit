@@ -1,6 +1,3 @@
-//! Infusion altar (`TileInfusionWorkbench`, `ContainerInfusionWorkbench`): its slots and which result it shows. The
-//! rest of its rules are the arcane worktable's, which has the same slots in the same order.
-
 pub mod sources;
 pub mod structure;
 
@@ -13,14 +10,11 @@ use crate::aspects::list::AspectList;
 use crate::items::wand_vis::{self, Payment};
 use sources::Sources;
 
-/// The entry of the block entity with the id of the wand on it, null for none, which clients draw.
 pub const WAND_KEY: &str = "wand";
 
-/// The screen: its size, and where the player's inventory starts.
 pub const SCREEN: [f32; 2] = [176.0, 187.0];
 pub const INVENTORY: [f32; 2] = [8.0, 106.0];
 
-/// Where the slots are on the screen, in index order.
 pub fn places() -> Vec<[f32; 2]> {
     let grid = (0u8..3).flat_map(|row| (0u8..3).map(move |col| [col, row]));
     let grid = grid.map(|[col, row]| [36.0 + 20.0 * f32::from(col), 8.0 + 20.0 * f32::from(row)]);
@@ -30,27 +24,21 @@ pub fn places() -> Vec<[f32; 2]> {
         .collect()
 }
 
-/// A result the altar offers.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Offer<T> {
     pub made: T,
-    /// The vis on the wand after the craft; None if the craft leaves the wand alone.
+
     pub wand_left: Option<i32>,
-    /// What the craft takes from the sources.
+
     pub aspects: AspectList,
 }
 
-/// An infusion the grid makes: the result, its cost for this player, discounts taken off, and its aspects.
 pub struct Infusion<T> {
     pub made: T,
     pub cost: i32,
     pub aspects: AspectList,
 }
 
-/// The result: vanilla's, else the arcane one, else the infusion. The last two need a wand that can pay, the
-/// infusion also a source with enough of each aspect (`ContainerInfusionWorkbench#a`).
-///
-/// `wand` is None without a casting wand, else its vis entry. `arcane` gives the arcane result and its cost.
 pub fn choose<T>(
     vanilla: Option<T>,
     wand: Option<Option<i32>>,
@@ -109,7 +97,6 @@ mod tests {
         })
     }
 
-    /// The infusion alone, as nothing else is made of the grid.
     fn infuse(vis: Option<Option<i32>>, creative: bool, held: &[i32]) -> Option<Option<i32>> {
         choose(None, vis, creative, &jars(held), || None, core).map(|offer| offer.wand_left)
     }
@@ -145,7 +132,6 @@ mod tests {
         assert_eq!((infusion.made, infusion.wand_left), ("core", Some(30)));
         assert_eq!(infusion.aspects, motion(12));
 
-        // An arcane result the wand cannot pay leaves the infusion its turn.
         let dear = made(None, Some(Some(20)), Some(("fabric", 21))).unwrap();
         assert_eq!((dear.made, dear.wand_left), ("core", Some(0)));
 
@@ -159,7 +145,7 @@ mod tests {
         assert_eq!(infuse(Some(Some(19)), false, &[12]), None);
         assert_eq!(infuse(Some(None), false, &[12]), None);
         assert_eq!(infuse(None, false, &[12]), None);
-        // A creative player needs it too but keeps it.
+
         assert_eq!(infuse(Some(Some(20)), true, &[12]), Some(Some(20)));
         assert_eq!(infuse(Some(Some(19)), true, &[12]), None);
     }
@@ -171,7 +157,7 @@ mod tests {
         assert_eq!(infuse(vis, false, &[11]), None);
         assert_eq!(infuse(vis, false, &[8, 8]), None);
         assert_eq!(infuse(vis, false, &[8, 13]), Some(Some(30)));
-        // Creative mode does not pay the aspects.
+
         assert_eq!(infuse(vis, true, &[8, 8]), None);
     }
 

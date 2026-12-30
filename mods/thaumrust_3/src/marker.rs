@@ -1,19 +1,8 @@
-//! Markers: what golems look for. Each loaded marker is on a list with the containers, water and jars it
-//! touches; the golems' goals ask the list by place and colour.
-//!
-//! The usual way: take the markers around the golem from the glue (`glue::blocks::marker::around`), then
-//! - to walk: [`containers`], [`jars`], [`nearest_water`];
-//! - to work, once there: [`containers_beside`], [`jars_beside`], [`water_beside`].
-//!
-//! Distances are from the golem's feet, squared, to the middle of a block; to water, to its low corner, as in
-//! the original. A colour is 0 to 15, white first; [`ANY`] fits every marker.
-
 use rekkit_core::side::Direction;
 use std::collections::HashMap;
 use std::hash::Hash;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-/// The markers' names without namespace, by colour.
 pub const NAMES: [&str; 16] = [
     "white_marker",
     "orange_marker",
@@ -33,24 +22,20 @@ pub const NAMES: [&str; 16] = [
     "black_marker",
 ];
 
-/// The colour of a golem that takes any marker.
 pub const ANY: i8 = -1;
 
-/// The jar golems fill; the brain in a jar is not one.
 pub const JAR: &str = "thaumrust_3:warded_jar";
 
-/// Furnaces have different slots on each side: only a marker above or below one marks it.
 const FURNACES: [&str; 3] = [
     "minecraft:furnace",
     "minecraft:blast_furnace",
     "minecraft:smoker",
 ];
 
-/// Ticks between two looks at the neighbours when none of them changed.
 const RENEW_TICKS: u32 = 100;
-/// Water in a tank counts from one bucket, in mB.
+
 pub const WATER_NEEDED: u64 = 1000;
-/// No golem looks for markers further than this, in blocks.
+
 pub const LOOK: f64 = 40.0;
 
 const CONTAINER_MARKER_SQ: f64 = 10.0;
@@ -60,7 +45,6 @@ const WATER_REACH_SQ: f64 = 6.0;
 
 pub type Pos = [i32; 3];
 
-/// The colour of a marker block, None for any other block.
 pub fn color_of(block: &str) -> Option<u8> {
     let name = block.strip_prefix("thaumrust_3:")?;
     let color = NAMES.iter().position(|marker| *marker == name)?;
@@ -71,7 +55,6 @@ pub fn fits(marker: u8, golem: i8) -> bool {
     golem == ANY || i8::try_from(marker) == Ok(golem)
 }
 
-/// Whether a marker on `side` of this container marks it.
 pub fn marks_side(block: &str, side: Direction) -> bool {
     !FURNACES.contains(&block) || matches!(side, Direction::Down | Direction::Up)
 }
@@ -81,7 +64,6 @@ pub fn beside(pos: Pos, side: Direction) -> Pos {
     std::array::from_fn(|i| pos[i] + step[i])
 }
 
-/// The side of `block` that a marker at `marker` touches, which is the side a golem uses.
 pub fn touched(marker: Pos, block: Pos) -> Option<Direction> {
     let side = Direction::ALL
         .into_iter()
@@ -89,7 +71,6 @@ pub fn touched(marker: Pos, block: Pos) -> Option<Direction> {
     Some(side.opposite())
 }
 
-/// What a block next to a marker is to golems.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct Role {
     pub container: bool,
@@ -97,7 +78,6 @@ pub struct Role {
     pub jar: bool,
 }
 
-/// What a marker touches, in the order down, up, north, south, west, east.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Neighbours {
     pub containers: Vec<Pos>,
@@ -106,7 +86,6 @@ pub struct Neighbours {
 }
 
 impl Neighbours {
-    /// `role` answers for the block at a place, which lies in that direction from the marker.
     pub fn look(marker: Pos, mut role: impl FnMut(Pos, Direction) -> Role) -> Self {
         let mut found = Self::default();
         for side in Direction::ALL {
@@ -126,7 +105,6 @@ impl Neighbours {
     }
 }
 
-/// A marker in the world.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Marker {
     pub pos: Pos,
@@ -134,18 +112,14 @@ pub struct Marker {
     pub near: Neighbours,
 }
 
-// The list.
-
 #[derive(Debug, Default)]
 struct Entry {
     age: u32,
-    /// A neighbour changed, or it is new.
+
     due: bool,
     near: Neighbours,
 }
 
-/// The loaded markers, by dimension. A marker comes on it with its first tick, and leaves it when a golem's
-/// look finds its place unloaded or without a marker. Nothing of it is saved.
 pub struct Markers<D>(Mutex<Option<HashMap<D, HashMap<Pos, Entry>>>>);
 
 impl<D> Default for Markers<D> {
@@ -163,12 +137,10 @@ impl<D> Markers<D> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// The server stopped: another world may come next.
     pub fn clear(&self) {
         *self.lock() = None;
     }
 
-    /// A neighbour of the marker at `pos` changed. In every dimension: a look too many does no harm.
     pub fn changed(&self, pos: Pos) {
         for here in self.lock().iter_mut().flat_map(HashMap::values_mut) {
             if let Some(entry) = here.get_mut(&pos) {
@@ -179,7 +151,6 @@ impl<D> Markers<D> {
 }
 
 impl<D: Eq + Hash> Markers<D> {
-    /// A marker's tick, which puts it on the list. True: look at its neighbours now and [`Self::set`] them.
     pub fn tick(&self, dimension: D, pos: Pos) -> bool {
         let mut all = self.lock();
         let here = all.get_or_insert_default().entry(dimension).or_default();
@@ -199,8 +170,6 @@ impl<D: Eq + Hash> Markers<D> {
         }
     }
 
-    /// The markers within [`LOOK`] of `from`, nearest first. `color` answers what marker stands at a place
-    /// now; where it answers None, the marker is gone and leaves the list.
     pub fn around(
         &self,
         dimension: &D,
@@ -220,7 +189,7 @@ impl<D: Eq + Hash> Markers<D> {
             let order = middle_sq(from, *a).total_cmp(&middle_sq(from, *b));
             order.then_with(|| a.cmp(b))
         });
-        // Asked without the lock: the answer comes from the engine.
+
         let mut gone = Vec::new();
         let mut found = Vec::new();
         for (pos, near) in near {
@@ -239,44 +208,36 @@ impl<D: Eq + Hash> Markers<D> {
     }
 }
 
-// The golems' questions.
-
 fn sq(from: [f64; 3], to: [f64; 3]) -> f64 {
     (0..3).map(|i| (to[i] - from[i]).powi(2)).sum()
 }
 
-/// From a golem's feet to the middle of a block, squared.
 pub fn middle_sq(from: [f64; 3], block: Pos) -> f64 {
     sq(from, block.map(|c| f64::from(c) + 0.5))
 }
 
-/// To the block's low corner, which the original measures for water.
 fn corner_sq(from: [f64; 3], block: Pos) -> f64 {
     sq(from, block.map(f64::from))
 }
 
-/// How far a golem finds marked containers; `perceptive` with the perception core. Its spectacles do not
-/// matter here, but do for the walk there ([`walk_range`]).
 pub fn container_range(perceptive: bool) -> f64 {
     if perceptive { 32.0 } else { 24.0 }
 }
 
-/// How far a golem walks to marked water, jars and containers.
 pub fn walk_range(perceptive: bool, spectacles: bool) -> f64 {
     match (perceptive, spectacles) {
         (true, false) => 32.0,
         (false, false) => 20.0,
-        // Times 1.2, whole blocks.
+
         (true, true) => 38.0,
         (false, true) => 24.0,
     }
 }
 
-/// A container or jar with a marker on one of its sides.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Marked {
     pub pos: Pos,
-    /// The side the marker is on: the golem uses the slots of this side.
+
     pub side: Direction,
 }
 
@@ -289,8 +250,6 @@ fn of_color(markers: &[Marker], color: i8) -> impl Iterator<Item = &Marker> {
     markers.iter().filter(move |m| fits(m.color, color))
 }
 
-/// The marked containers nearer than `range` (see [`container_range`]). One with two markers comes twice, with
-/// both sides. What they hold or have room for is the caller's to ask.
 pub fn containers(markers: &[Marker], golem: [f64; 3], color: i8, range: f64) -> Vec<Marked> {
     of_color(markers, color)
         .flat_map(|marker| marked(marker, &marker.near.containers))
@@ -298,8 +257,6 @@ pub fn containers(markers: &[Marker], golem: [f64; 3], color: i8, range: f64) ->
         .collect()
 }
 
-/// The marked containers a golem reaches from where it stands. As in the original, only those nearer than all
-/// before them, so the nearest is last; with `each_marker` (advanced golems) that starts again at every marker.
 pub fn containers_beside(
     markers: &[Marker],
     golem: [f64; 3],
@@ -326,15 +283,12 @@ pub fn containers_beside(
     found
 }
 
-/// The marker colour an advanced stone golem takes for one of its six slots, None if the slot has no marker:
-/// one without a colour takes any only when no slot has a colour, or when the golem carries something.
 pub fn stone_slot_color(colors: &[i8; 6], slot: usize, carrying: bool) -> Option<i8> {
     let color = *colors.get(slot)?;
     let any = carrying || colors.iter().all(|color| *color < 0);
     (color != ANY || any).then_some(color)
 }
 
-/// The jars of markers within `range` (see [`walk_range`]).
 pub fn jars(markers: &[Marker], golem: [f64; 3], color: i8, range: f64) -> Vec<Marked> {
     of_color(markers, color)
         .filter(|marker| middle_sq(golem, marker.pos) <= range * range)
@@ -342,7 +296,6 @@ pub fn jars(markers: &[Marker], golem: [f64; 3], color: i8, range: f64) -> Vec<M
         .collect()
 }
 
-/// The marked jars a golem reaches from where it stands.
 pub fn jars_beside(markers: &[Marker], golem: [f64; 3], color: i8) -> Vec<Marked> {
     of_color(markers, color)
         .filter(|marker| middle_sq(golem, marker.pos) <= MARKER_SQ)
@@ -351,7 +304,6 @@ pub fn jars_beside(markers: &[Marker], golem: [f64; 3], color: i8) -> Vec<Marked
         .collect()
 }
 
-/// The nearest water of the markers within `range` (see [`walk_range`]).
 pub fn nearest_water(markers: &[Marker], golem: [f64; 3], color: i8, range: f64) -> Option<Pos> {
     of_color(markers, color)
         .filter(|marker| middle_sq(golem, marker.pos) <= range * range)
@@ -359,7 +311,6 @@ pub fn nearest_water(markers: &[Marker], golem: [f64; 3], color: i8, range: f64)
         .min_by(|a, b| corner_sq(golem, *a).total_cmp(&corner_sq(golem, *b)))
 }
 
-/// Marked water a golem reaches from where it stands, with the side of it that the marker touches.
 pub fn water_beside(markers: &[Marker], golem: [f64; 3], color: i8) -> Option<Marked> {
     of_color(markers, color)
         .filter(|marker| middle_sq(golem, marker.pos) <= MARKER_SQ)
@@ -367,7 +318,6 @@ pub fn water_beside(markers: &[Marker], golem: [f64; 3], color: i8) -> Option<Ma
         .find(|water| corner_sq(golem, water.pos) < WATER_REACH_SQ)
 }
 
-/// The sides of a container that have a marker of any colour.
 pub fn marked_sides(markers: &[Marker], container: Pos) -> Vec<Direction> {
     markers
         .iter()
@@ -381,7 +331,7 @@ mod tests {
     use super::*;
 
     const O: Pos = [0, 64, 0];
-    /// The middle of the block at `O`, at its floor.
+
     const FEET: [f64; 3] = [0.5, 64.0, 0.5];
 
     fn marker(pos: Pos, color: u8) -> Marker {
@@ -484,7 +434,6 @@ mod tests {
         assert_eq!(list.around(&"nether", FEET, |_| Some(3)), [marker(O, 3)]);
         assert!(list.around(&"end", FEET, |_| Some(3)).is_empty());
 
-        // The marker at O was broken; put back, it is new.
         let left = list.around(&"overworld", FEET, |pos| (pos != O).then_some(3));
         assert_eq!(left, [marker(next, 3)]);
         assert_eq!(list.around(&"overworld", FEET, |_| Some(3)).len(), 1);
@@ -537,7 +486,6 @@ mod tests {
 
     #[test]
     fn a_golem_reaches_the_nearest_container_last() {
-        // Distances squared to the middle: 4.25, 1.25 and, out of reach, 9.25.
         let markers = [
             with_containers([2, 65, 0], 1, &[[2, 64, 0]]),
             with_containers([1, 65, 0], 1, &[[1, 64, 0]]),
@@ -589,13 +537,12 @@ mod tests {
         let mut two = marker([-4, 64, 0], 0);
         two.near.water = vec![[-3, 64, 0]];
         let markers = [two, one];
-        // 6.5 to the corner of the eastern one, 12.5 to the western one.
+
         assert_eq!(nearest_water(&markers, FEET, 0, 20.0), Some([3, 64, 0]));
         assert_eq!(nearest_water(&markers, FEET, 1, 20.0), None);
         assert_eq!(nearest_water(&markers, FEET, 0, 3.0), None);
         assert_eq!(water_beside(&markers, FEET, 0), None);
 
-        // Nearer to the eastern marker, but not to the water under it.
         let there = [1.8, 64.0, 0.5];
         let found = water_beside(&markers, there, ANY).unwrap();
         assert_eq!((found.pos, found.side), ([3, 64, 0], Direction::East));

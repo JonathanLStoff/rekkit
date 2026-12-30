@@ -1,6 +1,3 @@
-//! What the research table's screen shows over its panel (`GuiResearchTable`): the button, the switch and the offered
-//! aspects, the notes' aspects with their lines, and the parchment. The slots, the buttons' places and what they do are in `research_table`.
-
 use rekkit_core::util::XorShift64;
 
 use crate::aspects::aspect::Aspect;
@@ -8,41 +5,33 @@ use crate::research::list::ResearchList;
 use crate::research::notes::Note;
 use crate::research_table::{Button, OFFERS, Offer, Offered};
 
-/// Left and top in the panel's picture of the research button's look.
 pub const fn research_from(usable: bool) -> [f32; 2] {
     [241.0, if usable { 0.0 } else { 15.0 }]
 }
 
-/// The same for the switch.
 pub const fn switch_from(thorough: bool) -> [f32; 2] {
     [if thorough { 87.0 } else { 109.0 }, 246.0]
 }
 
-/// The middle of the switch's word, and its top.
 pub const LABEL: [f32; 2] = [65.0, 142.0];
 pub const LABEL_SCALE: f32 = 0.65;
 pub const LABEL_COLOR: u32 = 0xFFAE_AEAE;
 
-/// The word under the switch while the mouse is on it.
 pub fn label(mouse: [f32; 2], thorough: bool) -> Option<&'static str> {
     let on = Button::at(mouse, false) == Some(Button::Switch);
     on.then_some(if thorough { "Thorough" } else { "Cursory" })
 }
 
-/// Where a word of this unscaled width starts; the original halves it in whole pixels.
 pub fn label_left(width: f32) -> f32 {
     LABEL[0] - (width / 2.0).floor() * LABEL_SCALE
 }
 
-/// Width and height of an aspect.
 const ICON: f32 = 16.0;
 
-/// The top left of an offered aspect.
 pub fn offer_place(index: usize) -> [f32; 2] {
     [48.0, 32.0 + ICON * index as f32]
 }
 
-/// The offered aspect under the mouse.
 pub fn offer_at(offered: &Offered, [x, y]: [f32; 2]) -> Option<Offer> {
     let index = (0..OFFERS).find(|&index| {
         let [left, top] = offer_place(index);
@@ -51,7 +40,6 @@ pub fn offer_at(offered: &Offered, [x, y]: [f32; 2]) -> Option<Offer> {
     offered[index]
 }
 
-/// The bonus as it is written: the nearest whole number, a half up.
 pub fn shown_bonus(bonus: f32) -> i32 {
     (bonus + 0.5).floor() as i32
 }
@@ -59,12 +47,10 @@ pub fn shown_bonus(bonus: f32) -> i32 {
 const FAINT_FROM: u8 = 10;
 const FAINT: f32 = 0.15;
 
-/// How opaque an offered aspect is that failed so often on the notes in the table.
 pub fn opacity(failed: u8) -> f32 {
     if failed >= FAINT_FROM { FAINT } else { 1.0 }
 }
 
-/// An aspect's tooltip: its name in aqua, its meaning in grey.
 pub fn aspect_lines(aspect: Aspect) -> [String; 2] {
     [
         format!("\u{a7}b{}", aspect.name()),
@@ -72,31 +58,28 @@ pub fn aspect_lines(aspect: Aspect) -> [String; 2] {
     ]
 }
 
-/// The point the notes' aspects lie around.
 const CENTRE: [i32; 2] = [167, 76];
-/// How far from it an aspect lies that has no progress, and how much farther a finished one.
+
 const NEAREST: f32 = 15.0;
 const REACH: f32 = 40.0;
-/// Half the width of an aspect, and its width.
+
 const HALF_ICON: i32 = 8;
 const ICON_SIZE: i32 = 16;
-/// From this progress of its own on the player can tell which aspect it is,
+
 const RECOGNISED: f32 = 0.3;
-/// or from this total on.
+
 const ALL_RECOGNISED: f32 = 0.75;
-/// From this total on the aspects without progress show too, and the parchment can be read.
+
 const HALF_DONE: f32 = 0.5;
-/// Above this progress of its own the tooltip tells the percentage.
+
 const PERCENT_ABOVE: f32 = 0.333_332;
 
-/// One aspect of the notes in the table.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct NoteAspect {
-    /// `Unknown` while the player cannot tell which it is.
     pub aspect: Aspect,
-    /// Its top left.
+
     pub at: [i32; 2],
-    /// 0 for one that is not recognised: it lies nearest, and its lines shake the most.
+
     pub progress: f32,
 }
 
@@ -115,7 +98,6 @@ impl NoteAspect {
     }
 }
 
-/// The aspects that show, in the notes' order, clockwise from the top.
 pub fn note_aspects(list: &ResearchList, note: &Note) -> Vec<NoteAspect> {
     let total = note.total_progress(list);
     let shown: Vec<(Aspect, f32)> = note
@@ -131,7 +113,7 @@ pub fn note_aspects(list: &ResearchList, note: &Note) -> Vec<NoteAspect> {
             }
         })
         .collect();
-    // Whole degrees, as in the original.
+
     let slice = 360 / shown.len().max(1);
     (0..)
         .zip(shown)
@@ -149,7 +131,6 @@ pub fn note_aspects(list: &ResearchList, note: &Note) -> Vec<NoteAspect> {
         .collect()
 }
 
-/// The aspect under the mouse; the last one lies on top.
 pub fn note_aspect_at(aspects: &[NoteAspect], mouse: [f32; 2]) -> Option<&NoteAspect> {
     aspects.iter().rev().find(|aspect| {
         (0..2).all(|axis| {
@@ -159,7 +140,6 @@ pub fn note_aspect_at(aspects: &[NoteAspect], mouse: [f32; 2]) -> Option<&NoteAs
     })
 }
 
-/// A straight piece of a line, one pixel of the display wide.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Stroke {
     pub from: [i32; 2],
@@ -167,12 +147,9 @@ pub struct Stroke {
     pub opacity: f32,
 }
 
-/// What the lines lie on: the panel's dark field.
 const FIELD: [f32; 3] = [21.0, 14.0, 12.0];
 
 impl Stroke {
-    /// The colour, which wanders with the time in ticks. The original adds its light to the field; the engine's
-    /// screens cannot, so the field's colour is in it: laid over the field it gives the same.
     pub fn color(&self, tick: u32) -> u32 {
         let wave = |place: i32, slowness: f32| {
             ((tick as f32 + place as f32) / slowness).sin() * 0.15 + 0.15
@@ -192,11 +169,9 @@ impl Stroke {
 const JOIN: f32 = 0.5;
 const BOX: f32 = 1.0;
 const BOX_SHAKE: f32 = 0.3;
-/// A line that shakes no more than this is straight.
+
 const STEADY: f32 = 0.01;
 
-/// All lines of the notes at this moment: from the centre to each aspect and between each two of them, and a box
-/// around each finished one. They shake anew each time, less with progress.
 pub fn strokes(aspects: &[NoteAspect], total: f32, random: &mut XorShift64) -> Vec<Stroke> {
     let mut strokes = Vec::new();
     if aspects.len() > 1 {
@@ -226,7 +201,6 @@ pub fn strokes(aspects: &[NoteAspect], total: f32, random: &mut XorShift64) -> V
     strokes
 }
 
-/// One line in pieces of `1 / shake` pixels, whose joints lie up to a pixel off.
 fn shaking(
     strokes: &mut Vec<Stroke>,
     from: [i32; 2],
@@ -264,27 +238,23 @@ fn shaking(
     });
 }
 
-/// The parchment's top left, and its edge before it is scaled.
 pub const PARCHMENT_AT: [f32; 2] = [105.0, 14.0];
 pub const PARCHMENT_SIZE: f32 = 256.0;
-/// The scale of the text on it, on top of the parchment's own.
+
 pub const PARCHMENT_TEXT_SCALE: f32 = 1.5;
 pub const PARCHMENT_TEXT_LEFT: i32 = 22;
 pub const PARCHMENT_TEXT_WRAP: i32 = 130;
 pub const PARCHMENT_LINE: i32 = 9;
 pub const PARCHMENT_INK: u32 = 0xFF00_0000;
 
-/// The top of a text this wide in one line: it is centred about 80.
 pub fn parchment_text_top(width: i32) -> i32 {
     80 - (width as f32 / PARCHMENT_TEXT_WRAP as f32 * (PARCHMENT_LINE as f32 / 2.0)) as i32
 }
 
-/// Whether the parchment is in the enchanting table's letters.
 pub fn parchment_is_secret(total: f32) -> bool {
     total < HALF_DONE
 }
 
-/// How far the parchment is unrolled.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Parchment {
     scale: f32,
@@ -293,7 +263,7 @@ pub struct Parchment {
 impl Parchment {
     const ROLLED: f32 = 0.05;
     const OPEN: f32 = 0.48;
-    /// Where the mouse unrolls it, and the edge of that.
+
     const SPOT_AT: [f32; 2] = [103.0, 12.0];
     const SPOT: f32 = 17.0;
 
@@ -307,7 +277,6 @@ impl Parchment {
         self.scale
     }
 
-    /// One of the original's frames, of which this port counts 60 a second.
     pub fn step(&mut self, mouse: [f32; 2]) {
         let [x, y] = [0, 1].map(|axis| (mouse[axis] - Self::SPOT_AT[axis]).floor());
         let within = |edge: f32| x >= 0.0 && y >= 0.0 && x <= edge && y <= edge;
@@ -319,7 +288,6 @@ impl Parchment {
         }
     }
 
-    /// Whether it hides what is at this place.
     pub fn covers(&self, mouse: [f32; 2]) -> bool {
         let edge = PARCHMENT_SIZE * self.scale;
         (0..2).all(|axis| (0.0..edge).contains(&(mouse[axis] - PARCHMENT_AT[axis])))
@@ -363,9 +331,9 @@ mod tests {
         assert_eq!(names([0; 4]), []);
         assert_eq!(names([2, 3, 0, 0]), [Unknown, Water]);
         assert_eq!(names([10, 9, 0, 0]), [Fire, Water]);
-        // Half of all: the untouched ones show, but are not known.
+
         assert_eq!(names([10, 10, 0, 0]), [Fire, Water, Unknown, Unknown]);
-        // Three quarters: all are known.
+
         assert_eq!(names([10, 10, 10, 0]), [Fire, Water, Earth, Wind]);
     }
 
@@ -374,7 +342,7 @@ mod tests {
         let places = |progress| -> Vec<[i32; 2]> {
             notes(progress).0.iter().map(|shown| shown.at).collect()
         };
-        // Alone: above the centre, at 15 while unknown, at 55 when finished.
+
         assert_eq!(places([1, 0, 0, 0])[0][1], 76 - 15 - 8);
         assert_eq!(places([10, 0, 0, 0])[0][1], 76 - 55 - 8);
         let four = places([10; 4]);
@@ -429,9 +397,9 @@ mod tests {
         let (four, total) = notes([10; 4]);
         let all = strokes(&four, total, &mut XorShift64::new(1));
         let joins = all.iter().filter(|stroke| stroke.opacity == 0.5).count();
-        // Four from the centre, six between the aspects.
+
         assert_eq!(joins, 10);
-        // Two aspects are not joined with each other.
+
         let (two, _) = notes([4, 4, 0, 0]);
         assert_eq!(strokes(&two, 1.6, &mut XorShift64::new(1)).len(), 2);
     }
@@ -441,7 +409,7 @@ mod tests {
         let mut line = Vec::new();
         let mut random = XorShift64::new(7);
         shaking(&mut line, [10, 10], [50, 10], 0.5, 0.5, &mut random);
-        // 40 pixels at a half: 20 pieces.
+
         assert_eq!(line.len(), 20);
         assert_eq!((line[0].from, line[19].to), ([10, 10], [50, 10]));
         assert!(line.windows(2).all(|pair| pair[0].to == pair[1].from));
@@ -462,7 +430,7 @@ mod tests {
             to: [0, 0],
             opacity: 0.5,
         };
-        // No wave yet: 0.15 of each colour, 38.25 of 255.
+
         assert_eq!(stroke.color(0), 0x803B_3432);
         for tick in 0..200 {
             let color = stroke.color(tick).to_be_bytes();
@@ -487,7 +455,7 @@ mod tests {
             parchment.step(spot);
         }
         assert!(near(parchment, 0.48));
-        // It stays open under the mouse, over the whole sheet.
+
         parchment.step([220.0, 130.0]);
         assert!(near(parchment, 0.48));
         assert!(parchment.covers([220.0, 130.0]) && !parchment.covers([228.0, 130.0]));
@@ -497,7 +465,7 @@ mod tests {
             parchment.step(away);
         }
         assert_eq!(parchment, Parchment::rolled());
-        // Just outside the spot nothing opens.
+
         parchment.step([120.0, 14.0]);
         assert_eq!(parchment, Parchment::rolled());
     }

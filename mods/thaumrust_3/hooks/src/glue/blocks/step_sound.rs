@@ -1,21 +1,11 @@
-//! A sound of the mod's own for a block (`JarStepSound`): one for breaking, placing, steps, falls and hits.
-//!
-//! Block JSON can only name a vanilla block's sounds, so the game asks here instead. The crystals
-//! (`crystal_sound`), the two jars, the magic mirror and the flux goo attach it.
-
 use mod_api::*;
 
-/// BlockJar:14, for the warded jar and the brain in a jar. A jar of essentia is an item that places a warded jar.
 pub const JAR: StepSound = StepSound::new(tc::brain_jar::JAR_SOUND, 1.0, 1.0);
 
-/// BlockMirror:17, for the magic mirror: the jar's sound, quieter and higher.
 pub const MIRROR: StepSound = StepSound::new(tc::brain_jar::JAR_SOUND, 0.5, 2.0);
 
-/// BlockFluxGoo:21, for the flux goo: the original never shipped the file it names, so its goo is silent. Ours
-/// has no such sound event either, and the game plays nothing for it.
 pub const GORE: StepSound = StepSound::new("thaumrust_3:gore", 1.0, 1.0);
 
-/// A block part; it holds the sound event's id, its volume and its pitch.
 #[derive(Clone, Copy)]
 pub struct StepSound {
     id: &'static str,
@@ -40,7 +30,6 @@ impl StepSound {
         }
     }
 
-    /// What is heard while one is mined, with the game's own factors for a hit.
     fn hit(self, pos: BlockPos) -> SoundPlay {
         let kind = self.kind();
         let middle = [pos.x, pos.y, pos.z].map(|at| f64::from(at) + 0.5);
@@ -57,7 +46,6 @@ impl BlockPart for StepSound {
         *event.sound = self.kind();
     }
 
-    /// `sound_type` is not asked for this one.
     fn play_hit_sound(&self, host: &mut dyn ClientHost, event: &mut PlayHitSoundEvent) -> Flow {
         host.play_local_sound(&self.hit(event.pos), 0);
         Flow::Cancel

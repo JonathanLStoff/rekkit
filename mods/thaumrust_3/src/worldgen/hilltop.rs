@@ -1,42 +1,33 @@
-//! Hilltop stones (`WorldGenHilltopStones`): the site check and the blocks to place.
-//!
-//! Pure: the caller answers "what is here" as a [`Here`] and places what [`layout`] lists.
-//! Positions are `[x, y, z]`; the centre is the middle of the platform.
-
 use rekkit_core::util::XorShift64;
 use std::collections::BTreeMap;
 
-/// No stones below this height.
 pub const MIN_Y: i32 = 85;
-/// Slots of the chest a tool can land in.
+
 pub const CHEST_SLOTS: u8 = 27;
-/// The unstable node's height over the platform.
+
 pub const NODE_HEIGHT: i32 = 5;
 
-/// The points of ground checked, as (x, z) from the centre.
 const SITE_POINTS: [(i32, i32); 5] = [(-2, -2), (0, 0), (2, 0), (2, 2), (0, 2)];
-/// Half the platform's side.
+
 const REACH: i32 = 3;
-/// How far below the platform gaps are filled, and the tallest pillar.
+
 const DEPTH: i32 = 4;
-/// Vines below the first of a strand.
+
 const VINE_DROP: i32 = 4;
 
-/// What the original tells apart in the world.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Here {
     Air,
-    /// Stone, grass or dirt.
+
     Ground,
-    /// A snow layer, not the full block.
+
     Snow,
     TallGrass,
-    /// Dandelion or poppy.
+
     Flower,
     Other,
 }
 
-/// The side of a vine that clings to its pillar.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Cling {
     South,
@@ -54,8 +45,6 @@ pub enum ElementalTool {
     Hoe,
 }
 
-/// The chest's contents: dungeon loot rolled once per seed, then the tool, which replaces
-/// whatever is in its slot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ChestLoot {
     pub loot_seeds: [u64; 2],
@@ -66,7 +55,7 @@ pub struct ChestLoot {
 pub enum Piece {
     ObsidianTile,
     MossyCobblestone,
-    /// The biome's top block.
+
     TopBlock,
     ObsidianTotem,
     Vine(Cling),
@@ -74,7 +63,6 @@ pub enum Piece {
     Chest(ChestLoot),
 }
 
-/// One block to place.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Placement {
     pub pos: [i32; 3],
@@ -96,24 +84,21 @@ fn point_is_valid(here: &impl Fn([i32; 3]) -> Here, [x, y, z]: [i32; 3]) -> bool
     }
 }
 
-/// Whether the stones may stand with their platform's middle at `centre`.
 pub fn site_is_valid(here: impl Fn([i32; 3]) -> Here, [x, y, z]: [i32; 3]) -> bool {
     SITE_POINTS
         .iter()
         .all(|(dx, dz)| point_is_valid(&here, [x + dx, y, z + dz]))
 }
 
-/// The world with the pieces placed so far over it: later steps see earlier ones.
 struct Build<F> {
     here: F,
-    /// Keyed by (y, x, z), so the list comes out bottom up.
+
     placed: BTreeMap<(i32, i32, i32), Piece>,
 }
 
 impl<F: Fn([i32; 3]) -> Here> Build<F> {
     fn at(&self, [x, y, z]: [i32; 3]) -> Here {
         if self.placed.contains_key(&(y, x, z)) {
-            // Nothing placed is ever air, snow or a plant; no caller needs more.
             Here::Other
         } else {
             (self.here)([x, y, z])
@@ -124,7 +109,6 @@ impl<F: Fn([i32; 3]) -> Here> Build<F> {
         self.placed.insert((y, x, z), piece);
     }
 
-    /// A strand from `pos` down, up to [`VINE_DROP`] more while there is air.
     fn grow_vines(&mut self, [x, y, z]: [i32; 3], cling: Cling) {
         self.put([x, y, z], Piece::Vine(cling));
         for drop in 1..=VINE_DROP {
@@ -136,7 +120,6 @@ impl<F: Fn([i32; 3]) -> Here> Build<F> {
         }
     }
 
-    /// Each side of a pillar's top: 1 in 3, where there is air.
     fn hang_vines(&mut self, rng: &mut XorShift64, [x, y, z]: [i32; 3]) {
         for (pos, cling) in [
             ([x - 1, y, z], Cling::East),
@@ -170,8 +153,6 @@ fn is_pillar(dx: i32, dz: i32) -> bool {
     (dx.abs() == REACH && dz.abs() == 1) || (dz.abs() == REACH && dx.abs() == 1)
 }
 
-/// Every block of the stones, one per position, from the bottom up; `None` when the site does
-/// not fit. `snowy` is the biome at the centre: no vines grow there.
 pub fn layout(
     rng: &mut XorShift64,
     here: impl Fn([i32; 3]) -> Here,
@@ -202,7 +183,7 @@ pub fn layout(
             let mut growing = is_pillar(dx, dz);
             for step in 1..=DEPTH {
                 let under = [x, cy - step, z];
-                // Gaps under solid ground are filled too: the original does not stop at it.
+
                 if matches!(
                     build.at(under),
                     Here::Air | Here::Snow | Here::TallGrass | Here::Flower
@@ -214,7 +195,7 @@ pub fn layout(
                     build.put(top, Piece::ObsidianTotem);
                     if step >= 2 && rng.below(2) == 0 {
                         growing = false;
-                        // A pillar that never stops, always 4 high, gets no vines.
+
                         if !snowy {
                             build.hang_vines(rng, top);
                         }
@@ -241,7 +222,6 @@ pub fn layout(
     )
 }
 
-/// The unstable node over placed stones: its position and level (400 to 599).
 pub fn node(rng: &mut XorShift64, [x, y, z]: [i32; 3]) -> ([i32; 3], u16) {
     ([x, y + NODE_HEIGHT, z], 400 + rng.below(200) as u16)
 }
@@ -254,7 +234,6 @@ mod tests {
     const CENTRE: [i32; 3] = [10, 90, -20];
     const RUNS: u64 = 2000;
 
-    /// Solid ground whose top block is one below the centre.
     fn flat([_, y, _]: [i32; 3]) -> Here {
         if y < CENTRE[1] {
             Here::Ground
@@ -269,7 +248,6 @@ mod tests {
 
     type Blocks = HashMap<[i32; 3], Piece>;
 
-    /// The stones, keyed by the offset from the centre.
     fn build(run: u64, here: impl Fn([i32; 3]) -> Here, snowy: bool) -> Blocks {
         let list = layout(&mut rng(run), here, CENTRE, snowy).expect("the site fits");
         let count = list.len();
@@ -330,7 +308,7 @@ mod tests {
                 *by_height.entry(height).or_insert(0u64) += 1;
             }
         }
-        // Even odds to stop at 2, then at 3: a half, a quarter, a quarter.
+
         let total = RUNS * 8;
         assert!(by_height[&2].abs_diff(total / 2) < total / 20);
         assert!(by_height[&3].abs_diff(total / 4) < total / 20);
@@ -341,7 +319,6 @@ mod tests {
     fn the_platform_is_seven_wide_without_corners() {
         let mut tiles = 0;
         for run in 0..RUNS {
-            // Snowy: a vine could hang past the edge to the platform's height.
             let blocks = build(run, flat, true);
             let floor: Vec<_> = blocks.iter().filter(|(p, _)| p[1] == 0).collect();
             assert_eq!(floor.len(), 45);
@@ -387,7 +364,6 @@ mod tests {
 
     #[test]
     fn gaps_and_plants_are_filled_four_deep() {
-        // A platform on a peak: ground only under the five points checked, plants at one more.
         let peak = |[x, y, z]: [i32; 3]| {
             let (dx, dy, dz) = (x - CENTRE[0], y - CENTRE[1], z - CENTRE[2]);
             match (dx, dy, dz) {
@@ -408,7 +384,7 @@ mod tests {
         }
         assert!(blocks.keys().all(|p| p[1] >= -4));
         assert!(!blocks.contains_key(&[3, -1, 3]));
-        // Nothing to fill on flat ground.
+
         assert!(build(3, flat, true).keys().all(|p| p[1] >= 0));
     }
 
@@ -431,12 +407,12 @@ mod tests {
                 let ([dx, dz], _) = sides.into_iter().find(|(_, c)| *c == cling).unwrap();
                 let height = pillars[&(x - dx, z - dz)];
                 assert!((0..=height).contains(&y));
-                // The strand is whole up to the pillar's top.
+
                 for up in y..=height {
                     assert!(is_vine(&blocks[&[x, up, z]]));
                 }
             }
-            // Height 2 and 3 always mean the pillar stopped; each side then has 1 in 3.
+
             for ((x, z), height) in pillars {
                 if height < 4 {
                     stopped += 4;
@@ -454,7 +430,6 @@ mod tests {
 
     #[test]
     fn a_strand_is_at_most_five_long() {
-        // Bare air outside the platform: only the length limit ends an outer strand.
         let cliff = |[x, y, z]: [i32; 3]| {
             let inside = (x - CENTRE[0]).abs() <= 3 && (z - CENTRE[2]).abs() <= 3;
             if inside && y < CENTRE[1] {
@@ -499,7 +474,6 @@ mod tests {
         assert!(layout(&mut rng(0), ground(84), [0, 85, 0], false).is_some());
     }
 
-    /// Flat ground but for one column, given from the centre's y - 2 up; air above it.
     fn with_column(at: (i32, i32), column: &'static [Here]) -> impl Fn([i32; 3]) -> Here {
         move |[x, y, z]| {
             let up = y - (CENTRE[1] - 2);
@@ -528,7 +502,7 @@ mod tests {
             assert!(!fits(&[Ground, Other, Snow]));
             assert!(!fits(&[Ground, Snow, TallGrass]));
         }
-        // The two corners the original leaves out.
+
         for at in [(-2, 2), (2, -2)] {
             assert!(site_is_valid(with_column(at, &[Ground, Other]), CENTRE));
         }

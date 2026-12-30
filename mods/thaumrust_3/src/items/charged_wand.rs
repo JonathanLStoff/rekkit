@@ -1,16 +1,11 @@
-//! What the charged wands share: wear with Frugal, mending with Charging, and the count of a held pull
-//! (`ItemWandBasic`, `EnchantmentFrugal`).
-
 use crate::arcane_bore::{POTENCY, WAND_FORTUNE, level_of};
 use crate::arcane_bore_dig::{CHARGING, FRUGAL, charge_period, wand_wears};
 use std::collections::HashMap;
 
-/// The longest pull of a stream, in ticks.
 pub const PULL_TICKS: i32 = 50;
-/// The vis that one mending costs.
+
 pub const MEND_VIS: i32 = 1;
 
-/// The charged wands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ChargedWand {
     Fire,
@@ -39,7 +34,6 @@ impl ChargedWand {
         }
     }
 
-    /// How much wear breaks it.
     pub fn durability(self) -> u32 {
         match self {
             Self::EqualTrade => 1500,
@@ -47,12 +41,10 @@ impl ChargedWand {
         }
     }
 
-    /// The uses left on a wand with this damage.
     pub fn uses_left(self, damage: u32) -> i32 {
         self.durability().saturating_sub(damage).cast_signed()
     }
 
-    /// The wear that one mending takes off.
     pub fn mends(self) -> u32 {
         match self {
             Self::EqualTrade => 4,
@@ -60,32 +52,27 @@ impl ChargedWand {
         }
     }
 
-    /// The damage after a mending in this tick, if one is due; it still has to be paid with [`MEND_VIS`].
-    /// `age` is the carrier's, in ticks.
     pub fn mended(self, enchants: Enchants, damage: u32, age: i32) -> Option<u32> {
         let period = charge_period(enchants.charging)?;
         let due = damage > 0 && i64::from(age) % period == 0;
         due.then(|| damage.saturating_sub(self.mends()))
     }
 
-    /// Whether a pull of `count` (ticks, or blocks for Excavation) ends for want of uses.
     pub fn pull_ends(self, count: i32, damage: u32) -> bool {
         count > self.uses_left(damage)
     }
 
-    /// The wear for a pull of `count`, before Frugal: never more than what breaks the wand.
     pub fn pull_wear(self, count: i32, damage: u32) -> i32 {
         count.clamp(0, self.uses_left(damage) + 1)
     }
 }
 
-/// The levels of a wand's enchantments that matter to it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Enchants {
     pub potency: u32,
     pub frugal: u32,
     pub charging: u32,
-    /// Wand Fortune (`getTreasure`).
+
     pub treasure: u32,
 }
 
@@ -99,19 +86,16 @@ impl Enchants {
         }
     }
 
-    /// What Frugal leaves of `amount` wear: each unit has its own `roll`, in 0..1.
     pub fn wear(self, amount: i32, mut roll: impl FnMut() -> f32) -> i32 {
         let worn = (0..amount).filter(|_| wand_wears(self.frugal, roll()));
         worn.count() as i32
     }
 }
 
-/// The running pull of each player. The original kept one count for everyone.
 #[derive(Debug, Default)]
 pub struct Pulls(HashMap<u128, (ChargedWand, i32)>);
 
 impl Pulls {
-    /// Counts `amount` more for the player's pull and returns the total; another wand starts a new pull.
     pub fn add(&mut self, player: u128, wand: ChargedWand, amount: i32) -> i32 {
         let pull = self.0.entry(player).or_insert((wand, 0));
         if pull.0 != wand {
@@ -121,7 +105,6 @@ impl Pulls {
         pull.1
     }
 
-    /// Ends the player's pull and returns its count: 0 if there was none with this wand, or it was ended already.
     pub fn end(&mut self, player: u128, wand: ChargedWand) -> i32 {
         match self.0.remove(&player) {
             Some((pulled, count)) if pulled == wand => count,
@@ -149,7 +132,6 @@ mod tests {
         treasure: 0,
     };
 
-    /// The wear left of `amount` with evenly spread rolls.
     fn worn(frugal: u32, amount: i32) -> i32 {
         let enchants = Enchants {
             frugal,

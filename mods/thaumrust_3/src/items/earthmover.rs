@@ -1,18 +1,11 @@
-//! The Shovel of the Earthmover: the 3x3 it digs and lays, and which blocks it can lay
-//! (`ItemElementalShovel`).
-
 pub const SHOVEL: &str = "thaumrust_3:shovel_of_the_earthmover";
 
-/// The block tag of everything a shovel is good for.
 pub const DIGS: &str = "minecraft:mineable/shovel";
 
-/// The trail of the drops on their way to the player.
 pub const TRAIL: i16 = 3;
 
-/// The wear of each block dug beside the one struck, and of each block laid.
 pub const WEAR: i32 = 1;
 
-/// The colour of the sparkles on a block laid.
 pub const SPARKLE: i8 = 3;
 pub const SPARKLES: i8 = 4;
 pub const VOLUME: f32 = 0.6;
@@ -20,38 +13,30 @@ pub const VOLUME: f32 = 0.6;
 const GRASS: &str = "minecraft:grass_block";
 const DIRT: &str = "minecraft:dirt";
 
-/// Properties the game works out itself; in the original they were no metadata.
 const COMPUTED: [&str; 3] = ["distance", "snowy", "waterlogged"];
-/// The sides a fence, wall or pane joins; on a vine they say where it hangs instead.
+
 const SIDES: [&str; 5] = ["north", "south", "east", "west", "up"];
 
-/// `roll` is in 0..1.
 pub fn pitch(roll: f32) -> f32 {
     0.9 + roll * 0.2
 }
 
-/// The horizontal 3x3 around `middle`, in the original's order.
 fn square([x, y, z]: [i32; 3]) -> impl Iterator<Item = [i32; 3]> {
     (-1..=1).flat_map(move |xx| (-1..=1).map(move |zz| [x + xx, y, z + zz]))
 }
 
-/// Whether the blocks around the one struck go too. The original digs them in `onBlockDestroyed`, which the game
-/// calls only for players not in creative.
 pub fn digs_around(sneaking: bool, creative: bool) -> bool {
     !sneaking && !creative
 }
 
-/// The places dug along with the one struck.
 pub fn beside(struck: [i32; 3]) -> impl Iterator<Item = [i32; 3]> {
     square(struck).filter(move |place| *place != struck)
 }
 
-/// The places laid against the side `face` of the block clicked: always flat, also against a wall.
 pub fn against(clicked: [i32; 3], face: [i32; 3]) -> impl Iterator<Item = [i32; 3]> {
     square(std::array::from_fn(|axis| clicked[axis] + face[axis]))
 }
 
-/// The id and the properties of a state as the game writes it, `id[key=value,..]`.
 fn parts(state: &str) -> (&str, Vec<(&str, &str)>) {
     let (id, properties) = state.split_once('[').unwrap_or((state, ""));
     let properties = properties.trim_end_matches(']').split(',');
@@ -61,9 +46,6 @@ fn parts(state: &str) -> (&str, Vec<(&str, &str)>) {
     )
 }
 
-/// Whether an item of the block is the block clicked. The original compared the item's damage with the block's
-/// metadata, so a turned log or a chest that faces another way is not laid. Nor is half a door or a bed, which
-/// had items of their own. `replaceable`: the clicked block gives way to others, as a vine does.
 pub fn is_plain(clicked: &str, default: &str, replaceable: bool) -> bool {
     let ((id, clicked), (default_id, default)) = (parts(clicked), parts(default));
     let halved = clicked.iter().any(|&pair| {
@@ -80,12 +62,10 @@ pub fn is_plain(clicked: &str, default: &str, replaceable: bool) -> bool {
     id == default_id && !halved && same
 }
 
-/// Whether a block that gives way at all does so in this state: not a full block of snow layers.
 pub fn gives_way(state: &str) -> bool {
     !parts(state).1.contains(&("layers", "8"))
 }
 
-/// The blocks laid for one clicked, the first the player has: dirt also goes for grass.
 pub fn choices(clicked: &str) -> impl Iterator<Item = &str> {
     std::iter::once(clicked).chain((clicked == GRASS).then_some(DIRT))
 }
@@ -118,7 +98,7 @@ mod tests {
         assert!(up.iter().all(|place| place[1] == 1));
         let east: Vec<_> = against([0, 0, 0], [1, 0, 0]).collect();
         assert_eq!((east[0], east[8]), ([0, 0, -1], [2, 0, 1]));
-        // The block clicked is among them, and is only skipped because it does not give way.
+
         assert!(east.contains(&[0, 0, 0]));
     }
 
@@ -129,7 +109,7 @@ mod tests {
         let log = "minecraft:oak_log[axis=y]";
         assert!(is_plain(log, log, false));
         assert!(!is_plain("minecraft:oak_log[axis=x]", log, false));
-        // A double slab would cost one slab.
+
         let slab = "minecraft:oak_slab[type=bottom,waterlogged=false]";
         assert!(!is_plain(
             "minecraft:oak_slab[type=double,waterlogged=false]",

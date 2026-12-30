@@ -1,5 +1,3 @@
-//! World generation: pure placement and shape rules.
-
 pub mod biomes;
 pub mod flat;
 pub mod hilltop;

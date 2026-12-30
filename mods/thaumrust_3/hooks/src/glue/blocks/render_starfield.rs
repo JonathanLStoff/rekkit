@@ -1,6 +1,3 @@
-//! Draws the star field on the walls of open holes and in linked mirrors, the glass of mirrors, and makes the
-//! holes' sparkles. Where and what is in `tc::render::starfield`.
-
 use crate::glue::client::{particle_light, particles};
 use mod_api::*;
 use rekkit_core::side::Direction as Side;
@@ -17,7 +14,6 @@ use tc::render::starfield::{
     seen, shader_data,
 };
 
-/// The pipelines in the order they are drawn: id, shader, sheet, blend.
 const PIPELINES: [(&str, &str, &str, PipelineBlend); 4] = [
     (
         "thaumrust_3:star_tunnel",
@@ -31,7 +27,6 @@ const PIPELINES: [(&str, &str, &str, PipelineBlend); 4] = [
         "thaumrust_3:block/star_field",
         PipelineBlend::Additive,
     ),
-    // The sheet times the colour, without the texels of alpha 0.1 or less.
     (
         "thaumrust_3:mirror_sheen",
         "thaumrust_3:runes",
@@ -45,9 +40,9 @@ const PIPELINES: [(&str, &str, &str, PipelineBlend); 4] = [
         PipelineBlend::Translucent,
     ),
 ];
-/// The numbers `starfield.wgsl` reads. The runes' shader has none.
+
 const BUFFER: &str = "stars";
-/// Two quads each, of the 4,096 all mods share in a view.
+
 const MOST_FACES: usize = 1200;
 
 pub fn register(r: &mut dyn Registrar) {
@@ -61,20 +56,18 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// What a client shows of one hole or mirror.
 struct Shown {
     faces: Vec<Face>,
     glass: Option<Glass>,
     hole: bool,
-    /// Whether it had its tick since the last `client_tick`.
+
     ticked: bool,
 }
 
-/// The pane of a mirror: a sheen over the stars, or the flat glass of one without a link.
 #[derive(Clone, Copy)]
 struct Glass {
     face: Face,
-    /// How bright the world is there, as a grey.
+
     light: u32,
     linked: bool,
 }
@@ -86,7 +79,6 @@ struct Sky {
 }
 
 impl Sky {
-    /// What is shown in this dimension.
     fn enter(&mut self, dimension: &str) -> &mut HashMap<[i32; 3], Shown> {
         if self.dimension != dimension {
             self.dimension = dimension.into();
@@ -127,7 +119,6 @@ impl BlockPart for HoleLook {}
 
 #[mod_api::horizon_part]
 impl BlockEntityPart for HoleLook {
-    /// Its age, so that a client can tell one that opens from one it comes to see.
     fn block_entity_update_tag(
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,
@@ -224,7 +215,6 @@ impl BlockEntityPart for MirrorLook {
     }
 }
 
-/// Where a mirror looks and whether it has a link, from its state's name.
 fn mirror_look(state: &str) -> Option<(Side, bool)> {
     let (_, properties) = state.trim_end_matches(']').split_once('[')?;
     let get = |key: &str| {
@@ -236,7 +226,6 @@ fn mirror_look(state: &str) -> Option<(Side, bool)> {
     Some((facing_from_name(get(FACING)?)?, get(LINKED) == Some("true")))
 }
 
-/// The light at `pos` as a grey: a pipeline's quads are not lit by the world.
 fn light(host: &dyn ClientHost, pos: [i32; 3]) -> u32 {
     let level = host.level(host.dimension());
     let level = level.and_then(|level| {
@@ -248,7 +237,6 @@ fn light(host: &dyn ClientHost, pos: [i32; 3]) -> u32 {
     grey(level.unwrap_or(15))
 }
 
-/// The original's brightness of a light level, never quite black.
 fn grey(level: i32) -> u32 {
     let dark = 1.0 - level.clamp(0, 15) as f32 / 15.0;
     let bright = (1.0 - dark) / (dark * 3.0 + 1.0) * 0.95 + 0.05;
@@ -256,8 +244,6 @@ fn grey(level: i32) -> u32 {
     0xFF00_0000 | part << 16 | part << 8 | part
 }
 
-/// `client_tick_post`, when holes and mirrors have had their tick. Forgets those that are gone; a hole that
-/// closed sparkles once more.
 pub fn client_tick(host: &mut dyn ClientHost) {
     if host.local_player().is_none() {
         sky().shown = None;
@@ -275,7 +261,6 @@ pub fn client_tick(host: &mut dyn ClientHost) {
         stays
     });
     for pos in gone {
-        // One that only went out of reach is still a hole, or not loaded.
         let closed = host.level(host.dimension()).is_some_and(|level| {
             let block = level.block(&*host, pos);
             level.is_loaded(&*host, pos)
@@ -287,7 +272,6 @@ pub fn client_tick(host: &mut dyn ClientHost) {
     }
 }
 
-/// `register_render_pipelines`.
 pub fn pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     for (index, (id, shader, sheet, blend)) in PIPELINES.into_iter().enumerate() {
         let (Ok(id), Ok(shader), Ok(sheet)) = (
@@ -306,7 +290,6 @@ pub fn pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     }
 }
 
-/// `client_setup` and `client_resources_reloaded`: a reload makes the pipelines anew.
 pub fn resources_loaded(host: &dyn ClientHost) {
     sky().pipelines = PIPELINES.map(|(id, _, sheet, _)| {
         let found = Identifier::parse(id)
@@ -321,7 +304,6 @@ pub fn resources_loaded(host: &dyn ClientHost) {
     });
 }
 
-/// `submit_custom_geometry`.
 pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
     let sky = sky();
     let Some(shown) = sky.shown.as_ref().filter(|shown| !shown.is_empty()) else {
@@ -345,13 +327,12 @@ pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
             result = result.and_then(|()| event.draw.pipeline_quads(pipeline, &panes));
         }
     }
-    // Refused only when other mods have used up the view's quads: the stars miss a frame.
+
     if let Err(error) = result {
         log::debug!("the stars are not drawn: {error:?}");
     }
 }
 
-/// `faces` with the first layer, then with those that glow over it.
 fn draw_stars(
     host: &dyn ClientHost,
     event: &mut SubmitCustomGeometryEvent<'_>,
@@ -359,7 +340,7 @@ fn draw_stars(
     faces: &[Face],
 ) -> Result<(), PipelineDrawError> {
     let eye = event.view.camera;
-    // The third row of the view matrix points out of the screen.
+
     let look = host
         .camera()
         .map_or([0.0; 3], |camera| [2, 6, 10].map(|part| -camera.view[part]));

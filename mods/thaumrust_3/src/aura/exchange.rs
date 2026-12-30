@@ -1,10 +1,3 @@
-//! What aura nodes do by themselves (`AuraWorldTicker`, `AuraCalculationThread`):
-//! exchange vis, pull each other, merge, and regain vis.
-//!
-//! The caller runs [`tick`] once per server tick for each level and sends the
-//! players what the returned [`Update`] lists. Flux events are not part of it:
-//! see [`super::flux::roll_event`].
-
 use std::collections::BTreeSet;
 
 use rekkit_core::util::XorShift64;
@@ -13,36 +6,28 @@ use super::flux::{flux_change, random_flux, type_flux};
 use super::node::{AuraNode, AuraNodes, NodeChange};
 use crate::aspects::{aspect::Aspect, list::AspectList};
 
-/// Each node updates once in this many ticks.
 pub const UPDATE_TICKS: u64 = 20;
 
-/// A node below its base regains 1 vis in this many ticks. The original has no
-/// such regeneration.
 pub const AURA_REGEN_TICKS: u64 = 1200;
 
-/// Nodes pull each other only when their squared distance is above this.
 const PULL_MIN_SQ: f64 = 0.25;
 
-/// Nodes merge up to this squared distance.
 const MERGE_MAX_SQ: f64 = 0.3_f32 as f64;
 
-/// One in this many pulls gives the pulled node 1 `Motion` flux.
 const MOTION_FLUX_ODDS: u64 = 25;
 
-/// 1 vis that went from one node to another, for the effect between them.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Transfer {
     pub from: [f64; 3],
     pub to: [f64; 3],
 }
 
-/// What the players have to be told after an update.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Update {
     pub transfers: Vec<Transfer>,
-    /// Nodes that still exist and have another level, base, position or flux.
+
     pub changed: BTreeSet<u32>,
-    /// Nodes that merged into another one.
+
     pub deleted: Vec<u32>,
 }
 
@@ -61,8 +46,6 @@ impl Update {
     }
 }
 
-/// Updates the nodes in loaded chunks whose turn it is. `tick` has to go up by 1
-/// per call. `biome` gives the aspect of the biome at a position.
 pub fn tick(
     nodes: &mut AuraNodes,
     tick: u64,
@@ -77,7 +60,6 @@ pub fn tick(
         .collect();
     let mut update = Update::default();
     for key in due {
-        // An earlier node of this tick can have moved this one or merged with it.
         let Some(node) = nodes.get(key) else {
             continue;
         };
@@ -93,20 +75,16 @@ pub fn tick(
     update
 }
 
-/// Whether a node has its turn in this tick; the keys spread the nodes evenly.
 fn is_turn(key: u32, tick: u64, period: u64) -> bool {
     tick.wrapping_add(u64::from(key)).is_multiple_of(period)
 }
 
-/// Gives a node below its base 1 vis.
 fn regenerate(nodes: &mut AuraNodes, key: u32, update: &mut Update) {
     if nodes.get(key).is_some_and(|node| node.level < node.base) {
         update.change(nodes, key, &NodeChange::level(1));
     }
 }
 
-/// One node's update (`updateNode`): flux from its type and from being overfull,
-/// then what it does with each neighbour in a loaded chunk.
 fn update_node(
     nodes: &mut AuraNodes,
     key: u32,
@@ -151,7 +129,6 @@ fn update_node(
 
         let merged = meet(nodes, key, neighbour, distance_sq, rng, biome, update);
         if draws {
-            // Of two that merged, the survivor is where both are now.
             let place = |key| nodes.get(key).map(|node| node.pos);
             if let Some(to) = place(key).or(place(neighbour)) {
                 let from = place(neighbour).unwrap_or(to);
@@ -159,15 +136,11 @@ fn update_node(
             }
         }
         if merged == Some(neighbour) {
-            // The node itself is gone. The original went on with its copy, which
-            // could give the same vis to a second neighbour.
             return;
         }
     }
 }
 
-/// Pulls two nodes together or merges them, by their distance before either
-/// moved. Returns the survivor if they merged.
 fn meet(
     nodes: &mut AuraNodes,
     key: u32,
@@ -178,7 +151,7 @@ fn meet(
     update: &mut Update,
 ) -> Option<u32> {
     let (node, other) = (nodes.get(key)?, nodes.get(neighbour)?);
-    // Half the sum is rounded down, as in the original.
+
     let pull_max_sq = f64::from((node.level + other.level) / 2);
     if distance_sq > PULL_MIN_SQ && distance_sq < pull_max_sq {
         let moves = [
@@ -214,17 +187,12 @@ fn meet(
     }
 }
 
-/// How far `node` moves toward `other`: further when the other has more vis.
 fn pull(node: &AuraNode, other: &AuraNode, distance_sq: f64) -> [f32; 3] {
     let sum = f64::from(node.level + other.level);
     [0, 1, 2]
         .map(|i| ((other.pos[i] - node.pos[i]) / distance_sq / sum * f64::from(other.level)) as f32)
 }
 
-/// Merges `lost` into `survivor`, halfway between them. A lock does not stop it.
-///
-/// The new flux depends on whose update it is: 10% and 30% of the lost node's
-/// base if the survivor's, of the survivor's new base if the lost node's.
 fn merge(
     nodes: &mut AuraNodes,
     survivor: u32,
@@ -265,7 +233,6 @@ fn merge(
     update.change(nodes, survivor, &change);
 }
 
-/// A share of a level or base, rounded down.
 fn part(amount: i32, share: f32) -> i32 {
     (amount as f32 * share) as i32
 }
@@ -277,21 +244,18 @@ mod tests {
 
     const BIOME: Aspect = Aspect::Plant;
 
-    /// A normal node `x` blocks east of the origin.
     fn node(nodes: &mut AuraNodes, x: f64, level: i32, base: i32) -> u32 {
         let key = nodes.register(base, NodeType::Normal, [x, 64.0, 0.0]);
         nodes.change(key, &NodeChange::level(level - base));
         key
     }
 
-    /// Updates one node, with every chunk loaded and no regeneration.
     fn step(nodes: &mut AuraNodes, key: u32, rng: &mut XorShift64) -> Update {
         let mut update = Update::default();
         update_node(nodes, key, rng, &|_, _| true, &|_| BIOME, &mut update);
         update
     }
 
-    /// Runs the ticks `from..to` with every chunk loaded.
     fn run(nodes: &mut AuraNodes, from: u64, to: u64) {
         let mut rng = XorShift64::new(7);
         for now in from..to {
@@ -381,7 +345,7 @@ mod tests {
         let mut nodes = AuraNodes::new();
         let empty = node(&mut nodes, 0.0, 0, 40);
         let full = node(&mut nodes, 8.0, 40, 40);
-        // Not a small seed: the first float of one is 0, which never draws.
+
         let update = step(&mut nodes, empty, &mut XorShift64::new(0));
         assert_eq!(state(&nodes, empty), (1, 40));
         assert_eq!(state(&nodes, full), (39, 40));
@@ -449,7 +413,7 @@ mod tests {
             hits.count()
         };
         assert_eq!(fluxed(20, 20), 0);
-        // A chance of 1/2 for a try, which gives flux 1 time in 5.
+
         let half = fluxed(40, 20);
         assert!((900..1100).contains(&half), "{half} of 10000, not 1000");
     }
@@ -495,7 +459,6 @@ mod tests {
 
     #[test]
     fn half_the_sum_of_the_levels_rounded_down_limits_the_pull() {
-        // 2 blocks apart, so the squared distance is 4.
         for (level, pulled) in [(4, false), (5, false), (6, true)] {
             let mut nodes = AuraNodes::new();
             let key = node(&mut nodes, 0.0, 4, 4);
@@ -521,7 +484,6 @@ mod tests {
         assert!((330..470).contains(&motion), "{motion} of 10000, not 400");
     }
 
-    /// A 40/40 node with 7 `Fire` flux and an 80/100 node on nearly one spot.
     fn pair(nodes: &mut AuraNodes) -> (u32, u32) {
         let low = node(nodes, 0.0, 40, 40);
         let high = node(nodes, 0.5, 80, 100);
@@ -546,7 +508,6 @@ mod tests {
 
     #[test]
     fn a_merge_passes_flux_on_and_makes_more() {
-        // 10% and 30% of 113 in the low node's update, of 40 in the high one's.
         for (highs_update, exchange, tries) in [(false, 11, 33), (true, 4, 12)] {
             let mut rng = XorShift64::new(2);
             let mut extra = 0;
@@ -559,7 +520,7 @@ mod tests {
                 assert_eq!(flux.amount(Aspect::Exchange), exchange);
                 extra += total_flux(&nodes, high) - 7 - exchange;
             }
-            // Each try gives flux 1 time in 5.
+
             let expected = tries * 100;
             assert!((extra - expected).abs() < expected / 5, "{extra}");
         }
@@ -577,7 +538,6 @@ mod tests {
 
     #[test]
     fn nodes_too_weak_to_pull_merge_from_slightly_further() {
-        // Squared distances of 0.2809 and 0.3025, on both sides of 0.3.
         for (distance, left) in [(0.53, 1), (0.55, 2)] {
             let mut nodes = AuraNodes::new();
             let key = node(&mut nodes, 0.0, 1, 4);
@@ -605,7 +565,7 @@ mod tests {
         let empty = node(&mut nodes, 0.0, 0, 40);
         let full = node(&mut nodes, 0.4, 40, 40);
         let update = step(&mut nodes, empty, &mut XorShift64::new(0));
-        // 1 of the 40 went over, and 75% of 1 is nothing.
+
         assert_eq!(state(&nodes, full), (39, 53));
         let pos = nodes.get(full).unwrap().pos;
         assert_eq!(update.transfers, [Transfer { from: pos, to: pos }]);

@@ -1,6 +1,3 @@
-//! What stands around a research table, for the bonuses of the aspects it offers. The numbers are in
-//! `tc::research_table::bonus`; `research_table` asks once per change of the contents, never each tick.
-
 use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -16,27 +13,20 @@ pub fn register(_: &mut dyn Registrar) {
     research_table::bonuses_with(around);
 }
 
-/// The ids of what jumped or was knocked since the last tick of its level: `Entity#isAirBorne`, which the
-/// original's entity tracker clears after the block entities have ticked. Being off the ground is not enough.
-///
-/// Each with the time since when no part of a level that ticked had it.
 static AIRBORNE: Mutex<Option<Airborne>> = Mutex::new(None);
 
 type Airborne = HashMap<u32, Option<i64>>;
 
-/// Every part of a level ticks in this time: what none of them has is gone.
 const GONE_TICKS: u64 = 20;
 
 fn airborne() -> MutexGuard<'static, Option<Airborne>> {
     AIRBORNE.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// `living_jump`, `player_jump` and `living_knockback`.
 pub fn left_the_ground(entity: u32) {
     airborne().get_or_insert_default().insert(entity, None);
 }
 
-/// `level_tick_post` on a server: those in this level, and those that are gone, are airborne no more.
 pub fn tick(host: &dyn ServerHost, level: LevelRef) {
     if let Some(ids) = &mut *airborne() {
         let now = level.game_time(host).unwrap_or(0);
@@ -47,8 +37,6 @@ pub fn tick(host: &dyn ServerHost, level: LevelRef) {
     }
 }
 
-/// Whether one is still airborne after a part of a level ticked. `here` says whether it is in that level, `None`
-/// where this part does not have it: it can be another part's.
 fn stays(missing: &mut Option<i64>, here: Option<bool>, now: i64) -> bool {
     match here {
         Some(true) => false,
@@ -108,7 +96,7 @@ fn add_living(host: &dyn Host, level: LevelRef, pos: [i32; 3], bonuses: &mut Bon
             continue;
         };
         let kind = kind.id(host);
-        // The engine takes it for a living thing.
+
         if kind == "minecraft:armor_stand" {
             continue;
         }
@@ -133,7 +121,6 @@ fn add_living(host: &dyn Host, level: LevelRef, pos: [i32; 3], bonuses: &mut Bon
 }
 
 fn add_blocks(host: &dyn Host, level: LevelRef, [x, y, z]: [i32; 3], bonuses: &mut Bonuses) {
-    // The 9261 blocks are of a few kinds: each kind is looked up in the table once.
     let mut known: HashMap<BlockKey, Option<Step>> = HashMap::new();
     let reach = -BLOCK_REACH..=BLOCK_REACH;
     for dx in reach.clone() {
@@ -172,9 +159,9 @@ mod tests {
         let mut missing = None;
         assert!(stays(&mut missing, None, 100));
         assert!(!stays(&mut missing, Some(true), 100));
-        // It is in another level.
+
         assert!(stays(&mut missing, Some(false), 119));
-        // What no part has is gone.
+
         assert!(stays(&mut missing, None, 200));
         assert!(stays(&mut missing, None, 219));
         assert!(!stays(&mut missing, None, 220));

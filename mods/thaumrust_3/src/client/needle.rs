@@ -1,29 +1,21 @@
-//! The Thaumometer's needle (`HandheldItemRenderer#renderThaumometer`): where it points and how it gets there.
-//!
-//! The original moved it by a 33rd of the way each frame. Here the same share is taken for each 60th of a
-//! second, so that it turns equally fast at any frame rate.
-
 use std::f32::consts::PI;
 
-/// Frames a second that the original's speed is taken at.
 const FRAMES_PER_SECOND: f32 = 60.0;
-/// What is left of the way after one frame.
+
 const LEFT_PER_FRAME: f32 = 32.0 / 33.0;
-/// The needle moves only while it is drawn. A longer gap than this is a time it was put away.
+
 const LONGEST_FRAME: f32 = 0.25;
-/// Half of the way the needle bobs, in blocks of its own scale.
+
 const BOB: f32 = 0.015;
-/// How far the map pose tips what is held when the player looks ahead, in degrees.
+
 pub const FULL_TILT: f32 = -85.0;
 
-/// The needle's two angles in degrees: `turn` about the dial's axis, `tip` out of its plane.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Angles {
     pub turn: f32,
     pub tip: f32,
 }
 
-/// The player's eyes and view.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct View {
     pub eye: [f64; 3],
@@ -31,22 +23,19 @@ pub struct View {
     pub pitch: f32,
 }
 
-/// How far a held map is tipped away, from 0 (looking down at it) to 1 (looking ahead or up).
 pub fn map_tilt(pitch: f32) -> f32 {
     let ahead = (1.1 - pitch / 45.0).clamp(0.0, 1.0);
     0.5 - (ahead * PI).cos() * 0.5
 }
 
-/// How high the needle floats `ticks` into the game, 0 to 0.03.
 pub fn bob(ticks: f64) -> f32 {
     ((ticks / 5.0).sin() as f32 + 1.0) * BOB
 }
 
-/// The angles that point at `node`; `tilt` is [`map_tilt`]'s, `bob` [`bob`]'s.
 pub fn aim(node: [f32; 3], view: View, tilt: f32, bob: f32) -> Angles {
     let [x, y, z] = std::array::from_fn(|i| f64::from(node[i]) - view.eye[i]);
     let heading = z.atan2(x).to_degrees() as f32;
-    // 0 straight above, 90 level, 180 straight below.
+
     let from_above = x.hypot(z).atan2(y + f64::from(bob)).to_degrees() as f32;
     Angles {
         turn: (heading - view.yaw + 90.0).rem_euclid(360.0),
@@ -54,7 +43,6 @@ pub fn aim(node: [f32; 3], view: View, tilt: f32, bob: f32) -> Angles {
     }
 }
 
-/// The same angle between -180 and 180.
 fn half_turn(degrees: f32) -> f32 {
     if degrees < -180.0 {
         degrees + 360.0
@@ -66,7 +54,6 @@ fn half_turn(degrees: f32) -> f32 {
 }
 
 impl Angles {
-    /// Moves towards `goal` for `seconds`. As in the original it never takes the short way through 0 and 360.
     pub fn ease(&mut self, goal: Angles, seconds: f32) {
         let seconds = if (0.0..=LONGEST_FRAME).contains(&seconds) {
             seconds
@@ -104,11 +91,10 @@ mod tests {
 
     #[test]
     fn turn_is_measured_from_behind_the_player() {
-        // Yaw 0 looks to +z. Half a turn is ahead, as the picture hangs upside down in the map pose.
         assert!(near(aimed([0.0, 0.0, 9.0], view(0.0, 0.0)).turn, 180.0));
         assert!(near(aimed([9.0, 0.0, 0.0], view(0.0, 0.0)).turn, 90.0));
         assert!(near(aimed([-9.0, 0.0, 0.0], view(0.0, 0.0)).turn, 270.0));
-        // The same node after turning to it.
+
         assert!(near(aimed([-9.0, 0.0, 0.0], view(90.0, 0.0)).turn, 180.0));
     }
 
@@ -129,7 +115,7 @@ mod tests {
         assert!(near(aimed([0.0, 9.0, 9.0], view(0.0, 0.0)).tip, 45.0));
         assert!(near(aimed([0.0, -9.0, 9.0], view(0.0, 0.0)).tip, 135.0));
         assert!(near(aimed([0.0, 0.0, 9.0], view(0.0, 60.0)).tip, 30.0));
-        // Below and looking up: past half a turn it comes round from the other side.
+
         assert!(near(aimed([0.0, -9.0, 0.0], view(0.0, -90.0)).tip, -90.0));
     }
 
@@ -137,7 +123,7 @@ mod tests {
     fn tip_takes_the_tilt_of_the_dial_back() {
         let node = [100.0, 65.0, -11.0];
         assert!(near(aim(node, view(0.0, 0.0), 1.0, 0.0).tip, 5.0));
-        // The bob lifts the node a little.
+
         let close = [100.0, 65.0, -19.0];
         assert!(aim(close, view(0.0, 0.0), 1.0, 0.03).tip < 5.0);
     }

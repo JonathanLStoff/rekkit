@@ -1,19 +1,13 @@
-//! The vis bar beside the hotbar while a casting wand is in hand (`GUITicker#renderCastingWandHud`).
-//! The Wand of Equal Trade's block is placed by `items::swap_queue`.
-
-/// The bar's length and height.
 const LENGTH: i32 = 80;
 const THICK: f32 = 8.0;
-/// The rows of the particle sheet with the full and the empty bar.
+
 const FULL_ROW: f32 = 248.0;
 const EMPTY_ROW: f32 = 240.0;
-/// The texts are drawn at this scale.
+
 pub const TEXT_SCALE: f32 = 0.5;
 
-/// The highest thing over the right half of the hotbar, which the bar makes way for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Above {
-    /// Creative: nothing.
     Nothing,
     Food,
     Air,
@@ -37,28 +31,23 @@ impl Above {
     }
 }
 
-/// The top left of the bar on a GUI of this size.
 pub fn place([width, height]: [f32; 2], above: Above) -> [f32; 2] {
     let x = (width / 2.0).floor() + 10.0;
     [x, height - 28.5 - above.rise()]
 }
 
-/// How much of the bar is full, in whole pixels.
 pub fn filled(vis: i32, max: i32) -> i32 {
     let length = vis as f32 / max as f32 * LENGTH as f32;
     (length as i32).clamp(0, LENGTH)
 }
 
-/// A part of the bar, both as `[x, y, w, h]`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Piece {
-    /// On the particle sheet.
     pub from: [f32; 4],
-    /// On the GUI.
+
     pub to: [f32; 4],
 }
 
-/// The full part of the bar at `at` and the rest of it, without empty ones.
 pub fn bar([x, y]: [f32; 2], filled: i32) -> impl Iterator<Item = Piece> {
     let full = filled as f32;
     let rest = (LENGTH - filled) as f32;
@@ -75,17 +64,14 @@ pub fn vis_text(vis: i32) -> String {
     format!("{vis} vis")
 }
 
-/// What worn gear takes off, in percent; None for nothing.
 pub fn discount_text(discount: i32) -> Option<String> {
     (discount > 0).then(|| format!("-{discount}%"))
 }
 
-/// Where the vis goes, in the middle of the bar at `at`. `width` is the text's at full size.
 pub fn vis_place([x, y]: [f32; 2], width: f32) -> [f32; 2] {
     [x + 40.0 - (width / 2.0).floor() * TEXT_SCALE, y + 2.0]
 }
 
-/// Where the discount goes, ending near the right end of the bar.
 pub fn discount_place([x, y]: [f32; 2], width: f32) -> [f32; 2] {
     [x + 40.0 + (75.0 - width) * TEXT_SCALE, y + 2.0]
 }
@@ -101,7 +87,6 @@ mod tests {
             (1, 50, 1),
             (25, 50, 40),
             (50, 50, 80),
-            // 79.68, cut off.
             (249, 250, 79),
             (12, 1000, 0),
             (13, 1000, 1),

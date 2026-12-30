@@ -1,9 +1,5 @@
-//! The living sound a creature makes as it appears, where the original calls `playLivingSound` itself: a flux event's
-//! wisp and a golem just placed. The engine makes the later ones from the entity type's file.
-
 use mod_api::*;
 
-/// The living sound of a creature and its volume, as in its entity type's file. None for a silent one.
 fn voice(kind: &str) -> Option<(&'static str, f32)> {
     Some(match kind.strip_prefix("thaumrust_3:")? {
         "wisp" => ("thaumrust_3:wisplive", 0.25),
@@ -17,7 +13,6 @@ fn voice(kind: &str) -> Option<(&'static str, f32)> {
     })
 }
 
-/// Lets a creature of type `kind` call, at the original's random pitch.
 pub fn call(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef, kind: &str) {
     let Some((sound, volume)) = voice(kind) else {
         return;

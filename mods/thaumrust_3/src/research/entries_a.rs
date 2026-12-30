@@ -1,6 +1,3 @@
-//! Research entries, part a: `Config#initResearch` from the start to the Wand
-//! of Lightning, in the order the original registers them.
-
 use super::entry::{Entry, Icon, Metal};
 use crate::aspects::aspect::Aspect::{
     Armor, Cloth, Cold, Craft, Crystal, Destruction, Earth, Exchange, Fire, Flesh, Flux, Knowledge,
@@ -10,7 +7,6 @@ use crate::aspects::aspect::Aspect::{
 use Icon::{Index, Item};
 
 pub const ENTRIES: &[Entry] = &[
-    // Known from the start.
     Entry::new("ASPECT", &[], -6, -8, Index(9)).auto_unlock(),
     Entry::new("AURA", &[], -6, -7, Index(7)).auto_unlock(),
     Entry::new(
@@ -71,7 +67,6 @@ pub const ENTRIES: &[Entry] = &[
     .auto_unlock(),
     Entry::new("SCRIBE", &[], -4, -7, Item("thaumrust_3:scribing_tools")).auto_unlock(),
     Entry::new("ENCHANTS", &[], -4, -8, Item("minecraft:enchanted_book")).auto_unlock(),
-    // Alchemy.
     Entry::new(
         "BASTRANS",
         &[(Metallum, 16), (Valuable, 8), (Exchange, 5)],
@@ -173,7 +168,6 @@ pub const ENTRIES: &[Entry] = &[
         Item("thaumrust_3:thaumium_ingot"),
     )
     .parents(&["BASTRANS"]),
-    // Artifice.
     Entry::new(
         "MAGBLOCK",
         &[(Metallum, 4), (Magic, 4), (Craft, 4), (Rock, 8), (Wood, 8)],
@@ -211,7 +205,6 @@ pub const ENTRIES: &[Entry] = &[
     Entry::new("BART", &[], -1, 0, Index(4))
         .parents(&["MAGBLOCK", "THAUMOMETER", "ENCHFABRIC"])
         .stub(),
-    // UTFT needs both branches; the goggles and wands follow from it.
     Entry::new(
         "UTFT",
         &[
@@ -287,7 +280,6 @@ mod tests {
             .collect()
     }
 
-    /// `build` rejects a repeated key or aspect and a link to a missing entry.
     #[test]
     fn keys_are_unique_and_links_exist_with_and_without_the_metals() {
         assert_eq!(ResearchList::build(&[ENTRIES], METALS).unwrap().len(), 40);

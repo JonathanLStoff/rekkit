@@ -1,12 +1,7 @@
-//! What a flat world's new chunks get (`ThaumcraftWorldGenerator#generateSurface`): no trees, cinderpearl or
-//! structures, but the ores as everywhere.
-
-/// Who puts the ores into a new chunk. Always one of the two, so that no chunk gets them twice.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OreSource {
-    /// The placed features that the biome modifiers add.
     Features,
-    /// The mod itself, once the chunk is in the world: a flat world may have its features off.
+
     Native,
 }
 
@@ -18,7 +13,6 @@ pub fn ore_source(flat_world: bool) -> OreSource {
     }
 }
 
-/// Whether plants (trees and cinderpearl patches) generate.
 pub fn plants_generate(flat_world: bool) -> bool {
     !flat_world
 }

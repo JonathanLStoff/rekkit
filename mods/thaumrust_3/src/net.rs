@@ -1,42 +1,27 @@
-//! Network messages: what each one holds, its form in bytes, who is near enough to get it, and the server's config
-//! on the client.
-//!
-//! All go from the server to the client. The only two the other way in the original belong to the deferred carpet, and
-//! block entities are synced by the engine.
-//!
-//! To add a message:
-//! 1. Give it a variant in [`Message`] with a free id, an arm in `encode` and one in `decode`, and a value in the test
-//!    `samples`, which then checks its round trip and that broken bytes are refused.
-//! 2. Send it with `to_player` or `to_near` of `hooks/src/glue/net.rs`, and call its handler from `receive` there.
-//!
-//! The original's numbers are the ids (`PacketHandler`), and values are big-endian, as Java writes them.
-
 use crate::aspects::aspect::Aspect;
 use crate::aura::node::NodeType;
 use crate::bellows::Facing;
 use crate::config::Config;
 
-/// How far, in blocks, sparkles, bubbles and wisp zaps are seen.
 pub const EFFECT_RANGE: f64 = 64.0;
-/// How far, in blocks, a bore's digging is seen.
+
 pub const BORE_RANGE: f64 = 96.0;
-/// The most bytes in a research key.
+
 pub const MAX_KEY: usize = 64;
-/// The most research keys in one message.
+
 pub const MAX_KEYS: usize = 1024;
-/// The most bytes of the aspect table in one message.
+
 pub const MAX_TABLE_PART: usize = 60_000;
-/// No message is longer than this, in bytes.
+
 pub const MAX_BYTES: usize = 3 + MAX_KEYS * (2 + MAX_KEY);
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Message {
-    /// A bore at `at` begins to dig a block; `dig` is relative to it.
     BoreDig {
         at: [i32; 3],
         dig: [i8; 3],
     },
-    /// It has dug the block, which the client still has. A block event in the original.
+
     BoreDug {
         at: [i32; 3],
         dig: [i8; 3],
@@ -46,12 +31,12 @@ pub enum Message {
         at: [f32; 3],
         level: i16,
         base: i16,
-        /// The sum over all aspects.
+
         flux: i16,
         locked: bool,
         kind: NodeType,
     },
-    /// Vis flows between two nodes. Drawn only with the Goggles of Revealing on.
+
     AuraTransfer {
         from: [f32; 3],
         to: [f32; 3],
@@ -59,12 +44,12 @@ pub enum Message {
     AuraNodeGone {
         key: u32,
     },
-    /// Both are entity ids. Nothing is drawn when the client does not know one of them.
+
     WispZap {
         source: i32,
         target: i32,
     },
-    /// Colour 0 is a structure made with a wand, 3 the trade wand, -1 any for each sparkle.
+
     Sparkle {
         at: [i32; 3],
         colour: i8,
@@ -74,45 +59,42 @@ pub enum Message {
         at: [i32; 3],
         rgb: [f32; 3],
     },
-    /// The infernal furnace with its heart at `at` throws a result out of its front. A block event in the original.
+
     FurnaceSparks {
         at: [i32; 3],
         front: Facing,
     },
-    /// One research is finished: the client learns it and shows the popup.
+
     ResearchFinished(String),
-    /// Everything the player has finished, without a popup.
+
     AllFinished(Vec<String>),
     ServerConfig(ServerConfig),
-    /// A part of the data packs' item aspects, for [`TableParts`]. Not in the original, where every client has them.
+
     ItemAspects {
         part: u8,
         last: bool,
         bytes: Vec<u8>,
     },
-    /// The Pickaxe of the Core found this behind the side `face` of the block at `at`: for the one who clicked.
-    /// Not in the original, whose client rolls the drops itself.
+
     CoreAspect {
         at: [i32; 3],
         face: [i8; 3],
         aspect: Aspect,
         amount: i32,
     },
-    /// A frost shard or a golem's dart, by its entity id, came to rest in a block at the game time `since`; `turn` is
-    /// its yaw and pitch. Not in the original, whose client flies them by the same rules as the server.
+
     ThrownRests {
         entity: u32,
         since: i64,
         at: [f64; 3],
         turn: [f64; 2],
     },
-    /// Its block changed: it flies again.
+
     ThrownLoose {
         entity: u32,
     },
 }
 
-/// The bytes are no message of ours, or the message is too long to send.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Refused;
 
@@ -243,7 +225,6 @@ impl Message {
         Ok(out.0)
     }
 
-    /// Reads one message, which must fill `bytes` exactly.
     pub fn decode(bytes: &[u8]) -> Result<Self, Refused> {
         let mut input = In(bytes);
         let message = match input.id()? {
@@ -335,7 +316,6 @@ impl Message {
     }
 }
 
-/// The bytes written so far.
 struct Out(Vec<u8>);
 
 impl Out {
@@ -382,7 +362,6 @@ impl Out {
     }
 }
 
-/// The bytes not read yet.
 struct In<'a>(&'a [u8]);
 
 impl In<'_> {
@@ -416,7 +395,6 @@ impl In<'_> {
         Ok([self.int()?, self.int()?, self.int()?])
     }
 
-    /// Infinity and NaN are refused: no position or colour is one.
     fn float(&mut self) -> Result<f32, Refused> {
         let value = f32::from_be_bytes(self.take()?);
         if value.is_finite() {
@@ -430,7 +408,6 @@ impl In<'_> {
         Ok([self.float()?, self.float()?, self.float()?])
     }
 
-    /// As [`Self::float`].
     fn double(&mut self) -> Result<f64, Refused> {
         let value = f64::from_be_bytes(self.take()?);
         value.is_finite().then_some(value).ok_or(Refused)
@@ -455,7 +432,6 @@ impl In<'_> {
     }
 }
 
-/// The messages that carry `table` to a client, in the order to send them.
 pub fn table_messages(table: &[u8]) -> Result<Vec<Message>, Refused> {
     let count = table.len().div_ceil(MAX_TABLE_PART).max(1);
     let last = u8::try_from(count - 1).map_err(|_| Refused)?;
@@ -471,7 +447,6 @@ pub fn table_messages(table: &[u8]) -> Result<Vec<Message>, Refused> {
     Ok(messages.collect())
 }
 
-/// Puts the parts of [`table_messages`] together again.
 #[derive(Debug, Default)]
 pub struct TableParts {
     next: usize,
@@ -486,7 +461,6 @@ impl TableParts {
         }
     }
 
-    /// The whole table with its last part. The first part starts anew; one out of turn is ignored.
     pub fn add(&mut self, part: u8, last: bool, bytes: &[u8]) -> Option<Vec<u8>> {
         if part == 0 {
             *self = Self::new();
@@ -500,13 +474,11 @@ impl TableParts {
     }
 }
 
-/// Whether a player at `player` gets a message sent to those within `range` blocks of `from`, in the same dimension.
 pub fn receives(from: [f64; 3], player: [f64; 3], range: f64) -> bool {
     let squares = from.iter().zip(player).map(|(a, b)| (a - b).powi(2));
     squares.sum::<f64>() <= range * range
 }
 
-/// The options that the server decides for its clients. Chances are in percent.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ServerConfig {
     pub allow_cheat_sheet: bool,
@@ -519,8 +491,6 @@ pub struct ServerConfig {
 }
 
 impl From<&Config> for ServerConfig {
-    /// A chance that does not fit its byte becomes the nearest that does. The original cut it off, so that 200 % was
-    /// sent as -56 %.
     fn from(config: &Config) -> Self {
         let byte = |value: i32| value.clamp(i8::MIN.into(), i8::MAX.into()) as i8;
         Self {
@@ -535,7 +505,6 @@ impl From<&Config> for ServerConfig {
     }
 }
 
-/// A client's own values of these options, and the server's while it is connected.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ClientConfig {
     own: ServerConfig,
@@ -547,7 +516,6 @@ impl ClientConfig {
         Self { own, server: None }
     }
 
-    /// The server sent its values.
     pub fn connect(&mut self, server: ServerConfig) {
         self.server = Some(server);
     }
@@ -556,7 +524,6 @@ impl ClientConfig {
         self.server = None;
     }
 
-    /// The values that count now.
     pub fn current(&self) -> ServerConfig {
         self.server.unwrap_or(self.own)
     }
@@ -585,7 +552,6 @@ mod tests {
         base_exp_chance: 8,
     };
 
-    /// Each message with its smallest and its largest values.
     fn samples() -> Vec<Message> {
         let mut all = Vec::new();
         for (int, float, short, byte) in [
@@ -692,7 +658,7 @@ mod tests {
             let messages = table_messages(&table).unwrap();
             assert_eq!(messages.len(), count);
             let mut parts = TableParts::new();
-            // One that broke off before is forgotten.
+
             parts.add(0, false, &[1, 2, 3]);
             let mut whole = None;
             for message in &messages {
@@ -785,7 +751,7 @@ mod tests {
                 assert!(!receives(from, player, EFFECT_RANGE));
             }
         }
-        // A ball, not a cube.
+
         assert!(!receives([0.0; 3], [40.0; 3], EFFECT_RANGE));
     }
 

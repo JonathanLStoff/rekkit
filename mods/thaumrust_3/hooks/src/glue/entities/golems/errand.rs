@@ -1,10 +1,3 @@
-//! What the golems' errands share: notes between the tick and the goals, the walk to a marked block, and the moment
-//! a golem stands at a container it used, with the lid open.
-//!
-//! A golem file keeps a `static` [`Notes`] of its own, as one golem may have two kinds of work. With [`Errand`] in
-//! it, its tick asks [`Notes::due`] when to look for work, writes down where to walk, and calls [`Notes::used`]
-//! after it used a container; the goals are [`GoTo`] and [`StayAt`].
-
 use super::goals_common::{Trip, Walking};
 use super::lid::move_lid;
 use crate::glue::config;
@@ -16,14 +9,12 @@ use std::sync::{Mutex, PoisonError};
 use tc::golems::state::GolemState;
 use tc::marker::{Marked, Pos};
 
-/// Ticks between two looks for work.
 const LOOK_EVERY: u32 = 5;
-/// Ticks a golem stands at a container it used, with the lid open.
+
 pub const AT_CONTAINER_TICKS: u32 = 5;
-/// How near it walks to the middle of a block (squared): beside it, or at its corner.
+
 const NEAR_SQ: f64 = 2.5;
 
-/// What one kind of work notes of each golem, by its entity id.
 pub struct Notes<N>(Mutex<BTreeMap<u32, N>>);
 
 impl<N: Default> Notes<N> {
@@ -31,13 +22,11 @@ impl<N: Default> Notes<N> {
         Self(Mutex::new(BTreeMap::new()))
     }
 
-    /// Reads or changes a golem's note. Call nothing of the host in `with`: the lock is held.
     pub fn noted<R>(&self, entity: EntityRef, with: impl FnOnce(&mut N) -> R) -> R {
         let mut notes = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         with(notes.entry(entity.id()).or_default())
     }
 
-    /// `entity_leave_level`.
     pub fn left(&self, event: &EntityLeaveLevelEvent<'_>) {
         if super::body::kind_of(event.kind).is_some() {
             let mut notes = self.0.lock().unwrap_or_else(PoisonError::into_inner);
@@ -49,18 +38,17 @@ impl<N: Default> Notes<N> {
 #[derive(Default)]
 pub struct Errand {
     age: u32,
-    /// The block to walk to.
+
     pub target: Option<Pos>,
-    /// It has just come there: look at once, before it turns home.
+
     arrived: bool,
-    /// Ticks left at the container it used.
+
     at_container: u32,
-    /// The chest whose lid it opened.
+
     lid: Option<Pos>,
 }
 
 impl Errand {
-    /// One tick: the chest whose lid to shut, and whether to look for work now.
     fn step(&mut self) -> (Option<Pos>, bool) {
         self.age = self.age.wrapping_add(1);
         self.at_container = self.at_container.saturating_sub(1);
@@ -74,7 +62,6 @@ impl Errand {
 }
 
 impl Notes<Errand> {
-    /// One tick: shuts the lid once the golem is done at its container. True if it is to look for work now.
     pub fn due(&self, host: &mut dyn ServerHost, entity: EntityRef) -> bool {
         let (shut, due) = self.noted(entity, Errand::step);
         if let Some(chest) = shut
@@ -85,7 +72,6 @@ impl Notes<Errand> {
         due
     }
 
-    /// It stands at the container a moment, with the lid open.
     pub fn used(&self, host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef, pos: Pos) {
         let opens = config::current(host.config_files()).golem_chest_interact
             && move_lid(host, level, entity, pos, true);
@@ -96,7 +82,6 @@ impl Notes<Errand> {
     }
 }
 
-/// Alive, not stopped by its open screen, and on no way.
 pub fn stands_still(host: &dyn Host, entity: EntityRef) -> bool {
     host.mob(entity).is_some_and(|mob| {
         entity.is_alive(host) == Some(true)
@@ -110,13 +95,10 @@ pub fn home_container(golem: &GolemState) -> Pos {
     [at.0, at.1, at.2]
 }
 
-/// `count` of a stack, None for none.
 pub fn left_over(stack: CoreStack, count: u32) -> Option<CoreStack> {
     (count > 0).then_some(CoreStack { count, ..stack })
 }
 
-/// The slots of a marked container, by their number, with only what can be taken out through the marked side: a
-/// furnace shows its fuel from below, but gives only what it made. Empty when it is not loaded.
 pub fn takeable(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -135,7 +117,6 @@ pub fn takeable(
     given(shown, |slot| gives(host, level, from.pos, side, slot))
 }
 
-/// Leaves out the stacks in slots that give nothing. The others keep their numbers.
 pub fn given(
     mut slots: Vec<Option<CoreStack>>,
     mut gives: impl FnMut(usize) -> bool,
@@ -148,7 +129,6 @@ pub fn given(
     slots
 }
 
-/// Whether an item comes out of the slot: taken out, then put back.
 fn gives(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -170,7 +150,6 @@ fn gives(
     comes
 }
 
-/// Keeps a golem at the container it has just used.
 pub struct StayAt {
     pub notes: &'static Notes<Errand>,
     pub name: &'static str,
@@ -191,8 +170,6 @@ impl Goal for StayAt {
     }
 }
 
-/// Walks to the block the tick chose. The tick does the work as soon as the walk is over: in the original the
-/// tasks that take and put come before the walk home, and may start once the golem has no path.
 pub struct GoTo {
     notes: &'static Notes<Errand>,
     name: &'static str,
@@ -246,7 +223,6 @@ impl Goal for GoTo {
     }
 
     fn stop(&mut self, cx: &mut GoalContext<'_>) {
-        // The next look chooses anew, unless one already has.
         self.notes.noted(cx.mob().entity(), |note| {
             if note.target == self.target {
                 note.target = None;
@@ -270,7 +246,6 @@ impl Goal for GoTo {
 mod tests {
     use super::*;
 
-    /// The ticks until the next look.
     fn wait(note: &mut Errand) -> usize {
         1 + std::iter::from_fn(|| (!note.step().1).then_some(())).count()
     }

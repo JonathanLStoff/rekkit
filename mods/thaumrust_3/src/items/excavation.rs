@@ -1,17 +1,14 @@
-//! The Wand of Excavation: how long a block takes it, and what each player is digging (`ItemWandExcavation`).
-
 use std::collections::HashMap;
 
-/// How far it digs, in blocks.
 pub const RANGE: f64 = 10.0;
-/// The ticks between two rumbles.
+
 pub const SOUND_TICKS: i64 = 24;
 
 const PICKAXE: &str = "minecraft:mineable/pickaxe";
 const SHOVEL: &str = "minecraft:mineable/shovel";
-/// Dug with a shovel, but neither grass, dirt nor sand to the original.
+
 const NOT_EARTH: [&str; 4] = ["clay", "snow", "snow_block", "powder_snow"];
-/// Ends of the names of what a pickaxe digs and the original did not count as stone.
+
 const NOT_STONE: [&str; 26] = [
     "iron_block",
     "gold_block",
@@ -41,7 +38,6 @@ const NOT_STONE: [&str; 26] = [
     "amethyst_bud",
 ];
 
-/// What the wand adds each tick for the block `id`.
 pub fn speed(id: &str, in_tag: impl Fn(&str) -> bool, potency: u32) -> f32 {
     let potency = potency as f32;
     if id == "minecraft:obsidian" {
@@ -53,20 +49,18 @@ pub fn speed(id: &str, in_tag: impl Fn(&str) -> bool, potency: u32) -> f32 {
     }
 }
 
-/// Stone, grass, dirt and sand. The game no longer has materials: their tools tell them apart.
 fn quick(id: &str, in_tag: impl Fn(&str) -> bool) -> bool {
     let name = id.split_once(':').map_or(id, |(_, name)| name);
     if in_tag(SHOVEL) {
         return !NOT_EARTH.contains(&name);
     }
-    // A raw metal's block is ore, not metal.
+
     let raw = name.starts_with("raw_");
     let copper = name.contains("copper") && !name.ends_with("_ore");
     let metal = copper || NOT_STONE.iter().any(|end| name.ends_with(end));
     in_tag(PICKAXE) && (raw || !metal)
 }
 
-/// The sum at which a block goes. `share` is what the player digs of it in a tick. `None`: it cannot be broken.
 pub fn needed(hardness: f32, share: f32) -> Option<f32> {
     if hardness == 0.0 {
         return Some(0.0);
@@ -74,25 +68,23 @@ pub fn needed(hardness: f32, share: f32) -> Option<f32> {
     (hardness > 0.0).then(|| hardness / share / 100.0)
 }
 
-/// What the look line meets.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Aim {
     pub pos: [i32; 3],
-    /// From [`needed`].
+
     pub needed: Option<f32>,
-    /// From [`speed`].
+
     pub speed: f32,
 }
 
-/// What one player digs.
 #[derive(Debug, Default)]
 struct Dig {
     pulling: bool,
-    /// The inventory slot the wand is held in.
+
     slot: i32,
     target: Option<[i32; 3]>,
     progress: f32,
-    /// Blocks dug and not yet charged to the wand.
+
     mined: i32,
     sound_due: i64,
 }
@@ -104,13 +96,10 @@ impl Dig {
     }
 }
 
-/// What each player digs, on the server.
 #[derive(Debug, Default)]
 pub struct Digs(HashMap<u128, Dig>);
 
 impl Digs {
-    /// A held tick with the wand in `slot`; `first` says the pull is new. Returns the blocks of earlier pulls
-    /// still to be charged: those of a pull that ran its whole time, or that ended without a word.
     pub fn hold(&mut self, player: u128, slot: i32, first: bool) -> i32 {
         let dig = self.0.entry(player).or_default();
         let new = first || !dig.pulling;
@@ -123,7 +112,6 @@ impl Digs {
         }
     }
 
-    /// Whether it rumbles at `now`, in ticks. Looking at nothing makes the next rumble come at once.
     pub fn rumbles(&mut self, player: u128, hits: bool, now: i64) -> bool {
         let dig = self.0.entry(player).or_default();
         if !hits {
@@ -137,14 +125,13 @@ impl Digs {
         due
     }
 
-    /// Digs for a tick. True when the block goes now; report it with [`Self::mined`] once it is gone.
     pub fn dig(&mut self, player: u128, aim: Option<Aim>) -> bool {
         let dig = self.0.entry(player).or_default();
         let Some(aim) = aim else {
             dig.forget_block();
             return false;
         };
-        // As in the original, what cannot be broken does not even take the place of the last block.
+
         let Some(needed) = aim.needed else {
             return false;
         };
@@ -161,21 +148,18 @@ impl Digs {
         false
     }
 
-    /// Counts a block that went, and returns how many are to be charged.
     pub fn mined(&mut self, player: u128) -> i32 {
         let dig = self.0.entry(player).or_default();
         dig.mined += 1;
         dig.mined
     }
 
-    /// The pull ran its whole time: the next one goes on with the same block, and charges for this one.
     pub fn run_out(&mut self, player: u128) {
         if let Some(dig) = self.0.get_mut(&player) {
             dig.pulling = false;
         }
     }
 
-    /// The player let go: the progress is lost. Returns the wand's slot and the blocks to charge.
     pub fn let_go(&mut self, player: u128) -> Option<(i32, i32)> {
         let dig = self.0.get_mut(&player)?;
         dig.pulling = false;
@@ -184,7 +168,6 @@ impl Digs {
         (mined > 0).then_some((dig.slot, mined))
     }
 
-    /// Blocks that found no wand to charge: the next pull is charged for them.
     pub fn owe(&mut self, player: u128, mined: i32) {
         self.0.entry(player).or_default().mined += mined;
     }
@@ -200,7 +183,6 @@ mod tests {
 
     const POS: [i32; 3] = [1, 2, 3];
 
-    /// The share of a block dug in a tick with a bare hand.
     fn share(hardness: f32, harvest: bool) -> f32 {
         1.0 / hardness / if harvest { 30.0 } else { 100.0 }
     }
@@ -213,7 +195,6 @@ mod tests {
         })
     }
 
-    /// The tick of a hold in which the block goes.
     fn ticks(aim: Option<Aim>) -> usize {
         let mut digs = Digs::default();
         1 + (0..10_000).take_while(|_| !digs.dig(1, aim)).count()

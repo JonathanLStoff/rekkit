@@ -1,8 +1,3 @@
-//! Draws the arcane bore: its stand, the head that swings and follows what it digs, the emitter, and the two beams
-//! with their flash. How it looks at a moment is in `tc::render::arcane_bore`.
-//!
-//! The bore is drawn whole: its still block models are for the item and the particles.
-
 use super::arcane_bore::RUNNING;
 use super::arcane_bore_dig::side_named;
 use super::render_devices::model;
@@ -20,18 +15,16 @@ use tc::render::arcane_bore::{
 const BORE: &str = "thaumrust_3:block/bore";
 const VORTEX: &str = "thaumrust_3:block/vortex";
 const JAR_SPRITE: &str = "thaumrust_3:block/jar";
-/// Block light 12.5, as the engine packs it: 16 times the block's in the second byte.
+
 const VORTEX_LIGHT: u32 = 200 << 8;
 const WHITE: u32 = 0xFF_FFFF;
 
-/// The beams in the order of [`BEAMS`], and the flash where they hit.
 static BEAM_GLOWS: [Glow; 2] = [
     Glow::new("thaumrust_3:bore_beam", "thaumrust_3:block/beam1"),
     Glow::new("thaumrust_3:bore_beam_inner", "thaumrust_3:block/beam2"),
 ];
 static FLASH: Glow = Glow::new("thaumrust_3:bore_flash", "thaumrust_3:block/wisp_core");
 
-/// The heads of the bores the client has, by place.
 static HEADS: Mutex<BTreeMap<[i32; 3], (BlockEntityRef, Head)>> = Mutex::new(BTreeMap::new());
 
 fn heads() -> MutexGuard<'static, BTreeMap<[i32; 3], (BlockEntityRef, Head)>> {
@@ -39,21 +32,18 @@ fn heads() -> MutexGuard<'static, BTreeMap<[i32; 3], (BlockEntityRef, Head)>> {
 }
 
 pub fn register(r: &mut dyn Registrar) {
-    // By its type: the client's tick is not asked by block.
     let bore = r.block_entity_type_key(BLOCK);
     if let Err(error) = r.block_entity_part(&bore, BoreLook) {
         log::error!("arcane bores are not drawn: {error:?}");
     }
 }
 
-/// The client hears that the bore at `at` begins to dig a block.
 pub fn aimed(at: [i32; 3], dig: [i8; 3]) {
     if let Some((_, head)) = heads().get_mut(&at) {
         head.dig(std::array::from_fn(|i| at[i] + i32::from(dig[i])));
     }
 }
 
-/// What a bore's head sees of the client's world.
 struct World<'a> {
     host: &'a dyn ClientHost,
     level: LevelRef,
@@ -63,7 +53,7 @@ impl Sight for World<'_> {
     fn hardness(&self, pos: [i32; 3]) -> Option<f32> {
         let state = self.level.block_state(self.host, pos)?;
         let states = self.host.block_states();
-        // The original has no block at all where there is air.
+
         if states.is_air(state) == Some(true) {
             return None;
         }
@@ -110,7 +100,6 @@ struct BoreLook;
 
 #[mod_api::horizon_part]
 impl BlockPart for BoreLook {
-    /// The still models would stay where the head has swung from.
     fn block_render_visibility(&self, _: &dyn ClientHost, event: &mut BlockRenderVisibilityEvent) {
         event.hidden = true;
     }
@@ -146,14 +135,13 @@ impl BlockEntityPart for BoreLook {
         let known = heads
             .entry(pos)
             .or_insert_with(|| (entity, Head::new(facing)));
-        // Another bore in the same place.
+
         if known.0 != entity {
             *known = (entity, Head::new(facing));
         }
         known.1.tick(pos, facing, running, &World { host, level });
     }
 
-    /// The emitter reaches a block out of the bore.
     fn block_entity_render_bounding_box(
         &self,
         _: &dyn ClientHost,
@@ -172,7 +160,7 @@ impl BlockEntityPart for BoreLook {
             let heads = heads();
             match heads.get(&event.pos) {
                 Some((_, head)) => (head.turns(draw.partial()), head.emitter()),
-                // Not yet ticked: it still points up.
+
                 None => {
                     let facing = side_named(property(FACING));
                     let facing = facing.unwrap_or(rekkit_core::side::Direction::Up);
@@ -216,8 +204,6 @@ impl BlockEntityPart for BoreLook {
     }
 }
 
-/// The three discs at the back of the head, the farthest from its back first: they blend in the order drawn.
-/// The original draws the last two at 0.8 of their alpha; `quad` has no alpha of its own.
 fn draw_vortices(draw: &mut dyn BlockEntityDrawContext) {
     let time = draw.animation_time();
     let around = draw.light();
@@ -237,14 +223,12 @@ fn draw_vortices(draw: &mut dyn BlockEntityDrawContext) {
     draw.set_light(around);
 }
 
-/// A property in a state's name, `block[key=value,..]`.
 fn property<'a>(state: &'a str, key: &str) -> Option<&'a str> {
     let (_, list) = state.trim_end_matches(']').split_once('[')?;
     let mut pairs = list.split(',').filter_map(|pair| pair.split_once('='));
     pairs.find(|(name, _)| *name == key).map(|(_, value)| value)
 }
 
-/// `client_tick_post`: forgets the bores that are gone.
 pub fn client_tick(host: &dyn ClientHost) {
     let mut heads = heads();
     if host.local_player().is_none() {
@@ -253,21 +237,18 @@ pub fn client_tick(host: &dyn ClientHost) {
     heads.retain(|_, (entity, _)| entity.position(host).is_some());
 }
 
-/// `register_render_pipelines`.
 pub fn pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     for glow in BEAM_GLOWS.iter().chain([&FLASH]) {
         glow.pipelines(event);
     }
 }
 
-/// `client_setup` and `client_resources_reloaded`.
 pub fn resources_loaded(host: &dyn ClientHost) {
     for glow in BEAM_GLOWS.iter().chain([&FLASH]) {
         glow.resources_loaded(host);
     }
 }
 
-/// `submit_custom_geometry`: the beams of every bore.
 pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
     let heads = heads();
     let beams = heads.iter();
@@ -281,7 +262,7 @@ pub fn draw(host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>) {
     };
     let [right, up, _] = glow::axes(&camera);
     let partial = event.view.partial_tick;
-    // The original turns them by the time of day, which only shifts where the turn starts.
+
     let time = event.view.game_time as f64 + f64::from(partial);
     let mut flashes = Vec::new();
     for (glow, (rgb, way)) in BEAM_GLOWS.iter().zip(BEAMS) {

@@ -1,36 +1,21 @@
-//! What every golem does beside its work: walks home, opens doors, backs away from a creeper about to
-//! explode, swims, looks around, and is heard walking.
-//!
-//! For the files with a golem's own work:
-//! - Add goals in an `EntityPart` of your own, at priorities 1 to 4: all of [`Order`] but swimming and fleeing
-//!   comes after them. Name them `golem_..` (see `body`).
-//! - [`Trip`] goes to a place and gives up when it gets nowhere; step it every tick
-//!   (`requires_update_every_tick`). `errand` has the goal that walks to a marked block.
-//! - Doors need nothing: a golem opens those in its way, whatever goal moves it.
-//!
-//! A goal cannot write the world or read an attachment, so [`Common`]'s tick leaves what the goals need in
-//! [`NOTES`].
-
 use super::body;
 use mod_api::*;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use tc::golems::state::GolemKind;
 
-/// Closer than this to the middle of its home block (squared), a golem is home.
 const HOME_SQ: f64 = 1.5;
-/// Ticks a golem that gave up walks at random before it tries again.
+
 const STRAY_TICKS: u32 = 20;
 
-/// How far a creeper frightens, sideways and up, from the golem's box.
 const FEAR: [f64; 3] = [5.0, 3.0, 5.0];
 const LOOK_FOR_CREEPERS: u32 = 3;
-/// A creeper gives up its fuse when its target is further than this, squared.
+
 const FUSE_SQ: f64 = 49.0;
-/// How far a golem flees, sideways and up or down.
+
 const FLEE: [i32; 2] = [16, 7];
 const FLEE_TRIES: u32 = 10;
-/// Speed factors, with the creeper nearer and further than 7 blocks.
+
 const FLEE_SPEED: [f64; 2] = [1.25, 1.125];
 
 const DOORS: &str = "minecraft:mob_interactable_doors";
@@ -44,20 +29,17 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// `entity_leave_level`.
 pub fn left(event: &EntityLeaveLevelEvent<'_>) {
     if body::kind_of(event.kind).is_some() {
         notes().remove(&event.entity);
     }
 }
 
-// Between the tick and the goals.
-
 #[derive(Clone, Default)]
 struct Note {
     age: u32,
     home: Option<[i32; 3]>,
-    /// Where a creeper about to explode stands.
+
     creeper: Option<[f64; 3]>,
     fleeing: bool,
     door: Option<OpenDoor>,
@@ -74,15 +56,12 @@ fn note(entity: EntityRef) -> Note {
     notes().get(&entity.id()).cloned().unwrap_or_default()
 }
 
-/// The block a golem calls home, as its goals may ask. None before its first tick.
 pub fn home(cx: &GoalContext<'_>) -> Option<[i32; 3]> {
     note(cx.mob().entity()).home
 }
 
-/// The priorities of the shared goals, lower first.
 #[derive(Debug, PartialEq, Eq)]
 struct Order {
-    /// None: it does not fear creepers.
     flee: Option<i32>,
     swim: i32,
     home: i32,
@@ -104,7 +83,7 @@ fn order(kind: GolemKind) -> Order {
             ..usual
         },
         GolemKind::Straw => Order { home: 6, ..usual },
-        // As with its longer list of work, which it has at an alembic.
+
         GolemKind::Tallow => Order {
             home: 10,
             watch: 11,
@@ -154,7 +133,7 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef, fears_creepers: bool) {
     if entity.is_alive(host) != Some(true) {
         return;
     }
-    // Asked each tick: a merge of its data makes the mob's navigation anew.
+
     if mob.can_open_doors(host) == Some(false) {
         mob.set_can_open_doors(host, true);
     }
@@ -185,8 +164,6 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef, fears_creepers: bool) {
     notes().insert(entity.id(), now);
 }
 
-// Places.
-
 fn cell(at: [f64; 3]) -> [i32; 3] {
     at.map(|v| v.floor() as i32)
 }
@@ -199,15 +176,11 @@ fn distance_sq(a: [f64; 3], b: [f64; 3]) -> f64 {
     a.iter().zip(b).map(|(a, b)| (a - b) * (a - b)).sum()
 }
 
-/// A whole number from -most to most.
 fn random_offset(cx: &mut GoalContext<'_>, most: i32) -> i32 {
     let drawn = cx.random().next_int_bound(2 * most + 1);
     drawn.map_or(0, |drawn| drawn - most)
 }
 
-// Walking.
-
-/// Whether a walk gets anywhere: a way never enters a block twice, so only a block not yet entered counts.
 #[derive(Default)]
 struct Progress {
     entered: BTreeSet<[i32; 3]>,
@@ -215,10 +188,8 @@ struct Progress {
 }
 
 impl Progress {
-    /// Ticks without a new block until the walk is given up.
     const PATIENCE: u32 = 100;
 
-    /// One tick in this block; false once patience is over.
     fn goes_on(&mut self, cell: [i32; 3]) -> bool {
         if self.entered.insert(cell) {
             self.ticks_since = 0;
@@ -233,11 +204,10 @@ impl Progress {
 pub enum Walking {
     Going,
     Arrived,
-    /// It gets no nearer: leave this target.
+
     GaveUp,
 }
 
-/// A walk to a place, by the engine's own way finding.
 pub struct Walk {
     to: [f64; 3],
     near_sq: f64,
@@ -247,11 +217,8 @@ pub struct Walk {
 }
 
 impl Walk {
-    /// Ways are found only so far and end early behind a closed door, so the way is asked for again.
     const ASK_AGAIN: u32 = 20;
 
-    /// Sets out for `to`; it has arrived when closer than the root of `near_sq`. `speed` is a factor on the
-    /// golem's own. None if there is no way at all.
     pub fn begin(cx: &mut GoalContext<'_>, to: [f64; 3], near_sq: f64, speed: f64) -> Option<Self> {
         cx.move_to(to, speed).then(|| Self {
             to,
@@ -262,7 +229,6 @@ impl Walk {
         })
     }
 
-    /// One tick of the walk. Ends the golem's way itself when it is over.
     pub fn step(&mut self, cx: &mut GoalContext<'_>) -> Walking {
         let Some(at) = cx.mob().entity().position(cx.host()) else {
             return Walking::GaveUp;
@@ -283,16 +249,14 @@ impl Walk {
     }
 }
 
-/// A golem's walk to its work, and the random steps after it gave up.
 #[derive(Default)]
 pub struct Trip {
     walk: Option<Walk>,
-    /// Ticks left of the random steps after giving up.
+
     stray: u32,
 }
 
 impl Trip {
-    /// Sets out for `to`, which is reached when closer than the root of `near_sq`.
     pub fn begin(cx: &mut GoalContext<'_>, to: [f64; 3], near_sq: f64) -> Self {
         Self {
             walk: Walk::begin(cx, to, near_sq, 1.0),
@@ -304,7 +268,6 @@ impl Trip {
         self.walk.is_some() || self.stray > 0
     }
 
-    /// One tick. None when it does not walk.
     pub fn step(&mut self, cx: &mut GoalContext<'_>) -> Option<Walking> {
         self.stray = self.stray.saturating_sub(1);
         let walking = self.walk.as_mut().map(|walk| walk.step(cx));
@@ -316,12 +279,10 @@ impl Trip {
         walking
     }
 
-    /// It is near enough.
     pub fn arrive(&mut self) {
         self.walk = None;
     }
 
-    /// A few steps at random, to come free of what held it.
     fn give_up(&mut self, cx: &mut GoalContext<'_>) {
         self.walk = None;
         self.stray = STRAY_TICKS;
@@ -382,9 +343,6 @@ impl Goal for ReturnHome {
     }
 }
 
-// Creepers.
-
-/// Where the first creeper around stands, if its fuse burns and the golem sees it.
 fn swelling_creeper(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -406,8 +364,6 @@ fn swelling_creeper(
     (sees && is_swelling(host, creeper)).then(|| creeper.position(host))?
 }
 
-/// The engine tells no creeper's fuse, so this asks what lights it: a flint and steel, or its goal `Swell`
-/// running with the target in reach and in sight.
 fn is_swelling(host: &mut dyn ServerHost, creeper: EntityRef) -> bool {
     let lit = creeper.nbt(host).and_then(|nbt| {
         let lit = nbt.get(&"ignited".into())?;
@@ -438,13 +394,11 @@ fn is_swelling(host: &mut dyn ServerHost, creeper: EntityRef) -> bool {
     distance_sq(from, to) <= FUSE_SQ && sees == Some(true)
 }
 
-/// Whether `spot` leads away from the creeper: on the golem's side of it, and no nearer to it than now.
 fn leads_away(at: [f64; 3], creeper: [f64; 3], spot: [f64; 3]) -> bool {
     let ahead = (spot[0] - at[0]) * (at[0] - creeper[0]) + (spot[2] - at[2]) * (at[2] - creeper[2]);
     ahead > 0.0 && distance_sq(spot, creeper) >= distance_sq(at, creeper)
 }
 
-/// The jump that starts the flight towards `spot`.
 fn leap(at: [f64; 3], spot: [f64; 3], motion: [f64; 3]) -> [f64; 3] {
     let away = [spot[0] - at[0], spot[2] - at[2]];
     let length = away[0].hypot(away[1]).max(1e-6);
@@ -459,7 +413,6 @@ struct FleeCreeper {
 }
 
 impl FleeCreeper {
-    /// A random place to stand on, away from the creeper.
     fn find(cx: &mut GoalContext<'_>, at: [f64; 3], creeper: [f64; 3]) -> Option<[f64; 3]> {
         let level = cx.mob().entity().level(cx.host())?;
         let [wide, tall] = FLEE;
@@ -545,8 +498,6 @@ impl Goal for FleeCreeper {
     }
 }
 
-// Water, and looking about.
-
 struct Swim;
 
 impl Goal for Swim {
@@ -574,10 +525,8 @@ impl Goal for Swim {
     }
 }
 
-/// How likely a golem starts to look at a player or about, each time it is asked.
 const LOOK_CHANCE: f32 = 0.02;
 
-/// `least` ticks and up to as many again.
 fn look_ticks(cx: &mut GoalContext<'_>, least: i32) -> u32 {
     let more = cx.random().next_int_bound(least).unwrap_or(0);
     (least + more).unsigned_abs()
@@ -701,18 +650,14 @@ impl Goal for LookAround {
     }
 }
 
-// Doors.
-
-/// A door or gate the golem opened and will close behind it.
 #[derive(Clone, Debug, PartialEq)]
 struct OpenDoor {
     pos: [i32; 3],
-    /// From the golem to the door's middle when it opened it.
+
     from: [f64; 2],
     left: u32,
 }
 
-/// The blocks a door in the way can be in: the one it heads for, the one just ahead, and its own.
 fn door_cells(at: [f64; 3], heads_for: [f64; 3]) -> Vec<[i32; 3]> {
     let way = [heads_for[0] - at[0], heads_for[2] - at[2]];
     let length = way[0].hypot(way[1]);
@@ -763,7 +708,6 @@ impl OpenDoor {
         })
     }
 
-    /// Whether it is time to close: the golem has passed its middle, or 20 ticks are over.
     fn is_over(&self, at: [f64; 3]) -> bool {
         let now = to_door(self.pos, at);
         self.left == 0 || self.from[0] * now[0] + self.from[1] * now[1] < 0.0
@@ -785,7 +729,6 @@ enum DoorKind {
     Gate,
 }
 
-/// The door or gate a golem can use there.
 fn door_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<(DoorKind, BlockState)> {
     let state = level.block_state(host, pos)?;
     let is = |tag| host.block_in_tag(state.block(), tag) == Some(true);
@@ -796,7 +739,6 @@ fn door_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<(DoorKind,
     }
 }
 
-/// The side a yaw looks to, in the words of the block states.
 fn facing(yaw: f32) -> &'static str {
     let quarter = (yaw / 90.0 + 0.5).floor() as i32;
     ["south", "west", "north", "east"][(quarter & 3) as usize]
@@ -834,7 +776,6 @@ fn door_sound(block: &str, kind: DoorKind, opens: bool) -> String {
     format!("minecraft:block.{wood}{kind}.{action}")
 }
 
-/// Opens the door for a golem with this yaw, or closes it (None). Nothing if it already is, or is gone.
 fn swing(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], opens_for: Option<f32>) {
     let Some((kind, state)) = door_at(host, level, pos) else {
         return;
@@ -853,7 +794,6 @@ fn swing(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], opens_for: O
             && let (Some(yaw), Some(now)) = (opens_for, read("facing"))
             && now == opposite(facing(yaw))
         {
-            // A gate swings away from who opens it.
             new = new.and_then(|new| new.with(&states, "facing", facing(yaw)));
         }
         changes.extend(new.ok().map(|new| (pos, new)));
@@ -885,9 +825,6 @@ fn swing(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], opens_for: O
     );
 }
 
-// Footsteps.
-
-/// How far a golem has walked, for its footsteps.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Steps {
     last: Option<[f64; 3]>,
@@ -896,10 +833,8 @@ struct Steps {
 }
 
 impl Steps {
-    /// A tick's move longer than this was no walk.
     const LEAP: f64 = 2.0;
 
-    /// Whether a foot comes down after the move to `at`.
     fn falls(&mut self, at: [f64; 3], on_ground: bool) -> bool {
         let last = self.last.replace(at).unwrap_or(at);
         let moved = (at[0] - last[0]).hypot(at[2] - last[2]);
@@ -929,7 +864,7 @@ fn step_sound(
     let sound = {
         let host: &dyn Host = host;
         let own = level.block_state(host, cell(at));
-        // Snow on the ground is what it treads on.
+
         let snow = own.filter(|own| own.block().id(host) == "minecraft:snow");
         let floor = || level.block_state(host, cell([at[0], at[1] - 0.2, at[2]]));
         let Some(floor) = snow.or_else(floor) else {
@@ -986,7 +921,7 @@ mod tests {
         for x in 0..500 {
             assert!(progress.goes_on([x / 10, 64, 0]));
         }
-        // To and fro between two known blocks is no progress.
+
         let ticks = (0..500).take_while(|n| progress.goes_on([n % 2, 64, 0]));
         let waited = u32::try_from(ticks.count()).unwrap();
         assert!(waited < Progress::PATIENCE && waited + 12 > Progress::PATIENCE);
@@ -1052,7 +987,7 @@ mod tests {
     fn a_foot_falls_every_five_thirds_of_a_block_and_not_in_the_air_or_by_teleport() {
         let mut steps = Steps::default();
         let walk = (0..=100).filter(|n| steps.falls([f64::from(*n) * 0.1, 64.0, 0.0], true));
-        // 10 blocks are 6 of its steps, the first at once.
+
         assert_eq!(walk.count(), 6);
         assert!(!steps.falls([60.0, 64.0, 0.0], true));
         assert!(!steps.falls([61.9, 65.0, 0.0], false));

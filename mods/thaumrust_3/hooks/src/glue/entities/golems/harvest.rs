@@ -1,8 +1,3 @@
-//! The straw golem's work: it walks to grown crops and harvests them. What they give lies on the ground; with the
-//! intelligence core it plants them again out of that.
-//!
-//! A goal cannot change the world, so the tick looks for crops and harvests; the goal only walks.
-
 use super::body;
 use super::errand::{Notes, stands_still};
 use super::goals_common::{Trip, Walking};
@@ -11,20 +6,19 @@ use mod_api::*;
 use tc::golems::state::{Core, GolemKind};
 
 const LOOK_FOR_CROPS: u32 = 3;
-/// Ticks between two harvests.
+
 const REST: u32 = 10;
-/// How near it walks to a crop (squared).
+
 const NEAR_SQ: f64 = 1.0;
 const PICKUP_DELAY: u32 = 10;
 
 const CROPS: &str = "minecraft:crops";
-/// They stop light in the original, though they do not fill their block; the game of today lets it through.
+
 const FARMLAND: &str = "minecraft:farmland";
 const STOP_LIGHT: [&str; 2] = ["minecraft:slabs", "minecraft:stairs"];
 const BLOCK_DROPS: &str = "minecraft:block_drops";
 const COCOA: &str = "minecraft:cocoa";
 
-/// Where it plants, from the crop's own place on.
 const PLANT_AT: [[i32; 2]; 9] = [
     [0, 0],
     [0, 1],
@@ -41,35 +35,28 @@ pub fn register(r: &mut dyn Registrar) {
     r.entity_part(&body::entity_id(GolemKind::Straw), Harvester);
 }
 
-/// `entity_leave_level`.
 pub fn left(event: &EntityLeaveLevelEvent<'_>) {
     NOTES.left(event);
 }
 
-// Between the tick and the goal.
-
 #[derive(Clone, Copy, Default)]
 struct Note {
     age: u32,
-    /// Ticks until it may harvest again.
+
     rest: u32,
     crop: Option<[i32; 3]>,
 }
 
 static NOTES: Notes<Note> = Notes::new();
 
-// What is grown.
-
-/// Sugar cane and cactus: all but the lowest block is harvest.
 fn is_column(block: &str) -> bool {
     matches!(block, "minecraft:sugar_cane" | "minecraft:cactus")
 }
 
-/// Whether a block is ripe for harvest. `crop`: it is in the tag of crops; `under_same`: the block above is the same.
 fn is_grown(block: &str, crop: bool, age: Option<u32>, under_same: bool) -> bool {
     match block {
         "minecraft:melon" | "minecraft:pumpkin" => true,
-        // The stems are crops only for the game of today.
+
         "minecraft:melon_stem" | "minecraft:pumpkin_stem" => false,
         COCOA => age == Some(2),
         "minecraft:nether_wart" | "minecraft:beetroots" => age >= Some(3),
@@ -78,12 +65,10 @@ fn is_grown(block: &str, crop: bool, age: Option<u32>, under_same: bool) -> bool
     }
 }
 
-/// Whether a drop is the seed of the crop: `placed` is the block it places, `ages` whether the crop grows by age.
 fn is_seed<B: PartialEq>(crop: &B, ages: bool, placed: Option<B>) -> bool {
     ages && placed.as_ref() == Some(crop)
 }
 
-/// How many of [`PLANT_AT`] it tries: beans, cane and cactus go back to their own place only.
 fn places(block: &str) -> usize {
     if block == COCOA || is_column(block) {
         1
@@ -92,7 +77,6 @@ fn places(block: &str) -> usize {
     }
 }
 
-/// The crop's state if it is grown.
 fn grown_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<BlockState> {
     let state = level.block_state(host, pos)?;
     let block = state.block();
@@ -103,8 +87,6 @@ fn grown_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<BlockStat
     let crop = host.block_in_tag(block, CROPS) == Some(true);
     is_grown(&block.id(host), crop, age, above == Some(block)).then_some(state)
 }
-
-// The tick.
 
 struct Harvester;
 
@@ -141,19 +123,16 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
     }
 }
 
-/// Where the search may look: `drawn` are whole numbers under twice the range, half of it and twice of it.
 fn spot(at: [f64; 3], range: i32, drawn: [i32; 3]) -> [i32; 3] {
     let from = [range, range / 4, range];
     std::array::from_fn(|i| (at[i] + f64::from(drawn[i] - from[i])).floor() as i32)
 }
 
-/// The place above the highest block that stops light, from `top` down; `bottom` when none does.
 fn light_height(top: i32, bottom: i32, mut stops: impl FnMut(i32) -> bool) -> i32 {
     let highest = (bottom..=top).rev().find(|&y| stops(y));
     highest.map_or(bottom, |y| y + 1)
 }
 
-/// Whether a block stops any light, as the original counts it: glass, crops and cactus do not.
 fn stops_light(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
     let Some(state) = level.block_state(host, pos) else {
         return false;
@@ -166,7 +145,6 @@ fn stops_light(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
             .any(|tag| host.block_in_tag(block, tag) == Some(true))
 }
 
-/// Looks at random places around the golem, as many as its range has blocks.
 fn find(host: &mut dyn ServerHost, entity: EntityRef) -> Option<[i32; 3]> {
     let range = body::state(host, entity)?.item_search_range().cast_signed();
     let level = entity.level(host)?;
@@ -195,7 +173,6 @@ fn find(host: &mut dyn ServerHost, entity: EntityRef) -> Option<[i32; 3]> {
     })
 }
 
-/// The blocks a golem in this block reaches, in the original's order.
 fn within_reach([x, y, z]: [i32; 3]) -> impl Iterator<Item = [i32; 3]> {
     let around = -1..=1;
     around.clone().flat_map(move |dx| {
@@ -214,7 +191,6 @@ fn harvest_nearby(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     harvest(host, level, pos, crop, replants)
 }
 
-/// Takes the crop away and drops what it gives, less what is planted again.
 fn harvest(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -260,8 +236,6 @@ fn harvest(
     Some(())
 }
 
-/// Breaks the rest of a cane or cactus from the top. The game does it a tick later, when a new one already stands
-/// below and would hold it.
 fn fell_above(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], block: BlockKey) {
     let above = (pos[1] + 1..).map(|y| [pos[0], y, pos[2]]);
     let above: Vec<_> = above
@@ -274,7 +248,6 @@ fn fell_above(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], block: 
     }
 }
 
-/// Puts a young one of the crop in a free place where it can grow.
 fn plant(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -286,7 +259,7 @@ fn plant(
         return None;
     }
     let young = crop.with(&host.block_states(), "age", "0").ok()?;
-    // Air where it cannot stand.
+
     let fitted = level
         .update_from_neighbour_shapes_typed(host, pos, young)
         .ok()?;
@@ -311,9 +284,6 @@ fn drop_stack(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], stack: 
     }
 }
 
-// The walk.
-
-/// Walks to the crop the tick found. The tick harvests when the golem stands.
 #[derive(Default)]
 struct GoToCrop {
     crop: [i32; 3],
@@ -354,7 +324,6 @@ impl Goal for GoToCrop {
 
     fn tick(&mut self, cx: &mut GoalContext<'_>) {
         if self.trip.step(cx) == Some(Walking::Going) {
-            // A melon, a pumpkin or a cactus cannot be walked into: beside it is near enough.
             let mob = cx.mob();
             let at = mob.entity().position(cx.host());
             if mob.is_done(cx.host()) == Some(true) && at.is_some_and(|at| reaches(at, self.crop)) {
@@ -421,12 +390,11 @@ mod tests {
 
     #[test]
     fn a_crop_under_glass_comes_up_at_three_of_the_five_heights() {
-        // Farmland at 63, the crop at 64, a glass roof at 70: only the farmland stops light.
         let height = light_height(71, -64, |y| y <= 63);
         assert_eq!(height, 64);
         let looks = (0..5).map(|drawn| spot([0.5, 64.0, 0.5], 10, [0, drawn, 0])[1].min(height));
         assert_eq!(looks.filter(|&y| y == 64).count(), 3);
-        // Under a roof of stone the height is no limit, and an empty column has none.
+
         assert_eq!(light_height(71, -64, |y| y == 70 || y <= 63), 71);
         assert_eq!(light_height(71, -64, |_| false), -64);
     }
@@ -454,7 +422,7 @@ mod tests {
         assert!(is_seed(&"other:flax", true, Some("other:flax")));
         assert!(!is_seed(&"other:flax", true, None), "its fibre");
         assert!(!is_seed(&"other:flax", true, Some("minecraft:wheat")));
-        // A pumpkin places a pumpkin, but does not grow from it.
+
         let pumpkin = "minecraft:pumpkin";
         assert!(!is_seed(&pumpkin, false, Some(pumpkin)));
     }

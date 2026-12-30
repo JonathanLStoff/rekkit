@@ -1,9 +1,3 @@
-//! The infusion altar's search for aspects in the crucibles, alembics and warded jars around it.
-//!
-//! For the altar's block entity (`infusion_altar`): [`tick`] each tick, [`find`] when the grid changes and after a
-//! result was taken, [`take`] when one is, and [`load`] and [`store`] for what clients draw. `pos` is always the
-//! north-west part (`infusion_altar_structure::first`).
-
 use super::{alembic, crucible, warded_jar};
 use mod_api::*;
 use rekkit_hooks::{Game, machine};
@@ -28,8 +22,6 @@ pub fn register(r: &mut dyn Registrar) {
     ]);
 }
 
-/// The kind of source at `pos`; none also where the chunk is not loaded. Compares keys, not names: a search asks
-/// for 6875 places.
 fn kind(game: &Game, pos: [i32; 3]) -> Option<Kind> {
     let block = game.level.block(&*game.host, pos)?;
     let mut kinds = KINDS.get()?.iter();
@@ -44,7 +36,6 @@ fn held(game: &mut Game, pos: [i32; 3]) -> Option<AspectList> {
     }
 }
 
-/// `TileInfusionWorkbench#findSources`: the best source of each aspect around the altar at `pos`.
 pub fn find(game: &mut Game, pos: [i32; 3]) -> Sources {
     let mut sources = Sources::default();
     for at in places(pos) {
@@ -55,8 +46,6 @@ pub fn find(game: &mut Game, pos: [i32; 3]) -> Sources {
     sources
 }
 
-/// Looks again when it is time. `in_use`: `sources::in_use` of the altar's slots. True when `sources` changed: the
-/// result must be made anew and the clients told.
 pub fn tick(game: &mut Game, pos: [i32; 3], in_use: bool, sources: &mut Sources) -> bool {
     if !in_use || !is_due(game.game_time()) {
         return false;
@@ -67,8 +56,6 @@ pub fn tick(game: &mut Game, pos: [i32; 3], in_use: bool, sources: &mut Sources)
     changed
 }
 
-/// Takes the aspects of one craft, each from its linked source by itself: one that went or no longer has enough
-/// gives nothing, and the others still pay. What is left in a crucible spills at its next tick.
 pub fn take(game: &mut Game, sources: &Sources, required: &AspectList) {
     sources.charge(required, |part| {
         if !take_part(game, part) {
@@ -91,12 +78,10 @@ fn take_part(game: &mut Game, part: Source) -> bool {
     }
 }
 
-/// The sources in the altar's block entity, on both sides; none before the first search.
 pub fn load(nbt: &Compound) -> Sources {
     machine::get(nbt, KEY).unwrap_or_default()
 }
 
-/// Puts the sources into the altar's block entity; false if they could not be written.
 pub fn store(nbt: &mut Compound, sources: &Sources) -> bool {
     machine::put(nbt, KEY, sources)
 }

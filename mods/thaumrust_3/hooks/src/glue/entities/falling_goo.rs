@@ -1,10 +1,3 @@
-//! Glue for the falling flux goo: one layer of goo on its way down.
-//!
-//! It is a thrown type on the snowball template (`horizon/entity_type/falling_flux_goo.json`), as the engine
-//! cannot move a general entity. The template only carries it: before each of its ticks this file works out the
-//! fall, blocks and all, and gives the engine the velocity that makes the step. It falls well inside one column,
-//! so only the fall itself can meet a block.
-
 use mod_api::*;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -13,35 +6,29 @@ const GOO: &str = "thaumrust_3:flux_goo";
 const LAYERS: &str = "layers";
 const FULL: u8 = 8;
 
-/// The width and height of its box. The original counts its place from the middle of the box, the engine from
-/// the bottom.
 const SIZE: f64 = 0.5;
 const MIDDLE: f64 = SIZE / 2.0;
 const GRAVITY: f64 = 0.04;
 const DRAG: f64 = 0.98;
-/// How much of a step a cobweb lets through downwards.
+
 const WEB: f64 = 0.05;
 const LIFETIME: i32 = 300;
-/// The ticks after which it may be lost out of the world.
+
 const MAY_LEAVE: i32 = 100;
 
-/// What the engine does to a thrown entity's velocity before it moves it: gravity, then drag.
 const ENGINE_GRAVITY: f64 = 0.03;
 const ENGINE_DRAG: f64 = 0.99;
 const ENGINE_WATER_DRAG: f64 = 0.8;
-/// How far the engine may leave it from its own place before it is put back.
+
 const ASTRAY: f64 = 1.0e-3;
 
-/// How its fall goes. Not saved, as in the original: goo that is loaded again starts over, so it is lost unless
-/// it is in goo.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Fall {
     ticks: i32,
     speed: f64,
     in_web: bool,
     start: [i32; 3],
-    /// Where the last step ends. The engine stops a thrown entity at a creature in its way, which the original
-    /// falls through, so the fall counts from here.
+
     at: [f64; 3],
 }
 
@@ -54,16 +41,13 @@ static FALL: AttachmentType<Fall> = AttachmentType {
     sync: false,
 };
 
-// The rules, without the game.
-
-/// What a cell holds, as far as falling goo cares.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Cell {
     Goo(u8),
-    /// Air, fire, water or lava.
+
     Open,
     Web,
-    /// A block a piston is moving.
+
     Moving,
     Other,
 }
@@ -90,14 +74,12 @@ impl Cell {
         matches!(self, Self::Goo(layers) if layers < FULL)
     }
 
-    /// `BlockFluxGoo#canFallBelow`.
     fn lets_goo_in(self) -> bool {
         self == Self::Open || self.takes_a_layer()
     }
 }
 
 impl Fall {
-    /// The step it tries to make this tick.
     fn step(&mut self) -> f64 {
         self.ticks += 1;
         self.speed -= GRAVITY;
@@ -109,7 +91,6 @@ impl Fall {
         self.speed
     }
 
-    /// What the blocks its box is in do to it, then drag.
     fn slow(&mut self, touched: &[Cell]) {
         for cell in touched {
             match cell {
@@ -126,12 +107,10 @@ impl Fall {
     }
 }
 
-/// Whether the layer stops here: on ground, in goo with room, or on full goo.
 fn lands(on_ground: bool, here: Cell, below: Cell) -> bool {
     on_ground || here.takes_a_layer() || below == Cell::Goo(FULL)
 }
 
-/// The layers its cell has after a landing, or `None` if the layer is lost.
 fn landed(here: Cell, below: Cell) -> Option<u8> {
     match here {
         Cell::Goo(layers) if layers < FULL => Some(layers + 1),
@@ -140,7 +119,6 @@ fn landed(here: Cell, below: Cell) -> Option<u8> {
     }
 }
 
-/// How far a box at `at` gets on a step of `dy`, past `blocks` in world coordinates.
 fn sweep(at: [f64; 3], dy: f64, blocks: &[[f64; 6]]) -> f64 {
     if dy >= 0.0 {
         return dy;
@@ -153,7 +131,6 @@ fn sweep(at: [f64; 3], dy: f64, blocks: &[[f64; 6]]) -> f64 {
     under.fold(dy, |step, block| step.max(block[4] - y).min(0.0))
 }
 
-/// The upward velocity to give the engine so that, its own gravity and drag applied, it moves by `step`.
 fn for_engine(step: f64, wet: bool) -> f64 {
     let drag = if wet { ENGINE_WATER_DRAG } else { ENGINE_DRAG };
     step / drag + ENGINE_GRAVITY
@@ -163,12 +140,10 @@ fn floor(value: f64) -> i32 {
     value.floor() as i32
 }
 
-/// The cell its middle is in.
 fn cell_of([x, y, z]: [f64; 3]) -> [i32; 3] {
     [floor(x), floor(y + MIDDLE), floor(z)]
 }
 
-/// The cells of the box's columns from the height `low` to `high`.
 fn cells(at: [f64; 3], low: f64, high: f64) -> Vec<[i32; 3]> {
     let span = |middle: f64| floor(middle - MIDDLE + 0.001)..=floor(middle + MIDDLE - 0.001);
     let mut cells = Vec::new();
@@ -180,7 +155,6 @@ fn cells(at: [f64; 3], low: f64, high: f64) -> Vec<[i32; 3]> {
     cells
 }
 
-/// The place in its cell a layer drops from, by two draws of 0 to 1.
 fn drop_point([x, y, z]: [i32; 3], [east, south]: [f32; 2]) -> [f64; 3] {
     let off = |draw: f32| 0.3 + f64::from(draw) * 0.4;
     [
@@ -190,10 +164,6 @@ fn drop_point([x, y, z]: [i32; 3], [east, south]: [f32; 2]) -> [f64; 3] {
     ]
 }
 
-// In the game.
-
-/// Makes one layer of the goo at `pos` fall. For the flux goo block, on a tick over a cell that
-/// `can_fall_into` allows; the entity takes the layer itself, in its first tick.
 pub fn drop_goo(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<EntityRef> {
     let draws = level.with_random(host, |r| [r.next_float(), r.next_float()])?;
     let dimension = level.dimension().id(&*host)?;
@@ -202,7 +172,6 @@ pub fn drop_goo(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Op
     host.entity(id)
 }
 
-/// Whether goo above `pos` falls into it.
 pub fn can_fall_into(host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> bool {
     look(host, level, pos).lets_goo_in()
 }
@@ -215,7 +184,6 @@ fn look(host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Cell {
     Cell::of(&block.id(host), layers.and_then(|n| n.parse().ok()))
 }
 
-/// Sets the goo at `pos` to `layers`; none is air.
 fn set_layers(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], layers: u8) {
     let name = if layers == 0 { "minecraft:air" } else { GOO };
     let mut nbt = Compound::default();
@@ -235,8 +203,6 @@ fn set_layers(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], layers:
     }
 }
 
-/// The collision boxes in the way of a step of `dy`, in world coordinates. A fence reaches out of its cell, so
-/// the cell under the step counts too.
 fn boxes(host: &dyn ServerHost, level: LevelRef, at: [f64; 3], dy: f64) -> Vec<[f64; 6]> {
     let mut found = Vec::new();
     for pos in cells(at, at[1] + dy - 1.0, at[1]) {
@@ -251,13 +217,10 @@ fn boxes(host: &dyn ServerHost, level: LevelRef, at: [f64; 3], dy: f64) -> Vec<[
     found
 }
 
-/// `projectile_impact`: the goo finds its own ground and passes through creatures, so the engine's hits never
-/// count. True cancels the impact.
 pub fn impact(event: &ProjectileImpactEvent<'_>) -> bool {
     event.kind == FALLING_GOO
 }
 
-/// `entity_tick_pre`: `EntityFallingFluxGoo#onUpdate`. True cancels the engine's tick of the entity.
 pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPreEvent<'_>) -> bool {
     if event.kind != FALLING_GOO {
         return false;
@@ -327,7 +290,6 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPreEvent<'_>) -> bool {
     let wet = entity.is_in_water(&*host).unwrap_or(false);
     entity.set_velocity(host, [0.0, for_engine(step, wet), 0.0]);
     if let Err(error) = FALL.set(host, holder, fall) {
-        // Without it every tick would be the first and take another layer.
         log::error!("falling flux goo cannot keep its state: {error:?}");
         entity.discard(host);
         return true;
@@ -335,26 +297,20 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPreEvent<'_>) -> bool {
     false
 }
 
-// Drawing.
-
-/// One flat face, looking south.
 const MODEL: &str = "thaumrust_3:block/falling_flux_goo";
 const YAW: &str = "thaumrust_3:camera_yaw";
 const PITCH: &str = "thaumrust_3:camera_pitch";
-/// White at 0.8 alpha.
+
 const COLOR: u32 = 0xCCFF_FFFF;
-/// The side of the square, in blocks.
+
 const SQUARE: f32 = 0.8;
 
-/// The falling goo's model, looked up after each load of the resources.
 static GOO_MODEL: Mutex<Option<ModelRef>> = Mutex::new(None);
 
-/// `standalone_models`: no block or item names this model.
 pub fn models(event: &mut StandaloneModelsEvent<'_>) {
     event.models.push(MODEL.into());
 }
 
-/// `model_baking_completed`.
 pub fn models_baked(host: &dyn ClientHost) {
     let model = Identifier::parse(MODEL)
         .ok()
@@ -365,14 +321,12 @@ pub fn models_baked(host: &dyn ClientHost) {
     *GOO_MODEL.lock().unwrap_or_else(PoisonError::into_inner) = model;
 }
 
-/// `register_entity_renderers`.
 pub fn renderers(event: &mut RegisterEntityRenderersEvent<'_>) {
     event
         .renderers
         .register(FALLING_GOO.into(), Arc::new(Square));
 }
 
-/// `register_entity_render_state_modifiers`: tells the renderer where the camera looks.
 pub fn render_states(event: &mut RegisterEntityRenderStateModifiersEvent<'_>) {
     event
         .modifiers
@@ -396,7 +350,6 @@ impl EntityRenderStateModifier for Facing {
     }
 }
 
-/// A drop of goo that faces the camera (`EntityFallingFluxGooRenderer`).
 struct Square;
 
 impl EntityRenderer for Square {
@@ -418,7 +371,7 @@ impl EntityRenderer for Square {
         draw.scale([SQUARE; 3]);
         draw.translate([-0.5, -0.5, -0.5]);
         let options = TerrainModelOptions::default().with_shade(TerrainShade::Off);
-        // A model of the last load is refused until the new ones are looked up; nothing is drawn meanwhile.
+
         let _ = draw.terrain_model_colored(model, options, COLOR);
         Ok(())
     }
@@ -520,7 +473,7 @@ mod tests {
         assert_eq!(sweep([0.5, 1.0, 0.5], -1.0, &[STONE]), 0.0);
         assert_eq!(sweep([0.5, 1.5, 0.5], -0.25, &[STONE]), -0.25);
         assert_eq!(sweep([1.5, 1.5, 0.5], -1.0, &[STONE]), -1.0);
-        // From inside a block it falls on.
+
         assert_eq!(sweep([0.5, 0.5, 0.5], -1.0, &[STONE]), -1.0);
     }
 
@@ -534,7 +487,6 @@ mod tests {
         }
     }
 
-    /// Its texels are opaque, so only the model can ask for the blending its 0.8 alpha needs.
     #[test]
     fn it_is_drawn_as_one_blended_square_with_its_own_sprite() {
         let model = include_str!(

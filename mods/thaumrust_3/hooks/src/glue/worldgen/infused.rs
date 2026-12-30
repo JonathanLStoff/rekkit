@@ -1,8 +1,3 @@
-//! The infused stone veins of new chunks (`ThaumcraftWorldGenerator#generateSurface`, the last step).
-//!
-//! The placed feature `ore_infused_stone` makes 8 veins in each overworld chunk at y 0 to 59; this feature
-//! type makes one of them. It has no biome filter on purpose: the original asks only for the dimension.
-
 use mod_api::feature::RandomSource;
 use mod_api::*;
 use std::f64::consts::PI;
@@ -10,18 +5,15 @@ use std::sync::{LazyLock, OnceLock, PoisonError, RwLock};
 use tc::infused_stone::Kind;
 use tc::worldgen::biomes::{BiomeInfo, biome_info, known_biomes};
 
-/// Those that generate, by element from 1. The dull one never does.
 const STONES: [Kind; 5] = [Kind::Air, Kind::Fire, Kind::Water, Kind::Earth, Kind::Vis];
-/// One vein in this many takes the biome's element.
+
 const BIOME_ODDS: i32 = 3;
-/// The size of a vein, as the game's own ores count it.
+
 const SIZE: i32 = 4;
 const REPLACEABLE: &str = "minecraft:stone_ore_replaceables";
-/// The key of [`REPLACEABLE`], which only a host gives; it stays the same until the game ends.
+
 static REPLACEABLE_KEY: OnceLock<TagKey> = OnceLock::new();
 
-/// The biomes whose element is not air, the element of every other one, with that element. A feature can only ask
-/// whether a biome has a name, so it needs the names.
 static BIOMES: LazyLock<Vec<(String, u8)>> = LazyLock::new(|| {
     known_biomes()
         .map(|name| (format!("minecraft:{name}"), biome_info(name).element()))
@@ -29,7 +21,6 @@ static BIOMES: LazyLock<Vec<(String, u8)>> = LazyLock::new(|| {
         .collect()
 });
 
-/// The keys of [`BIOMES`] in the running world, for veins placed in it by a command or by regeneration.
 static KEYS: RwLock<Vec<(BiomeKey, u8)>> = RwLock::new(Vec::new());
 
 pub fn register(r: &mut dyn Registrar) {
@@ -37,7 +28,6 @@ pub fn register(r: &mut dyn Registrar) {
     r.register_feature_type("infused_stone", Vec::new(), Vein(blocks));
 }
 
-/// Data is loaded, before the first chunk is made.
 pub fn data_changed(host: &dyn Host) {
     let tag = Identifier::parse(REPLACEABLE).ok();
     if let Some(key) = tag.and_then(|tag| host.tags().key(&tag)) {
@@ -45,8 +35,6 @@ pub fn data_changed(host: &dyn Host) {
     }
 }
 
-/// Lists the keys when they are new: every load of the data changes them. New chunks never use them, so it
-/// does not matter that those can be made before the first tick.
 pub fn tick(host: &dyn Host) {
     let first = BIOMES.first().and_then(|(id, _)| host.biome_key(id));
     let listed = KEYS.read().unwrap_or_else(PoisonError::into_inner);
@@ -60,14 +48,13 @@ pub fn tick(host: &dyn Host) {
         .collect();
 }
 
-/// The element of the biome at `pos`.
 fn biome_element(world: &mut dyn FeatureContext, pos: [i32; 3]) -> u8 {
     let quart = pos.map(|c| c >> 2);
     for (id, element) in BIOMES.iter() {
         match world.noise_biome_is(quart, id) {
             Some(true) => return *element,
             Some(false) => {}
-            // Not a new chunk but the running world.
+
             None => return live_element(world.biome(pos)),
         }
     }
@@ -82,7 +69,6 @@ fn live_element(biome: Option<BiomeKey>) -> u8 {
         .map_or(BiomeInfo::DEFAULT.element(), |(_, element)| *element)
 }
 
-/// The index in [`STONES`] of a vein's stone; `biome` answers the biome's element and is asked only if needed.
 fn pick(even: i32, odds: i32, biome: impl FnOnce() -> u8) -> usize {
     let element = if odds == 0 {
         usize::from(biome())
@@ -92,9 +78,6 @@ fn pick(even: i32, odds: i32, biome: impl FnOnce() -> u8) -> usize {
     element.clamp(1, STONES.len()) - 1
 }
 
-/// The blocks of a vein (`WorldGenMinable#generate`): balls along a short line through `origin`.
-/// The original's shift by 8 blocks on x and z is left out, as the game's own ores do now: a chunk's veins
-/// then lie in that chunk, and there are as many of them everywhere.
 fn cells(random: &mut dyn RandomSource, [x, y, z]: [i32; 3]) -> Vec<[i32; 3]> {
     let size = f64::from(SIZE);
     let angle = f64::from(random.next_float()) * PI;
@@ -113,7 +96,7 @@ fn cells(random: &mut dyn RandomSource, [x, y, z]: [i32; 3]) -> Vec<[i32; 3]> {
         let radius = (((along * PI).sin() + 1.0) * width + 1.0) / 2.0;
         let low = middle.map(|c| (c - radius).floor() as i32);
         let high = middle.map(|c| (c + radius).floor() as i32);
-        // How far a block's middle is from the ball's on one axis, squared, in radii.
+
         let off =
             |block: i32, axis: usize| ((f64::from(block) + 0.5 - middle[axis]) / radius).powi(2);
         for bx in low[0]..=high[0] {
@@ -130,7 +113,6 @@ fn cells(random: &mut dyn RandomSource, [x, y, z]: [i32; 3]) -> Vec<[i32; 3]> {
     cells
 }
 
-/// One vein, of the stone at the index [`pick`] gives.
 struct Vein([BlockKey; 5]);
 
 impl FeatureType for Vein {
@@ -148,7 +130,6 @@ impl FeatureType for Vein {
         let state = world.state(self.0[stone]);
         let mut placed = false;
         for cell in cells(world.random(), origin) {
-            // Reading outside the region would end the feature.
             if world.ensure_can_write(cell) && world.block_in_tag(cell, replaceable) == Some(true) {
                 placed |= world.set_block(cell, state, BlockUpdateFlags::CLIENTS);
             }
@@ -210,7 +191,6 @@ mod tests {
                 }
             }
             for (kind, count) in STONES.into_iter().zip(counts) {
-                // Of 15: the biome's 5 and 2 of the other 10.
                 assert_eq!(count, if kind == stone { 7 } else { 2 }, "{biome} {kind:?}");
             }
         }
@@ -247,7 +227,7 @@ mod tests {
             blocks += vein.len();
         }
         assert!(lowest >= -3 && highest <= 59, "{lowest} to {highest}");
-        // The scenarios want 100 to 600 blocks from 100 veins.
+
         let mean = blocks as f64 / 60_000.0;
         assert!((1.2..5.5).contains(&mean), "{mean}");
     }
@@ -273,7 +253,7 @@ mod tests {
         let height = &step("minecraft:height_range")["height"];
         assert_eq!(height["min_inclusive"]["absolute"], 0);
         assert_eq!(height["max_inclusive"]["absolute"], 59);
-        // Without a switch, and only in the overworld's biomes: none in the Nether or the End.
+
         let added = json(include_str!(
             "../../../../content/data/thaumrust_3/neoforge/biome_modifier/ore_infused_stone.json"
         ));

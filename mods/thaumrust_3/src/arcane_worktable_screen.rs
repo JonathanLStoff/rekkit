@@ -1,12 +1,7 @@
-//! What the arcane worktable's screen shows over its panel (`GuiArcaneWorkbench#a`): the wand's charge, the cost of
-//! the arcane recipe in the grid, and the result with a warning while the wand cannot pay for it.
-
 use crate::items::wand_vis::CastingWand;
 
-/// Where the result is shown while the wand cannot pay: on the empty output slot, a pixel
-/// higher than the slot, as in the original.
 pub const RESULT_AT: [f32; 2] = [124.0, 28.0];
-/// All texts are half size.
+
 pub const SCALE: f32 = 0.5;
 
 const CENTRE: f32 = 132.0;
@@ -18,7 +13,6 @@ const CHARGE_COLOR: u32 = 0xFFFF_FFFF;
 const COST_COLOR: u32 = 0xFFEE_EEEE;
 const WARNING_COLOR: u32 = 0xFFEE_6E6E;
 
-/// A line of text, from its top on the panel.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Line {
     pub text: String,
@@ -28,7 +22,6 @@ pub struct Line {
 }
 
 impl Line {
-    /// The top left on the panel of the line, `width` wide at full size. The original halves whole pixels.
     pub fn at(&self, width: f32) -> [f32; 2] {
         [CENTRE - (width / 2.0).floor() * SCALE, self.y]
     }
@@ -37,12 +30,10 @@ impl Line {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Overlay {
     pub lines: Vec<Line>,
-    /// Whether the recipe's result is shown although it cannot be taken.
+
     pub result: bool,
 }
 
-/// What shows with this wand on the table; without a wand nothing does. `cost` is the player's price of the arcane
-/// recipe in the grid, None without a recipe whose research the player has.
 pub fn overlay(wand: CastingWand, charge: i32, cost: Option<i32>) -> Overlay {
     let vis = |vis: i32, y, color| {
         (vis > 0).then(|| Line {
@@ -101,7 +92,6 @@ mod tests {
 
     #[test]
     fn too_little_charge_warns_and_shows_the_result() {
-        // The wand's most is still enough.
         let shown = overlay(WAND, 0, Some(WAND.max_vis()));
         assert_eq!(
             texts(&shown),

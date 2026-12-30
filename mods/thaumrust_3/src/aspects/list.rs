@@ -1,15 +1,9 @@
-//! Aspect lists (`ObjectTags`): an amount for each aspect in them.
-
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
 use super::aspect::Aspect;
 
-/// Aspects with their amounts. An amount can be negative: see
-/// [`remove`](Self::remove).
-///
-/// Saves and packets hold it as `[id, amount]` pairs.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(into = "Vec<(u8, i32)>", from = "Vec<(u8, i32)>")]
 pub struct AspectList {
@@ -21,7 +15,6 @@ impl AspectList {
         Self::default()
     }
 
-    /// How many different aspects there are.
     pub fn len(&self) -> usize {
         self.amounts.len()
     }
@@ -30,34 +23,28 @@ impl AspectList {
         self.amounts.is_empty()
     }
 
-    /// The amount of an aspect, 0 if it is not in the list.
     pub fn amount(&self, aspect: Aspect) -> i32 {
         self.amounts.get(&aspect).copied().unwrap_or(0)
     }
 
-    /// Aspects and amounts in id order.
     pub fn iter(&self) -> impl Iterator<Item = (Aspect, i32)> + '_ {
         self.amounts
             .iter()
             .map(|(&aspect, &amount)| (aspect, amount))
     }
 
-    /// Aspects and amounts by player-facing name, the order they are shown in.
     pub fn sorted_by_name(&self) -> Vec<(Aspect, i32)> {
         let mut entries: Vec<_> = self.iter().collect();
         entries.sort_by_key(|(aspect, _)| aspect.name());
         entries
     }
 
-    /// Adds to what is there. Working off a negative amount can leave an entry
-    /// of 0, as in the original.
     pub fn add(&mut self, aspect: Aspect, amount: i32) -> &mut Self {
         let sum = self.amount(aspect).wrapping_add(amount);
         self.amounts.insert(aspect, sum);
         self
     }
 
-    /// Keeps the larger of the amount there and this one.
     pub fn merge(&mut self, aspect: Aspect, amount: i32) -> &mut Self {
         self.amounts
             .entry(aspect)
@@ -66,8 +53,6 @@ impl AspectList {
         self
     }
 
-    /// Takes an amount away; false, and no change, if there is too little.
-    /// An aspect that reaches 0 leaves the list.
     pub fn reduce(&mut self, aspect: Aspect, amount: i32) -> bool {
         let present = self.amount(aspect);
         if present < amount {
@@ -82,9 +67,6 @@ impl AspectList {
         true
     }
 
-    /// Like [`reduce`](Self::reduce), but with none of the aspect there it
-    /// stores the amount as a negative one, which a later `add` works off.
-    /// With some but too little nothing changes.
     pub fn remove(&mut self, aspect: Aspect, amount: i32) -> &mut Self {
         if !self.reduce(aspect, amount) && self.amount(aspect) == 0 {
             self.amounts.insert(aspect, amount.wrapping_neg());
@@ -108,7 +90,6 @@ impl From<Vec<(u8, i32)>> for AspectList {
     }
 }
 
-/// Amounts of an aspect that comes more than once add up.
 impl FromIterator<(Aspect, i32)> for AspectList {
     fn from_iter<I: IntoIterator<Item = (Aspect, i32)>>(iter: I) -> Self {
         let mut list = Self::new();
@@ -174,7 +155,7 @@ mod tests {
         let mut l = AspectList::new();
         l.remove(Wood, 3);
         assert_eq!((l.amount(Wood), l.len()), (-3, 1));
-        // Below 0 is neither enough nor none: a second remove does nothing.
+
         l.remove(Wood, 2);
         assert_eq!(l.amount(Wood), -3);
         l.add(Wood, 3);

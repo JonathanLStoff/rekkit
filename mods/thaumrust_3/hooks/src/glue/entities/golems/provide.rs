@@ -1,8 +1,3 @@
-//! The stone golems' work: they empty their home container into marked containers.
-//!
-//! The tick takes and puts; the goals only walk, or keep the golem standing. Where a load goes is [`plan`], which
-//! asks nothing of the engine. A load that fits nowhere stays in the golem's hands, as in the original.
-
 use super::body;
 use super::errand::{Errand, GoTo, Notes, StayAt, home_container, left_over, stands_still};
 use crate::glue::blocks::marker::around;
@@ -13,9 +8,8 @@ use tc::golems::state::{Accessory, Core, GolemKind, GolemState};
 use tc::golems::supply::{delivery_colors, take_from_home};
 use tc::marker::{self, Marked, Marker, Pos};
 
-/// Closer than this to the middle of its home block (squared), it takes from its container.
 const HOME_REACH_SQ: f64 = 6.0;
-/// Containers further than this (squared) are out of reach without asking for room in them.
+
 const MAYBE_IN_REACH_SQ: f64 = 9.0;
 
 pub fn register(r: &mut dyn Registrar) {
@@ -24,14 +18,11 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// `entity_leave_level`.
 pub fn left(event: &EntityLeaveLevelEvent<'_>) {
     NOTES.left(event);
 }
 
 static NOTES: Notes<Errand> = Notes::new();
-
-// Where to bring a load.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Plan {
@@ -40,18 +31,16 @@ enum Plan {
     Put(Marked),
 }
 
-/// What the golem sees when it looks.
 struct View<'a> {
     golem: &'a GolemState,
     at: [f64; 3],
     markers: &'a [Marker],
-    /// Where it is walking to: it keeps to that while there is room.
+
     going: Option<Pos>,
-    /// Whether it stands still, and so may put.
+
     still: bool,
 }
 
-/// The next thing for a golem with a load. `fits` answers whether a marked container takes any of it.
 fn plan(view: &View<'_>, mut fits: impl FnMut(Marked) -> bool) -> Plan {
     let golem = view.golem;
     let home = home_container(golem);
@@ -70,7 +59,7 @@ fn plan(view: &View<'_>, mut fits: impl FnMut(Marked) -> bool) -> Plan {
         .flat_map(|color| marker::containers(view.markers, view.at, *color, range))
         .filter(|to| to.pos != home && away(to) <= walk * walk)
         .collect();
-    // First the one it is on its way to, then the nearest.
+
     found.sort_by(|a, b| {
         let other = |to: &Marked| view.going != Some(to.pos);
         let order = other(a).cmp(&other(b));
@@ -80,8 +69,6 @@ fn plan(view: &View<'_>, mut fits: impl FnMut(Marked) -> bool) -> Plan {
     to.map_or(Plan::Nothing, |to| Plan::Walk(to.pos))
 }
 
-/// The container in reach that it puts its load in. Only containers with room count: a nearer full one does not
-/// hide them.
 fn put_beside(
     view: &View<'_>,
     colors: &[i8],
@@ -112,8 +99,6 @@ fn near_home(golem: &GolemState, at: [f64; 3]) -> bool {
     let home = [golem.home.0, golem.home.1, golem.home.2];
     marker::middle_sq(at, home) <= HOME_REACH_SQ
 }
-
-// Each tick.
 
 struct Provider;
 
@@ -155,7 +140,6 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
     }
 }
 
-/// Takes a load at home, or puts it in a container in reach; else answers where to walk.
 fn work(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef) -> Option<Pos> {
     if entity.is_alive(host) != Some(true) {
         return None;
@@ -192,7 +176,6 @@ fn work(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef) -> Option
     }
 }
 
-/// Takes the first stack its filter lets through out of its home container.
 fn take(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef, golem: &GolemState) {
     let pos = home_container(golem);
     let side = game::face(golem.home_facing);
@@ -212,11 +195,10 @@ fn take(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef, golem: &G
         };
         let count = Game::at(host, level).native_extract_item(pos, side, slot, most);
         if count == 0 {
-            // A slot that gives nothing out: on to the next.
             continue;
         }
         let taken = CoreStack { count, ..stack };
-        // Once through the engine's stack, for the item's own stack size.
+
         let sized = body::engine_stack(host, entity, &taken)
             .and_then(|stack| body::core_stack(host, entity, &stack));
         body::update(host, entity, |golem| {
@@ -256,7 +238,7 @@ mod tests {
 
     const COBBLE: &str = "minecraft:cobblestone";
     const DIRT: &str = "minecraft:dirt";
-    /// The container of a golem whose home is the block above it.
+
     const HOME: Pos = [0, 63, 0];
 
     fn golem(kind: GolemKind, core: Core, filter: &[&str]) -> GolemState {
@@ -277,7 +259,6 @@ mod tests {
         loaded(GolemKind::Stone, Core::Basic, &[COBBLE], COBBLE)
     }
 
-    /// A marker on the top of the container at `pos`.
     fn mark(pos: Pos, color: u8) -> Marker {
         let near = Neighbours {
             containers: vec![pos],
@@ -287,7 +268,6 @@ mod tests {
         Marker { pos, color, near }
     }
 
-    /// Chests at the golem's height: x and colour.
     fn chests(at: &[(i32, u8)]) -> Vec<Marker> {
         at.iter().map(|(x, c)| mark([*x, 64, 0], *c)).collect()
     }

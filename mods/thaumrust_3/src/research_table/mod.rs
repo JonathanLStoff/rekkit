@@ -1,6 +1,3 @@
-//! The research table (`TileResearchTable`): its slots, the five aspects it offers, a press of its button, and what
-//! the screen is told. The research itself is in `research::notes`, the bonuses are in [`bonus`].
-
 pub mod bonus;
 pub mod structure;
 
@@ -21,12 +18,11 @@ pub const PAPER: &str = "minecraft:paper";
 pub const KNOWLEDGE_FRAGMENT: &str = "thaumrust_3:knowledge_fragment";
 
 pub const SLOTS: usize = 7;
-/// The slots whose items are researched.
+
 pub const ITEMS: Range<usize> = 0..5;
 pub const NOTES_SLOT: usize = 5;
 pub const PAPER_SLOT: usize = 6;
 
-/// Whether a slot takes an item. A Discovery is another item than unfinished notes.
 pub fn accepts(slot: usize, item: &str) -> bool {
     match slot {
         NOTES_SLOT => item == NOTES,
@@ -35,7 +31,6 @@ pub fn accepts(slot: usize, item: &str) -> bool {
     }
 }
 
-/// How far from the table's centre a player's feet may be.
 const REACH: f64 = 8.0;
 
 pub fn in_reach(table: [i32; 3], player: [f64; 3]) -> bool {
@@ -44,9 +39,8 @@ pub fn in_reach(table: [i32; 3], player: [f64; 3]) -> bool {
     squares.iter().sum::<f64>() <= REACH * REACH
 }
 
-/// Width and height of the screen.
 pub const SCREEN: [f32; 2] = [240.0, 242.0];
-/// The first of the player's own slots.
+
 pub const INVENTORY: [f32; 2] = [40.0, 160.0];
 
 pub fn places() -> [[f32; 2]; SLOTS] {
@@ -57,13 +51,10 @@ pub fn places() -> [[f32; 2]; SLOTS] {
     })
 }
 
-/// A sound at the table, with volume and pitch.
 pub type Sound = (&'static str, f32, f32);
 
-/// For how long a press of the research button stops both buttons.
 pub const PAUSE_MS: u64 = 150;
 
-/// The screen's buttons, by the numbers the server is told.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Button {
     Research = 0,
@@ -77,7 +68,6 @@ impl Button {
         Self::ALL.into_iter().find(|&button| button as i32 == id)
     }
 
-    /// Left, top, width and height.
     pub const fn area(self) -> [f32; 4] {
         match self {
             Self::Research => [76.0, 40.0, 15.0, 15.0],
@@ -92,7 +82,6 @@ impl Button {
         }
     }
 
-    /// The button under the mouse. The research button counts only while it is [`usable`].
     pub fn at([x, y]: [f32; 2], usable: bool) -> Option<Self> {
         Self::ALL.into_iter().find(|&button| {
             let [left, top, width, height] = button.area();
@@ -103,23 +92,18 @@ impl Button {
     }
 }
 
-/// How many aspects a table offers.
 pub const OFFERS: usize = 5;
 
-/// One aspect the table offers.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Offer {
     pub aspect: Aspect,
     pub amount: i32,
-    /// What the table's surroundings add, not rounded.
+
     pub bonus: f32,
 }
 
-/// The offered aspects, the strongest first and without gaps.
 pub type Offered = [Option<Offer>; OFFERS];
 
-/// The strongest aspects of the items: one of each stack counts, and of an aspect in several of them the larger
-/// amount. Equal amounts stay in the order of the aspects' ids (the original's order there is a hash map's).
 pub fn strongest(items: impl IntoIterator<Item = AspectList>) -> Vec<(Aspect, i32)> {
     let mut merged = AspectList::new();
     for list in items {
@@ -133,7 +117,6 @@ pub fn strongest(items: impl IntoIterator<Item = AspectList>) -> Vec<(Aspect, i3
     sorted
 }
 
-/// Joins the aspects of [`strongest`] with their bonuses, in the same order. A missing bonus is 0.
 pub fn offered(strongest: &[(Aspect, i32)], bonuses: &[f32]) -> Offered {
     std::array::from_fn(|i| {
         let &(aspect, amount) = strongest.get(i)?;
@@ -146,7 +129,6 @@ pub fn offered(strongest: &[(Aspect, i32)], bonuses: &[f32]) -> Offered {
     })
 }
 
-/// What research works with: the amounts with their bonuses, rounded to the nearest, a half up.
 fn researched(offered: &Offered) -> notes::Offer {
     offered.map(|offer| {
         let offer = offer?;
@@ -155,14 +137,12 @@ fn researched(offered: &Offered) -> notes::Offer {
     })
 }
 
-/// Success and loss chance, in percent.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Chances {
     pub success: u32,
     pub loss: u32,
 }
 
-/// The chances of a table whose switch is at "Thorough", or at "Cursory".
 pub fn chances(config: &Config, thorough: bool) -> Chances {
     let (success, loss) = if thorough {
         (config.base_thorough_chance, config.base_thorough_loss)
@@ -176,17 +156,15 @@ pub fn chances(config: &Config, thorough: bool) -> Chances {
     }
 }
 
-/// What is in the notes slot.
 #[derive(Debug, Clone, PartialEq)]
 pub enum InSlot<N> {
     Empty,
-    /// Unfinished notes.
+
     Notes(N),
-    /// A Discovery, or anything else.
+
     Other,
 }
 
-/// Whether the research button does anything (`GuiResearchTable:355-361`).
 pub fn usable<N>(offered: &Offered, notes: &InSlot<N>, paper: bool) -> bool {
     offered[0].is_some()
         && match notes {
@@ -196,19 +174,15 @@ pub fn usable<N>(offered: &Offered, notes: &InSlot<N>, paper: bool) -> bool {
         }
 }
 
-/// What a press changed.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Pressed {
-    /// Takes one paper for new notes.
     pub uses_paper: bool,
-    /// What the notes slot holds now; `None` when no research matched the aspects.
+
     pub notes: Option<Press>,
-    /// The item slots that lose one.
+
     pub losses: [bool; ITEMS.end],
 }
 
-/// A press by a player who knows `known`; `None` when the button is not [`usable`]. The notes in the slot are
-/// `None` for blank ones. Items are lost whatever comes of the research.
 pub fn press(
     list: &ResearchList,
     known: &Known,
@@ -239,10 +213,8 @@ pub fn press(
     })
 }
 
-/// How many numbers the open screen gets: `data_slots` of the menu's file.
 pub const DATA: usize = 1 + 2 * OFFERS;
 
-/// What the screen shows of the table besides its slots.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Shown {
     pub thorough: bool,
@@ -250,7 +222,6 @@ pub struct Shown {
 }
 
 impl Shown {
-    /// The switch, then the aspect and amount of each offer, then their bonuses.
     pub fn to_data(self) -> Vec<i32> {
         let kinds = self.offered.iter().map(|offer| {
             offer.map_or(0, |offer| {
@@ -268,7 +239,6 @@ impl Shown {
             .collect()
     }
 
-    /// Nothing is offered until the first numbers have come.
     pub fn from_data(data: &[i32]) -> Self {
         let number = |i: usize| data.get(i).copied().unwrap_or(0);
         Self {
@@ -300,7 +270,7 @@ mod tests {
         Entry::new("BIG", &[(Metal, 1000)], 0, 0, ICON),
         Entry::new("HAT", &[(Cloth, 9)], 0, 0, ICON).lost(),
     ];
-    /// So high that five successes in a row leave it over 100.
+
     const SURE: Chances = Chances {
         success: 1000,
         loss: 1,

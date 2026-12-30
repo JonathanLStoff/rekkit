@@ -1,7 +1,3 @@
-//! What lies over the infusion altar's panel (`tc::infusion_altar_screen`): the aspects its recipe needs, the texts,
-//! and the result its wand cannot pay for. The client works them out from the slots it sees, its own research, the
-//! recipes the server sent and the sources in the altar's block entity.
-
 use mod_api::*;
 use rekkit_hooks::{bridge, game};
 use tc::arcane_worktable_screen::SCALE;
@@ -22,7 +18,6 @@ use crate::glue::client::aspect_icon::AspectIcon;
 use crate::glue::items::casting_wand;
 use crate::glue::{recipe_types, research};
 
-/// Nothing of its own: the block's part draws the panel and then calls [`draw`], and [`tooltip`] for the mouse.
 pub fn register(_r: &mut dyn Registrar) {}
 
 pub fn draw(host: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
@@ -72,7 +67,6 @@ pub fn draw(host: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
     }
 }
 
-/// Names the aspect under the mouse.
 pub fn tooltip(host: &dyn ClientHost, event: &mut ScreenTooltipEvent<'_>) {
     let Some(menu) = host.screen_menu() else {
         return;
@@ -88,7 +82,6 @@ pub fn tooltip(host: &dyn ClientHost, event: &mut ScreenTooltipEvent<'_>) {
     }
 }
 
-/// The sources the server last told of, and the time that the missing aspects pulse by.
 fn seen(host: &dyn ClientHost, pos: Option<[i32; 3]>) -> Option<(Sources, i64)> {
     let level = host.level(host.dimension())?;
     let altar = host.block_entity(level, pos?);
@@ -97,16 +90,14 @@ fn seen(host: &dyn ClientHost, pos: Option<[i32; 3]>) -> Option<(Sources, i64)> 
     Some((found, level.game_time(host).unwrap_or(0)))
 }
 
-/// What the grid makes for this player.
 struct Shown {
     output: Option<ItemStack>,
-    /// The price for them, discounts taken off.
+
     cost: i32,
-    /// Empty for an arcane recipe.
+
     aspects: AspectList,
 }
 
-/// The arcane recipe in the grid that this player knows, else the infusion.
 fn recipe(host: &dyn ClientHost, grid: impl Iterator<Item = Option<ItemStack>>) -> Option<Shown> {
     let mut craft = CraftGrid::default();
     for (cell, stack) in craft.cells.iter_mut().zip(grid) {

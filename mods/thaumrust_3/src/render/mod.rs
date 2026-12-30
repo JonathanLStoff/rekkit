@@ -1,5 +1,3 @@
-//! Render. Each submodule is filled by its own ticket.
-
 pub mod arcane_bore;
 pub mod crystals;
 pub mod devices;

@@ -1,9 +1,3 @@
-//! The arcane pressure plate in the world: clicks, what stands on it, its redstone. The setting and whether it is
-//! pressed are in the block state; owner and guests are saved by [`warding`].
-//!
-//! The hooks that hear of a step or of a due check see no entities: they queue, and the end of the level's tick
-//! acts.
-
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -20,19 +14,14 @@ use tc::warding::Ward;
 const POWERED: &str = "powered";
 const SETTING: &str = "setting";
 
-/// A dimension and a position in it.
 type Place = (String, [i32; 3]);
 
-/// Those to look at in this tick, and whether they were pressed when that was asked for.
 static DUE: Mutex<Queue<bool>> = Mutex::new(Queue::new());
 
-/// Pressed plates that are gone: the blocks around the one below must hear of it.
 static GONE: Mutex<Queue<BlockState>> = Mutex::new(Queue::new());
 
-/// When a pressed plate was pressed.
 static SINCE: LazyLock<Mutex<HashMap<Place, i64>>> = LazyLock::new(Mutex::default);
 
-/// Never held while the world changes: that calls the hooks here.
 fn since() -> MutexGuard<'static, HashMap<Place, i64>> {
     SINCE.lock().unwrap_or_else(PoisonError::into_inner)
 }
@@ -56,7 +45,6 @@ pub fn stopped() {
     since().clear();
 }
 
-/// The end of a level's tick.
 pub fn tick(host: &mut dyn ServerHost) {
     let Some(level) = host.level(host.dimension()) else {
         return;
@@ -72,9 +60,7 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// Presses the plate or lets it go (`setStateIfMobInteractsWithPlate`).
 fn look(game: &mut Game, pos: [i32; 3], pressed: bool) {
-    // Another entity, or a click, may have come first.
     let now = if pressed { "true" } else { "false" };
     if game.native_block(pos) != BLOCK
         || game.native_block_property(pos, POWERED).as_deref() != Some(now)
@@ -96,7 +82,7 @@ fn look(game: &mut Game, pos: [i32; 3], pressed: bool) {
     }
     if let Some(state) = game.level.block_state(&*game.host, pos) {
         let to = NeighbourUpdate::Neighbours;
-        // An error is a place that is not loaded.
+
         let _ = game.level.update_neighbors(game.host, pos, state, to);
         tell_below(game, pos, state);
     }
@@ -117,7 +103,6 @@ fn stood_on(game: &Game, pos: [i32; 3], setting: Setting, ward: &Ward) -> bool {
     })
 }
 
-/// None for what never presses a plate.
 fn visitor(host: &dyn Host, entity: EntityRef) -> Option<Visitor> {
     if never_presses(&entity.kind(host)?.id(host)) {
         return None;
@@ -132,11 +117,10 @@ fn visitor(host: &dyn Host, entity: EntityRef) -> Option<Visitor> {
     (!spectator).then(|| Visitor::Player(warding::person(host, player)))
 }
 
-/// The blocks around the one below, which a pressed plate powers.
 fn tell_below(game: &mut Game, [x, y, z]: [i32; 3], state: BlockState) {
     let below = [x, y - 1, z];
     let to = NeighbourUpdate::Neighbours;
-    // An error is a place that is not loaded.
+
     let _ = game.level.update_neighbors(game.host, below, state, to);
 }
 
@@ -175,7 +159,7 @@ impl BlockPart for Plate {
         event: &mut UseWithoutItemEvent<'_>,
     ) -> Option<InteractionResult> {
         click(host, event.click);
-        // A stranger's click does nothing, but is still taken.
+
         Some(InteractionResult::Success)
     }
 
@@ -185,7 +169,6 @@ impl BlockPart for Plate {
         }
     }
 
-    /// Asks for the first check of a plate that is now pressed, also of one put back or set by a command.
     fn on_place(&self, level: &mut dyn LevelWriteHost, event: &mut OnPlaceEvent) -> Flow {
         let pressed = |state: BlockState| {
             state.block() == event.state.block()

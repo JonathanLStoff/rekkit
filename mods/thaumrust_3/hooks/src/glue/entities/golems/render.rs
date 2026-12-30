@@ -1,10 +1,3 @@
-//! How the eight golems look: `RenderGolemBase` with `ModelGolem`, `ModelGolemAdvanced` and
-//! `ModelGolemAccessories`.
-//!
-//! The server keeps what a client must know in [`LOOK`]: core, accessories, colour, load, and when its last
-//! motions began. For the other golem files: [`start`] when a golem strikes, harvests ([`Motion::Act`]), shoots
-//! ([`Motion::LeftArm`]) or heals itself from the aura ([`Motion::Heal`]).
-
 use super::super::shard_fade;
 use super::body;
 use super::render_extras::{self, Hold};
@@ -17,14 +10,13 @@ use tc::golem_screens::color_rgb;
 use tc::golems::state::{Accessories, Accessory, Core, GolemKind};
 
 const DECORATION: &str = "thaumrust_3:entity/golem_decoration";
-/// The cracks once more among the block sprites: only those can be read back as pixels.
+
 const DAMAGE: &str = "thaumrust_3:block/golem_damage";
 const DAMAGE_PNG: &[u8] = include_bytes!("golem_damage.png");
 const WHITE: u32 = 0xFF_FFFF;
 
-/// The original's own shade of a golem just hit.
 const HIT: [f32; 3] = [0.9, 0.5, 0.5];
-/// The game's red over whatever is hurt or dying, as a tint.
+
 const RED: [f32; 3] = [1.0, 0.7, 0.7];
 
 pub fn register(r: &mut dyn Registrar) {
@@ -33,7 +25,6 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// `register_entity_renderers`.
 pub fn renderers(event: &mut RegisterEntityRenderersEvent<'_>) {
     for kind in GolemKind::ALL {
         let renderer = Arc::new(Golem(kind));
@@ -41,7 +32,6 @@ pub fn renderers(event: &mut RegisterEntityRenderersEvent<'_>) {
     }
 }
 
-/// `register_entity_render_state_modifiers`.
 pub fn render_states(event: &mut RegisterEntityRenderStateModifiersEvent<'_>) {
     for kind in GolemKind::ALL {
         let modifier = Arc::new(Told);
@@ -49,7 +39,6 @@ pub fn render_states(event: &mut RegisterEntityRenderStateModifiersEvent<'_>) {
     }
 }
 
-/// `register_runtime_sprites`: the golems' and the frost shard's.
 pub fn sprites(event: &mut RegisterRuntimeSpritesEvent<'_>) {
     shard_fade::sprites(event);
     match Identifier::parse(DAMAGE) {
@@ -62,7 +51,6 @@ pub fn sprites(event: &mut RegisterRuntimeSpritesEvent<'_>) {
     }
 }
 
-/// `entity_leave_level`.
 pub fn left(event: &EntityLeaveLevelEvent<'_>) {
     if body::kind_of(event.kind).is_some() {
         lock(&SEEN).remove(&event.entity);
@@ -73,16 +61,12 @@ fn lock<T>(held: &Mutex<T>) -> MutexGuard<'_, T> {
     held.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-// What the server tells.
-
-/// What moves or flashes for some ticks after it began.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Motion {
-    /// Both arms go up and down.
     Act,
-    /// The left arm alone.
+
     LeftArm,
-    /// The flash of a golem that healed itself from the aura; no other healing shows it.
+
     Heal,
 }
 
@@ -112,7 +96,7 @@ struct Look {
     accessories: Accessories,
     color: i8,
     carried: Option<Compound>,
-    /// The game time each of [`Motion::ALL`] last began.
+
     began: [Option<i64>; 3],
 }
 
@@ -169,7 +153,6 @@ impl Look {
         look
     }
 
-    /// The ticks a motion still has, 0 when it is over.
     fn left(&self, motion: Motion, now: i64) -> i64 {
         let Some(began) = self.began[motion as usize] else {
             return 0;
@@ -178,7 +161,6 @@ impl Look {
         (motion.ticks() - gone).max(0)
     }
 
-    /// Begins a motion, unless it still runs.
     fn begin(&mut self, motion: Motion, now: i64) {
         if self.left(motion, now) == 0 {
             self.began[motion as usize] = Some(now);
@@ -198,7 +180,6 @@ static LOOK: AttachmentType<Look> = AttachmentType {
     sync: true,
 };
 
-/// Changes a golem's look; it is sent only when that made a difference.
 fn change(host: &mut dyn ServerHost, entity: EntityRef, with: impl FnOnce(&mut Look)) {
     let holder = Holder::Entity(entity.id());
     let before = LOOK.get_existing(host, holder).ok().flatten();
@@ -211,7 +192,6 @@ fn change(host: &mut dyn ServerHost, entity: EntityRef, with: impl FnOnce(&mut L
     }
 }
 
-/// Shows a motion of the golem to all who see it.
 pub fn start(host: &mut dyn ServerHost, entity: EntityRef, motion: Motion) {
     let now = entity.level(host).and_then(|level| level.game_time(&*host));
     if let Some(now) = now {
@@ -219,7 +199,6 @@ pub fn start(host: &mut dyn ServerHost, entity: EntityRef, motion: Motion) {
     }
 }
 
-/// A golem as the last tick left it.
 struct Seen {
     carried: Option<CoreStack>,
 }
@@ -247,7 +226,7 @@ fn tell(host: &mut dyn ServerHost, entity: EntityRef) {
         carried: golem.carried.clone(),
     };
     let before = lock(&SEEN).insert(entity.id(), seen);
-    // The carried stack is written out only when it is another one.
+
     let other_load = before
         .as_ref()
         .is_none_or(|before| before.carried != golem.carried);
@@ -265,11 +244,9 @@ fn tell(host: &mut dyn ServerHost, entity: EntityRef) {
     });
 }
 
-// What the client makes of it.
-
 const TOLD: &str = "thaumrust_3:look";
 const HEALTH: &str = "thaumrust_3:health";
-/// More golems than this in view forget their stacks and look them up again.
+
 const KEPT: usize = 256;
 
 struct Load {
@@ -278,7 +255,6 @@ struct Load {
     hold: Hold,
 }
 
-/// The stacks the golems in view carry, by entity id: a renderer has no host to read one with.
 static LOADS: Mutex<BTreeMap<u32, Load>> = Mutex::new(BTreeMap::new());
 
 struct Told;
@@ -328,22 +304,18 @@ fn keep_load(host: &dyn ClientHost, entity: u32, carried: Option<&Compound>) {
     }
 }
 
-// The cracks. The engine tints a model but cannot fade it, so there is a picture for each strength.
-
 const CRACK_STEPS: usize = 10;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Cracks {
-    /// Not tried in this world.
     No,
-    /// Not asked again until the next world.
+
     Refused,
     Made([RenderTypeRef; CRACK_STEPS]),
 }
 
 static CRACKS: Mutex<Cracks> = Mutex::new(Cracks::No);
 
-/// `client_tick_post`: makes the pictures once a world is open.
 pub fn client_tick(host: &mut dyn ClientHost) {
     if host.local_player().is_none() {
         *lock(&CRACKS) = Cracks::No;
@@ -373,7 +345,6 @@ fn make_cracks(host: &mut dyn ClientHost) -> Result<[RenderTypeRef; CRACK_STEPS]
         let id = Identifier::parse(&format!("thaumrust_3:golem_cracks_{step}"))
             .map_err(|error| format!("{error:?}"))?;
         match host.create_dynamic_texture(&id, edge, edge, &faded(&pixels, step)) {
-            // The name is taken when it is still there from the world before.
             Ok(()) | Err(DynamicTextureError::NameTaken) => {}
             Err(error) => return Err(format!("{error:?}")),
         }
@@ -382,7 +353,6 @@ fn make_cracks(host: &mut dyn ClientHost) -> Result<[RenderTypeRef; CRACK_STEPS]
     <[RenderTypeRef; CRACK_STEPS]>::try_from(kinds).map_err(|_| "too few pictures".into())
 }
 
-/// The picture at `step` tenths of its strength.
 fn faded(rgba: &[u8], step: usize) -> Vec<u8> {
     let mut out = rgba.to_vec();
     for alpha in out.iter_mut().skip(3).step_by(4) {
@@ -391,7 +361,6 @@ fn faded(rgba: &[u8], step: usize) -> Vec<u8> {
     out
 }
 
-/// Which picture shows a golem with this share of its health; none when it is whole.
 fn crack_step(health: f32) -> Option<usize> {
     if health >= 1.0 {
         return None;
@@ -401,9 +370,6 @@ fn crack_step(health: f32) -> Option<usize> {
     Some(step.clamp(1, CRACK_STEPS) - 1)
 }
 
-// The models.
-
-/// What a piece turns with.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Limb {
     Head,
@@ -419,18 +385,15 @@ struct Piece {
     part: ModelPart,
 }
 
-/// How far down the original puts the neck, in its texels before the scale of 0.4.
 const NECK: f32 = 30.0;
 const SCALE: f32 = 0.4;
 
-/// Texture offset, corner, size.
 type Cube = ([i32; 2], [f32; 3], [f32; 3]);
 
 fn piece(limb: Limb, mirrored: bool, cubes: &[Cube]) -> Piece {
     piece_grown(limb, mirrored, cubes, &[])
 }
 
-/// The cubes of `grown` are half a texel larger on every side.
 fn piece_grown(limb: Limb, mirrored: bool, cubes: &[Cube], grown: &[Cube]) -> Piece {
     let pivot = match limb {
         Limb::Head => PartPose::offset(0.0, NECK, -2.0),
@@ -464,7 +427,7 @@ struct Models {
     fast_legs: [Piece; 2],
     arms: [Piece; 2],
     strong_arms: [Piece; 2],
-    /// The advanced golems' own head, the brain in it and the jar over that.
+
     advanced_head: Piece,
     brain: Piece,
     jar: Piece,
@@ -554,7 +517,6 @@ const fn is_advanced(kind: GolemKind) -> bool {
     matches!(kind, GolemKind::AdvancedClay | GolemKind::AdvancedStone)
 }
 
-/// The golem's own pieces in the order drawn, without the marker: the jar is seen through, so it is last.
 fn own_pieces(models: &Models, kind: GolemKind, core: Core) -> Vec<&Piece> {
     if is_advanced(kind) {
         let mut pieces = vec![&models.advanced_head, &models.brain, &models.body];
@@ -603,14 +565,10 @@ fn worn_pieces<'a>(models: &'a Models, worn: &Accessories) -> Vec<&'a Piece> {
     pieces
 }
 
-// Its pose.
-
-/// The original's `func_78172_a`: from 1 down to -1 and back in `period`.
 fn wave(at: f32, period: f32) -> f32 {
     ((at % period - period * 0.5).abs() - period * 0.25) / (period * 0.25)
 }
 
-/// Angles in radians. Of a pair, the right one is first; of the head, the yaw.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Pose {
     head: [f32; 2],
@@ -618,7 +576,6 @@ struct Pose {
     arms: [f32; 2],
 }
 
-/// `walk` is how far it has walked and how fast it does; `head` is in degrees.
 fn pose(look: &Look, now: i64, partial: f32, walk: [f32; 2], head: [f32; 2]) -> Pose {
     let [far, fast] = walk;
     let step = wave(far, 13.0);
@@ -628,7 +585,7 @@ fn pose(look: &Look, now: i64, partial: f32, walk: [f32; 2], head: [f32; 2]) -> 
         [(-0.2 + 1.5 * step) * fast, (-0.2 - 1.5 * step) * fast]
     };
     let raised = |timer: i64| -2.0 + 1.5 * wave(timer as f32 - partial, 10.0);
-    // Up for four ticks and down for four; at the very first the original does not move yet.
+
     let act = 4 - (look.left(Motion::Act, now) - 4).abs();
     let left_arm = look.left(Motion::LeftArm, now);
     if act > 0 {
@@ -644,7 +601,6 @@ fn pose(look: &Look, now: i64, partial: f32, walk: [f32; 2], head: [f32; 2]) -> 
 }
 
 impl Pose {
-    /// In a screen it stands still, its head as given in degrees.
     fn in_screen(head: [f32; 2]) -> Self {
         Self {
             head: head.map(f32::to_radians),
@@ -667,7 +623,6 @@ impl Pose {
     }
 }
 
-/// The roll of its walk, in degrees.
 fn sway(walk: [f32; 2]) -> f32 {
     let [far, fast] = walk;
     if fast < 0.01 {
@@ -676,13 +631,11 @@ fn sway(walk: [f32; 2]) -> f32 {
     6.5 * wave(far + 6.0, 13.0)
 }
 
-/// How far a dying one has fallen on its side, in degrees.
 fn tipped(death_time: f32) -> f32 {
     let part = (death_time - 1.0).max(0.0) / 20.0 * 1.6;
     part.sqrt().min(1.0) * 90.0
 }
 
-/// The shade of the whole golem: hurt, dying or healing, which hides the original's shade of a hit.
 fn tint(red: bool, dying: bool, healing: i64) -> u32 {
     let mut color = [1.0; 3];
     if red && !dying {
@@ -701,25 +654,19 @@ fn tint(red: bool, dying: bool, healing: i64) -> u32 {
     })
 }
 
-// In its screen.
-
-/// Around where the original's golem stands in the panel, `[x0, y0, x1, y1]`.
 const SCREEN_BOX: [f32; 4] = [-1.4, 8.0, 38.6, 88.0];
-/// Pixels a block.
+
 const SCREEN_SIZE: f32 = 50.0;
-/// Blocks down from the middle of the box, which puts its feet 68 pixels below the panel's top.
+
 const SCREEN_DOWN: f32 = -0.094;
-/// The body's turn from facing the viewer, to the right.
+
 const SCREEN_TURN: f32 = -30.0;
 
 thread_local! {
-    /// The head's yaw and pitch while a screen draws a golem: the engine calls the renderer from within
-    /// `DrawContext::entity`, and its look has one turn for body and head.
+
     static SCREEN_HEAD: Cell<Option<[f32; 2]>> = const { Cell::new(None) };
 }
 
-/// Draws the golem in the panel at `origin` as the original's screens do: in a fixed pose and bare, without its
-/// accessories, its load and its cracks.
 pub fn in_screen(draw: &mut dyn DrawContext, golem: EntityRef, origin: [f32; 2], head: [f32; 2]) {
     let [x, y] = origin;
     let [x0, y0, x1, y1] = SCREEN_BOX;
@@ -730,12 +677,10 @@ pub fn in_screen(draw: &mut dyn DrawContext, golem: EntityRef, origin: [f32; 2],
     };
     let view = GuiEntityView::new(place, SCREEN_SIZE, SCREEN_DOWN, look);
     SCREEN_HEAD.set(Some(head));
-    // It can only fail for a golem that has just gone, and then the screen closes.
+
     let _ = draw.entity(&GuiEntity::existing(golem), view);
     SCREEN_HEAD.set(None);
 }
-
-// Drawing.
 
 struct Golem(GolemKind);
 
@@ -775,7 +720,7 @@ impl EntityRenderer for Golem {
         let pose = pose(&look, now, entity.partial, walk, head);
 
         draw.push();
-        // The original turns half round first, so what it turns one way about z goes the other way here.
+
         self.stand(draw, living, -tipped(living.death_time) - sway(walk));
         let drawn = self.draw_model(draw, &look, &pose, tint);
         let cracks = *lock(&CRACKS);
@@ -795,7 +740,6 @@ impl EntityRenderer for Golem {
 }
 
 impl Golem {
-    /// From the entity's place to the model's texels: turned as its body and rolled by `roll` degrees.
     fn stand(&self, draw: &mut dyn BlockEntityDrawContext, living: &LivingRenderState, roll: f32) {
         let size = living.scale;
         draw.rotate_about([0.0, 1.0, 0.0], -living.body_rot, [0.0; 3]);
@@ -817,7 +761,6 @@ impl Golem {
         color_rgb(look.color).filter(|_| !is_advanced(self.0))
     }
 
-    /// Its own pieces, the marker with them.
     fn posed(&self, look: &Look, pose: &Pose) -> Vec<ModelPart> {
         let models = &*MODELS;
         let marker = self.marker(look).map(|_| &models.marker);
@@ -849,10 +792,8 @@ impl Golem {
     }
 }
 
-/// How far the cracks lie above the golem's faces, in texels, so that the two do not flicker.
 const LIFT: f32 = 0.1;
 
-/// A piece's faces once more, with the cracks on them.
 fn draw_cracks(draw: &mut dyn BlockEntityDrawContext, part: &ModelPart, kind: RenderTypeRef) {
     draw.push();
     draw.translate([part.x / 16.0, part.y / 16.0, part.z / 16.0]);
@@ -860,7 +801,6 @@ fn draw_cracks(draw: &mut dyn BlockEntityDrawContext, part: &ModelPart, kind: Re
     draw.rotate_about([0.0, 1.0, 0.0], part.y_rot.to_degrees(), [0.0; 3]);
     draw.rotate_about([1.0, 0.0, 0.0], part.x_rot.to_degrees(), [0.0; 3]);
     for face in &part.polygons {
-        // A model's face starts at its top right corner, a quad at its top left one.
         let [a, b, c, d] = face.vertices;
         let corners = [b, c, d, a];
         draw.textured_quad(

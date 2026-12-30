@@ -1,25 +1,17 @@
-//! The wizard's offers (`VillageManager#manipulateTradesForVillager`): what each kind asks and gives, and which
-//! one he gains next.
-
 const EMERALD: &str = "minecraft:emerald";
 const FRAGMENT: &str = "thaumrust_3:knowledge_fragment";
 const NUGGET: &str = "thaumrust_3:chicken_nugget";
-/// How often a new offer can be used before a refill, as every offer of the original's game.
+
 pub const MAX_USES: i32 = 7;
 
-/// How long after a trade of his last offer he refills them, in ticks, not counting those of an open trade.
 pub const REFILL_AFTER: u32 = 40;
 
-/// What an offer wants and what it gives, by item id: two that agree are the same offer, whatever the amounts.
 pub type Items = (String, String);
 
-/// Whether these trades make him refill his offers: only one of the last offer of his list does.
 pub fn refills(held: &[Items], traded: &[Items]) -> bool {
     held.last().is_some_and(|last| traded.contains(last))
 }
 
-/// How many more uses a refill gives an offer with `uses` of `max_uses` used, of a wizard with `offers` of them.
-/// `None` when it stays as it is: it can still be used, or it is his only one.
 pub fn more_uses(
     offers: usize,
     uses: i32,
@@ -29,12 +21,11 @@ pub fn more_uses(
     (offers > 1 && uses >= max_uses).then(|| (below(6) + below(6) + 2).cast_signed())
 }
 
-/// One line of the original's list.
 struct Kind {
     wants: &'static str,
-    /// The least and the most of it, each amount as likely.
+
     asked: [u32; 2],
-    /// One of these, each as likely.
+
     gives: &'static [&'static str],
     given: [u32; 2],
 }
@@ -61,7 +52,6 @@ const SHARDS: &[&str] = &[
     "thaumrust_3:vis_shard",
 ];
 
-/// In the original's order. The nuggets stand twice, so they are twice as likely.
 #[rustfmt::skip]
 const KINDS: [Kind; 10] = [
     kind(EMERALD, [1, 1], &[FRAGMENT], [1, 1]),
@@ -76,22 +66,18 @@ const KINDS: [Kind; 10] = [
     kind("thaumrust_3:wand_of_the_adept", [1, 1], &[FRAGMENT], [2, 3]),
 ];
 
-/// An offer with its amounts settled: item and count.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Offer {
     pub wants: (&'static str, u32),
     pub gives: (&'static str, u32),
 }
 
-/// Every item of the offers. Some come more than once.
 pub fn items() -> impl Iterator<Item = &'static str> {
     KINDS
         .iter()
         .flat_map(|kind| kind.gives.iter().copied().chain([kind.wants]))
 }
 
-/// The next offer of a wizard who holds `held` (what each wants and gives), of a kind he does not hold; shards of
-/// any element are one kind. `below` draws a number from 0 up to its argument. `None` when he holds every kind.
 pub fn next_offer(held: &[Items], mut below: impl FnMut(u32) -> u32) -> Option<Offer> {
     let has = |kind: &Kind| {
         held.iter()
@@ -211,7 +197,6 @@ mod tests {
         assert_eq!(more_uses(1, 7, MAX_USES, &mut draw), None);
     }
 
-    /// Uses up the last offer again and again, as a player would.
     #[test]
     fn trading_the_last_offer_brings_every_kind_and_every_used_up_offer_back() {
         let mut rng = XorShift64::new(8);

@@ -1,5 +1,3 @@
-//! The empty space a portable hole opens (`TileHole`): keeps the block it replaced and puts it back.
-
 use crate::glue::blocks::warding::enforced;
 use crate::glue::config;
 use mod_api::*;
@@ -7,7 +5,6 @@ use rekkit_hooks::{Game, machine};
 use tc::portable_hole::{BLACKLIST, BLOCK, Ground, Hole, blacklisted, walk_through};
 use tc::warding::unbreakable;
 
-/// The replaced block in the hole's saved data, as `block_state_nbt` writes it.
 const OLD: &str = "old_block";
 
 pub fn register(r: &mut dyn Registrar) {
@@ -18,7 +15,6 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// What stands at `pos`, for a hole; none where the world has no block to give.
 pub fn ground(game: &Game, pos: [i32; 3]) -> Option<Ground> {
     let state = game.level.block_state(&*game.host, pos)?;
     let key = game.level.block(&*game.host, pos)?;
@@ -44,7 +40,6 @@ pub fn ground(game: &Game, pos: [i32; 3]) -> Option<Ground> {
     })
 }
 
-/// `ItemPortableHole.createHole`: false when what stands at `pos` may not be replaced.
 pub fn create_hole(game: &mut Game, pos: [i32; 3], hole: &Hole) -> bool {
     if !ground(game, pos).is_some_and(Ground::opens) {
         return false;
@@ -61,7 +56,6 @@ pub fn create_hole(game: &mut Game, pos: [i32; 3], hole: &Hole) -> bool {
         machine::store(&mut entity.nbt, hole);
     });
     if kept.is_none() {
-        // A hole that remembers nothing would leave air for good.
         log::error!("{BLOCK} at {pos:?} has no block entity");
         put(game, pos, &old);
     }
@@ -74,7 +68,6 @@ fn named(block: &str) -> Compound {
     nbt
 }
 
-/// Tells the clients only: the original tells no neighbour, so nothing falls, flows or pops off.
 fn put(game: &mut Game, pos: [i32; 3], block: &Compound) -> bool {
     let Some(state) = game.host.block_state_from_nbt(block) else {
         log::error!("no such block for the hole at {pos:?}: {block:?}");
@@ -115,7 +108,6 @@ impl BlockEntityPart for HoleBlock {
             create_hole(&mut game, dig.next, &Hole::new(Some(dig.side), dig.count));
         }
         if step.close {
-            // One placed by a command replaced nothing, and leaves air.
             let old = match event.entity.nbt.get(&OLD.into()) {
                 Some(Tag::Compound(old)) => old.clone(),
                 _ => named("minecraft:air"),

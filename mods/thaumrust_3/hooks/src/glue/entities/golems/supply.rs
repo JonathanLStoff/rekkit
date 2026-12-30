@@ -1,8 +1,3 @@
-//! The clay golems' work: they fetch what their home container lacks from marked containers.
-//!
-//! The tick looks at the containers, takes and puts; the goals only walk, or keep the golem standing.
-//! What to do next is [`plan`], which asks nothing of the engine.
-
 use super::body;
 use super::errand::{Errand, GoTo, Notes, StayAt, home_container, stands_still, takeable};
 use super::gather::{AtContainer, put_home};
@@ -16,7 +11,6 @@ use tc::golems::state::{Accessory, Core, GolemKind, GolemState};
 use tc::golems::supply::{Order, Slots, supply_orders, take_supply};
 use tc::marker::{self, Marked, Marker, Pos};
 
-/// Containers further than this (squared) are out of reach without a look into them.
 const MAYBE_IN_REACH_SQ: f64 = 9.0;
 
 pub fn register(r: &mut dyn Registrar) {
@@ -25,14 +19,11 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// `entity_leave_level`.
 pub fn left(event: &EntityLeaveLevelEvent<'_>) {
     NOTES.left(event);
 }
 
 static NOTES: Notes<Errand> = Notes::new();
-
-// What to do.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Plan {
@@ -45,20 +36,18 @@ enum Plan {
     },
 }
 
-/// What the golem sees when it looks.
 struct View<'a> {
     golem: &'a GolemState,
     at: [f64; 3],
     markers: &'a [Marker],
-    /// The slots of its home container, None without one.
+
     home: Option<&'a Slots>,
-    /// Where it is walking to: it keeps to that while there is something to fetch.
+
     going: Option<Pos>,
-    /// Whether it stands still, and so may take.
+
     still: bool,
 }
 
-/// The next thing for a golem with empty hands. `slots` answers what a marked container gives on that side.
 fn plan(view: &View<'_>, mut slots: impl FnMut(Marked) -> Rc<Slots>) -> Plan {
     let golem = view.golem;
     let perceptive = golem.core == Core::Perception;
@@ -83,7 +72,7 @@ fn plan(view: &View<'_>, mut slots: impl FnMut(Marked) -> Rc<Slots>) -> Plan {
         if found.is_empty() {
             continue;
         }
-        // As in the original, the first item found anywhere is the one it goes for, even if it may not go there.
+
         found.retain(|from| from.pos != home);
         if let Some(going) = view.going
             && found.iter().any(|from| from.pos == going)
@@ -99,8 +88,6 @@ fn plan(view: &View<'_>, mut slots: impl FnMut(Marked) -> Rc<Slots>) -> Plan {
     Plan::Nothing
 }
 
-/// What it takes from a container in reach, by any colour of the order. Only containers that have the item count:
-/// a nearer one without it does not hide them.
 fn take_beside(
     view: &View<'_>,
     order: &Order,
@@ -124,8 +111,6 @@ fn take_beside(
     })?;
     offer(from)
 }
-
-// Each tick.
 
 struct Supplier;
 
@@ -168,7 +153,6 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
     }
 }
 
-/// Takes from a container in reach; else answers where to walk.
 fn work(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef) -> Option<Pos> {
     if entity.is_alive(host) != Some(true) {
         return None;
@@ -211,7 +195,6 @@ fn work(host: &mut dyn ServerHost, level: LevelRef, entity: EntityRef) -> Option
     }
 }
 
-/// The slots of the container at `pos` that its `side` shows: of a double chest, both halves.
 fn read(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -242,7 +225,7 @@ fn take(
         return;
     }
     let taken = CoreStack { count, ..wanted };
-    // Once through the engine's stack, for the item's own stack size.
+
     let sized = body::engine_stack(host, entity, &taken)
         .and_then(|stack| body::core_stack(host, entity, &stack));
     body::update(host, entity, |golem| {
@@ -260,7 +243,7 @@ mod tests {
 
     const COBBLE: &str = "minecraft:cobblestone";
     const DIRT: &str = "minecraft:dirt";
-    /// The container of a golem whose home is the block above it.
+
     const HOME: Pos = [0, 63, 0];
 
     fn golem(kind: GolemKind, core: Core, filter: &[(&str, u32)]) -> GolemState {
@@ -275,7 +258,6 @@ mod tests {
         golem(GolemKind::Clay, Core::Basic, &[(COBBLE, count)])
     }
 
-    /// Chests in a row at the golem's height, each with a marker on its top.
     #[derive(Default)]
     struct World {
         chests: Vec<(Pos, Vec<Option<CoreStack>>)>,
@@ -324,7 +306,6 @@ mod tests {
             self.look(golem, 0.0, true, None)
         }
 
-        /// What a golem standing at `x` takes: chest, slot and count.
         fn taken(&self, golem: &GolemState, x: f64) -> Option<(i32, usize, u32)> {
             match self.look(golem, x, true, None) {
                 Plan::Take { from, slot, count } => Some((from.pos[0], slot, count)),

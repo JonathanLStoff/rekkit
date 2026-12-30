@@ -1,6 +1,3 @@
-//! Research entries, part b: `Config#initResearch` from the Wand of Excavation
-//! to the Infernal Furnace, in the order the original registers them.
-
 use super::entry::{Entry, Icon};
 use crate::aspects::aspect::Aspect::{
     Armor, Control, Craft, Crop, Destruction, Earth, Exchange, Fire, Flesh, Flight, Knowledge,
@@ -41,7 +38,6 @@ pub const ENTRIES: &[Entry] = &[
     )
     .parents(&["UTFT"])
     .hidden(),
-    // The elemental tools, each behind a wand.
     Entry::new(
         "ELEMENTALAXE",
         &[(Water, 24), (Tool, 24), (Wood, 24), (Motion, 8)],
@@ -87,7 +83,6 @@ pub const ENTRIES: &[Entry] = &[
     )
     .parents(&["WANDEXCHANGE"])
     .hidden(),
-    // Golems.
     Entry::new(
         "GOLEMANCY",
         &[(Control, 16), (Motion, 16), (Spirit, 8), (Life, 8)],
@@ -208,8 +203,6 @@ mod tests {
             .collect()
     }
 
-    /// `build` rejects a repeated key or aspect and a link to a missing entry.
-    /// No metal is given: nothing here may hang on a metal's entry.
     #[test]
     fn keys_are_unique_and_links_exist_together_with_part_a() {
         let a = ResearchList::build(&[entries_a::ENTRIES], &[]).unwrap();

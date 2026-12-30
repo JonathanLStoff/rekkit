@@ -1,26 +1,19 @@
-//! The fading of a frost shard at rest (`RenderFrostShard`): the same crystal, ever clearer.
-//!
-//! A box of the engine takes no alpha, and its translucent quads draw only a texture made in code. So this makes
-//! one: the shard's own texture many times over, each copy clearer than the last.
-
 use mod_api::*;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-/// The shard's texture once more among the block sprites: only those can be read back as pixels.
 const SPRITE: &str = "thaumrust_3:block/frost_shard_fade";
 const SPRITE_PNG: &[u8] = include_bytes!("frostshard.png");
 const SHEET: &str = "thaumrust_3:dynamic/frost_shard_fade";
-/// The copies lie in a square of this many a side.
+
 const ACROSS: usize = 6;
 const STEPS: usize = ACROSS * ACROSS;
-/// The most pixels a side a copy keeps of a detailed texture.
+
 const MOST: usize = 128;
 
 #[derive(Clone, Copy)]
 enum Made {
-    /// Not tried in this world.
     No,
-    /// It could not be made: not tried again until the next world.
+
     Refused,
     Yes(RenderTypeRef),
 }
@@ -31,12 +24,10 @@ fn made() -> MutexGuard<'static, Made> {
     MADE.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// No world is open: the next one makes the sheet anew.
 pub fn forget() {
     *made() = Made::No;
 }
 
-/// `register_runtime_sprites`.
 pub fn sprites(event: &mut RegisterRuntimeSpritesEvent<'_>) {
     match Identifier::parse(SPRITE) {
         Ok(id) => event.sprites.push(RuntimeSprite {
@@ -48,8 +39,6 @@ pub fn sprites(event: &mut RegisterRuntimeSpritesEvent<'_>) {
     }
 }
 
-/// Makes the sheet if this world has none yet. Called once a shard lies in view:
-/// reading the pixels is slow.
 pub fn prepare(host: &mut dyn ClientHost) {
     if !matches!(*made(), Made::No) {
         return;
@@ -68,7 +57,6 @@ fn make(host: &mut dyn ClientHost) -> Result<RenderTypeRef, String> {
     let pixels = host.sprite_pixels(&[sprite])?.into_iter().flatten().next();
     let (side, sheet) = sheet(&pixels.ok_or("the sprite has no pixels")?);
     match host.create_dynamic_texture(&id, side as u32, side as u32, &sheet) {
-        // The name is taken when it is still there from the world before.
         Ok(()) | Err(DynamicTextureError::NameTaken) => {
             Ok(host.render_assets().entity_translucent(&id))
         }
@@ -76,7 +64,6 @@ fn make(host: &mut dyn ClientHost) -> Result<RenderTypeRef, String> {
     }
 }
 
-/// All the copies of a square RGBA picture (the engine stretches a sprite to a square), and the pixels a side of the whole.
 fn sheet(picture: &[u8]) -> (usize, Vec<u8>) {
     let edge = (picture.len() / 4).isqrt();
     let size = edge.min(MOST);
@@ -94,24 +81,20 @@ fn sheet(picture: &[u8]) -> (usize, Vec<u8>) {
     (side, sheet)
 }
 
-/// How much is left of a copy: the middle of the alphas it stands for.
 fn alpha(step: usize) -> f32 {
     (step as f32 + 0.5) / STEPS as f32
 }
 
-/// The copy for an alpha. None for a shard that is still whole.
 fn step(alpha: f32) -> Option<usize> {
     (alpha < 1.0).then(|| ((alpha.max(0.0) * STEPS as f32) as usize).min(STEPS - 1))
 }
 
-/// The clearer copy of the texture that a shard is drawn with.
 #[derive(Clone, Copy)]
 pub struct Faded {
     sheet: RenderTypeRef,
     step: usize,
 }
 
-/// None when the shard is drawn whole: it does not fade yet, or there is no sheet.
 pub fn faded(alpha: f32) -> Option<Faded> {
     let step = step(alpha)?;
     match *made() {
@@ -121,7 +104,6 @@ pub fn faded(alpha: f32) -> Option<Faded> {
 }
 
 impl Faded {
-    /// `BlockEntityDrawContext::cube` with this copy. `from` and `to` are in blocks.
     pub fn cube(
         self,
         draw: &mut dyn BlockEntityDrawContext,
@@ -135,7 +117,6 @@ impl Faded {
     }
 }
 
-/// The corners of a box's faces: down, up, north, south, west, east, each from its top left against the clock.
 fn corners([x, y, z]: [f32; 3], [x2, y2, z2]: [f32; 3]) -> [[[f32; 3]; 4]; 6] {
     [
         [[x, y, z2], [x, y, z], [x2, y, z], [x2, y, z2]],
@@ -147,7 +128,6 @@ fn corners([x, y, z]: [f32; 3], [x2, y2, z2]: [f32; 3]) -> [[[f32; 3]; 4]; 6] {
     ]
 }
 
-/// Where a face's texels (16 a side) lie on the sheet, by corner.
 fn on_sheet(step: usize, [u, v, u2, v2]: [f32; 4]) -> [[f32; 2]; 4] {
     let copy = [step % ACROSS, step / ACROSS].map(|c| c as f32);
     [[u, v], [u, v2], [u2, v2], [u2, v]]
@@ -190,7 +170,7 @@ mod tests {
         assert_eq!(side, 2 * ACROSS);
         assert_eq!(sheet.len(), side * side * 4);
         let pixel = |x: usize, y: usize| &sheet[(y * side + x) * 4..][..4];
-        // The last pixel of the first copy and of the last.
+
         assert_eq!(pixel(1, 1), [3, 13, 23, 4]);
         assert_eq!(pixel(side - 1, side - 1), [3, 13, 23, 251]);
     }

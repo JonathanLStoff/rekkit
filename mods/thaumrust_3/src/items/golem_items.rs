@@ -1,9 +1,5 @@
-//! The golem animation cores and accessories as items: which core or accessory an item is, the core's tooltip
-//! and the accessory's name (`ItemGolemCore`, `ItemGolemDecoration`). Fitting is `golems::state`'s.
-
 use crate::golems::state::{Accessory, Core};
 
-/// The item's name in the mod's namespace.
 pub const fn core_item_name(core: Core) -> &'static str {
     match core {
         Core::Basic => "golem_animation_core_basic",
@@ -18,7 +14,6 @@ pub fn core_from_item_name(name: &str) -> Option<Core> {
     Core::ALL.into_iter().find(|&c| core_item_name(c) == name)
 }
 
-/// The line under a core item's name; a placed golem's item words it differently (`Core::tooltip`).
 pub const fn core_tooltip(core: Core) -> &'static str {
     match core {
         Core::Basic => "Basic",
@@ -29,7 +24,6 @@ pub const fn core_tooltip(core: Core) -> &'static str {
     }
 }
 
-/// The name an accessory item shows.
 pub fn accessory_display_name(accessory: Accessory) -> String {
     format!("Accessory: {}", accessory.name())
 }

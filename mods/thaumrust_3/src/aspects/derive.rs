@@ -1,9 +1,3 @@
-//! Aspects derived from recipes (`ThaumcraftCraftingManager#generateTags`).
-//!
-//! [`ItemAspects`] looks an item up in the [`AspectTable`] and works out the
-//! aspects of one without an entry from the [`Recipes`]. The kinds of recipe are
-//! tried in the order of [`Kind`]; the first that gives something wins.
-
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -15,33 +9,27 @@ use super::bonus::with_contents;
 use super::list::AspectList;
 use super::table::{AspectTable, Facts, Item, cull};
 
-/// A search gives nothing for the item that makes it this many, nor for any
-/// after it.
 pub const SEARCH_LIMIT: usize = 100;
 
-/// The part of an ingredient's aspects that is passed on.
 const PASSED_ON: f32 = 0.8;
 
-/// A share of an ingredient's aspect up to this is dropped.
 const DROPPED: f32 = 0.5;
 
-/// What makes the item, in the order they are tried.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     Crucible,
     Arcane,
     Infusion,
-    /// The infusion that tests NBT. The original fails on it, so it gives nothing.
+
     InfusionWithTags,
-    /// By hand. Smelting is not a kind: leave those recipes out.
+
     Crafting,
 }
 
-/// An item a recipe takes.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Input {
     pub id: String,
-    /// Its components by id, as a JSON object; null for none.
+
     pub components: Value,
 }
 
@@ -54,29 +42,25 @@ impl From<&str> for Input {
     }
 }
 
-/// A recipe, as far as aspects go.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Recipe {
     pub kind: Kind,
     pub output: String,
     pub count: u32,
-    /// One for each filled cell, with the items it takes: a tag's in their order.
+
     pub ingredients: Vec<Vec<Input>>,
-    /// The vis it costs; 0 for crafting.
+
     pub cost: u32,
-    /// The aspects a crucible or infusion recipe asks for.
+
     pub aspects: AspectList,
 }
 
 impl Recipe {
-    /// For how many items its amounts are.
     fn made(&self) -> u32 {
         self.count.max(1)
     }
 }
 
-/// All recipes by what they make, and the results worked out so far. New recipes
-/// or table entries need a new one.
 #[derive(Debug, Default)]
 pub struct Recipes {
     by_output: HashMap<String, Vec<Recipe>>,
@@ -84,7 +68,6 @@ pub struct Recipes {
 }
 
 impl Recipes {
-    /// The order counts between recipes of one kind for the same item.
     pub fn new(recipes: impl IntoIterator<Item = Recipe>) -> Self {
         let mut by_output: HashMap<String, Vec<Recipe>> = HashMap::new();
         for recipe in recipes {
@@ -111,25 +94,19 @@ impl Recipes {
     }
 }
 
-/// What the look-up has to ask the game.
 pub trait Game {
     fn in_tag(&self, item: &str, tag: &str) -> bool;
 
-    /// The item that stays behind when this one is used up: a milk bucket's
-    /// bucket.
     fn container(&self, item: &str) -> Option<String>;
 }
 
-/// The items one look-up has come across.
 #[derive(Debug, Default)]
 struct Search {
-    /// Being worked on now, each for the one before it.
     open: Vec<String>,
-    /// All of them, `history` in the original.
+
     seen: HashSet<String>,
 }
 
-/// The aspects of items, from the table and the recipes.
 pub struct ItemAspects<'a> {
     table: &'a AspectTable,
     recipes: &'a Recipes,
@@ -147,14 +124,10 @@ impl<'a> ItemAspects<'a> {
         }
     }
 
-    /// The aspects of one of the item, None if it has none (`getObjectTags`).
-    /// A potion's effects and a filled jar's essentia are in it, for an
-    /// ingredient too; what gear and enchantments add is not.
     pub fn of(&self, item: Item<'_>) -> Option<AspectList> {
         with_contents(self.table.aspects_of(item, self), item)
     }
 
-    /// `generateTagsFromRecipes`.
     fn by_recipes(&self, id: &str) -> Option<AspectList> {
         if let Some(recipe) = self.recipes.of(id, Kind::Crucible).next() {
             return Some(by_crucible(recipe));
@@ -164,7 +137,6 @@ impl<'a> ItemAspects<'a> {
             .or_else(|| self.by_crafting(id))
     }
 
-    /// Arcane and infusion: the largest sum, the last on a tie.
     fn by_vis_recipes(&self, id: &str, kind: Kind) -> Option<AspectList> {
         let (_, recipe, mut list) = self
             .recipes
@@ -184,7 +156,6 @@ impl<'a> ItemAspects<'a> {
         Some(list)
     }
 
-    /// Crafting: the smallest sum above 0, the first on a tie.
     fn by_crafting(&self, id: &str) -> Option<AspectList> {
         self.recipes
             .of(id, Kind::Crafting)
@@ -194,9 +165,7 @@ impl<'a> ItemAspects<'a> {
             .map(|(_, list)| list)
     }
 
-    /// What the ingredients pass on, and the sum of it.
     fn by_ingredients(&self, recipe: &Recipe) -> (i32, AspectList) {
-        // The same item in several cells is rounded once, for all of them.
         let mut inputs: Vec<(&Input, u32)> = Vec::new();
         for cell in &recipe.ingredients {
             let input = match cell.as_slice() {
@@ -231,14 +200,12 @@ impl<'a> ItemAspects<'a> {
         (sum, list)
     }
 
-    /// The aspects of an ingredient or a container.
     fn of_input(&self, input: &Input) -> Option<AspectList> {
         let item = Item {
             id: &input.id,
             components: &input.components,
         };
-        // The table would give a complex entry without its recipes' part here,
-        // where the original has no entry yet.
+
         if input.components.is_null() && self.search.borrow().open.contains(&input.id) {
             return with_contents(None, item);
         }
@@ -251,9 +218,6 @@ impl Facts for ItemAspects<'_> {
         self.game.in_tag(item, tag)
     }
 
-    /// `generateTags` for an item without an entry. As in the original only a
-    /// result is remembered: an item that gave nothing, perhaps because of where
-    /// the search began, is worked out again the next time.
     fn derived(&self, item: Item<'_>) -> Option<AspectList> {
         if let Some(list) = self.recipes.remembered().get(item.id) {
             return Some(list.clone());
@@ -282,7 +246,6 @@ impl Facts for ItemAspects<'_> {
     }
 }
 
-/// `generateTagsFromCrucibleRecipes`: what the recipe asks for, by whole division.
 fn by_crucible(recipe: &Recipe) -> AspectList {
     let mut list = AspectList::new();
     list.add(Aspect::Magic, round(recipe.cost as f32 / 10.0));
@@ -293,7 +256,6 @@ fn by_crucible(recipe: &Recipe) -> AspectList {
     list
 }
 
-/// `Math.round`: a half goes up.
 fn round(value: f32) -> i32 {
     (value + 0.5).floor() as i32
 }
@@ -305,7 +267,6 @@ mod tests {
     use serde_json::json;
     use std::cell::Cell;
 
-    /// `t:full_x` leaves `t:x` behind; `t:x_log` is in the tag `t:logs`.
     #[derive(Default)]
     struct TestGame {
         containers_asked: Cell<u32>,
@@ -342,7 +303,6 @@ mod tests {
         table
     }
 
-    /// Each ingredient is an id, or several with `|` between them.
     fn recipe(kind: Kind, output: &str, count: u32, ingredients: &[&str]) -> Recipe {
         Recipe {
             kind,
@@ -418,7 +378,7 @@ mod tests {
             &[(Metal, 8), (Wood, 2)],
         );
         let second = with(recipe(Kind::Crucible, "t:x", 1, &[]), 500, &[(Fire, 50)]);
-        // The cost is not shared out: 2.5 is 3. Wood is 2 / 3, nothing.
+
         assert_eq!(
             one(&table(&[]), [first, second]),
             Some(list(&[(Magic, 3), (Metal, 2)]))
@@ -447,7 +407,7 @@ mod tests {
         ]);
         for kind in [Kind::Arcane, Kind::Infusion] {
             let of = |input| recipe(kind, "t:x", 1, &[input]);
-            // The cost does not count in the sum.
+
             let small = with(of("t:small"), 900, &[]);
             let found = one(&t, [of("t:big"), of("t:tie"), small.clone()]);
             assert_eq!(found, Some(list(&[(Metal, 8)])));
@@ -464,7 +424,7 @@ mod tests {
             40,
             &[(Motion, 3), (Fire, 4), (Magic, 1)],
         );
-        // Motion 4 of the ingredient and 1.5; Magic 2 of the cost and 0.5.
+
         assert_eq!(
             one(&t, [infusion]),
             Some(list(&[(Motion, 6), (Fire, 2), (Magic, 3)]))
@@ -513,13 +473,13 @@ mod tests {
             one(&t, [crafting("t:x", count, &vec!["t:a"; number])])
                 .map_or(0, |found| found.amount(Wood))
         };
-        // 0.5 is dropped; just above it is 1 at least.
+
         assert_eq!((of(1, 1, 2), of(2, 1, 4), of(4, 1, 7)), (0, 0, 1));
-        // A log's 4 over 4 planks; two planks over 4 sticks.
+
         assert_eq!((of(4, 1, 4), of(1, 2, 4)), (1, 0));
-        // 0.8 of 3 is 2.4, of 2 is 1.6, of 4.5 is 3.6.
+
         assert_eq!((of(3, 1, 1), of(2, 1, 1), of(9, 1, 2)), (2, 2, 4));
-        // The same item in three cells is rounded once: 0.8 of 9, not 3 times 2.
+
         assert_eq!(of(3, 3, 1), 7);
     }
 
@@ -540,7 +500,7 @@ mod tests {
             Some(list(&[(Wood, 4)]))
         );
         assert_eq!(one(&t, [crafting("t:x", 1, &["t:none|t:no"])]), None);
-        // The item a tag gives counts with the same item in another cell.
+
         assert_eq!(
             one(&t, [crafting("t:x", 3, &["t:none|t:a", "t:a", "t:a"])]),
             Some(list(&[(Wood, 4)]))
@@ -558,7 +518,7 @@ mod tests {
             one(&t, [crafting("t:x", 1, &["t:full_bucket"])]),
             Some(list(&[(Life, 4)]))
         );
-        // A container without aspects takes nothing away.
+
         assert_eq!(
             one(&t, [crafting("t:x", 1, &["t:full_cup"])]),
             Some(list(&[(Water, 4)]))
@@ -585,7 +545,7 @@ mod tests {
             crafting("t:plank", 1, &["t:log"]),
             crafting("t:x", 1, &["t:plank"]),
         ];
-        // 0.8 of 16 is 13, 0.8 of 13 is 10.
+
         assert_eq!(one(&t, recipes), Some(list(&[(Wood, 10)])));
     }
 
@@ -614,11 +574,10 @@ mod tests {
             crafting("t:block", 1, &["t:x"; 9]),
         ]);
         assert_eq!(look_up(&t, &recipes, "t:x"), Some(list(&[(Wood, 8)])));
-        // 0.8 of 72 is 57.6.
+
         assert_eq!(look_up(&t, &recipes, "t:block"), Some(list(&[(Wood, 58)])));
     }
 
-    /// `t:0` is made of `t:1` and so on; the last is made of `t:end`.
     fn chain(length: usize) -> Recipes {
         Recipes::new((0..length).map(|n| {
             let from = if n + 1 == length {
@@ -637,8 +596,7 @@ mod tests {
         assert_eq!(look_up(&t, &chain(SEARCH_LIMIT - 1), "t:0"), wood);
         let recipes = chain(SEARCH_LIMIT);
         assert_eq!(look_up(&t, &recipes, "t:0"), None);
-        // Nothing is remembered as nothing: from nearer the end it works, and
-        // then from the start as well.
+
         assert_eq!(look_up(&t, &recipes, "t:50"), wood);
         assert_eq!(look_up(&t, &recipes, "t:0"), wood);
     }
@@ -655,7 +613,7 @@ mod tests {
         let t = table(&[("minecraft:potion", &[(Crystal, 5)])]);
         let mut made = crafting("t:x", 1, &[]);
         made.ingredients = vec![vec![swiftness()]];
-        // 0.8 of 5, 1, 2 and 3; at least 1.
+
         let passed = list(&[(Crystal, 4), (Water, 1), (Magic, 2), (Motion, 2)]);
         assert_eq!(one(&t, [made]), Some(passed));
     }
@@ -689,7 +647,7 @@ mod tests {
         assert_eq!(first, Some(list(&[(Wood, 6)])));
         let asked = game.containers_asked.get();
         assert_eq!(asked, 2);
-        // Another look-up works nothing out, for the ingredient neither.
+
         let again = ItemAspects::new(&t, &recipes, &game);
         assert_eq!(again.of(Item::plain("t:x")), first);
         assert_eq!(again.of(Item::plain("t:mid")), Some(list(&[(Wood, 8)])));
@@ -727,7 +685,7 @@ mod tests {
             crafting("t:x", 1, &["t:y"]),
             crafting("t:y", 1, &["t:x"]),
         ]);
-        // `t:x` in its own search gives nothing, not its Magic alone.
+
         let x = Some(list(&[(Magic, 2), (Wood, 8)]));
         assert_eq!(look_up(&t, &recipes, "t:x"), x);
         assert_eq!(

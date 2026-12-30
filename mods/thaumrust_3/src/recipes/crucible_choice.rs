@@ -1,41 +1,29 @@
-//! Which crucible recipe is chosen, and what crafting it until the aspects
-//! run out gives, costs and leaves.
-
 use rekkit_core::inventory::ItemStack;
 
 use super::crucible::CrucibleRecipe;
 use crate::aspects::list::AspectList;
 
-/// One use of the wand on a crucible, before the research is looked at.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CrucibleCraft<'a> {
     pub recipe: &'a CrucibleRecipe,
-    /// How many times the recipe is made, at least 1.
+
     pub rounds: u32,
-    /// The recipe's output, with the count of all rounds together. It can be
-    /// more than a full stack.
+
     pub output: ItemStack,
-    /// The vis of all rounds together.
+
     pub vis: u32,
-    /// The aspects no round could use.
+
     pub left: AspectList,
 }
 
-/// The matching recipe with the most different aspects, the first of them on
-/// a tie. Whether its research is known makes no difference.
-///
-/// A recipe that takes nothing is never chosen: it would match forever.
 pub fn choose<'a>(recipes: &'a [CrucibleRecipe], held: &AspectList) -> Option<&'a CrucibleRecipe> {
     recipes
         .iter()
         .filter(|recipe| takes_something(recipe) && recipe.matches(held))
-        // `max_by_key` keeps the last of equals, so go from the back.
         .rev()
         .max_by_key(|recipe| recipe.aspects.len())
 }
 
-/// Chooses a recipe for the held aspects and makes it as often as they allow;
-/// `None` if no recipe matches.
 pub fn craft<'a>(recipes: &'a [CrucibleRecipe], held: &AspectList) -> Option<CrucibleCraft<'a>> {
     let recipe = choose(recipes, held)?;
     let mut left = held.clone();
@@ -130,7 +118,6 @@ mod tests {
         assert!(craft.left.is_empty());
     }
 
-    /// What is left is not offered to a smaller recipe: it spills.
     #[test]
     fn only_the_chosen_recipe_is_repeated() {
         let recipes = [

@@ -1,7 +1,3 @@
-//! The aura nodes of new chunks (`ThaumcraftWorldGenerator#generateAura`): one over a temple or witch hut, or
-//! else now and then a random one, with obsidian totems under some. `queue.rs` calls the steps once per chunk;
-//! the rules are in `tc::worldgen::nodes`.
-
 use std::cell::RefCell;
 
 use mod_api::*;
@@ -14,15 +10,12 @@ use tc::worldgen::nodes::{self, Here, Rarity, Site, Totem};
 use super::queue::NewChunk;
 use crate::glue::{aura, config};
 
-/// The structures that get a node: desert and jungle temples and witch huts.
 const HAS_NODE: &str = "thaumrust_3:has_aura_node";
 const TILE: &str = "thaumrust_3:obsidian_tile";
 const NETHER: &str = "minecraft:the_nether";
 
 pub fn register(_r: &mut dyn Registrar) {}
 
-/// Puts a node over the temple or witch hut that starts in a new chunk, also in a flat world. True if it made
-/// one. The original's finder builds only the structure of the chunk it is asked from, so each gets one node.
 pub fn structure_step(host: &mut dyn ServerHost, new: &NewChunk, rng: &mut XorShift64) -> bool {
     let Some([x, z]) = structure_middle(host, new) else {
         return false;
@@ -35,8 +28,6 @@ pub fn structure_step(host: &mut dyn ServerHost, new: &NewChunk, rng: &mut XorSh
     add(host, pos, level, NodeType::Normal)
 }
 
-/// The random node of a new chunk that has none from a site or a structure, also in a flat world and in the
-/// Nether. True if it made one.
 pub fn random_step(host: &mut dyn ServerHost, new: &NewChunk, rng: &mut XorShift64) -> bool {
     let config = config::current(host.config_files());
     let rarity = Rarity {
@@ -58,13 +49,11 @@ pub fn random_step(host: &mut dyn ServerHost, new: &NewChunk, rng: &mut XorShift
     add(host, node.pos, node.level, node.kind)
 }
 
-/// Registers a node in the middle of a block.
 fn add(host: &mut dyn ServerHost, pos: [i32; 3], level: u16, kind: NodeType) -> bool {
     let middle = pos.map(|c| f64::from(c) + 0.5);
     aura::add_node(host, level.into(), kind, middle).is_some()
 }
 
-/// The column in the middle of the first piece of the chunk's temple or hut.
 fn structure_middle(host: &dyn ServerHost, new: &NewChunk) -> Option<[i32; 2]> {
     let starts = new.level.structure_starts(host, new.chunk)?;
     let start = starts.iter().find(|start| {
@@ -78,7 +67,6 @@ fn structure_middle(host: &dyn ServerHost, new: &NewChunk) -> Option<[i32; 2]> {
     Some(middle.unwrap_or(new.chunk.map(|c| c * 16 + 8)))
 }
 
-/// The middle column of a structure piece as it is saved (`StructureBoundingBox#getCenterX`, `#getCenterZ`).
 fn piece_middle(piece: &Compound) -> Option<[i32; 2]> {
     let Some(Tag::IntArray(bounds)) = piece.get(&"BB".into()) else {
         return None;
@@ -92,13 +80,11 @@ fn piece_middle(piece: &Compound) -> Option<[i32; 2]> {
     ])
 }
 
-/// The y over the highest block of a column that stops movement or is a fluid, leaves too.
 fn surface(host: &dyn ServerHost, x: i32, z: i32) -> Option<i32> {
     let heights = host.surface_heights(host.dimension(), &[(x, z)], Heightmap::MotionBlocking);
     heights.ok()?.first().copied()?
 }
 
-/// What the original tells apart, by today's block ids.
 fn here(id: &str, is_leaves: impl FnOnce() -> bool) -> Here {
     match id {
         "minecraft:air" | "minecraft:cave_air" | "minecraft:void_air" => Here::Air,
@@ -113,7 +99,6 @@ fn here(id: &str, is_leaves: impl FnOnce() -> bool) -> Here {
     }
 }
 
-/// The world around a new chunk. The aura's functions need the host for writing, also to answer.
 struct InGame<'a> {
     level: LevelRef,
     host: RefCell<&'a mut dyn ServerHost>,
@@ -122,7 +107,7 @@ struct InGame<'a> {
 impl Site for InGame<'_> {
     fn here(&self, pos: [i32; 3]) -> Here {
         let host = self.host.borrow();
-        // None over the world's top.
+
         let Some(block) = self.level.block(&**host, pos) else {
             return Here::Air;
         };
@@ -136,7 +121,6 @@ impl Site for InGame<'_> {
     }
 
     fn aura(&self, x: i32, z: i32) -> u16 {
-        // On the surface: today's caves have biomes of their own.
         let y = self.surface(x, z);
         let biome = self.level.biome_at(&**self.host.borrow(), [x, y, z]);
         biome.map_or(BiomeInfo::DEFAULT, |id| biome_info(&id)).aura
@@ -151,7 +135,6 @@ impl Site for InGame<'_> {
     }
 }
 
-/// The blocks of a totem, from the tile up.
 fn blocks(totem: Totem) -> Vec<([i32; 3], String)> {
     let [x, y, z] = totem.tile;
     let height = i32::from(totem.height);
@@ -186,7 +169,7 @@ mod tests {
     fn a_structures_node_is_over_the_middle_of_its_first_piece() {
         let piece =
             |bounds: &[i32]| Compound::from([("BB".into(), Tag::IntArray(bounds.to_vec()))]);
-        // A desert temple is 21 blocks wide, a hut 7 by 9.
+
         assert_eq!(
             piece_middle(&piece(&[160, 64, -320, 180, 78, -300])),
             Some([170, -310])

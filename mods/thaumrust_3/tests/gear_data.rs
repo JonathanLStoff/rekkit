@@ -1,6 +1,3 @@
-//! The data of the thaumium gear and the robes that no scenario shows: rarity, enchantability, the worn layer,
-//! the recipes, and what mends by vis.
-
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use thaumrust_3::items::vis_repair::REPAIRABLE;
@@ -11,9 +8,9 @@ const INGOT: &str = "thaumrust_3:thaumium_ingot";
 const FABRIC: &str = "thaumrust_3:enchanted_fabric";
 
 type Pattern = &'static [&'static str];
-/// Id, enchantability, recipe.
+
 type Tool = (&'static str, i64, Pattern);
-/// Id, uses, layer, recipe.
+
 type Armour = (&'static str, i64, &'static str, Pattern);
 
 const TOOLS: [Tool; 5] = [
@@ -111,8 +108,6 @@ fn robes_have_their_values_layers_and_recipes() {
     }
 }
 
-/// A sword held up in the original's game: `(damage + 1) / 2` gets through from every side, but for what armour does
-/// not stop either, and it costs the sword nothing.
 #[test]
 fn the_sword_of_the_zephyr_guards_as_a_sword_of_its_time() {
     let guard = &components("sword_of_the_zephyr")["minecraft:blocks_attacks"];

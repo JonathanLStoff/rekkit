@@ -1,24 +1,15 @@
-//! Aura level, aspect and tree flags of each biome (`CommonProxy#registerBiomes`).
-//!
-//! The rows are the original's 1.4.7 biomes. Each lists the current biomes that
-//! descend from it: renamed, split off, or taking its place in the world.
-
 use crate::aspects::aspect::Aspect;
 
-/// What the original registers for one biome.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BiomeInfo {
-    /// The aura level; a new node's vis follows it.
     pub aura: u16,
     pub aspect: Aspect,
-    /// Registered for greatwoods, but the original never asks for it when it
-    /// generates one: see [`trees_generate`].
+
     pub greatwood: bool,
     pub silverwood: bool,
 }
 
 impl BiomeInfo {
-    /// Any biome without a row.
     pub const DEFAULT: Self = Self::new(200, Aspect::Unknown, false, false);
 
     const fn new(aura: u16, aspect: Aspect, greatwood: bool, silverwood: bool) -> Self {
@@ -30,20 +21,16 @@ impl BiomeInfo {
         }
     }
 
-    /// The element that picks the infused stone: air 1, fire 2, water 3, earth 4, vis 5.
     pub const fn element(self) -> u8 {
         self.aspect.element()
     }
 }
 
-/// One biome of the original.
 struct Row {
-    /// Its 1.4.7 name.
     #[cfg_attr(not(test), allow(dead_code))]
     original: &'static str,
     info: BiomeInfo,
-    /// Its current descendants, without `minecraft:`. Empty when the game has
-    /// merged the biome into another row's.
+
     current: &'static [&'static str],
 }
 
@@ -95,8 +82,6 @@ const ROWS: &[Row] = &[
     row("taiga hills", 600, Aspect::Wind, true, false, &["grove"]),
 ];
 
-/// The row of a biome by its id ("minecraft:plains" or "plains"), or
-/// [`BiomeInfo::DEFAULT`] for a biome the original has no ancestor of.
 pub fn biome_info(biome: &str) -> BiomeInfo {
     let name = biome.strip_prefix("minecraft:").unwrap_or(biome);
     ROWS.iter()
@@ -104,14 +89,10 @@ pub fn biome_info(biome: &str) -> BiomeInfo {
         .map_or(BiomeInfo::DEFAULT, |row| row.info)
 }
 
-/// Every current biome with a row, without `minecraft:`.
 pub fn known_biomes() -> impl Iterator<Item = &'static str> {
     ROWS.iter().flat_map(|row| row.current.iter().copied())
 }
 
-/// Whether greatwoods and silverwoods generate in this biome. The original's
-/// `generateGreatwood` asks for the silverwood flag, so both trees follow it and
-/// a taiga, with only the greatwood flag, has neither. The port keeps this.
 pub fn trees_generate(biome: &str) -> bool {
     biome_info(biome).silverwood
 }
@@ -121,7 +102,6 @@ mod tests {
     use super::*;
     use std::collections::HashSet;
 
-    /// Original name, aura, aspect, element, greatwood, silverwood, a current biome.
     type Expected = (
         &'static str,
         u16,

@@ -1,24 +1,17 @@
-//! Nitor: the numbers of the wisps and sparkles that are all there is to see of the flame.
-//!
-//! Its light, shape and drop are in the block's JSON and loot table. It saves nothing.
-
 pub const BLOCK: &str = "thaumrust_3:nitor";
 
-/// One of the two kinds of wisp that rise from the middle of the flame.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Wisp {
-    /// It is made in one tick of this many.
     pub one_in: i32,
-    /// The width of the square around the middle that it drifts towards.
+
     spread: f32,
     pub size: f32,
-    /// The number of its colour.
+
     pub color: i32,
-    /// Negative: it rises.
+
     pub gravity: f32,
 }
 
-/// The large red one and the small yellow one.
 pub const WISPS: [Wisp; 2] = [
     Wisp {
         one_in: 3,
@@ -37,7 +30,6 @@ pub const WISPS: [Wisp; 2] = [
 ];
 
 impl Wisp {
-    /// Where one from the flame at `pos` drifts to, by two draws of 0 to 1: level with the middle.
     pub fn target(&self, pos: [i32; 3], [x, z]: [f32; 2]) -> [f64; 3] {
         let off = |draw: f32| (draw - 0.5) * self.spread;
         around(pos, [off(x), 0.0, off(z)])
@@ -46,16 +38,14 @@ impl Wisp {
 
 pub const SPARKLE_SIZE: f32 = 1.0;
 pub const SPARKLE_GRAVITY: f32 = 0.05;
-/// The ticks a sparkle shows each of its three sprites.
+
 pub const SPARKLE_FRAME_TICKS: i32 = 3;
 const SPARKLE_TICKS: i32 = 3 * SPARKLE_FRAME_TICKS;
 
-/// The speed of a sparkle from the middle, by two draws of 0 to 1 a direction.
 pub fn sparkle_velocity(draws: [[f32; 2]; 3]) -> [f64; 3] {
     draws.map(|[a, b]| f64::from((a - b) / 3.0) / f64::from(SPARKLE_TICKS))
 }
 
-/// The middle of the block, where every particle starts.
 pub fn middle(pos: [i32; 3]) -> [f64; 3] {
     around(pos, [0.0; 3])
 }

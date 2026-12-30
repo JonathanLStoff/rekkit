@@ -1,7 +1,3 @@
-//! The Thaumonomicon's pages for the arcane worktable, the infusion altar, the crafting table and structures. Their
-//! rules are in `tc::thaumonomicon_recipes`; the frame, the tooltips and the click on an ingredient are
-//! `thaumonomicon_pages`'s. Client only, but for [`sync`].
-
 use super::thaumonomicon_pages::{self as pages, PageDraw, recipe_stack};
 use crate::glue::client::aspect_icon::AspectIcon;
 use crate::glue::{net, recipe_types};
@@ -18,7 +14,6 @@ pub fn register(_r: &mut dyn Registrar) {
     pages::draw_recipes_with(draw);
 }
 
-/// For `datapack_sync`: without it a client does not see what a world's data packs change in crafting recipes.
 pub fn sync(event: &mut DatapackSyncEvent<'_>) {
     event.recipe_types.push(Workbench::TYPE.to_owned());
 }
@@ -28,7 +23,7 @@ fn draw(page: &mut PageDraw<'_>, kind: Kind, key: &str) {
         Kind::Arcane | Kind::Infusion => grid_page(page, kind, key),
         Kind::Crafting => workbench_page(page, key),
         Kind::Compound => structure_page(page, key),
-        // Crucible pages are `thaumonomicon_pages`'s own.
+
         Kind::Crucible => {}
     }
 }
@@ -126,7 +121,6 @@ fn structure_page(page: &mut PageDraw<'_>, key: &str) {
 }
 
 fn draw_posts(page: &mut PageDraw<'_>, posts: &[Post]) {
-    // The picture has 2 pixels to a unit, and is drawn at double size.
     let from = structure::POST.map(|unit| (unit * 2) as f32);
     let [left, top] = page.place([0, 0]);
     for post in posts {
@@ -135,7 +129,6 @@ fn draw_posts(page: &mut PageDraw<'_>, posts: &[Post]) {
     }
 }
 
-/// Lava has no item: its first picture, flat, as the original's icon of the block was.
 fn draw_lava(page: &mut PageDraw<'_>, at: [i32; 2]) {
     let [x, y] = page.place(at);
     let first = [0.0, 0.0, 16.0, 16.0];
@@ -149,7 +142,6 @@ fn plain_stack(host: &dyn ClientHost, id: &str) -> Option<ItemStack> {
     ItemStack::new(host.item_key(&Identifier::parse(id).ok()?)?, 1)
 }
 
-/// What to show for an ingredient: of a tag the item whose turn it is.
 fn ingredient_stack(page: &PageDraw<'_>, wanted: &Ingredient) -> Option<ItemStack> {
     let host = page.host;
     let item = match wanted.item.strip_prefix('#') {

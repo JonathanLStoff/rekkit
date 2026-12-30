@@ -1,12 +1,9 @@
-//! The tallow candles in the game: where they stand, when they fall off, and their smoke and flame.
-
 use std::sync::OnceLock;
 
 use mod_api::*;
 use tc::bellows::PART;
 use tc::tallow_candle::{BLOCKS, calls_itself_solid, falls, flame, support};
 
-/// What the client's display tick needs, for it is asked about every block near the player.
 struct Burning {
     blocks: [BlockKey; 16],
     particles: [ParticleKey; 2],
@@ -23,7 +20,6 @@ pub fn register(r: &mut dyn Registrar) {
     let _ = BURNING.set(Burning { blocks, particles });
 }
 
-/// `block_animate_tick`: a candle the client picked smokes and burns.
 pub fn animate(host: &mut dyn ClientHost, event: &BlockAnimateTickEvent<'_>) {
     let Some(burning) = BURNING.get() else {
         return;
@@ -37,12 +33,6 @@ pub fn animate(host: &mut dyn ClientHost, event: &BlockAnimateTickEvent<'_>) {
     }
 }
 
-/// Whether the block under a candle at `pos` has a solid top; `None` where it is not loaded.
-///
-/// The original (`BlockCandle#b:26-28`) asks the world for a solid top surface: an opaque cube that gives no
-/// power, or an upper slab or upside-down stairs. Glass, ice, leaves, glowstone and TNT are none of these, though
-/// their tops are sturdy; the engine tells them apart as cubes that conduct no redstone. Two blocks of this mod
-/// answer for themselves.
 fn solid_top(level: &(impl LevelHost + ?Sized), pos: BlockPos) -> Option<bool> {
     let BlockPos { x, y, z } = pos;
     let below = support([x, y, z]);
@@ -61,8 +51,6 @@ fn solid_top(level: &(impl LevelHost + ?Sized), pos: BlockPos) -> Option<bool> {
     Some(conducts || is_upper_half(|name| level.state_property(state, name)))
 }
 
-/// Whether a state's properties are those of an upper slab or of upside-down stairs. A trapdoor has a `half` too,
-/// but no `shape`.
 fn is_upper_half<'a>(property: impl Fn(&str) -> Option<&'a str>) -> bool {
     property("type") == Some("top")
         || (property("half") == Some("top") && property("shape").is_some())
@@ -76,14 +64,13 @@ impl BlockPart for Candle {
         solid_top(level, event.pos)
     }
 
-    /// Air makes the game break the candle with its drops.
     fn update_shape(
         &self,
         level: &mut dyn LevelTicksHost,
         event: &mut UpdateShapeEvent,
     ) -> Option<BlockState> {
         let BlockPos { x, y, z } = event.pos;
-        // Asked before it is in the world too: `can_survive` answers for that.
+
         let placed = level.block_state([x, y, z])?;
         if placed.block() != event.state.block() || !falls(solid_top(level, event.pos)) {
             return None;

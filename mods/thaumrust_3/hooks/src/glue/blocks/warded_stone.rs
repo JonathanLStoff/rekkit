@@ -1,6 +1,3 @@
-//! The warded stones' own parts: pistons, the colour's tooltip line and the creative tab. The rest is in
-//! [`super::warding`], shared by all warded blocks.
-
 use crate::glue::net;
 use crate::glue::tooltip::GREY;
 use mod_api::*;
@@ -20,7 +17,6 @@ struct Stone;
 
 #[mod_api::horizon_part]
 impl BlockPart for Stone {
-    /// Whatever the `allow_warded_stone` option says (`getMobilityFlag` is 2).
     fn piston_push_reaction(&self, _: &mut PistonPushReactionEvent) -> Option<PushReaction> {
         Some(PushReaction::Immoveable)
     }
@@ -37,7 +33,6 @@ impl ItemPart for StoneItem {
     }
 }
 
-/// `edit_creative_mode_tab_contents`: without wards the stones are in no tab.
 pub fn creative_tab(host: &dyn Host, event: &mut EditCreativeModeTabContentsEvent<'_>) {
     let enforced = net::config_on(host, event.side).allow_warded_stone;
     if !hidden_in(&event.tab.to_string(), enforced) {

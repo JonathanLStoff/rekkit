@@ -1,6 +1,3 @@
-//! The rules of the research notes, the Discovery, the Thaumonomicon and the Scribing Tools (`ItemResearchNotes`,
-//! `ItemThaumonomicon`, `ResearchManager#consumeInk`). A Discovery is a finished note under another item id.
-
 use crate::aspects::aspect::Aspect;
 use crate::research::known::Known;
 use crate::research::list::ResearchList;
@@ -11,25 +8,21 @@ pub const DISCOVERY: &str = "thaumrust_3:discovery";
 pub const THAUMONOMICON: &str = "thaumrust_3:thaumonomicon";
 pub const TOOLS: &str = "thaumrust_3:scribing_tools";
 
-/// The entry of a Thaumonomicon's custom data that makes it the cheat sheet.
 pub const CHEAT_SHEET: &str = "cheat_sheet";
 pub const CHEAT_SHEET_LINE: &str = "Cheat Sheet";
 
-/// Name, volume and pitch.
 pub const LEARN_SOUND: (&str, f32, f32) = ("thaumrust_3:learn", 0.75, 1.0);
 pub const PAGE_SOUND: (&str, f32, f32) = ("thaumrust_3:page", 1.0, 1.0);
 
 pub const NOT_UNDERSTOOD: &str = "You do not have all the knowledge required to understand this.";
 const UNKNOWN_THEORY: &str = "Unknown theory";
-/// The notes name their research from here on.
+
 const NAMED_FROM: f32 = 0.2;
-/// Above this they tell how far they are.
+
 const PERCENT_ABOVE: f32 = 0.333_332;
 
-/// The damage of empty Scribing Tools, which stay in the pack.
 const EMPTY_AT: u32 = 50;
 
-/// The tooltip's lines. `note` is `None` for blank notes.
 pub fn tooltip(list: &ResearchList, note: Option<&Note>, discovery: bool) -> Vec<String> {
     let progress = note.map_or(0.0, |note| note.total_progress(list));
     let name = note
@@ -42,11 +35,6 @@ pub fn tooltip(list: &ResearchList, note: Option<&Note>, discovery: bool) -> Vec
     lines
 }
 
-/// The colour of the overlay sprite: the main aspect's, from the moment the notes are made. `None` leaves it white, as
-/// notes of the aspect with id 0 are; their Discovery has that aspect's colour.
-///
-/// The original keeps the aspect's id as the item's damage. Blank notes have damage 0 and keep it when a lost research
-/// is written on them, so with `from_blank` the aspect is the one with id 0, whatever the research is.
 pub fn overlay_colour(
     list: &ResearchList,
     note: &Note,
@@ -60,14 +48,12 @@ pub fn overlay_colour(
     (discovery || aspect.id() != 0).then(|| aspect.color())
 }
 
-/// What a right click with notes or a Discovery does.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Use {
-    /// Unfinished, or known already.
     Nothing,
-    /// The item is kept and the player is told [`NOT_UNDERSTOOD`].
+
     Missing,
-    /// These are learnt, in this order, and the item is used up.
+
     Learn(Vec<&'static str>),
 }
 
@@ -92,12 +78,10 @@ pub fn right_click(list: &ResearchList, known: &Known, note: Option<&Note>) -> U
     Use::Learn(learnt)
 }
 
-/// The damage of Scribing Tools after one more note; `None` if they are empty.
 pub fn use_ink(damage: u32) -> Option<u32> {
     (damage < EMPTY_AT).then_some(damage + 1)
 }
 
-/// Whether a right click with this book teaches everything first.
 pub fn teaches_all(cheat_sheet: bool, allowed: bool) -> bool {
     cheat_sheet && allowed
 }
@@ -142,7 +126,6 @@ mod tests {
         keys.into()
     }
 
-    /// Basic Transmutation has 29 points: metal 16, valuable 8, exchange 5.
     fn transmutation(metal: i32, valuable: i32, exchange: i32) -> Note {
         let counts = [
             (Aspect::Metal, metal),

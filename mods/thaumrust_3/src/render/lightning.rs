@@ -1,9 +1,5 @@
-//! The shape and the life of a bolt (`FXLightningBolt`, `FXLightningBoltCommon`), without the game.
-
 type Vec3 = [f64; 3];
 
-/// Each step halves every segment: how far the middles stray, as a part of length times multiplier, the chance that a
-/// branch leaves there, its length as a part of the segment's, and the most degrees it turns off.
 const STEPS: [(f64, f32, f64, f64); 7] = [
     (1.0 / 8.0, 0.7, 0.1, 45.0),
     (1.0 / 12.0, 0.5, 0.1, 50.0),
@@ -13,28 +9,27 @@ const STEPS: [(f64, f32, f64, f64); 7] = [
     (1.0 / 34.0, 0.0, 0.0, 0.0),
     (1.0 / 40.0, 0.0, 0.0, 0.0),
 ];
-/// The segments from one end to the other.
+
 const MAIN: u32 = 1 << STEPS.len();
 const WIDTH: f64 = 0.03;
-/// The duration of a bolt for which the original names none.
+
 pub const DURATION: i32 = 3;
-/// Keeps the corner between two segments that nearly turn back from becoming a spike.
+
 const SHARPEST: f64 = 0.2;
 
 #[derive(Clone, Copy, Debug)]
 struct Segment {
     from: Vec3,
     to: Vec3,
-    /// 1, and half its parent's on each branch.
+
     light: f32,
-    /// Its place on the way from one end to the other.
+
     number: u32,
     branch: u32,
-    /// The segment that ends where this branch starts.
+
     parent: Option<(u32, u32)>,
 }
 
-/// A segment as drawn: the direction of the joint at each end, and how much longer than the width the joint is.
 #[derive(Clone, Copy, Debug)]
 struct Joined {
     from: Vec3,
@@ -46,7 +41,6 @@ struct Joined {
     joints: [(Vec3, f64); 2],
 }
 
-/// A strip of the glow's sprite, with the part of the sprite at each corner.
 #[derive(Clone, Copy, Debug)]
 pub struct Strip {
     pub corners: [Vec3; 4],
@@ -57,7 +51,7 @@ pub struct Strip {
 #[derive(Clone, Debug)]
 pub struct Bolt {
     segments: Vec<Joined>,
-    /// The ticks it would need to reach its end at a speed of 1.
+
     reach: i32,
     age: i32,
     max_age: i32,
@@ -101,7 +95,6 @@ fn unit(a: Vec3) -> Vec3 {
     }
 }
 
-/// `a` turned around `axis`.
 fn turn(a: Vec3, degrees: f64, axis: Vec3) -> Vec3 {
     let axis = unit(axis);
     let (sin, cos) = degrees.to_radians().sin_cos();
@@ -109,7 +102,6 @@ fn turn(a: Vec3, degrees: f64, axis: Vec3) -> Vec3 {
     add(add(scale(a, cos), scale(cross(axis, a), sin)), along)
 }
 
-/// Across `a`, and about as long: the original does not make it a unit either.
 fn across(a: Vec3) -> Vec3 {
     if a[2] == 0.0 {
         [-a[1], a[0], 0.0]
@@ -119,8 +111,6 @@ fn across(a: Vec3) -> Vec3 {
 }
 
 impl Bolt {
-    /// One from `from` to `to`; `draw` gives numbers from 0 to 1. The higher `multiplier`, the more it strays.
-    /// It ends at one of `duration` ages, the least of them half of `duration`, rounded up.
     pub fn new(
         from: Vec3,
         to: Vec3,
@@ -141,19 +131,16 @@ impl Bolt {
         }
     }
 
-    /// False once it is over.
     pub fn tick(&mut self) -> bool {
         self.age = (self.age + self.speed).min(self.max_age);
         self.age < self.max_age
     }
 
-    /// How strong the wide glow and the narrow core are.
     pub fn alphas(&self) -> [f32; 2] {
         let gone = self.age.max(0) as f32 / self.max_age as f32;
         [(1.0 - gone) * 0.4, 1.0 - gone * 0.5]
     }
 
-    /// What is there of it, the brightest first, seen from `eye` in the direction `look`.
     pub fn strips(&self, partial: f32, eye: Vec3, look: Vec3) -> Vec<Strip> {
         let reach = self.reach.max(1) as f32;
         let shown = ((self.age as f32 + partial + reach) / reach * MAIN as f32) as i32;
@@ -239,7 +226,6 @@ fn split(from: Vec3, to: Vec3, stray: f64, draw: &mut dyn FnMut() -> f32) -> Vec
     segments
 }
 
-/// Finds each segment's neighbours, and puts the brightest first.
 fn join(mut segments: Vec<Segment>) -> Vec<Joined> {
     segments.sort_by_key(|segment| (segment.branch, segment.number));
     let way = |segment: &Segment| unit(sub(segment.to, segment.from));
@@ -259,7 +245,6 @@ fn join(mut segments: Vec<Segment>) -> Vec<Joined> {
             let after = find((segment.branch, segment.number + 1));
             let joint = |other: Option<Vec3>| match other {
                 Some(other) => {
-                    // The sine of half the angle between them.
                     let sharp = ((1.0 + dot(own, other)) / 2.0).max(0.0).sqrt();
                     (unit(add(own, other)), sharp.max(SHARPEST))
                 }
@@ -287,7 +272,6 @@ mod tests {
     const FROM: Vec3 = [1.0, 2.0, 3.0];
     const TO: Vec3 = [9.0, 4.0, 3.0];
 
-    /// Draws that are spread out, and the same each time.
     fn draws() -> impl FnMut() -> f32 {
         let mut n = 0.0_f32;
         move || {
@@ -337,14 +321,13 @@ mod tests {
             assert!(bolt.strips(0.0, eye, look).len() > first);
             ticks += 1;
         }
-        // 24 ticks of way, 2 to 4 more, 4 a tick.
+
         assert_eq!(ticks, 7);
         assert_eq!(bolt.alphas(), [0.0, 0.5]);
     }
 
     #[test]
     fn it_ends_at_an_age_around_its_duration() {
-        // A wisp's, the lightning wand's and a node's.
         for (duration, least, most) in [(DURATION, 2, 4), (6, 3, 8), (10, 5, 14)] {
             for (drawn, age) in [(0.0, least), (0.999, most), (1.0, most)] {
                 let bolt = Bolt::new(FROM, TO, 5, 0.5, duration, &mut || drawn);

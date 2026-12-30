@@ -1,17 +1,5 @@
-//! Object aspects of the ore dictionary's names and of other mods' items
-//! (`Config#initModCompatibility`).
-//!
-//! An ore dictionary name is its `c:` item tag. The few names that have no such
-//! tag are the items the ported mods had under them, by id. An item's own entry
-//! wins over its tags, so nothing here changes the vanilla and own objects of
-//! `data/thaumrust_3/item_aspects`.
-//!
-//! An ore of 1.4.7 dropped itself, today's drops raw metal: that has the aspects
-//! of its ore. Raw lead has none, as lead ore has no entry in the original.
-
 use super::table::AspectTable;
 
-/// The entries, in the format of [`super::table`].
 pub const ENTRIES: &str = r#"[
   { "tag": "c:dusts/iron", "aspects": { "metal": 7, "destruction": 1 } },
   { "tag": "c:dusts/gold", "aspects": { "metal": 7, "valuable": 4, "destruction": 1 } },
@@ -51,8 +39,6 @@ pub const ENTRIES: &str = r#"[
   { "item": "rustpower_2:flax_seeds", "aspects": { "plant": 1, "exchange": 1 } }
 ]"#;
 
-/// Adds the entries to a table. Before the data packs' files, so that those can
-/// replace them.
 pub fn add_to(table: &mut AspectTable) -> Result<(), String> {
     table.load(ENTRIES.as_bytes())
 }
@@ -66,14 +52,12 @@ mod tests {
     use serde_json::Value;
     use std::collections::HashSet;
 
-    /// The tables of vanilla and own objects.
     const OTHERS: [&str; 3] = [
         include_str!("../../content/data/thaumrust_3/item_aspects/vanilla_plain.json"),
         include_str!("../../content/data/thaumrust_3/item_aspects/vanilla_complex.json"),
         include_str!("../../content/data/thaumrust_3/item_aspects/own.json"),
     ];
 
-    /// Every item is in this one tag.
     struct In(&'static str);
 
     impl Facts for In {
@@ -82,7 +66,6 @@ mod tests {
         }
     }
 
-    /// Only this one item is in the tag.
     struct Only<'a>(&'a str, &'static str);
 
     impl Facts for Only<'_> {
@@ -91,7 +74,6 @@ mod tests {
         }
     }
 
-    /// All ids of a file: `item x` or `tag x`.
     fn ids(json: &str) -> Vec<String> {
         let rows: Vec<Value> = serde_json::from_str(json).unwrap();
         let mut found = Vec::new();
@@ -125,7 +107,6 @@ mod tests {
     }
 
     fn item(id: &str) -> Option<AspectList> {
-        // Logs too: the item's own entry has to win.
         mods().aspects_of(Item::plain(id), &In("minecraft:logs"))
     }
 
@@ -160,7 +141,7 @@ mod tests {
             tagged("c:dusts/gold"),
             list(&[(Metal, 7), (Valuable, 4), (Destruction, 1)])
         );
-        // The ore's own aspect, then what ingot and dust have two of.
+
         for (ore, of_ore, ingot, dust, own) in [
             (
                 "c:ores/copper",
@@ -196,7 +177,7 @@ mod tests {
             tagged("c:dusts/lead"),
             list(&[(Metal, 5), (Void, 2), (Destruction, 1)])
         );
-        // The original has no entry for it.
+
         assert_eq!(tagged("c:ores/lead"), None);
     }
 
@@ -229,7 +210,6 @@ mod tests {
         assert_eq!(tagged("c:raw_materials/lead"), None);
     }
 
-    /// Its recipe is nine raw metals, and would give it aspects.
     #[test]
     fn a_block_of_raw_metal_has_none() {
         struct Nine;
@@ -322,7 +302,7 @@ mod tests {
                     };
                     let item = Item::plain(id);
                     let facts = Only(id, tag);
-                    // One only for a potion or the like is no entry of the plain item.
+
                     if alone.exists(item, &facts) {
                         assert_eq!(
                             both.aspects_of(item, &facts),

@@ -1,10 +1,3 @@
-//! The arcane worktable: its slots and menu, the result for who looks into it, paying and crafting, the wand
-//! that charges on it, and the wand that makes one of a table.
-//!
-//! The result is worked out each tick while someone looks. `menu_slot_pickup` lets it go only while the slots are
-//! still those it was made from, so a click between two ticks cannot take a result that is out of date;
-//! `menu_slot_take` then uses up the grid and pays.
-
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
@@ -35,7 +28,7 @@ pub fn register(r: &mut dyn Registrar) {
         log::error!("{BLOCK}: {error:?}");
     }
     r.block_container(&block, slots(BLOCK));
-    // `pre_remove_side_effects` drops what is in it, without the result.
+
     r.block_container_keeps_contents(&block);
     r.menu_part(BLOCK, Worktable);
     for wand in CastingWand::ALL {
@@ -46,23 +39,19 @@ pub fn register(r: &mut dyn Registrar) {
 
 static OPEN: Tables<()> = Tables::new();
 
-/// `mod_container_viewers`.
 pub fn viewers(host: &dyn Host, event: &ModContainerViewersEvent<'_>) {
     OPEN.viewers(host, event);
 }
 
-/// `menu_closed`.
 pub fn closed(event: &MenuClosedEvent) {
     OPEN.closed(event);
 }
 
-/// `server_stopped`.
 pub fn stopped() {
     OPEN.stopped();
     asked().clear();
 }
 
-/// The result of the slots for this player (`ContainerArcaneWorkbench#a`).
 fn offer(game: &mut Game, items: &[Option<ItemStack>], player: u128) -> Option<Offer<Made>> {
     let grid = items.get(GRID)?;
     let cells: Vec<Option<Stack>> = grid
@@ -108,14 +97,12 @@ fn offer(game: &mut Game, items: &[Option<ItemStack>], player: u128) -> Option<O
     })
 }
 
-/// Puts the right result into the output, none if nobody looks.
 fn refresh(game: &mut Game, pos: [i32; 3], items: &mut [Option<ItemStack>]) {
     OPEN.refresh(game, pos, items, |game, items, player| {
         offer(game, items, player).map(|offer| offer.made.output)
     });
 }
 
-/// Crafts as long as the same item comes out and fits: at most once for each item a cell can hold.
 fn craft_all(game: &mut Game, player: PlayerRef, order: &[u32], items: &mut [Option<ItemStack>]) {
     const MOST: usize = 64;
     let mut first = None;
@@ -133,7 +120,6 @@ fn craft_all(game: &mut Game, player: PlayerRef, order: &[u32], items: &mut [Opt
     }
 }
 
-/// `menu_slot_take`: a player took the result. The block's slots are written back already.
 pub fn taken(host: &mut dyn ServerHost, event: &MenuSlotTakeEvent<'_>) {
     if event.menu != BLOCK || usize::try_from(event.slot) != Ok(OUTPUT) {
         return;
@@ -154,7 +140,7 @@ pub fn taken(host: &mut dyn ServerHost, event: &MenuSlotTakeEvent<'_>) {
     match offer(&mut game, &items, event.player) {
         Some(offer) if offer.made.output.item() == event.taken.item() => {
             consume(&mut game, &mut items, offer.wand_left, offer.made.kept);
-            // The original gives the whole result, whatever the click asked for.
+
             if let Some(rest) = event.left {
                 let rest = game.stack(rest);
                 game.give(&rest);
@@ -175,7 +161,6 @@ struct Worktable;
 
 #[mod_api::horizon_part]
 impl BlockPart for Worktable {
-    /// Only remembers who opens it; the engine opens the menu.
     fn use_item_on(
         &self,
         host: &mut dyn ServerHost,
@@ -267,7 +252,6 @@ impl BlockEntityPart for WorktableEntity {
         })
     }
 
-    /// The panel. The texts and the dim result are `arcane_worktable_screen`'s.
     fn screen_draw_v2(&self, host: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
         let [x, y] = event.origin;
         let [width, height] = SCREEN;
@@ -296,15 +280,10 @@ impl MenuPart for Worktable {
     }
 }
 
-/// A casting wand used on a table makes the worktable, with the wand on it (`ItemWandCasting#onItemUseFirst`).
 struct OnTable;
 
-/// Ticks between the click and its screen. A client picks the screen by the block it sees, and it sees the new block
-/// only once the server has acknowledged the click, a tick later. Asked for sooner, it still finds the table there,
-/// closes the menu again and loses the inventory that came with it: the wand would seem to stay in the hand.
 const SCREEN_DELAY: u32 = 2;
 
-/// A worktable made by a click, whose screen is still to open.
 struct Asked<L> {
     level: L,
     pos: [i32; 3],
@@ -318,7 +297,6 @@ fn asked() -> MutexGuard<'static, Vec<Asked<LevelRef>>> {
     ASKED.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// One tick of a part of `level`, with the worktables that are `held`: takes out the screens that are due in it.
 fn due<L: PartialEq>(
     asked: &mut Vec<Asked<L>>,
     level: &L,
@@ -335,13 +313,12 @@ fn due<L: PartialEq>(
     asked.extract_if(.., ours).collect()
 }
 
-/// `level_tick_post` on a server: opens the worktables made a moment ago.
 pub fn tick(host: &mut dyn ServerHost) {
     let Some(mut game) = Game::new(host) else {
         return;
     };
     let level = game.level;
-    // Opening calls other hooks: the lock is not held over it.
+
     let due = due(&mut asked(), &level, |pos| {
         level.is_loaded(&*game.host, pos)
     });
@@ -355,18 +332,15 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// What a click with a wand does to the player and to the worktable just made.
 trait Laying {
     fn empty_hand(&mut self) -> bool;
-    /// Lays the wand on the worktable, or gives it back.
+
     fn lay_wand(&mut self);
     fn is_sneaking(&self) -> bool;
     fn ask_screen(&mut self);
 }
 
-/// The original lets the click go on to the block, which opens for all but a sneaking player.
 fn lay(click: &mut impl Laying) {
-    // Out of the hand first: a refusal must not double the wand.
     if !click.empty_hand() {
         return;
     }
@@ -416,7 +390,6 @@ impl Laying for Clicked<'_, '_> {
     }
 }
 
-/// None when the table was not changed.
 fn make_worktable(
     host: &mut dyn ServerHost,
     wand: &ItemStack,
@@ -461,7 +434,6 @@ impl ItemPart for OnTable {
         make_worktable(host, event.stack, event.click).map(|()| InteractionResult::SuccessServer)
     }
 
-    /// Ends the click on the client too, so that the off hand is not used after it.
     fn use_on(&self, host: HostSide<'_>, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Client(host) = host else {
             return None;
@@ -519,7 +491,7 @@ mod tests {
         };
         assert_eq!(laid(false, false), (None, Some("wand"), true));
         assert_eq!(laid(false, true), (None, Some("wand"), false));
-        // Never two wands.
+
         assert_eq!(laid(true, false), (Some("wand"), None, false));
     }
 
@@ -532,7 +504,7 @@ mod tests {
             wait: SCREEN_DELAY,
         };
         let mut asked = vec![ask("here", 1), ask("nether", 2)];
-        // A part of the level without the table is not one of its ticks.
+
         for _ in 0..=SCREEN_DELAY {
             assert!(due(&mut asked, &"here", |_| false).is_empty());
         }
@@ -545,7 +517,7 @@ mod tests {
         }
         assert_eq!(opened("here"), [1]);
         assert!(opened("here").is_empty());
-        // Another level's ticks do not count.
+
         assert!(opened("nether").is_empty());
     }
 

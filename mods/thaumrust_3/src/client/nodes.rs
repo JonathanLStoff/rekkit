@@ -1,12 +1,7 @@
-//! The aura nodes the client knows (`AuraManagerClient`): filled by the aura
-//! packets, read by the goggles, the Thaumometer and the node renderer.
-
 use std::collections::BTreeMap;
 
-/// A drawn position covers this part of the way to the real one each tick.
 const EASE_DIVISOR: f32 = 50.0;
 
-/// One node as the server last sent it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct KnownNode {
     pub key: i32,
@@ -14,27 +9,25 @@ pub struct KnownNode {
     pub dimension: i32,
     pub level: i16,
     pub base_level: i16,
-    /// All the node's flux aspects added up.
+
     pub flux: i16,
     pub locked: bool,
-    /// The node type's ordinal, as the packet carries it.
+
     pub kind: u8,
 }
 
-/// A node's level and flux before its last update.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Previous {
     pub level: i16,
     pub flux: i16,
 }
 
-/// Every node the client was told about, by key.
 #[derive(Debug, Clone, Default)]
 pub struct KnownNodes {
     nodes: BTreeMap<i32, KnownNode>,
     previous: BTreeMap<i32, Previous>,
     drawn: BTreeMap<i32, [f32; 3]>,
-    /// The dimension of the last world seen; 0 before the first.
+
     dimension: i32,
 }
 
@@ -43,8 +36,6 @@ impl KnownNodes {
         Self::default()
     }
 
-    /// A node packet arrived. A node's first one is its own previous value, so
-    /// the goggles show no rise or fall for it.
     pub fn update(&mut self, node: KnownNode) {
         let before = self.nodes.insert(node.key, node).unwrap_or(node);
         self.previous.insert(
@@ -56,22 +47,17 @@ impl KnownNodes {
         );
     }
 
-    /// A delete packet arrived. The drawn position stays, as in the original:
-    /// a node sent again under the same key moves on from there.
     pub fn remove(&mut self, key: i32) {
         self.nodes.remove(&key);
         self.previous.remove(&key);
     }
 
-    /// Forgets everything.
     pub fn clear(&mut self) {
         self.nodes.clear();
         self.previous.clear();
         self.drawn.clear();
     }
 
-    /// Call each client tick with the dimension of the world the player is in,
-    /// `None` outside a world. Leaving or changing dimension clears the store.
     pub fn track_world(&mut self, dimension: Option<i32>) {
         if dimension != Some(self.dimension) {
             self.clear();
@@ -85,20 +71,16 @@ impl KnownNodes {
         self.nodes.get(&key)
     }
 
-    /// The level and flux the node had before its last update.
     pub fn previous(&self, key: i32) -> Option<Previous> {
         self.previous.get(&key).copied()
     }
 
-    /// The nodes of one dimension, in key order.
     pub fn in_dimension(&self, dimension: i32) -> impl Iterator<Item = &KnownNode> {
         self.nodes
             .values()
             .filter(move |node| node.dimension == dimension)
     }
 
-    /// The node of `dimension` nearest to `from`, at any distance. Of two
-    /// equally near, the lower key.
     pub fn closest(&self, dimension: i32, from: [f64; 3]) -> Option<&KnownNode> {
         let mut best = None;
         let mut best_distance = f64::MAX;
@@ -112,14 +94,11 @@ impl KnownNodes {
         best
     }
 
-    /// Where the node is drawn now: its real position until it is first eased.
     pub fn drawn(&self, key: i32) -> Option<[f32; 3]> {
         let node = self.nodes.get(&key)?;
         Some(self.drawn.get(&key).copied().unwrap_or(node.pos))
     }
 
-    /// Moves the drawn position 1/50 of the way to the real one, times `ticks`
-    /// (1 for a tick, the partial tick for a frame), and returns it.
     pub fn ease(&mut self, key: i32, ticks: f32) -> Option<[f32; 3]> {
         let target = self.nodes.get(&key)?.pos;
         let drawn = self.drawn.entry(key).or_insert(target);

@@ -1,7 +1,3 @@
-//! Glue for the wand used on a crucible (`ThaumcraftCraftingManager#performCrucibleCrafting`).
-//!
-//! For the casting wand, on the server: ask [`vis_cost`], pay it, then call [`perform`].
-
 use mod_api::*;
 use rekkit_core::util::XorShift64;
 use rekkit_hooks::Game;
@@ -15,20 +11,15 @@ use super::items::research_items;
 use super::named_item::named_item;
 use super::{config, recipe_types, research};
 
-/// The original's words, its mistake too.
 const NOT_RECORDED: &str = "Your discover something, but you can't record your findings!";
 const LEARNT: &str = "You've learned something new!";
 
-/// The vis of what the crucible at `pos` would make, all rounds together and before any discount: 0 if no recipe
-/// matches, when the wand only spills it. `None` if no crucible stands there.
 pub fn vis_cost(game: &mut Game, pos: [i32; 3]) -> Option<u32> {
     let held = crucible::get(game, pos)?;
     let book = recipe_types::server_book(&*game.host);
     Some(craft(book.crucible_recipes(), held.aspects()).map_or(0, |made| made.vis))
 }
 
-/// Makes what the aspects in the crucible at `pos` give, if the player's research allows it, and spills the rest.
-/// The caller has paid the vis. False if no crucible stands there.
 pub fn perform(game: &mut Game, pos: [i32; 3], player: PlayerRef) -> bool {
     let Some(held) = crucible::get(game, pos) else {
         return false;
@@ -48,19 +39,17 @@ pub fn perform(game: &mut Game, pos: [i32; 3], player: PlayerRef) -> bool {
     crucible::spill(game, pos, Some(made.left))
 }
 
-/// What a recipe's research lets one craft do.
 #[derive(Debug, PartialEq)]
 enum Attempt {
-    /// The item, and nothing to record.
     Known,
     Refused,
-    /// No notes, and none could be written.
+
     NotRecorded,
-    /// Nothing learnt, so no item. New notes a full pack had no room for are still to be dropped.
+
     Failed {
         loose: Option<Note>,
     },
-    /// The changed notes of that slot (none: to be dropped), and whether the item is made too.
+
     Learnt {
         slot: Option<u32>,
         note: Note,
@@ -68,7 +57,6 @@ enum Attempt {
     },
 }
 
-/// Rolls one craft at `chance` percent. `notes` finds or writes the notes; it is only asked for an experiment.
 fn attempt(
     list: &ResearchList,
     known: &Known,
@@ -94,8 +82,6 @@ fn attempt(
     Attempt::Learnt { slot, note, item }
 }
 
-/// Whether the craft gives its item (`ResearchManager#isCrucibleCreationSuccessful`). Changes the player's notes and
-/// tells what was learnt.
 fn succeeds(game: &mut Game, player: PlayerRef, key: &str, count: u32) -> bool {
     let list = research::list(&*game.host);
     let known = research::known(game.host, player.uuid());
@@ -140,7 +126,6 @@ mod tests {
     use tc::research::entry::Metal;
     use tc::research::research_list;
 
-    /// Every try succeeds.
     const SURE: u32 = 1000;
 
     fn setup() -> (ResearchList, Known) {

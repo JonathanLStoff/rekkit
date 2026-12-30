@@ -1,10 +1,5 @@
-//! Warded glass (`BlockCosmeticOpaque` meta 2, `BlockCosmeticOpaqueRenderer`): which edges have a frame. Owner,
-//! breaking, coming back and the wand are the rules of all warded blocks, in [`crate::warding`].
-
 pub use crate::warding::GLASS as BLOCK;
 
-/// The block's six properties with the way to the block they speak of; each side's opposite is beside it. True:
-/// that block is warded glass too, and the edges towards it have no strip.
 pub const SIDES: [(&str, [i32; 3]); 6] = [
     ("down", [0, -1, 0]),
     ("up", [0, 1, 0]),
@@ -14,18 +9,15 @@ pub const SIDES: [(&str, [i32; 3]); 6] = [
     ("east", [1, 0, 0]),
 ];
 
-/// The index of the side that looks back.
 pub fn opposite(side: usize) -> usize {
     side ^ 1
 }
 
-/// The place beside `pos` on that side.
 pub fn beside([x, y, z]: [i32; 3], side: usize) -> [i32; 3] {
     let [dx, dy, dz] = SIDES[side].1;
     [x + dx, y + dy, z + dz]
 }
 
-/// The block state of a glass that has warded glass on the sides that are true.
 pub fn state(joined: [bool; 6]) -> String {
     let properties: Vec<_> = SIDES
         .iter()
@@ -70,7 +62,6 @@ mod tests {
         }
     }
 
-    /// The strip towards a side is there while that side is not joined: 3 pixels wide, on the four faces around.
     #[test]
     fn each_unjoined_side_has_its_strip_on_four_faces() {
         let parts = content("assets/thaumrust_3/blockstates/warded_glass.json");
@@ -92,7 +83,6 @@ mod tests {
         }
     }
 
-    /// Unlike the stones: `getExplosionResistance` answers 999 itself, and the drop is 0 whatever the option says.
     #[test]
     fn glass_resists_explosions_and_never_drops() {
         let block = content("data/thaumrust_3/horizon/block/warded_glass.json");

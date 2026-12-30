@@ -1,6 +1,3 @@
-//! The warded jar (`TileJarFillable`, `BlockJar` meta 0): one aspect, up to 64, its item once broken, and how a
-//! hit makes it wobble on a client.
-
 use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -10,16 +7,14 @@ use crate::aspects::aspect::Aspect;
 use crate::aspects::list::AspectList;
 
 pub const BLOCK: &str = "thaumrust_3:warded_jar";
-/// The item a jar with something in it becomes.
+
 pub const FILLED: &str = "thaumrust_3:jar_of_essentia";
-/// The most a jar holds.
+
 pub const CAPACITY: i32 = 64;
 
-/// The entries of the filled item's `minecraft:custom_data`: the aspect's key, and an int.
 pub const ASPECT: &str = "aspect";
 pub const AMOUNT: &str = "amount";
 
-/// One aspect and its amount. An empty one takes any aspect.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Jar {
     aspect: Aspect,
@@ -33,7 +28,6 @@ impl Default for Jar {
 }
 
 impl Jar {
-    /// One with this in it, as far as it fits.
     pub fn holding(aspect: Aspect, amount: i32) -> Self {
         Self {
             aspect,
@@ -41,14 +35,12 @@ impl Jar {
         }
     }
 
-    /// What a jar of essentia with this custom data holds; none for one without.
     pub fn from_item(data: &HashMap<String, String>) -> Option<Self> {
         let aspect = Aspect::from_key(data.get(ASPECT)?)?;
         let jar = Self::holding(aspect, data.get(AMOUNT)?.parse().ok()?);
         (jar.amount > 0).then_some(jar)
     }
 
-    /// Adds what fits and returns the rest: all of it when another aspect is inside.
     #[must_use = "the rest is still the caller's"]
     pub fn add(&mut self, aspect: Aspect, amount: i32) -> i32 {
         if amount <= 0 || (self.amount > 0 && aspect != self.aspect) {
@@ -60,7 +52,6 @@ impl Jar {
         amount - added
     }
 
-    /// Takes the whole amount, or nothing and answers false.
     #[must_use = "nothing was taken if this is false"]
     pub fn take(&mut self, aspect: Aspect, amount: i32) -> bool {
         let taken = amount >= 0 && self.has(aspect, amount);
@@ -74,7 +65,6 @@ impl Jar {
         aspect == self.aspect && self.amount >= amount
     }
 
-    /// How much of this aspect is inside.
     pub fn amount(&self, aspect: Aspect) -> i32 {
         if aspect == self.aspect {
             self.amount
@@ -83,26 +73,19 @@ impl Jar {
         }
     }
 
-    /// What is inside; none when empty.
     pub fn contents(&self) -> Option<(Aspect, i32)> {
         (self.amount > 0).then_some((self.aspect, self.amount))
     }
 
-    /// The same as a list, empty when the jar is.
     pub fn aspects(&self) -> AspectList {
         self.contents().into_iter().collect()
     }
 }
 
-// What a client shows.
-
-/// Degrees after a hit; one less with each tick.
 const TILT: i32 = 5;
 
-/// A place and its tilt: `wobblex`, `wobblez`.
 type Wobble = ([i32; 3], [i32; 2]);
 
-/// The jars that wobble on a client.
 pub struct Wobbles(Mutex<Vec<Wobble>>);
 
 impl Default for Wobbles {
@@ -120,8 +103,6 @@ impl Wobbles {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// A hit on the side that points along `face`; on the top or bottom a drawn side counts. `below` draws
-    /// from 0 to its bound - 1. A jar that still wobbles goes on as it does.
     pub fn hit(&self, pos: [i32; 3], face: [i32; 3], below: impl FnOnce(i32) -> i32) {
         let mut jars = self.jars();
         if jars.iter().any(|(of, _)| *of == pos) {
@@ -143,7 +124,6 @@ impl Wobbles {
         jars.push((pos, tilt));
     }
 
-    /// The tick of the jar at `pos`.
     pub fn tick(&self, pos: [i32; 3]) {
         self.jars().retain_mut(|(of, tilt)| {
             if *of != pos {
@@ -154,8 +134,6 @@ impl Wobbles {
         });
     }
 
-    /// The tilt of the jar at `pos` in degrees, for the renderer: `wobblex` (the original turns it around z),
-    /// `wobblez` (around x).
     pub fn get(&self, pos: [i32; 3]) -> [f32; 2] {
         let jars = self.jars();
         let jar = jars.iter().find(|(of, _)| *of == pos);

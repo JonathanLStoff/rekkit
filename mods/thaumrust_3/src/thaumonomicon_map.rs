@@ -1,28 +1,23 @@
-//! The Thaumonomicon's research map (`GuiResearchWindow`): dragging, what is drawn where and how bright, the box
-//! under the mouse. Positions are GUI pixels from the window's top left corner unless said otherwise.
-
 use crate::research::entry::{Entry, Metal};
 use crate::research::known::Known;
 use crate::research::list::{Bounds, ResearchList};
 
-/// Width and height of the window.
 pub const SIZE: [i32; 2] = [256, 230];
-/// The part of the window that shows the map: x, y, width, height.
+
 pub const VIEW: [i32; 4] = [16, 17, 224, 196];
-/// Where the mouse drags the map; 8 pixels more on the left and 8 fewer on the right than [`VIEW`], as in the
-/// original.
+
 const DRAG_AREA: [i32; 4] = [8, 17, 224, 196];
-/// One research per cell of this size.
+
 const CELL: i32 = 24;
-/// From the map's corner to the middle of the cell it is centred on.
+
 const CENTRE: [f64; 2] = [82.0, 70.0];
-/// The column and row the map opens at the first time.
+
 pub const FIRST_CELL: [i32; 2] = [-5, -6];
 
 pub const FRAME_SIZE: i32 = 26;
 const FRAME_ROW: i32 = 230;
 const ICON_INSET: i32 = 3;
-/// How far right of and below a research's corner the mouse still points at it.
+
 const POINTED: i32 = 22;
 
 const WHITE: u32 = 0xFFFF_FFFF;
@@ -30,7 +25,6 @@ const LINE_FINISHED: u32 = 0xFF70_7070;
 const LINE_LOCKED: u32 = 0xFF00_0000;
 const LINE_OPEN: u32 = 0x0000_FF00;
 
-/// How far the map can be dragged: the smallest offset, and one more than the largest.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Limits {
     min: [i32; 2],
@@ -45,13 +39,10 @@ impl Limits {
         }
     }
 
-    /// The end wins if the two cross, as in the original.
     fn clamp(&self, axis: usize, value: i32) -> i32 {
         value.max(self.min[axis]).min(self.end[axis] - 1)
     }
 
-    /// The part of the background picture (256 x 256 units) shown at an offset: x, y, width, height. It moves
-    /// slower than the map.
     pub fn background(&self, offset: [i32; 2]) -> [i32; 4] {
         let part = |axis: usize, range: f32| {
             let whole = (self.min[axis] - self.end[axis]).abs() as f32;
@@ -65,16 +56,15 @@ fn inside([x, y, width, height]: [i32; 4], at: [i32; 2]) -> bool {
     (x..x + width).contains(&at[0]) && (y..y + height).contains(&at[1])
 }
 
-/// Where the map is dragged to. Offsets are map pixels at the view's top left corner.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Map {
     limits: Limits,
     at: [f64; 2],
-    /// `at` one tick ago.
+
     before: [f64; 2],
-    /// Where the map glides to when it was dragged past its limits.
+
     target: [f64; 2],
-    /// The mouse when the map last followed it, while the button is held.
+
     grabbed: Option<[i32; 2]>,
 }
 
@@ -89,18 +79,15 @@ impl Map {
         }
     }
 
-    /// Opened from the book, centred on a column and row.
     pub fn open(limits: Limits, cell: [i32; 2]) -> Self {
         let at = [0, 1].map(|axis| f64::from(cell[axis] * CELL) - CENTRE[axis]);
         Self::at(limits, at)
     }
 
-    /// Opened again from a research's pages: just where it was, at rest.
     pub fn reopened(&self) -> Self {
         Self::at(self.limits, self.at)
     }
 
-    /// The column and row at which the next map opens once this one is closed.
     pub fn cell(&self) -> [i32; 2] {
         [0, 1].map(|axis| ((self.at[axis] + CENTRE[axis]) / f64::from(CELL)) as i32)
     }
@@ -109,7 +96,6 @@ impl Map {
         self.limits
     }
 
-    /// The mouse is at `mouse` with its left button down. The first call after [`Self::release`] only takes hold.
     pub fn drag(&mut self, mouse: [i32; 2]) {
         if inside(DRAG_AREA, mouse) {
             if let Some(last) = self.grabbed {
@@ -135,7 +121,6 @@ impl Map {
         self.grabbed = None;
     }
 
-    /// Once a client tick: glides back inside the limits.
     pub fn tick(&mut self) {
         self.before = self.at;
         let way = [0, 1].map(|axis| self.target[axis] - self.at[axis]);
@@ -146,7 +131,6 @@ impl Map {
         }
     }
 
-    /// The offset to draw, `partial` of a tick after the last one.
     pub fn offset(&self, partial: f32) -> [i32; 2] {
         [0, 1].map(|axis| {
             let way = (self.at[axis] - self.before[axis]) * f64::from(partial);
@@ -156,18 +140,15 @@ impl Map {
     }
 }
 
-/// The wave behind all pulsing, from the clock in milliseconds: 0.6 s long, -1 to 1.
 fn wave(now_ms: u64) -> f64 {
     ((now_ms % 600) as f64 / 600.0 * std::f64::consts::PI * 2.0).sin()
 }
 
-/// Opaque grey: `brightness` 0 to 1 in all three colours.
 fn grey(brightness: f32) -> u32 {
     let part = (brightness * 255.0).round() as u32;
     0xFF00_0000 | part << 16 | part << 8 | part
 }
 
-/// Two straight pieces that join a research with a parent or a sibling.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Line {
     from: [i32; 2],
@@ -176,8 +157,6 @@ pub struct Line {
 }
 
 impl Line {
-    /// The pieces to fill, as x, y, width, height: along the row of `from`, then along the column of `to`. The
-    /// second has no height between neighbouring or equal rows.
     pub fn pieces(&self) -> [[i32; 4]; 2] {
         let ([x0, y0], [x1, y1]) = (self.from, self.to);
         [
@@ -187,7 +166,6 @@ impl Line {
     }
 }
 
-/// The corner of an entry's cell.
 fn corner(entry: &Entry, offset: [i32; 2]) -> [i32; 2] {
     [
         entry.column * CELL - offset[0] + VIEW[0],
@@ -195,7 +173,6 @@ fn corner(entry: &Entry, offset: [i32; 2]) -> [i32; 2] {
     ]
 }
 
-/// The lines, in the order they are drawn. Only a finished or a not hidden research draws its own.
 pub fn lines(list: &ResearchList, known: &Known, offset: [i32; 2], now_ms: u64) -> Vec<Line> {
     let open_alpha = if wave(now_ms) > 0.6 { 255 } else { 130 };
     let mut lines = Vec::new();
@@ -205,7 +182,7 @@ pub fn lines(list: &ResearchList, known: &Known, offset: [i32; 2], now_ms: u64) 
             continue;
         }
         let parents = entry.parents.iter().filter_map(|key| list.get(key));
-        // A sibling that is a child too has its line already.
+
         let siblings = entry.siblings.iter().filter_map(|key| list.get(key));
         let siblings = siblings.filter(|sibling| !sibling.parents.contains(&entry.key));
         for other in parents.chain(siblings) {
@@ -227,16 +204,15 @@ pub fn lines(list: &ResearchList, known: &Known, offset: [i32; 2], now_ms: u64) 
     lines
 }
 
-/// A research on the map.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Node {
     pub entry: &'static Entry,
     corner: [i32; 2],
-    /// The colour its frame is multiplied by.
+
     pub frame_tint: u32,
-    /// The colour an icon from the icon sheet is multiplied by.
+
     pub icon_tint: u32,
-    /// The same for an icon that is an item.
+
     pub item_tint: u32,
 }
 
@@ -249,7 +225,6 @@ impl Node {
         self.corner.map(|at| at + ICON_INSET)
     }
 
-    /// The corners in the window's picture of the frames to draw, one over the other.
     pub fn frames(&self) -> impl Iterator<Item = [i32; 2]> {
         let kind = if self.entry.stub {
             54
@@ -266,7 +241,6 @@ impl Node {
     }
 }
 
-/// What is drawn of the entries, in order. A hidden research is there only once finished.
 pub fn nodes(list: &ResearchList, known: &Known, offset: [i32; 2], now_ms: u64) -> Vec<Node> {
     let shown = list.iter().filter(|entry| {
         let x = entry.column * CELL - offset[0];
@@ -298,7 +272,6 @@ pub fn nodes(list: &ResearchList, known: &Known, offset: [i32; 2], now_ms: u64) 
         .collect()
 }
 
-/// The research under the mouse: the one drawn last.
 pub fn pointed(nodes: &[Node], mouse: [i32; 2]) -> Option<&'static Entry> {
     if !inside(VIEW, mouse) {
         return None;
@@ -310,14 +283,12 @@ pub fn pointed(nodes: &[Node], mouse: [i32; 2]) -> Option<&'static Entry> {
     nodes.iter().rev().find(under).map(|node| node.entry)
 }
 
-/// The box beside the mouse. Its first line is the name, then comes the text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Tip {
-    /// Whether the name and the popup text are in the enchanting table's alphabet.
     pub galactic: bool,
-    /// Whether the text is the research's popup text; else it is [`Tip::MISSING`], in normal letters.
+
     pub popup_text: bool,
-    /// Whether [`Tip::COMPLETED`] ends it.
+
     pub completed: bool,
     pub name_color: u32,
     pub text_color: u32,
@@ -328,9 +299,9 @@ impl Tip {
     pub const COMPLETED: &'static str = "Research Completed!";
     pub const COMPLETED_COLOR: u32 = 0xFF90_90FF;
     pub const BACKGROUND: u32 = 0xC000_0000;
-    /// From the mouse to the name.
+
     pub const AT: [i32; 2] = [12, -4];
-    /// From the name to the text.
+
     pub const TEXT_DOWN: i32 = 12;
     pub const LINE: i32 = 9;
     const MARGIN: i32 = 3;
@@ -352,19 +323,15 @@ impl Tip {
         }
     }
 
-    /// The width the text is broken at: the name's, or without the needed research the popup text's, though that
-    /// is not shown (as in the original).
     pub fn width(&self, name: i32, popup_text: i32) -> i32 {
         let line = if self.popup_text { name } else { popup_text };
         line.max(120)
     }
 
-    /// From the name to [`Tip::COMPLETED`], below a text of so many lines.
     pub fn completed_down(lines: i32) -> i32 {
         lines * Self::LINE + 16
     }
 
-    /// The box around it all as x, y, width, height, from the name's corner.
     pub fn area(&self, width: i32, lines: i32) -> [i32; 4] {
         let completed = if self.completed { 12 } else { 0 };
         let height = lines * Self::LINE + completed + Self::TEXT_DOWN;
@@ -378,7 +345,6 @@ impl Tip {
     }
 }
 
-/// Where to look, in this order, for a metal's icon if the item its entry names is of a mod that is not there.
 pub fn icon_tags(metal: Metal) -> [&'static str; 2] {
     match metal {
         Metal::Copper => ["c:nuggets/copper", "c:ingots/copper"],
@@ -409,7 +375,6 @@ mod tests {
         Entry::new("LOST", &[], 5, 0, ICON).lost(),
     ];
 
-    /// Between 0.6 and 1 of the wave, and below.
     const HIGH: u64 = 150;
     const LOW: u64 = 0;
 
@@ -475,7 +440,7 @@ mod tests {
         map.drag([90, 105]);
         assert_eq!(map.offset(1.0), [start[0] + 10, start[1] - 5]);
         assert_eq!(map.offset(0.0), map.offset(1.0));
-        // Outside, the map waits and then catches up.
+
         map.drag([90, 220]);
         assert_eq!(map.offset(1.0), [start[0] + 10, start[1] - 5]);
         map.drag([90, 100]);
@@ -483,7 +448,7 @@ mod tests {
         map.release();
         map.drag([200, 200]);
         assert_eq!(map.offset(1.0), [start[0] + 10, start[1]]);
-        // Not the same area as the view.
+
         assert!(inside(DRAG_AREA, [8, 17]) && !inside(VIEW, [8, 17]));
         assert!(!inside(DRAG_AREA, [232, 17]) && inside(VIEW, [232, 17]));
     }
@@ -552,7 +517,7 @@ mod tests {
         let locked = [0xFF4D_4D4D, 0xFF1A_1A1A, 0xFF1A_1A1A];
         assert_eq!(of(&[], "CHILD", HIGH), locked);
         assert_eq!(of(&["ROOT"], "DEEP", LOW), locked, "a hidden parent counts");
-        // Finished without its parent, which a command can do.
+
         let odd = [WHITE, 0xFF1A_1A1A, 0xFF1A_1A1A];
         assert_eq!(of(&["CHILD"], "CHILD", LOW), odd);
     }
@@ -594,7 +559,7 @@ mod tests {
             let lines = lines(&list(), &known(keys), [0, 0], now);
             lines.iter().map(|line| line.color).collect::<Vec<_>>()
         };
-        // ROOT to PAL, then CHILD to ROOT; not a second one from ROOT to its child, nor one from SECRET.
+
         assert_eq!(colors(&[], LOW), [LINE_LOCKED, LINE_LOCKED]);
         assert_eq!(colors(&["ROOT"], LOW), [LINE_FINISHED, 0x8200_FF00]);
         assert_eq!(colors(&["ROOT"], HIGH), [LINE_FINISHED, 0xFF00_FF00]);
@@ -605,9 +570,9 @@ mod tests {
     #[test]
     fn a_line_goes_along_its_row_then_the_others_column() {
         let lines = lines(&list(), &known(&[]), [0, 0], LOW);
-        // From CHILD at column 2, row 3 to ROOT at 0, 0.
+
         assert_eq!(lines[1].pieces(), [[27, 100, 49, 1], [27, 29, 1, 71]]);
-        // Along one row the second piece is empty.
+
         assert_eq!(lines[0].pieces()[1][3], 0);
     }
 

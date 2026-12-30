@@ -1,9 +1,3 @@
-//! The Thaumonomicon's open book (`GuiResearchRecipe`): the frame, the arrows, text pages and crucible pages, and the
-//! click on an ingredient. Its rules are in `tc::thaumonomicon_pages`. Client only.
-//!
-//! `thaumonomicon_map` says which entry was opened and takes Escape. The pages for the other kinds of recipe belong
-//! to `thaumonomicon_recipes`: its `register` hands their drawing over with [`draw_recipes_with`].
-
 use super::thaumonomicon_map;
 use crate::glue::client::aspect_icon::AspectIcon;
 use crate::glue::named_item::named_item;
@@ -21,27 +15,25 @@ use tc::thaumonomicon_pages::{self as rules, Book, Cycle, Turn, crucible, title}
 
 const BOOK: &str = "thaumrust_3:gui/gui_researchbook";
 const OVERLAY: &str = "thaumrust_3:gui/gui_researchbook_overlay";
-/// Both pictures have 2 pixels to a unit of the original's.
+
 const PICTURE_SCALE: i32 = 2;
-/// The line over and under the name, in the book's picture.
+
 const RULE: [i32; 2] = [24, 184];
-/// Behind any window of the original's time, from top to bottom.
+
 const DIMMED: [u32; 2] = [0xC010_1010, 0xD010_1010];
-/// The narrow letters of the text pages, one line at 9 pixels.
+
 const TEXT_FONT: &str = "minecraft:uniform";
 
-/// Draws a page that is not text and not a crucible recipe.
 pub type DrawRecipe = fn(&mut PageDraw<'_>, Kind, &str);
 
 static RECIPES: OnceLock<DrawRecipe> = OnceLock::new();
 
 struct Open {
-    /// What the map opened. The book may show another one since, after a click on an ingredient.
     from: &'static Entry,
     book: Book,
-    /// The pane's corner when it was last drawn: the mouse hooks are not told the size of the GUI.
+
     origin: Option<[i32; 2]>,
-    /// The research of the ingredient under the mouse, and where the mouse was.
+
     reference: Option<([i32; 2], &'static Entry)>,
 }
 
@@ -50,9 +42,7 @@ static START: LazyLock<Instant> = LazyLock::new(Instant::now);
 
 pub fn register(_r: &mut dyn Registrar) {}
 
-/// For `thaumonomicon_recipes::register`.
 pub fn draw_recipes_with(draw: DrawRecipe) {
-    // A second registration brings the same function.
     let _ = RECIPES.set(draw);
 }
 
@@ -60,7 +50,6 @@ fn open_book() -> MutexGuard<'static, Option<Open>> {
     OPEN.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Brings the book in line with what the map says is open; `None` while that is the map itself.
 fn follow_map<'a>(host: &dyn ClientHost, open: &'a mut Option<Open>) -> Option<&'a mut Open> {
     let from = thaumonomicon_map::page().filter(|_| host.mod_screen() == Some(MOD_ID));
     let Some(from) = from else {
@@ -82,7 +71,6 @@ fn mouse_in(origin: [i32; 2], mouse: [f32; 2]) -> [i32; 2] {
     [0, 1].map(|axis| mouse[axis].floor() as i32 - origin[axis])
 }
 
-/// Call it only for a click the map did not take: the one that opens the book is not one on its pages.
 pub fn mouse_pressed(host: &dyn ClientHost, event: &ScreenMouseButtonPressedPreEvent<'_>) -> bool {
     let turned = {
         let mut open = open_book();
@@ -162,52 +150,44 @@ pub fn draw(host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
     }
 }
 
-/// A part of a picture, given in the original's units.
 fn picture(part: [i32; 4]) -> [f32; 4] {
     part.map(|unit| (unit * PICTURE_SCALE) as f32)
 }
 
-/// What a page is drawn with. Places are from the page's corner; a recipe page has it at `rules::RECIPE_AT`, as the
-/// original's `x + start` and `y`.
 pub struct PageDraw<'a> {
     pub host: &'a dyn ClientHost,
-    /// Which of a list of alternatives to show.
+
     pub cycle: Cycle,
     pub draw: &'a mut dyn DrawContext,
     origin: [i32; 2],
     corner: [i32; 2],
-    /// From the pane's corner.
+
     mouse: [i32; 2],
-    /// Drawn last, over both pages.
+
     tip: Vec<Text>,
     reference: Option<&'static Entry>,
 }
 
 impl PageDraw<'_> {
-    /// A place on the page in the whole GUI, for `draw`.
     pub fn place(&self, at: [i32; 2]) -> [f32; 2] {
         [0, 1].map(|axis| (self.origin[axis] + self.corner[axis] + at[axis]) as f32)
     }
 
-    /// The mouse is on the 16 x 16 icon at this place.
     pub fn is_pointed(&self, at: [i32; 2]) -> bool {
         let at = [0, 1].map(|axis| self.corner[axis] + at[axis]);
         rules::on_icon(at, self.mouse)
     }
 
-    /// The line at the top of a recipe page.
     pub fn heading(&mut self, text: &str) {
         let left = rules::HEADING_MIDDLE - self.draw.text_width(text) as i32 / 2;
         self.line(text, [left, 0]);
     }
 
-    /// A line in the colour of headings.
     pub fn line(&mut self, text: &str, at: [i32; 2]) {
         let at = self.place(at);
         self.draw.text(text, at, rules::HEADING_COLOR, false);
     }
 
-    /// A part `[x, y, width, height]` of the overlay picture in the original's units, at double size.
     pub fn overlay(&mut self, part: [i32; 4], at: [i32; 2]) {
         let [x, y] = self.place(at);
         let [width, height] = [part[2], part[3]].map(|length| (length * 2) as f32);
@@ -215,7 +195,6 @@ impl PageDraw<'_> {
             .sprite(OVERLAY, picture(part), [x, y, width, height], None);
     }
 
-    /// A recipe's result, with its count and tooltip.
     pub fn result(&mut self, stack: &ItemStack, at: [i32; 2]) {
         let to = self.place(at);
         self.draw.gui_draw_item_with(stack, to, None);
@@ -224,8 +203,6 @@ impl PageDraw<'_> {
         }
     }
 
-    /// An ingredient, without its count. One that a recipe of the mod makes leads to that recipe's research: like the
-    /// original, also when the reader has not finished it.
     pub fn ingredient(&mut self, stack: &ItemStack, at: [i32; 2]) {
         let to = self.place(at);
         self.draw.item_stack(stack, to, 16.0);
@@ -241,12 +218,10 @@ impl PageDraw<'_> {
         }
     }
 
-    /// Shows an aspect's name and meaning at the mouse, over both pages.
     pub fn aspect_tip(&mut self, aspect: Aspect) {
         self.tip = aspect_lines(aspect);
     }
 
-    /// Shows a name at the mouse, over both pages.
     pub fn name_tip(&mut self, name: Text) {
         self.tip = tip_lines([name]);
     }
@@ -369,7 +344,6 @@ impl PageDraw<'_> {
     }
 }
 
-/// A recipe's stack as the engine's, of a `#tag` its first item; none when no mod has the item.
 pub fn recipe_stack(
     host: &dyn ClientHost,
     stack: &rekkit_core::inventory::ItemStack,
@@ -378,14 +352,12 @@ pub fn recipe_stack(
     game::build(named_item(host, &stack.item)?, &stack)
 }
 
-/// The rectangle at this place, scaled about its middle.
 fn swollen(at: [f32; 2], size: [i32; 2], scale: f32) -> [f32; 4] {
     let size = size.map(|length| length as f32);
     let [x, y] = [0, 1].map(|axis| at[axis] + size[axis] * (1.0 - scale) / 2.0);
     [x, y, size[0] * scale, size[1] * scale]
 }
 
-/// The first line in aqua whatever it was, the others in grey unless they have a colour (`drawCustomTooltip`).
 fn tip_lines(texts: impl IntoIterator<Item = Text>) -> Vec<Text> {
     let lines = texts.into_iter().enumerate().map(|(index, mut text)| {
         if index == 0 {
@@ -402,7 +374,6 @@ fn aspect_lines(aspect: Aspect) -> Vec<Text> {
     tip_lines([aspect.name(), aspect.meaning()].map(Text::literal))
 }
 
-/// A line of the engine's tooltip with the colour that comes beside it, red in the lowest byte; all bits set is none.
 fn coloured(mut text: Text, color: u32) -> Text {
     if color != u32::MAX && text.style.color.is_none() {
         let [red, green, blue, _] = color.to_le_bytes();
@@ -436,7 +407,6 @@ mod tests {
         serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
     }
 
-    /// Every recipe the mod ships, by its id.
     fn shipped_recipes(dir: &Path, id: &str, found: &mut HashMap<String, Value>) {
         for file in std::fs::read_dir(dir).unwrap() {
             let path = file.unwrap().path();
@@ -449,7 +419,6 @@ mod tests {
         }
     }
 
-    /// Vanilla's items and the mod's own.
     fn item(id: &str) -> Option<String> {
         let there = match id.split_once(':')? {
             ("minecraft", _) => true,
@@ -462,7 +431,6 @@ mod tests {
         there.then(|| id.to_owned())
     }
 
-    /// The first item of one of the mod's tags, in a game where another mod has every metal's nugget.
     fn first_of(tag: &str) -> Option<String> {
         let name = tag.strip_prefix("thaumrust_3:")?;
         let file = json(&data().join(format!("tags/item/{name}.json")));
@@ -493,7 +461,6 @@ mod tests {
                 let shown = resolve(name, item, first_of);
                 let shown = shown.unwrap_or_else(|| panic!("{id} makes {name}"));
                 if name.starts_with('#') {
-                    // The game itself reads a crafting table's results, and knows no tags there.
                     assert_eq!(kind, Kind::Crucible, "{id}");
                     let output = &book.crucible_recipe_for(key).expect(key).output;
                     assert_eq!(output.item_id, name);

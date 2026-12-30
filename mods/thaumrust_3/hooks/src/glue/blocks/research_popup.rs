@@ -1,5 +1,3 @@
-//! Draws the research completed popup (`GuiResearchPopup`); its rules are in `tc::research_popup`. Client only.
-
 use super::thaumonomicon_map::icon_item;
 use crate::glue::smelting_bonus::metal_found;
 use mod_api::*;
@@ -10,7 +8,6 @@ use tc::research::entry::{Entry, Icon, Metal};
 use tc::research::research_list;
 use tc::research_popup::{self as popup, Popups};
 
-/// The game's own box: the original cut the same one out of the game's `/achievement/bg.png`.
 const BOX: &str = "minecraft:toast/advancement";
 const ICONS: &str = "thaumrust_3:gui/ss_research";
 
@@ -23,12 +20,10 @@ fn popups() -> MutexGuard<'static, Popups> {
     POPUPS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Milliseconds of real time: a popup also runs while the game is paused.
 fn now_ms() -> u64 {
     START.elapsed().as_millis() as u64
 }
 
-/// The server says that this player finished a research. A key that the game does not have is ignored.
 pub fn finished(host: &dyn ClientHost, key: &str) {
     let found: Vec<Metal> = Metal::ALL
         .into_iter()
@@ -39,12 +34,10 @@ pub fn finished(host: &dyn ClientHost, key: &str) {
     }
 }
 
-/// Column and row at which the Thaumonomicon opens, if a research was finished since the last call.
 pub fn take_last_learnt() -> Option<[i32; 2]> {
     popups().take_last_learnt()
 }
 
-/// Over everything, open screens too, as in the original.
 pub fn gui_render_post(host: &dyn ClientHost, event: &mut GuiRenderPostEvent<'_>) {
     if host.local_player().is_none() {
         return;

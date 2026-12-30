@@ -1,18 +1,9 @@
-//! The rest of a frost shard or a golem's dart in a block, as its client sees it.
-//!
-//! The engine does not tell a client that a thrown entity has no gravity, so the client's copy falls on by itself until
-//! the server's next update puts it back. So the server keeps the place and the turn of the landing in a synced
-//! attachment and the renderer draws the entity by them. The attachment too comes only with the entity's next
-//! update: a message tells of the landing at once, and until that is here the client goes by the block its copy ran
-//! into.
-
 use crate::glue::net;
 use mod_api::*;
 use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use tc::net::Message;
 
-/// The game time a thrown entity came to rest, the place, and its yaw and pitch in degrees.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Rest {
     pub since: i64,
@@ -21,7 +12,7 @@ pub struct Rest {
 }
 
 const SINCE: &str = "thaumrust_3:rests_since";
-/// The keys of the place, in a save and among an entity's render values.
+
 const PLACE: [&str; 3] = [
     "thaumrust_3:rests_x",
     "thaumrust_3:rests_y",
@@ -51,7 +42,6 @@ impl Rest {
         })
     }
 
-    /// Tells the renderer of the rest, for [`draw_at_rest`], [`lain`] and [`turn`].
     pub fn show(
         &self,
         host: &dyn ClientHost,
@@ -88,7 +78,6 @@ fn doubles<'a, const N: usize>(
     Some(all)
 }
 
-/// The last step: to the hit point, less 0.05 so that the entity shows.
 pub fn landing(from: [f64; 3], hit: [f64; 3]) -> [f64; 3] {
     let way: [f64; 3] = std::array::from_fn(|i| hit[i] - from[i]);
     let far = way.iter().map(|c| c * c).sum::<f64>().sqrt();
@@ -98,7 +87,6 @@ pub fn landing(from: [f64; 3], hit: [f64; 3]) -> [f64; 3] {
     way.map(|c| c * (1.0 - 0.05 / far))
 }
 
-/// The yaw and pitch, in degrees, of a motion.
 pub fn direction(v: [f64; 3]) -> [f64; 2] {
     [
         v[0].atan2(v[2]).to_degrees(),
@@ -106,7 +94,6 @@ pub fn direction(v: [f64; 3]) -> [f64; 2] {
     ]
 }
 
-/// Yaw and pitch after a tick that moves by `step`: a fifth of the way to its direction, the short way round.
 pub fn turned(old: [f32; 2], step: [f64; 3]) -> [f64; 2] {
     let new = direction(step);
     std::array::from_fn(|i| {
@@ -115,20 +102,14 @@ pub fn turned(old: [f32; 2], step: [f64; 3]) -> [f64; 2] {
     })
 }
 
-// What the client knows before the attachment does.
-
-/// How long the client goes by a message or by its own copy. The attachment has come by then: the server sends it
-/// at most 10 ticks later.
 const HELD_TICKS: i64 = 20;
-/// How far, in blocks, a landing is told: farther than a thrown entity is seen.
+
 const TOLD_RANGE: f64 = 96.0;
 
-/// The latest news of the thrown entities, by their ids.
 #[derive(Default)]
 struct News {
-    /// When it came, and the rest. None: it came loose.
     told: BTreeMap<u32, (i64, Option<Rest>)>,
-    /// When each copy was last looked at, and where it was.
+
     seen: BTreeMap<u32, (i64, [f64; 3])>,
 }
 
@@ -156,7 +137,6 @@ impl News {
         is_fresh(*came, now).then_some(*rest)
     }
 
-    /// Notes where a copy is now. Where it was the tick before, if it was seen then and has moved.
     fn step(&mut self, entity: u32, now: i64, at: [f64; 3]) -> Option<[f64; 3]> {
         self.seen.retain(|_, (when, _)| is_fresh(*when, now));
         let (when, from) = self.seen.insert(entity, (now, at))?;
@@ -164,7 +144,6 @@ impl News {
     }
 }
 
-/// Tells the players near that `entity` came to rest, or with None that it came loose.
 pub fn tell(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -185,7 +164,6 @@ pub fn tell(
     net::to_near(host, level, at, TOLD_RANGE, &message);
 }
 
-/// The client's side of [`tell`].
 pub fn told(host: &dyn ClientHost, entity: u32, rest: Option<Rest>) {
     let viewer = host.local_player().map(|player| player.entity());
     let now = viewer.and_then(|viewer| viewer.level(host)?.game_time(host));
@@ -194,12 +172,10 @@ pub fn told(host: &dyn ClientHost, entity: u32, rest: Option<Rest>) {
     }
 }
 
-/// No world is open.
 pub fn forget() {
     *news() = News::default();
 }
 
-/// How `entity` rests as far as the client knows: by the news, else by `kept`, the attachment of its kind.
 pub fn of(
     host: &dyn ClientHost,
     entity: EntityRef,
@@ -213,8 +189,6 @@ pub fn of(
     Ok(all.get(AttachmentHolder::Entity(entity)).ok().flatten())
 }
 
-/// Once a client tick for each copy: if it ran into a block that `stops` it (given the hit and the step), it rests
-/// there, turned by `turn` of the step, until the server's word comes.
 pub fn watch(
     host: &dyn ClientHost,
     entity: EntityRef,
@@ -250,16 +224,12 @@ pub fn watch(
     news().tell(entity.id(), now, Some(rest));
 }
 
-// Drawing.
-
-/// Tells the renderer which way a thrown entity points.
 pub fn show_turn(turn: [f64; 2], values: &mut EntityRenderStateValues) {
     for (key, angle) in TURN.into_iter().zip(turn) {
         values.set(key, Tag::Double(angle.to_bits()));
     }
 }
 
-/// The yaw and pitch to draw it with: those it was shown with, or its copy's own.
 pub fn turn(entity: &EntityRenderState) -> [f32; 2] {
     let shown = doubles(TURN, |key| entity.values.get(key));
     shown.map_or([entity.yaw, entity.pitch], |turn| {
@@ -267,7 +237,6 @@ pub fn turn(entity: &EntityRenderState) -> [f32; 2] {
     })
 }
 
-/// For how many ticks it has rested. None in flight.
 pub fn lain(entity: &EntityRenderState, draw: &dyn BlockEntityDrawContext) -> Option<f32> {
     match entity.values.get(SINCE) {
         Some(Tag::Long(since)) => Some((draw.game_time() - since).max(0) as f32 + entity.partial),
@@ -275,12 +244,10 @@ pub fn lain(entity: &EntityRenderState, draw: &dyn BlockEntityDrawContext) -> Op
     }
 }
 
-/// Light as a draw context takes it.
 fn packed_light(sky: i32, block: i32) -> i32 {
     (sky * 16) | ((block * 16) << 8)
 }
 
-/// Moves the drawing of an entity at rest from where the client's copy fell to where it lies, and lights it there.
 pub fn draw_at_rest(entity: &EntityRenderState, draw: &mut dyn BlockEntityDrawContext) {
     let Some(at) = doubles(PLACE, |key| entity.values.get(key)) else {
         return;
@@ -345,7 +312,7 @@ mod tests {
             let drawn: [f64; 3] = std::array::from_fn(|i| copy[i] + f64::from(back[i]));
             assert!(near(&drawn, &REST.at));
         }
-        // What a client's copy falls between two updates.
+
         assert!(copy[1] < REST.at[1] - 1.0);
     }
 

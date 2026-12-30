@@ -1,6 +1,3 @@
-//! Glue for the smelting bonus and the metals of other mods: loads the bonuses, looks them up for the infernal
-//! furnace, adds the recipes of the tin, silver and lead clusters and nuggets, and says whether a metal is there.
-
 use std::sync::{Arc, RwLock};
 
 use mod_api::*;
@@ -14,21 +11,16 @@ use super::named_item::{first_of, named_item};
 
 static BONUSES: RwLock<Option<Arc<Bonuses>>> = RwLock::new(None);
 
-/// The ingots each metal's tag names, as of the last reload. Without copper: its smelting is a file.
 static INGOTS: RwLock<Vec<(Metal, Vec<String>)>> = RwLock::new(Vec::new());
 
-/// Whether the game has the metal: for its research, its crucible recipe, its cluster. On both sides; the
-/// client goes by the tags its server sent.
 pub fn metal_found(host: &dyn Host, metal: Metal) -> bool {
     bonus::is_found(metal, |tag| first_of(host, tag).is_some())
 }
 
-/// The aspects of a cluster whose metal is there; `None` leaves them to the table.
 pub fn cluster_aspects(host: &dyn Host, item: &str) -> Option<AspectList> {
     bonus::cluster_aspects(item, |metal| metal_found(host, metal))
 }
 
-/// What the infernal furnace throws out beside one `result` smelted from `input`, rolled anew at each call.
 pub fn roll(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -42,7 +34,7 @@ pub fn roll(
     let facts = GameFacts(host);
     let found = bonuses.after(&input, &result, |item, tag| facts.in_tag(item, tag))?;
     let item = named_item(host, found)?;
-    // It only refuses bounds below one.
+
     let count = level.with_random(host, |random| {
         bonus::roll(bellows, |bound| random.next_int_bound(bound).unwrap_or(0))
     })?;
@@ -74,7 +66,6 @@ impl ServerReloadListener for BonusLoader {
     }
 }
 
-/// Reads the ingot tags' files: [`data_pack_files`] comes before the game's own tags are there.
 struct IngotLoader;
 
 impl ServerReloadListener for IngotLoader {
@@ -93,7 +84,6 @@ impl ServerReloadListener for IngotLoader {
     }
 }
 
-/// For the mod's `add_server_reload_listeners` hook.
 pub fn add_listeners(event: &mut AddServerReloadListenersEvent<'_>) {
     let listeners: [(&str, &str, Arc<dyn ServerReloadListener>); 2] = [
         ("smelting_bonus", "smelting_bonus", Arc::new(BonusLoader)),
@@ -112,8 +102,6 @@ pub fn add_listeners(event: &mut AddServerReloadListenersEvent<'_>) {
     }
 }
 
-/// For `data_pack_files`: the recipes of the clusters and nuggets whose metal is there. The listeners have run
-/// by then.
 pub fn data_pack_files(event: &mut DataPackFilesEvent<'_>) {
     let Ok(ingots) = INGOTS.read() else { return };
     for (metal, items) in ingots.iter() {
@@ -128,8 +116,6 @@ pub fn data_pack_files(event: &mut DataPackFilesEvent<'_>) {
     }
 }
 
-/// For `edit_creative_mode_tab_contents`: our tab and the search show no cluster or nugget of a metal that is
-/// not there.
 pub fn creative_tab(host: &dyn Host, event: &mut EditCreativeModeTabContentsEvent<'_>) {
     let tab = event.tab.to_string();
     if tab != "thaumrust_3:thaumrust_3" && tab != "minecraft:search" {

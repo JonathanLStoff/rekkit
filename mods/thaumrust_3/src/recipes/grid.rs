@@ -1,15 +1,9 @@
-//! The crafting grid and the matching that arcane and infusion recipes share.
-
 use std::collections::BTreeMap;
 
-/// Columns, and rows, of the grid.
 pub const GRID_SIZE: usize = 3;
 
-/// NBT tags by name. A value is its text with the type suffix (`1b`, `1`), so
-/// that equal text means equal type and value.
 pub type Tags = BTreeMap<String, String>;
 
-/// What lies in a grid cell. Matching never looks at the stack size.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GridItem {
     pub item: String,
@@ -32,13 +26,12 @@ impl GridItem {
     }
 }
 
-/// What a recipe asks for in one cell.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ingredient {
     pub item: String,
-    /// `None` takes any damage (-1 in the original).
+
     pub damage: Option<u16>,
-    /// Tags the input must have; it may have others too.
+
     pub tags: Tags,
 }
 
@@ -72,13 +65,11 @@ impl Ingredient {
                 .all(|(name, value)| input.tags.get(name) == Some(value))
     }
 
-    /// Item and damage only.
     fn matches_item(&self, input: &GridItem) -> bool {
         self.item == input.item && self.damage.is_none_or(|damage| damage == input.damage)
     }
 }
 
-/// The 3x3 grid, row by row.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CraftGrid {
     pub cells: [Option<GridItem>; GRID_SIZE * GRID_SIZE],
@@ -90,18 +81,15 @@ impl CraftGrid {
     }
 }
 
-/// A shaped recipe's pattern.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pattern {
     width: usize,
     height: usize,
-    /// `width * height` cells, row by row.
+
     cells: Vec<Option<Ingredient>>,
 }
 
 impl Pattern {
-    /// Builds a pattern from rows of symbols. A symbol that is not in `symbols`
-    /// is an empty cell, and short rows are filled up with empty cells.
     pub fn new(rows: &[&str], symbols: &[(char, Ingredient)]) -> Self {
         let width = rows
             .iter()
@@ -134,13 +122,10 @@ impl Pattern {
         self.height
     }
 
-    /// The ingredients, row by row.
     pub fn cells(&self) -> &[Option<Ingredient>] {
         &self.cells
     }
 
-    /// Whether the grid holds the pattern, as drawn or mirrored left to right,
-    /// at any offset, with every other cell empty.
     pub fn matches(&self, grid: &CraftGrid) -> bool {
         if self.width > GRID_SIZE || self.height > GRID_SIZE {
             return false;
@@ -165,7 +150,6 @@ impl Pattern {
         })
     }
 
-    /// The ingredient for a grid cell with the pattern's corner at `left`, `top`.
     fn wanted_at(
         &self,
         column: usize,
@@ -181,13 +165,10 @@ impl Pattern {
     }
 }
 
-/// Whether each filled cell uses up one ingredient and none is left over.
 pub fn matches_shapeless(ingredients: &[Ingredient], grid: &CraftGrid) -> bool {
     uses_up(ingredients, grid, Ingredient::matches)
 }
 
-/// Shapeless, but each input must carry at least one of `tags`. The tags of the
-/// ingredients themselves are not looked at, as in the original.
 pub fn matches_shapeless_with_tags(
     ingredients: &[Ingredient],
     tags: &[(String, String)],
@@ -201,9 +182,6 @@ pub fn matches_shapeless_with_tags(
     })
 }
 
-/// Each input takes the first ingredient left that fits it. As in the original
-/// there is no second try, so an ingredient that takes any damage can use up the
-/// input a later, stricter one needed.
 fn uses_up(
     ingredients: &[Ingredient],
     grid: &CraftGrid,
@@ -219,7 +197,6 @@ fn uses_up(
     left.is_empty()
 }
 
-/// Whether a recipe's research is done. An empty key needs none.
 pub fn is_unlocked(research: &str, is_complete: impl Fn(&str) -> bool) -> bool {
     research.is_empty() || is_complete(research)
 }
@@ -228,7 +205,6 @@ pub fn is_unlocked(research: &str, is_complete: impl Fn(&str) -> bool) -> bool {
 pub(crate) mod test_grid {
     use super::*;
 
-    /// A grid from three rows of three symbols; a space is an empty cell.
     pub fn grid(rows: [&str; 3], symbols: &[(char, GridItem)]) -> CraftGrid {
         let mut grid = CraftGrid::default();
         for (cell, symbol) in grid.cells.iter_mut().zip(rows.concat().chars()) {

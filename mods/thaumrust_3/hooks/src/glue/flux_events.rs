@@ -1,9 +1,3 @@
-//! Flux events in the world (`AuraManager#spawnMinorFluxEvent` and its two bigger sisters): lightning, effects,
-//! growth, weather and the creatures that come.
-//!
-//! `aura::tick` takes one event off its queue, [`run`] does what it says and lets the node pay if it worked. An
-//! event that cannot run is gone all the same, so that it never holds up those behind it.
-
 use mod_api::text::TextStyle;
 use mod_api::*;
 use rekkit_core::util::XorShift64;
@@ -30,18 +24,15 @@ const FOUL: Message = Message {
     color: "dark_purple",
     text: "A nearby node spews forth something foul.",
 };
-/// How far off a giant's coming is told.
+
 const FOUL_RANGE: f64 = 64.0;
 
-/// How long a Firebat of an event is strong. The zombie's own time is in `zombies::spawn_angry`.
 const STRENGTH_TICKS: u32 = 32_000;
 
-/// Width and height, as in the original.
 const WISP_SIZE: [f64; 2] = [0.9, 0.9];
 const FIREBAT_SIZE: [f64; 2] = [0.5, 0.9];
 const WITCH_SIZE: [f64; 2] = [0.6, 1.8];
 
-/// A line in the chat, in italics.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Message {
     color: &'static str,
@@ -57,38 +48,37 @@ impl Message {
     }
 }
 
-/// What the events ask of the level around a node.
 trait World {
     type Creature: Copy;
 
     fn loaded(&self, block: [i32; 3]) -> bool;
-    /// The living creatures, players too, that touch a box.
+
     fn creatures(&self, min: [f64; 3], max: [f64; 3]) -> Vec<Self::Creature>;
     fn position(&self, creature: Self::Creature) -> Option<[f64; 3]>;
     fn sees_sky(&self, block: [i32; 3]) -> bool;
     fn strike(&mut self, at: [f64; 3]) -> bool;
     fn affect(&mut self, creature: Self::Creature, effect: &str, ticks: u32);
-    /// Tells a creature something, if it is a player.
+
     fn tell(&mut self, creature: Self::Creature, message: Message);
     fn tell_all(&mut self, message: Message);
-    /// The y of the surface block of a column: the ground, or the plant on it.
+
     fn surface(&self, x: i32, z: i32) -> Option<i32>;
     fn bone_meal(&mut self, block: [i32; 3]) -> bool;
     fn raining(&self) -> bool;
     fn start_rain(&mut self, ticks: i32, thunder: bool) -> bool;
     fn tell_near(&mut self, at: [f64; 3], range: f64, message: Message);
-    /// The y above the highest block of a column, leaves and water too.
+
     fn top(&self, x: i32, z: i32) -> Option<i32>;
     fn air(&self, block: [i32; 3]) -> bool;
     fn peaceful(&self) -> bool;
-    /// Whether a creature of this width and height fits with its feet here: no block, no liquid.
+
     fn fits(&self, at: [f64; 3], size: [f64; 2]) -> bool;
-    /// The light of the sky, and the light there is at this hour.
+
     fn light(&self, block: [i32; 3]) -> Option<[i32; 2]>;
     fn spawn_wisp(&mut self, aspect: Aspect, at: [f64; 3]) -> bool;
     fn spawn_firebat(&mut self, at: [f64; 3]) -> Option<Self::Creature>;
     fn spawn_witch(&mut self, at: [f64; 3]) -> bool;
-    /// These two look for themselves whether they fit; the angry one also finds the ground and is strong.
+
     fn spawn_angry(&mut self, at: [f64; 3]) -> bool;
     fn spawn_giant(&mut self, at: [f64; 3]) -> bool;
 }
@@ -110,7 +100,7 @@ impl World for InGame<'_> {
             .level
             .entities_in(&*self.host, min, max)
             .unwrap_or_default();
-        // The engine counts armour stands as living; to the original they were none.
+
         found.retain(|&entity| {
             self.host.living(entity).is_some() && !self.is(entity, "minecraft:armor_stand")
         });
@@ -154,7 +144,7 @@ impl World for InGame<'_> {
             self.host
                 .surface_heights(dimension, &[(x, z)], Heightmap::MotionBlockingNoLeaves);
         let mut y = heights.ok()?.first().copied()?? - 1;
-        // Up through what stands on the ground without being ground, as a crop on its field.
+
         while !self.is_air([x, y + 1, z])? {
             y += 1;
         }
@@ -245,7 +235,6 @@ impl InGame<'_> {
         found.is_some_and(|found| found.id(&*self.host) == kind)
     }
 
-    /// None where there is no block to read, as above the top of the level.
     fn is_air(&self, block: [i32; 3]) -> Option<bool> {
         let id = self.level.block(&*self.host, block)?.id(&*self.host);
         let airs = ["minecraft:air", "minecraft:cave_air", "minecraft:void_air"];
@@ -262,7 +251,6 @@ impl InGame<'_> {
     }
 }
 
-/// Runs the event whose turn it is, in the level the host is in. True if it worked, and then its node has paid.
 pub fn run(host: &mut dyn ServerHost, due: DueEvent) -> bool {
     let Some(level) = host.level(host.dimension()) else {
         return false;
@@ -278,7 +266,6 @@ pub fn run(host: &mut dyn ServerHost, due: DueEvent) -> bool {
     act(&mut InGame { host, level }, &node, action, &mut rng) && aura::pay(host, due)
 }
 
-/// Does what an event says; false if it did not work.
 fn act(world: &mut impl World, node: &AuraNode, action: Action, rng: &mut XorShift64) -> bool {
     match action {
         Action::OnlyRemove => true,
@@ -301,13 +288,11 @@ fn block(at: [f64; 3]) -> [i32; 3] {
     at.map(|c| c.floor() as i32)
 }
 
-/// The creatures an event at a node can reach.
 fn near<W: World>(world: &W, node: &AuraNode) -> Vec<W::Creature> {
     let reach = 1.0 + f64::from(node.base) / 4.0;
     world.creatures(node.pos.map(|c| c - reach), node.pos.map(|c| c + reach))
 }
 
-/// `spawnLightning`
 fn lightning(world: &mut impl World, node: &AuraNode) -> bool {
     for creature in near(world, node) {
         if let Some(at) = world.position(creature)
@@ -320,7 +305,6 @@ fn lightning(world: &mut impl World, node: &AuraNode) -> bool {
     false
 }
 
-/// `poisonCreature`
 fn affect(world: &mut impl World, node: &AuraNode, effect: &str, rng: &mut XorShift64) -> bool {
     let mut creatures = near(world, node);
     let mut did = false;
@@ -343,9 +327,7 @@ fn affect(world: &mut impl World, node: &AuraNode, effect: &str, rng: &mut XorSh
     did
 }
 
-/// `promoteGrowth`
 fn grow(world: &mut impl World, node: &AuraNode, rng: &mut XorShift64) -> bool {
-    // At least 1, which is no offset: the original failed at a base under 8.
     let spread = flux::growth_spread(node.base).max(1);
     let [x, y, z] = block(node.pos);
     let (x, z) = (x + flux::offset(rng, spread), z + flux::offset(rng, spread));
@@ -356,8 +338,6 @@ fn grow(world: &mut impl World, node: &AuraNode, rng: &mut XorShift64) -> bool {
     surface.is_some_and(|y| world.bone_meal([x, y, z]))
 }
 
-/// The weather of the moderate and the major event: rain of vanilla's own length. The major event only speaks of
-/// thunder: it set the thunder's timer to 1, with which the game turned the thunder off again a tick later.
 fn rain(world: &mut impl World, node: &AuraNode, message: Message, rng: &mut XorShift64) -> bool {
     if world.raining() || !world.loaded(block(node.pos)) {
         return false;
@@ -369,12 +349,10 @@ fn rain(world: &mut impl World, node: &AuraNode, message: Message, rng: &mut Xor
     started
 }
 
-/// `spawnGiant`, `spawnFire`, `spawnDeath`, `spawnEvil`
 fn spawn(world: &mut impl World, node: &AuraNode, mob: FluxMob, rng: &mut XorShift64) -> bool {
-    // At least 1, which is no offset: the original failed at a base under 12, and its queue with it.
     let spread = flux::mob_spread(node.base).max(1);
     let mut at = node.pos.map(|c| c + f64::from(flux::offset(rng, spread)));
-    // First of all, as the ground of a chunk that is not there cannot be asked for.
+
     if !world.loaded(block(at)) {
         return false;
     }
@@ -393,7 +371,6 @@ fn spawn(world: &mut impl World, node: &AuraNode, mob: FluxMob, rng: &mut XorShi
             came
         }
         FluxMob::Firebat => {
-            // The bat's own draw comes before the one of all monsters.
             if !may_come(world, at, FIREBAT_SIZE, &[7, 8], rng) {
                 return false;
             }
@@ -413,8 +390,6 @@ fn spawn(world: &mut impl World, node: &AuraNode, mob: FluxMob, rng: &mut XorShi
     }
 }
 
-/// The original's rule for a monster (`getCanSpawnHere`): not in peaceful, where it fits, and in the dark. The
-/// light has to be at most a draw below each of `draws`.
 fn may_come(
     world: &impl World,
     at: [f64; 3],
@@ -439,11 +414,10 @@ mod tests {
 
     const POISON: Action = Action::Effect("minecraft:poison");
 
-    /// A flat level with its surface at y 63. Creatures are indexes into `at`.
     #[derive(Default)]
     struct Flat {
         at: Vec<[f64; 3]>,
-        /// A roof over the west half.
+
         roofed: bool,
         unloaded: bool,
         raining: bool,
@@ -455,7 +429,7 @@ mod tests {
         weather: Vec<(i32, bool)>,
         told_near: Vec<([f64; 3], f64, Message)>,
         peaceful: bool,
-        /// No creature fits anywhere.
+
         full: bool,
         light: [i32; 2],
         spawned: Vec<(Action, [f64; 3])>,
@@ -567,7 +541,6 @@ mod tests {
         }
     }
 
-    /// Runs a minor event of this aspect, one that is not the one in three that makes a wisp.
     fn minor(world: &mut Flat, node: &AuraNode, aspect: Aspect, rng: &mut XorShift64) -> bool {
         let size = EventSize::Minor;
         loop {
@@ -607,7 +580,6 @@ mod tests {
 
     #[test]
     fn events_reach_a_quarter_of_the_base_and_one_block() {
-        // With a base of 12, 4 blocks from 0.5.
         let mut world = with_creatures(&[[4.6, 64.0, 0.5]]);
         assert!(!act(&mut world, &node(12), POISON, &mut rng()));
         assert!(!act(&mut world, &node(12), Action::Lightning, &mut rng()));
@@ -733,7 +705,7 @@ mod tests {
             assert_eq!(world.affected, strong[..is(FluxMob::Firebat)]);
             assert_eq!(world.told_near, giant[..is(FluxMob::GiantAngryZombie)]);
         }
-        // One that does not come is not told of either.
+
         let giant = Action::Mob(FluxMob::GiantAngryZombie);
         let mut world = Flat {
             full: true,
@@ -750,7 +722,7 @@ mod tests {
         let mut world = Flat::default();
         let witch = Action::Mob(FluxMob::Witch);
         assert!(act(&mut world, &high, witch, &mut rng()));
-        // The block two under 65.5 is the first that is no air.
+
         assert_eq!(world.spawned, [(witch, [0.5, 66.0, 0.5])]);
     }
 
@@ -793,7 +765,6 @@ mod tests {
 
     #[test]
     fn a_firebat_and_a_witch_want_the_dark() {
-        // How often one comes in this light of the sky and at this hour.
         let share = |mob, light| {
             let mut world = Flat {
                 light,
@@ -805,7 +776,7 @@ mod tests {
             }
             world.spawned.len() as f64 / 8000.0
         };
-        // Under the open sky 17 of 32 draws will do, and for a light of 4 half of 8 and 3 of the bat's 7.
+
         let witch = 17.0 / 32.0 / 2.0;
         for (mob, chance) in [
             (FluxMob::Witch, witch),

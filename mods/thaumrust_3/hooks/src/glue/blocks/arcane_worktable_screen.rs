@@ -1,6 +1,3 @@
-//! The texts on the arcane worktable's screen, and the result its wand cannot pay for (`tc::arcane_worktable_screen`).
-//! The client works them out from the slots it sees, its own research and the recipes the server sent.
-
 use mod_api::*;
 use rekkit_hooks::{bridge, game};
 use tc::arcane_worktable::{GRID, WAND};
@@ -14,7 +11,6 @@ use crate::glue::aspect_table::GameFacts;
 use crate::glue::items::casting_wand;
 use crate::glue::{recipe_types, research};
 
-/// Nothing of its own: the block's part draws the panel and then calls [`draw`].
 pub fn register(_r: &mut dyn Registrar) {}
 
 pub fn draw(host: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
@@ -48,7 +44,6 @@ pub fn draw(host: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
     }
 }
 
-/// The arcane recipe in the grid that this player knows: its result, and the price for them.
 fn arcane(
     host: &dyn ClientHost,
     grid: impl Iterator<Item = Option<ItemStack>>,

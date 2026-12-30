@@ -1,9 +1,3 @@
-//! The silverwood (`WorldGenSilverwoodTrees`, `ThaumcraftWorldGenerator#generateSilverwood`).
-//!
-//! Its algorithm is the greatwood's, so a sapling's tree is [`grow`] with [`SILVERWOOD`].
-//! [`generate_silverwood`] adds what only world generation does: a pure node in the trunk and shimmerleaf around it.
-//! Whether a chunk tries one is [`chunk_tree`](super::tree_shape::chunk_tree)'s to say.
-
 use std::collections::BTreeSet;
 
 use rekkit_core::util::XorShift64;
@@ -21,7 +15,6 @@ pub const SILVERWOOD: TreeShape = TreeShape {
     tiers: &[1.0, 1.0, 1.0],
 };
 
-/// The node of a generated silverwood is this far above its lowest log.
 const NODE_HEIGHT: i32 = 1;
 const FLOWER_TRIES: usize = 18;
 
@@ -32,8 +25,6 @@ pub struct GeneratedSilverwood {
     pub shimmerleaf: Vec<Pos>,
 }
 
-/// A silverwood of world generation, or `None` where it cannot stand. `flower_ground` is whether a
-/// place holds grass or sand: dirt carries the tree but no flowers, so [`Here::Soil`] cannot tell.
 pub fn generate_silverwood(
     rng: &mut XorShift64,
     base: Pos,
@@ -59,8 +50,6 @@ pub fn generate_silverwood(
     })
 }
 
-/// Where the flowers of a patch stand (`WorldGenCustomFlowers`): of 18 tries, up to 7 blocks to the
-/// side and 3 up or down, those in the air over grass or sand.
 pub fn flower_patch(
     rng: &mut XorShift64,
     [x, y, z]: Pos,
@@ -96,7 +85,6 @@ mod tests {
         [BASE[0], BASE[1] + y, BASE[2]]
     }
 
-    /// The meadow with one other block on the trunk's column, `y` above the base.
     fn meadow_with(y: i32, block: Here) -> impl Fn(Pos) -> Here {
         move |pos| if pos == up(y) { block } else { meadow(pos) }
     }
@@ -105,7 +93,6 @@ mod tests {
         grow(&SILVERWOOD, seed, BASE, here)
     }
 
-    /// How high the logs reach from the base without a gap.
     fn trunk_height(tree: &Tree) -> i32 {
         let logs: BTreeSet<Pos> = tree.logs.iter().map(|(at, _)| *at).collect();
         (0..).take_while(|y| logs.contains(&up(*y))).count() as i32
@@ -130,7 +117,7 @@ mod tests {
             let lowest = tree.logs.iter().filter(|(at, _)| at[1] == BASE[1]);
             assert_eq!(lowest.count(), 1);
         }
-        // Three tiers of 3 to 5 and the lowest log.
+
         assert_eq!(heights, BTreeSet::from([10, 13, 16]));
     }
 
@@ -154,7 +141,7 @@ mod tests {
         for free in 0..5 {
             assert_eq!(heights(free), BTreeSet::from([None]), "{free} free blocks");
         }
-        // Only a tree that rolled the lowest limit, 5, does not look at the sixth block.
+
         assert_eq!(heights(5), BTreeSet::from([None, Some(10)]));
         assert_eq!(heights(6), BTreeSet::from([Some(10)]));
         assert_eq!(heights(7), BTreeSet::from([Some(10), Some(13)]));
@@ -193,7 +180,7 @@ mod tests {
                 assert!(grown.tree.logs.iter().all(|(log, _)| *log != at));
             }
         }
-        // A try is level with the base one time in four: 0.75^18 is 0.6%.
+
         assert!((2..=30).contains(&bare), "{bare} of 2000");
     }
 

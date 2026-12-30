@@ -1,15 +1,10 @@
-//! How the crystal clusters, the crystal core, its beams to the node, and the crystals in a capacitor look at a
-//! moment (`TileCrystalRenderer`, `TileCrystalCoreRenderer`, `TileCrystalCapacitorRenderer`, `FXBeam`).
-
 use crate::crystal_capacitor::green;
 use crate::crystal_core::{Spin, centre};
 use rekkit_core::side::Direction;
 
-/// The game's own random numbers, seeded with [`seed`]: the same block always looks the same.
 pub trait Draws {
-    /// From 0 to below `bound`.
     fn int(&mut self, bound: i32) -> i32;
-    /// From 0 to below 1.
+
     fn float(&mut self) -> f32;
 }
 
@@ -17,12 +12,10 @@ pub fn seed([x, y, z]: [i32; 3]) -> i64 {
     i64::from(x.wrapping_add(y.wrapping_mul(z)))
 }
 
-/// The light on a crystal that flickers with `shade`, up to 1: block light alone, as the engine packs it.
 fn light(shade: f32) -> u32 {
     ((210.0 * shade) as u32) << 8
 }
 
-/// A colour as the original draws it: each channel over 220, cut at 1.
 fn tint(color: u32) -> u32 {
     [16, 8, 0].into_iter().fold(0, |all, shift| {
         let channel = (color >> shift & 0xFF) as f32;
@@ -30,40 +23,31 @@ fn tint(color: u32) -> u32 {
     })
 }
 
-/// How bright a crystal of a cluster or of the core is now.
 fn flicker(tick: i32, random: &mut impl Draws) -> u32 {
     let beat = (tick + random.int(10)) as f32 / (5.0 + random.float());
     light(beat.sin() * 0.075 + 0.925)
 }
 
-/// How wide, long and deep a crystal is, `size` times the usual.
 fn crystal_scale(size: f32, random: &mut impl Draws) -> [f32; 3] {
     [(0.15, 0.075), (0.5, 0.1), (0.15, 0.05)]
         .map(|(least, more)| (least + random.float() * more) * size)
 }
 
-// The clusters.
-
-/// A big crystal and four small ones around it.
 pub const CLUSTER_CRYSTALS: usize = 5;
 
-/// One crystal of a cluster, from the place and turn of [`cluster_pose`].
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ClusterCrystal {
     pub tint: u32,
     pub light: u32,
-    /// Degrees about y, then x.
+
     pub turns: [f32; 2],
     pub scale: [f32; 3],
 }
 
-/// The seed of the cluster at `pos`, by its place in [`crate::crystal_cluster::BLOCKS`].
 pub fn cluster_seed([x, y, z]: [i32; 3], cluster: usize) -> i64 {
     seed([x.wrapping_add(cluster as i32), y, z])
 }
 
-/// The crystals of a cluster, by its place in [`crate::crystal_cluster::BLOCKS`]. The mixed one, the last, is a
-/// vis crystal with one of each of the others.
 pub fn cluster_crystals(
     cluster: usize,
     tick: i32,
@@ -88,8 +72,6 @@ pub fn cluster_crystals(
     })
 }
 
-/// Where in its block a cluster that points to `facing` starts, and the axis (0 to 2) and degrees that turn its
-/// up to there.
 pub fn cluster_pose(facing: Direction) -> ([f32; 3], usize, f32) {
     let (axis, degrees) = match facing {
         Direction::Down => (0, 180.0),
@@ -103,26 +85,21 @@ pub fn cluster_pose(facing: Direction) -> ([f32; 3], usize, f32) {
     (start, axis, degrees)
 }
 
-// The core.
-
 pub const CORE_CRYSTALS: usize = 20;
 const CORE_SIZE: f32 = 0.7;
-/// `BlockCustomOreItem.colors` 1 to 5: air, fire, water, earth, vis.
+
 const CORE_COLORS: [u32; 5] = [0xFF_FF7E, 0xFF_3C01, 0x00_90FF, 0x00_A000, 0xAA_32FC];
 
-/// One crystal of the core. From the middle of the core, [`core_height`] up, it is turned by `turns`, moved
-/// `along` its new y axis and scaled.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CoreCrystal {
     pub tint: u32,
     pub light: u32,
-    /// Degrees about z, then y, then x.
+
     pub turns: [f32; 3],
     pub along: f32,
     pub scale: [f32; 3],
 }
 
-/// The middle of the core above its block's lower side.
 pub fn core_height(spin: &Spin) -> f32 {
     0.5 + spin.core.speed
 }
@@ -142,7 +119,6 @@ pub fn core_crystals(
     let turned = spin.rotation + ahead;
     let mut color = 0;
     std::array::from_fn(|i| {
-        // One further each time, and two at each fifth.
         color += if i % 5 == 0 { 2 } else { 1 };
         if color > CORE_COLORS.len() {
             color = 1;
@@ -161,17 +137,14 @@ pub fn core_crystals(
     })
 }
 
-/// On fancy graphics; the engine has no fast ones.
 pub const RAYS: usize = 20;
-/// The seed of the rays of every core.
+
 pub const RAY_SEED: i64 = 245;
-/// From the root to the end of a ray, whose alpha goes from 1 to 0.
+
 pub const RAY_COLORS: [[u8; 3]; 2] = [[0xFF; 3], [0xFF, 0xCC, 0xFF]];
 
-/// A ray of light from the middle of the core: three sides that meet there and end between `ends`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Ray {
-    /// Degrees about x, y, z, x, y and z. Each ray starts from where the last one was turned to.
     pub turns: [f32; 6],
     pub ends: [[f32; 3]; 3],
 }
@@ -192,14 +165,10 @@ pub fn rays(tick: i32, random: &mut impl Draws) -> [Ray; RAYS] {
     })
 }
 
-// The capacitor.
-
 pub const CUBE_SIZE: f32 = 0.3;
 
-/// One of the eight cubes in a capacitor.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Cube {
-    /// Its lower north-west corner in the block.
     pub corner: [f32; 3],
     pub light: u32,
 }
@@ -223,35 +192,29 @@ pub fn capacitor_cubes(pos: [i32; 3], tick: i32, random: &mut impl Draws) -> [Cu
     })
 }
 
-/// White when empty, magenta when full.
 pub fn capacitor_tint(stored: i16) -> u32 {
     let green = (green(stored).clamp(0.0, 1.0) * 255.0).round() as u32;
     tint(0xFF_00FF | green << 8)
 }
 
-// The beams.
-
-/// A core sends new beams once in this many ticks, and they last as long.
 const BEAM_TICKS: i32 = 20;
-/// How far from the core beams are seen, on fancy graphics.
+
 pub const BEAM_SIGHT: f64 = 50.0;
-/// White, alpha 0.4.
+
 pub const BEAM_COLOR: u32 = 0x66FF_FFFF;
-/// Half the width of a beam at the core, in blocks.
+
 const BEAM_HALF: f64 = 0.15;
 
-/// The two beams from a core to its node.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Beam {
     core: [i32; 3],
     pub from: [f64; 3],
     pub to: [f64; 3],
-    /// How many times wider they are at the node: for the first beam, and for the second.
+
     pub ends: [f64; 2],
     age: i32,
 }
 
-/// The beams a client shows.
 #[derive(Debug, Default)]
 pub struct Beams(Vec<Beam>);
 
@@ -268,7 +231,6 @@ impl Beams {
         self.0.iter()
     }
 
-    /// One tick. `cores` are the working ones; `node` gives where a node is drawn, and its level.
     pub fn tick(
         &mut self,
         cores: &[([i32; 3], Spin)],
@@ -300,23 +262,18 @@ impl Beams {
     }
 }
 
-/// A side of a beam: its corners in the world and their places on the beam's sheet, which repeats.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Blade {
     pub corners: [[f64; 3]; 4],
     pub uv: [[f32; 2]; 4],
 }
 
-/// The three crossed blades of a beam, `end` times wider at `to`. `time` is the game time in ticks with the part
-/// of a tick: they turn 5 degrees a tick, and their light runs from the node to the core.
 pub fn beam_blades(from: [f64; 3], to: [f64; 3], end: f64, time: f64) -> [Blade; 3] {
     let spin = time.rem_euclid(72.0) * 5.0;
     let slide = (time * 0.2).rem_euclid(1.0);
     blades(from, to, [BEAM_HALF, BEAM_HALF * end], spin, slide)
 }
 
-/// The blades of any beam: half their width at `from` and at `to`, the degrees they have turned by, and how far
-/// their light has run, in sheets.
 pub fn blades(
     from: [f64; 3],
     to: [f64; 3],
@@ -353,7 +310,6 @@ pub fn blades(
     })
 }
 
-/// Turns a point counterclockwise about axis 0 to 2, seen from its positive end.
 fn rotate(axis: usize, degrees: f64, at: [f64; 3]) -> [f64; 3] {
     let (sin, cos) = degrees.to_radians().sin_cos();
     let (a, b) = ((axis + 1) % 3, (axis + 2) % 3);
@@ -368,7 +324,6 @@ mod tests {
     use super::*;
     use crate::crystal_core::Core;
 
-    /// Always the same draw.
     struct Fixed(f32);
 
     impl Draws for Fixed {
@@ -491,7 +446,7 @@ mod tests {
         let first = core_crystals(&fast, 0.5, 0, &mut Fixed(0.0))[0];
         assert_eq!(first.turns[..2], [81.0, 40.5]);
         assert_eq!(first.along, 0.15);
-        // One that slows down is not moved between ticks.
+
         let slows = core_crystals(&spin(false, 0.5, 0), 0.5, 0, &mut Fixed(0.0))[0];
         assert_eq!(slows.turns[..2], [80.0, 40.0]);
     }
@@ -544,13 +499,13 @@ mod tests {
     #[test]
     fn a_capacitor_goes_from_white_to_magenta() {
         assert_eq!(capacitor_tint(0), 0xFF_FFFF);
-        // 0.2 of 255 is 51, and 51 / 220 of 255 is 59.
+
         assert_eq!(capacitor_tint(100), 0xFF_3BFF);
-        // The item, at 50.
+
         assert_eq!(capacitor_tint(50), 0xFF_B1FF);
         let all: Vec<_> = (0..=100).map(capacitor_tint).collect();
         assert!(all.windows(2).all(|pair| pair[1] <= pair[0]));
-        // More than it can hold, by a command.
+
         assert_eq!(capacitor_tint(i16::MAX), 0xFF_00FF);
     }
 
@@ -584,7 +539,7 @@ mod tests {
             assert!((far[1] - near[1] - 10.0).abs() < 1e-5);
             assert!((near[1] - (-0.6 + i as f32 / 3.0)).abs() < 1e-5);
         }
-        // A place on the sheet comes closer to the core as `v` there grows.
+
         assert!(blades(3.0)[0].uv[1][1] > blades(2.0)[0].uv[1][1]);
     }
 

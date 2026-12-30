@@ -1,26 +1,22 @@
-//! The config file in the game's `config/` folder, read once per run and shared by the server and the client.
-
 use mod_api::*;
 use std::sync::{Mutex, PoisonError};
 use tc::config::{self, Config};
 
-/// The options, and the file's text that says them.
 struct Options {
     config: &'static Config,
     text: String,
 }
 
 struct State {
-    /// As read at start.
     read: Options,
-    /// As commands changed them, until the server stops.
+
     changed: Option<Options>,
 }
 
 impl State {
     fn new(files: &dyn ConfigFiles) -> Self {
         let (config, text) = read(files);
-        // The file says false again, the run has the value it was read with.
+
         let remove = config.remove_aura_nodes.to_string();
         let text = with_option(&text, "remove_aura_nodes", &remove).unwrap_or(text);
         let config = Box::leak(Box::new(config));
@@ -41,7 +37,7 @@ impl State {
 
     fn set(&mut self, key: &str, value: &str) -> Result<String, String> {
         let text = with_option(&self.now().text, key, value)?;
-        // Never freed, as a reader may keep it: some hundred bytes for each command.
+
         let config = Box::leak(Box::new(config::load(&text).0));
         self.changed = Some(Options { config, text });
         self.get(key)
@@ -55,23 +51,18 @@ fn with<R>(files: &dyn ConfigFiles, f: impl FnOnce(&mut State) -> R) -> R {
     f(state.get_or_insert_with(|| State::new(files)))
 }
 
-/// The options. The first call reads the file, and writes it when it is missing or incomplete; pass `host.config_files()`.
-/// `remove_aura_nodes` keeps the value read at start for the whole run.
 pub fn current(files: &dyn ConfigFiles) -> &'static Config {
     with(files, |state| state.now().config)
 }
 
-/// An option by its name in the file, as `<option>: <value>`.
 pub fn option(files: &dyn ConfigFiles, key: &str) -> Result<String, String> {
     with(files, |state| state.get(key))
 }
 
-/// Changes an option until the server stops, and answers as [`option`]. The file stays as it is.
 pub fn set_option(files: &dyn ConfigFiles, key: &str, value: &str) -> Result<String, String> {
     with(files, |state| state.set(key, value))
 }
 
-/// Drops what commands changed.
 pub fn server_stopped() {
     let mut state = STATE.lock().unwrap_or_else(PoisonError::into_inner);
     if let Some(state) = state.as_mut() {
@@ -79,7 +70,6 @@ pub fn server_stopped() {
     }
 }
 
-/// The type letter and the value of an option in the file's text.
 fn find<'a>(text: &'a str, key: &str) -> Option<(&'a str, &'a str)> {
     text.lines().find_map(|line| {
         let (name, value) = line.trim().split_once('=')?;
@@ -88,7 +78,6 @@ fn find<'a>(text: &'a str, key: &str) -> Option<(&'a str, &'a str)> {
     })
 }
 
-/// The text with another value for an option, or why it cannot have that.
 fn with_option(text: &str, key: &str, value: &str) -> Result<String, String> {
     let (letter, _) = find(text, key).ok_or_else(|| format!("No option {key}"))?;
     let value = value.trim();
@@ -110,7 +99,6 @@ fn with_option(text: &str, key: &str, value: &str) -> Result<String, String> {
     Ok(out)
 }
 
-/// The options, and the text the file has with them.
 fn read(files: &dyn ConfigFiles) -> (Config, String) {
     let path = match ConfigPath::new(config::FILE) {
         Ok(path) => path,
@@ -122,7 +110,7 @@ fn read(files: &dyn ConfigFiles) -> (Config, String) {
     let old = match files.read(&path) {
         Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
         Err(ConfigFileError::NotFound) => String::new(),
-        // The file may be fine: use the defaults and leave it alone.
+
         Err(error) => {
             log::warn!("{} was not read, using the defaults: {error}", config::FILE);
             return config::load("");
@@ -142,7 +130,6 @@ mod tests {
     use super::*;
     use std::sync::Mutex;
 
-    /// One file in memory; `Err` is what reading it gives.
     struct Fake(Mutex<Result<Vec<u8>, ConfigFileError>>);
 
     impl ConfigFiles for Fake {

@@ -1,25 +1,17 @@
-//! The research table's shape: two tables that scribing tools make into two halves, and when they turn back
-//! (`BlockTable`, `ItemInkwell`). Also how a plain table lies.
-
 use crate::bellows::Facing;
 
-/// The plain table.
 pub const TABLE: &str = "thaumrust_3:table";
-/// The formed one, both halves of it.
+
 pub const RESEARCH_TABLE: &str = "thaumrust_3:research_table";
 pub const SCRIBING_TOOLS: &str = "thaumrust_3:scribing_tools";
 
-/// The state properties: where a half's partner stands, and which half it is.
 pub const FACING: &str = "facing";
 pub const HALF: &str = "half";
 
-/// The damage of the tools a broken research table gives back: one use left of 50 (`Utils#dropItems:852-862`).
 pub const WORN: u32 = 49;
 
 type Pos = [i32; 3];
 
-/// How a table lies for a player who looks along `yaw`: only two ways, so `north` stands for south too and `east`
-/// for west (`BlockTable#a:43-50`).
 pub fn lies(yaw: f32) -> Facing {
     let quarter = (f64::from(yaw) * 4.0 / 360.0 + 0.5).floor();
     if quarter.rem_euclid(2.0) == 1.0 {
@@ -29,17 +21,14 @@ pub fn lies(yaw: f32) -> Facing {
     }
 }
 
-/// One half of a research table.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Half {
-    /// The clicked half, which holds the contents.
     pub main: bool,
-    /// Where the other half stands.
+
     pub facing: Facing,
 }
 
 impl Half {
-    /// From the values of [`HALF`] and [`FACING`].
     pub fn from_names(half: &str, facing: &str) -> Option<Self> {
         let main = match half {
             "main" => true,
@@ -50,14 +39,12 @@ impl Half {
         Some(Self { main, facing })
     }
 
-    /// The half's state as `/setblock` writes it.
     pub fn state(self) -> String {
         let half = if self.main { "main" } else { "other" };
         let facing = self.facing.name();
         format!("{RESEARCH_TABLE}[{FACING}={facing},{HALF}={half}]")
     }
 
-    /// The half that belongs to this one.
     pub fn partner(self) -> Self {
         Self {
             main: !self.main,
@@ -65,12 +52,10 @@ impl Half {
         }
     }
 
-    /// Where that one stands, for this half at `pos`.
     pub fn partner_pos(self, pos: Pos) -> Pos {
         self.facing.from(pos, 1)
     }
 
-    /// Where the half with the contents stands, for this half at `pos`.
     pub fn holder(self, pos: Pos) -> Pos {
         if self.main {
             pos
@@ -80,8 +65,6 @@ impl Half {
     }
 }
 
-/// The main half that scribing tools make of the table at `pos`: turned to the first table beside it, tried north,
-/// south, west, east (`ItemInkwell:34-55`). `table` says whether a plain table stands at a place.
 pub fn pair(pos: Pos, table: impl Fn(Pos) -> bool) -> Option<Half> {
     if !table(pos) {
         return None;
@@ -92,16 +75,14 @@ pub fn pair(pos: Pos, table: impl Fn(Pos) -> bool) -> Option<Half> {
     Some(Half { main: true, facing })
 }
 
-/// What stands at a place beside a half.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cell {
     Half(Half),
     Other,
-    /// Not loaded: no reason to turn back.
+
     Unknown,
 }
 
-/// Whether `half` at `pos` still has its partner; without it, it becomes a table (`BlockTable:73-96`).
 pub fn stands(half: Half, pos: Pos, cell: impl Fn(Pos) -> Cell) -> bool {
     match cell(half.partner_pos(pos)) {
         Cell::Half(found) => found == half.partner(),
@@ -126,7 +107,6 @@ mod tests {
         }
     }
 
-    /// No shape of its own, so the full cube of its template: the top is solid.
     #[test]
     fn a_table_is_a_full_block_that_holds_nothing() {
         let file = include_str!("../../content/data/thaumrust_3/horizon/block/table.json");
@@ -167,7 +147,7 @@ mod tests {
         assert_eq!(around(&[East, West]), Some(West));
         assert_eq!(around(&[East, West, South]), Some(South));
         assert_eq!(around(&[East, West, South, North]), Some(North));
-        // The clicked block is no table itself.
+
         assert_eq!(pair(POS, |pos| pos != POS), None);
     }
 
@@ -201,7 +181,7 @@ mod tests {
         assert!(!stands(main, POS, |_| Cell::Other));
         assert!(!stands(main.partner(), POS, |_| Cell::Other));
         assert!(stands(main, POS, |_| Cell::Unknown));
-        // Halves of other pairs do not count.
+
         assert!(!stands(main, POS, |_| Cell::Half(main)));
         let turned = Half {
             main: false,
