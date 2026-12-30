@@ -218,3 +218,7 @@ What one side of a canvas stores: an ordered list (bottom first) of `Layer`s, ea
 4. `PaintUtils.isAllowedToReplace` is used by the brush and the stencil: its Java is not in this part (the other pass or base).
 5. The crafting-table tag for the drawing table (`craftingTableWood`) and the default block icon of the drawing table's other faces (`field_149761_L`): not checked.
 6. Fill direction of the mixer's level and progress gauges: an OpenModsLib component, not read.
+
+## Conductor's answers
+
+- Hoppers and pipes: `TileEntityPaintMixer` and `TileEntityDrawingTable` show their inventory to other blocks (`@IncludeInterface` on the inventory field): the paint mixer's six slots and the drawing table's one can be filled and emptied from every side, each slot by its own rule of what it takes.

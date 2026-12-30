@@ -237,6 +237,7 @@ What base's shared files must carry (read by `base-content` and `base-textures`)
 
 ## Conductor's answers (they win over the open questions above)
 
+- Hoppers and pipes: `TileEntityProjector` show their inventory to other blocks (`@IncludeInterface` on the inventory field): the projector's one slot can be filled and emptied from every side, each slot by its own rule of what it takes.
 - The library's `SyncedTileEntity` writes and reads every synced field in the save: the projector's turn, a grave's text and so on are kept.
 - Order of the chunks (hazard 6): the original's comparison is kept, it decides the path the cartographer is seen to fly.
 - `litWhenDisplayingMap` does nothing in the original; the port gives it the meaning of its comment: off, the projector gives no light.
