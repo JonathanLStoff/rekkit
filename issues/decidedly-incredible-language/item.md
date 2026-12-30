@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item harvest_goddess_sigil
+# blood_rust: item harvest_goddess_sigil
 
 ## Description
 

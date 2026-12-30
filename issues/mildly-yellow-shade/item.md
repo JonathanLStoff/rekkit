@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item potentia
+# blood_rust: assets for item potentia
 
 ## Description
 

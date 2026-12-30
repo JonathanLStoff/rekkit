@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: ritual diviner places stones without a may_change check
+# blood_rust: ritual diviner places stones without a may_change check
 
 place_stone in hooks/src/glue/ritual_tools.rs (use_on and inventory_tick) sets blocks without sigil::may_change, so it can build in protected areas; outside this bead.

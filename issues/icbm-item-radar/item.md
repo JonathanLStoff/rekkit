@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item radar_gun
+# rustbm: item radar_gun
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block emp_tower
+# rustbm: block emp_tower
 
 ## Description
 

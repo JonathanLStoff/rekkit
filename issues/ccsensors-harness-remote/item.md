@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: harness remote_sensor
+# ccrustsensors: harness remote_sensor
 
 ## Description
 

@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: lane-b-conductor
 ---
 
-# blood_magic: Contracts of spell_fx, writer b
+# blood_rust: Contracts of spell_fx, writer b
 
 Write the scenarios of these features into planning/mods/blood_magic.contract_b/, through the generator planning/mods/blood_magic.contract_b/gen_spell_fx.py: spell_<name>.json for each simple spell ("for": ["spell_table"]) and spell_fx_<element>.json for the four elements ("for": the paradigm block that casts it). The Earth and Fire projectile and self bodies of the spec have no attribute yet: add those to your scenarios too. Their attributes stand on that block in planning/mods/blood_magic.features.json, each starting with the feature id: every one gets a scenario of its level whose "covers" repeats its text. A ritual scenario builds the real layout, gives the owner LP, activates it with the crystal, and checks the effect and the LP taken; it must fail when the ritual does nothing. Quirks of the original stay and are named (planning/classic-bug-policy.md). Never read the other writer's folder. Save after every 4 features. Ids: spell_earth_bender, spell_explosions, spell_fire_burst, spell_frozen_water, spell_holy_blast, spell_lightning_bolt, spell_teleport, spell_watery_grave, spell_wind_gust, spell_effect_table.
 
@@ -41,7 +41,7 @@ Untested: spell_teleport defensive and environmental, spell_watery_grave defensi
 Beyond the outline: the four projectile and four self bodies of Earth and of Fire each have a scenario with covers [].
 Weak cover: spell_explosions 'returns no item' - the method returns null but TEHomHeart.java:34-54 discards it, so the scenario checks that the blank spell stays held. Not covered: Frozen Water's defensive layers past pitch 40/-40.
 Table cast charging: the listed energy twice (BlankSpell.java:62-63), usually once more in survival by the spell's own method; short LP is paid in health, not refused (SoulNetworkHandler.java:109-126).
-Assumed ids: blood_magic:heavy_heart, ice_cloak, fire_fuse, flame_cloak, mud/fire/ice/holy_projectile; minecraft slowness, weakness, health_boost, ice, snow_block, snow, fire, lava level 7 for the SRG names.
+Assumed ids: blood_rust:heavy_heart, ice_cloak, fire_fuse, flame_cloak, mud/fire/ice/holy_projectile; minecraft slowness, weakness, health_boost, ice, snow_block, snow, fire, lava level 7 for the SRG names.
 Likely to need tuning on the first play: projectile counts at tick rate 1-2, casting under tick freeze, distance and damage bounds, weather_check predicate syntax, Fire and active_effects NBT paths, attack/break steps using the summoned multitool, chain blocks' inputFace/outputFace NBT through setblock, explosions reaching neighbouring plots.
 Writer a's folder was not read, so no comparison with it. The brief was cut at its 12,000-token limit. Java facts: target/fleet/scratch/blood-magic-contracts-22/facts_{a..f}.md.
 

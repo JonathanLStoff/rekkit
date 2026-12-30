@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# ccsensors: block remote_sensor
+# ccrustsensors: block remote_sensor
 
 ## Description
 

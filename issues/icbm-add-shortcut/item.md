@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: add a shortcut-free EMP signal for explosive block entities (EZhaDan setDead)
+# rustbm: add a shortcut-free EMP signal for explosive block entities (EZhaDan setDead)
 
 blast.rs emp_body (line ~541) discards only entities tagged lit; Java kills every EZhaDan in the cube. Confirm the tag covers all explosive block entities.

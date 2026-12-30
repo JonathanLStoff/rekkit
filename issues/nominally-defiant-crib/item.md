@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative unattuned_core
+# blood_rust: creative unattuned_core
 
 ## Description
 

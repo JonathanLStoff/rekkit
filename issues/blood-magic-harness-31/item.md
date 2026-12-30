@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness melee_aggregator
+# blood_rust: harness melee_aggregator
 
 ## Description
 

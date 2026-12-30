@@ -10,7 +10,7 @@ labels:
 - role:test-smith
 ---
 
-# icbm: Contracts of turrets, railgun, platform and bullets, open attributes
+# rustbm: Contracts of turrets, railgun, platform and bullets, open attributes
 
 ## Description
 

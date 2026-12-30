@@ -10,7 +10,7 @@ labels:
 - role:hook-engineer
 ---
 
-# icbm: Contraption compile fix and camouflage glue
+# rustbm: Contraption compile fix and camouflage glue
 
 ## Description
 

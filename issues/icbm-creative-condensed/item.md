@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative condensed_explosives
+# rustbm: creative condensed_explosives
 
 ## Description
 

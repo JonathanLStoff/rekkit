@@ -7,6 +7,6 @@ priority: normal
 epic: ccsensors-2-scaffold
 ---
 
-# ccsensors: Page Down to the end of a reading, or stop early as the Java does?
+# ccrustsensors: Page Down to the end of a reading, or stop early as the Java does?
 
 Spec 2.9.1 says Down works while more rows than fit remain; the Java compares elements with rows and never shows the last rows of a long reading.

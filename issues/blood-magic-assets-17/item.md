@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block soul_armour_forge
+# blood_rust: assets for block soul_armour_forge
 
 ## Description
 

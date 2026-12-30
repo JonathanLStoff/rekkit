@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative unstable_spell_dampener
+# blood_rust: creative unstable_spell_dampener
 
 ## Description
 

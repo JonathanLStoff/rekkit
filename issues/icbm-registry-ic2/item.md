@@ -11,10 +11,10 @@ labels:
 - role:domain-builder-pro
 - step:3
 - ticket
-blocked_by: ['@icbm-registry-icbm']
+blocked_by: ['@icbm-registry-rustbm']
 ---
 
-# icbm: Registry: IC2 energy bridge and electric item charge rules
+# rustbm: Registry: IC2 energy bridge and electric item charge rules
 
 Bridge the EU side through rekkit_hooks::eu with the Java's IC2 ratio (not found in these classes: UniversalElectricity.IC2_RATIO, TO_IC2_RATIO must be taken from the UE source), keeping the Java's rejects quirks. Done: energy scenarios pass at level 6.
 

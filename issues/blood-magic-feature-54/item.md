@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_evaporation
+# blood_rust: feature ritual_evaporation
 
 ## Description
 

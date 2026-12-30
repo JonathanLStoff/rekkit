@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: contract ownership for shared ids
+# rustbm: contract ownership for shared ids
 
 Registry and carriers/contraption both list the same blocks and items (spikes, glass, minecarts, grenades, entities); decide one owner per id, then add contract tickets for the rest.
 

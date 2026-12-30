@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item repulsive_missile
+# rustbm: item repulsive_missile
 
 ## Description
 

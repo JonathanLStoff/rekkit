@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature spell_chain
+# blood_rust: feature spell_chain
 
 ## Description
 

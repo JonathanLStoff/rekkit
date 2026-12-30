@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item bound_axe
+# blood_rust: item bound_axe
 
 ## Description
 

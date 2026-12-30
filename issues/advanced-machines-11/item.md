@@ -6,13 +6,13 @@ status: deferred
 priority: normal
 epic: advanced-machines
 labels:
-- mod:advanced_machines
+- mod:advanced_rustchines
 - step:11
 - story
 blocked_by: ['@advanced-machines-10']
 ---
 
-# advanced_machines: 11 Own art
+# advanced_rustchines: 11 Own art
 
 ## Description
 

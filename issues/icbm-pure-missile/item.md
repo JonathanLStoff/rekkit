@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: pure Missile needs a detonating() getter
+# rustbm: pure Missile needs a detonating() getter
 
 missile::others sets Seen.detonating false, so anti-ballistic cannot see a missile already exploding (Java setExplode).

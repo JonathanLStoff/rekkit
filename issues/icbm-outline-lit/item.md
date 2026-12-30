@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm outline: lit explosive orientation is not saved
+# rustbm outline: lit explosive orientation is not saved
 
 the Java syncs it at spawn but does not save it; the outline says saved and synced

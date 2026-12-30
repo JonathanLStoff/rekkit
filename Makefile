@@ -91,7 +91,7 @@ original-assets:
 registry-bundle:
 	$(PYTHON) scripts/registry_bundle.py $(if $(MOD),--mod "$(MOD)",) $(if $(AI),--ai "$(AI)",) $(if $(filter 1,$(FORCE_AI)),--force-ai,) $(if $(SCREENSHOTS),--screenshots "$(SCREENSHOTS)",) $(if $(ICON),--icon "$(ICON)",) $(if $(MC_VERSION),--mc-version "$(MC_VERSION)",) $(ARGS)
 
-E2E_FLAGS = $(if $(MOD),--mod "$(MOD)",) $(if $(ONLY),--only "$(ONLY)",) $(if $(REV),--horizon-rev "$(REV)",) $(if $(filter 1,$(DRY_RUN)),--dry-run,) $(ARGS)
+E2E_FLAGS = $(if $(MOD),--mod "$(MOD)",) $(if $(REV),--horizon-rev "$(REV)",) $(if $(filter 1,$(DRY_RUN)),--dry-run,) $(ARGS)
 
 e2e-setup:
 	$(PYTHON) scripts/e2e_harness.py --phase both --setup-only $(E2E_FLAGS)
@@ -390,7 +390,7 @@ make registry-bundle MOD=<id|all> [AI=auto|claude|agy|none] [FORCE_AI=1] [SCREEN
                       Build git-ignored Horizon registry submission bundle in target/registry/<id>/ (no .hmod)
 make e2e-setup [MOD=a,b] [REV=submodule|pinned|latest|<sha>]
                       Fetch the horizon submodule, apply native mixins, build horizon-client (no game)
-make e2e-mod [MOD=a,b] [ONLY=block,system] [REV=...] [DRY_RUN=1]
+make e2e-mod [MOD=a,b] [REV=...] [DRY_RUN=1]
                       Phase 1: build, boot Horizon with one mod at a time, run all 7 action stages
 make e2e-all-mods [MOD=a,b] [REV=...] [DRY_RUN=1]
                       Phase 2: boot Horizon with the selected mods (default: all) loaded together
@@ -495,7 +495,9 @@ make assets-inf [MOD=<id>] [ASSETS_PASSES=0] [DRY_RUN=1]
 make assets-agy-inf [MOD=<id>] [ASSETS_PASSES=0] [DRY_RUN=1]
                       Same continuous asset-replacement loop powered by agy (scripts/fleet/agy.py)
 make workit [MOD=<id>] [ASSET_TOOL=claude|agy] [DRY_RUN=1]
-                      Full contributor pipeline: env check -> make swam-inf -> make rename-mod -> make assets-inf
+                      Full contributor pipeline: 1 Opus 5.6 orchestrator -> 4x Haiku workers (single track, 1 mod)
+make workit-plus [MOD=<id>] [MODS="a b"] [WORKIT_PLUS_WORKERS=8] [WORKIT_PLUS_MODS=2] [ASSET_TOOL=claude|agy] [DRY_RUN=1]
+                      Mid-tier high-throughput pipeline: 1 Opus 5.6 orchestrator -> 8x Haiku workers across 2 mods (single track, no worktree)
 make workmax [MOD=<id>] [MODS="a b c"] [WORKMAX_MODS=3] [ASSET_TOOL=claude|agy] [DRY_RUN=1]
                       Max-speed 3-mod pipeline: Fable 5.2 high orchestrator -> 3x Opus high workers -> up to 2x Sonnet
                       high leaves each, with inline rename/assets/screenshots and Opus+Sonnet between-pass drain
@@ -520,6 +522,8 @@ SWARM_MAX_TURNS       ?= 120
 SWARM_MAX_MINUTES     ?= 120
 SWARM_IDLE_SEC        ?= 300
 SWARM_PASSES          ?= $(OVERNIGHT_PASSES)
+WORKIT_PLUS_WORKERS   ?= 8
+WORKIT_PLUS_MODS      ?= 2
 WORKMAX_ORCH_MODEL           ?= claude-fable-5-2
 WORKMAX_WORKER_MODEL         ?= opus
 WORKMAX_LEAF_MODEL           ?= sonnet
@@ -540,7 +544,7 @@ WORKMAX_ASSETS_EFFORT        ?= high
 WORKMAX_ASSETS_MAX_SUBAGENTS ?= 3
 DRY_RUN               ?= 0
 
-.PHONY: overnight overnight-inf swarm-inf swam-inf swarm-max qa-affected qa-suite rename-mod assets-inf assets-agy-inf workit workmax workmax-turbo workmax-turbo-stop workmax-rescue
+.PHONY: overnight overnight-inf swarm-inf swam-inf swarm-max qa-affected qa-suite rename-mod assets-inf assets-agy-inf workit workit-plus workmax workmax-turbo workmax-turbo-stop workmax-rescue
 overnight:
 	@scripts/qa/run-overnight.sh \
 		--stop-hour $(STOP_HOUR) --stop-minute $(STOP_MINUTE) \
@@ -644,6 +648,25 @@ workit:
 		--max-turns "$(SWARM_MAX_TURNS)" \
 		--max-minutes "$(SWARM_MAX_MINUTES)" \
 		$(if $(MOD),--mod "$(MOD)",) \
+		$(if $(filter 1 true yes,$(REMOTE)),--remote-control,$(if $(filter 0 false no,$(REMOTE)),--no-remote-control,)) \
+		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,)
+
+workit-plus:
+	@bash scripts/qa/run-workit.sh \
+		--mode workit \
+		--asset-tool "$(ASSET_TOOL)" \
+		--orch-model "$(SWARM_ORCH_MODEL)" \
+		--worker-model "$(SWARM_AGENT_MODEL)" \
+		--effort "$(SWARM_EFFORT)" \
+		--worker-effort "$(SWARM_WORKER_EFFORT)" \
+		--max-workers "$(WORKIT_PLUS_WORKERS)" \
+		--concurrent-mods "$(if $(MOD),1,$(WORKIT_PLUS_MODS))" \
+		--idle-seconds "$(SWARM_IDLE_SEC)" \
+		--max-compactions "$(SWARM_MAX_COMPACTIONS)" \
+		--max-turns "$(SWARM_MAX_TURNS)" \
+		--max-minutes "$(SWARM_MAX_MINUTES)" \
+		$(if $(MOD),--mod "$(MOD)",) \
+		$(if $(MODS),--mods "$(MODS)",) \
 		$(if $(filter 1 true yes,$(REMOTE)),--remote-control,$(if $(filter 0 false no,$(REMOTE)),--no-remote-control,)) \
 		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,)
 

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_ballad_of_alchemy
+# blood_rust: feature ritual_ballad_of_alchemy
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative earthen_core
+# blood_rust: creative earthen_core
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative rune_of_superior_capacity
+# blood_rust: creative rune_of_superior_capacity
 
 ## Description
 

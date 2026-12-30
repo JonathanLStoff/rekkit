@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative magicales
+# blood_rust: creative magicales
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block radar_station
+# rustbm: block radar_station
 
 ## Description
 

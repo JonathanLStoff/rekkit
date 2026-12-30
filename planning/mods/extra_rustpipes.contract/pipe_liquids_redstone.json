@@ -1,0 +1,472 @@
+{
+ "shape": [
+  4,
+  4,
+  4,
+  12,
+  12,
+  12
+ ],
+ "facing": "none",
+ "faces": {
+  "all": "net/minecraft/src/buildcraft/additionalpipes/gui/RSL.png"
+ },
+ "gui": null,
+ "energy": null,
+ "scenarios": [
+  {
+   "name": "the lamp lights when the middle is full",
+   "level": 4,
+   "covers": [
+    "gives a redstone signal while its middle is full"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:8000}}]}}"
+     ],
+     "at": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "extra_rustpipes:pipe_liquids_redstone"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      0,
+      "minecraft:redstone_lamp"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:8.0f}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 200
+    },
+    {
+     "expect_block": [
+      1,
+      0,
+      0,
+      "pipe_liquids_redstone.*powered[^a-z]+true"
+     ]
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    },
+    {
+     "wait": 40
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_liquids_redstone"
+   ]
+  },
+  {
+   "name": "as fast as a golden pipe, over twice a cobblestone one",
+   "level": 4,
+   "covers": [
+    "carries liquid as a golden waterproof pipe"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:4000}}]}}"
+     ],
+     "at": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      0,
+      0,
+      "buildrust:tank"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "extra_rustpipes:pipe_liquids_redstone"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} buildrust:pipe_liquids_emerald{{mj:4.0f}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:4000}}]}}"
+     ],
+     "at": [
+      -1,
+      0,
+      2
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      0,
+      2,
+      "buildrust:tank"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      2,
+      "buildrust:pipe_liquids_cobblestone"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} buildrust:pipe_liquids_emerald{{mj:4.0f}}"
+     ],
+     "at": [
+      0,
+      0,
+      2
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "data": [
+      2,
+      0,
+      0,
+      "fluids[0].Amount"
+     ],
+     "save": "this"
+    },
+    {
+     "data": [
+      2,
+      0,
+      2,
+      "fluids[0].Amount"
+     ],
+     "save": "other"
+    },
+    {
+     "expect_value": "$this > 0"
+    },
+    {
+     "expect_value": "$this > $other * 2"
+    }
+   ],
+   "for": [
+    "pipe_liquids_redstone"
+   ]
+  },
+  {
+   "name": "pipe_liquids_redstone: broken in survival it drops itself",
+   "level": 2,
+   "covers": [
+    "drops itself when broken by hand"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "for": [
+    "pipe_liquids_redstone"
+   ],
+   "steps": [
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "extra_rustpipes:pipe_liquids_redstone"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "break": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if block {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "tp": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "expect_item": [
+      "extra_rustpipes:pipe_liquids_redstone",
+      "==1"
+     ]
+    },
+    {
+     "expect_entity": [
+      "minecraft:item",
+      "==0"
+     ],
+     "radius": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "clear @s"
+     ],
+     "expect": "Removed 1\\b"
+    },
+    {
+     "command": "gamemode creative @s"
+    }
+   ]
+  },
+  {
+   "name": "pipe_liquids_redstone: 1 crafted from pipe waterproof over a redstone transport pipe",
+   "level": 4,
+   "covers": [
+    "crafted by its recipe"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:crafter[orientation=up_north]"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.0 with buildrust:pipe_waterproof"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.3 with extra_rustpipes:pipe_items_redstone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "minecraft:redstone_block"
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "expect_container": [
+      0,
+      1,
+      0,
+      "extra_rustpipes:pipe_liquids_redstone",
+      "==1"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_liquids_redstone"
+   ]
+  },
+  {
+   "name": "249 mB gives no signal and 250 mB does",
+   "level": 3,
+   "covers": [
+    "gives a redstone signal while its middle is full"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "minecraft:redstone_lamp"
+     ]
+    },
+    {
+     "setblock": [
+      3,
+      1,
+      0,
+      "minecraft:redstone_lamp"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} extra_rustpipes:pipe_liquids_redstone{{liquid:'{{\"sides\":[{{\"tank\":{{\"capacity_mb\":250,\"contents\":null}},\"incoming\":[0,0,0,0],\"slot\":0}},{{\"tank\":{{\"capacity_mb\":250,\"contents\":null}},\"incoming\":[0,0,0,0],\"slot\":0}},{{\"tank\":{{\"capacity_mb\":250,\"contents\":null}},\"incoming\":[0,0,0,0],\"slot\":0}},{{\"tank\":{{\"capacity_mb\":250,\"contents\":null}},\"incoming\":[0,0,0,0],\"slot\":0}},{{\"tank\":{{\"capacity_mb\":250,\"contents\":null}},\"incoming\":[0,0,0,0],\"slot\":0}},{{\"tank\":{{\"capacity_mb\":250,\"contents\":null}},\"incoming\":[0,0,0,0],\"slot\":0}}],\"centre\":{{\"tank\":{{\"capacity_mb\":250,\"contents\":{{\"fluid_id\":\"minecraft:water\",\"amount_mb\":249}}}},\"incoming\":[0,0,0,0],\"slot\":0}},\"transfer\":[\"Idle\",\"Idle\",\"Idle\",\"Idle\",\"Idle\",\"Idle\"],\"input_ttl\":[0,0,0,0,0,0],\"output_ttl\":[80,80,80,80,80,80],\"output_cooldown\":[0,0,0,0,0,0],\"pull_mb\":0}}'}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} extra_rustpipes:pipe_liquids_redstone{{liquid:'{{\"sides\":[{{\"tank\":{{\"capacity_mb\":250,\"contents\":null}},\"incoming\":[0,0,0,0],\"slot\":0}},{{\"tank\":{{\"capacity_mb\":250,\"contents\":null}},\"incoming\":[0,0,0,0],\"slot\":0}},{{\"tank\":{{\"capacity_mb\":250,\"contents\":null}},\"incoming\":[0,0,0,0],\"slot\":0}},{{\"tank\":{{\"capacity_mb\":250,\"contents\":null}},\"incoming\":[0,0,0,0],\"slot\":0}},{{\"tank\":{{\"capacity_mb\":250,\"contents\":null}},\"incoming\":[0,0,0,0],\"slot\":0}},{{\"tank\":{{\"capacity_mb\":250,\"contents\":null}},\"incoming\":[0,0,0,0],\"slot\":0}}],\"centre\":{{\"tank\":{{\"capacity_mb\":250,\"contents\":{{\"fluid_id\":\"minecraft:water\",\"amount_mb\":250}}}},\"incoming\":[0,0,0,0],\"slot\":0}},\"transfer\":[\"Idle\",\"Idle\",\"Idle\",\"Idle\",\"Idle\",\"Idle\"],\"input_ttl\":[0,0,0,0,0,0],\"output_ttl\":[80,80,80,80,80,80],\"output_cooldown\":[0,0,0,0,0,0],\"pull_mb\":0}}'}}"
+     ],
+     "at": [
+      3,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 40
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      0,
+      "pipe_liquids_redstone.*powered[^a-z]+false"
+     ]
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "expect_block": [
+      3,
+      0,
+      0,
+      "pipe_liquids_redstone.*powered[^a-z]+true"
+     ]
+    },
+    {
+     "expect_block": [
+      3,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_liquids_redstone"
+   ]
+  }
+ ]
+}

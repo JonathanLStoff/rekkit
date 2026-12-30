@@ -16,13 +16,13 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Water, lava, void and fluid sigils (bucket sigils)
+# blood_rust: Water, lava, void and fluid sigils (bucket sigils)
 
 Water sigil (LP 100) and lava sigil (LP 1000) place and take their fluid; void sigil (LP 50) removes fluid; fluid sigil (SigilFluid, IFluidContainerItem) holds fluid and has a blank name in the lang file, which stays blank. Each block change goes through may_change(owner, pos) first, and the fluid moves as Act::Fluid in one step so nothing is duplicated. Done: make contract-check clean for the four; their level 1 and 3 scenarios pass.
 
 Size: ~150k tokens.
 Covers: water_sigil, lava_sigil, void_sigil, fluid_sigil
-Read first: spec Gap fill: config defaults (BloodMagicConfiguration#syncConfig, lines 50-298), blood_magic: item registry (slice: items)
+Read first: spec Gap fill: config defaults (BloodMagicConfiguration#syncConfig, lines 50-298), blood_rust: item registry (slice: items)
 Java: SigilWater, SigilLava, SigilVoid, SigilFluid
 Files: mods/blood_magic/src/sigil/fluid.rs, mods/blood_magic/hooks/src/glue/sigil.rs
 

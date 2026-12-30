@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item sanctus
+# blood_rust: item sanctus
 
 ## Description
 

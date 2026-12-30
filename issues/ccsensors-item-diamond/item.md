@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# ccsensors: item diamond_chip
+# ccrustsensors: item diamond_chip
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: ccsensors-3-code
 ---
 
-# ccsensors: play the machine_modules scenarios
+# ccrustsensors: play the machine_modules scenarios
 
 Only compiled so far; needs the controller as a peripheral.

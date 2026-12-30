@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative crucible_of_fire
+# blood_rust: creative crucible_of_fire
 
 ## Description
 

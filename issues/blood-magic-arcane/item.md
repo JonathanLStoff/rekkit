@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Arcane plinth and arcane pedestal
+# blood_rust: Arcane plinth and arcane pedestal
 
 The plinth (TEPlinth) and pedestal (TEPedestal) are inventory blocks (TEInventory) that hold the ring items of a summon; their slots and sides are read from the two tile entity classes. The plinth's initialize is the one the summon checks. Each block change goes through may_change first. Done: make contract-check clean for both; the level 1, 3 and 4 scenarios (and photo for the render) pass.
 

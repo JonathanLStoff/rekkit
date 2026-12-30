@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: missile.rs does not pass clippy -D warnings (fire never used, collapsible if at L250, needless deref at L274)
+# rustbm: missile.rs does not pass clippy -D warnings (fire never used, collapsible if at L250, needless deref at L274)
 
-These block the whole icbm hooks crate's clippy check, so the radar's lints cannot be confirmed. missile.rs is owned by another worker.
+These block the whole rustbm hooks crate's clippy check, so the radar's lints cannot be confirmed. missile.rs is owned by another worker.

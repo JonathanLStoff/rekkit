@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative schematic_saver
+# blood_rust: creative schematic_saver
 
 ## Description
 

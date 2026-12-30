@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness demonic_spell_empowerer
+# blood_rust: harness demonic_spell_empowerer
 
 ## Description
 

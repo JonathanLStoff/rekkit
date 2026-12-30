@@ -7,6 +7,6 @@ priority: normal
 epic: achingly-humdrum-wall
 ---
 
-# icbm: tracker target is a session entity id
+# rustbm: tracker target is a session entity id
 
 ItGenZongQi stores the tracked entity's session id, so tracking is lost after reload; the port keeps the quirk unless the human decides otherwise.

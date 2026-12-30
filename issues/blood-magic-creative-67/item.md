@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative glyph_of_arcane_potential
+# blood_rust: creative glyph_of_arcane_potential
 
 ## Description
 

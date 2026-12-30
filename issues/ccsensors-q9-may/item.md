@@ -7,6 +7,6 @@ priority: normal
 epic: ccsensors-2-scaffold
 ---
 
-# ccsensors Q9: may an enabled module card go into a sensor by right-click?
+# ccrustsensors Q9: may an enabled module card go into a sensor by right-click?
 
 A person decides; the scenarios of all 6 cards follow the original (nothing happens).

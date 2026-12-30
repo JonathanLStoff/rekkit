@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@blood-magic-wind', '@blood-magic-omega', '@blood-magic-contracts-13', '@blood-magic-contracts-14']
 ---
 
-# blood_magic: Glyphs and the omega structure check
+# blood_rust: Glyphs and the omega structure check
 
 Structure stability is a flood fill over a (2*expLim+1)^3 box from the offset: air and spectral containers join; other blocks are walls. Each wall adds its neighbour count; glyphs add per-face stability, and enchantment glyphs add enchantability and level. Reaching the box edge returns the empty parameter (open structure). Glyph numbers per meta are read from the block classes. The structure check result feeds armour-omega through OmegaStructureParameters. Done: make contract-check clean for the four; the level 1 and 3 scenarios pass.
 

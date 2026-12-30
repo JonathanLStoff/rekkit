@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness glass_button
+# rustbm: harness glass_button
 
 ## Description
 

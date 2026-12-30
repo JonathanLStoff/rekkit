@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: SensorNet screen and its key
+# ccrustsensors: SensorNet screen and its key
 
 Key `;`, 'Open SensorNet' in the controls. The screen has no container: it asks the server for the channel list when it opens and on Refresh, and draws it as 2.11.1 says. Unlike the original, opening it must not change the number of channels (Q3 decides that number). Counts come from the network ticket of the `other` part. Done: the key opens it, it lists a channel with a controller and a sensor as `1 - 1`, and OK, Escape and the inventory key close it.
 

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item chemical_grenade
+# rustbm: assets for item chemical_grenade
 
 ## Description
 

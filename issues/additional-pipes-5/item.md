@@ -6,13 +6,13 @@ status: open
 priority: normal
 epic: additional-pipes
 labels:
-- mod:additional_pipes
+- mod:extra_rustpipes
 - step:5
 - story
 blocked_by: ['@additional-pipes-1']
 ---
 
-# additional_pipes: 5 Extract assets
+# extra_rustpipes: 5 Extract assets
 
 ## Description
 

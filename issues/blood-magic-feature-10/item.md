@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature dagger_of_sacrifice_mobs
+# blood_rust: feature dagger_of_sacrifice_mobs
 
 ## Description
 

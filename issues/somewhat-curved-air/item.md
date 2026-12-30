@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item orbis_terrae
+# blood_rust: item orbis_terrae
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item alchemic_router
+# blood_rust: assets for item alchemic_router
 
 ## Description
 

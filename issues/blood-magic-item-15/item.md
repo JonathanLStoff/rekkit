@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item imbued_slate
+# blood_rust: item imbued_slate
 
 ## Description
 

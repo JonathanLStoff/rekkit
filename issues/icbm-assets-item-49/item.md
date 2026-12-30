@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item emp_missile
+# rustbm: assets for item emp_missile
 
 ## Description
 

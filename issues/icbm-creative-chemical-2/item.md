@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative chemical_grenade
+# rustbm: creative chemical_grenade
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item concentrated_catalyst
+# blood_rust: assets for item concentrated_catalyst
 
 ## Description
 

@@ -1,0 +1,409 @@
+{
+  "id": "alchemic_segmenter",
+  "name": "Alchemic Segmenter",
+  "java": "energy.ItemTankSegmenter (reg itemTankSegmenter)",
+  "sprite": "textures/items/TankSegmenter1.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "Tank segmenter: tunes a relay's tanks to a reagent",
+  "attributes": [
+    "L2: sprites TankSegmenter1, TankSegmenter2",
+    "L3: a click tunes 1, 2, then 0 tanks of a relay to the reagent; a tuned relay takes only that many tanks of it and none of an untuned reagent; sneak-click sets the first reagent the block holds and moves on only from the last one; a click in the air does nothing"
+  ],
+  "notes": "Body sprite TankSegmenter1, label TankSegmenter2 (second icon). Java: ItemTankSegmenter.func_77659_a:104-196. A plain click on a segmented handler with a reagent set tunes the next tank to it (numberAssigned = tuned + 1, reset to 0 past the tank count) and says so in chat with the reagent's name. A click on a handler with no reagent set clears its tuning map (the destination clearer). The reagent is kept in the stack's custom data as reagent (the registry key, aquasalus). The reagent is set with give custom_data. The air click does nothing in the Java (its raytrace gives no hit). The label layer is its own sprite (item/alchemic_segmenter_label), tinted by the reagent. UNTESTED [sprites TankSegmenter1, TankSegmenter2]: the sprite is a pixel compare of the icon the Java registers; no scenario step reads an item's icon.",
+  "scenarios": [
+    {
+      "name": "segmenter tunes a relay tank to its reagent and says so [alchemic_segmenter]",
+      "for": [
+        "alchemic_segmenter"
+      ],
+      "level": 3,
+      "covers": [
+        "a click tunes 1, 2, then 0 tanks of a relay to the reagent; a tuned relay takes only that many tanks of it and none of an untuned reagent; sneak-click sets the first reagent the block holds and moves on only from the last one; a click in the air does nothing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemy_relay"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"Tanks\":{\"tanks\":[{\"tank\":{\"capacity_mb\":2000,\"contents\":null}},{\"tank\":{\"capacity_mb\":2000,\"contents\":null}}],\"tuned\":{}},\"Routes\":{\"targets\":{}},\"Buffer\":null,\"Progress\":0}'}"
+          ]
+        },
+        {
+          "give": "blood_rust:alchemic_segmenter[custom_data={reagent:\"aquasalus\"}]"
+        },
+        {
+          "use": "blood_rust:alchemic_segmenter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "aquasalus"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "\"tuned\":\\{\"aquasalus\":1\\}"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "clear @s"
+          ]
+        },
+        {
+          "give": "blood_rust:alchemic_segmenter"
+        },
+        {
+          "use": "blood_rust:alchemic_segmenter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "\"tuned\":\\{\\}"
+          ]
+        }
+      ],
+      "notes": "The relay's state JSON is set empty (the port keeps tanks in state, not top-level Tanks); a reagent click tunes the first tank to aquasalus (state shows it), then a plain click clears it (state shows tuned empty)."
+    },
+    {
+      "name": "segmenter with no reagent clears a relay's tuning [alchemic_segmenter]",
+      "for": [
+        "alchemic_segmenter"
+      ],
+      "level": 3,
+      "covers": [
+        "a click tunes 1, 2, then 0 tanks of a relay to the reagent; a tuned relay takes only that many tanks of it and none of an untuned reagent; sneak-click sets the first reagent the block holds and moves on only from the last one; a click in the air does nothing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemy_relay"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"Tanks\":{\"tanks\":[{\"tank\":{\"capacity_mb\":2000,\"contents\":null}},{\"tank\":{\"capacity_mb\":2000,\"contents\":null}}],\"tuned\":{\"aquasalus\":1}},\"Routes\":{\"targets\":{}},\"Buffer\":null,\"Progress\":0}'}"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "\"tuned\":\\{\"aquasalus\":1\\}"
+          ]
+        },
+        {
+          "give": "blood_rust:alchemic_segmenter"
+        },
+        {
+          "use": "blood_rust:alchemic_segmenter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "\"tuned\":\\{\\}"
+          ]
+        }
+      ],
+      "notes": "A handler's clear is the Java's getAttunedTankMap().clear() when the segmenter has no reagent: state's tuned map is empty after the click, and was aquasalus:1 before it."
+    },
+    {
+      "name": "alchemic_segmenter stack holds 1, the one past it starts a second stack [alchemic_segmenter]",
+      "for": [
+        "alchemic_segmenter"
+      ],
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_rust:alchemic_segmenter",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:alchemic_segmenter",
+            "==1"
+          ]
+        }
+      ],
+      "notes": "ItemTankSegmenter.java:37 sets max stack 1; the inventory reply must show a stack of 1."
+    },
+    {
+      "name": "alchemic_segmenter: L2: sprites TankSegmenter1, TankSegmenter2 [w]",
+      "for": [
+        "alchemic_segmenter"
+      ],
+      "level": 2,
+      "covers": [
+        "sprites TankSegmenter1, TankSegmenter2"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:alchemic_segmenter",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:alchemic_segmenter"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "third click tunes none, and sneaking picks the relay's reagent [alchemic_segmenter]",
+      "for": [
+        "alchemic_segmenter"
+      ],
+      "level": 3,
+      "covers": [
+        "a click tunes 1, 2, then 0 tanks of a relay to the reagent; a tuned relay takes only that many tanks of it and none of an untuned reagent; sneak-click sets the first reagent the block holds and moves on only from the last one; a click in the air does nothing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemy_relay"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"Tanks\":{\"tanks\":[{\"tank\":{\"capacity_mb\":2000,\"contents\":{\"fluid_id\":\"aquasalus\",\"amount_mb\":500}}},{\"tank\":{\"capacity_mb\":2000,\"contents\":null}}],\"tuned\":{}},\"Routes\":{\"targets\":{}},\"Buffer\":null,\"Progress\":0}'}"
+          ]
+        },
+        {
+          "give": "blood_rust:alchemic_segmenter"
+        },
+        {
+          "hold": "blood_rust:alchemic_segmenter"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "blood_rust:alchemic_segmenter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "expect_message": "Tank Segmenter now set to: aquasalus"
+        },
+        {
+          "use": "blood_rust:alchemic_segmenter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "\"tuned\":\\{\"aquasalus\":1\\}"
+          ]
+        },
+        {
+          "use": "blood_rust:alchemic_segmenter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "\"tuned\":\\{\"aquasalus\":2\\}"
+          ]
+        },
+        {
+          "use": "blood_rust:alchemic_segmenter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "\"tuned\":\\{\\}"
+          ]
+        }
+      ],
+      "notes": "Two tanks: 1, 2, then back to none."
+    },
+    {
+      "name": "relay with one tuned tank fills only that tank [alchemic_segmenter]",
+      "for": [
+        "alchemic_segmenter"
+      ],
+      "level": 4,
+      "covers": [
+        "a click tunes 1, 2, then 0 tanks of a relay to the reagent; a tuned relay takes only that many tanks of it and none of an untuned reagent; sneak-click sets the first reagent the block holds and moves on only from the last one; a click in the air does nothing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:alchemy_relay"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"Tanks\":{\"tanks\":[{\"tank\":{\"capacity_mb\":2000,\"contents\":null}},{\"tank\":{\"capacity_mb\":2000,\"contents\":null}}],\"tuned\":{\"aquasalus\":1}},\"Routes\":{\"targets\":{}},\"Buffer\":null,\"Progress\":0}'}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemy_relay"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"Tanks\":{\"tanks\":[{\"tank\":{\"capacity_mb\":2000,\"contents\":{\"fluid_id\":\"aquasalus\",\"amount_mb\":2000}}},{\"tank\":{\"capacity_mb\":2000,\"contents\":{\"fluid_id\":\"aquasalus\",\"amount_mb\":2000}}}],\"tuned\":{}},\"Routes\":{\"targets\":{\"aquasalus\":[[2,0,0]]}},\"Buffer\":null,\"Progress\":0}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 240
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "amount_mb\\W+2000\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "\"contents\":null"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "amount_mb\\W+2000\\b"
+          ]
+        }
+      ],
+      "notes": "4000 units are offered to a relay tuned to one tank: it takes 2000, its other tank stays empty and the sender keeps the rest."
+    }
+  ]
+}

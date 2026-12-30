@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Sensor cards swallow the click; transmitter tooltip
+# ccrustsensors: Sensor cards swallow the click; transmitter tooltip
 
 With any sensor card but Proximity in hand, a right-click on a block does nothing: neither the sensor nor a chest opens. Only the hand that holds the card counts. Tooltip line Mode:Public on the eleven transmitter cards. Own ids only. Q9 may drop the first half. Done: the 'does not put it in' scenarios pass; no scenario reads a tooltip, say so.
 

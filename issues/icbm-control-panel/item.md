@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm control panel: target and detonation height persistence scenario
+# rustbm control panel: target and detonation height persistence scenario
 
 L5 'target, frequency, detonation height and energy persist' is covered only for frequency and joules; target format ([x,y,z] int list) and the height key are not in the brief

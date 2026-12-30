@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative aether
+# blood_rust: creative aether
 
 ## Description
 

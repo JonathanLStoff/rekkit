@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic hooks do not write their log lines to the game's log
+# blood_rust hooks do not write their log lines to the game's log
 
 check-mods warns: call rekkit_hooks::logging::register() and logging::write_down(host) as example_mod does.

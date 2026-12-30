@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative flammable_spikes
+# rustbm: creative flammable_spikes
 
 ## Description
 

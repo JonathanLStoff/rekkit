@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature event_hooks
+# blood_rust: feature event_hooks
 
 ## Description
 

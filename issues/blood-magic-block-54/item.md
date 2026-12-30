@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block wind_generator
+# blood_rust: block wind_generator
 
 ## Description
 

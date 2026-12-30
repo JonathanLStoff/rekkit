@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block imbued_spell_augmentor
+# blood_rust: block imbued_spell_augmentor
 
 ## Description
 

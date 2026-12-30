@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-contracts-carriers', '@icbm-contracts-carriers-2', '@icbm-blast-core', '@icbm-blast-entity-2']
 ---
 
-# icbm: Blast entity driver and light beam entity
+# rustbm: Blast entity driver and light beam entity
 
 Tick driver for the blast entity (carriers-blast owns the entity class in explosive.rs): per-tick block budget, no chunk loads, ray list and lifted-block list saved (quirk fixed), the stages in order, damage with the NaN fix. Done: contract-check clean for blast; its level 3 and 5 scenarios pass.
 

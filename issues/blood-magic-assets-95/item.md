@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item elemental_inscription_tool_water
+# blood_rust: assets for item elemental_inscription_tool_water
 
 ## Description
 

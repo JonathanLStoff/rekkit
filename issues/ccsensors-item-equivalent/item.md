@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# ccsensors: item equivalent_exchange_sensor_card
+# ccrustsensors: item equivalent_exchange_sensor_card
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@ccsensors-8-harness']
 ---
 
-# ccsensors: 9 Package
+# ccrustsensors: 9 Package
 
 ## Description
 

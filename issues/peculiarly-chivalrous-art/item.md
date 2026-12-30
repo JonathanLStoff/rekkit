@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item defensive_core
+# blood_rust: item defensive_core
 
 ## Description
 

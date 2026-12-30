@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item enhanced_filling_agent
+# blood_rust: item enhanced_filling_agent
 
 ## Description
 

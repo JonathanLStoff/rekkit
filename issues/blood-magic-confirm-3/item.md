@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: confirm blood_rune meta mapping to rune ids
+# blood_rust: confirm blood_rune meta mapping to rune ids
 
-BloodRune#getRuneEffect (BloodRune.java 46-63) is keyed on meta; the port keys on block id. blood_magic:blood_rune is counted as nothing. Confirm the port's rune block ids cover every meta 1-5 with the effects listed in the notes.
+BloodRune#getRuneEffect (BloodRune.java 46-63) is keyed on meta; the port keys on block id. blood_rust:blood_rune is counted as nothing. Confirm the port's rune block ids cover every meta 1-5 with the effects listed in the notes.

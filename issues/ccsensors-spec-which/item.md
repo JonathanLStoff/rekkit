@@ -7,6 +7,6 @@ priority: normal
 epic: ccsensors-2-scaffold
 ---
 
-# ccsensors spec: which of our item ids each reactor display name stands for
+# ccrustsensors spec: which of our item ids each reactor display name stands for
 
 getItemsInfo and dash_reactor count Coolant Cell, Integrated Heat Disperser, Integrated Reactor Plating and Uranium Cell; 2.10.2's mapping names no ids

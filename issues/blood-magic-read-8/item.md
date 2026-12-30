@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: read demon grunt variant classes
+# blood_rust: read demon grunt variant classes
 
 grunt variant damage and effects are only outline text

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item remote_detonator
+# rustbm: item remote_detonator
 
 ## Description
 

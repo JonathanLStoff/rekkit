@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative crepitous
+# blood_rust: creative crepitous
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# ccsensors: feature reading_engine
+# ccrustsensors: feature reading_engine
 
 ## Description
 

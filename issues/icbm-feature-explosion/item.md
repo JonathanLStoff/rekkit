@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature explosion_ban_flags
+# rustbm: feature explosion_ban_flags
 
 ## Description
 

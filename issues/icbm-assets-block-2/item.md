@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block glass_button
+# rustbm: assets for block glass_button
 
 ## Description
 

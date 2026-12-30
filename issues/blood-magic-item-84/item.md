@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item orb_of_testing
+# blood_rust: item orb_of_testing
 
 ## Description
 

@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: red matter blast may never end without endExplosion()
+# rustbm: red matter blast may never end without endExplosion()
 
 ExHongSu.doBaoZha returns true forever unless a nearby blast is killed; whoever calls endExplosion() must be read to confirm the end condition.
 

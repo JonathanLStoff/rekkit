@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative rejuvenation_minecart
+# rustbm: creative rejuvenation_minecart
 
 ## Description
 

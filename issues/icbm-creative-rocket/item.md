@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative rocket_launcher
+# rustbm: creative rocket_launcher
 
 ## Description
 

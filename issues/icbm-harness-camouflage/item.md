@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness camouflage
+# rustbm: harness camouflage
 
 ## Description
 

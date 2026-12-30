@@ -16,9 +16,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Spell crafting parts B: element cores, modifier cores, runic plates
+# blood_rust: Spell crafting parts B: element cores, modifier cores, runic plates
 
-Plain crafting items (outline has no Java class for them; the spec has no section: find each registration in ModItems (ranges of 97-464) and the item's use in the spell chain, or report it as a follow_up). Model: one shared model file per group, one texture per item. Recipes are the content lane's. Element cores (fire, icy, gusty, earthen) name the element the effect block adds; modifier and enhancement cores (unattuned, offensive, defensive, environmental, power, reduction, potency) name the modifier or counts; runic plates (cracked, imbued, soul, runic) are the chain's plates. The spec's recipe counts are in content. Done: make contract-check MOD=blood_magic clean for these 15 items; L1 and L3 scenarios pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/.
+Plain crafting items (outline has no Java class for them; the spec has no section: find each registration in ModItems (ranges of 97-464) and the item's use in the spell chain, or report it as a follow_up). Model: one shared model file per group, one texture per item. Recipes are the content lane's. Element cores (fire, icy, gusty, earthen) name the element the effect block adds; modifier and enhancement cores (unattuned, offensive, defensive, environmental, power, reduction, potency) name the modifier or counts; runic plates (cracked, imbued, soul, runic) are the chain's plates. The spec's recipe counts are in content. Done: make contract-check MOD=blood_rust clean for these 15 items; L1 and L3 scenarios pass. Hooks check the blood_rust: namespace first. Contract ids follow planning/mods/blood_magic.contract*/.
 
 Size: ~110k tokens.
 Covers: fire_core, icy_core, gusty_core, earthen_core, unattuned_core, offensive_core, defensive_core, environmental_core, power_core, reduction_core, potency_core, cracked_runic_plate, runic_plate, imbued_runic_plate, soul_runic_plate

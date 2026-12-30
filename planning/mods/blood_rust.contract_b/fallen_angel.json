@@ -1,0 +1,548 @@
+{
+  "id": "fallen_angel",
+  "size": [
+    0.7,
+    1.8
+  ],
+  "attributes_values": {
+    "minecraft:movement_speed": 0.3,
+    "minecraft:max_health": 50
+  },
+  "quirks": [
+    "HolyProjectile 5 every 40 ticks",
+    "players are ignored until they hurt it (aggro only comes from the summoning ritual), against the outline",
+    "weak_blood_orb always tames; the tame click sets health to the tamed maximum",
+    "drops a demon crystal only with dropCrystal true"
+  ],
+  "scenarios": [
+    {
+      "name": "fallen_angel: untamed health and speed",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Fallen Angel, speed 0.3, arrow attack 1.0, 40-tick interval, range 15, collide 1.2, aggro on players"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:fallen_angel,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "blood_rust:fallen_angel",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=blood_rust:fallen_angel,limit=1,sort=nearest]",
+          "save": "max_health"
+        },
+        {
+          "expect_value": "abs($max_health - 50) < 0.001"
+        },
+        {
+          "attribute": "minecraft:movement_speed",
+          "target": "@e[type=blood_rust:fallen_angel,limit=1,sort=nearest]",
+          "save": "movement_speed"
+        },
+        {
+          "expect_value": "abs($movement_speed - 0.3) < 0.001"
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_rust:fallen_angel,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 50"
+        }
+      ]
+    },
+    {
+      "name": "fallen_angel: attack damage",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Fallen Angel, speed 0.3, arrow attack 1.0, 40-tick interval, range 15, collide 1.2, aggro on players"
+      ],
+      "area": [
+        8,
+        14
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:fallen_angel,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            7
+          ],
+          "nbt": "{NoAI:1b,Health:500f,attributes:[{id:\"minecraft:max_health\",base:500d}]}"
+        },
+        {
+          "summon": "blood_rust:fallen_angel",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "a"
+        },
+        {
+          "command": "damage @e[type=blood_rust:fallen_angel,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[type=minecraft:iron_golem,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 75
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "b"
+        },
+        {
+          "expect_value": "$a - $b >= 5 and $a - $b <= 15"
+        }
+      ]
+    },
+    {
+      "name": "fallen_angel: ignores an unhurt survival player",
+      "level": 4,
+      "covers": [
+        "L4: attacks players in aggro range"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:fallen_angel,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 2 true"
+        },
+        {
+          "summon": "blood_rust:fallen_angel",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "state": "health",
+          "save": "p"
+        },
+        {
+          "expect_value": "$p == 20"
+        }
+      ]
+    },
+    {
+      "name": "fallen_angel: weak blood orb tames",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Fallen Angel, speed 0.3, arrow attack 1.0, 40-tick interval, range 15, collide 1.2, aggro on players"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:fallen_angel,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "blood_rust:fallen_angel",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "blood_rust:weak_blood_orb"
+        },
+        {
+          "hold": "blood_rust:weak_blood_orb"
+        },
+        {
+          "interact_entity": "blood_rust:fallen_angel"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "blood_rust:weak_blood_orb",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_rust:fallen_angel,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 50"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=blood_rust:fallen_angel,limit=1,sort=nearest]",
+          "save": "m"
+        },
+        {
+          "expect_value": "$m == 50"
+        },
+        {
+          "interact_entity": "blood_rust:fallen_angel"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "I shall follow and protect you!"
+        },
+        {
+          "interact_entity": "blood_rust:fallen_angel"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "I will stay here for now, Master\\."
+        }
+      ]
+    },
+    {
+      "name": "fallen_angel: tamed demon fights what hurts its owner",
+      "level": 4,
+      "covers": [
+        "L4: attacks players in aggro range"
+      ],
+      "area": [
+        8,
+        14
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:fallen_angel,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 2 true"
+        },
+        {
+          "summon": "blood_rust:fallen_angel",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "blood_rust:weak_blood_orb"
+        },
+        {
+          "hold": "blood_rust:weak_blood_orb"
+        },
+        {
+          "interact_entity": "blood_rust:fallen_angel"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact_entity": "blood_rust:fallen_angel"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            7
+          ],
+          "nbt": "{NoAI:1b,Health:500f,attributes:[{id:\"minecraft:max_health\",base:500d}]}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "a"
+        },
+        {
+          "command": "damage @s 1 minecraft:mob_attack by @e[type=minecraft:iron_golem,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "b"
+        },
+        {
+          "expect_value": "$b < $a"
+        }
+      ]
+    },
+    {
+      "name": "fallen_angel: crystal with dropCrystal",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Fallen Angel, speed 0.3, arrow attack 1.0, 40-tick interval, range 15, collide 1.2, aggro on players"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:fallen_angel,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "blood_rust:fallen_angel",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,dropCrystal:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=blood_rust:fallen_angel,limit=1,sort=nearest] 10000 minecraft:generic"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"blood_rust:demon_crystal\"}}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "fallen_angel: no crystal without dropCrystal",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Fallen Angel, speed 0.3, arrow attack 1.0, 40-tick interval, range 15, collide 1.2, aggro on players"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:fallen_angel,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "blood_rust:fallen_angel",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,dropCrystal:0b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=blood_rust:fallen_angel,limit=1,sort=nearest] 10000 minecraft:generic"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"blood_rust:demon_crystal\"}}]"
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "name": "fallen_angel: fights back when the player hurts it",
+      "level": 4,
+      "covers": [
+        "L4: attacks players in aggro range"
+      ],
+      "area": [
+        8,
+        14
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:fallen_angel,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 2 true"
+        },
+        {
+          "summon": "blood_rust:fallen_angel",
+          "at": [
+            0,
+            0,
+            7
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "damage @e[type=blood_rust:fallen_angel,limit=1,sort=nearest] 1 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 75
+        },
+        {
+          "state": "health",
+          "save": "p"
+        },
+        {
+          "expect_value": "$p < 20"
+        }
+      ]
+    }
+  ]
+}

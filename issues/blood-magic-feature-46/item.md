@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_falling_tower
+# blood_rust: feature ritual_falling_tower
 
 ## Description
 

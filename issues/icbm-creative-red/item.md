@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative red_matter_explosives
+# rustbm: creative red_matter_explosives
 
 ## Description
 

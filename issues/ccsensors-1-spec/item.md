@@ -11,7 +11,7 @@ labels:
 - story
 ---
 
-# ccsensors: 1 Spec
+# ccrustsensors: 1 Spec
 
 ## Description
 

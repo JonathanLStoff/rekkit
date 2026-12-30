@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block thermobaric_explosives
+# rustbm: block thermobaric_explosives
 
 ## Description
 

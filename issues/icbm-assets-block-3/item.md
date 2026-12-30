@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block spikes
+# rustbm: assets for block spikes
 
 ## Description
 

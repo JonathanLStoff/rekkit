@@ -7,6 +7,6 @@ priority: normal
 epic: ccsensors-3-code
 ---
 
-# ccsensors: play the sensor screen's scenarios in the game
+# ccrustsensors: play the sensor screen's scenarios in the game
 
 The screen, its payloads and the photos of block_screens, remote_sensor and packets are unplayed; the packets scenarios also need the controller's peripheral.

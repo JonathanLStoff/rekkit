@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: decide ids for the shared machine block and item
+# rustbm: decide ids for the shared machine block and item
 
 machine and machine_item are not in the decided id list; launchers tickets use them.
 

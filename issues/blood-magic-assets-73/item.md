@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item master_blood_orb
+# blood_rust: assets for item master_blood_orb
 
 ## Description
 

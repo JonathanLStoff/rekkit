@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness incendiary_explosives
+# rustbm: harness incendiary_explosives
 
 ## Description
 

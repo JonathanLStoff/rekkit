@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block melee_aggregator
+# blood_rust: assets for block melee_aggregator
 
 ## Description
 

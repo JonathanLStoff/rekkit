@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: poison spikes do not poison a mob
+# rustbm: poison spikes do not poison a mob
 
 icn2: pig data has no poison effect after touch; player poison passes

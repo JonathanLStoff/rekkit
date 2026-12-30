@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block hypersonic_explosives
+# rustbm: block hypersonic_explosives
 
 ## Description
 

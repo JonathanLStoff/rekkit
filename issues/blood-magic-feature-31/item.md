@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_interdiction
+# blood_rust: feature ritual_interdiction
 
 ## Description
 

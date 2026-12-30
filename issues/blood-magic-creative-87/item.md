@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative dagger_of_sacrifice
+# blood_rust: creative dagger_of_sacrifice
 
 ## Description
 

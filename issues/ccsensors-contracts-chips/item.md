@@ -15,9 +15,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Contracts (A): chips
+# ccrustsensors: Contracts (A): chips
 
-The 6 files in planning/mods/ccsensors.contract/ are already written from the Java by the spec pass. Check each against the spec and the Java named here, scenario by scenario, and correct what is wrong; add nothing for show. Craft in a crafting table through its slots. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: make contract-check MOD=ccsensors OWNER=test-smith has nothing against them and every outlined attribute has a scenario.
+The 6 files in planning/mods/ccsensors.contract/ are already written from the Java by the spec pass. Check each against the spec and the Java named here, scenario by scenario, and correct what is wrong; add nothing for show. Craft in a crafting table through its slots. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: make contract-check MOD=ccrustsensors OWNER=test-smith has nothing against them and every outlined attribute has a scenario.
 
 Size: ~50k tokens.
 Covers: redstone_chip, iron_chip, gold_chip, diamond_chip, glass_chip, stone_chip

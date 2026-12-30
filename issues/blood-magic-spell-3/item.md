@@ -16,9 +16,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Spell modifier and effect blocks: registration and models
+# blood_rust: Spell modifier and effect blocks: registration and models
 
-Blocks: shape, facing and face sprites from the contract; the spell blocks are BlockOrientable (facing is the output side). Register each id in glue/spell.rs with the blood_magic: namespace; one model file per family. Modifier meta 0 default, 1 offensive, 2 defensive, 3 environmental (other gives default). Effect meta 0 Crucible of Fire, 1 Ice Maker, 2 Wind Generator, 3 Earth Former (other gives fire); each use makes a new SpellEffect of that type. Done: make contract-check MOD=blood_magic clean for these eight ids; their L1 and L3 scenarios pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/.
+Blocks: shape, facing and face sprites from the contract; the spell blocks are BlockOrientable (facing is the output side). Register each id in glue/spell.rs with the blood_rust: namespace; one model file per family. Modifier meta 0 default, 1 offensive, 2 defensive, 3 environmental (other gives default). Effect meta 0 Crucible of Fire, 1 Ice Maker, 2 Wind Generator, 3 Earth Former (other gives fire); each use makes a new SpellEffect of that type. Done: make contract-check MOD=blood_rust clean for these eight ids; their L1 and L3 scenarios pass. Hooks check the blood_rust: namespace first. Contract ids follow planning/mods/blood_magic.contract*/.
 
 Size: ~110k tokens.
 Covers: default_spell_modifier, offensive_spell_modifier, defensive_spell_modifier, environmental_spell_modifier, crucible_of_fire, ice_maker, wind_generator, earth_former

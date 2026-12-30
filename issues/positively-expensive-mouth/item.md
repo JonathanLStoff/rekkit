@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item fire_omega_plate
+# blood_rust: assets for item fire_omega_plate
 
 ## Description
 

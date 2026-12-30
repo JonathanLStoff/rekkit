@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item water_omega_helmet
+# blood_rust: assets for item water_omega_helmet
 
 ## Description
 

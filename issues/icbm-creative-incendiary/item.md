@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative incendiary_explosives
+# rustbm: creative incendiary_explosives
 
 ## Description
 

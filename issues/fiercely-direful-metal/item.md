@@ -15,7 +15,7 @@ beads_id: rk-0gjx
 blocked_by: ['@incredibly-plastic-connection']
 ---
 
-# ccsensors
+# ccrustsensors
 
 rk-zzi
 

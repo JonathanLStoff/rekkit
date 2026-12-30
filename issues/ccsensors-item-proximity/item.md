@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# ccsensors: item proximity_sensor_card
+# ccrustsensors: item proximity_sensor_card
 
 ## Description
 

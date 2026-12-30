@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# ccsensors: feature card_registry
+# ccrustsensors: feature card_registry
 
 ## Description
 

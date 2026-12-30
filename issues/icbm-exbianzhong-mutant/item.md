@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: ExBianZhong mutant is never spawned
+# rustbm: ExBianZhong mutant is never spawned
 
 The new qk/qr entity is created and the original mob is removed, but no spawnEntityInWorld call follows. Mobs vanish with no replacement; the PChuanRanDu path does spawn. Decide whether to fix or keep.
 

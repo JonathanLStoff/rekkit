@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item endothermic_missile
+# rustbm: item endothermic_missile
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block reinforced_spell_dampener
+# blood_rust: block reinforced_spell_dampener
 
 ## Description
 

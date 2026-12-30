@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item teleposition_focus
+# blood_rust: item teleposition_focus
 
 ## Description
 

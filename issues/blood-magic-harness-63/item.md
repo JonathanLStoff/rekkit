@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness crystal_cluster
+# blood_rust: harness crystal_cluster
 
 ## Description
 

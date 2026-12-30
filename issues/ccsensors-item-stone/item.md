@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# ccsensors: item stone_chip
+# ccrustsensors: item stone_chip
 
 ## Description
 

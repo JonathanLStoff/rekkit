@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-missile-flight', '@icbm-contracts-missiles', '@icbm-contracts-missiles-2']
 ---
 
-# icbm: Missile entity glue: spawn, tick, chunks, NBT, sound
+# rustbm: Missile entity glue: spawn, tick, chunks, NBT, sound
 
 26.4.1 side: register entity 51, datawatcher slot 16, forced ENTITY ticket, 5x5 load, NBT and spawn sync (readSpawnData mirrors writeSpawnData) as in the spec (motion not saved), sounds and smoke on client. Never native or mixins. Done: make contract-check clean for missile; its level 5 and 7 scenarios pass.
 

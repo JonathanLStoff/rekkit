@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: ordering between carriers-registry and blasts_basic-explosive-core (both edit mods/icbm/src/explosive.rs)
+# rustbm: ordering between carriers-registry and blasts_basic-explosive-core (both edit mods/icbm/src/explosive.rs)
 
 fleet-tickets CHECK fails on this one line; the blasts ticket must be ordered after the registry or the reverse
 

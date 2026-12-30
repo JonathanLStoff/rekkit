@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@icbm-2-scaffold']
 ---
 
-# icbm: 3 Code
+# rustbm: 3 Code
 
 ## Description
 

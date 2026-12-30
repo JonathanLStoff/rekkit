@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Looking in the world: World, Inventory and Proximity cards
+# ccrustsensors: Looking in the world: World, Inventory and Proximity cards
 
 The world side of reading.rs in the crate: block entities in the cube without ever loading a chunk, entities in the box from the sensor's corner, clamped too, and one look for a sensor and probe a tick (section 8). Then the three cards that need no other mod, a file each; machines.rs starts empty for the next ticket. The biome column is Q5, Animals and double chests are Q10: one place each. Done: the scenarios of the three contracts pass once the controller is a peripheral.
 

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature sacrificial_knife_use
+# blood_rust: feature sacrificial_knife_use
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative output_routing_focus_moditem
+# blood_rust: creative output_routing_focus_moditem
 
 ## Description
 

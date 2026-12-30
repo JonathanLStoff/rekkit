@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: fake-player check for the imperfect stone
+# blood_rust: fake-player check for the imperfect stone
 
 Java returns false for SpellHelper.isFakePlayer; the glue has no fake-player counterpart yet.

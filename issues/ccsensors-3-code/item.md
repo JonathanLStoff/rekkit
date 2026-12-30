@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@ccsensors-2-scaffold']
 ---
 
-# ccsensors: 3 Code
+# ccrustsensors: 3 Code
 
 ## Description
 

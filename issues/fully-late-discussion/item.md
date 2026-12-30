@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative fractured_bone
+# blood_rust: creative fractured_bone
 
 ## Description
 

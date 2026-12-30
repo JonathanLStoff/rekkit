@@ -6,13 +6,13 @@ status: open
 priority: normal
 epic: charging-bench
 labels:
-- mod:charging_bench
+- mod:charging_rustbench
 - step:3
 - story
 blocked_by: ['@charging-bench-2-2']
 ---
 
-# charging_bench: 3 Code
+# charging_rustbench: 3 Code
 
 ## Description
 

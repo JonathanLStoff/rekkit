@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item chemical_minecart
+# rustbm: item chemical_minecart
 
 ## Description
 

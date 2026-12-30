@@ -15,9 +15,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Contract of machine_modules, disabled_modules, magic_module
+# ccrustsensors: Contract of machine_modules, disabled_modules, magic_module
 
-machine_modules.json, disabled_modules.json, magic_module.json in planning/mods/ccsensors.contract/ are already written by the spec pass and never played. Check each against the spec, scenario by scenario, and correct what is wrong; add nothing for show. One scenario for each other mod, with that mod in `with`. Keys and block ids are in 2.6; a value 9.2 calls `none` is not tested. Whether the Magic card is ported at all is Q8. Q1, Q3, Q4 and Q7 to Q10 are not decided: test none of them. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: make contract-check MOD=ccsensors OWNER=test-smith has nothing against them and every outlined attribute has a scenario.
+machine_modules.json, disabled_modules.json, magic_module.json in planning/mods/ccsensors.contract/ are already written by the spec pass and never played. Check each against the spec, scenario by scenario, and correct what is wrong; add nothing for show. One scenario for each other mod, with that mod in `with`. Keys and block ids are in 2.6; a value 9.2 calls `none` is not tested. Whether the Magic card is ported at all is Q8. Q1, Q3, Q4 and Q7 to Q10 are not decided: test none of them. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: make contract-check MOD=ccrustsensors OWNER=test-smith has nothing against them and every outlined attribute has a scenario.
 
 Size: ~90k tokens.
 Covers: machine_modules, disabled_modules, magic_module
@@ -28,7 +28,7 @@ Files: planning/mods/ccsensors.contract/machine_modules.json, planning/mods/ccse
 
 ### 2026-12-30T00:16:31Z · @test-smith
 
-[test-smith] done: machine_modules 7 scenarios corrected, disabled_modules 1 corrected, magic_module 1 corrected, magic_sensor_card 1 level-2 written. make contract-check MOD=ccsensors: 0 problems. No scenario was played in a game.
+[test-smith] done: machine_modules 7 scenarios corrected, disabled_modules 1 corrected, magic_module 1 corrected, magic_sensor_card 1 level-2 written. make contract-check MOD=ccrustsensors: 0 problems. No scenario was played in a game.
 Files: planning/mods/ccsensors.contract/machine_modules.json, planning/mods/ccsensors.contract/disabled_modules.json, planning/mods/ccsensors.contract/magic_module.json, planning/mods/ccsensors.contract/magic_sensor_card.json
 Fixed: (1) engines and condenser checked label =true several times in a row, so a later check could pass on the earlier label; each check now has its own word. (2) Checks a constant would pass now read values the scenario sets: tank 5000 mB, batbox 20000 EU next to an mfe (tiers 1 and 2), reactor heat 3000 with 2 chambers, battery box stored 3000, cpu stopped/8192 then running/16384 with one ram_module, condenser scaled_energy 12345. (3) disabled_modules used /item replace, which bypasses the slot; the Java refuses only in SlotComputerSensor#a, so it now clicks the cards into the screen slot, with the World card as the control.
 Other mods' ids, all confirmed present as blockstates or block files and listed in each scenario's needs: buildrust:engine_wood/engine_stone/engine_iron/tank; inrustrialcraft_2:batbox/mfe/nuclear_reactor/reactor_chamber; rustpower_2:cpu/ram_module/battery_box; equivalent_rust_2:energy_condenser. None missing.
@@ -44,4 +44,4 @@ The brief's cargo test and e2e commands were not run, as ordered.
 
 ### 2026-12-30T00:16:31Z · @conductor
 
-machine_modules 7 scenarios corrected, disabled_modules 1 corrected, magic_module 1 corrected, magic_sensor_card 1 level-2 written. make contract-check MOD=ccsensors: 0 problems. No scenario was playe
+machine_modules 7 scenarios corrected, disabled_modules 1 corrected, magic_module 1 corrected, magic_sensor_card 1 level-2 written. make contract-check MOD=ccrustsensors: 0 problems. No scenario was playe

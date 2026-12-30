@@ -8,9 +8,9 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: turret_seat entity has no covering ticket
+# rustbm: turret_seat entity has no covering ticket
 
-make fleet-tickets MOD=icbm CHECK=1 reports that the entity turret_seat is in no ticket's covers; the owning slice (sentry_turrets) must list it.
+make fleet-tickets MOD=rustbm CHECK=1 reports that the entity turret_seat is in no ticket's covers; the owning slice (sentry_turrets) must list it.
 
 ## Resolution
 

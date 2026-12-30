@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item bound_shovel
+# blood_rust: assets for item bound_shovel
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness rune_of_superior_capacity
+# blood_rust: harness rune_of_superior_capacity
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item lava_sigil
+# blood_rust: item lava_sigil
 
 ## Description
 

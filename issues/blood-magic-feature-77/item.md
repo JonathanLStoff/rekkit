@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature summoning
+# blood_rust: feature summoning
 
 ## Description
 

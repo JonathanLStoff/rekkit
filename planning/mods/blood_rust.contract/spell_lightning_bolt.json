@@ -1,0 +1,676 @@
+{
+  "id": "spell_lightning_bolt",
+  "name": "Lightning Bolt",
+  "java": "SpellLightningBolt",
+  "for": [
+    "spell_table"
+  ],
+  "notes": "cost checked on ranged use only; the other paradigms need a sneak cycle step that the contract vocabulary does not have (UNTESTED)",
+  "scenarios": [
+    {
+      "name": "spell_lightning_bolt ranged: effect and LP cost 150 (owner check fixed: the original's inverted check casts nothing)",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_lightning_bolt: energy use 75 / 200 / 700 / 700"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:skeleton_skull"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:glowstone_dust",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item_display,limit=1,nbt={item:{components:{\"minecraft:item_model\":\"blood_rust:projectile_lightning\"}}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 150"
+        }
+      ],
+      "notes": "Energy 2x: the spell draws once (spell_lightning_bolt castSpell), TEHomHeart.castSpell returns the same energy for the caller (TEHomHeart.java:34-54); the second draw is the caller's, not read. Projectile count from the Java's ranged method."
+    },
+    {
+      "name": "spell_lightning_bolt melee: LP cost 400 (cost only; effect open)",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_lightning_bolt: energy use 75 / 200 / 700 / 700"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:wither_skeleton_skull"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:glowstone_dust",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 400"
+        }
+      ],
+      "notes": "Melee effect not read in the Java this pass: cost only, its effect stays open."
+    },
+    {
+      "name": "spell_lightning_bolt defensive: effect and LP cost 1400 (owner check fixed: the original's inverted check casts nothing)",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_lightning_bolt: energy use 75 / 200 / 700 / 700",
+        "spell_lightning_bolt: defensive use strikes five lightning bolts within 32 blocks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:zombie_head"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:glowstone_dust",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "kill @e[type=minecraft:mooshroom,distance=..64]"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-28 ~ ~-28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-28 ~ ~-21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-28 ~ ~-14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-28 ~ ~-7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-28 ~ ~0 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-28 ~ ~7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-28 ~ ~14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-28 ~ ~21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-28 ~ ~28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-21 ~ ~-28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-21 ~ ~-21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-21 ~ ~-14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-21 ~ ~-7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-21 ~ ~0 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-21 ~ ~7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-21 ~ ~14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-21 ~ ~21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-21 ~ ~28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-14 ~ ~-28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-14 ~ ~-21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-14 ~ ~-14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-14 ~ ~-7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-14 ~ ~0 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-14 ~ ~7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-14 ~ ~14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-14 ~ ~21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-14 ~ ~28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-7 ~ ~-28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-7 ~ ~-21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-7 ~ ~-14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-7 ~ ~-7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-7 ~ ~0 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-7 ~ ~7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-7 ~ ~14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-7 ~ ~21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~-7 ~ ~28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~0 ~ ~-28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~0 ~ ~-21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~0 ~ ~-14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~0 ~ ~-7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~0 ~ ~0 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~0 ~ ~7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~0 ~ ~14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~0 ~ ~21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~0 ~ ~28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~7 ~ ~-28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~7 ~ ~-21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~7 ~ ~-14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~7 ~ ~-7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~7 ~ ~0 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~7 ~ ~7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~7 ~ ~14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~7 ~ ~21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~7 ~ ~28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~14 ~ ~-28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~14 ~ ~-21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~14 ~ ~-14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~14 ~ ~-7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~14 ~ ~0 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~14 ~ ~7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~14 ~ ~14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~14 ~ ~21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~14 ~ ~28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~21 ~ ~-28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~21 ~ ~-21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~21 ~ ~-14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~21 ~ ~-7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~21 ~ ~0 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~21 ~ ~7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~21 ~ ~14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~21 ~ ~21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~21 ~ ~28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~28 ~ ~-28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~28 ~ ~-21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~28 ~ ~-14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~28 ~ ~-7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~28 ~ ~0 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~28 ~ ~7 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~28 ~ ~14 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~28 ~ ~21 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "command": "summon minecraft:mooshroom ~28 ~ ~28 {NoAI:1b,NoGravity:1b,Type:\"red\"}"
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:mooshroom,limit=1,nbt={Type:\"brown\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:mooshroom,distance=..64]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 1400"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "name": "spell_lightning_bolt environmental: LP cost 1400 (cast draws twice) (owner check fixed: the original's inverted check casts nothing)",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_lightning_bolt: energy use 75 / 200 / 700 / 700"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:creeper_head"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:glowstone_dust",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 1400"
+        }
+      ],
+      "notes": " Cost only: the effect is not checked this pass."
+    }
+  ]
+}

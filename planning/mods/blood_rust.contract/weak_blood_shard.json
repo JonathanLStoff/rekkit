@@ -1,0 +1,191 @@
+{
+  "id": "weak_blood_shard",
+  "name": "Weak Blood Shard",
+  "java": "BloodShard",
+  "sprite": "textures/items/WeakBloodShard.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "",
+  "attributes": [
+    "L2: max stack 64",
+    "L2: sprite WeakBloodShard",
+    "L3: a non-animal killed by a player while under Weakness III drops one half of the time"
+  ],
+  "scenarios": [
+    {
+      "name": "weak_blood_shard holds 64 to a slot",
+      "level": 2,
+      "covers": [
+        "max stack 64"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:weak_blood_shard",
+          "count": 64
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:weak_blood_shard",
+            "==64"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "weak_blood_shard: max stack 64 [b]",
+      "level": 2,
+      "covers": [
+        "max stack 64"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:weak_blood_shard",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:weak_blood_shard",
+            "==64"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "blood_rust:weak_blood_shard",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "weak_blood_shard: sprite WeakBloodShard",
+      "level": 2,
+      "covers": [
+        "sprite WeakBloodShard"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:weak_blood_shard",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_blood_shard"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "weak_blood_shard L3 dropped by weakened husks a player kills",
+      "level": 3,
+      "covers": [
+        "a non-animal killed by a player while under Weakness III drops one half of the time"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule minecraft:mob_drops true"
+        },
+        {
+          "command": "execute at @s run summon minecraft:husk ~1 ~ ~3 {NoAI:1b}"
+        },
+        {
+          "command": "execute at @s run summon minecraft:husk ~1 ~ ~3 {NoAI:1b}"
+        },
+        {
+          "command": "execute at @s run summon minecraft:husk ~1 ~ ~3 {NoAI:1b}"
+        },
+        {
+          "command": "execute at @s run summon minecraft:husk ~1 ~ ~3 {NoAI:1b}"
+        },
+        {
+          "command": "execute at @s run summon minecraft:husk ~1 ~ ~3 {NoAI:1b}"
+        },
+        {
+          "command": "execute at @s run summon minecraft:husk ~1 ~ ~3 {NoAI:1b}"
+        },
+        {
+          "command": "execute at @s run summon minecraft:husk ~1 ~ ~3 {NoAI:1b}"
+        },
+        {
+          "command": "execute at @s run summon minecraft:husk ~1 ~ ~3 {NoAI:1b}"
+        },
+        {
+          "command": "execute at @s run summon minecraft:husk ~1 ~ ~3 {NoAI:1b}"
+        },
+        {
+          "command": "execute at @s run summon minecraft:husk ~1 ~ ~3 {NoAI:1b}"
+        },
+        {
+          "command": "execute at @s run summon minecraft:husk ~1 ~ ~3 {NoAI:1b}"
+        },
+        {
+          "command": "execute at @s run summon minecraft:husk ~1 ~ ~3 {NoAI:1b}"
+        },
+        {
+          "command": "execute at @s run summon minecraft:husk ~1 ~ ~3 {NoAI:1b}"
+        },
+        {
+          "command": "execute at @s run summon minecraft:husk ~1 ~ ~3 {NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "effect give @e[type=minecraft:husk,distance=..12] minecraft:weakness 60 2"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute as @e[type=minecraft:husk,distance=..12] run damage @s 100 minecraft:player_attack by @p"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..12,nbt={Item:{id:\"blood_rust:weak_blood_shard\"}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    }
+  ]
+}

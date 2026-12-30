@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative repulsive_grenade
+# rustbm: creative repulsive_grenade
 
 ## Description
 

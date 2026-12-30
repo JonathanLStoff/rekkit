@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness endothermic_explosives
+# rustbm: harness endothermic_explosives
 
 ## Description
 

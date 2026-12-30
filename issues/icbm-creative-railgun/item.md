@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative railgun
+# rustbm: creative railgun
 
 ## Description
 

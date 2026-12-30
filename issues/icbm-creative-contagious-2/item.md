@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative contagious_minecart
+# rustbm: creative contagious_minecart
 
 ## Description
 

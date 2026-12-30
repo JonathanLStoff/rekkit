@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-contracts-missiles', '@icbm-contracts-missiles-2', '@icbm-blast-core']
 ---
 
-# icbm: Light beam render and blast render glue
+# rustbm: Light beam render and blast render glue
 
 Draw the light beam column in the kind's colour, blend SRC_ALPHA ONE, no lighting. Done: contract-check clean for light_beam; its level 3 scenario passes.
 

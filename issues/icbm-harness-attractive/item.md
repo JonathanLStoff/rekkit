@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness attractive_explosives
+# rustbm: harness attractive_explosives
 
 ## Description
 

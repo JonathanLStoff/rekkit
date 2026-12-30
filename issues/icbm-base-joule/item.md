@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-registry-ic2']
 ---
 
-# icbm: Base: joule stores and item charge over EuStorage
+# rustbm: Base: joule stores and item charge over EuStorage
 
 Pure joule rules in src/electric.rs: a store with capacity, clamp to [0, max], voltage (120 V default), per-tick intake of watts as joules, the request (room left), over-voltage explosion (power 1.5, smoking, blocks broken) when voltage sensitive, the wattBuffer of two ticks, disabled ticks (set, not added, not saved). Item side in glue/electric.rs over rekkit_core::energy::EuStorage and rekkit_hooks::eu: capacity and transfer in joules converted by IC2_RATIO 40.0 J per EU; the charge bar is durability 100 - percent; the tooltip colours (dark red at or below a third, dark green above two thirds, gold otherwise) and the creative pair (uncharged, full). Keep the onCreated no-op. Done: make contract-check clean for the stores it names; their level 3 and 5 scenarios pass (joules saved as "joules" in NBT; item tag "electricity"). Read further only if the spec leaves a doubt: TileEntityElectricityRunnable#g, TileEntityElectricityRunnable#onReceive, TileEntityDisableable#g, ItemElectric#setJoules, ItemElectric#getJoules, ItemElectric#onReceive, ItemElectric#a.
 

@@ -10,7 +10,7 @@ labels:
 - role:hook-engineer
 ---
 
-# icbm: Minecart placement in game
+# rustbm: Minecart placement in game
 
 ## Description
 

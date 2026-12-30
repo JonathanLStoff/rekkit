@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block unstable_spell_empowerer
+# blood_rust: block unstable_spell_empowerer
 
 ## Description
 

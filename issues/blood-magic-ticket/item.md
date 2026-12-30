@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-5
 ---
 
-# blood_magic: ticket paths content/data/recipes/plain_a.json are wrong
+# blood_rust: ticket paths content/data/recipes/plain_a.json are wrong
 
 Recipes load from data/blood_magic/recipe/<name>.json.

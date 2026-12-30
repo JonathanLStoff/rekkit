@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: rocket_launcher contract lacks sprite and max_stack; read them from its Java (RItFaSheQi model, no icon index)
+# rustbm: rocket_launcher contract lacks sprite and max_stack; read them from its Java (RItFaSheQi model, no icon index)
 
 Contract check needs sprite and max_stack; both are left out

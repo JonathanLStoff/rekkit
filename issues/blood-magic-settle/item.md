@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: settle the stored-position reply text for Complex Spell Crystal and Blank Spell
+# blood_rust: settle the stored-position reply text for Complex Spell Crystal and Blank Spell
 
 store scenarios use expect_message '(?i)stor' as a placeholder.

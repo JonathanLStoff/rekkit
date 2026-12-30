@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative redpower_sensor_card
+# ccrustsensors: creative redpower_sensor_card
 
 ## Description
 

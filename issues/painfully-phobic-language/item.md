@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item dynamic_mace
+# blood_rust: assets for item dynamic_mace
 
 ## Description
 

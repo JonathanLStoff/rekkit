@@ -10,7 +10,7 @@ labels:
 - role:test-smith
 ---
 
-# icbm: Contracts of spikes, camouflage, glass plate and detector, in game
+# rustbm: Contracts of spikes, camouflage, glass plate and detector, in game
 
 ## Description
 

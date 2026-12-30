@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: fire grunts are not fire immune
+# blood_rust: fire grunts are not fire immune
 
 Java EntityMinorDemonGruntFire and GuardianFire set the fire-immune flag. Port: stats.rs grunt() sets fire_immune false for both

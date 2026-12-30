@@ -12,7 +12,7 @@ labels:
 closed: 2026-12-28
 ---
 
-# icbm: 1 Spec
+# rustbm: 1 Spec
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: order of matching layouts in activate
+# blood_rust: order of matching layouts in activate
 
 activate takes the first registry line whose layout is valid, while Rituals#checkValidRitual iterates a map (not read). If two layouts can match together, the chosen ritual may differ from the original.

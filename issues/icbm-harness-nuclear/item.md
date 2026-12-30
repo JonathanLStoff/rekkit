@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness nuclear_explosives
+# rustbm: harness nuclear_explosives
 
 ## Description
 

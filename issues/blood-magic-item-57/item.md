@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item sigil_of_the_green_grove
+# blood_rust: item sigil_of_the_green_grove
 
 ## Description
 

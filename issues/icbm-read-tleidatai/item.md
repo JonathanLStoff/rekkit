@@ -7,6 +7,6 @@ priority: normal
 epic: achingly-humdrum-wall
 ---
 
-# icbm: read TLeiDaTai peripheral API (callMethod, getMethodNames, attach, detach)
+# rustbm: read TLeiDaTai peripheral API (callMethod, getMethodNames, attach, detach)
 
 The radar station exposes a computer-peripheral API (lines 309-368) that no ticket covers; decide whether the port keeps it.

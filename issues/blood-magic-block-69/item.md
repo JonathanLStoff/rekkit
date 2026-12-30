@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block incense_crucible
+# blood_rust: block incense_crucible
 
 ## Description
 

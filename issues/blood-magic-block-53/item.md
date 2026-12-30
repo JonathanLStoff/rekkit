@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block ice_maker
+# blood_rust: block ice_maker
 
 ## Description
 

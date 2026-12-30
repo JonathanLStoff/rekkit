@@ -12,7 +12,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# icbm spec slice: carriers
+# rustbm spec slice: carriers
 
 Part mode on the slice carriers: files in target/fleet/parts/icbm_slices/carriers.txt, brief in target/fleet/prompts/icbm-slice.md
 
@@ -28,7 +28,7 @@ Counts: 23 blocks (22 <kind>_explosives + s_mine), 20 items (7 grenades, 13 mine
 
 [spec-writer] done: Carriers correction pass: unsure names resolved from names.tsv, blasts_big open questions answered into their sections, 23-row kinds table, protection flags section, protection.rs added to carriers-registry.
 Files: planning/mods/icbm.parts/carriers.md, planning/mods/icbm.parts/blasts_big.md, planning/mods/icbm.tickets/carriers.json
-carriers.features.json had no unsure marks, unchanged. JSON validated. Corrections: endothermic getRadius is 40 (field radius 5 drives blocks), ExTaiYang2 50, antimatter 40 and energy 1000000; shiBaoHu flags are ICBMFlags ban_icbm/explosive/grenade/missile/minecart plus per-kind ban_<name>. fleet-tickets CHECK reports one problem outside this slice: sentry_platform-screens and sentry_turrets-ammo both edit mods/icbm/hooks/src/glue/sentry/ammo.rs with no order. Open question left in blasts_big: shiBaoHu tick check, entity flags readSpawnData, getBlockMaterial isSolid, init bodies.
+carriers.features.json had no unsure marks, unchanged. JSON validated. Corrections: endothermic getRadius is 40 (field radius 5 drives blocks), ExTaiYang2 50, antimatter 40 and energy 1000000; shiBaoHu flags are RustBMFlags ban_icbm/explosive/grenade/missile/minecart plus per-kind ban_<name>. fleet-tickets CHECK reports one problem outside this slice: sentry_platform-screens and sentry_turrets-ammo both edit mods/icbm/hooks/src/glue/sentry/ammo.rs with no order. Open question left in blasts_big: shiBaoHu tick check, entity flags readSpawnData, getBlockMaterial isSolid, init bodies.
 
 ## Resolution
 

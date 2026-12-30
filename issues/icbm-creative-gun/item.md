@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative gun_turret
+# rustbm: creative gun_turret
 
 ## Description
 

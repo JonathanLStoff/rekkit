@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block efficiency_rune
+# blood_rust: assets for block efficiency_rune
 
 ## Description
 

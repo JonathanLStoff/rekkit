@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item awakened_activation_crystal
+# blood_rust: item awakened_activation_crystal
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness poison_spikes
+# rustbm: harness poison_spikes
 
 ## Description
 

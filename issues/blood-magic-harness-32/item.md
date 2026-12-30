@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness tool_forger
+# blood_rust: harness tool_forger
 
 ## Description
 

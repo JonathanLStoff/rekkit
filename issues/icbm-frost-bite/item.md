@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: Frost Bite kills below 3 hearts
+# rustbm: Frost Bite kills below 3 hearts
 
 PDongShang sets damage 999999999 when health is under 6 half-hearts. This is the Java's design, but it is an unusually strong rule; a human should confirm it is intended.
 

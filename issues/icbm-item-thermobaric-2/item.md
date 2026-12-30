@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item thermobaric_missile
+# rustbm: item thermobaric_missile
 
 ## Description
 

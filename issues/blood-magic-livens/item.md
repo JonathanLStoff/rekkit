@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: livens icon colour
+# blood_rust: livens icon colour
 
 The original tints livens blue and viridis green; the port's livens icon is a green sprig, close to viridis.

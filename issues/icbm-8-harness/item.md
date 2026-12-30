@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@icbm-7-recheck']
 ---
 
-# icbm: 8 Harness
+# rustbm: 8 Harness
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: play the scenarios of the five air-2 sigils
+# blood_rust: play the scenarios of the five air-2 sigils
 
 None were played; workers may not run games.

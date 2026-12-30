@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block bloodstone_brick
+# blood_rust: assets for block bloodstone_brick
 
 ## Description
 

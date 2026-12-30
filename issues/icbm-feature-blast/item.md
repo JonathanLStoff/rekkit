@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_condensed
+# rustbm: feature blast_condensed
 
 ## Description
 

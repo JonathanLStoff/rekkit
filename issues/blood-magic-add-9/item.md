@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: add sheathed_item.png to the asset ledger
+# blood_rust: add sheathed_item.png to the asset ledger
 
 contract-check shows 4 problems until planning/replaced-assets.json lists it.

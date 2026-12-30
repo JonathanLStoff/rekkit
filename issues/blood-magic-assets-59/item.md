@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block alchemy_relay
+# blood_rust: assets for block alchemy_relay
 
 ## Description
 

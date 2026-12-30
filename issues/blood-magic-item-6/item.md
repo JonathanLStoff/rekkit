@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item transcendent_blood_orb
+# blood_rust: item transcendent_blood_orb
 
 ## Description
 

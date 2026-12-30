@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item antimatter_bullet
+# rustbm: item antimatter_bullet
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block demon_portal
+# blood_rust: block demon_portal
 
 ## Description
 

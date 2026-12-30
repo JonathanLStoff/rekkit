@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item offensa
+# blood_rust: assets for item offensa
 
 ## Description
 

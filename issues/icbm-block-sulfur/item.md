@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block sulfur_ore
+# rustbm: block sulfur_ore
 
 ## Description
 

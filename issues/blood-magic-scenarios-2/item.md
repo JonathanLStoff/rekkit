@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: scenarios for the creative knife, Soul Fray 20 LP and the dagger's refusals
+# blood_rust: scenarios for the creative knife, Soul Fray 20 LP and the dagger's refusals
 
 no contract scenario covers them

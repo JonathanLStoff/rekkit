@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative purple_transmitter_card
+# ccrustsensors: creative purple_transmitter_card
 
 ## Description
 

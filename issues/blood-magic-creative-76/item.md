@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative energy_blaster
+# blood_rust: creative energy_blaster
 
 ## Description
 

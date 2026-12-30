@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: play the scenarios changed by blood-magic-acts (Push/Ignite/Fling/Drowning acts, shared tick budget, Boost, Heavy Heart, Reciprocation, Flame Cloak, Projectile Protection, Planar Binding)
+# blood_rust: play the scenarios changed by blood-magic-acts (Push/Ignite/Fling/Drowning acts, shared tick budget, Boost, Heavy Heart, Reciprocation, Flame Cloak, Projectile Protection, Planar Binding)
 
 never played

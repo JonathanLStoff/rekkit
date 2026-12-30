@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item antidote
+# rustbm: item antidote
 
 ## Description
 

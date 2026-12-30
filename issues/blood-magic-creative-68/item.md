@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative stability_glyph
+# blood_rust: creative stability_glyph
 
 ## Description
 

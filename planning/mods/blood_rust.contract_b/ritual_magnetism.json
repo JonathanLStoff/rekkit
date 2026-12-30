@@ -1,0 +1,1298 @@
+{
+  "id": "ritual_magnetism",
+  "name": "Ritual of Magnetism",
+  "for": [
+    "master_ritual_stone"
+  ],
+  "java": "RitualEffectMagnetic.java:31-48,64-152,191-197",
+  "key": "AW009Magnetism",
+  "crystal": 1,
+  "activation_lp": 5000,
+  "refresh_lp": 50,
+  "layout": [
+    [
+      1,
+      0,
+      1,
+      3
+    ],
+    [
+      1,
+      0,
+      -1,
+      3
+    ],
+    [
+      -1,
+      0,
+      1,
+      3
+    ],
+    [
+      -1,
+      0,
+      -1,
+      3
+    ],
+    [
+      2,
+      1,
+      0,
+      3
+    ],
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      -2,
+      1,
+      0,
+      3
+    ],
+    [
+      0,
+      1,
+      -2,
+      3
+    ],
+    [
+      2,
+      1,
+      2,
+      4
+    ],
+    [
+      2,
+      1,
+      -2,
+      4
+    ],
+    [
+      -2,
+      1,
+      2,
+      4
+    ],
+    [
+      -2,
+      1,
+      -2,
+      4
+    ],
+    [
+      2,
+      2,
+      0,
+      2
+    ],
+    [
+      0,
+      2,
+      2,
+      2
+    ],
+    [
+      -2,
+      2,
+      0,
+      2
+    ],
+    [
+      0,
+      2,
+      -2,
+      2
+    ]
+  ],
+  "notes": "Every 40 ticks (potentia 10) (:72). First air of the 3x3 at y+1..y+3 (:84-97) swaps with the next ore, 50 LP (:118-136). Radius 3, terrae 7, orbisTerrae 12, both 31 (:191-197). Quirk: a new cursor starts at i=0,k=0, y-1 (:101-108), so offsets with negative x in the first layer are never scanned. Cursor steps one layer down when a layer is done (:146-147). Player stands on the floor 3 north (layout stones at z-2).",
+  "attributes": [
+    "L2: starts from its 16-stone layout for 5000 LP with a level 1 activation crystal",
+    "L3: Swaps the next ore found in a radius (set by terrae and orbis terrae, not read) from y-1 into an empty slot in the 3x3 at y+1..y+3 via BlockTeleposer; refresh per swap; cursor saved per ritual."
+  ],
+  "scenarios": [
+    {
+      "name": "ritual_magnetism: starts for exactly 5000 LP",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 2,
+      "covers": [
+        "ritual_magnetism: starts from its 16-stone layout for 5000 LP with a level 1 activation crystal"
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              2,
+              1,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              1,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              1,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              1,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              2,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              2,
+              3,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              -1,
+              2,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              2,
+              -1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              2,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              3,
+              2,
+              -1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              2,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              2,
+              -1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              3,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              -1,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              1,
+              1,
+              "blood_rust:master_ritual_stone"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 5000"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -2
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "Active:\\s*1b"
+          ]
+        },
+        {
+          "expect_value": "$before == 5000"
+        },
+        {
+          "expect_value": "$after == 0"
+        }
+      ]
+    },
+    {
+      "name": "ritual_magnetism: one LP short is refused",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 2,
+      "covers": [
+        "ritual_magnetism: starts from its 16-stone layout for 5000 LP with a level 1 activation crystal"
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              2,
+              1,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              1,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              1,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              1,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              2,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              2,
+              3,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              -1,
+              2,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              2,
+              -1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              2,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              3,
+              2,
+              -1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              2,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              2,
+              -1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              3,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              -1,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              1,
+              1,
+              "blood_rust:master_ritual_stone"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 4999"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -2
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "Active:\\s*0b"
+          ]
+        },
+        {
+          "expect_value": "$before == $after"
+        }
+      ]
+    },
+    {
+      "name": "ritual_magnetism: one stone missing is refused",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 2,
+      "covers": [
+        "ritual_magnetism: starts from its 16-stone layout for 5000 LP with a level 1 activation crystal"
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              2,
+              1,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              1,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              1,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              1,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              2,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              2,
+              3,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              -1,
+              2,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              2,
+              -1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              2,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              3,
+              2,
+              -1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              2,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              2,
+              -1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              3,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              -1,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              1,
+              1,
+              "blood_rust:master_ritual_stone"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 5000"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -2
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "Active:\\s*0b"
+          ]
+        },
+        {
+          "expect_value": "$before == $after"
+        }
+      ]
+    },
+    {
+      "name": "ritual_magnetism: pulls the ore below into the first free cell for 50 LP",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 3,
+      "covers": [
+        "ritual_magnetism: Swaps the next ore found in a radius (set by terrae and orbis terrae, not read) from y-1 into an empty slot in the 3x3 at y+1..y+3 via BlockTeleposer; refresh per swap; cursor saved per ritual."
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:iron_ore"
+          ]
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              2,
+              1,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              1,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              1,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              1,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              2,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              2,
+              3,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              -1,
+              2,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              2,
+              -1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              2,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              3,
+              2,
+              -1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              2,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              2,
+              -1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              3,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              -1,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              1,
+              1,
+              "blood_rust:master_ritual_stone"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 6000"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -2
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 90
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "iron_ore"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "end",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$end == 950"
+        }
+      ]
+    },
+    {
+      "name": "ritual_magnetism: skips ore at negative x in the first layer",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 3,
+      "covers": [
+        "ritual_magnetism: Swaps the next ore found in a radius (set by terrae and orbis terrae, not read) from y-1 into an empty slot in the 3x3 at y+1..y+3 via BlockTeleposer; refresh per swap; cursor saved per ritual."
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:iron_ore"
+          ]
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              2,
+              1,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              1,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              1,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              1,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              2,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              2,
+              3,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              -1,
+              2,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              2,
+              -1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              2,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              3,
+              2,
+              -1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              2,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              2,
+              -1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              3,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              -1,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              1,
+              1,
+              "blood_rust:master_ritual_stone"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 6000"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -2
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 90
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "iron_ore"
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "end",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$end == 1000"
+        }
+      ]
+    },
+    {
+      "name": "ritual_magnetism: terrae reaches ore 5 out",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 3,
+      "covers": [
+        "ritual_magnetism: Swaps the next ore found in a radius (set by terrae and orbis terrae, not read) from y-1 into an empty slot in the 3x3 at y+1..y+3 via BlockTeleposer; refresh per swap; cursor saved per ritual."
+      ],
+      "area": [
+        12,
+        12
+      ],
+      "steps": [
+        {
+          "setblock": [
+            8,
+            0,
+            3,
+            "minecraft:iron_ore"
+          ]
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              4,
+              1,
+              4,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              4,
+              1,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              1,
+              4,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              1,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              5,
+              2,
+              3,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              2,
+              5,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              2,
+              3,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              2,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              5,
+              2,
+              5,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              5,
+              2,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              2,
+              5,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              2,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              5,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              3,
+              3,
+              5,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              3,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              3,
+              1,
+              3,
+              "blood_rust:master_ritual_stone{reagentTanks:[{Reagent:\"terrae\",amount:1000,capacity:16000}]}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 6000"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 90
+        },
+        {
+          "expect_block": [
+            2,
+            2,
+            2,
+            "iron_ore"
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "end",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$end == 950"
+        }
+      ]
+    }
+  ]
+}

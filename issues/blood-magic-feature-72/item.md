@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature binding_explosion
+# blood_rust: feature binding_explosion
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative alchemic_cleanser
+# blood_rust: creative alchemic_cleanser
 
 ## Description
 

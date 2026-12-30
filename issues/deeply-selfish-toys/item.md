@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative obsidian_brace
+# blood_rust: creative obsidian_brace
 
 ## Description
 

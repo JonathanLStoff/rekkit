@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item fragmentation_missile
+# rustbm: assets for item fragmentation_missile
 
 ## Description
 

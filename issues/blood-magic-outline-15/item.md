@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic outline: elementals attack any nearby living thing
+# blood_rust outline: elementals attack any nearby living thing
 
 They target every living thing within about 10 blocks, except creative players; the outline's L4 names only players.

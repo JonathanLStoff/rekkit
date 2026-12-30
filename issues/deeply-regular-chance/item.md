@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item icy_core
+# blood_rust: item icy_core
 
 ## Description
 

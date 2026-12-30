@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative purpura
+# blood_rust: creative purpura
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: transparency not measured by any step
+# rustbm: transparency not measured by any step
 
 Glass plate and glass button are see-through by the attribute, but no step reads opacity.

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative demonic_slate
+# blood_rust: creative demonic_slate
 
 ## Description
 

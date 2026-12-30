@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block railgun
+# rustbm: assets for block railgun
 
 ## Description
 

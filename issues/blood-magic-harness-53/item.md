@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness ice_maker
+# blood_rust: harness ice_maker
 
 ## Description
 

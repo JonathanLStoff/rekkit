@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative earth_omega_boots
+# blood_rust: creative earth_omega_boots
 
 ## Description
 

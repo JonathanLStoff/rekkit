@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# ccsensors: feature sensor_network
+# ccrustsensors: feature sensor_network
 
 ## Description
 

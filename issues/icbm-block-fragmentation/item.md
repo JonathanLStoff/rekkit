@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block fragmentation_explosives
+# rustbm: block fragmentation_explosives
 
 ## Description
 

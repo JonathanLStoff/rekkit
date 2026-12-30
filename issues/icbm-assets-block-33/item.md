@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block launcher_platform_t2
+# rustbm: assets for block launcher_platform_t2
 
 ## Description
 

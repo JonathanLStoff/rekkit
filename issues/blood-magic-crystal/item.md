@@ -16,9 +16,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Crystal belljar
+# blood_rust: Crystal belljar
 
-BlockBelljar -> TEBellJar, which extends TEReagentConduit: 1 tank of 16000, 1 connection. Redstone output is 15 x amount / capacity. Done: L3 scenarios (redstone level by fill, single connection) pass. Done: make contract-check MOD=blood_magic clean for the covered ids; their L3 scenarios pass. Hooks check the blood_magic: namespace first.
+BlockBelljar -> TEBellJar, which extends TEReagentConduit: 1 tank of 16000, 1 connection. Redstone output is 15 x amount / capacity. Done: L3 scenarios (redstone level by fill, single connection) pass. Done: make contract-check MOD=blood_rust clean for the covered ids; their L3 scenarios pass. Hooks check the blood_rust: namespace first.
 
 Size: ~100k tokens.
 Covers: crystal_belljar

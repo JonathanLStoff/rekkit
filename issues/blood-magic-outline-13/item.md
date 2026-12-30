@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic outline: boulder_fist has no ranged attack
+# blood_rust outline: boulder_fist has no ranged attack
 
 The Java gives it melee and a leap only; the outline's L3 names a ranged boulder attack.

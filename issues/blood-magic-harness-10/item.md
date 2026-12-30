@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness efficiency_rune
+# blood_rust: harness efficiency_rune
 
 ## Description
 

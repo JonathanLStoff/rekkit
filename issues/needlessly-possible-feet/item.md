@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative combinational_catalyst
+# blood_rust: creative combinational_catalyst
 
 ## Description
 

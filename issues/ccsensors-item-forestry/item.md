@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# ccsensors: item forestry_sensor_card
+# ccrustsensors: item forestry_sensor_card
 
 ## Description
 

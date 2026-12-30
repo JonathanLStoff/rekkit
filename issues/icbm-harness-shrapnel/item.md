@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness shrapnel_explosives
+# rustbm: harness shrapnel_explosives
 
 ## Description
 

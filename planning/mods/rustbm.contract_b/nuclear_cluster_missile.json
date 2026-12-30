@@ -1,0 +1,64 @@
+{
+  "id": "nuclear_cluster_missile",
+  "name": "Nuclear cluster missile",
+  "java": "rustbm/zhapin/daodan/ItTeBieDaoDan.java (meta 3)",
+  "sprite": "rustbm/textures/items.png#32",
+  "max_stack": 1,
+  "durability": null,
+  "use": "not fired by the hand-held launcher; see attributes",
+  "attributes": [
+    "L1: special missile meta 3 (DaoDan list 103)",
+    "L4: crafted as rcp-nuclear-cluster-missile",
+    "L1: ItTeBieDaoDan meta 3 = DaoDan 103 (DYuanZiFenZhiDan)",
+    "L1: drawn with specialModels[2], which is the cluster texture (quirk kept)",
+    "L3: releases up to 4 nuclear children on descent, then vanishes silently",
+    "L5: the meta is saved with the item stack",
+    "L2: the hand-held launcher does not fire specials (meta 101..104 are not in its scan)",
+    "L7: a banned spot drops the missile back as this item"
+  ],
+  "scenarios": [
+    {
+      "name": "nuclear_cluster_missile: a charged launcher does not fire it",
+      "for": [
+        "nuclear_cluster_missile",
+        "rocket_launcher"
+      ],
+      "level": 2,
+      "covers": [
+        "L2: the hand-held launcher does not fire specials (meta 101..104 are not in its scan)"
+      ],
+      "steps": [
+        {
+          "give": "rustbm:rocket_launcher[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "give": "rustbm:nuclear_cluster_missile",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:rocket_launcher"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_missile",
+            "==0"
+          ],
+          "radius": 120
+        },
+        {
+          "expect_item": [
+            "rustbm:nuclear_cluster_missile",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

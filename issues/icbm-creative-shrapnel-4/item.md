@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative shrapnel_missile
+# rustbm: creative shrapnel_missile
 
 ## Description
 

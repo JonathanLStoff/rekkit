@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic fluid sigil: lang en_US name is blank in the Java
+# blood_rust fluid sigil: lang en_US name is blank in the Java
 
 the contract name is id-derived; the port's display name is a guess

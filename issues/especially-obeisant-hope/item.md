@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item melee_core
+# blood_rust: item melee_core
 
 ## Description
 

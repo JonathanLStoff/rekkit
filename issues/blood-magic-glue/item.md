@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: glue/network.rs and glue/reagent.rs have no add function
+# blood_rust: glue/network.rs and glue/reagent.rs have no add function
 
 Lp and Reagent acts are returned to the caller and nothing is saved until the owning ticket lands.

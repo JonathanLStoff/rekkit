@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item cluster_missile
+# rustbm: item cluster_missile
 
 ## Description
 

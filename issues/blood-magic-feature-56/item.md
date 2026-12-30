@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_veil_of_evil
+# blood_rust: feature ritual_veil_of_evil
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm contract rocket_launcher lacks sprite and max_stack
+# rustbm contract rocket_launcher lacks sprite and max_stack
 
 contract-check [contract] remaining, not from this bead

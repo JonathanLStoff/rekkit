@@ -16,9 +16,9 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# blood_magic: Custom potion effects: 17 potions and their event logic
+# blood_rust: Custom potion effects: 17 potions and their event logic
 
-The 17 custom potions. Ids come from the config defaults (Drowning 100, Flight 104, SoulFray 111; the rest are in BloodMagicConfiguration). The potion classes are empty beyond ctor and name, so the behaviour is in AlchemicalWizardryEventHooks: SoulFray clears curative items each tick and subtracts 0.25 x (1 + level) (line 156); Flight is checked at line 497 and applied by RitualEffectFlight for 600 ticks (with aether) or 20. Inhibit, Demon Cloak and Deaf are not read in the spec: read them. Effects are applied through Effect acts. The outline has no feature id for these potions: say so in follow_up. Done: L3 scenarios for SoulFray and Flight pass; the others are reported. Hooks check the blood_magic: namespace first.
+The 17 custom potions. Ids come from the config defaults (Drowning 100, Flight 104, SoulFray 111; the rest are in BloodMagicConfiguration). The potion classes are empty beyond ctor and name, so the behaviour is in AlchemicalWizardryEventHooks: SoulFray clears curative items each tick and subtracts 0.25 x (1 + level) (line 156); Flight is checked at line 497 and applied by RitualEffectFlight for 600 ticks (with aether) or 20. Inhibit, Demon Cloak and Deaf are not read in the spec: read them. Effects are applied through Effect acts. The outline has no feature id for these potions: say so in follow_up. Done: L3 scenarios for SoulFray and Flight pass; the others are reported. Hooks check the blood_rust: namespace first.
 
 Size: ~120k tokens.
 Read first: spec Custom potion effects (common/potion), Gap fills (spec-writer, alchemy-gaps pass), Custom potion details (ids, colour, icon, bad flag)

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block particle_generator
+# blood_rust: block particle_generator
 
 ## Description
 

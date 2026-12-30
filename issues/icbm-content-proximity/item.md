@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-content-glass', '@icbm-contracts-contraption', '@icbm-contracts-contraption-2']
 ---
 
-# icbm: Content: proximity detector, camouflage, signal disrupter (JSON)
+# rustbm: Content: proximity detector, camouflage, signal disrupter (JSON)
 
 Extend gen_contraption.py and contraption.json for the detector block, the camouflage block and the signal disrupter item (item stats: 25 V, 80000 J, stack size 1). No Rust. Done: the script runs and the JSON validates; contract-check is clean for these three ids.
 

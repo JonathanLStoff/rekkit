@@ -15,7 +15,7 @@ beads_id: rk-zzi
 blocked_by: ['@absolutely-strange-point']
 ---
 
-# ccsensors
+# ccrustsensors
 
 ## Beads import
 

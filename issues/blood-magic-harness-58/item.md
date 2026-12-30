@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness schematic_saver
+# blood_rust: harness schematic_saver
 
 ## Description
 

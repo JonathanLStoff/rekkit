@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: confirm the ports' potion ids against writer b's ritual scenarios
+# blood_rust: confirm the ports' potion ids against writer b's ritual scenarios
 
-the outline names no potion ids; the scenarios assume blood_magic:<snake_case name>
+the outline names no potion ids; the scenarios assume blood_rust:<snake_case name>

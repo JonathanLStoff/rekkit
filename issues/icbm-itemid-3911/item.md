@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: ItemID 3911 used twice
+# rustbm: ItemID 3911 used twice
 
 rocket_launcher (ItemID12) and minecart (ItemID15) both use 3911 in the Java; the port must use unique ids.
 

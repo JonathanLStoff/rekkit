@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative diamond_chip
+# ccrustsensors: creative diamond_chip
 
 ## Description
 

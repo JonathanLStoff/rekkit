@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness sonic_explosives
+# rustbm: harness sonic_explosives
 
 ## Description
 

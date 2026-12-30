@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item sigil_of_compression
+# blood_rust: assets for item sigil_of_compression
 
 ## Description
 

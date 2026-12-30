@@ -1,4 +1,4 @@
-//! What InrustrialCraft 2's machines and their add-ons (Advanced Machines) keep the same way: the
+//! What InrustrialCraft 2's machines and their add-ons (Advanced Rustchines) keep the same way: the
 //! energy a machine holds, the lists its machines work from and its explosion. EU only: RF and MJ
 //! are in `energy`.
 

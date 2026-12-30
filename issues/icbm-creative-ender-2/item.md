@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative ender_missile
+# rustbm: creative ender_missile
 
 ## Description
 

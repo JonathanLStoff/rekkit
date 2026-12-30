@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: omega pieces can be combined on an anvil
+# blood_rust: omega pieces can be combined on an anvil
 
 Java cancels for any BoundArmour, and OmegaArmour extends it. bound.rs anvil checks only the four bound ids.

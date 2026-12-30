@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item terrae
+# blood_rust: item terrae
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature orb_owner_binding
+# blood_rust: feature orb_owner_binding
 
 ## Description
 

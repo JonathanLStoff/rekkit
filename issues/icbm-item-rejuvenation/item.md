@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item rejuvenation_minecart
+# rustbm: item rejuvenation_minecart
 
 ## Description
 

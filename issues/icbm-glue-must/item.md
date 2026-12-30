@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: glue must leave the explosive's own entity out of the ender's bodies
+# rustbm: glue must leave the explosive's own entity out of the ender's bodies
 
 ExWan.doBaoZha pulls every lq entity except explosionSource; if the source is in the bodies list the explosive is pulled and sent to the End.

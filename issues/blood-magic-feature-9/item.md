@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature self_sacrifice_incense
+# blood_rust: feature self_sacrifice_incense
 
 ## Description
 

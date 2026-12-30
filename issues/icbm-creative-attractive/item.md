@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative attractive_explosives
+# rustbm: creative attractive_explosives
 
 ## Description
 

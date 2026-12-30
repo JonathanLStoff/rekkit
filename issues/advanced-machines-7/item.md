@@ -6,13 +6,13 @@ status: open
 priority: normal
 epic: advanced-machines
 labels:
-- mod:advanced_machines
+- mod:advanced_rustchines
 - step:7
 - story
 blocked_by: ['@advanced-machines-4', '@advanced-machines-6']
 ---
 
-# advanced_machines: 7 Recheck
+# advanced_rustchines: 7 Recheck
 
 ## Description
 

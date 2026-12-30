@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block exothermic_explosives
+# rustbm: block exothermic_explosives
 
 ## Description
 

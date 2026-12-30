@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness hypersonic_explosives
+# rustbm: harness hypersonic_explosives
 
 ## Description
 

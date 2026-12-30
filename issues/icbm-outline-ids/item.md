@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: outline ids not in the 32 (blast_* features in blasts_basic/waves/big, missile_flight, missile_launch, missile_protection, missile_chunk_loading, defuser) have no contract files
+# rustbm: outline ids not in the 32 (blast_* features in blasts_basic/waves/big, missile_flight, missile_launch, missile_protection, missile_chunk_loading, defuser) have no contract files
 
 Covered by other bead groups or not yet assigned; confirm the owner

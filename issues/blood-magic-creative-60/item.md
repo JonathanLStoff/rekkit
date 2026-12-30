@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative alchemic_calcinator
+# blood_rust: creative alchemic_calcinator
 
 ## Description
 

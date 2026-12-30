@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_full_stomach
+# blood_rust: feature ritual_full_stomach
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item output_spell_cable
+# blood_rust: item output_spell_cable
 
 ## Description
 

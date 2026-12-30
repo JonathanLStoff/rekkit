@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# ccsensors: item red_transmitter_card
+# ccrustsensors: item red_transmitter_card
 
 ## Description
 

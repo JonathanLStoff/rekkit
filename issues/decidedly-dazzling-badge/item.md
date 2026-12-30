@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item creative_activation_crystal
+# blood_rust: item creative_activation_crystal
 
 ## Description
 

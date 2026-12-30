@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness condensed_explosives
+# rustbm: harness condensed_explosives
 
 ## Description
 

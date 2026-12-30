@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_hypersonic
+# rustbm: feature blast_hypersonic
 
 ## Description
 

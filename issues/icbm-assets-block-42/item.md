@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block emp_tower
+# rustbm: assets for block emp_tower
 
 ## Description
 

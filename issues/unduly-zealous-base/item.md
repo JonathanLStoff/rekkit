@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative armour_inhibitor
+# blood_rust: creative armour_inhibitor
 
 ## Description
 

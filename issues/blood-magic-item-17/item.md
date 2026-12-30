@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item sacrificial_knife
+# blood_rust: item sacrificial_knife
 
 ## Description
 

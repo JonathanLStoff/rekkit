@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item ender_shard
+# blood_rust: item ender_shard
 
 ## Description
 

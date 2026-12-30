@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: fill impact bodies for the 16 element/modifier/paradigm keys
+# blood_rust: fill impact bodies for the 16 element/modifier/paradigm keys
 
 IMPACTS in spell/impact/mod.rs is empty, so every key returns no impact. Each lane adds its (element, modifier, paradigm) entry pointing at its stub body; the five quirk keys never get one.

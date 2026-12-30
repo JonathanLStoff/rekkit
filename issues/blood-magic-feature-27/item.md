@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature spell_effect_table
+# blood_rust: feature spell_effect_table
 
 ## Description
 

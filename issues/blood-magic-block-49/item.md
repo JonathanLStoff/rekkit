@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block offensive_spell_modifier
+# blood_rust: block offensive_spell_modifier
 
 ## Description
 

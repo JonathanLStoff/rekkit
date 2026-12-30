@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@blood-magic-2']
 ---
 
-# blood_magic: 3 Code
+# blood_rust: 3 Code
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: glass button press not registering in game
+# rustbm: glass button press not registering in game
 
 icn3/icn2: powered=false after look-at + right click; lamp beside never lit

@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@ccsensors-4-check', '@ccsensors-6-new']
 ---
 
-# ccsensors: 7 Recheck
+# ccrustsensors: 7 Recheck
 
 ## Description
 

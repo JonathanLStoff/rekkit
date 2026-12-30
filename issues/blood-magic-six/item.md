@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Six elemental inscription tools
+# blood_rust: Six elemental inscription tools
 
 Six inscription tools, ScribeTool with the element argument: water 1, fire 2, earth 3, dusk 5, dawn 6 (air's argument not read in the outline: check the Java). Each sets its element on the ritual stone as the Java does. Hook in ritual_items.rs. Done: make contract-check clean for the six ids; scenarios pass at their levels.
 

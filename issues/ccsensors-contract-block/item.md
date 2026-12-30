@@ -15,9 +15,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Contract of block_screens, sensornet_screen, settings
+# ccrustsensors: Contract of block_screens, sensornet_screen, settings
 
-settings.json in planning/mods/ccsensors.contract/ are already written by the spec pass and never played. Check each against the spec, scenario by scenario, and correct what is wrong; add nothing for show. block_screens.json and sensornet_screen.json do not exist yet: write them, the first from 2.9.1 and 2.9.2 without repeating the two blocks' own scenarios. Both block screens are 256 x 256; the SensorNet screen has no container and opens with `;`. Settings are changed with the `settings` step. Q1, Q3, Q4 and Q7 to Q10 are not decided: test none of them. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: make contract-check MOD=ccsensors OWNER=test-smith has nothing against them and every outlined attribute has a scenario.
+settings.json in planning/mods/ccsensors.contract/ are already written by the spec pass and never played. Check each against the spec, scenario by scenario, and correct what is wrong; add nothing for show. block_screens.json and sensornet_screen.json do not exist yet: write them, the first from 2.9.1 and 2.9.2 without repeating the two blocks' own scenarios. Both block screens are 256 x 256; the SensorNet screen has no container and opens with `;`. Settings are changed with the `settings` step. Q1, Q3, Q4 and Q7 to Q10 are not decided: test none of them. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: make contract-check MOD=ccrustsensors OWNER=test-smith has nothing against them and every outlined attribute has a scenario.
 
 Size: ~90k tokens.
 Covers: block_screens, sensornet_screen, settings
@@ -38,7 +38,7 @@ Spec against Java, for the lead:
 1) 2.9.1 'Page Down ... only while more rows than fit remain'. GuiSensorsBase:170-173 compares lists[1] (an index into the flat key/value list) with r.length/2 (rows): 11 rows, which fit, still scroll by one, and from 14 rows the last ones cannot be reached. The scenario passes for either.
 2) 2.9.1 'A click in it gives it the keys (arrows too); Enter gives them back'. GuiSensorsBase:132-136 hands the box every key, so Escape does not close the screen while the box has the keys either. The spec does not say so; not tested.
 Q3: the SensorNet scenarios use only channels 1 and 2 (red, purple). Q1, Q4, Q7 to Q10 are not tested.
-I ran `make e2e-mod MOD=ccsensors DRY_RUN=1` once (the brief lists it, the launch prompt forbade builds): it packaged target/mods/ccsensors/horizon-mod/ccsensors.hmod and wrote target/e2e-report/setup.json. No game ran.
+I ran `make e2e-mod MOD=ccrustsensors DRY_RUN=1` once (the brief lists it, the launch prompt forbade builds): it packaged target/mods/ccsensors/horizon-mod/ccsensors.hmod and wrote target/e2e-report/setup.json. No game ran.
 
 ## Resolution
 

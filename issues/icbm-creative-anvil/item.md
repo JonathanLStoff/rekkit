@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative anvil_explosives
+# rustbm: creative anvil_explosives
 
 ## Description
 

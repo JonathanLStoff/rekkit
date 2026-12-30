@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-contracts-contraption', '@icbm-contracts-contraption-2']
 ---
 
-# icbm: Content: glass plate, glass button, spikes (block JSON)
+# rustbm: Content: glass plate, glass button, spikes (block JSON)
 
 Write gen_contraption.py, which writes the block content JSON for these five blocks (shape, textures, creative tab, hardness and resistance, stack size, the three spike metadata entries). No Rust. Done: the script runs and the JSON validates; contract-check is clean for these five ids.
 

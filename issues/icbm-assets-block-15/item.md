@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block attractive_explosives
+# rustbm: assets for block attractive_explosives
 
 ## Description
 

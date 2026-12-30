@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# ccsensors: feature settings
+# ccrustsensors: feature settings
 
 ## Description
 

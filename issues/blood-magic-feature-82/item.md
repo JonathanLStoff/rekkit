@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature runes
+# blood_rust: feature runes
 
 ## Description
 

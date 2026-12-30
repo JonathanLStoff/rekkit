@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative nuclear_explosives
+# rustbm: creative nuclear_explosives
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative bound_pickaxe
+# blood_rust: creative bound_pickaxe
 
 ## Description
 

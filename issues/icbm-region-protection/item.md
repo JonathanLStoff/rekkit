@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: region protection store for the Virus spread
+# rustbm: region protection store for the Virus spread
 
 mods/icbm/src/protection.rs has the rule but no region data reaches the hooks, so the spread treats every place as unprotected (UNPROTECTED in glue/effects.rs).

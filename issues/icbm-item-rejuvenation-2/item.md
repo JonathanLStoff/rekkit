@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item rejuvenation_missile
+# rustbm: item rejuvenation_missile
 
 ## Description
 

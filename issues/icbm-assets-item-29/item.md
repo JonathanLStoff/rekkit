@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item tracker
+# rustbm: assets for item tracker
 
 ## Description
 

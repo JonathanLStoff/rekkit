@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block ritual_stone
+# blood_rust: assets for block ritual_stone
 
 ## Description
 

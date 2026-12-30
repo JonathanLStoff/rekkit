@@ -1,0 +1,211 @@
+{
+  "id": "alchemic_chemistry_set",
+  "name": "Alchemic Chemistry Set",
+  "java": "BlockWritingTable.java:32-57 (ctor: hardness 2, resistance 5, Material wood, unlocalised blockWritingTable); icons :41-45; sides :48-57 (bottom, top, side); render -1 (:112-114). Registry blockWritingTable.",
+  "reg": "BlockWritingTable (blockWritingTable)",
+  "shape": [
+    [
+      7,
+      0,
+      7,
+      9,
+      15,
+      9
+    ],
+    [
+      0,
+      0,
+      0,
+      16,
+      2,
+      16
+    ]
+  ],
+  "facing": "none",
+  "faces": {
+    "top": "textures/blocks/AlchemicChemistrySet.png",
+    "side": "textures/blocks/BloodAltar_SideType2.png",
+    "bottom": "textures/blocks/BloodAltar_Bottom.png"
+  },
+  "gui": {
+    "class": "GuiWritingTable",
+    "container": "ContainerWritingTable",
+    "xSize": 176,
+    "ySize": 222,
+    "texture": "textures/gui/WritingTable.png",
+    "title": "Alchemic Chemistry Set",
+    "slots": [
+      {
+        "index": 0,
+        "x": 152,
+        "y": 110
+      },
+      {
+        "index": 1,
+        "x": 80,
+        "y": 18
+      },
+      {
+        "index": 2,
+        "x": 33,
+        "y": 52
+      },
+      {
+        "index": 3,
+        "x": 51,
+        "y": 110
+      },
+      {
+        "index": 4,
+        "x": 109,
+        "y": 110
+      },
+      {
+        "index": 5,
+        "x": 127,
+        "y": 52
+      },
+      {
+        "index": 6,
+        "x": 80,
+        "y": 67
+      }
+    ],
+    "gauges": []
+  },
+  "scenarios": [
+    {
+      "name": "Alchemic Chemistry Set: L3: right-click opens its container",
+      "level": 3,
+      "covers": [
+        "L3: right-click opens its container (GUI id 0)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemic_chemistry_set"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "screen"
+        }
+      ]
+    },
+    {
+      "name": "Alchemic Chemistry Set: L3: 7 slots accept a stick in an input slot",
+      "level": 3,
+      "covers": [
+        "L3: 7 slots (orb, 5 inputs, output); crafts a recipe in 100 ticks, draining LP from the orb network per tick"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemic_chemistry_set"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stick",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Alchemic Chemistry Set: L5: drops its contents when broken",
+      "level": 5,
+      "covers": [
+        "L5: drops its contents when broken"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemic_chemistry_set"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "minecraft:stick",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    "L3: 7 slots (orb, 5 inputs, output); crafts a recipe in 100 ticks, draining LP from the orb network per tick",
+    "L3: right-click opens its container (GUI id 0)",
+    "L5: drops its contents when broken"
+  ],
+  "energy": "TEWritingTable (containerWritingTable)",
+  "notes": "TEWritingTable crafting (100 ticks, LP syphon from the orb, recipe match, potion branches) is NOT tested: needs an orb with a soul network and recipe inputs, and no step sets that up. The second half of the \"7 slots\" attribute is therefore untested. Output slot 6 refusing insert (TEWritingTable.func_94041_b:64) not tested. GUI is a plain 176x222 texture with no gauge (GuiWritingTable:23-29 draws no gauge). Doubtful: the GUI texture gui/WritingTable.png is not in the extracted gui folder; check the path. Collision base box [0,0,0,16,2,16] comes from the outline; BlockWritingTable:124-129 sets only the pillar and the item-render bounds are at 131-133 (not read), so the base is unverified."
+}

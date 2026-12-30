@@ -12,7 +12,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# icbm spec slice: base
+# rustbm spec slice: base
 
 Gap pass: shared base classes, camouflage renderer, open follow-ups; brief target/fleet/prompts/icbm-slice.md
 

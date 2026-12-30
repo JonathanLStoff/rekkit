@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative living_brace
+# blood_rust: creative living_brace
 
 ## Description
 

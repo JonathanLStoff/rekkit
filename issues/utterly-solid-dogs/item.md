@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item wooden_brace
+# blood_rust: assets for item wooden_brace
 
 ## Description
 

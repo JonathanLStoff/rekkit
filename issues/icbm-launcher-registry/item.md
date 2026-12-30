@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-cruise-launcher', '@icbm-signal-disrupter']
 ---
 
-# icbm: Launcher registry: live launchers by area
+# rustbm: Launcher registry: live launchers by area
 
 Build the launcher registry: add, purge all dead entries in one pass (fixed desync), strict area query. Frequency lookup uses frequency.rs from the frequency ticket and does not edit it. Done: levels 3 and 5 pass for the registry.
 

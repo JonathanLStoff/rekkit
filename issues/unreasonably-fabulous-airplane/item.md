@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item gusty_core
+# blood_rust: item gusty_core
 
 ## Description
 

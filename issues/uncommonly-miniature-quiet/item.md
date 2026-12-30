@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item input_spell_cable
+# blood_rust: assets for item input_spell_cable
 
 ## Description
 

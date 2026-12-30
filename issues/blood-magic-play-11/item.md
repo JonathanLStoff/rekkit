@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: play the ten scenarios of the four demons
+# blood_rust: play the ten scenarios of the four demons
 
 This session runs no games.

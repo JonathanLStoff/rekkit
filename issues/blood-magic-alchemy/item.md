@@ -16,7 +16,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# blood_magic: Alchemy recipe match, tiers and table tick rules
+# blood_rust: Alchemy recipe match, tiers and table tick rules
 
 Pure recipe logic. AlchemyRecipe.doesRecipeMatch: the orb level must reach the recipe tier; inputs are unordered and each recipe slot needs a distinct input with the same item and meta (meta 32767 = any); a block input never matches a non-block recipe item; recipes shorter than 5 pad with null. Output: an empty output slot takes the result; the same item with room adds its count; inputs are consumed one each (containers return their container). Crafting: 100 progress, speed 1 (5 while accelerationTime > 0); LP is syphoned each tick (amountUsed x speed) through core-network; an empty network stalls the craft with no error. Potion branches belong to the flask and agents tickets. Done: the match and LP rules compile; the table's L3 scenarios (craft at tier, stall without LP) pass when the writing table ticket lands.
 

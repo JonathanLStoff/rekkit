@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item breaching_minecart
+# rustbm: item breaching_minecart
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature turret_ai
+# rustbm: feature turret_ai
 
 ## Description
 

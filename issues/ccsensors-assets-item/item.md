@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# ccsensors: assets for item redstone_chip
+# ccrustsensors: assets for item redstone_chip
 
 ## Description
 

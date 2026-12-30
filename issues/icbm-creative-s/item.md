@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative s_mine
+# rustbm: creative s_mine
 
 ## Description
 

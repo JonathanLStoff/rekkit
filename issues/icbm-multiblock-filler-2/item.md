@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: multiblock filler pick, radar and launcher placement not testable here
+# rustbm: multiblock filler pick, radar and launcher placement not testable here
 
 Filler L2 (middle-click pick) needs a pick step; filler L7 needs the radar and launcher contracts, which belong to other tickets.

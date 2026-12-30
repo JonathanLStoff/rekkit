@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative poison_spikes
+# rustbm: creative poison_spikes
 
 ## Description
 

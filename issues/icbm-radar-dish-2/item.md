@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: radar dish turning is not drawn
+# rustbm: radar dish turning is not drawn
 
 The spin (0.05 per scanning tick) is kept in the station record but nothing draws it. Needs mods/icbm/content/assets/icbm/textures/entity/radar.png and block_entity_submit with model_part and rotate_about.

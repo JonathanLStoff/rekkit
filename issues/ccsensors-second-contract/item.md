@@ -15,7 +15,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Second contract of controller_peripheral, lua_files, packets
+# ccrustsensors: Second contract of controller_peripheral, lua_files, packets
 
 Write the 3 files in planning/mods/ccsensors.contract_b/ from the spec and the Java without opening .contract/, every outlined attribute with a scenario at its level. Lua is typed at a computer beside the controller, the answer read from the computer's label (at most 32 characters), as in sensor_controller.json. A program's own screen is proved by photo. Q1, Q3, Q4 and Q7 to Q10 are not decided: test none of them. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: the files are valid JSON and every attribute is in a scenario's covers.
 

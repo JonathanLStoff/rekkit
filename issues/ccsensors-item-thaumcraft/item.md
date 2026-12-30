@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# ccsensors: item thaumcraft_sensor_card
+# ccrustsensors: item thaumcraft_sensor_card
 
 ## Description
 

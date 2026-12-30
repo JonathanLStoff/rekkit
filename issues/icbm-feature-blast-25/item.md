@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_antimatter
+# rustbm: feature blast_antimatter
 
 ## Description
 

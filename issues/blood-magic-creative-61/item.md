@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative crystal_belljar
+# blood_rust: creative crystal_belljar
 
 ## Description
 

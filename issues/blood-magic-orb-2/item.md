@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@blood-magic-scaffold', '@blood-magic-orb', '@blood-magic-contracts', '@blood-magic-contracts-2', '@blood-magic-contracts-7', '@blood-magic-contracts-8', '@blood-magic-contracts-11', '@blood-magic-contracts-12', '@blood-magic-contracts-3', '@blood-magic-contracts-4']
 ---
 
-# blood_magic: Orb-aware recipes, levels 3 to 5
+# blood_rust: Orb-aware recipes, levels 3 to 5
 
 Orb-aware recipes for levels 3 (magician: blood runes 1 and 2, master ritual stone, elemental affinity, holding, forge, phantom bridge, magnetism, blood lamp, magician cores), 4 (master: blood rune 3 and 4, haste, whirlwind, suppression, severance, compression, power, cost and potency cores) and 5 (archmage: acceleration rune, energy bazooka, harvest sigil). Same file rules as levels 1 and 2 (ordered after them, separate file). Done: contract-check clean for each output; the orb scenarios at levels 3 and 5 pass.
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative sacrificial_knife
+# blood_rust: creative sacrificial_knife
 
 ## Description
 

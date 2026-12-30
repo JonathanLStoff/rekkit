@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block rune_of_self_sacrifice
+# blood_rust: block rune_of_self_sacrifice
 
 ## Description
 

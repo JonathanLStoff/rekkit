@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic outline: ritual_crusher fortune comes from helpers performEffect never calls
+# blood_rust outline: ritual_crusher fortune comes from helpers performEffect never calls
 
 RitualEffectCrushing.java:178-220 (isSilkTouch, getFortuneLevel) are unused; the reagents are read in performEffect

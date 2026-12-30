@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative turret_platform
+# rustbm: creative turret_platform
 
 ## Description
 

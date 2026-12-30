@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Ritual stone block (meta 0-6) and its hook
+# blood_rust: Ritual stone block (meta 0-6) and its hook
 
 Ritual stone (RitualStone, registry ritualStone, meta 0-6, one variant per meta as the outline). Placed around the master stone inside the layout; its shape and faces come from the contract, never a cube stand-in. Hook in ritual.rs. Done: make contract-check clean for ritual_stone; its scenarios pass at their levels.
 
@@ -32,7 +32,7 @@ Files: mods/blood_magic/src/ritual/mod.rs, mods/blood_magic/hooks/src/glue/ritua
 
 [domain-builder] partial: Six inscription tools write the stone's rune state with wear and refusal as the Java; ritual_stone blockstate now has rune=<kind> variants and six models. Lint clean. Pick and drop of a typed stone deferred; sprites not yet in asset-map.
 Files: mods/blood_magic/src/ritual/items.rs, mods/blood_magic/hooks/src/glue/ritual_items.rs, mods/blood_magic/content/assets/blood_magic/blockstates/ritual_stone.json, mods/blood_magic/content/assets/blood_magic/models/block/ritual_stone_water.json, mods/blood_magic/content/assets/blood_magic/models/block/ritual_stone_fire.json, mods/blood_magic/content/assets/blood_magic/models/block/ritual_stone_earth.json, mods/blood_magic/content/assets/blood_magic/models/block/ritual_stone_air.json, mods/blood_magic/content/assets/blood_magic/models/block/ritual_stone_dusk.json, mods/blood_magic/content/assets/blood_magic/models/block/ritual_stone_dawn.json
-TEST: bash scripts/qa/lint_hooks.sh blood_magic -> pass (exit 0). cargo test and clippy not run (lint only, per ticket rules). DEFERRED: pick block and typed drop (BlockPart has no drops or pick hook; Hooks-level block_drops and client_pick are in lib.rs, not owned; an item cannot carry the rune into placement). State name is rune=<kind> as the existing ritual reader expects, not meta. The Java scribe charges no LP: ScribeTool methods (ScribeTool.java:28-34) and RitualStone#func_149727_a (RitualStone.java:56-79) have no syphon, so none is charged. Air right click (ScribeTool.java:28-34) binds unowned tools and takes one use of wear; it returns None, so the game goes on. Models reference blood_magic:block/ritual_stone_<kind>_all, which asset-map does not produce yet. CORE-NEEDS: none.
+TEST: bash scripts/qa/lint_hooks.sh blood_rust -> pass (exit 0). cargo test and clippy not run (lint only, per ticket rules). DEFERRED: pick block and typed drop (BlockPart has no drops or pick hook; Hooks-level block_drops and client_pick are in lib.rs, not owned; an item cannot carry the rune into placement). State name is rune=<kind> as the existing ritual reader expects, not meta. The Java scribe charges no LP: ScribeTool methods (ScribeTool.java:28-34) and RitualStone#func_149727_a (RitualStone.java:56-79) have no syphon, so none is charged. Air right click (ScribeTool.java:28-34) binds unowned tools and takes one use of wear; it returns None, so the game goes on. Models reference blood_rust:block/ritual_stone_<kind>_all, which asset-map does not produce yet. CORE-NEEDS: none.
 
 ### 2026-12-29T22:03:54Z · @domain-builder
 

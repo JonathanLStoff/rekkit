@@ -15,7 +15,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Spec part: block entities
+# ccrustsensors: Spec part: block entities
 
 ## Description
 

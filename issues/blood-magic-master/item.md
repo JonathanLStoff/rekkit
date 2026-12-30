@@ -15,7 +15,7 @@ blocked_by: ['@blood-magic-ritual', '@blood-magic-contracts-3', '@blood-magic-co
 closed: 2026-12-28
 ---
 
-# blood_magic: Master ritual stone block and its hooks
+# blood_rust: Master ritual stone block and its hooks
 
 Master ritual stone (BlockMasterStone, registry masterStone) with its tile entity: owner, running ritual, crystal level, saved state through the framework. Right-click (func_149727_a, 49-69), placement (func_149681_a), explosion (func_149723_a) and tile creation (func_149915_a) as the Java. The ritual runs only through the framework. Done: make contract-check clean for master_ritual_stone; its scenarios pass at their levels.
 

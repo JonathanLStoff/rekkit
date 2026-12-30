@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item wind_omega_helmet
+# blood_rust: item wind_omega_helmet
 
 ## Description
 

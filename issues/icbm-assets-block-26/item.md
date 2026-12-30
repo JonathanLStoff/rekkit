@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block anti_gravitational_explosives
+# rustbm: assets for block anti_gravitational_explosives
 
 ## Description
 

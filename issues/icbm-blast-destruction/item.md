@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: blast destruction per kind not in contracts
+# rustbm: blast destruction per kind not in contracts
 
 blasts_basic/waves/big slices were not read; radius damage tests need the per-kind blast facts

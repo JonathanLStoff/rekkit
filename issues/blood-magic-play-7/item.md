@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: play the bound tools' scenarios
+# blood_rust: play the bound tools' scenarios
 
 Rewritten without a game run.

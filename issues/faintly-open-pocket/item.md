@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative reductus
+# blood_rust: creative reductus
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative attractive_grenade
+# rustbm: creative attractive_grenade
 
 ## Description
 

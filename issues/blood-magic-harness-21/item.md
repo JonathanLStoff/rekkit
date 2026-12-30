@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness alchemic_chemistry_set
+# blood_rust: harness alchemic_chemistry_set
 
 ## Description
 

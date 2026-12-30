@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: read the control panel energy sides (acceptsEnergyFrom / emitsEnergyTo) and the cruise voltage
+# rustbm: read the control panel energy sides (acceptsEnergyFrom / emitsEnergyTo) and the cruise voltage
 
 energy.in/out are missing from the three panel contracts; cruise volts is not found.
