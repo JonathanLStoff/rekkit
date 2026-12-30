@@ -80,16 +80,28 @@
       ],
       "steps": [
         {
-          "place": "structure",
-          "id": "minecraft:village_plains",
-          "at": [
-            -2,
+          "setblock": [
+            2,
             0,
-            -2
+            1,
+            "minecraft:red_bed[facing=south,part=foot]"
           ]
         },
         {
-          "wait": 10
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:red_bed[facing=south,part=head]"
+          ]
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            1,
+            0,
+            2
+          ]
         },
         {
           "setblock": [
@@ -124,7 +136,7 @@
           ]
         },
         {
-          "wait": 25
+          "wait": 400
         },
         {
           "expect_block": [
@@ -144,21 +156,13 @@
       ],
       "steps": [
         {
-          "setblock": [
-            0,
-            0,
-            0,
-            "minecraft:stone"
-          ]
-        },
-        {
           "hold": "openblocks:village_highlighter"
         },
         {
           "use": "openblocks:village_highlighter",
           "on": [
             0,
-            0,
+            -1,
             0
           ]
         },
@@ -168,18 +172,119 @@
         {
           "expect_block": [
             0,
-            1,
+            0,
             0,
             "village_highlighter.*facing[^a-z]+north"
           ]
+        }
+      ]
+    },
+    {
+      "name": "a powered highlighter in a village draws the lines of its sections",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:red_bed[facing=south,part=foot]"
+          ]
         },
         {
-          "expect_block": [
+          "setblock": [
+            2,
             0,
-            0,
-            0,
-            "stone"
+            2,
+            "minecraft:red_bed[facing=south,part=head]"
           ]
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:village_highlighter[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "sections"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z} 0 30"
+          ],
+          "at": [
+            0,
+            40,
+            -60
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "lines"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_photo": {
+            "name": "no_lines",
+            "diff_from": "lines",
+            "min_changed": 2000,
+            "region": [
+              0.29,
+              0.24,
+              0.69,
+              0.5
+            ]
+          }
+        },
+        {
+          "command": "gamemode creative"
         }
       ]
     }

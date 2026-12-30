@@ -119,6 +119,14 @@ A plot starts empty: never clear it. A `command` has the world's coordinates, no
 - `facing` of a trapdoor-like block names the side it leans on.
 - `{"damage": n}` (and `fall`) only measures: right after the hit it heals the player and puts them back in creative. Use it for wear or with `save` for the health lost. When the scenario looks at the player afterwards, hit with `{"command": "damage @s 10 minecraft:generic"}` in survival.
 - Commands are not moved to the scenario's plot: a position in `fill`, `setblock` or `summon` text is the world's. Use `build`, `setblock` and `summon` steps, or `ctl` with `at` and `{x} {y} {z}`.
+- A click on a block (`use`, `interact`) comes from the player's side, z -1.5: it hits the north side, so the new block stands in front of the stone. For a block on top: `"face": "up"`, or click the floor, `"on": [0, -1, 0]`.
+- `summon` is `{"summon": "minecraft:cow", "at": [x, y, z]}`, never one list. `{x} {y} {z}` in a `ctl` command is already the middle of the block.
+- A comparator reads the block on its `facing` side. Wire, comparators and torches above the floor need a stone under them.
+- What lasts 10 ticks or less is over before the next step reads it (each step costs 5 ticks and more): `tick freeze`, act, `tick step n`, read, `tick unfreeze`.
+- The player at z -1.5 picks up what drops within a block or two: count dropped items with the player in spectator mode, and only near them (`@e[type=item,distance=..6]`).
+- `place structure` builds on the ground, some 35 blocks under the plot. A village: a bed, a villager and 400 ticks on the plot.
+- `expect_photo` takes a NEW picture under its `name`. Take the first with `photo`, change the world, then `expect_photo` with another name and `diff_from` or `same_as` the first, always with a `region`: clouds, chat and the hand change by themselves. Play it once without the feature: it must fail.
+- `py -3 target/fleet/lint_steps.py` finds most of these mistakes in every contract.
 - A block without properties is reported as plain `openblocks:heal`: `openblocks:heal[^a-z]` or `air[^a-z]` never matches; end the pattern with `(?![a-z_])`.
 - Wear on a worn item: `{"equip": "openblocks:x", "slot": "head"}`, `{"damage": 4, "type": "minecraft:mob_attack"}`, then `{"command": "data get entity @s equipment.head"}` as `ctl` with an `expect` on `damage`.
 - Chest loot: `{"command": "loot give @s loot minecraft:chests/simple_dungeon"}` in a repeated step, many times, then `expect_item` with `">=1"`; choose the count so that chance fails less than once in 1000 runs, and write the sum in the name.

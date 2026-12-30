@@ -190,6 +190,9 @@
           "wait": 2
         },
         {
+          "command": "tick freeze"
+        },
+        {
           "interact": [
             0,
             1,
@@ -197,7 +200,10 @@
           ]
         },
         {
-          "wait": 6
+          "command": "tick step 7"
+        },
+        {
+          "wait": 10
         },
         {
           "expect_block": [
@@ -208,7 +214,10 @@
           ]
         },
         {
-          "wait": 6
+          "command": "tick step 5"
+        },
+        {
+          "wait": 8
         },
         {
           "expect_block": [
@@ -217,6 +226,9 @@
             0,
             "redstone_wire.*power[^a-z0-9]+0\\b"
           ]
+        },
+        {
+          "command": "tick unfreeze"
         }
       ]
     },
@@ -383,6 +395,9 @@
           "wait": 2
         },
         {
+          "command": "tick freeze"
+        },
+        {
           "interact": [
             0,
             1,
@@ -390,7 +405,10 @@
           ]
         },
         {
-          "wait": 6
+          "command": "tick step 7"
+        },
+        {
+          "wait": 10
         },
         {
           "expect_block": [
@@ -417,7 +435,10 @@
           ]
         },
         {
-          "wait": 6
+          "command": "tick step 5"
+        },
+        {
+          "wait": 8
         },
         {
           "expect_block": [
@@ -442,6 +463,9 @@
             -1,
             "redstone_wire.*power[^a-z0-9]+0\\b"
           ]
+        },
+        {
+          "command": "tick unfreeze"
         }
       ]
     },
@@ -578,6 +602,9 @@
           ]
         },
         {
+          "command": "tick freeze"
+        },
+        {
           "interact": [
             0,
             1,
@@ -585,7 +612,10 @@
           ]
         },
         {
-          "wait": 4
+          "command": "tick step 7"
+        },
+        {
+          "wait": 10
         },
         {
           "expect_block": [
@@ -602,6 +632,9 @@
             0,
             "redstone_wire.*power[^a-z0-9]+15\\b"
           ]
+        },
+        {
+          "command": "tick step 5"
         },
         {
           "wait": 8
@@ -621,6 +654,9 @@
             0,
             "redstone_wire.*power[^a-z0-9]+0\\b"
           ]
+        },
+        {
+          "command": "tick unfreeze"
         }
       ]
     },
@@ -669,7 +705,7 @@
             1,
             0,
             "minecraft:cobblestone",
-            8
+            64
           ]
         },
         {
@@ -683,7 +719,12 @@
           ]
         },
         {
-          "wait": 1
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+15\\b"
+          ]
         },
         {
           "reload_chunk": true
@@ -697,19 +738,11 @@
             1,
             0,
             "minecraft:cobblestone",
-            "==8"
+            "==64"
           ]
         },
         {
-          "expect_block": [
-            -1,
-            1,
-            0,
-            "redstone_wire.*power[^a-z0-9]+15\\b"
-          ]
-        },
-        {
-          "wait": 10
+          "wait": 70
         },
         {
           "expect_block": [
@@ -718,6 +751,147 @@
             0,
             "redstone_wire.*power[^a-z0-9]+0\\b"
           ]
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "covers": [],
+      "name": "a big button that is broken drops itself and what is in its slot",
+      "steps": [
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:bigbutton[facing=north]"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            3
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=2"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "covers": [],
+      "name": "a big button whose wall goes drops itself and what is in its slot",
+      "steps": [
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:bigbutton[facing=north]"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            3
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "remove": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,limit=1,sort=nearest] Item"
+          ],
+          "expect": "cobble"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=2"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "gamemode creative"
         }
       ]
     }
