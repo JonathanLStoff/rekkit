@@ -114,7 +114,7 @@ A plot starts empty: never clear it. A `command` has the world's coordinates, no
 - The player from outside: `{"key": "f5"}` once shows the back, twice the face, three times is first person again; then `photo` / `expect_photo` against a photo taken before.
 - `{"damage": n}` (and `fall`) only measures: right after the hit it heals the player and puts them back in creative. Use it for wear or with `save` for the health lost. When the scenario looks at the player afterwards, hit with `{"command": "damage @s 10 minecraft:generic"}` in survival.
 - Commands are not moved to the scenario's plot: a position in `fill`, `setblock` or `summon` text is the world's. Use `build`, `setblock` and `summon` steps, or `ctl` with `at` and `{x} {y} {z}`.
-- A block without properties is reported as plain `openblocks:heal`: `openblocks:heal[^a-z]` never matches.
+- A block without properties is reported as plain `openblocks:heal`: `openblocks:heal[^a-z]` or `air[^a-z]` never matches; end the pattern with `(?![a-z_])`.
 - Wear on a worn item: `{"equip": "openblocks:x", "slot": "head"}`, `{"damage": 4, "type": "minecraft:mob_attack"}`, then `{"command": "data get entity @s equipment.head"}` as `ctl` with an `expect` on `damage`.
 - Chest loot: `{"command": "loot give @s loot minecraft:chests/simple_dungeon"}` in a repeated step, many times, then `expect_item` with `">=1"`; choose the count so that chance fails less than once in 1000 runs, and write the sum in the name.
 - What a player keeps between sessions (given once): `{"relog": true}`. The first join of the test world happened before the scenario.
