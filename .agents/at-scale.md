@@ -41,7 +41,7 @@ One Opus agent sorts all names into groups that share code, orders the groups in
 
 1. Write `planning/mods/<id>.build.md`, one page of rules for the coding agents (`planning/mods/openblocks.build.md` is the pattern), so that a prompt holds only the beads, their roles and the files the agent owns.
 2. Give an agent a run of related blocks, each with data and code, in order, one finished and played before the next. Under the default budget that is one or two blocks: six beads ran out with nothing proven. It plays its own scenarios before it reports, and says of each failure whether the code or the scenario is wrong.
-3. Format each file when it is written, one file at a time. The stop gate checks the whole mod, so with two agents in one worktree one agent's unformatted file holds up the other's report: it formats exactly that file, says so in its report and hands in. It never waits for the owner.
+3. Format each file when it is written, one file at a time. The stop gate checks the files an agent wrote with the file tools; a build or test that fails in another agent's file is reported, never waited for more than once.
 4. The lead checks the result, commits it, then starts the next beads of the wave.
 
 ## The lead
