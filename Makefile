@@ -328,6 +328,15 @@ art:
 play:
 	$(PYTHON) scripts/play.py $(if $(MOD),--mod "$(MOD)",) $(ARGS)
 
+.PHONY: playtest
+playtest:
+	$(PYTHON) scripts/play.py --playtest \
+		$(if $(filter 1 true yes,$(LIST)),--list,) \
+		$(if $(filter 1 true yes,$(FRESH)),--fresh,) \
+		$(if $(filter 1 true yes,$(REBUILD)),--rebuild,) \
+		$(if $(filter 1 true yes,$(NO_DEPS)),--no-deps,) \
+		$(if $(EXCLUDE),--exclude "$(EXCLUDE)",) $(ARGS)
+
 claims:
 	$(PYTHON) scripts/mod_claim.py list $(ARGS)
 
