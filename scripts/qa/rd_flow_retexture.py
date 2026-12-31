@@ -39,9 +39,116 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 import mod_license  # noqa: E402
-RDFLOW_DIR = Path(os.environ.get("REKKIT_RDFLOW_DIR", r"X:\rd-flow-64"))
-RDFLOW_PY = RDFLOW_DIR / ".venv" / "Scripts" / "python.exe"
+def _default_rdflow_dir() -> Path:
+    env = os.environ.get("REKKIT_RDFLOW_DIR", "").strip()
+    if env:
+        return Path(env)
+    if os.name == "nt" and Path(r"X:\\").is_dir():
+        return Path(r"X:\rd-flow-64")
+    return Path.home() / ".cache" / "rekkit" / "rd-flow-64"
+
+
+RDFLOW_DIR = _default_rdflow_dir()
+RDFLOW_PY = RDFLOW_DIR / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 PALETTE_PATH = RDFLOW_DIR / "oxidized-forge.hex"
+MIN_VRAM_MB = 6000
+
+EMBEDDED_PALETTES: dict[str, list[str]] = {
+    "oxidized-forge.hex": ["120e14","1c1818","2e2828","463e3c","6a5e58","9e928a","d2c8c0","4a1c0e","7c3016","b04e22","e07c3a","f5b86e","14423b","246b5e","40a68e","84e6ca","3b1616","5c2222","7d302c","b82626","f25c54","8c6214","d49a24","ffe066","1a5c9e","34c6f6","baf4ff","248c46","64e080","4c1878","9c38e0","e49eff"],
+    "arcane-purple.hex": ["110a1a","1d132b","2e1e45","4b336b","725299","a688cc","e2d4f5","3c0f66","6b1fa8","a236e0","d946ef","f5a6ff","ffdefc","4a2c0e","8a5c1c","c79238","f5cf6e","fff0b3","103854","1d6e99","38bdf8","a6f0ff","420e24","85183e","d42c5c","ff7aa0","242038","3f395c","6c678a","9d99b8","cfc9e0","f7f2ff"],
+    "undertale-grove.hex": ["0e1714","162920","214231","1b5e36","2c8a47","49b856","7ee068","bdf58c","e8ffbd","3d1e12","6b361e","9e572b","cf843a","f2ba5a","ffe494","144559","1f7a94","3ec4d4","9bf2f5","4d2666","8c4bb8","d48ef5","b52b42","f25c66","ff9eb5","2e3836","4f5e59","7c8f87","b2c4ba","e0ede3","f5f8f2","ffffff"],
+    "brass-clockwork.hex": ["17110d","241913","332319","473020","5e3f27","785232","9c6c32","ba8736","d9a441","ebb854","f7d97e","fff2bd","f5ebd6","d6c9b2","24282e","3b4047","545b63","6e747d","949ca6","c4cad4","54110e","8c1d18","b82b24","e04338","ff7a6b","16423e","2a6e66","48a89c","8ae0d3","3b2e26","594538","7a604e"],
+    "aperture-lab.hex": ["0e131a","17202b","243040","344459","475a70","62778f","8b9eb3","b0c1d1","cfd9e3","e4edf5","f2f6fa","ffffff","07354d","0d5c80","1488bd","1fb6ff","6ad4ff","a8f0ff","e0fbff","662306","99380a","c95110","ff7a1a","ffa640","ffd166","fff0ad","1c242e","2d3847","415063","246e48","44c47d","99f5c0"],
+    "nether-hellforge.hex": ["0d080a","170e12","24151b","362129","4f303a","6e424e","915d69","ba8690","4a0c10","78161a","a8211b","c92a1e","e84118","ff5e1a","ff8421","ffa62b","ffc947","fff08a","fffad1","1e102b","301645","4f1f73","7528a8","a644e0","d87aff","f5c2ff","241a1f","3b2c33","57424c","785e6a","a68a96","d9c5ce"],
+    "gilded-parchment.hex": ["1f140e","332016","4a3020","6b462b","855c38","a87c4c","c99e5b","dec083","edd6a6","f5e6c4","fcf3dc","fffcf2","5e3e0b","8c5e12","b8841c","d9a026","f2c446","ffe680","103b31","1a5c4c","248a70","2eb886","6ee0b4","a6ffd9","122b59","1e488f","3070cc","52a8ff","a3d4ff","6e1c2b","b32d45","f06c82"],
+    "neon-cyber.hex": ["070814","0c0f24","141936","1d244d","242f61","31407d","3d5296","5c74bd","8ea9f2","c9d9ff","07414a","0d6e78","0fa3b1","00e5ff","6ef0ff","a6fbff","0f4a28","1a7a42","24b85e","39ff88","9effc2","4a0c3a","8c1c6e","c92899","ff38b8","ff8cd6","ffd1f0","6e4c0c","b88614","ffbe2e","ffe45e","fff7b8"],
+}
+
+
+def detect_gpu_vram_mb() -> int:
+    """Return max NVIDIA GPU VRAM in MiB via nvidia-smi (0 if no NVIDIA GPU)."""
+    try:
+        r = subprocess.run(
+            ["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits"],
+            capture_output=True, text=True, timeout=5,
+        )
+        if r.returncode == 0 and r.stdout.strip():
+            vals = [int(x.strip()) for x in r.stdout.splitlines() if x.strip().isdigit()]
+            return max(vals) if vals else 0
+    except Exception:
+        pass
+    return 0
+
+
+def can_run_rdflow() -> tuple[bool, str]:
+    """Check whether this machine can realistically run rd-flow-64."""
+    if os.environ.get("REKKIT_RDFLOW_ALLOW_CPU") == "1":
+        return True, "REKKIT_RDFLOW_ALLOW_CPU=1"
+    vram = detect_gpu_vram_mb()
+    if vram >= MIN_VRAM_MB:
+        return True, f"NVIDIA GPU ({vram} MiB VRAM)"
+    if sys.platform == "darwin":
+        return True, "macOS (Apple Silicon / MPS)"
+    return False, f"no capable GPU detected (found {vram} MiB VRAM; need >= {MIN_VRAM_MB} MiB)"
+
+
+def ensure_palettes() -> None:
+    RDFLOW_DIR.mkdir(parents=True, exist_ok=True)
+    for fname, colors in EMBEDDED_PALETTES.items():
+        p = RDFLOW_DIR / fname
+        if not p.is_file():
+            p.write_text("\n".join(colors) + "\n", encoding="utf-8")
+
+
+def ensure_installed() -> bool:
+    """Clone Retro-Diffusion/rd-flow-64 and bootstrap its .venv + palettes if missing."""
+    import shutil
+    ensure_palettes()
+    if RDFLOW_PY.is_file() and (RDFLOW_DIR / "rdflow").is_dir():
+        return True
+    print(f"[rdflow] Auto-installing Retro-Diffusion/rd-flow-64 into {RDFLOW_DIR}...", flush=True)
+    try:
+        if not (RDFLOW_DIR / "rdflow").is_dir():
+            RDFLOW_DIR.parent.mkdir(parents=True, exist_ok=True)
+            if RDFLOW_DIR.is_dir() and not (RDFLOW_DIR / ".git").exists():
+                tmp_clone = RDFLOW_DIR.parent / (RDFLOW_DIR.name + ".clone")
+                if tmp_clone.exists():
+                    shutil.rmtree(tmp_clone, ignore_errors=True)
+                subprocess.run(["git", "clone", "--depth", "1", "https://github.com/Retro-Diffusion/rd-flow-64.git", str(tmp_clone)], check=True)
+                for item in tmp_clone.iterdir():
+                    dest = RDFLOW_DIR / item.name
+                    if not dest.exists():
+                        shutil.move(str(item), str(dest))
+                shutil.rmtree(tmp_clone, ignore_errors=True)
+            else:
+                subprocess.run(["git", "clone", "--depth", "1", "https://github.com/Retro-Diffusion/rd-flow-64.git", str(RDFLOW_DIR)], check=True)
+        if not RDFLOW_PY.is_file():
+            uv = shutil.which("uv")
+            env = {**os.environ, "UV_CACHE_DIR": str(RDFLOW_DIR / ".cache" / "uv")}
+            if uv:
+                subprocess.run([uv, "venv", str(RDFLOW_DIR / ".venv"), "--python", "3.12"], env=env, check=True)
+                subprocess.run(
+                    [uv, "pip", "install", "--python", str(RDFLOW_PY), "torch", "torchvision",
+                     "--index-url", "https://download.pytorch.org/whl/cu126"],
+                    env=env, check=True,
+                )
+                req = RDFLOW_DIR / "requirements.txt"
+                if req.is_file():
+                    subprocess.run([uv, "pip", "install", "--python", str(RDFLOW_PY), "-r", str(req)], env=env, check=True)
+                else:
+                    subprocess.run([uv, "pip", "install", "--python", str(RDFLOW_PY), "transformers", "safetensors", "huggingface_hub", "pillow", "numpy"], env=env, check=True)
+            else:
+                subprocess.run([sys.executable, "-m", "venv", str(RDFLOW_DIR / ".venv")], check=True)
+                subprocess.run([str(RDFLOW_PY), "-m", "pip", "install", "--upgrade", "pip"], check=True)
+                subprocess.run([str(RDFLOW_PY), "-m", "pip", "install", "torch", "torchvision", "--index-url", "https://download.pytorch.org/whl/cu126"], check=True)
+                req = RDFLOW_DIR / "requirements.txt"
+                if req.is_file():
+                    subprocess.run([str(RDFLOW_PY), "-m", "pip", "install", "-r", str(req)], check=True)
+        ensure_palettes()
+        return RDFLOW_PY.is_file() and (RDFLOW_DIR / "rdflow").is_dir()
+    except Exception as exc:
+        print(f"[rdflow] Auto-install failed: {exc}", file=sys.stderr, flush=True)
+        return False
 
 THEMES: dict[str, dict[str, str]] = {
     "oxidized": {
@@ -765,6 +872,8 @@ def main() -> int:
     ap.add_argument("--out-dir", default="", help="Write copies to this preview directory instead of overwriting mods/<id>/")
     ap.add_argument("--force", action="store_true", help="Regenerate even if recorded in tmp/qa/rdflow-<mod>.json")
     ap.add_argument("--allow-oss", action="store_true", help="Override guard and retexture open-source mods (default: skipped; keep upstream OSS textures)")
+    ap.add_argument("--auto-install", action="store_true", help="Automatically download and install Retro-Diffusion/rd-flow-64 if missing")
+    ap.add_argument("--skip-if-incapable", action="store_true", help="Exit 0 cleanly instead of failing if this machine lacks a capable GPU or rd-flow-64")
     args = ap.parse_args()
 
     os.environ.setdefault("HF_HOME", str(RDFLOW_DIR / "hf_cache"))
@@ -794,6 +903,22 @@ def main() -> int:
         mods = kept
         if not mods:
             return 0
+
+    capable, reason = can_run_rdflow()
+    if not capable:
+        print(f"[rdflow] Skipping local texturing: {reason}.", flush=True)
+        return 0 if args.skip_if_incapable else 1
+
+    if not (RDFLOW_PY.is_file() and (RDFLOW_DIR / "rdflow").is_dir()):
+        if args.auto_install:
+            if not ensure_installed():
+                return 0 if args.skip_if_incapable else 1
+            ensure_venv()
+        else:
+            print(f"[rdflow] Model not installed at {RDFLOW_DIR} (pass --auto-install to download automatically).", flush=True)
+            return 0 if args.skip_if_incapable else 1
+    else:
+        ensure_palettes()
 
     import torch
     from PIL import Image

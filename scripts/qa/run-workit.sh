@@ -250,10 +250,8 @@ print(old)
 PY
 )"
 
-  echo "=== [$TAG] Stage 3: Custom texturing (permission mods only) & spec cleanup for $new_mod ==="
-  if [ "$ASSET_TOOL" = "rdflow" ] || [ -f "/x/rd-flow-64/.venv/Scripts/python.exe" ] || [ -f "X:/rd-flow-64/.venv/Scripts/python.exe" ]; then
-    "$PYTHON" "$ROOT/scripts/qa/rd_flow_retexture.py" --mod "$new_mod" --size 64 || echo "[$TAG] WARNING: rd_flow_retexture.py returned non-zero for $new_mod; continuing." >&2
-  fi
+  echo "=== [$TAG] Stage 3: Custom texturing (permission mods only; auto-downloads rd-flow-64 if GPU capable) & spec cleanup for $new_mod ==="
+  "$PYTHON" "$ROOT/scripts/qa/rd_flow_retexture.py" --mod "$new_mod" --size 64 --auto-install --skip-if-incapable || echo "[$TAG] WARNING: rd_flow_retexture.py returned non-zero for $new_mod; continuing." >&2
   "$PYTHON" "$ROOT/scripts/qa/clean_spec.py" --mod "$new_mod" || true
   echo "[$TAG] $new_mod is ready for human playtest (run: make playtest)."
   echo "[$TAG] After playtesting, greenlight it with: make greenlight MOD=$new_mod"

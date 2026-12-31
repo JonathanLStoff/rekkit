@@ -116,20 +116,34 @@ def mod_needs_retexture(mod_id: str) -> bool:
 
 
 def ensure_playtest_textures(playtest_ids: list[str]) -> None:
-    """Run theme-locked rd-flow-64 texturing on permission-required mods before playtesting (never open-source)."""
+    """Best-effort theme-locked rd-flow-64 texturing before playtesting.
+
+    Never blocks playtesting if rd-flow-64 is not installed, the machine cannot
+    handle the model (no capable GPU), or generation fails — prints a warning
+    and continues straight into compiling and launching Horizon.
+    """
     pending = [m for m in playtest_ids if mod_needs_retexture(m)]
     if not pending:
         return
     script = h.ROOT / "scripts" / "qa" / "rd_flow_retexture.py"
     if not script.is_file():
         return
+    sys.path.insert(0, str(h.ROOT / "scripts" / "qa"))
+    import rd_flow_retexture as rdf  # noqa: E402
+    capable, reason = rdf.can_run_rdflow()
+    if not capable:
+        print(f"[playtest] Skipping custom texturing ({reason}); continuing straight to playtest.", flush=True)
+        return
+    if not (rdf.RDFLOW_PY.is_file() and (rdf.RDFLOW_DIR / "rdflow").is_dir()):
+        print(f"[playtest] rd-flow-64 not installed locally at {rdf.RDFLOW_DIR}; skipping texturing and continuing straight to playtest.", flush=True)
+        return
     print(f"[playtest] Generating custom theme textures before playtesting for: {', '.join(pending)}", flush=True)
-    cmd = [sys.executable, str(script), "--size", "64"]
+    cmd = [sys.executable, str(script), "--size", "64", "--skip-if-incapable"]
     for mid in pending:
         cmd.extend(["--mod", mid])
     r = subprocess.run(cmd, cwd=h.ROOT)
     if r.returncode != 0:
-        raise h.HarnessError(f"rd_flow_retexture.py failed (exit {r.returncode}) for: {', '.join(pending)}")
+        print(f"[playtest] WARNING: rd_flow_retexture.py returned {r.returncode}; continuing to playtest with current textures.", flush=True)
 
 
 def run_native_build(hooked_ids: list[str]) -> None:
