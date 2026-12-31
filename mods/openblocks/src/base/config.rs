@@ -22,7 +22,8 @@
 //! - A `Restart` key keeps the value the game started with, as in the original, where only the keys
 //!   marked `@OnLineModifiable` change in a running game. A `settings` step on one does nothing.
 //!   A few keys without that mark are `Live` here all the same: `crane.doCraneCollisionCheck`,
-//!   `features.explosiveEnchantGrief`, `sponge.spongeStickUseCount`, `cursor.cursorMaxDistance`,
+//!   `features.explosiveEnchantGrief`, `features.flimFlamEnchantmentId`,
+//!   `sponge.spongeStickUseCount`, `cursor.cursorMaxDistance`,
 //!   `projector.lightUpWhenWorking`, `projector.renderHolographicCone`, `projector.brightness`,
 //!   `projector.renderHolographicGrid` and `tomfoolery.weAreSeriousPeople`.
 //! - Pure code takes the value as a parameter, so that its tests choose it; the hook reads it.
@@ -272,8 +273,8 @@ settings! {
             "Id of explosive enchantment Without effect here: an enchantment has a name instead.";
         Restart last_stand_enchantment_id "lastStandEnchantmentId": i32 = 212,
             "Id of last stand enchantment Without effect here: an enchantment has a name instead.";
-        Restart flim_flam_enchantment_id "flimFlamEnchantmentId": i32 = 213,
-            "Id of flim flam enchantment Without effect here: an enchantment has a name instead.";
+        Live flim_flam_enchantment_id "flimFlamEnchantmentId": i32 = 213,
+            "Id of flim flam enchantment An enchantment has a name instead: here this only turns bad luck and its pranks off, at 0 or below.";
         Live explosive_enchant_grief "explosiveEnchantGrief": bool = true,
             "Explosive enchant can break blocks at level 3";
         Live last_stand_formula "lastStandFormula": String = LAST_STAND_FORMULA.to_owned(),

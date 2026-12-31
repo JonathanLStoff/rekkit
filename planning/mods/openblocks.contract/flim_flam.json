@@ -674,6 +674,2379 @@
           "expect_value": "$l1 - $l0 + 1000000 <= 350"
         }
       ]
+    },
+    {
+      "name": "luck shows the luck, adds to it and stays a number",
+      "level": 5,
+      "covers": [
+        "one argument: reports the player's luck (openblocks.misc.command.luck_current); a player without the luck property reads 0",
+        "two arguments: amount parsed as a Java int (not an int -> invalid), added to luck, reports the new value (openblocks.misc.command.luck_added)",
+        "the Java int wraps on overflow; the port clamps to the i32 range (conductor's answer)",
+        "/luck <player> [<amount>], permission level 4; zero arguments or more than two: openblocks.misc.command.invalid"
+      ],
+      "steps": [
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 0(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s 25"
+          ],
+          "expect": "Luck changed for player \\w+, current: 25(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 25(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s -7"
+          ],
+          "expect": "current: 18(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s 2147483647"
+          ],
+          "expect": "current: 2147483647(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s 1"
+          ],
+          "expect": "current: 2147483647(?![0-9])"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 0(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "luck with no player, too many words or no number is refused and changes nothing",
+      "level": 3,
+      "covers": [
+        "/luck <player> [<amount>], permission level 4; zero arguments or more than two: openblocks.misc.command.invalid",
+        "two arguments: amount parsed as a Java int (not an int -> invalid), added to luck, reports the new value (openblocks.misc.command.luck_added)"
+      ],
+      "steps": [
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck"
+          ],
+          "expect": "Invalid command arguments"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s 5 5"
+          ],
+          "expect": "Invalid command arguments"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s x"
+          ],
+          "expect": "Invalid command arguments"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s 1.5"
+          ],
+          "expect": "Invalid command arguments"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s 2147483648"
+          ],
+          "expect": "Invalid command arguments"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 0(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "only the luck is saved, and comes back with the player",
+      "level": 3,
+      "covers": [
+        "only luck is saved (NBT int); cooldown and forceNext are not saved and start again at 0 and false"
+      ],
+      "steps": [
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "command": "luck @s 77"
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 77(?![0-9])"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        }
+      ]
+    },
+    {
+      "name": "a death leaves the luck at 0",
+      "level": 3,
+      "covers": [
+        "death leaves luck at 0 (the Java copies nothing), as the original; copying the player's data is not checked"
+      ],
+      "steps": [
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "command": "luck @s 500"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 500(?![0-9])"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 0(?![0-9])"
+        },
+        {
+          "command": "gamerule immediate_respawn false"
+        }
+      ]
+    },
+    {
+      "name": "with luck -1000000 a prank comes by itself, at most one in 301 ticks, and gives its 50 back (none at all: 0.25^6, 1 in 4000)",
+      "level": 4,
+      "covers": [
+        "checked every server tick per player (PlayerTickEvent start): about one check every 301 ticks while luck is at or below 30",
+        "a successful prank adds |cost| to luck (every prank's cost is negative)",
+        "one prank per check: weighted random order without repeats; the first prank whose action returns true is used, then luck -= its cost",
+        "each server tick, a player whose luck passes canFlimFlam gets one prank (see the pranks below)"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "inventory-shuffle",
+              "bane"
+            ],
+            "tomfoolery.reverseBlacklist": true
+          }
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "give": "minecraft:stone",
+          "count": 5
+        },
+        {
+          "command": "luck @s -1000000"
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)(?!.*\\d)"
+          }
+        },
+        {
+          "wait": 1900
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "save": {
+            "name": "l",
+            "regex": "luck: (-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)(?!.*\\d)"
+          }
+        },
+        {
+          "expect_message": "Something weird happens around you"
+        },
+        {
+          "expect_value": "$l + 1000000 >= 50"
+        },
+        {
+          "expect_value": "($l + 1000000) / 50 <= ($t1 - $t0) / 301 + 1"
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==5"
+          ]
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "settings": null
+        }
+      ]
+    },
+    {
+      "name": "with luck -1000 a prank comes by itself (none in 13 looks: 0.37^13, 1 in 400000)",
+      "level": 4,
+      "covers": [
+        "checked every server tick per player (PlayerTickEvent start): about one check every 301 ticks while luck is at or below 30",
+        "a successful prank adds |cost| to luck (every prank's cost is negative)"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "inventory-shuffle"
+            ],
+            "tomfoolery.reverseBlacklist": true
+          }
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "command": "luck @s -1000"
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)(?!.*\\d)"
+          }
+        },
+        {
+          "wait": 3900
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "save": {
+            "name": "l",
+            "regex": "luck: (-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)(?!.*\\d)"
+          }
+        },
+        {
+          "expect_value": "$l >= -950"
+        },
+        {
+          "expect_value": "($l + 1000) / 50 <= ($t1 - $t0) / 301 + 1"
+        },
+        {
+          "expect_value": "$l <= -300"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "settings": null
+        }
+      ]
+    },
+    {
+      "name": "safeOnly keeps the disarming away that came without it",
+      "level": 3,
+      "covers": [
+        "blacklist: safeOnly drops every unsafe prank (9 safe remain); flimFlamBlacklist names are removed, or with reverseBlacklist only the listed names run; unknown names are logged and ignored"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "disarm"
+            ],
+            "tomfoolery.reverseBlacklist": true,
+            "tomfoolery.safeOnly": true
+          }
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:iron_helmet"
+        },
+        {
+          "command": "item replace entity @s armor.chest with minecraft:iron_chestplate"
+        },
+        {
+          "command": "item replace entity @s armor.legs with minecraft:iron_leggings"
+        },
+        {
+          "command": "item replace entity @s armor.feet with minecraft:iron_boots"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:cobblestone 64"
+        },
+        {
+          "command": "luck @s -1000000"
+        },
+        {
+          "wait": 1900
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: -1000000(?![0-9])"
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==64"
+          ]
+        },
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "disarm"
+            ],
+            "tomfoolery.reverseBlacklist": true,
+            "tomfoolery.safeOnly": false
+          }
+        },
+        {
+          "wait": 2200
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "save": {
+            "name": "l",
+            "regex": "luck: (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$l + 1000000 >= 50"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "settings": null
+        }
+      ]
+    },
+    {
+      "name": "a blacklist of all but one leaves that one",
+      "level": 3,
+      "covers": [
+        "blacklist: safeOnly drops every unsafe prank (9 safe remain); flimFlamBlacklist names are removed, or with reverseBlacklist only the listed names run; unknown names are logged and ignored"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "useless-tool",
+              "bane",
+              "epic-lore",
+              "living-rename",
+              "squid",
+              "sheep-dye",
+              "invisible-mobs",
+              "sound",
+              "snowballs",
+              "teleport",
+              "mount",
+              "encase",
+              "creepers",
+              "disarm",
+              "effect",
+              "skyblock"
+            ]
+          }
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "command": "item replace entity @s container.3 with minecraft:saddle"
+        },
+        {
+          "command": "luck @s -1000000"
+        },
+        {
+          "wait": 1900
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "save": {
+            "name": "l",
+            "regex": "luck: (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$l + 1000000 >= 50"
+        },
+        {
+          "expect_value": "$l + 1000000 <= 350"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "^(?=[\\s\\S]*saddle)(?![\\s\\S]*bane_of_arthropods)"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "settings": null
+        }
+      ]
+    },
+    {
+      "name": "with the enchantment off there is no luck and no prank, and no crash",
+      "level": 5,
+      "covers": [
+        "with the enchantment off (empty registry) and no effect given the Java dereferences null (crash); the port answers with an error",
+        "one argument: reports the player's luck (openblocks.misc.command.luck_current); a player without the luck property reads 0"
+      ],
+      "steps": [
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "command": "luck @s 40"
+        },
+        {
+          "settings": {
+            "features.flimFlamEnchantmentId": 0
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s"
+          ],
+          "expect": "Invalid flim-flam name"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s bane"
+          ],
+          "expect": "Invalid flim-flam name"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 0(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s 5"
+          ],
+          "expect": "current: 0(?![0-9])"
+        },
+        {
+          "settings": null
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 40(?![0-9])"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        }
+      ]
+    },
+    {
+      "name": "flimflam refuses an unknown prank, no player and too many words",
+      "level": 3,
+      "covers": [
+        "no effect: a uniformly random registered prank (blacklist, safeOnly and luck range not applied); effect name: exact registry key, unknown -> openblocks.misc.command.no_flim_flam",
+        "/flimflam <player> [<effect>], permission level 4, one or two arguments (other counts: openblocks.misc.command.invalid)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "flimflam"
+          ],
+          "expect": "Invalid command arguments"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s bane bane"
+          ],
+          "expect": "Invalid command arguments"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s nonsense"
+          ],
+          "expect": "Invalid flim-flam name"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s Bane"
+          ],
+          "expect": "Invalid flim-flam name"
+        }
+      ]
+    },
+    {
+      "name": "flimflam without a name plays any prank, whatever the settings and the luck",
+      "level": 3,
+      "covers": [
+        "no effect: a uniformly random registered prank (blacklist, safeOnly and luck range not applied); effect name: exact registry key, unknown -> openblocks.misc.command.no_flim_flam"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "inventory-shuffle",
+              "useless-tool",
+              "bane",
+              "epic-lore",
+              "living-rename",
+              "squid",
+              "sheep-dye",
+              "invisible-mobs",
+              "sound",
+              "snowballs",
+              "teleport",
+              "mount",
+              "encase",
+              "creepers",
+              "disarm",
+              "effect",
+              "skyblock"
+            ]
+          }
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "hold": "minecraft:saddle"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s bane"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with bane"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with (inventory-shuffle|useless-tool|bane|epic-lore|living-rename|squid|sheep-dye|invisible-mobs|sound|snowballs|teleport|mount|encase|creepers|disarm|effect|skyblock)|Flim-flamming failed!"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with (inventory-shuffle|useless-tool|bane|epic-lore|living-rename|squid|sheep-dye|invisible-mobs|sound|snowballs|teleport|mount|encase|creepers|disarm|effect|skyblock)|Flim-flamming failed!"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with (inventory-shuffle|useless-tool|bane|epic-lore|living-rename|squid|sheep-dye|invisible-mobs|sound|snowballs|teleport|mount|encase|creepers|disarm|effect|skyblock)|Flim-flamming failed!"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 0(?![0-9])"
+        },
+        {
+          "settings": null
+        }
+      ]
+    },
+    {
+      "name": "somebody else's prank tells the player, one's own does not, and the luck stays",
+      "level": 3,
+      "covers": [
+        "runs the prank's action on the target; true -> openblocks.misc.command.flim_flam_source to the sender and flim_flam_target to the target (not when it is the sender); false -> flim_flam_failed",
+        "no luck change and no cost"
+      ],
+      "steps": [
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "give": "minecraft:stone",
+          "count": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s inventory-shuffle"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with inventory-shuffle(?![\\s\\S]*Someone)"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:armor_stand,limit=1,sort=nearest] run flimflam @p inventory-shuffle"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with inventory-shuffle"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Someone doesn't like you\\. Someone with power"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 0(?![0-9])"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s bane"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 0(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "a shuffle of 36 full slots loses and doubles nothing",
+      "level": 3,
+      "covers": [
+        "shuffles the 36 main slots (hotbar 0-8 and backpack 9-35) at random; armour and offhand not touched; no item made or lost"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s container.0 with minecraft:apple 1"
+        },
+        {
+          "command": "item replace entity @s container.1 with minecraft:arrow 2"
+        },
+        {
+          "command": "item replace entity @s container.2 with minecraft:bamboo 3"
+        },
+        {
+          "command": "item replace entity @s container.3 with minecraft:beef 4"
+        },
+        {
+          "command": "item replace entity @s container.4 with minecraft:beetroot 5"
+        },
+        {
+          "command": "item replace entity @s container.5 with minecraft:blaze_powder 6"
+        },
+        {
+          "command": "item replace entity @s container.6 with minecraft:blaze_rod 7"
+        },
+        {
+          "command": "item replace entity @s container.7 with minecraft:bone 8"
+        },
+        {
+          "command": "item replace entity @s container.8 with minecraft:bone_meal 9"
+        },
+        {
+          "command": "item replace entity @s container.9 with minecraft:bowl 10"
+        },
+        {
+          "command": "item replace entity @s container.10 with minecraft:bread 11"
+        },
+        {
+          "command": "item replace entity @s container.11 with minecraft:brick 12"
+        },
+        {
+          "command": "item replace entity @s container.12 with minecraft:carrot 13"
+        },
+        {
+          "command": "item replace entity @s container.13 with minecraft:charcoal 14"
+        },
+        {
+          "command": "item replace entity @s container.14 with minecraft:chicken 15"
+        },
+        {
+          "command": "item replace entity @s container.15 with minecraft:clay_ball 16"
+        },
+        {
+          "command": "item replace entity @s container.16 with minecraft:coal 17"
+        },
+        {
+          "command": "item replace entity @s container.17 with minecraft:cod 18"
+        },
+        {
+          "command": "item replace entity @s container.18 with minecraft:cookie 19"
+        },
+        {
+          "command": "item replace entity @s container.19 with minecraft:copper_ingot 20"
+        },
+        {
+          "command": "item replace entity @s container.20 with minecraft:diamond 21"
+        },
+        {
+          "command": "item replace entity @s container.21 with minecraft:emerald 22"
+        },
+        {
+          "command": "item replace entity @s container.22 with minecraft:feather 23"
+        },
+        {
+          "command": "item replace entity @s container.23 with minecraft:flint 24"
+        },
+        {
+          "command": "item replace entity @s container.24 with minecraft:gold_ingot 25"
+        },
+        {
+          "command": "item replace entity @s container.25 with minecraft:gold_nugget 26"
+        },
+        {
+          "command": "item replace entity @s container.26 with minecraft:gunpowder 27"
+        },
+        {
+          "command": "item replace entity @s container.27 with minecraft:ink_sac 28"
+        },
+        {
+          "command": "item replace entity @s container.28 with minecraft:iron_ingot 29"
+        },
+        {
+          "command": "item replace entity @s container.29 with minecraft:iron_nugget 30"
+        },
+        {
+          "command": "item replace entity @s container.30 with minecraft:kelp 31"
+        },
+        {
+          "command": "item replace entity @s container.31 with minecraft:leather 32"
+        },
+        {
+          "command": "item replace entity @s container.32 with minecraft:melon_slice 33"
+        },
+        {
+          "command": "item replace entity @s container.33 with minecraft:paper 34"
+        },
+        {
+          "command": "item replace entity @s container.34 with minecraft:potato 35"
+        },
+        {
+          "command": "item replace entity @s container.35 with minecraft:quartz 36"
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:diamond_helmet"
+        },
+        {
+          "command": "item replace entity @s armor.chest with minecraft:diamond_chestplate"
+        },
+        {
+          "command": "item replace entity @s armor.legs with minecraft:diamond_leggings"
+        },
+        {
+          "command": "item replace entity @s armor.feet with minecraft:diamond_boots"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:shield"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.0 minecraft:apple if items entity @s container.1 minecraft:arrow if items entity @s container.2 minecraft:bamboo if items entity @s container.3 minecraft:beef"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s inventory-shuffle"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with inventory-shuffle"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.0 minecraft:apple if items entity @s container.1 minecraft:arrow if items entity @s container.2 minecraft:bamboo if items entity @s container.3 minecraft:beef"
+          ],
+          "expect": "^(?![\\s\\S]*Test passed)"
+        },
+        {
+          "expect_item": [
+            "minecraft:apple",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:arrow",
+            "==2"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bamboo",
+            "==3"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:beef",
+            "==4"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:beetroot",
+            "==5"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:blaze_powder",
+            "==6"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:blaze_rod",
+            "==7"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bone",
+            "==8"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bone_meal",
+            "==9"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bowl",
+            "==10"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bread",
+            "==11"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:brick",
+            "==12"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:carrot",
+            "==13"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:charcoal",
+            "==14"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:chicken",
+            "==15"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:clay_ball",
+            "==16"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:coal",
+            "==17"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cod",
+            "==18"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cookie",
+            "==19"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:copper_ingot",
+            "==20"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==21"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:emerald",
+            "==22"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:feather",
+            "==23"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:flint",
+            "==24"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:gold_ingot",
+            "==25"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:gold_nugget",
+            "==26"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==27"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:ink_sac",
+            "==28"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_ingot",
+            "==29"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_nugget",
+            "==30"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:kelp",
+            "==31"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:leather",
+            "==32"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:melon_slice",
+            "==33"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:paper",
+            "==34"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:potato",
+            "==35"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:quartz",
+            "==36"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.head minecraft:diamond_helmet"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.chest minecraft:diamond_chestplate"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.legs minecraft:diamond_leggings"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.feet minecraft:diamond_boots"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.offhand minecraft:shield"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "a shuffle of one stack moves it among 36 slots (1 in 1296 that it stays)",
+      "level": 3,
+      "covers": [
+        "shuffles the 36 main slots (hotbar 0-8 and backpack 9-35) at random; armour and offhand not touched; no item made or lost"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s container.0 with minecraft:apple 5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s inventory-shuffle"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with inventory-shuffle"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:apple",
+            "==5"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.0 minecraft:apple run tag @s add bb_moved"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s inventory-shuffle"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with inventory-shuffle"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:apple",
+            "==5"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.0 minecraft:apple run tag @s add bb_moved"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[tag=bb_moved]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tag @s remove bb_moved"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* minecraft:apple"
+          ],
+          "expect": "Count: 5(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.* *"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.offhand *"
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "name": "a useless tool is one of 36, enchanted, broken and lies at the player's feet",
+      "level": 4,
+      "covers": [
+        "one of 36 items (16 tools: 5 pickaxes, 5 shovels, 5 axes, shears; 20 armour: 5 each of leather, chainmail, iron, golden, diamond) chosen uniformly",
+        "enchanted with one random enchantment from those possible at power 30, at a random level from 1 to its maximum; then damaged to its maximum (broken)",
+        "dropped as one item entity at the player's position; returns false only when no enchantment is possible",
+        "one item per trigger"
+      ],
+      "steps": [
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s useless-tool"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with useless-tool"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=item,limit=1,sort=nearest,distance=..3] Item"
+          ],
+          "expect": "^(?=[\\s\\S]*enchantments\\W+(?:minecraft|openblocks):\\w+\\W+[1-5](?![0-9]))(?=[\\s\\S]*count\\W+1(?![0-9]))(?:(?=[\\s\\S]*minecraft:shears\\W)(?=[\\s\\S]*damage\\W+238(?![0-9]))|(?=[\\s\\S]*minecraft:wooden_pickaxe\\W)(?=[\\s\\S]*damage\\W+59(?![0-9]))|(?=[\\s\\S]*minecraft:wooden_shovel\\W)(?=[\\s\\S]*damage\\W+59(?![0-9]))|(?=[\\s\\S]*minecraft:wooden_axe\\W)(?=[\\s\\S]*damage\\W+59(?![0-9]))|(?=[\\s\\S]*minecraft:stone_pickaxe\\W)(?=[\\s\\S]*damage\\W+131(?![0-9]))|(?=[\\s\\S]*minecraft:stone_shovel\\W)(?=[\\s\\S]*damage\\W+131(?![0-9]))|(?=[\\s\\S]*minecraft:stone_axe\\W)(?=[\\s\\S]*damage\\W+131(?![0-9]))|(?=[\\s\\S]*minecraft:iron_pickaxe\\W)(?=[\\s\\S]*damage\\W+250(?![0-9]))|(?=[\\s\\S]*minecraft:iron_shovel\\W)(?=[\\s\\S]*damage\\W+250(?![0-9]))|(?=[\\s\\S]*minecraft:iron_axe\\W)(?=[\\s\\S]*damage\\W+250(?![0-9]))|(?=[\\s\\S]*minecraft:iron_helmet\\W)(?=[\\s\\S]*damage\\W+165(?![0-9]))|(?=[\\s\\S]*minecraft:iron_chestplate\\W)(?=[\\s\\S]*damage\\W+240(?![0-9]))|(?=[\\s\\S]*minecraft:iron_leggings\\W)(?=[\\s\\S]*damage\\W+225(?![0-9]))|(?=[\\s\\S]*minecraft:iron_boots\\W)(?=[\\s\\S]*damage\\W+195(?![0-9]))|(?=[\\s\\S]*minecraft:golden_pickaxe\\W)(?=[\\s\\S]*damage\\W+32(?![0-9]))|(?=[\\s\\S]*minecraft:golden_shovel\\W)(?=[\\s\\S]*damage\\W+32(?![0-9]))|(?=[\\s\\S]*minecraft:golden_axe\\W)(?=[\\s\\S]*damage\\W+32(?![0-9]))|(?=[\\s\\S]*minecraft:golden_helmet\\W)(?=[\\s\\S]*damage\\W+77(?![0-9]))|(?=[\\s\\S]*minecraft:golden_chestplate\\W)(?=[\\s\\S]*damage\\W+112(?![0-9]))|(?=[\\s\\S]*minecraft:golden_leggings\\W)(?=[\\s\\S]*damage\\W+105(?![0-9]))|(?=[\\s\\S]*minecraft:golden_boots\\W)(?=[\\s\\S]*damage\\W+91(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_pickaxe\\W)(?=[\\s\\S]*damage\\W+1561(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_shovel\\W)(?=[\\s\\S]*damage\\W+1561(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_axe\\W)(?=[\\s\\S]*damage\\W+1561(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_helmet\\W)(?=[\\s\\S]*damage\\W+363(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_chestplate\\W)(?=[\\s\\S]*damage\\W+528(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_leggings\\W)(?=[\\s\\S]*damage\\W+495(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_boots\\W)(?=[\\s\\S]*damage\\W+429(?![0-9]))|(?=[\\s\\S]*minecraft:leather_helmet\\W)(?=[\\s\\S]*damage\\W+55(?![0-9]))|(?=[\\s\\S]*minecraft:leather_chestplate\\W)(?=[\\s\\S]*damage\\W+80(?![0-9]))|(?=[\\s\\S]*minecraft:leather_leggings\\W)(?=[\\s\\S]*damage\\W+75(?![0-9]))|(?=[\\s\\S]*minecraft:leather_boots\\W)(?=[\\s\\S]*damage\\W+65(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_helmet\\W)(?=[\\s\\S]*damage\\W+165(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_chestplate\\W)(?=[\\s\\S]*damage\\W+240(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_leggings\\W)(?=[\\s\\S]*damage\\W+225(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_boots\\W)(?=[\\s\\S]*damage\\W+195(?![0-9])))"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s useless-tool"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with useless-tool"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=item,limit=1,sort=nearest,distance=..3] Item"
+          ],
+          "expect": "^(?=[\\s\\S]*enchantments\\W+(?:minecraft|openblocks):\\w+\\W+[1-5](?![0-9]))(?=[\\s\\S]*count\\W+1(?![0-9]))(?:(?=[\\s\\S]*minecraft:shears\\W)(?=[\\s\\S]*damage\\W+238(?![0-9]))|(?=[\\s\\S]*minecraft:wooden_pickaxe\\W)(?=[\\s\\S]*damage\\W+59(?![0-9]))|(?=[\\s\\S]*minecraft:wooden_shovel\\W)(?=[\\s\\S]*damage\\W+59(?![0-9]))|(?=[\\s\\S]*minecraft:wooden_axe\\W)(?=[\\s\\S]*damage\\W+59(?![0-9]))|(?=[\\s\\S]*minecraft:stone_pickaxe\\W)(?=[\\s\\S]*damage\\W+131(?![0-9]))|(?=[\\s\\S]*minecraft:stone_shovel\\W)(?=[\\s\\S]*damage\\W+131(?![0-9]))|(?=[\\s\\S]*minecraft:stone_axe\\W)(?=[\\s\\S]*damage\\W+131(?![0-9]))|(?=[\\s\\S]*minecraft:iron_pickaxe\\W)(?=[\\s\\S]*damage\\W+250(?![0-9]))|(?=[\\s\\S]*minecraft:iron_shovel\\W)(?=[\\s\\S]*damage\\W+250(?![0-9]))|(?=[\\s\\S]*minecraft:iron_axe\\W)(?=[\\s\\S]*damage\\W+250(?![0-9]))|(?=[\\s\\S]*minecraft:iron_helmet\\W)(?=[\\s\\S]*damage\\W+165(?![0-9]))|(?=[\\s\\S]*minecraft:iron_chestplate\\W)(?=[\\s\\S]*damage\\W+240(?![0-9]))|(?=[\\s\\S]*minecraft:iron_leggings\\W)(?=[\\s\\S]*damage\\W+225(?![0-9]))|(?=[\\s\\S]*minecraft:iron_boots\\W)(?=[\\s\\S]*damage\\W+195(?![0-9]))|(?=[\\s\\S]*minecraft:golden_pickaxe\\W)(?=[\\s\\S]*damage\\W+32(?![0-9]))|(?=[\\s\\S]*minecraft:golden_shovel\\W)(?=[\\s\\S]*damage\\W+32(?![0-9]))|(?=[\\s\\S]*minecraft:golden_axe\\W)(?=[\\s\\S]*damage\\W+32(?![0-9]))|(?=[\\s\\S]*minecraft:golden_helmet\\W)(?=[\\s\\S]*damage\\W+77(?![0-9]))|(?=[\\s\\S]*minecraft:golden_chestplate\\W)(?=[\\s\\S]*damage\\W+112(?![0-9]))|(?=[\\s\\S]*minecraft:golden_leggings\\W)(?=[\\s\\S]*damage\\W+105(?![0-9]))|(?=[\\s\\S]*minecraft:golden_boots\\W)(?=[\\s\\S]*damage\\W+91(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_pickaxe\\W)(?=[\\s\\S]*damage\\W+1561(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_shovel\\W)(?=[\\s\\S]*damage\\W+1561(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_axe\\W)(?=[\\s\\S]*damage\\W+1561(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_helmet\\W)(?=[\\s\\S]*damage\\W+363(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_chestplate\\W)(?=[\\s\\S]*damage\\W+528(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_leggings\\W)(?=[\\s\\S]*damage\\W+495(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_boots\\W)(?=[\\s\\S]*damage\\W+429(?![0-9]))|(?=[\\s\\S]*minecraft:leather_helmet\\W)(?=[\\s\\S]*damage\\W+55(?![0-9]))|(?=[\\s\\S]*minecraft:leather_chestplate\\W)(?=[\\s\\S]*damage\\W+80(?![0-9]))|(?=[\\s\\S]*minecraft:leather_leggings\\W)(?=[\\s\\S]*damage\\W+75(?![0-9]))|(?=[\\s\\S]*minecraft:leather_boots\\W)(?=[\\s\\S]*damage\\W+65(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_helmet\\W)(?=[\\s\\S]*damage\\W+165(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_chestplate\\W)(?=[\\s\\S]*damage\\W+240(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_leggings\\W)(?=[\\s\\S]*damage\\W+225(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_boots\\W)(?=[\\s\\S]*damage\\W+195(?![0-9])))"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s useless-tool"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with useless-tool"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=item,limit=1,sort=nearest,distance=..3] Item"
+          ],
+          "expect": "^(?=[\\s\\S]*enchantments\\W+(?:minecraft|openblocks):\\w+\\W+[1-5](?![0-9]))(?=[\\s\\S]*count\\W+1(?![0-9]))(?:(?=[\\s\\S]*minecraft:shears\\W)(?=[\\s\\S]*damage\\W+238(?![0-9]))|(?=[\\s\\S]*minecraft:wooden_pickaxe\\W)(?=[\\s\\S]*damage\\W+59(?![0-9]))|(?=[\\s\\S]*minecraft:wooden_shovel\\W)(?=[\\s\\S]*damage\\W+59(?![0-9]))|(?=[\\s\\S]*minecraft:wooden_axe\\W)(?=[\\s\\S]*damage\\W+59(?![0-9]))|(?=[\\s\\S]*minecraft:stone_pickaxe\\W)(?=[\\s\\S]*damage\\W+131(?![0-9]))|(?=[\\s\\S]*minecraft:stone_shovel\\W)(?=[\\s\\S]*damage\\W+131(?![0-9]))|(?=[\\s\\S]*minecraft:stone_axe\\W)(?=[\\s\\S]*damage\\W+131(?![0-9]))|(?=[\\s\\S]*minecraft:iron_pickaxe\\W)(?=[\\s\\S]*damage\\W+250(?![0-9]))|(?=[\\s\\S]*minecraft:iron_shovel\\W)(?=[\\s\\S]*damage\\W+250(?![0-9]))|(?=[\\s\\S]*minecraft:iron_axe\\W)(?=[\\s\\S]*damage\\W+250(?![0-9]))|(?=[\\s\\S]*minecraft:iron_helmet\\W)(?=[\\s\\S]*damage\\W+165(?![0-9]))|(?=[\\s\\S]*minecraft:iron_chestplate\\W)(?=[\\s\\S]*damage\\W+240(?![0-9]))|(?=[\\s\\S]*minecraft:iron_leggings\\W)(?=[\\s\\S]*damage\\W+225(?![0-9]))|(?=[\\s\\S]*minecraft:iron_boots\\W)(?=[\\s\\S]*damage\\W+195(?![0-9]))|(?=[\\s\\S]*minecraft:golden_pickaxe\\W)(?=[\\s\\S]*damage\\W+32(?![0-9]))|(?=[\\s\\S]*minecraft:golden_shovel\\W)(?=[\\s\\S]*damage\\W+32(?![0-9]))|(?=[\\s\\S]*minecraft:golden_axe\\W)(?=[\\s\\S]*damage\\W+32(?![0-9]))|(?=[\\s\\S]*minecraft:golden_helmet\\W)(?=[\\s\\S]*damage\\W+77(?![0-9]))|(?=[\\s\\S]*minecraft:golden_chestplate\\W)(?=[\\s\\S]*damage\\W+112(?![0-9]))|(?=[\\s\\S]*minecraft:golden_leggings\\W)(?=[\\s\\S]*damage\\W+105(?![0-9]))|(?=[\\s\\S]*minecraft:golden_boots\\W)(?=[\\s\\S]*damage\\W+91(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_pickaxe\\W)(?=[\\s\\S]*damage\\W+1561(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_shovel\\W)(?=[\\s\\S]*damage\\W+1561(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_axe\\W)(?=[\\s\\S]*damage\\W+1561(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_helmet\\W)(?=[\\s\\S]*damage\\W+363(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_chestplate\\W)(?=[\\s\\S]*damage\\W+528(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_leggings\\W)(?=[\\s\\S]*damage\\W+495(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_boots\\W)(?=[\\s\\S]*damage\\W+429(?![0-9]))|(?=[\\s\\S]*minecraft:leather_helmet\\W)(?=[\\s\\S]*damage\\W+55(?![0-9]))|(?=[\\s\\S]*minecraft:leather_chestplate\\W)(?=[\\s\\S]*damage\\W+80(?![0-9]))|(?=[\\s\\S]*minecraft:leather_leggings\\W)(?=[\\s\\S]*damage\\W+75(?![0-9]))|(?=[\\s\\S]*minecraft:leather_boots\\W)(?=[\\s\\S]*damage\\W+65(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_helmet\\W)(?=[\\s\\S]*damage\\W+165(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_chestplate\\W)(?=[\\s\\S]*damage\\W+240(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_leggings\\W)(?=[\\s\\S]*damage\\W+225(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_boots\\W)(?=[\\s\\S]*damage\\W+195(?![0-9])))"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s useless-tool"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with useless-tool"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=item,limit=1,sort=nearest,distance=..3] Item"
+          ],
+          "expect": "^(?=[\\s\\S]*enchantments\\W+(?:minecraft|openblocks):\\w+\\W+[1-5](?![0-9]))(?=[\\s\\S]*count\\W+1(?![0-9]))(?:(?=[\\s\\S]*minecraft:shears\\W)(?=[\\s\\S]*damage\\W+238(?![0-9]))|(?=[\\s\\S]*minecraft:wooden_pickaxe\\W)(?=[\\s\\S]*damage\\W+59(?![0-9]))|(?=[\\s\\S]*minecraft:wooden_shovel\\W)(?=[\\s\\S]*damage\\W+59(?![0-9]))|(?=[\\s\\S]*minecraft:wooden_axe\\W)(?=[\\s\\S]*damage\\W+59(?![0-9]))|(?=[\\s\\S]*minecraft:stone_pickaxe\\W)(?=[\\s\\S]*damage\\W+131(?![0-9]))|(?=[\\s\\S]*minecraft:stone_shovel\\W)(?=[\\s\\S]*damage\\W+131(?![0-9]))|(?=[\\s\\S]*minecraft:stone_axe\\W)(?=[\\s\\S]*damage\\W+131(?![0-9]))|(?=[\\s\\S]*minecraft:iron_pickaxe\\W)(?=[\\s\\S]*damage\\W+250(?![0-9]))|(?=[\\s\\S]*minecraft:iron_shovel\\W)(?=[\\s\\S]*damage\\W+250(?![0-9]))|(?=[\\s\\S]*minecraft:iron_axe\\W)(?=[\\s\\S]*damage\\W+250(?![0-9]))|(?=[\\s\\S]*minecraft:iron_helmet\\W)(?=[\\s\\S]*damage\\W+165(?![0-9]))|(?=[\\s\\S]*minecraft:iron_chestplate\\W)(?=[\\s\\S]*damage\\W+240(?![0-9]))|(?=[\\s\\S]*minecraft:iron_leggings\\W)(?=[\\s\\S]*damage\\W+225(?![0-9]))|(?=[\\s\\S]*minecraft:iron_boots\\W)(?=[\\s\\S]*damage\\W+195(?![0-9]))|(?=[\\s\\S]*minecraft:golden_pickaxe\\W)(?=[\\s\\S]*damage\\W+32(?![0-9]))|(?=[\\s\\S]*minecraft:golden_shovel\\W)(?=[\\s\\S]*damage\\W+32(?![0-9]))|(?=[\\s\\S]*minecraft:golden_axe\\W)(?=[\\s\\S]*damage\\W+32(?![0-9]))|(?=[\\s\\S]*minecraft:golden_helmet\\W)(?=[\\s\\S]*damage\\W+77(?![0-9]))|(?=[\\s\\S]*minecraft:golden_chestplate\\W)(?=[\\s\\S]*damage\\W+112(?![0-9]))|(?=[\\s\\S]*minecraft:golden_leggings\\W)(?=[\\s\\S]*damage\\W+105(?![0-9]))|(?=[\\s\\S]*minecraft:golden_boots\\W)(?=[\\s\\S]*damage\\W+91(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_pickaxe\\W)(?=[\\s\\S]*damage\\W+1561(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_shovel\\W)(?=[\\s\\S]*damage\\W+1561(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_axe\\W)(?=[\\s\\S]*damage\\W+1561(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_helmet\\W)(?=[\\s\\S]*damage\\W+363(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_chestplate\\W)(?=[\\s\\S]*damage\\W+528(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_leggings\\W)(?=[\\s\\S]*damage\\W+495(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_boots\\W)(?=[\\s\\S]*damage\\W+429(?![0-9]))|(?=[\\s\\S]*minecraft:leather_helmet\\W)(?=[\\s\\S]*damage\\W+55(?![0-9]))|(?=[\\s\\S]*minecraft:leather_chestplate\\W)(?=[\\s\\S]*damage\\W+80(?![0-9]))|(?=[\\s\\S]*minecraft:leather_leggings\\W)(?=[\\s\\S]*damage\\W+75(?![0-9]))|(?=[\\s\\S]*minecraft:leather_boots\\W)(?=[\\s\\S]*damage\\W+65(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_helmet\\W)(?=[\\s\\S]*damage\\W+165(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_chestplate\\W)(?=[\\s\\S]*damage\\W+240(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_leggings\\W)(?=[\\s\\S]*damage\\W+225(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_boots\\W)(?=[\\s\\S]*damage\\W+195(?![0-9])))"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s useless-tool"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with useless-tool"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=item,limit=1,sort=nearest,distance=..3] Item"
+          ],
+          "expect": "^(?=[\\s\\S]*enchantments\\W+(?:minecraft|openblocks):\\w+\\W+[1-5](?![0-9]))(?=[\\s\\S]*count\\W+1(?![0-9]))(?:(?=[\\s\\S]*minecraft:shears\\W)(?=[\\s\\S]*damage\\W+238(?![0-9]))|(?=[\\s\\S]*minecraft:wooden_pickaxe\\W)(?=[\\s\\S]*damage\\W+59(?![0-9]))|(?=[\\s\\S]*minecraft:wooden_shovel\\W)(?=[\\s\\S]*damage\\W+59(?![0-9]))|(?=[\\s\\S]*minecraft:wooden_axe\\W)(?=[\\s\\S]*damage\\W+59(?![0-9]))|(?=[\\s\\S]*minecraft:stone_pickaxe\\W)(?=[\\s\\S]*damage\\W+131(?![0-9]))|(?=[\\s\\S]*minecraft:stone_shovel\\W)(?=[\\s\\S]*damage\\W+131(?![0-9]))|(?=[\\s\\S]*minecraft:stone_axe\\W)(?=[\\s\\S]*damage\\W+131(?![0-9]))|(?=[\\s\\S]*minecraft:iron_pickaxe\\W)(?=[\\s\\S]*damage\\W+250(?![0-9]))|(?=[\\s\\S]*minecraft:iron_shovel\\W)(?=[\\s\\S]*damage\\W+250(?![0-9]))|(?=[\\s\\S]*minecraft:iron_axe\\W)(?=[\\s\\S]*damage\\W+250(?![0-9]))|(?=[\\s\\S]*minecraft:iron_helmet\\W)(?=[\\s\\S]*damage\\W+165(?![0-9]))|(?=[\\s\\S]*minecraft:iron_chestplate\\W)(?=[\\s\\S]*damage\\W+240(?![0-9]))|(?=[\\s\\S]*minecraft:iron_leggings\\W)(?=[\\s\\S]*damage\\W+225(?![0-9]))|(?=[\\s\\S]*minecraft:iron_boots\\W)(?=[\\s\\S]*damage\\W+195(?![0-9]))|(?=[\\s\\S]*minecraft:golden_pickaxe\\W)(?=[\\s\\S]*damage\\W+32(?![0-9]))|(?=[\\s\\S]*minecraft:golden_shovel\\W)(?=[\\s\\S]*damage\\W+32(?![0-9]))|(?=[\\s\\S]*minecraft:golden_axe\\W)(?=[\\s\\S]*damage\\W+32(?![0-9]))|(?=[\\s\\S]*minecraft:golden_helmet\\W)(?=[\\s\\S]*damage\\W+77(?![0-9]))|(?=[\\s\\S]*minecraft:golden_chestplate\\W)(?=[\\s\\S]*damage\\W+112(?![0-9]))|(?=[\\s\\S]*minecraft:golden_leggings\\W)(?=[\\s\\S]*damage\\W+105(?![0-9]))|(?=[\\s\\S]*minecraft:golden_boots\\W)(?=[\\s\\S]*damage\\W+91(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_pickaxe\\W)(?=[\\s\\S]*damage\\W+1561(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_shovel\\W)(?=[\\s\\S]*damage\\W+1561(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_axe\\W)(?=[\\s\\S]*damage\\W+1561(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_helmet\\W)(?=[\\s\\S]*damage\\W+363(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_chestplate\\W)(?=[\\s\\S]*damage\\W+528(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_leggings\\W)(?=[\\s\\S]*damage\\W+495(?![0-9]))|(?=[\\s\\S]*minecraft:diamond_boots\\W)(?=[\\s\\S]*damage\\W+429(?![0-9]))|(?=[\\s\\S]*minecraft:leather_helmet\\W)(?=[\\s\\S]*damage\\W+55(?![0-9]))|(?=[\\s\\S]*minecraft:leather_chestplate\\W)(?=[\\s\\S]*damage\\W+80(?![0-9]))|(?=[\\s\\S]*minecraft:leather_leggings\\W)(?=[\\s\\S]*damage\\W+75(?![0-9]))|(?=[\\s\\S]*minecraft:leather_boots\\W)(?=[\\s\\S]*damage\\W+65(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_helmet\\W)(?=[\\s\\S]*damage\\W+165(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_chestplate\\W)(?=[\\s\\S]*damage\\W+240(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_leggings\\W)(?=[\\s\\S]*damage\\W+225(?![0-9]))|(?=[\\s\\S]*minecraft:chainmail_boots\\W)(?=[\\s\\S]*damage\\W+195(?![0-9])))"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 0(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "disarming throws at most one of each of five stacks, and doubles nothing (nothing in three times: 1 in 32768)",
+      "level": 4,
+      "covers": [
+        "each of the four armour slots and the held hotbar item: 50% chance one item leaves the stack and is thrown from the player",
+        "returns true when any item is thrown; false otherwise",
+        "at most 5 items per trigger, one from each stack; no duplication"
+      ],
+      "steps": [
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:iron_helmet"
+        },
+        {
+          "command": "item replace entity @s armor.chest with minecraft:iron_chestplate"
+        },
+        {
+          "command": "item replace entity @s armor.legs with minecraft:iron_leggings"
+        },
+        {
+          "command": "item replace entity @s armor.feet with minecraft:iron_boots"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:cobblestone 64"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:dirt 64"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s disarm"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with disarm|Flim-flamming failed!"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s disarm"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with disarm|Flim-flamming failed!"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s disarm"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with disarm|Flim-flamming failed!"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..12]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: [1-7](?![0-9])"
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            ">=61"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:dirt",
+            "==64"
+          ]
+        },
+        {
+          "wait": 50
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @e[type=item,distance=..12] @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==64"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_helmet",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_chestplate",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_leggings",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_boots",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 0(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "there is nothing to take from one who holds and wears nothing",
+      "level": 3,
+      "covers": [
+        "returns true when any item is thrown; false otherwise"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s inventory.4 with minecraft:stone 3"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s disarm"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the bane goes on the first thing of stack size 1 that no table enchants, then on the next, then on nothing",
+      "level": 3,
+      "covers": [
+        "the first main-inventory slot (0-35) with a stack of max size 1 that does not wear out (a bucket, a saddle, a potion, never a tool or armour) and is not enchanted gets bane of arthropods level 5",
+        "returns false when there is no such stack"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "command": "item replace entity @s container.0 with minecraft:diamond_sword"
+        },
+        {
+          "command": "item replace entity @s container.1 with minecraft:stone 5"
+        },
+        {
+          "command": "item replace entity @s container.2 with minecraft:ender_pearl 1"
+        },
+        {
+          "command": "item replace entity @s container.3 with minecraft:flint_and_steel"
+        },
+        {
+          "command": "item replace entity @s container.4 with minecraft:saddle[enchantments={\"minecraft:unbreaking\":1}]"
+        },
+        {
+          "command": "item replace entity @s container.20 with minecraft:music_disc_cat"
+        },
+        {
+          "command": "item replace entity @s container.35 with minecraft:water_bucket"
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:diamond_helmet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s bane"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with bane"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.20 minecraft:music_disc_cat[enchantments~[{enchantments:\"minecraft:bane_of_arthropods\",levels:{min:5,max:5}}]]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.35 minecraft:water_bucket[enchantments~[{enchantments:\"minecraft:bane_of_arthropods\",levels:{min:5,max:5}}]]"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s bane"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with bane"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.35 minecraft:water_bucket[enchantments~[{enchantments:\"minecraft:bane_of_arthropods\",levels:{min:5,max:5}}]]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s bane"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.0 minecraft:diamond_sword[enchantments~[{enchantments:\"minecraft:bane_of_arthropods\",levels:{min:5,max:5}}]]"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.3 minecraft:flint_and_steel[enchantments~[{enchantments:\"minecraft:bane_of_arthropods\",levels:{min:5,max:5}}]]"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.4 minecraft:saddle[enchantments~[{enchantments:\"minecraft:bane_of_arthropods\",levels:{min:5,max:5}}]]"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 0(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "a command block, which has permission level 2, may use neither command, but another one",
+      "level": 1,
+      "covers": [
+        "/flimflam <player> [<effect>], permission level 4, one or two arguments (other counts: openblocks.misc.command.invalid)",
+        "/luck <player> [<amount>], permission level 4; zero arguments or more than two: openblocks.misc.command.invalid"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "hold": "minecraft:saddle"
+        },
+        {
+          "command": "tag @s remove bb_block"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:command_block{auto:1b,Command:\"luck @p 7\"}"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:command_block{auto:1b,Command:\"flimflam @p bane\"}"
+          ],
+          "at": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:command_block{auto:1b,Command:\"tag @p add bb_block\"}"
+          ],
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[tag=bb_block]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 0(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* minecraft:saddle[enchantments={}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tag @s remove bb_block"
+        }
+      ]
+    },
+    {
+      "name": "no shuffle while a chest is open, and one the player sees when it is closed",
+      "level": 4,
+      "covers": [
+        "returns false (no luck change) when the target has an open container that is not the player's own",
+        "the inventory must reach the client (player inventory slot hooks)"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "command": "item replace entity @s container.0 with minecraft:apple 1"
+        },
+        {
+          "command": "item replace entity @s container.1 with minecraft:arrow 2"
+        },
+        {
+          "command": "item replace entity @s container.2 with minecraft:bamboo 3"
+        },
+        {
+          "command": "item replace entity @s container.3 with minecraft:beef 4"
+        },
+        {
+          "command": "item replace entity @s container.4 with minecraft:beetroot 5"
+        },
+        {
+          "command": "item replace entity @s container.5 with minecraft:blaze_powder 6"
+        },
+        {
+          "command": "item replace entity @s container.6 with minecraft:blaze_rod 7"
+        },
+        {
+          "command": "item replace entity @s container.7 with minecraft:bone 8"
+        },
+        {
+          "command": "item replace entity @s container.8 with minecraft:bone_meal 9"
+        },
+        {
+          "command": "item replace entity @s container.9 with minecraft:bowl 10"
+        },
+        {
+          "command": "item replace entity @s container.10 with minecraft:bread 11"
+        },
+        {
+          "command": "item replace entity @s container.11 with minecraft:brick 12"
+        },
+        {
+          "command": "item replace entity @s container.12 with minecraft:carrot 13"
+        },
+        {
+          "command": "item replace entity @s container.13 with minecraft:charcoal 14"
+        },
+        {
+          "command": "item replace entity @s container.14 with minecraft:chicken 15"
+        },
+        {
+          "command": "item replace entity @s container.15 with minecraft:clay_ball 16"
+        },
+        {
+          "command": "item replace entity @s container.16 with minecraft:coal 17"
+        },
+        {
+          "command": "item replace entity @s container.17 with minecraft:cod 18"
+        },
+        {
+          "command": "item replace entity @s container.18 with minecraft:cookie 19"
+        },
+        {
+          "command": "item replace entity @s container.19 with minecraft:copper_ingot 20"
+        },
+        {
+          "command": "item replace entity @s container.20 with minecraft:diamond 21"
+        },
+        {
+          "command": "item replace entity @s container.21 with minecraft:emerald 22"
+        },
+        {
+          "command": "item replace entity @s container.22 with minecraft:feather 23"
+        },
+        {
+          "command": "item replace entity @s container.23 with minecraft:flint 24"
+        },
+        {
+          "command": "item replace entity @s container.24 with minecraft:gold_ingot 25"
+        },
+        {
+          "command": "item replace entity @s container.25 with minecraft:gold_nugget 26"
+        },
+        {
+          "command": "item replace entity @s container.26 with minecraft:gunpowder 27"
+        },
+        {
+          "command": "item replace entity @s container.27 with minecraft:ink_sac 28"
+        },
+        {
+          "command": "item replace entity @s container.28 with minecraft:iron_ingot 29"
+        },
+        {
+          "command": "item replace entity @s container.29 with minecraft:iron_nugget 30"
+        },
+        {
+          "command": "item replace entity @s container.30 with minecraft:kelp 31"
+        },
+        {
+          "command": "item replace entity @s container.31 with minecraft:leather 32"
+        },
+        {
+          "command": "item replace entity @s container.32 with minecraft:melon_slice 33"
+        },
+        {
+          "command": "item replace entity @s container.33 with minecraft:paper 34"
+        },
+        {
+          "command": "item replace entity @s container.34 with minecraft:potato 35"
+        },
+        {
+          "command": "item replace entity @s container.35 with minecraft:quartz 36"
+        },
+        {
+          "look": [
+            0,
+            60
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "bb_before"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s inventory-shuffle"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.0 minecraft:apple if items entity @s container.1 minecraft:arrow if items entity @s container.2 minecraft:bamboo if items entity @s container.3 minecraft:beef"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 0(?![0-9])"
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s inventory-shuffle"
+          ],
+          "expect": "Player \\w+ had been successfully flim-flammed with inventory-shuffle"
+        },
+        {
+          "look": [
+            0,
+            60
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "bb_after",
+            "diff_from": "bb_before",
+            "region": [
+              0.32,
+              0.93,
+              0.68,
+              0.99
+            ],
+            "min_changed": 500
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.0 minecraft:apple if items entity @s container.1 minecraft:arrow if items entity @s container.2 minecraft:bamboo if items entity @s container.3 minecraft:beef"
+          ],
+          "expect": "^(?![\\s\\S]*Test passed)"
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:apple",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cod",
+            "==18"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:quartz",
+            "==36"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tab completes the player's and the prank's name",
+      "level": 4,
+      "covers": [
+        "tab completion: player names for the first argument, effect keys for the second",
+        "tab completion: player names for the first argument only"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "photo": "bb_t0"
+        },
+        {
+          "hold": "minecraft:saddle"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "t"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "/flimflam @s ba"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_message": "Player \\w+ had been successfully flim-flammed with bane"
+        },
+        {
+          "expect_photo": {
+            "name": "bb_t1",
+            "diff_from": "bb_t0",
+            "region": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "min_changed": 50
+          }
+        },
+        {
+          "key": "t"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "/luck Pla"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "type",
+            " 3"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "expect": "luck: 3(?![0-9])"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        }
+      ]
     }
   ]
 }

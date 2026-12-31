@@ -121,7 +121,7 @@ Prank table (key, class, cost, weight, applies at luck at or below, safe, silent
 - One item per trigger.
 
 ### Prank: bane (BaneFlimFlam)
-- The first main-inventory slot (0 to 35) whose stack has a max stack size of 1 and that can NOT be enchanted (`func_77956_u` false, 'can be enchanted'), is not enchanted (`func_77948_v` false, 'is enchanted'), is not a filled bucket, a saddle or a potion, and is not damaged, gets bane of arthropods (`field_77336_l`) level 5 (conductor's answer).
+- The first main-inventory slot (0 to 35) whose stack has a max stack size of 1, does not wear out (`func_77956_u` false, 'can be enchanted') and is not enchanted (`func_77948_v` false) gets bane of arthropods (`field_77336_l`) level 5: filled buckets, saddles and potions too (BaneFlimFlam.java 12).
 - Returns false when no stack qualifies. Armour is not in the main slots, so it is not chosen.
 
 ### Prank: epic-lore (LoreFlimFlam)
@@ -249,7 +249,7 @@ For base's files (`en_us.json`, the creative tab, `asset-map.json`, the tag file
 ## Conductor's answers (they win over the open questions above)
 
 - `TorchBowRecipe` is never registered in the original (nothing refers to it): not ported.
-- Bane: `func_77956_u` is "can be enchanted", `func_77948_v` "is enchanted". The prank takes the first main-inventory stack of maximum size 1 that can NOT be enchanted and is not (a filled bucket, a saddle, a potion), not a damaged one.
+- Bane: `func_77956_u` is "can be enchanted", `func_77948_v` "is enchanted". The prank takes the first main-inventory stack of maximum size 1 that can NOT be enchanted; filled buckets, saddles and potions are such.
 - Charged creepers and dyed sheep: spawn or change with entity data, `entity_merge_nbt` or `summon` (`powered: 1b`, `ExplosionRadius: 0b`; a sheep's `Color` byte). No engine gap. The dye value is taken modulo 16.
 - `func_77505_b` lists the enchantments an item can get at a power. Skyblock is skipped where the dimension has no sky (`field_76576_e`) or is hell-like (`field_76575_d`): the Nether and the End. The height is min(feet + 150, build top - 6); 250 was the same distance from the old top of 256.
 - Caps: 200 snowballs and 15 creepers a trigger as in the original, no server-wide cap: a player's own delay (300 ticks between checks) limits them. `forceNext` skips the delay, so at most one prank per player and tick check.
