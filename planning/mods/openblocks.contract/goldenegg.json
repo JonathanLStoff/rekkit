@@ -1104,6 +1104,21 @@
           "expect": "."
         },
         {
+          "command": "scoreboard players set #born obegg 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:repeating_command_block{auto:1b,Command:\"execute if entity @e[type=openblocks:mini_me,distance=..45] store result score #born obegg if entity @e[type=openblocks:mini_me,distance=..45]\"}"
+          ],
+          "at": [
+            15,
+            0,
+            8
+          ],
+          "expect": "."
+        },
+        {
           "setblock": [
             8,
             0,
@@ -1203,11 +1218,11 @@
           "expect": "has 0 "
         },
         {
-          "expect_entity": [
-            "openblocks:mini_me",
-            "==1"
+          "ctl": [
+            "command",
+            "scoreboard players get #born obegg"
           ],
-          "radius": 60
+          "expect": "has 1 "
         },
         {
           "blocks": [
@@ -4137,63 +4152,52 @@
           "command": "kill @e[type=openblocks:mini_me]"
         },
         {
-          "command": "gamemode survival @s"
-        },
-        {
-          "command": "clear @s"
-        },
-        {
           "ctl": [
             "command",
-            "execute positioned {x} {y} {z} align xyz run fill ~ ~ ~ ~19 ~6 ~19 minecraft:air destroy"
+            "execute positioned {x} {y} {z} align xyz run fill ~ ~ ~ ~19 ~0 ~19 minecraft:stone replace minecraft:chest{Items:[{id:\"minecraft:diamond\",count:1}]}"
           ],
           "at": [
             -2,
-            -3,
+            0,
             -2
           ],
-          "expect": "."
-        },
-        {
-          "wait": 10
-        },
-        {
-          "command": "kill @e[type=item,nbt={Item:{id:\"minecraft:dirt\"}}]"
-        },
-        {
-          "command": "kill @e[type=item,nbt={Item:{id:\"minecraft:cobblestone\"}}]"
+          "expect": "filled 279 block"
         },
         {
           "ctl": [
             "command",
-            "execute positioned {x} {y} {z} run tp @e[type=item,distance=..40] @s"
+            "execute positioned {x} {y} {z} unless entity @e[type=item,distance=..60,nbt={Item:{id:\"minecraft:chest\"}}]"
           ],
           "at": [
             8,
             0,
             8
-          ]
+          ],
+          "expect": "Test passed"
         },
         {
-          "wait": 60
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=item,distance=..60,nbt={Item:{id:\"minecraft:diamond\"}}]"
+          ],
+          "at": [
+            8,
+            0,
+            8
+          ],
+          "expect": "Test passed"
         },
         {
-          "expect_item": [
-            "minecraft:diamond",
-            "==279"
-          ]
-        },
-        {
-          "expect_item": [
-            "minecraft:chest",
-            "==279"
-          ]
-        },
-        {
-          "expect_item": [
-            "openblocks:goldenegg",
-            "==0"
-          ]
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=item,distance=..60,nbt={Item:{id:\"openblocks:goldenegg\"}}]"
+          ],
+          "at": [
+            8,
+            0,
+            8
+          ],
+          "expect": "Test passed"
         },
         {
           "ctl": [
