@@ -24,6 +24,8 @@ STOP = ROOT / "tmp" / "qa" / "item-assets.stop"
 MIN_VRAM_MB = 3000
 MIN_FREE_GB = 12
 STRENGTHS = (0.5, 0.65, 0.75)
+ASSET_VERSION = 2  # raise it when this process changes, and describe the new one in VERSIONS
+VERSIONS = ROOT / "planning" / "asset-versions.json"
 PACKAGES = ["torch", "transformers==5.27.1", "safetensors", "huggingface_hub", "numpy", "pillow", "sentencepiece"]
 
 
@@ -108,6 +110,13 @@ def mark_generated(mod, outs):
         kept = [e for e in amap.get("generated", []) if e.get("out") not in outs]
         amap["generated"] = kept + [{"out": o, "origin": "generated", "method": "solstice-img2img"} for o in sorted(outs)]
         path.write_text(json.dumps(amap, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
+def record_version(mod):
+    data = json.loads(VERSIONS.read_text(encoding="utf-8"))
+    data["mods"].setdefault(mod, {"released": None})["working"] = ASSET_VERSION
+    data["mods"] = dict(sorted(data["mods"].items()))
+    VERSIONS.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def original_id(mod):
@@ -256,6 +265,7 @@ def process(mod):
     subprocess.run([str(env_python()), __file__, "--redraw", mod], check=True, env=env)
     state = ROOT / "tmp" / "qa" / f"item-assets-{mod}.json"
     mark_generated(mod, set(json.loads(state.read_text(encoding="utf-8"))))
+    record_version(mod)
     set_status(mod, "ready")
     subprocess.run([sys.executable, str(ROOT / "scripts" / "update_asset_ledger.py"), "--mod", mod])
     subprocess.run([sys.executable, str(ROOT / "scripts" / "qa" / "stage_mod.py"), mod])
