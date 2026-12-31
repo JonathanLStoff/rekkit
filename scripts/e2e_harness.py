@@ -68,6 +68,10 @@ TARGET_ROOT = pack_mod.TARGET_ROOT
 # No clouds, no chat on the screen and no tutorial box: they change by themselves, and a picture check would count them.
 GAME_OPTIONS = (f"onboardAccessibility:false\nmaxFps:{os.environ.get('REKKIT_GAME_FPS') or 30}\n"
                 'renderClouds:"false"\nchatScale:0.0\ntutorialStep:none\n')
+# REKKIT_GAME_OPTIONS="lang:de_de renderClouds:"true"" sets others for one run, for a look at them.
+for _option in os.environ.get("REKKIT_GAME_OPTIONS", "").split():
+    _key = _option.split(":", 1)[0] + ":"
+    GAME_OPTIONS = "".join(f"{line}\n" for line in GAME_OPTIONS.splitlines() if not line.startswith(_key)) + f"{_option}\n"
 HORIZON_ROOT = checkout.shared("horizon")  # a worktree reads the main checkout's
 MODS_ROOT = ROOT / "mods"
 REPORT_DIR = TARGET_ROOT / "e2e-report"
