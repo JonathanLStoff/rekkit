@@ -7,6 +7,16 @@
 /// The most sounds shown at once; the original had no bound.
 pub const MOST: usize = 256;
 
+/// How far from the eyes a sound may start and still get an icon, in blocks. The original had no
+/// bound; the game hums wherever chunks are loaded.
+pub const FARTHEST: f64 = 64.0;
+
+/// Whether a sound that starts at `at` gets an icon.
+pub fn is_near(at: [f64; 3], eye: [f64; 3]) -> bool {
+    let square: f64 = (0..3).map(|i| (at[i] - eye[i]).powi(2)).sum();
+    square <= FARTHEST * FARTHEST
+}
+
 /// How long a sound of pitch 1 is taken to play, in ticks. The engine does not say when a sound of
 /// the game ends, as the original could ask.
 const PLAYS: f32 = 20.0;
@@ -433,6 +443,15 @@ pub fn dim(opacity: f64, picture: bool) -> Dim {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_sound_starts_with_an_icon_up_to_64_blocks_away() {
+        let eye = [10.0, 64.0, -20.0];
+        assert!(is_near([74.0, 64.0, -20.0], eye));
+        assert!(!is_near([74.1, 64.0, -20.0], eye));
+        assert!(!is_near([58.0, 64.0, 28.0], eye));
+        assert!(!is_near([10.0, 129.0, -20.0], eye));
+    }
 
     fn pictures(id: &str) -> Vec<&'static str> {
         icon(id).iter().map(|layer| layer.sprite).collect()

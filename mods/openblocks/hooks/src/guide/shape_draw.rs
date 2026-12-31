@@ -1,20 +1,31 @@
 //! Draws the guides' shapes; `ox::guide::shape_draw` says how. A guide is looked at as its block
-//! entity is submitted, and all of them are drawn together after the world's see-through blocks.
+//! entity is submitted, and all of them are drawn together before creatures and see-through blocks,
+//! and once more after them where a creature is.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
 use ox::base::config::settings;
 use ox::guide::block_entity::{Guide, shows};
 use ox::guide::block_model::Orientation;
-use ox::guide::shape_draw::{Bits, Room, scales, slabs};
+use ox::guide::shape_draw::{
+    Bits, Room, Slab, Thing, is_before, is_blended, on_the_way, points, scales, slabs, whole,
+};
 
 const PIPELINE: &str = "openblocks:guide";
 const MARKER: &str = "openblocks:block/guide";
 /// Vectors of a slab in the shader's first buffer.
 const VECTORS: usize = 5;
 const MOST_SLABS: usize = 1024;
+/// Creatures and the like that get the light of the boxes before them.
+const MOST_THINGS: usize = 64;
+/// How far from the eye they are looked for, creatures and blocks.
+const AWAY: [f64; 2] = [96.0, 48.0];
+/// What a creature's model may reach past its box, and what it moves in a tick.
+const PAST: f64 = 0.5;
+/// The most see-through blocks before or behind them that the shader hears of.
+const MOST_BLENDED: usize = 64;
 /// Words of all shapes together, 8 MiB: 30 of the largest at the default limit, three at the
 /// highest one.
 const WORDS: u32 = 2 << 20;
@@ -51,6 +62,13 @@ struct Shapes {
     room: Room,
     /// The first word of each shape the card has, by its number.
     at: HashMap<u64, u32>,
+    /// The boxes of creatures and the like behind a shape, and the tick they are of.
+    things: Vec<Thing>,
+    /// The see-through blocks on the way to them and on to the shape's end.
+    blended: Vec<[i32; 3]>,
+    things_of: Option<u64>,
+    /// The quads that are drawn after the creatures.
+    later: Vec<PipelineQuad>,
 }
 
 static SHAPES: LazyLock<Mutex<Shapes>> = LazyLock::new(Mutex::default);
@@ -71,7 +89,10 @@ pub fn register_render_pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
         RenderPipeline::new(id.clone(), id, blend, depth)
             .textured(PipelineTexture::Sprite(marker))
             .reads_scene_depth()
-            .reads_buffer("slabs", (MOST_SLABS * VECTORS * 16) as u32)
+            .reads_buffer(
+                "slabs",
+                ((MOST_SLABS * VECTORS + MOST_THINGS * 2 + MOST_BLENDED) * 16) as u32,
+            )
             .reads_buffer("cells", WORDS * 4),
     );
 }
@@ -207,11 +228,107 @@ impl Shapes {
     }
 }
 
-pub fn render_level_stage(event: &mut RenderLevelStageEvent<'_>) {
-    if event.stage != RenderLevelStage::AfterTranslucentBlocks {
-        return;
+/// The creatures and the blocks drawn like them that a shape may lie before.
+fn things(host: &dyn ClientHost, eye: [f64; 3], wanted: &[Wanted]) -> (Vec<Thing>, Vec<[i32; 3]>) {
+    let Some(level) = host.client_session().client_level() else {
+        return Default::default();
+    };
+    let around = |far: f64| (eye.map(|v| v - far), eye.map(|v| v + far));
+    let (low, high) = around(AWAY[0]);
+    let creatures = level.entities_in(host, low, high).unwrap_or_default();
+    let creatures = creatures
+        .into_iter()
+        .filter_map(|one| one.bounding_box(host));
+    let (low, high) = around(AWAY[1]);
+    let whole = |v: [f64; 3]| v.map(|v| v.floor() as i32);
+    let blocks = level.block_entities(host, whole(low), whole(high));
+    let blocks = blocks.unwrap_or_default().into_iter();
+    // A guide itself is a plain block.
+    let blocks = blocks
+        .filter(|block| block.id != "openblocks:guide")
+        .map(|block| {
+            [
+                block.pos.map(f64::from),
+                block.pos.map(|v| f64::from(v) + 1.0),
+            ]
+        });
+    let shapes: Vec<Thing> = wanted
+        .iter()
+        .map(|(pos, shape, ..)| {
+            let bits = &shape.bits;
+            let low: [f64; 3] = std::array::from_fn(|i| f64::from(pos[i] + bits.low[i]));
+            [
+                low,
+                std::array::from_fn(|i| low[i] + f64::from(bits.size[i])),
+            ]
+        })
+        .collect();
+    let far = |thing: &Thing| -> f64 {
+        let middle = |i: usize| (thing[0][i] + thing[1][i]) / 2.0 - eye[i];
+        (0..3).map(|i| middle(i) * middle(i)).sum()
+    };
+    let mut found: Vec<Thing> = creatures
+        .chain(blocks)
+        .map(|[low, high]| [low.map(|v| v - PAST), high.map(|v| v + PAST)])
+        .filter(|thing| shapes.iter().any(|shape| is_before(*shape, *thing, eye)))
+        .collect();
+    found.sort_by(|a, b| far(a).total_cmp(&far(b)));
+    found.truncate(MOST_THINGS);
+    // After the glass, nothing behind it can be drawn: a ray that meets some keeps the first
+    // turn's picture, in which the glass is over the shape and a creature over the boxes before it.
+    let end = |corner: &[f64; 3]| -> f64 {
+        let square: f64 = (0..3).map(|i| (corner[i] - eye[i]).powi(2)).sum();
+        square.sqrt() + 1.0
+    };
+    let end = shapes.iter().flatten().map(end).fold(0.0, f64::max);
+    let end = end.min(AWAY[0]);
+    let mut looked = HashSet::new();
+    let mut blended = Vec::new();
+    for at in found
+        .iter()
+        .flat_map(|thing| points(*thing))
+        .flat_map(|to| on_the_way(eye, to, end))
+    {
+        if looked.insert(at)
+            && level
+                .block(host, at)
+                .is_some_and(|block| is_blended(&block.id(host)))
+        {
+            if blended.len() == MOST_BLENDED {
+                return Default::default();
+            }
+            blended.push(at);
+        }
     }
+    (found, blended)
+}
+
+/// Which pixels a slab is for, as the shader reads it.
+#[derive(Clone, Copy)]
+enum Pixels {
+    All = 0,
+    NoThing = 1,
+    Things = 2,
+}
+
+pub fn render_level_stage(host: &dyn ClientHost, event: &mut RenderLevelStageEvent<'_>) {
+    match event.stage {
+        RenderLevelStage::AfterOpaqueBlocks => first_turn(host, event),
+        RenderLevelStage::AfterTranslucentBlocks => {
+            let quads = std::mem::take(&mut lock(&SHAPES).later);
+            if let Some(look) = lock(&LOOK).filter(|_| !quads.is_empty())
+                && let Err(error) = event.draw.pipeline_quads(look, &quads)
+            {
+                log::debug!("the guides' shapes are not drawn: {error:?}");
+            }
+        }
+        _ => {}
+    }
+}
+
+fn first_turn(host: &dyn ClientHost, event: &mut RenderLevelStageEvent<'_>) {
     let mut shapes = lock(&SHAPES);
+    shapes.later.clear();
     shapes.pictures += 1;
     let pictures = shapes.pictures;
     if pictures.is_multiple_of(FORGOTTEN) {
@@ -223,8 +340,16 @@ pub fn render_level_stage(event: &mut RenderLevelStageEvent<'_>) {
     };
 
     let camera = event.view.camera;
+    let ticks = shapes.ticks;
+    if shapes.things_of != Some(ticks) {
+        shapes.things_of = Some(ticks);
+        (shapes.things, shapes.blended) = things(host, camera, &wanted);
+    }
+    let count = shapes.things.len();
+    let counts = count + shapes.blended.len() * 256;
+    let vector = |[x, y, z]: [f64; 3], w: f32| [x as f32, y as f32, z as f32, w];
     let mut heads: Vec<[f32; 4]> = Vec::new();
-    let mut quads = Vec::new();
+    let (mut first_quads, mut later) = (Vec::new(), Vec::new());
     for (pos, shape, scale, colour) in &wanted {
         let Some(first) = shapes.hand_over(&mut *event.draw, look, shape, &wanted) else {
             continue;
@@ -233,36 +358,62 @@ pub fn render_level_stage(event: &mut RenderLevelStageEvent<'_>) {
         let corner: [f64; 3] = std::array::from_fn(|i| f64::from(pos[i] + bits.low[i]));
         let eye: [f64; 3] = std::array::from_fn(|i| camera[i] - corner[i]);
         let part = |shift: u32| f64::from(colour >> shift & 0xFF) / 255.0;
-        let vector = |[x, y, z]: [f64; 3], w: f32| [x as f32, y as f32, z as f32, w];
-        for slab in slabs(bits.size, eye) {
+        let mut add = |slab: Slab, pixels: Pixels, quads: &mut Vec<PipelineQuad>| {
             let number = heads.len() / VECTORS;
             if number == MOST_SLABS {
-                break;
+                return;
             }
             heads.extend([
                 vector(eye.map(|v| -v), *scale),
                 vector(slab.low, first as f32),
                 vector(slab.high, (first + bits.bricks) as f32),
-                vector(bits.size.map(f64::from), 0.0),
-                vector([part(16), part(8), part(0)], 0.0),
+                vector(bits.size.map(f64::from), pixels as u8 as f32),
+                vector([part(16), part(8), part(0)], counts as f32),
             ]);
             let uv = [[number as f32, 0.0]; 4];
             quads.extend(slab.quads(eye).into_iter().map(|corners| {
                 let corners = corners.map(|at| std::array::from_fn(|i| at[i] + corner[i]));
                 PipelineQuad::new(corners, uv, 0xFFFF_FFFF)
             }));
+        };
+        if count == 0 {
+            add(whole(bits.size), Pixels::All, &mut first_quads);
+            continue;
+        }
+        add(whole(bits.size), Pixels::NoThing, &mut first_quads);
+        for slab in slabs(bits.size, eye) {
+            add(slab, Pixels::Things, &mut later);
         }
     }
-    let bytes: Vec<u8> = heads
+    let mut boxes: Vec<[f32; 4]> = shapes
+        .things
         .iter()
         .flatten()
-        .flat_map(|v| v.to_ne_bytes())
+        .map(|at| vector(std::array::from_fn(|i| at[i] - camera[i]), 0.0))
         .collect();
-    let done = event
-        .draw
-        .write_pipeline_buffer(look, 0, 0, &bytes)
-        .and_then(|()| event.draw.pipeline_quads(look, &quads));
-    if let Err(error) = done {
-        log::debug!("the guides' shapes are not drawn: {error:?}");
+    if !boxes.is_empty() {
+        boxes.resize(MOST_THINGS * 2, [0.0; 4]);
+        let low =
+            |at: &[i32; 3]| vector(std::array::from_fn(|i| f64::from(at[i]) - camera[i]), 0.0);
+        boxes.extend(shapes.blended.iter().map(low));
+    }
+    let bytes = |vectors: &[[f32; 4]]| -> Vec<u8> {
+        let numbers = vectors.iter().flatten();
+        numbers.flat_map(|v| v.to_ne_bytes()).collect()
+    };
+    let after = (MOST_SLABS * VECTORS * 16) as u32;
+    let draw = &mut *event.draw;
+    let done = draw
+        .write_pipeline_buffer(look, 0, 0, &bytes(&heads))
+        .and_then(|()| {
+            if boxes.is_empty() {
+                return Ok(());
+            }
+            draw.write_pipeline_buffer(look, 0, after, &bytes(&boxes))
+        })
+        .and_then(|()| draw.pipeline_quads(look, &first_quads));
+    match done {
+        Ok(()) => shapes.later = later,
+        Err(error) => log::debug!("the guides' shapes are not drawn: {error:?}"),
     }
 }

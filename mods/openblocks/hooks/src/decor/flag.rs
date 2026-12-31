@@ -248,7 +248,11 @@ impl BlockPart for Flag {
 
 #[mod_api::horizon_part]
 impl BlockEntityPart for Flag {
-    fn block_entity(&self, _: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
+    fn block_entity(&self, side: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
+        // A client draws nothing until the server's data says what it is.
+        if matches!(side, LevelSide::Client(_)) {
+            return Some(Compound::default());
+        }
         let mut nbt = Compound::default();
         write(&mut nbt, 0.0, Colour::default());
         Some(nbt)
@@ -265,6 +269,9 @@ impl BlockEntityPart for Flag {
     }
 
     fn block_entity_submit(&self, host: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>) {
+        if !event.entity.nbt.contains_key(&COLOUR.into()) {
+            return;
+        }
         let (angle, colour) = read(&event.entity.nbt);
         let state = host.block_state_string(event.state).unwrap_or_default();
         let draw = &mut *event.draw;

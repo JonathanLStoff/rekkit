@@ -20,7 +20,7 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 - Rope ladder: mobs always pass it (`horizon-blocks-collision`).
 - Sponge and stick: range capped at 16; a waterlogged block is dried and stays; wooden and golden axes break the sponge fast too.
 - Target: reads its power in its own tick (may move one tick late); strength is a block state cleared after a load; one in an unloaded chunk is left alone.
-- Village highlighter: 15 while in a village, sections in one colour, powers itself on a solid block in a village.
+- Village highlighter: 15 while in a village, sections in one colour. Its own signal does not power it. A wire beside it is followed for at most 64 wires, so a weak or very distant source can be missed; two highlighters side by side in a village power each other.
 
 - What fan, target, bear trap, cannon, path, flag, big button and jaded ladder stand on or hang from is 1.7.10's rule; blocks made since follow the rule of the solid cube (a sea lantern or an observer carries nothing). One falls when the block that carries it changes, not at any neighbour's change.
 
@@ -39,7 +39,7 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 ## Gadgets, world, decorations
 -- Info book: blocks on their pages are shaded; the original draws them without shades, which leaves a canvas a plain white spot. Items are drawn as in the original.
  Pointer: main hand only, stores the dimension as id.
-- Sonic glasses: icons last about a second each; player and creeper heads are our drawings; the mapping sound to icon is ours.
+- Sonic glasses: icons last about a second each; player and creeper heads are our drawings; the mapping sound to icon is ours. A sound that starts more than 64 blocks from the eyes gets no icon: the original had no limit, but today's game plays block sounds such as spawners and vaults wherever chunks are loaded (`openblocks-sonic-range-talk`).
 - Sky block: the item has the colour of the fog, as `ItemSkyBlock#func_82790_a` asks. Unsure: 1.7.10 may have painted over it, so that players saw a grey block; a look at a real 1.7.10 game settles it (to undo: `tints` in `items/sky.json`).
 - Donation station: the button is always disabled. `/ob_inventory` and `/luck` show the engine's usage texts.
 - Cannon: shots at more than about 430 blocks fall short (speed limit).
@@ -56,7 +56,7 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 - Paint mixer: selected text in the hex field is not drawn as selected.
 - Canvas: at most 127 layers a side, unknown stencils skipped; a stencil layer has one light per side; `/setblock` without `destroy` drops no stencil. Extra paintable blocks of other mods left out. The mixer saves whether it works.
 - Imaginary blocks: one rule on both sides, asked with the player's helmet; for up to 3 ticks a client may hold the wrong state; worn crayon glasses use the dye component (`horizon-iclientitemextensions-default`); `imaginary.numberOfUses` reaches only pick block (`openblocks-imaginary-numberofuses`).
-- Guide: half axes capped by the setting. Builder guide: at most 256 free cells a click; a stand-in player places the block at the end of the tick.
+- Guide: half axes capped by the setting. Where a creature or chest and stained glass or water lie on one line of sight, the boxes before the creature do not shine over it. Builder guide: at most 256 free cells a click; a stand-in player places the block at the end of the tick.
 
 ## Glider, luggage, sleeping bag
 - Variometer: its three keys stand in the controls also with `hangglider.enableThermal` off, and do nothing then (the game lists its keys before it reads a mod's settings).
@@ -87,6 +87,8 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 - What the magnet and the golden egg lift is 1.7.10's list; newer full cubes, pillars too, are lifted.
 - A carried block with no free cell around it, let go in lava or fire, takes the place of the lava or fire (the original drops it to burn). A button or plate lifted while pressed comes up again. Double slabs, snow layers and candle cakes drop as all their parts.
 - Golden eye: rests 20 ticks between learn and throw; a structure more than 16 chunks away can be passed over for a farther one; two eyes with a pearl craft nothing (the original swallows one); `/give` refuses damage 100.
+- The golden egg's beams vanish behind stained glass, and so by the code should the crane's and cannon's lines and part of the projector's and cartographer's drawing (`openblocks-golden-eggs`): the engine has no stage between creatures and see-through blocks (`horizon-render-stage`).
+- A trophy, flag, guide or imaginary block shows nothing for the moment until the server's data comes; a paint can's lid has the default colour, a full tank looks empty and a canvas plain that long (`openblocks-placed-paint`, `horizon-give-client`).
 - Golden egg and Mini Me: a lifted block that falls out of the world returns to its place; protected land is not lifted; only the base skin layer is drawn; skins only from players in the player list; built on the engine's wolf.
 
 ## Switched-off blocks and items

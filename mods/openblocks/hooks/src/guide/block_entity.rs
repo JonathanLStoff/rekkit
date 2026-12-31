@@ -177,7 +177,11 @@ impl BlockPart for Standing {
 
 #[mod_api::horizon_part]
 impl BlockEntityPart for Standing {
-    fn block_entity(&self, _: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
+    fn block_entity(&self, side: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
+        // A client draws nothing until the server's data says what it is.
+        if matches!(side, LevelSide::Client(_)) {
+            return Some(Compound::default());
+        }
         let mut nbt = Compound::default();
         write(&mut nbt, &Guide::default());
         Some(nbt)
@@ -194,6 +198,9 @@ impl BlockEntityPart for Standing {
 
     fn block_entity_submit(&self, host: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>) {
         let (stands, active) = read_state(&host.block_states(), event.state);
+        if event.entity.nbt.is_empty() {
+            return;
+        }
         let guide = read(&event.entity.nbt);
         shape_draw::saw(event.pos, guide, stands, self.builder, active);
         if self.builder {

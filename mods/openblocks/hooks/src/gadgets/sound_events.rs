@@ -6,7 +6,7 @@ use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
 use ox::base::config::settings;
-use ox::gadgets::sound_events::{Dim, Heard, MOST, ahead, dim, facing, icon, sprites};
+use ox::gadgets::sound_events::{Dim, Heard, MOST, ahead, dim, facing, icon, is_near, sprites};
 
 /// Worn as a helmet; how they look then is data: the item's file and its model for the head.
 pub const SONIC_GLASSES: &str = "openblocks:sonicglasses";
@@ -19,6 +19,8 @@ const DARKNESS: (f64, f64) = (0.5, 20.0);
 
 /// The sounds are heard where there is no game to ask who wears the glasses.
 static WORN: AtomicBool = AtomicBool::new(false);
+/// The eyes of the last picture, for the same reason.
+static EYE: Mutex<Option<[f64; 3]>> = Mutex::new(None);
 static HEARD: Mutex<Vec<Heard>> = Mutex::new(Vec::new());
 /// By the picture they draw.
 static PIPELINES: LazyLock<Mutex<HashMap<&'static str, RenderPipelineRef>>> =
@@ -84,6 +86,11 @@ pub fn play_sound(event: &PlaySoundEvent<'_>) {
     if let Some(known) = heard.iter_mut().find(|one| one.instance == event.instance) {
         known.plays_on(sound.position);
     } else if event.starting {
+        // One without a place in the world is as near as can be.
+        let eye = lock(&EYE).filter(|_| !sound.relative);
+        if eye.is_some_and(|eye| !is_near(sound.position, eye)) {
+            return;
+        }
         if heard.len() >= MOST {
             heard.remove(0);
         }
@@ -109,12 +116,16 @@ pub fn client_tick_post(host: &dyn ClientHost) {
 
 pub fn left_the_world() {
     WORN.store(false, Ordering::Relaxed);
+    *lock(&EYE) = None;
     lock(&HEARD).clear();
 }
 
 pub fn render_level_stage(host: &dyn ClientHost, event: &mut RenderLevelStageEvent<'_>) {
-    if event.stage == RenderLevelStage::AfterLevel
-        && WORN.load(Ordering::Relaxed)
+    if event.stage != RenderLevelStage::AfterLevel {
+        return;
+    }
+    *lock(&EYE) = Some(event.view.camera);
+    if WORN.load(Ordering::Relaxed)
         && host.camera_type() == CameraType::FirstPerson
         && let Some(camera) = host.camera()
     {

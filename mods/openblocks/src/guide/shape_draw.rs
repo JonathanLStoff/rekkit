@@ -6,6 +6,11 @@
 //! pixel's ray through the cells (`shaders/pipeline/guide.wgsl`). What is handed over for each picture
 //! is the same few quads, however many boxes there are: the outsides of [`Slab`]s, slices of the
 //! shape, so that a creature that stands in the shape hides what is behind it.
+//!
+//! The original draws the boxes after creatures and before see-through blocks, where a mod cannot
+//! draw a shader's light here. So the shape is drawn before both, whole, and what is seen through
+//! glass is right. Only where a creature or a chest is behind a box ([`Thing`]) the slabs are drawn
+//! after them, or it would cover the light of the boxes before it.
 
 use super::shape_solids::Cell;
 
@@ -99,6 +104,16 @@ pub fn slabs(size: [u32; 3], eye: [f64; 3]) -> Vec<Slab> {
         .collect()
 }
 
+/// The whole shape as one slice.
+pub fn whole(size: [u32; 3]) -> Slab {
+    Slab {
+        low: [0.0; 3],
+        high: size.map(f64::from),
+    }
+}
+
+/// How far a slab's quads lie inside it: before its boxes, and on no block's face.
+const INSET: f64 = 0.025;
 /// Nearer than this a slab's outside may lie before what the view shows at all.
 const NEAR: f64 = 0.4;
 /// Half the box around the eye that stands for a slab the eye is in.
@@ -112,7 +127,7 @@ impl Slab {
         let (low, high) = if inside {
             (eye.map(|v| v - AROUND), eye.map(|v| v + AROUND))
         } else {
-            (self.low, self.high)
+            (self.low.map(|v| v + INSET), self.high.map(|v| v - INSET))
         };
         let mut quads = Vec::new();
         for axis in 0..3 {
@@ -139,6 +154,73 @@ impl Slab {
         }
         quads
     }
+}
+
+/// A box in the world around a creature or a block the game draws like one.
+pub type Thing = [[f64; 3]; 2];
+
+/// Whether a shape between the corners `low` and `high` may lie before `thing` for this eye.
+pub fn is_before([low, high]: Thing, thing: Thing, eye: [f64; 3]) -> bool {
+    let middle: [f64; 3] = std::array::from_fn(|i| (thing[0][i] + thing[1][i]) / 2.0);
+    let half: [f64; 3] = std::array::from_fn(|i| (thing[1][i] - thing[0][i]) / 2.0);
+    let (mut from, mut to) = (0.0_f64, 1.0_f64);
+    for i in 0..3 {
+        let (low, high) = (low[i] - half[i], high[i] + half[i]);
+        let way = middle[i] - eye[i];
+        if way.abs() < 1e-9 {
+            if eye[i] < low || eye[i] > high {
+                return false;
+            }
+            continue;
+        }
+        let (a, b) = ((low - eye[i]) / way, (high - eye[i]) / way);
+        from = from.max(a.min(b));
+        to = to.min(a.max(b));
+    }
+    from <= to
+}
+
+/// Points all over a thing, less than a block apart unless it is very large.
+pub fn points(thing: Thing) -> impl Iterator<Item = [f64; 3]> {
+    let size: [f64; 3] = std::array::from_fn(|i| thing[1][i] - thing[0][i]);
+    let steps = size.map(|v| (v.ceil() as u32).clamp(1, 5));
+    let at =
+        move |i: usize, step: u32| thing[0][i] + size[i] * f64::from(step) / f64::from(steps[i]);
+    (0..=steps[0]).flat_map(move |x| {
+        (0..=steps[1])
+            .flat_map(move |y| (0..=steps[2]).map(move |z| [at(0, x), at(1, y), at(2, z)]))
+    })
+}
+
+/// The cells from the eye through `to`, as far as `far`, each about once.
+pub fn on_the_way(eye: [f64; 3], to: [f64; 3], far: f64) -> impl Iterator<Item = [i32; 3]> {
+    let way: [f64; 3] = std::array::from_fn(|i| to[i] - eye[i]);
+    let length = way.iter().map(|v| v * v).sum::<f64>().sqrt().max(1e-6);
+    let mut last = None;
+    (0..(far * 2.0) as u32)
+        .map(move |step| {
+            let part = f64::from(step) / 2.0 / length;
+            std::array::from_fn(|i| (eye[i] + way[i] * part).floor() as i32)
+        })
+        .filter(move |at| last.replace(*at) != Some(*at))
+}
+
+/// Whether the game draws this block after creatures, blended over what is behind it.
+pub fn is_blended(block: &str) -> bool {
+    let name = block.rsplit(':').next().unwrap_or(block);
+    name.ends_with("stained_glass")
+        || name.ends_with("stained_glass_pane")
+        || matches!(
+            name,
+            "tinted_glass"
+                | "ice"
+                | "frosted_ice"
+                | "slime_block"
+                | "honey_block"
+                | "nether_portal"
+                | "water"
+                | "bubble_column"
+        )
 }
 
 /// Which parts of the buffer hold which shape.
@@ -229,6 +311,39 @@ mod tests {
             .all(|v| (v - 2.0).abs() < 0.2));
         // So near that the side itself would be cut away.
         assert_eq!(slab.quads([-0.1, 2.0, 2.0]).len(), 6);
+    }
+
+    #[test]
+    fn no_quad_lies_on_a_blocks_face() {
+        for slab in slabs([9, 9, 40], [-3.0, 14.0, 90.0]) {
+            let quads = slab.quads([-3.0, 14.0, 90.0]);
+            assert!(!quads.is_empty());
+            for v in quads.iter().flatten().flatten() {
+                let off = (v - v.round()).abs();
+                assert!(off > 0.02 && off < 0.05, "{v}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_shape_is_before_what_is_in_it_or_behind_it() {
+        let shape = [[0.0; 3], [5.0; 3]];
+        let pig = |x: f64, y: f64| [[x, y, 2.0], [x + 1.0, y + 1.0, 3.0]];
+        let eye = [-10.0, 2.5, 2.5];
+        assert!(is_before(shape, pig(2.0, 2.0), eye));
+        assert!(is_before(shape, pig(30.0, 2.0), eye));
+        assert!(!is_before(shape, pig(-5.0, 2.0), eye));
+        assert!(!is_before(shape, pig(2.0, 20.0), eye));
+        assert!(is_before(shape, pig(30.0, 2.0), [2.0; 3]));
+    }
+
+    #[test]
+    fn the_way_to_a_thing_starts_at_the_eye() {
+        let way: Vec<_> = on_the_way([0.5; 3], [1.5, 0.5, 0.5], 2.5).collect();
+        assert_eq!(way, [[0, 0, 0], [1, 0, 0], [2, 0, 0]]);
+        assert_eq!(points([[0.0; 3], [2.0, 1.0, 1.0]]).count(), 3 * 2 * 2);
+        assert!(is_blended("minecraft:red_stained_glass") && is_blended("minecraft:water"));
+        assert!(!is_blended("minecraft:glass") && !is_blended("minecraft:packed_ice"));
     }
 
     #[test]

@@ -9,7 +9,7 @@ use ox::decor::donation_station::turn;
 use ox::decor::trophy_draw::{GROUND, Layer, Mob, Pose, STAND, mob};
 use ox::decor::trophy_kinds::Trophy;
 
-use super::trophy::{TROPHY, kind_of, read};
+use super::trophy::{TROPHY, is_known, kind_of, read};
 
 const WHITE: u32 = 0x00FF_FFFF;
 /// The slime's clear outside, as its item shows it.
@@ -163,6 +163,9 @@ impl BlockPart for Look {}
 #[mod_api::horizon_part]
 impl BlockEntityPart for Look {
     fn block_entity_submit(&self, host: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>) {
+        if !is_known(&event.entity.nbt) {
+            return;
+        }
         let kind = read(&event.entity.nbt).kind;
         let state = host.block_state_string(event.state).unwrap_or_default();
         let facing = state

@@ -3,7 +3,34 @@
 //
 // A slab is five vectors: the shape's lowest corner from the camera and the boxes' scale; the slab's
 // low corner in cells and the first word of the cells; its high corner and the first word of the
-// bricks; the shape's size; its colour as the game writes colours.
+// bricks; the shape's size and which pixels it is for; its colour as the game writes colours and how
+// many things there are. A thing is two corners from the camera, after all slabs: a creature or a
+// chest, drawn after a shape's first turn. 0 is for all pixels, 2 for those whose ray meets a thing and
+// no see-through block, 1 for the others. After the things come the lowest corners of those blocks,
+// their number times 256 with the things'. After such a block nothing behind it can be drawn.
+const GUIDE_THINGS: u32 = 5120u;
+const GUIDE_BLENDED: u32 = 5248u;
+
+fn guide_meets_thing(per: vec3<f32>, scene: f32, counts: u32) -> bool {
+    for (var i = 0u; i < counts / 256u; i++) {
+        let low = slabs[GUIDE_BLENDED + i].xyz - frame.eye;
+        let a = low * per;
+        let b = (low + vec3<f32>(1.0)) * per;
+        let enter = max(guide_most(min(a, b)), 0.0);
+        if enter < guide_least(max(a, b)) && enter < scene {
+            return false;
+        }
+    }
+    for (var i = 0u; i < counts % 256u; i++) {
+        let a = (slabs[GUIDE_THINGS + i * 2u].xyz - frame.eye) * per;
+        let b = (slabs[GUIDE_THINGS + i * 2u + 1u].xyz - frame.eye) * per;
+        let enter = max(guide_most(min(a, b)), 0.0);
+        if enter < guide_least(max(a, b)) && enter < scene {
+            return true;
+        }
+    }
+    return false;
+}
 
 fn guide_bit(first: f32, at: vec3<i32>, size: vec3<i32>) -> bool {
     let bit = u32(at.x + size.x * (at.y + size.y * at.z));
@@ -33,6 +60,10 @@ fn pipeline_fragment(input: PipelineInput) -> vec4<f32> {
     var at = max(guide_most(min(a, b)), 0.0);
     let end = min(guide_least(max(a, b)), scene);
     if at >= end {
+        discard;
+    }
+    let part = slabs[head + 3u].w;
+    if part > 0.5 && guide_meets_thing(per, scene, u32(slabs[head + 4u].w)) != (part > 1.5) {
         discard;
     }
     let first = vec3<i32>(low);

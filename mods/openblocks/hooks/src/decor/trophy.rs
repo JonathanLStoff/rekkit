@@ -76,6 +76,11 @@ fn number(data: &Compound, name: &str) -> Option<i32> {
     }
 }
 
+/// Whether a client has been told what it is.
+pub fn is_known(data: &Compound) -> bool {
+    data.contains_key(&KIND.into())
+}
+
 pub fn read(data: &Compound) -> State {
     State::read(number(data, KIND), number(data, COOLDOWN))
 }
@@ -185,7 +190,11 @@ fn speak(game: &mut Game, kind: Trophy, pos: [i32; 3]) {
 
 #[mod_api::horizon_part]
 impl BlockEntityPart for Block {
-    fn block_entity(&self, _: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
+    fn block_entity(&self, side: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
+        // A client draws nothing until the server's data says what it is.
+        if matches!(side, LevelSide::Client(_)) {
+            return Some(Compound::default());
+        }
         let mut data = Compound::default();
         write(&mut data, State::default());
         Some(data)
@@ -224,5 +233,19 @@ impl ItemPart for Named {
             let mob = Text::translate(mob, vec![]);
             *event.name = Some(Text::translate("block.openblocks.trophy.entity", vec![mob]));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_client_knows_no_kind_before_the_server_told_it() {
+        let mut data = Compound::default();
+        assert!(!is_known(&data));
+        // The server's own data and what it sends have a kind, the default one too.
+        write(&mut data, State::default());
+        assert!(is_known(&data));
     }
 }

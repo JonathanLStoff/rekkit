@@ -900,7 +900,7 @@ impl mod_api::Hooks for OpenBlocks {
         world::cannon_render::render_level_stage(event);
         glider::render::render_level_stage(host, event);
         guide::controls::draw_outline(host, event);
-        guide::shape_draw::render_level_stage(event);
+        guide::shape_draw::render_level_stage(host, event);
         maps::cartographer_draw::render_level_stage(host, event);
         eye::golden_eye_render::render_level_stage(host, event);
         maps::projector_draw::render_level_stage(host, event);

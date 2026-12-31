@@ -2,7 +2,9 @@
 //! gives redstone while it stands in one itself. The lines are `village_highlighter_draw`'s.
 
 use mod_api::*;
-use ox::redstone::village_highlighter::{EVERY, corner, pack, scanned, signal};
+use ox::redstone::village_highlighter::{
+    EVERY, Redstone, corner, is_powered, pack, scanned, signal,
+};
 use rekkit_hooks::game::Game;
 
 use super::{Side, truth};
@@ -40,28 +42,9 @@ impl BlockPart for VillageHighlighter {
         level: &dyn LevelHost,
         event: &mut StateForPlacementEvent<'_>,
     ) -> Option<Option<BlockState>> {
-        let BlockPos { x, y, z } = event.context.pos;
         let states = level.block_states();
         let facing = Side::towards_player(event.context.yaw).name;
-        let powered = truth(level.try_has_neighbor_signal([x, y, z]) == Some(true));
-        let state = event.state.with(&states, FACING, facing);
-        Some(
-            state
-                .and_then(|state| state.with(&states, POWERED, powered))
-                .ok(),
-        )
-    }
-
-    fn neighbor_changed_v2(
-        &self,
-        level: &mut dyn LevelWriteHost,
-        event: &mut NeighborChangedV2Event,
-    ) {
-        let BlockPos { x, y, z } = event.pos;
-        let powered = level.has_neighbor_signal([x, y, z]);
-        if (level.state_property(event.state, POWERED) == Some("true")) != powered {
-            level.set_block_property([x, y, z], POWERED, truth(powered), 3);
-        }
+        Some(event.state.with(&states, FACING, facing).ok())
     }
 
     fn is_signal_source(&self, _: &dyn LevelHost, event: &mut IsSignalSourceEvent) {
@@ -89,15 +72,20 @@ impl BlockEntityPart for VillageHighlighter {
         let Some(mut game) = Game::new(host) else {
             return;
         };
-        if game.game_time() % EVERY != 0 {
+        let pos = event.pos;
+        let due = game.game_time() % EVERY == 0;
+        if due {
+            let in_village = is_village(&game, pos);
+            turn(&mut game, pos, IN_VILLAGE, in_village);
+        }
+        // What it gives comes back from the block it stands on, so the game's own answer to whether
+        // it is powered is no use.
+        let gives = game.native_block_property(pos, IN_VILLAGE).as_deref() == Some(truth(true));
+        let powered = is_powered(&Around(&game), pos, gives);
+        turn(&mut game, pos, POWERED, powered);
+        if !due {
             return;
         }
-        let pos = event.pos;
-        // A setblock command gives no placement to read the power at.
-        let powered = game.native_neighbor_signal(pos) > 0;
-        turn(&mut game, pos, POWERED, powered);
-        let in_village = is_village(&game, pos);
-        turn(&mut game, pos, IN_VILLAGE, in_village);
 
         let marked: Vec<_> = scanned()
             .filter(|offset| is_village(&game, corner(pos, *offset)))
@@ -143,6 +131,45 @@ impl BlockEntityPart for VillageHighlighter {
             REACH + 1.0,
             REACH + 1.0,
         ];
+    }
+}
+
+struct Around<'a, 'b>(&'a Game<'b>);
+
+fn towards(side: [i32; 3]) -> Direction {
+    match side {
+        [0, -1, 0] => Direction::Down,
+        [0, 1, 0] => Direction::Up,
+        [0, 0, -1] => Direction::North,
+        [0, 0, 1] => Direction::South,
+        [-1, 0, 0] => Direction::West,
+        _ => Direction::East,
+    }
+}
+
+impl Redstone for Around<'_, '_> {
+    fn wire(&self, at: [i32; 3]) -> Option<i32> {
+        let block = self.0.level.block(&*self.0.host, at)?;
+        if block.id(&*self.0.host) != "minecraft:redstone_wire" {
+            return None;
+        }
+        self.0.native_block_property(at, "power")?.parse().ok()
+    }
+
+    fn conducts(&self, at: [i32; 3]) -> bool {
+        let level = self.0.level;
+        level.is_redstone_conductor(&*self.0.host, at) == Some(true)
+    }
+
+    fn gives(&self, at: [i32; 3], side: [i32; 3]) -> bool {
+        let signal = self.0.level.signal(&*self.0.host, at, towards(side));
+        signal.is_some_and(|signal| signal > 0)
+    }
+
+    fn gives_strongly(&self, at: [i32; 3], side: [i32; 3]) -> bool {
+        let level = self.0.level;
+        let signal = level.direct_signal(&*self.0.host, at, towards(side));
+        signal.is_some_and(|signal| signal > 0)
     }
 }
 

@@ -126,7 +126,11 @@ impl BlockPart for Imaginary {
 
 #[mod_api::horizon_part]
 impl BlockEntityPart for Imaginary {
-    fn block_entity(&self, _: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
+    fn block_entity(&self, side: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
+        // A client draws nothing until the server's data says what it is.
+        if matches!(side, LevelSide::Client(_)) {
+            return Some(Compound::default());
+        }
         let mut data = Compound::default();
         write(&mut data, Drawing::default());
         Some(data)
@@ -152,7 +156,9 @@ impl BlockEntityPart for Imaginary {
     }
 
     fn block_entity_submit(&self, host: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>) {
-        super::draw::draw(host, event);
+        if event.entity.nbt.contains_key(&INVERTED.into()) {
+            super::draw::draw(host, event);
+        }
     }
 
     /// The panels of stairs are drawn half a block farther than they reach.

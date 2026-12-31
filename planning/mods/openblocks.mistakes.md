@@ -410,3 +410,9 @@ Outline and grouping: Opus. Simple items: one Haiku writer. Ordinary blocks: two
 - For a frame a placed trophy is drawn as a zombie pigman: the client draws the default kind until the server's data comes. Found by the user while playing (2026-12-31); no test looks at the first frame of a placed block.
 - The user's play of everything without a page in the book (2026-12-31): the trophy's first frame was the only fault. A Mini Me that carries its owner seemed to stand still; it sets off about every 18 seconds, now tested. The cartographer needs the mod's own empty map; the game's own becomes the game's own map, now tested.
 - Agents of 2026-12-31: translations (52 calls, 20 min), info book pictures (97 calls, 68 min), switches (141 calls, 134 min, mostly waiting for builds and runs beside others). Two agents in one worktree: the gate of one stopped at a file the other was still editing.
+
+### Repairs of what the user found (Opus), 2026-12-31: guide among glass, highlighter, sonic glasses, first frame of a trophy; 133 calls, 118 minutes, 325k context, 2 builds; done
+- 8 new trials pass; 4 of the 5 drawn ones fail on the old build, as they should. The first frame could not be photographed: only a unit test holds it. Photos looked at by the lead: right.
+- Its own mistakes: a wrong expected kind in the trophy trial; a dark patch behind stained glass in its first build, repaired in the second.
+- It found the same fault in flag, imaginary block and both guides and repaired it; the golden egg's beams behind stained glass and the paint can's lid stay open.
+- Two older photo trials of the sonic glasses hung on the random world's sea (kelp moved in the picture). They have a wall behind them now and pass twice (sg1, sg2).
