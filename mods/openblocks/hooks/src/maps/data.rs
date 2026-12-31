@@ -1,7 +1,7 @@
 //! The maps of the world in its files and on their way to the players (`MapDataManager`).
 //!
 //! The server keeps every record and tells all players every eleventh tick which ones changed; a
-//! client asks for those, and for one whose item it shows. What is drawn from a map reads [`copy`].
+//! client asks for those, and for one it shows. What is drawn from a map reads [`copy_or_ask`].
 
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -182,13 +182,8 @@ impl IPayloadHandler for Ask {
 
 // ---- this client's copies --------------------------------------------------
 
-/// What this client knows of a map. The record is another object after every change.
-#[expect(dead_code, reason = "the projector's hologram reads it")]
-pub fn copy(id: Option<u32>) -> State<Arc<Record>> {
-    lock(&COPIES).get(id)
-}
-
-/// The same, and a map that is not here is asked for, once.
+/// What this client knows of a map; one that is not here is asked for, once. The record is another
+/// object after every change.
 pub fn copy_or_ask(id: Option<u32>) -> State<Arc<Record>> {
     lock(&COPIES).get_or_ask(id)
 }

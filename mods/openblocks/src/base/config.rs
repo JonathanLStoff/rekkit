@@ -23,7 +23,8 @@
 //!   marked `@OnLineModifiable` change in a running game. A `settings` step on one does nothing.
 //!   A few keys without that mark are `Live` here all the same: `crane.doCraneCollisionCheck`,
 //!   `features.explosiveEnchantGrief`, `sponge.spongeStickUseCount`, `cursor.cursorMaxDistance`,
-//!   `projector.lightUpWhenWorking` and `tomfoolery.weAreSeriousPeople`.
+//!   `projector.lightUpWhenWorking`, `projector.renderHolographicCone`, `projector.brightness`,
+//!   `projector.renderHolographicGrid` and `tomfoolery.weAreSeriousPeople`.
 //! - Pure code takes the value as a parameter, so that its tests choose it; the hook reads it.
 //! - In a test nothing is loaded, so `settings()` gives the defaults.
 //!
@@ -323,13 +324,13 @@ settings! {
     projector: Projector {
         Live light_up_when_working "lightUpWhenWorking": bool = true,
             "Projector will light up whenever it is displaying a map";
-        Restart render_holographic_cone "renderHolographicCone": bool = true,
+        Live render_holographic_cone "renderHolographicCone": bool = true,
             "Projector will render a holographic cone whenever active";
-        Restart brightness "brightness": i32 = -1,
+        Live brightness "brightness": i32 = -1,
             "The projector's cone will use the specified brightness value to render.\nValue must be between 0 and 255 inclusive. To use the default world brightness set -1 as the value.\nKeep in mind that default brightness means that the cone will render as light blue during the day and dark blue during the night.";
         Restart light_level "lightLevel": i32 = 10, within 0..=15,
             "Level of light emitted by the active projector. Defaults to 10. Must be at maximum 15 and positive";
-        Restart render_holographic_grid "renderHolographicGrid": bool = false,
+        Live render_holographic_grid "renderHolographicGrid": bool = false,
             "The holographic cone will display a grid.\nThe grid texture may look a bit pixelated and there may be a little gap between two corners.\nThis is not an error and it is only a texture calculation problem (e.g. 0.25 does not correctly correspond to 16 pixels in a 64x64 texture)";
     }
     loot: Loot {

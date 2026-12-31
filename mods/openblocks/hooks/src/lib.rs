@@ -631,6 +631,7 @@ impl mod_api::Hooks for OpenBlocks {
         glider::render::client_tick_post(host);
         guide::shape_draw::client_tick_post();
         maps::cartographer_draw::client_tick_post(host);
+        maps::hologram::client_tick_post(host);
         maps::data::client_tick_post(host);
     }
 
@@ -670,6 +671,16 @@ impl mod_api::Hooks for OpenBlocks {
         paint::mixer_screen::screen_mouse_dragged_pre(host, event);
         machines::autoenchantmenttable_screen::screen_mouse_dragged_pre(host, event);
         machines::tabs::screen_mouse_dragged_pre(host, event);
+        maps::projector_screen::screen_mouse_dragged_pre(host, event);
+        Flow::Continue
+    }
+
+    fn screen_mouse_scrolled_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenMouseScrolledPreEvent<'_>,
+    ) -> Flow {
+        maps::projector_screen::screen_mouse_scrolled_pre(host, event);
         Flow::Continue
     }
 
@@ -692,6 +703,7 @@ impl mod_api::Hooks for OpenBlocks {
         event: &mut ScreenMouseButtonPressedPreEvent<'_>,
     ) -> Flow {
         machines::tabs::screen_mouse_button_pressed_pre(host, event);
+        maps::projector_screen::screen_mouse_button_pressed_pre(host, event);
         gadgets::info_book_screen::screen_mouse_button_pressed_pre(host, event)
     }
 
@@ -726,6 +738,7 @@ impl mod_api::Hooks for OpenBlocks {
         decor::sky_draw::register_render_pipelines(event);
         luggage::render::register_render_pipelines(event);
         maps::cartographer_draw::register_render_pipelines(event);
+        maps::projector_draw::register_render_pipelines(event);
         guide::shape_draw::register_render_pipelines(event);
     }
 
@@ -735,6 +748,7 @@ impl mod_api::Hooks for OpenBlocks {
         decor::sky_draw::resources_loaded(host);
         luggage::render::resources_loaded(host);
         maps::cartographer_draw::resources_loaded(host);
+        maps::projector_draw::resources_loaded(host);
         guide::shape_draw::resources_loaded(host);
         imaginary::draw::resources_loaded(host);
     }
@@ -749,6 +763,7 @@ impl mod_api::Hooks for OpenBlocks {
         decor::sky_draw::resources_loaded(host);
         luggage::render::resources_loaded(host);
         maps::cartographer_draw::resources_loaded(host);
+        maps::projector_draw::resources_loaded(host);
         guide::shape_draw::resources_loaded(host);
         imaginary::draw::resources_loaded(host);
     }
@@ -766,6 +781,7 @@ impl mod_api::Hooks for OpenBlocks {
         guide::controls::draw_outline(host, event);
         guide::shape_draw::render_level_stage(event);
         maps::cartographer_draw::render_level_stage(host, event);
+        maps::projector_draw::render_level_stage(host, event);
     }
 
     fn loot_table_load(&self, _: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>) {
@@ -782,7 +798,7 @@ impl mod_api::Hooks for OpenBlocks {
 
     fn client_player_logging_out(
         &self,
-        _: &mut dyn ClientHost,
+        host: &mut dyn ClientHost,
         _: &mut ClientPlayerLoggingOutEvent,
     ) {
         gadgets::pedometer_tracker::player_replaced();
@@ -794,6 +810,8 @@ impl mod_api::Hooks for OpenBlocks {
         paint::canvas_draw::left_the_world();
         luggage::render::left_the_world();
         maps::cartographer_draw::left_the_world();
+        maps::hologram::left_the_world(host);
+        maps::projector_draw::left_the_world();
         maps::data::left_the_world();
     }
 
