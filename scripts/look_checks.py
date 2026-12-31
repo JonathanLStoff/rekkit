@@ -59,7 +59,12 @@ def tank_problem(sheet: Path, tank: list) -> str | None:
     return None
 
 
-def screens(mod_id: str, blocks: dict) -> list[tuple]:
+def photographed(name: str, scenario: str, scenarios: list[dict]) -> bool:
+    """A screen put together by code has no sheet to look at, so a photo of the running game stands in for it."""
+    return any(s.get("name") == scenario and name in (s.get("for") or []) and '"expect_photo"' in json.dumps(s) for s in scenarios)
+
+
+def screens(mod_id: str, blocks: dict, scenarios: list[dict]) -> list[tuple]:
     from PIL import Image
 
     found = []
@@ -82,6 +87,11 @@ def screens(mod_id: str, blocks: dict) -> list[tuple]:
                           '"tanks": [[x, y, w, h]] (where the screen draws each fluid; [] with "no_tanks": "why")'))
         if tanks == [] and not gui.get("no_tanks"):
             found.append((name, "screen", "content-author", 'an empty "tanks" needs "no_tanks": "why"'))
+        if tanks and gui.get("drawn"):
+            if not photographed(name, gui["drawn"], scenarios):
+                found.append((name, "screen", "test-smith", f'"drawn" names "{gui["drawn"]}", which is no scenario of this block with an '
+                              'expect_photo: name the one that shows the tank filling'))
+            continue
         if tanks and not sheet.is_file():
             found.append((name, "screen", "content-author", f'no sheet textures/gui/{sheet.name}: name it in "gui": {{"sheet": ...}}'))
             continue
@@ -249,5 +259,5 @@ def tooltips(mod_id: str, scenarios: list[dict]) -> list[tuple]:
 
 def problems(mod_id: str, blocks: dict, scenarios: list[dict]) -> list[tuple[str, str, str, str]]:
     """(block or mod, kind, owner, why)"""
-    return (screens(mod_id, blocks) + sides(mod_id, blocks) + answers(mod_id) + structures(blocks, scenarios) + art(mod_id) + holes(mod_id)
+    return (screens(mod_id, blocks, scenarios) + sides(mod_id, blocks) + answers(mod_id) + structures(blocks, scenarios) + art(mod_id) + holes(mod_id)
             + tooltips(mod_id, scenarios) + buckets(mod_id) + names(mod_id) + power_map.problems(mod_id) + reach.problems(mod_id))

@@ -176,7 +176,7 @@ Measure against the same thing without the item, so the test holds whatever the 
 
 `scripts/look_checks.py` (part of `make contract-check`) holds these in a block's contract file:
 
-- **Tanks.** A block that holds a fluid and has a screen says where each is drawn: `"gui": {"tanks": [[x, y, w, h]], "sheet": "farm"}` (`sheet` only when it is not `textures/gui/<block>.png`). The sheet must show an empty well there, never item slots. No tank on the original's screen: `"tanks": [], "no_tanks": "why"`.
+- **Tanks.** A block that holds a fluid and has a screen says where each is drawn: `"gui": {"tanks": [[x, y, w, h]], "sheet": "farm"}` (`sheet` only when it is not `textures/gui/<block>.png`). The sheet must show an empty well there, never item slots. No tank on the original's screen: `"tanks": [], "no_tanks": "why"`. A screen put together by code has no sheet: `"drawn": "<scenario>"` names the scenario in the same file whose `expect_photo` shows the tank filling.
 - **Sides.** A block whose sides differ says which take in and which give out, by model face (`north` is the front; `side`, `all`): `"ports": {"north": "out", "side": "in", "up": "in", "down": "in"}`, and `"active_ports"` for its `_active` model. `python scripts/port_marks.py --mod <id>` draws the marks, the same in every mod: teal ring in, orange diamond out. `"ports": {"none": "why"}` when it shows its sides itself.
 - **Structures.** A block that is part of one is built by a scenario or a `"multiblocks"` entry, or says `"not_multiblock": "why"`.
 - **Clicks.** A mod with a `use_item` calls `rekkit_hooks::clicks` so a block's screen opens before the held item acts; `on_item_use_first` needs its reason in `scripts/qa/use_first.json`.
