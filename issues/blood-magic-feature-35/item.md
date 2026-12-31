@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_high_jump
+# blood_rust: feature ritual_high_jump
 
 ## Description
 

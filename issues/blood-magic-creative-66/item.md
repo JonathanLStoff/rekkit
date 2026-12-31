@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative glyph_of_the_adept_enchanter
+# blood_rust: creative glyph_of_the_adept_enchanter
 
 ## Description
 

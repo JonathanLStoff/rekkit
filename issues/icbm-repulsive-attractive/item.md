@@ -16,7 +16,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# icbm: Repulsive and attractive blasts
+# rustbm: Repulsive and attractive blasts
 
 Repulsive and attractive kinds: the shell block blast with radius 20 push (not getRadius 16); push modifier (1-r)*3 outward, r*4 inward; set the velocity-changed flag. Done: level 3 scenarios pass for push direction and falloff at both kinds.
 

@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm tier-only persistence scenarios
+# rustbm tier-only persistence scenarios
 
 t2/t3 platforms and support frames say only 'tier persists': the scenario reloads the block and checks the id, which proves little

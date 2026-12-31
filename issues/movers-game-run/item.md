@@ -9,4 +9,4 @@ epic: icbm-3-code
 
 # movers: in-game run not verified (summon, teleport, load cleanup)
 
-no harness run; the icbm contracts for fragment at levels 1,3,5,7 must be played before this bead is done.
+no harness run; the rustbm contracts for fragment at levels 1,3,5,7 must be played before this bead is done.

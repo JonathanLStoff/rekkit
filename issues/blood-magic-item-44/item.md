@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item earth_omega_plate
+# blood_rust: item earth_omega_plate
 
 ## Description
 

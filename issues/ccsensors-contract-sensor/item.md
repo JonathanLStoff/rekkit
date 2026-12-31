@@ -15,9 +15,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Contract of sensor_network, reading_engine, basic_modules, card_registry
+# ccrustsensors: Contract of sensor_network, reading_engine, basic_modules, card_registry
 
-sensor_network.json, reading_engine.json, basic_modules.json, card_registry.json in planning/mods/ccsensors.contract/ are already written by the spec pass and never played. Check each against the spec, scenario by scenario, and correct what is wrong; add nothing for show. The rig (computer, controller, sensor on one colour) is the one of sensor_controller.json; another colour for each scenario. At a range of 3 and more the controller itself is a container in range. Q1, Q3, Q4 and Q7 to Q10 are not decided: test none of them. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: make contract-check MOD=ccsensors OWNER=test-smith has nothing against them and every outlined attribute has a scenario.
+sensor_network.json, reading_engine.json, basic_modules.json, card_registry.json in planning/mods/ccsensors.contract/ are already written by the spec pass and never played. Check each against the spec, scenario by scenario, and correct what is wrong; add nothing for show. The rig (computer, controller, sensor on one colour) is the one of sensor_controller.json; another colour for each scenario. At a range of 3 and more the controller itself is a container in range. Q1, Q3, Q4 and Q7 to Q10 are not decided: test none of them. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: make contract-check MOD=ccrustsensors OWNER=test-smith has nothing against them and every outlined attribute has a scenario.
 
 Size: ~90k tokens.
 Covers: sensor_network, reading_engine, basic_modules, card_registry

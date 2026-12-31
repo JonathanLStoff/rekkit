@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: write tickets for old_farms (23 planned, see target/fleet/progress/fo-s-old-farms.md)
+# forustry: write tickets for old_farms (23 planned, see target/fleet/progress/fo-s-old-farms.md)
 
 The spec and features are done; the tickets file was not written.

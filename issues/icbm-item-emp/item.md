@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item emp_missile
+# rustbm: item emp_missile
 
 ## Description
 

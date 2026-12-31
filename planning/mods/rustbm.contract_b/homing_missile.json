@@ -1,0 +1,64 @@
+{
+  "id": "homing_missile",
+  "name": "Homing missile",
+  "java": "rustbm/zhapin/daodan/ItTeBieDaoDan.java (meta 4)",
+  "sprite": "rustbm/textures/items.png#32",
+  "max_stack": 1,
+  "durability": null,
+  "use": "not fired by the hand-held launcher; see attributes",
+  "attributes": [
+    "L1: special missile meta 1 (DaoDan list 101), name unsure",
+    "L4: crafted as rcp-tebie-1; the id is a guess from the recipe (unsure)",
+    "L1: ItTeBieDaoDan meta 4 = DaoDan 104 (DZhuiZhong)",
+    "L1: drawn with specialModels[3] MissileHoming",
+    "L4: right-click with a tracker (ItGenZongQi) that holds a target sets the target while unlaunched",
+    "L5: the meta is saved with the item stack",
+    "L2: the hand-held launcher does not fire specials (meta 101..104 are not in its scan)",
+    "L7: a banned spot drops the missile back as this item"
+  ],
+  "scenarios": [
+    {
+      "name": "homing_missile: a charged launcher does not fire it",
+      "for": [
+        "homing_missile",
+        "rocket_launcher"
+      ],
+      "level": 2,
+      "covers": [
+        "L2: the hand-held launcher does not fire specials (meta 101..104 are not in its scan)"
+      ],
+      "steps": [
+        {
+          "give": "rustbm:rocket_launcher[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "give": "rustbm:homing_missile",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:rocket_launcher"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_missile",
+            "==0"
+          ],
+          "radius": 120
+        },
+        {
+          "expect_item": [
+            "rustbm:homing_missile",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

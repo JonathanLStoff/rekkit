@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: read the mail post, mailbox, trade station and letter classes for attributes
+# forustry: read the mail post, mailbox, trade station and letter classes for attributes
 
 Letters and delivery, trade station and mailbox subsystems only have class names and no numbers.

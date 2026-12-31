@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: scenario step for interact_entity
+# rustbm: scenario step for interact_entity
 
 explosive minecart flint and steel priming needs an entity interaction step with a documented shape.

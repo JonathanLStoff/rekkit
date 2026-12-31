@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative reinforced_slate
+# blood_rust: creative reinforced_slate
 
 ## Description
 

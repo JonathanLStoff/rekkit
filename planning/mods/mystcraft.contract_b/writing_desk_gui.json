@@ -1,0 +1,88 @@
+{
+  "id": "writing_desk_gui",
+  "name": "Writing Desk (screen and ink tank)",
+  "block": "mystcraft:writing_desk",
+  "version": "0.10.1.00",
+  "gui": {
+    "size": [176, 166],
+    "title": "Writing Desk",
+    "slots": [[241, 60], [241, 8], [385, 8], [385, 60], [37, 14], [37, 51], [37, 88], [37, 125]],
+    "slot_order": "tile index 0-3 are the page slots (pages only), tile index 4-7 are the four visible notebook tabs (notebooks only); the desk holds 25 notebooks, scrolled four at a time",
+    "player_inventory": {"origin": [241, 84], "rows": 3, "cols": 9, "hotbar_y": 142, "shift": 233}
+  },
+  "gauges": [
+    {"at": [132, 7], "size": [16, 70], "grow": "up", "shows": "fluid", "full": 1000, "fluid": "ink"}
+  ],
+  "custom_data": {},
+  "attributes": [
+    "L3: a page placed in a page slot stays there and only pages and notebooks go in the slots",
+    "L3: a notebook placed in a tab slot is kept and shows its tab",
+    "L3: the ink tank fills from the bottom up with the ink amount out of 1000",
+    "L5: pages, notebooks and ink are kept when the chunk reloads"
+  ],
+  "open": ["the ink item id for the tank is not in the spec; the ink scenario uses the tank's data path"],
+  "scenarios": [
+    {
+      "name": "writing desk: a page placed in page slot 0 stays there",
+      "level": 3,
+      "for": ["writing_desk", "writing_desk_gui"],
+      "covers": ["a page placed in a page slot stays there and only pages and notebooks go in the slots"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:page 1"},
+        {"setblock": [0, 0, 0, "mystcraft:writing_desk"]},
+        {"interact": [0, 0, 0]},
+        {"insert": [0, 0, 0, "mystcraft:page", 1]},
+        {"wait": 5},
+        {"expect_slot": [300, "mystcraft:page", "==1"]}
+      ]
+    },
+    {
+      "name": "writing desk: a stone block is refused by the page slot",
+      "level": 3,
+      "for": ["writing_desk", "writing_desk_gui"],
+      "covers": ["a page placed in a page slot stays there and only pages and notebooks go in the slots"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s minecraft:stone 1"},
+        {"setblock": [0, 0, 0, "mystcraft:writing_desk"]},
+        {"interact": [0, 0, 0]},
+        {"insert": [0, 0, 0, "minecraft:stone", 1]},
+        {"wait": 5},
+        {"expect_slot": [300, "minecraft:stone", "==0"]}
+      ]
+    },
+    {
+      "name": "writing desk: a notebook placed in tab slot 4 is kept",
+      "level": 3,
+      "for": ["writing_desk", "writing_desk_gui"],
+      "covers": ["a notebook placed in a tab slot is kept and shows its tab"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:notebook 1"},
+        {"setblock": [0, 0, 0, "mystcraft:writing_desk"]},
+        {"interact": [0, 0, 0]},
+        {"insert": [0, 0, 0, "mystcraft:notebook", 1]},
+        {"wait": 5},
+        {"expect_slot": [304, "mystcraft:notebook", "==1"]}
+      ]
+    },
+    {
+      "name": "writing desk: a placed page survives a chunk reload",
+      "level": 5,
+      "for": ["writing_desk", "writing_desk_gui"],
+      "covers": ["pages, notebooks and ink are kept when the chunk reloads"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:page 1"},
+        {"setblock": [0, 0, 0, "mystcraft:writing_desk"]},
+        {"interact": [0, 0, 0]},
+        {"insert": [0, 0, 0, "mystcraft:page", 1]},
+        {"wait": 5},
+        {"reload_chunk": true},
+        {"interact": [0, 0, 0]},
+        {"expect_slot": [300, "mystcraft:page", "==1"]}
+      ]
+    }
+  ]
+}

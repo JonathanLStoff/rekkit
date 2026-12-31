@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm contract b: carrier payload attributes have no scenario
+# rustbm contract b: carrier payload attributes have no scenario
 
 22 level-4 'payload of ...' attributes, one per explosive block, are only tested by writer a (by crafting the carrier); take a's scenarios for them when merging

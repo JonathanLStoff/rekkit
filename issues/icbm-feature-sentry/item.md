@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature sentry_commands
+# rustbm: feature sentry_commands
 
 ## Description
 

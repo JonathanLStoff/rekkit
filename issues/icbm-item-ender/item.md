@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item ender_missile
+# rustbm: item ender_missile
 
 ## Description
 

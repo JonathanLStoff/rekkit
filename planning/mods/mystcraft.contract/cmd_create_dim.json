@@ -1,0 +1,29 @@
+{
+  "id": "cmd_create_dim",
+  "name": "Command myst-create: create a Mystcraft age",
+  "java": "CommandCreateDim",
+  "attributes": [
+    "L3: creates the age for the given dimension number",
+    "L4: reports an error when the argument is missing"
+  ],
+  "scenarios": [
+    {
+      "for": ["myst-create"],
+      "name": "cmd_create_dim: myst-create prepares exactly the numbered age and refuses bad numbers",
+      "level": 3,
+      "covers": ["creates the age for the given dimension number", "reports an error when the argument is missing"],
+      "partial": "age 63 is used only by this scenario; the book check reads the age table through myst-agebook",
+      "steps": [
+        {"command": "gamemode survival"},
+        {"ctl": ["command", "myst-create"], "expect": "Give the age number, 0 to 63\\."},
+        {"ctl": ["command", "myst-create 64"], "expect": "Age 64 is out of range, use 0 to 63\\."},
+        {"ctl": ["command", "myst-create 63"], "expect": "Created age 63\\."},
+        {"ctl": ["command", "myst-create 63"], "expect": "Age 63 already exists\\."},
+        {"ctl": ["command", "myst-agebook mystcraft:age_63"], "expect": "Gave a Descriptive Book for mystcraft:age_63\\."},
+        {"command": "gamemode creative"},
+        {"command": "execute in minecraft:overworld run tp @s 8 120 8"}
+      ]
+    }
+  ],
+  "not_observable": {}
+}

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature orbs
+# blood_rust: feature orbs
 
 ## Description
 

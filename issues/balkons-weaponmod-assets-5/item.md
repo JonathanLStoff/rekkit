@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# balkons_weaponmod: assets for item golden_spear
+# ferris_weaponry: assets for item golden_spear
 
 ## Description
 

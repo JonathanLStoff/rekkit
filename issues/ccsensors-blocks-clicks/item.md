@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Blocks: clicks with cards, owner, drops, dust, wire
+# ccrustsensors: Blocks: clicks with cards, owner, drops, dust, wire
 
 use_item_on and use_without_item for the two blocks by the table of 3.2 (its function is in src/cards.rs); set_placed_by for the owner; block_drops for the cards, once, also after an explosion and without a pickaxe; should_redstone_wire_connect_to; dust. Slots, channel and owner live in hooks/src/sensor.rs and controller.rs: call them, do not store anything here. A blank transmitter card clicked on a sensor goes in although the slot rule refuses blank ones. Act on the server only. Done: the two blocks' level 2 and 4 scenarios for clicks, drops and wire pass; dust is not measurable, say so.
 

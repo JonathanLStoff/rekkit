@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block crystal_belljar
+# blood_rust: block crystal_belljar
 
 ## Description
 

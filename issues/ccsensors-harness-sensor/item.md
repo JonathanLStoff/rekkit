@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: harness sensor_controller
+# ccrustsensors: harness sensor_controller
 
 ## Description
 

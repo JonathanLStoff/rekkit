@@ -1,0 +1,86 @@
+{
+  "type": "item",
+  "id": "nature_bolt",
+  "sprite": "minecraft:item/snowball",
+  "max_stack": 16,
+  "scenarios": [
+    {
+      "name": "nature_bolt has no recipe",
+      "level": 2,
+      "covers": [
+        "not obtainable (icon is the vanilla snowball texture)"
+      ],
+      "text": "planning/mods/twilight_forust.md: nature_bolt is drawn by its thrown entity, not crafted, not in the creative tab, not dropped by a loot table; this step checks the recipe only.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "recipe give @s twilight_forust:nature_bolt"
+          ],
+          "expect": "Can't find element 'twilight_forust:nature_bolt'"
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:nature_bolt: L2: a thrown nature bolt entity appears in the world",
+      "for": [
+        "nature_bolt"
+      ],
+      "level": 2,
+      "covers": [],
+      "area": [
+        24,
+        24
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "summon": "twilight_forust:nature_bolt",
+          "at": [
+            6,
+            1,
+            6
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "twilight_forust:nature_bolt",
+            ">=1"
+          ],
+          "radius": 20
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    }
+  ]
+}

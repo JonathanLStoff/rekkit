@@ -11,7 +11,7 @@ use rekkit_core::fluid::FluidStack;
 use rekkit_core::grid::BlockPos as GridPos;
 use rekkit_core::side::Direction as Side;
 use rekkit_hooks::conduit::{FLUID_CONDUIT, FluidConduit, fluid_neighbor};
-use rekkit_hooks::rf::{RF, RfReceiver, RfStore, receiver};
+use rekkit_hooks::rf::{RfReceiver, RfStore, receiver};
 use rekkit_hooks::{Entity, Game, game};
 use thermal::carried::viscosity_of;
 use thermal::conduit::{
@@ -623,7 +623,7 @@ pub fn register(r: &mut dyn Registrar) {
         }
         match kind {
             ConduitKind::Energy => {
-                r.block_entity_capability(&RF, &entity, |_, at| Some(Box::new(RfPort { at })));
+                rekkit_hooks::rf::offer(r, &entity, |_, at| Some(Box::new(RfPort { at })));
             }
             ConduitKind::Liquid => {
                 r.block_entity_capability(&FLUID_CONDUIT, &entity, |_, at| {

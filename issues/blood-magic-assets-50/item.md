@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block defensive_spell_modifier
+# blood_rust: assets for block defensive_spell_modifier
 
 ## Description
 

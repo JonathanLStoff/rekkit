@@ -7,6 +7,6 @@ priority: normal
 epic: balkons-weaponmod-2-2
 ---
 
-# balkons_weaponmod: decide whether thrown spears and knives break at or past their maximum wear
+# ferris_weaponry: decide whether thrown spears and knives break at or past their maximum wear
 
 original: past (one more hit than today's rule); the contract avoids the difference

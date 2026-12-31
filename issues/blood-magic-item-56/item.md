@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item demon_blood_shard
+# blood_rust: item demon_blood_shard
 
 ## Description
 

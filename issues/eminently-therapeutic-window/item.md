@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative crystallos
+# blood_rust: creative crystallos
 
 ## Description
 

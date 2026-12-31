@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: thermobaric and ender client particles (L4)
+# rustbm: thermobaric and ender client particles (L4)
 
 ExWenYa's expanding and shrinking ring (hugeexplosion, smoke) and ExWan's portal particles on the shell are client-only effects; not done in the level 3 port.

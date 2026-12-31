@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative fire_omega_leggings
+# blood_rust: creative fire_omega_leggings
 
 ## Description
 

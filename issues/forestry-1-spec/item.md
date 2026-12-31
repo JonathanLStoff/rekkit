@@ -11,7 +11,7 @@ labels:
 - story
 ---
 
-# forestry: 1 Spec
+# forustry: 1 Spec
 
 ## Description
 

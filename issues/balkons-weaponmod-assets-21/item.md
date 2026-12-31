@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# balkons_weaponmod: assets for item wooden_knife
+# ferris_weaponry: assets for item wooden_knife
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative divination_sigil
+# blood_rust: creative divination_sigil
 
 ## Description
 

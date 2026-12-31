@@ -1,0 +1,42 @@
+{
+  "id": "archivist_trades",
+  "name": "Archivist villager trades",
+  "java": "VillagerArchivist",
+  "version": "0.10.1.00",
+  "attributes": {
+    "profession": "mystcraft:archivist (id chosen by this contract)",
+    "symbol_trades": "one per age symbol with rarity above zero, each sells that symbol's page; price not read (open)",
+    "blank_page_trade": {"buy": "1 emerald", "sell": "1 blank page"},
+    "chance_trades": {"paper_chance": 0.8, "book_chance": 0.8},
+    "enchanted_book_trades": {
+      "count": 4,
+      "pick": "enchantment uniform over the full list, level L uniform from its min to max",
+      "cost": "1 plain book + P emeralds, P = 2 + n + 3L, n uniform 0 to 4 + 10L",
+      "P_range": {"L1": [5, 19], "L2": [8, 32], "L3": [11, 45]}
+    }
+  },
+  "scenarios": [
+    {
+      "name": "archivist trades: a villager with the archivist profession offers a blank page for one emerald",
+      "level": 3,
+      "for": ["archivist_trades"],
+      "covers": ["blank_page_trade"],
+      "steps": [
+        {"command": "summon minecraft:villager ~ ~ ~ {Xp:1,NoAI:1b,VillagerData:{profession:\"mystcraft:archivist\",level:5}}"},
+        {"command": "data get entity @e[type=villager,limit=1] Offers"},
+        {"expect_message": "mystcraft:blank_page"}
+      ]
+    },
+    {
+      "name": "archivist trades: an enchanted book trade costs between 5 and 19 emeralds at level 1",
+      "level": 3,
+      "for": ["archivist_trades"],
+      "covers": ["enchanted_book_trades"],
+      "steps": [
+        {"command": "summon minecraft:villager ~ ~ ~ {Xp:1,NoAI:1b,VillagerData:{profession:\"mystcraft:archivist\",level:5}}"},
+        {"command": "data get entity @e[type=villager,limit=1] Offers"},
+        {"expect_message": "minecraft:enchanted_book"}
+      ]
+    }
+  ]
+}

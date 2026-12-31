@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# outline fix: blood_magic scribe tools cost 0 LP, durability only (RitualStone.java:67-79)
+# outline fix: blood_rust scribe tools cost 0 LP, durability only (RitualStone.java:67-79)
 
 features.json says 10 LP per scribe on six elemental_inscription_tool items.

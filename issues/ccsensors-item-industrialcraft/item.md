@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# ccsensors: item industrialcraft_sensor_card
+# ccrustsensors: item industrialcraft_sensor_card
 
 ## Description
 

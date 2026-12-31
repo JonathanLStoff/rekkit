@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative stone_flail
+# ferris_weaponry: creative stone_flail
 
 ## Description
 

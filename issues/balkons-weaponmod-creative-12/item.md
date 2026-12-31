@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative stone_battleaxe
+# ferris_weaponry: creative stone_battleaxe
 
 ## Description
 

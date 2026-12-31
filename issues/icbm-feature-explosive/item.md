@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature explosive_registry
+# rustbm: feature explosive_registry
 
 ## Description
 

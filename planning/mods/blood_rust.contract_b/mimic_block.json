@@ -1,0 +1,78 @@
+{
+  "id": "mimic_block",
+  "name": "Mimic Block",
+  "java": "MimicBlock (registry blockMimic); TEMimicBlock",
+  "meta": 0,
+  "hardness": 2.0,
+  "resistance": 5.0,
+  "material": "water",
+  "drops": "none (quantityDropped 0, no silk harvest)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "copies the stored block"
+  },
+  "gui": null,
+  "energy": null,
+  "tile_entity": "TEMimicBlock",
+  "attributes": [
+    "L1: breaks into nothing",
+    "L2: looks and hits like the stored block; hit particles use the stored block",
+    "L3: stored block's breakable and collision rules apply"
+  ],
+  "scenarios": [
+    {
+      "name": "Mimic Block: L1 breaks into nothing",
+      "level": 1,
+      "covers": [
+        "L1: breaks into nothing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:mimic_block"
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        }
+      ]
+    }
+  ],
+  "untested": [
+    {
+      "attribute": "L2: looks and hits like the stored block; hit particles use the stored block",
+      "reason": "the stored block needs createMimicBlockAtLocation, which no step calls"
+    },
+    {
+      "attribute": "L3: stored block's breakable and collision rules apply",
+      "reason": "needs a stored block, as above"
+    }
+  ],
+  "notes": "Java: MimicBlock.quantityDropped (:73-75) and canSilkHarvest (:69-71) give no drop; shouldSideBeRendered (:32-41) defers to the stored block, so with none it is a full face. The stored block is set only by createMimicBlockAtLocation (Java callers, no step in this list)."
+}

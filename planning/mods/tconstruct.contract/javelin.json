@@ -1,0 +1,697 @@
+{
+  "id": "javelin",
+  "name": "Javelin",
+  "type": "item",
+  "java": "weaponry javelin",
+  "shape": "item",
+  "faces": {
+    "all": "tinker:javelin"
+  },
+  "stack_size": 1,
+  "durability": null,
+  "attributes": [
+    "L2: windup 17 ticks, accuracy 2.5 to 0.5, speed 2.0, zoom 1.5",
+    "L2: ammo cap modifier 0.2",
+    "L3: throw spends one javelin and lands as an entity"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:javelin: ammo cap modifier 0.2",
+      "level": 2,
+      "covers": [
+        "ammo cap modifier 0.2"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:javelin[minecraft:custom_data={tconstruct_ammo:\"9\",tconstruct_ammo_durability:\"50\"}] 1"
+        },
+        {
+          "hold": "tconstruct:javelin"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_tooltip": {
+            "slot": 0,
+            "lines": 2,
+            "text": [
+              "9 / 10"
+            ],
+            "name": "javelin_cap_10_of_50"
+          }
+        }
+      ],
+      "partial": "cap = ceil(durability 50 x 0.2) = 10; the stored count 9 is set by give's tconstruct_ammo tag and read from the tooltip line 9 / 10; the line count (2) is not confirmed in game"
+    },
+    {
+      "name": "tconstruct:javelin: a thrown javelin is drawn in flight and stuck in a wall",
+      "level": 3,
+      "covers": [
+        "a thrown javelin sticks in a wall"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "give @s tconstruct:javelin 4"
+        },
+        {
+          "hold": "tconstruct:javelin"
+        },
+        {
+          "look": [
+            -90,
+            5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "a"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "photo": "flight"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "stuck"
+        },
+        {
+          "expect_photo": {
+            "name": "in_flight",
+            "diff_from": "a",
+            "min_changed": 150,
+            "region": [0.3, 0.2, 0.7, 0.8]
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "stuck_in_wall",
+            "diff_from": "a",
+            "min_changed": 150,
+            "region": [0.3, 0.2, 0.7, 0.8]
+          }
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the javelin is seen only as a changed region of the photo, in the centre of the view where the level's plain wall is assumed; its pose is not measured"
+    },
+    {
+      "name": "tconstruct:javelin: throw spends one javelin and lands as an entity",
+      "level": 3,
+      "covers": [
+        "throw spends one javelin and lands as an entity"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "give @s tconstruct:javelin 4"
+        },
+        {
+          "hold": "tconstruct:javelin"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "tconstruct:javelin",
+            "==4"
+          ]
+        },
+        {
+          "expect_entity": [
+            "tconstruct:projectile",
+            ">=1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the throw is a full draw (20 ticks, over the 17-tick windup); the landing as a dropped stack is covered by the hit scenario, not here"
+    },
+    {
+      "name": "tconstruct:javelin: a throw takes one javelin and the target loses health",
+      "level": 2,
+      "covers": [
+        "thrown: one per use"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:javelin 4"
+        },
+        {
+          "hold": "tconstruct:javelin"
+        },
+        {
+          "look": [
+            -90,
+            5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=tc_t]"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            3,
+            0,
+            0
+          ],
+          "nbt": "{Tags:[\"tc_t\"],NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_t,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "tconstruct:javelin",
+            "==4"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_t,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 < $h0"
+        },
+        {
+          "expect_entity": [
+            "minecraft:iron_golem",
+            ">=1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the hit is read from the saved Health values h0 and h1; the thrown stack's landing on the floor is checked as a dropped item entity"
+    },
+    {
+      "name": "tconstruct:javelin: a throw takes one javelin from the stored count and a landed throw refills it",
+      "level": 2,
+      "covers": [
+        "use up",
+        "pick up",
+        "refilled"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:javelin 4"
+        },
+        {
+          "hold": "tconstruct:javelin"
+        },
+        {
+          "look": [
+            -90,
+            5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "tconstruct:javelin",
+            "==4"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:javelin",
+            "==5"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the shot or throw is run and the landed item is picked up by a tp; the hit and flight are not read"
+    },
+    {
+      "name": "tconstruct:javelin: a stack at 0 cannot be shot or thrown; peek and take refuse it",
+      "level": 2,
+      "covers": [
+        "a stack at 0 cannot be shot or thrown; peek and take refuse it"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "give @s tconstruct:javelin[minecraft:custom_data={tconstruct_ammo:\"0\"}] 1"
+        },
+        {
+          "hold": "tconstruct:javelin"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tp @s ~ ~ ~ 270 0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "tconstruct:projectile",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:javelin",
+            "==2"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the stored count 0 is set by give's data tag tconstruct_ammo and is not verified in game; refusal is read from projectile count and an unchanged stack"
+    },
+    {
+      "name": "tconstruct:javelin: zooms the view 1.5 while drawn, a control item does not",
+      "level": 2,
+      "covers": [
+        "zoom 1.5 while drawn"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:javelin"
+        },
+        {
+          "command": "give @s tconstruct:javelin 1"
+        },
+        {
+          "hold": "tconstruct:javelin"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "a"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "photo": "b"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "drawn",
+            "diff_from": "a",
+            "min_changed": 2000,
+            "region": [0.0, 0.0, 1.0, 1.0]
+          }
+        },
+        {
+          "command": "kill @e[tag=tc_t]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "zoom factor is read from the photo change only; the factor value itself is not measured"
+    },
+    {
+      "name": "tconstruct:javelin: control item does not zoom while in use",
+      "level": 2,
+      "covers": [
+        "zoom 1.5 while drawn"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s minecraft:stick"
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "c"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "photo": "d"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "control",
+            "diff_from": "c",
+            "max_changed": 0.02
+          }
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "control: a stick in use must not change the view"
+    },
+    {
+      "name": "tconstruct:javelin: windup 17 ticks, accuracy 2.5 to 0.5, speed 2.0, zoom 1.5",
+      "level": 2,
+      "covers": [
+        "windup 17 ticks, accuracy 2.5 to 0.5, speed 2.0, zoom 1.5"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "give @s tconstruct:javelin 4"
+        },
+        {
+          "hold": "tconstruct:javelin"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tp @s ~ ~ ~ 270 0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "tconstruct:projectile",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:javelin",
+            "==5"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=tconstruct:projectile,limit=1]",
+            "path": "Motion[0]"
+          },
+          "save": "jx"
+        },
+        {
+          "expect_value": "$jx >= 1.8"
+        },
+        {
+          "expect_value": "$jx <= 2.1"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "windup is 8.5 ticks minimum (half of 17) and the 0.1 s tap is 6 ticks; the speed 2.0 read is a fixed launch speed (the throw ignores draw). The 2.5 to 0.5 accuracy and the zoom factor are not checked here: thrown weapons have no spread code yet and the limb table is in ranged.rs, not owned here. Looking along +X (yaw 270) is assumed"
+    }
+  ],
+  "max_stack": 1,
+  "sprite": "javelin/_javelin_handle.png",
+  "decisions": [
+    "Zoom: while a ranged weapon is in use (drawn, held by use), the view zooms by the weapon's zoom number, eased in, mouse turn unchanged; the zoom does not grow with draw (the outline gives no growth). With goggles worn at the same time the larger factor wins (no stacking)."
+  ]
+}

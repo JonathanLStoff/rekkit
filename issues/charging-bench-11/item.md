@@ -6,13 +6,13 @@ status: deferred
 priority: normal
 epic: charging-bench
 labels:
-- mod:charging_bench
+- mod:charging_rustbench
 - step:11
 - story
 blocked_by: ['@charging-bench-10']
 ---
 
-# charging_bench: 11 Own art
+# charging_rustbench: 11 Own art
 
 ## Description
 

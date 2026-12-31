@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-registry-sulfur']
 ---
 
-# icbm: Registry: /icbm lag command, poison damage sources
+# rustbm: Registry: /icbm lag command, poison damage sources
 
 The /icbm lag <radius> command (op level 2, radius 1 to 9999, removes flying blocks and blasts in range) and the poison types registered in load. Done: the command scenario passes at level 4; poison scenarios pass at level 3.
 

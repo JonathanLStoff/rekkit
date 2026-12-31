@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# ccsensors: item world_sensor_card
+# ccrustsensors: item world_sensor_card
 
 ## Description
 

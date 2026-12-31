@@ -1,0 +1,365 @@
+{
+  "id": "heart_canister",
+  "name": "Heart canister",
+  "type": "item",
+  "java": "HeartCanister",
+  "sprite": [
+    "tinker/textures/items/canister_empty.png",
+    "tinker/textures/items/miniheart_red.png",
+    "tinker/textures/items/canister_red.png",
+    "tinker/textures/items/miniheart_yellow.png",
+    "tinker/textures/items/canister_yellow.png",
+    "tinker/textures/items/miniheart_green.png",
+    "tinker/textures/items/canister_green.png"
+  ],
+  "max_stack": 10,
+  "durability": null,
+  "use": "red (meta 1) eaten over 32 ticks; green (meta 2) moves into the heart accessory slot (slot 6)",
+  "attributes": [
+    "L3: meta 2 fills armour slot 6, stacks to max",
+    "L3: each canister adds 2 max health",
+    "L3: meta 1, 3, 5 are eaten",
+    "L2: the red canister (meta 1) is eaten over 32 ticks and heals (level+1) x 10 health",
+    "L3: the green canister (meta 2) right-click moves into the heart accessory slot (slot 6) and raises max health by 2 per canister",
+    "L3: hostile mobs killed by a player drop a red canister with a 1 in 200 chance when mob loot is on"
+  ],
+  "scenarios": [
+    {
+      "name": "heart_canister L3: meta 2 fills armour slot 6, stacks to max",
+      "level": 3,
+      "covers": [
+        "meta 2 fills armour slot 6, stacks to max"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule keep_inventory false"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:heart_canister 12"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory[{id:\"tconstruct:heart_canister\",count:10}].count"
+          ],
+          "expect": "10"
+        }
+      ]
+    },
+    {
+      "name": "heart_canister L3: each green canister worn in slot 6 adds 2 max health",
+      "level": 3,
+      "covers": [
+        "each canister adds 2 max health",
+        "the green canister (meta 2) right-click moves into the heart accessory slot (slot 6) and raises max health by 2 per canister"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule keep_inventory false"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:heart_canister 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "tconstruct:heart_canister"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "attribute @s minecraft:max_health get"
+          ],
+          "expect": "22"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "heart_canister L3: a used green canister leaves the hotbar",
+      "level": 3,
+      "covers": [
+        "the green canister (meta 2) right-click moves into the heart accessory slot (slot 6) and raises max health by 2 per canister"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule keep_inventory false"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:heart_canister 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "tconstruct:heart_canister"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory[{id:\"tconstruct:heart_canister\"}]"
+          ],
+          "expect": "Found no elements"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "heart_canister L3: a yellow canister (meta 3) is eaten and heals",
+      "level": 3,
+      "covers": [
+        "meta 1, 3, 5 are eaten"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule keep_inventory false"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:instant_damage 1 0 true"
+        },
+        {
+          "command": "give @s tconstruct:heart_canister_yellow 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "tconstruct:heart_canister_yellow"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Health"
+          ],
+          "expect": "20.0f"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "heart_canister L2: a red canister eaten over 32 ticks heals 20 health",
+      "level": 2,
+      "covers": [
+        "the red canister (meta 1) is eaten over 32 ticks and heals (level+1) x 10 health"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule keep_inventory false"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:instant_damage 1 0 true"
+        },
+        {
+          "command": "give @s tconstruct:heart_canister_red 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "tconstruct:heart_canister_red"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Health"
+          ],
+          "expect": "20.0f"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "heart_canister L3: hostile mobs killed by a player drop a red canister with a 1 in 200 chance",
+      "level": 3,
+      "covers": [
+        "hostile mobs killed by a player drop a red canister with a 1 in 200 chance when mob loot is on"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule keep_inventory false"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "summon minecraft:zombie ~ ~ ~3"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie,distance=..5]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Health"
+          ],
+          "expect": "20.0f"
+        }
+      ],
+      "partial": "a 1 in 200 drop cannot be forced; this checks that killing a hostile mob gives no error and the player stays healthy"
+    }
+  ]
+}

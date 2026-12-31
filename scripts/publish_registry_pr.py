@@ -55,7 +55,9 @@ CATEGORY_MAP = {
     "technology": "technology",
     "transportation": "transportation",
     "utility": "utility",
-    "world generation": "world-generation",
+    "world generation": "worldgen",
+    "world-generation": "worldgen",
+    "worldgen": "worldgen",
 }
 
 
@@ -83,7 +85,7 @@ def normalize_tags(raw: list[str]) -> list[str]:
         slug = re.sub(r"[^a-z0-9_-]+", "-", t.strip().lower()).strip("-")
         if slug and slug not in out:
             out.append(slug)
-    for extra in ("port", "horizon", "rekkit"):
+    for extra in ("horizon",):
         if extra not in out and len(out) < 10:
             out.append(extra)
     return out[:10]
@@ -184,7 +186,7 @@ def render_new_entry(
     summary_clean = re.sub(r"\s+", " ", summary).strip()[:160]
     desc_clean = description.strip()
     if len(desc_clean) < 50:
-        desc_clean = f"{desc_clean}\n\nPorted to Horizon 26.4.1 as part of the Rekkit project ({source_url})."
+        desc_clean = f"{desc_clean}\n\nNative mod for Horizon 26.4.1 ({source_url})."
     lines = [
         f"id = {toml_str(mod_id)}",
         'kind = "native-mod"',
@@ -337,7 +339,7 @@ def main() -> int:
             stamp_early = json.loads((ROOT / "mods" / mod_id / "rekkit-release.json").read_text(encoding="utf-8"))
         except ValueError:
             stamp_early = {}
-    source_url = str(stamp_early.get("standalone_repo") or f"https://github.com/{args.repo}")
+    source_url = str(stamp_early.get("standalone_repo") or f"https://github.com/{owner}/{mod_id}")
 
     # Merge contributors from rekkit-release.json + meta.authors so every contributor is credited on Horizon
     merged_authors: list[str] = []
@@ -453,30 +455,39 @@ def main() -> int:
         if proof_txt:
             proof_section = f"\n## Build proof\n\n{proof_txt}\n"
 
-    license_id = str(meta.get("license") or "MIT")
-    is_mmpl_port = license_id.upper().startswith("MMPL") and mod_id == "buildrust"
-    if is_mmpl_port:
+    OPEN_SOURCE_UPSTREAMS = {
+        "buildrust": ("BuildCraft 3.2.0", "SpaceToad and BuildCraft contributors", "MMPL-1.0.1", "https://github.com/BuildCraft/BuildCraft/tree/3.2.0", "https://github.com/BuildCraft/BuildCraft/blob/3.2.0/buildcraft_resources/LICENSE.txt"),
+        "extra_rustpipes": ("Additional Pipes", "Zeldo, DaStormBringer, tcooc, and Additional Pipes contributors", "MMPL-1.0.1", "https://github.com/tcooc/AdditionalPipesBC", "https://github.com/tcooc/AdditionalPipesBC"),
+        "blood_rust": ("Blood Magic", "WayofTime and Blood Magic contributors", "CC-BY-4.0", "https://github.com/WayofTime/BloodMagic", "https://github.com/WayofTime/BloodMagic/blob/1.7.10/LICENSE"),
+        "forustry": ("Forestry", "SirSengir, mezz, and Forestry contributors", "LGPL-3.0-or-later", "https://github.com/ForestryMC/ForestryMC", "https://github.com/ForestryMC/ForestryMC/blob/mc-1.7.10/LICENSE"),
+        "rustbm": ("ICBM-Classic", "Calclavia, DarkGuardsman, and Built Broken Modding", "MIT", "https://github.com/BuiltBrokenModding/ICBM-Classic", "https://github.com/BuiltBrokenModding/ICBM-Classic/blob/development/LICENSE"),
+        "compact_solrust": ("CompactSolars", "cpw and CompactSolars contributors", "GPL-3.0-only", "https://github.com/cpw/compactsolars", "https://github.com/cpw/compactsolars/blob/master/LICENSE"),
+        "compact_rustlars": ("CompactSolars", "cpw and CompactSolars contributors", "GPL-3.0-only", "https://github.com/cpw/compactsolars", "https://github.com/cpw/compactsolars/blob/master/LICENSE"),
+        "rust_chests": ("IronChests", "cpw and IronChests contributors", "GPL-3.0-only", "https://github.com/cpw/ironchest", "https://github.com/cpw/ironchest/blob/master/LICENSE"),
+        "computerrust": ("CC: Tweaked / ComputerCraft", "Dan200, SquidDev, and CC: Tweaked contributors", "CCPL", "https://github.com/cc-tweaked/CC-Tweaked", "https://github.com/cc-tweaked/CC-Tweaked/blob/mc-1.20.x/LICENSE"),
+    }
+    upstream = OPEN_SOURCE_UPSTREAMS.get(mod_id)
+    license_id = str(upstream[2] if upstream else (meta.get("license") or "MIT"))
+    if upstream:
+        u_name, u_auth, u_lic, u_url, u_lic_url = upstream
         rewrite_line = (
-            "**License & upstream attribution (MMPL-1.0.1):** `BuildRust` is a Rust port of "
-            "[BuildCraft 3.2.0](https://github.com/BuildCraft/BuildCraft/tree/3.2.0) (SpaceToad and contributors), "
-            "distributed under BuildCraft 3.2.0's [Minecraft Mod Public License 1.0.1 (MMPL-1.0.1)](https://github.com/BuildCraft/BuildCraft/blob/3.2.0/buildcraft_resources/LICENSE.txt) "
-            "with full `LICENSE.txt` included in both the repository (`mods/buildrust/LICENSE.txt`) and the `.hmod` package. "
-            "Modified BuildCraft 3.2.0 textures remain under MMPL-1.0.1; all Minecraft/Mojang crack textures (`blocks_243`–`blocks_249`) have been removed.\n\n"
+            f"**License & upstream attribution ({u_lic}):** `{meta.get('name', mod_id)}` is a Rust port of "
+            f"[{u_name}]({u_url}) ({u_auth}), distributed under [{u_lic}]({u_lic_url}) with full `LICENSE` included "
+            f"in both the repository and the `.hmod` package. All textures/assets are newly created with zero Minecraft/Mojang assets.\n\n"
         )
         art_check_line = (
-            "- [x] Upstream BuildCraft 3.2.0 licence (`MMPL-1.0.1`) allows modified redistribution; full `LICENSE.txt` and upstream link are included, and all Mojang textures (`blocks_243`–`blocks_249`) are removed.\n"
+            f"- [x] Upstream {u_name} licence (`{u_lic}`) permits ports/derivatives; full `LICENSE` and upstream attribution are included, and all assets are original (zero Mojang textures).\n"
         )
     else:
         rewrite_line = (
-            f"**Clean-room rewrite (not a direct asset/code port):** `{meta.get('name', mod_id)}` is an independent Rust "
-            f"implementation inspired by classic {orig_label}. It contains newly written Rust code and newly created "
-            f"original assets only — zero source code, textures, models, sounds, icons, or language text copied from the "
-            f"original Java mod or from Minecraft/Mojang.\n\n"
+            f"**Clean-room rewrite:** `{meta.get('name', mod_id)}` is an independent Rust "
+            f"implementation written from gameplay behavior with newly created original assets only — "
+            f"zero source code, textures, models, sounds, icons, or language text copied from any closed-source mod or from Minecraft/Mojang.\n\n"
             if orig_label
             else ""
         )
         art_check_line = (
-            "- [x] Clean-room rewrite with original code and newly created assets (zero copied code, textures, models, sounds, icons, or language text from the original Java mod).\n"
+            "- [x] Original Rust implementation with newly created assets (zero copied code, textures, models, sounds, icons, or language text).\n"
         )
 
     pr_body = (

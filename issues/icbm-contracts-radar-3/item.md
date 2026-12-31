@@ -10,7 +10,7 @@ labels:
 - role:test-smith
 ---
 
-# icbm: Contracts of radar, EMP tower and held devices, in game
+# rustbm: Contracts of radar, EMP tower and held devices, in game
 
 ## Description
 

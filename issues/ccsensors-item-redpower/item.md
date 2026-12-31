@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# ccsensors: item redpower_sensor_card
+# ccrustsensors: item redpower_sensor_card
 
 ## Description
 

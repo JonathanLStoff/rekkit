@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness rejuvenation_explosives
+# rustbm: harness rejuvenation_explosives
 
 ## Description
 

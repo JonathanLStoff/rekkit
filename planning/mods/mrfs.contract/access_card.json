@@ -1,0 +1,128 @@
+{
+  "max_stack": 1,
+  "sprite": "chb/mods/mrfs/sprites/items.png#20",
+  "scenarios": [
+    {
+      "name": "access_card: a card with 1 minute left becomes a blank card after 1200 ticks",
+      "level": 3,
+      "for": [
+        "access_card"
+      ],
+      "covers": [
+        "validity counts down one minute per 1200 ticks and the card expires at zero"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mrfs:access_card[minecraft:custom_data={mffs_card:\"access\",mffs_validity:\"1\"}]"
+        },
+        {
+          "hold": "mrfs:access_card"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:blank_card"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "access_card: a card with 5 minutes left is still an access card after 1500 ticks",
+      "level": 3,
+      "for": [
+        "access_card"
+      ],
+      "covers": [
+        "validity counts down one minute per 1200 ticks and the card expires at zero"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mrfs:access_card[minecraft:custom_data={mffs_card:\"access\",mffs_validity:\"5\"}]"
+        },
+        {
+          "hold": "mrfs:access_card"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:access_card"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "access card: a card with one minute left becomes a blank card in its own slot and the other stacks stay",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mrfs:access_card[custom_data={mffs_card:\"access\",mffs_link:\"5\",mffs_validity:\"1\",mffs_rights:\"128\"}] 1"
+        },
+        {
+          "command": "give @s mrfs:forcicium 3"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mrfs:access_card"
+        },
+        {
+          "wait": 1300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:blank_card"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s hotbar.* mrfs:forcicium"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

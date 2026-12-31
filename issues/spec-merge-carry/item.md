@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# spec_merge: carry attribute edits from parts into icbm.features.json
+# spec_merge: carry attribute edits from parts into rustbm.features.json
 
 make spec-merge reported 0 updated entries after parts changed

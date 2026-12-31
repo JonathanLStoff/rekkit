@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@ccsensors-1-spec']
 ---
 
-# ccsensors: 5 Extract assets
+# ccrustsensors: 5 Extract assets
 
 ## Description
 

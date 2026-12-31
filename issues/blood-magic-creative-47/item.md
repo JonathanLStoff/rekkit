@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative demonic_spell_augmentor
+# blood_rust: creative demonic_spell_augmentor
 
 ## Description
 

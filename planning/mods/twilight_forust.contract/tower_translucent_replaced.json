@@ -1,0 +1,148 @@
+{
+  "type": "block",
+  "id": "tower_translucent_replaced",
+  "facing": "none",
+  "gui": null,
+  "shape": "full",
+  "java": "BlockTFTowerTranslucent meta 4 (reverter replacement, mines at speed 0.3)",
+  "faces": {
+    "side": "twilightforest/terrain.png#164"
+  },
+  "scenarios": [
+    {
+      "name": "tower_translucent_replaced places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:tower_translucent_replaced"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:tower_translucent_replaced\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tower_translucent_replaced breaks and drops nothing",
+      "level": 2,
+      "covers": [
+        "reverter replacement drops nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:tower_translucent_replaced"
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "tower_translucent_replaced breaks into nothing",
+      "level": 2,
+      "covers": [
+        "reverter replacement drops nothing"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3.2 (tower_translucent_replaced): the outline gives no drop; nothing is dropped (planning/classic-bug-policy.md).",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "twilight_forust:tower_translucent_replaced"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..4]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    }
+  ]
+}

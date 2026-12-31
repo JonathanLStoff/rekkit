@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@forestry-3-code']
 ---
 
-# forestry: 4 Check
+# forustry: 4 Check
 
 ## Description
 

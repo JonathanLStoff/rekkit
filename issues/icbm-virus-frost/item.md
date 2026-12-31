@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: virus and frost_bite effect category
+# rustbm: virus and frost_bite effect category
 
 only toxin's category harmful is in the brief; confirm from Java

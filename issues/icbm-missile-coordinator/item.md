@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-contracts-radar', '@icbm-contracts-radar-2', '@icbm-laser-designator', '@icbm-launcher-registry', '@icbm-launcher-screens']
 ---
 
-# icbm: Missile coordinator: facing and model
+# rustbm: Missile coordinator: facing and model
 
 Build the missile coordinator block: six facings stored as a byte (default NORTH), saved in NBT, on/off model textures. No tick and no GUI, as in the Java. Done: contract-check clean for missile_coordinator; its level 1, 5 and 6 scenarios pass.
 

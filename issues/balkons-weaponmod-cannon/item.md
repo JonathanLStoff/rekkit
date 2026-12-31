@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Cannon body: loading, damage, drops, movement
+# ferris_weaponry: Cannon body: loading, damage, drops, movement
 
 The cannon on cannon.rs of the domain crate: place it with `place_cannon` (items pass), load by right-click (entity_interact), fall, clear snow, take hits (attack_entity, our projectiles, projectile_impact, explosion_detonate, lightning), break and drop. State saved: loaded, loading and its timer, powered; synced: powered, pitch, rocking. First try which hits reach a general entity, and report those that do not as `horizon:` follow_ups. `hit(entity, amount, source)` is shared with the dummy. Done: the cannon's loading, damage, fall and reload scenarios pass.
 

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature omega_armour
+# blood_rust: feature omega_armour
 
 ## Description
 

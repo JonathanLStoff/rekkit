@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative iron_chip
+# ccrustsensors: creative iron_chip
 
 ## Description
 

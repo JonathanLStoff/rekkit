@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Entity rules in the domain crate: flight, damage, tether, cannon, dummy
+# ferris_weaponry: Entity rules in the domain crate: flight, damage, tether, cannon, dummy
 
 Pure Rust, no engine types, random numbers from rekkit_core's XorShift64. flight.rs: a `Kind` per projectile (speed, spread, drag, gravity and its speed threshold, shake, aims or not), launch heading, one tick's motion, bounce, loose, ricochet off stone and iron, stuck lifetime. hits.rs: damage of each kind (bullet, pellet, bolt, dart, javelin with critical, ball 30, dynamite 2, flail by material). tether.rs: the flail's point, pull and end of swing. cannon.rs: empty, loading (100 ticks, the sound ticks), loaded; damage sum, decay, break, drop chances. dummy.rs: durability, rocking sum, leather count. Needs the scaffolded crate; lib.rs only gets the mod lines. Done: the crate builds and the numbers match the spec sections 'Musket bullet entity' to 'Training dummy entity'.
 

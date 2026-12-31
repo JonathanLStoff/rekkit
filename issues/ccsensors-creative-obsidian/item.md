@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative obsidian_chip
+# ccrustsensors: creative obsidian_chip
 
 ## Description
 

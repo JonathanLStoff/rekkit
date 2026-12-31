@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# ccsensors: item glass_chip
+# ccrustsensors: item glass_chip
 
 ## Description
 

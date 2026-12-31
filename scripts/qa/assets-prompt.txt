@@ -11,9 +11,10 @@ Replace every copied original texture and sound in the active mod with **genuine
 1. Check remaining original assets via:
    `python -c "import sys; sys.path.insert(0,'scripts'); import release_plan as r; from pathlib import Path; print('\n'.join(r.original_assets(Path('mods/<id>'))[:25]))"`
 2. Pick a cohesive batch of **5–10 related textures** (e.g. all ores, all alloy ingots, one machine's faces, or one logic gate family).
-3. Author **brand-new from-scratch `.pixels` or `.svg` sources** under `mods/<id>/art/` from semantic descriptions (material, shape, indicator lights, framing) — **NEVER open original JAR PNGs to trace/quantize pixels, and NEVER copy or recolor vanilla Minecraft textures** (reference vanilla `minecraft:` texture IDs instead).
+3. Author **brand-new from-scratch `.pixels` or `.svg` sources** under `mods/<id>/art/` from semantic descriptions (material, shape, indicator lights, framing) — **NEVER copy or recolor vanilla Minecraft textures** (reference vanilla `minecraft:` texture IDs instead).
    - **Screens:** every screen under `textures/gui/` is drawn from its own layout (slots, bars and other sprites the hooks draw) in `mods/<id>/art/gui.json`, never one stock panel for several screens. Read the numbers from `mods/<id>/hooks/src/glue/` and the menu data; `scripts/gui_art.py` draws them, `mods/equivalent_rust_2/art/gui.json` is the example. A sprite region the code draws from (bar, flame, arrow) must not be empty.
-   - **No traced or junk generators:** every replaced block/item texture must be clean, recognizable pixel art drawn from scratch via `scripts/gui_art.py` (GUIs) or `scripts/art.py` (`.pixels`/`.svg`). Pixel-tracing/quantizing original PNGs is strictly banned.
+   - **No junk generators:** every replaced block/item texture must be clean, recognizable pixel art drawn from scratch via `scripts/gui_art.py` (GUIs) or `scripts/art.py` (`.pixels`/`.svg`).
+   - **Sides, tanks and the local model:** follow "What a player must see" in `planning/harness.md`: `ports` and `tanks` in the contract, `scripts/port_marks.py --mod <id>` after the block art, and a described subject in `mods/<id>/art/subjects.json` for every texture the local model draws.
    - **Replacing is the point:** never leave an original file copied verbatim. Bad replacement art gets better art of our own.
 4. Run `make art MOD=<id>` to render the `.pixels`/`.svg` sources into `mods/<id>/content/assets/<id>/textures/...`.
 5. Update `mods/<id>/asset-map.json`:

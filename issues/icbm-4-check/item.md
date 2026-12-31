@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@icbm-3-code']
 ---
 
-# icbm: 4 Check
+# rustbm: 4 Check
 
 ## Description
 

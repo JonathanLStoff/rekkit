@@ -7,6 +7,6 @@ priority: normal
 epic: ccsensors-3-code
 ---
 
-# ccsensors: menu file of the remote sensor
+# ccrustsensors: menu file of the remote sensor
 
 content/data/ccsensors/horizon/menu/remote_sensor.json must hold {"slots": 2, "data_slots": 0}, as every other port with a block menu has; without it the screen scenarios cannot pass. The controller needs its own with 1 slot.

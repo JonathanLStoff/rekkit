@@ -7,11 +7,11 @@ priority: normal
 epic: advanced-machines-8
 labels:
 - harness
-- mod:advanced_machines
+- mod:advanced_rustchines
 - step:8
 ---
 
-# advanced_machines: harness singularity_compressor
+# advanced_rustchines: harness singularity_compressor
 
 ## Description
 

@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Remote sensor screen: probes, targets, reading, name box
+# ccrustsensors: Remote sensor screen: probes, targets, reading, name box
 
 The screen drawn as 2.9.1 says, with its own arrow and page keys, which go to the name box while that has the focus. Every choice is sent to the server, which sets the sensor's probe and target, looks for targets or reads, and sends the result back. Target lists and readings need the reading engine and at least the World and Inventory modules of the `other` part; until they are in, only the help, the name box and the list of probes can be proved. Watch the load guard of section 8: one scan per sensor and probe a tick. Done: the sensor's scenarios for the up and down keys, the reading, the name and the kept probe and name pass.
 

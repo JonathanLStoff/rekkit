@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Pictures of the sensor and controller screens
+# ccrustsensors: Pictures of the sensor and controller screens
 
 The two 256 x 256 backgrounds: `ccSensors/gui/gui_term256b2.png` (sensor, two card slots) and `gui_term256b1.png` (controller, one). The archive has no licence (Q1), so our own drawing of the same layout: black screen (5, 5) to (250, 180) in a grey frame, the card slots with their small pictures at (10, 186) and (36, 186), the hotbar tray at y 220. The five other pictures in that folder belong to screens that never open. Done: both pictures in place and in the asset map, slot frames on the contract's slot positions.
 

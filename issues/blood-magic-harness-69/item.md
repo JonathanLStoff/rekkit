@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness incense_crucible
+# blood_rust: harness incense_crucible
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_attractive
+# rustbm: feature blast_attractive
 
 ## Description
 

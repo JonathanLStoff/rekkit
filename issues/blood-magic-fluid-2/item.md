@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: fluid sigil beast mode is a stub
+# blood_rust: fluid sigil beast mode is a stub
 
 fillItemFromBeastWorld is not ported; belongs to blood-magic-water-2

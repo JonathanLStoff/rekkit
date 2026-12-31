@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature binding_agents
+# blood_rust: feature binding_agents
 
 ## Description
 

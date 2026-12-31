@@ -91,6 +91,17 @@ if [ "$MODE" = "workmax" ]; then
   ASSETS_EFFORT="${ASSETS_EFFORT:-high}"
   ASSETS_SUBAGENT_EFFORT="${ASSETS_SUBAGENT_EFFORT:-high}"
   ASSETS_MAX_SUBAGENTS="${ASSETS_MAX_SUBAGENTS:-3}"
+else
+  ORCH_MODEL="${ORCH_MODEL:-claude-opus-5-6}"
+  WORKER_MODEL="${WORKER_MODEL:-haiku}"
+  EFFORT="${EFFORT:-medium}"
+  WORKER_EFFORT="${WORKER_EFFORT:-low}"
+  MAX_WORKERS="${MAX_WORKERS:-4}"
+  CONCURRENT_MODS="${CONCURRENT_MODS:-1}"
+  IDLE_SECONDS="${IDLE_SECONDS:-300}"
+  MAX_COMPACTIONS="${MAX_COMPACTIONS:-2}"
+  MAX_TURNS="${MAX_TURNS:-120}"
+  MAX_MINUTES="${MAX_MINUTES:-120}"
 fi
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -180,7 +191,21 @@ build_swarm_args() {
       --max-minutes "$MAX_MINUTES"
     )
   else
-    SWARM_ARGS+=(--stop-on-mod-complete)
+    SWARM_ARGS+=(
+      --topology workit
+      --no-agent-teams
+      --orch-model "$ORCH_MODEL"
+      --worker-model "$WORKER_MODEL"
+      --effort "$EFFORT"
+      --worker-effort "$WORKER_EFFORT"
+      --max-workers "$MAX_WORKERS"
+      --concurrent-mods "$CONCURRENT_MODS"
+      --idle-seconds "$IDLE_SECONDS"
+      --max-compactions "$MAX_COMPACTIONS"
+      --max-turns "$MAX_TURNS"
+      --max-minutes "$MAX_MINUTES"
+      --stop-on-mod-complete
+    )
   fi
   [ -n "$REMOTE_ARG" ] && SWARM_ARGS+=("$REMOTE_ARG")
   [ -n "$MOD_ARG" ] && SWARM_ARGS+=(--mod "$MOD_ARG")
@@ -225,51 +250,21 @@ print(old)
 PY
 )"
 
-  echo "=== [$TAG] Stage 3: Replacing copied assets for $new_mod (tool=$ASSET_TOOL, auto-wait ${LIMIT_WAIT_SECONDS}s on usage limit) ==="
-  build_assets_args "$new_mod"
-  bash "$ROOT/scripts/qa/run-assets.sh" "${ASSETS_ARGS[@]}" --stop-on-mod-complete
-  local arc=$?
-  if [ "$arc" -eq 130 ]; then
-    echo "[$TAG] Interrupted by user."
-    exit 130
+  echo "=== [$TAG] Stage 3: Queue custom texturing (permission mods only; runs in the background) & spec cleanup for $new_mod ==="
+  "$PYTHON" "$ROOT/scripts/qa/clean_spec.py" --mod "$new_mod" || true
+  if ! bash "$ROOT/scripts/qa/native_build.sh" "$new_mod"; then
+    echo "[$TAG] WARNING: $new_mod does not compile: not marked complete, and it stays claimed so make playtest skips it." >&2
+    "$PYTHON" "$ROOT/scripts/mod_claim.py" claim "$done_mod" || true
+    return 1
   fi
-  if [ "$arc" -eq 42 ]; then
-    echo "[$TAG] Hit usage/rate limit during asset replacement for $new_mod. Stopping."
-    exit 42
-  fi
+  "$PYTHON" "$ROOT/scripts/qa/item_assets.py" --mark "$new_mod" || true
+  echo "[$TAG] $new_mod is ported; make playtest picks it up once its textures are ready."
+  echo "[$TAG] After playtesting, greenlight it with: make greenlight MOD=$new_mod"
+  echo "[$TAG]   - Open-source mods keep upstream textures & skip permission emails."
+  echo "[$TAG]   - Permission-required mods already got custom rd-flow-64 textures; greenlight takes new screenshots -> clean standalone repo -> permission email."
 
-  echo "=== [$TAG] Stage 4: Capturing Horizon screenshots for $new_mod ==="
-  local bin_dir=""
-  if [ -f "$QA_DIR/bins_${new_mod}.txt" ]; then
-    local cand
-    cand="$(tr -d '\r\n' <"$QA_DIR/bins_${new_mod}.txt")"
-    [ -d "$cand" ] && bin_dir="$cand"
-  fi
-  if [ -z "$bin_dir" ] && [ -f "$ROOT/scripts/qa/native_build.sh" ]; then
-    echo "[$TAG] Building Horizon native client for $new_mod screenshots..."
-    if bash "$ROOT/scripts/qa/native_build.sh" --mod "$new_mod" >/dev/null 2>&1; then
-      [ -f "$QA_DIR/bins_${new_mod}.txt" ] && bin_dir="$(tr -d '\r\n' <"$QA_DIR/bins_${new_mod}.txt")"
-    fi
-  fi
-  if "$PYTHON" "$ROOT/scripts/registry_bundle.py" --mod "$new_mod" --ai none ${bin_dir:+--bin-dir "$bin_dir"}; then
-    mkdir -p "$ROOT/mods/$new_mod/screenshots"
-    local copied_shots
-    copied_shots="$("$PYTHON" - "$ROOT/target/registry/$new_mod/screenshots" "$ROOT/mods/$new_mod/screenshots" <<'PY'
-import pathlib, shutil, sys
-src, dst = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-n = 0
-if src.is_dir():
-    for p in sorted(src.iterdir()):
-        if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg") and p.stat().st_size <= 1024 * 1024:
-            shutil.copy2(p, dst / p.name)
-            n += 1
-print(n)
-PY
-)"
-    echo "[$TAG] Saved ${copied_shots:-0} verified screenshot(s) to mods/$new_mod/screenshots/."
-  else
-    echo "[$TAG] WARNING: Automatic screenshot capture for $new_mod did not finish (missing MC 26.4.1 resources or offscreen render failed). Add PNG/JPG <= 1 MiB to mods/$new_mod/screenshots/ before approving."
-  fi
+  "$PYTHON" "$ROOT/scripts/mod_claim.py" release "$done_mod" 2>/dev/null || true
+  [ "$new_mod" != "$done_mod" ] && "$PYTHON" "$ROOT/scripts/mod_claim.py" release "$new_mod" 2>/dev/null || true
 
   touch "$QA_DIR/swarm-completed.txt"
   for done_id in "$new_mod" "$done_mod"; do
@@ -308,6 +303,23 @@ fi
 
 FINISHED_FLAG="$QA_DIR/.workit-finished-mod"
 PENDING_FINISH_FILE="$QA_DIR/workmax-pending-finish.txt"
+
+# Item textures are drawn beside the agents; pending mods (also ones queued on another machine) are picked up here.
+rm -f "$QA_DIR/item-assets.stop"
+"$PYTHON" "$ROOT/scripts/qa/item_assets.py" --watch &
+ASSET_PID=$!
+finish_assets() {
+  local rc=$?
+  if [ "$rc" -eq 130 ]; then
+    kill "$ASSET_PID" 2>/dev/null
+  else
+    touch "$QA_DIR/item-assets.stop"
+    echo "[$TAG] Waiting for item textures to finish..."
+    wait "$ASSET_PID"
+  fi
+}
+trap finish_assets EXIT
+trap 'exit 130' INT TERM
 
 while true; do
   rm -f "$FINISHED_FLAG"

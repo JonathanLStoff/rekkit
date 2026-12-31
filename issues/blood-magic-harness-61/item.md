@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness crystal_belljar
+# blood_rust: harness crystal_belljar
 
 ## Description
 

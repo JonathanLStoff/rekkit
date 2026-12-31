@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative bound_helmet
+# blood_rust: creative bound_helmet
 
 ## Description
 

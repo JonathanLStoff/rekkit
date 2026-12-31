@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Ritual diviner: places the ritual stone and takes LP together or neither
+# blood_rust: Ritual diviner: places the ritual stone and takes LP together or neither
 
 Ritual diviner (ItemRitualDiviner, energy 100 from setEnergyUsed in the constructor, max meta 4). Right-click and placeRitualStoneAtMasterStone (152-215) place a ritual stone at a master stone; rotateRituals on swing cycles rituals; the stored location and current ritual live on the item. The stone and the LP go together or neither: test the LP first, then remove the stone and syphon. The original removes the stone before it tests the LP (an item loss): fixed here. Done: contract-check clean for ritual_diviner; scenarios pass, and a short LP leaves the stone in the hand.
 

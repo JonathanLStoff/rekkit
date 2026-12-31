@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item imbued_runic_plate
+# blood_rust: item imbued_runic_plate
 
 ## Description
 

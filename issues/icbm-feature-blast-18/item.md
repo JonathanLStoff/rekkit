@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_rejuvenation
+# rustbm: feature blast_rejuvenation
 
 ## Description
 

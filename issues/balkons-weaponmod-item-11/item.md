@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item wooden_battleaxe
+# ferris_weaponry: item wooden_battleaxe
 
 ## Description
 

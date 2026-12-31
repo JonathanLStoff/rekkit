@@ -14,7 +14,7 @@ labels:
 beads_id: rk-dvv
 ---
 
-# iron_chests
+# oxidized_chests
 
 ## Beads import
 

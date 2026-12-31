@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@balkons-weaponmod-9']
 ---
 
-# balkons_weaponmod: 10 Human
+# ferris_weaponry: 10 Human
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness repulsive_explosives
+# rustbm: harness repulsive_explosives
 
 ## Description
 

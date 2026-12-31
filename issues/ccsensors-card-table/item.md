@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Card table and click outcomes (pure Rust)
+# ccrustsensors: Card table and click outcomes (pure Rust)
 
 The 23 cards as one table: item id, blank, channel 1 to 10 or module 1 to 11, sprite state. One function: held card, which block, slot empty or not, the controller's channel in; put one in, encode the whole stack, nothing, open the screen or pass out, with the chat text. No mod_api. Q9 (module cards by a click) is one line here. An unknown id is no card, never a panic. Done: agent-gate passes for the file.
 

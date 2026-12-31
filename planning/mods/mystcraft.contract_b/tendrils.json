@@ -1,0 +1,36 @@
+{
+  "id": "tendrils",
+  "name": "Tendrils",
+  "version": "0.10.1.00",
+  "symbol": "tendrils",
+  "display": "Tendrils",
+  "rarity": 1.0,
+  "poem_words": ["Terrain", "Transform", "Growth", "Flow"],
+  "use": "populator: cave tunnels cut through the ground of the age",
+  "attributes": {
+    "tunnel_starts": "random(random(random(40) + 1) + 1), kept only with a 1 in 15 roll, else zero",
+    "start": "chunk x and z plus random 0 to 15 each; height random(random(120) + 8)",
+    "large_node": "1 in 4 per chunk; radius starts at 1 to 7 and 1 to 4 more tunnels are added",
+    "walk": "up to 112 steps (range 8 times 16 minus 16), minus a random part; about 1 block per step; random heading and pitch",
+    "radius": "1.5 to about 3.5; larger on a 1 in 10 roll",
+    "fork": "1 in 6 chance of a flat walk; the tunnel forks in two at a random step",
+    "carve_shape": "ellipsoid with vertical radius 0.7 of the horizontal one at the centre",
+    "filler_when_given": "the STRUCTURE block's block and metadata",
+    "filler_default": "OPEN: block identity not resolved (block table); metadata 0",
+    "air_filler": "only three ground block types are removed (identities OPEN)",
+    "instability_cost": "10 times the STRUCTURE block's instability factor, when a structure block is taken; 100 when the symbol count is above 10"
+  },
+  "scenarios": [
+    {
+      "name": "tendrils: an age with this symbol has carved tunnels below height 64 in the ground",
+      "level": 3,
+      "for": ["tendrils"],
+      "covers": ["tunnels carved in the ground", "most starts below height 64", "filler replaces the ground in the tunnel"],
+      "steps": [
+        {"command": "tp @s 8 40 8"},
+        {"wait": 40},
+        {"ctl": ["command", "execute if block 8 40 8 minecraft:air"], "expect": "Test passed"}
+      ]
+    }
+  ]
+}

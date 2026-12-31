@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item ritual_dismantler
+# blood_rust: assets for item ritual_dismantler
 
 ## Description
 

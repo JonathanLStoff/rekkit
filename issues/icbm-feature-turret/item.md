@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature turret_rotation
+# rustbm: feature turret_rotation
 
 ## Description
 

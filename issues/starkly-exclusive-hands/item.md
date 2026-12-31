@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative quartz_rod
+# blood_rust: creative quartz_rod
 
 ## Description
 

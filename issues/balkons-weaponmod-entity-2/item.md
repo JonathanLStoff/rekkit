@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Entity types, the shared projectile tick and the weapon damage type
+# ferris_weaponry: Entity types, the shared projectile tick and the weapon damage type
 
 mod.rs declares the 12 general entities with 6.3's intervals and calls one register function in each of shots.rs, thrown.rs, flail.rs, dynamite.rs, blast.rs, cannon.rs, seat.rs, cannon_ball.rs, dummy.rs and models.rs, made here with empty bodies (their tickets fill them); lib.rs only calls entities::register. projectile.rs: the shared state (shooter, player's, stuck block, shake, counters, stack), the tick in the spec's order on top of flight.rs, pick-up, saving, the guard, and a trait with on_entity_hit, on_ground_hit and trail for the kinds. planes.rs: the crossed-quad drawing with lengths, cap place and tint. Declarations: horizon/crates/horizon-mod-vocab/src/parts/entity_types.rs and src/host/{levels,entities}.rs. First try, before writing the rest: a general entity moved by its part each tick is smooth on the client. Done: the hooks crate builds; a summoned bolt falls, sticks and comes loose.
 

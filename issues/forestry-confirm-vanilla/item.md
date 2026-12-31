@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: confirm vanilla field names used by recipes
+# forustry: confirm vanilla field names used by recipes
 
 field_151007_F, field_151079_bi, field_151122_aG, field_151113_aN and field_150377_bs are unverified vanilla item and block names.

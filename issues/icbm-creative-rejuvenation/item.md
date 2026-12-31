@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative rejuvenation_explosives
+# rustbm: creative rejuvenation_explosives
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative poisonous_dart
+# ferris_weaponry: creative poisonous_dart
 
 ## Description
 

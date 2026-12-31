@@ -1,0 +1,234 @@
+{
+  "type": "block",
+  "id": "lich_spawner",
+  "facing": "none",
+  "gui": null,
+  "shape": "full",
+  "faces": {
+    "side": "twilightforest/terrain.png#65"
+  },
+  "not_multiblock": "a boss spawner works alone: its tile entity brings the boss out when a player comes within its range, so no other block must be built around it",
+  "java": "BlockTFBossSpawner ctor: texture 65 on all sides, no bounds method (full cube), tile entity; meta 1 = lich (meta mapping UNVERIFIED)",
+  "scenarios": [
+    {
+      "name": "lich_spawner places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:lich_spawner"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:lich_spawner\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:lich_spawner: a player within 9 blocks summons the lich",
+      "level": 3,
+      "covers": [
+        "activates within 9 blocks"
+      ],
+      "area": [
+        24,
+        24
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:lich_spawner"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 4"
+        },
+        {
+          "tp": [
+            5,
+            2,
+            5
+          ]
+        },
+        {
+          "wait": 820
+        },
+        {
+          "expect_entity": [
+            "twilight_forust:lich",
+            ">=1"
+          ],
+          "radius": 12
+        }
+      ]
+    },
+    {
+      "name": "lich: after its chunk is saved and loaded, exactly one remains, with no more health than before",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode creative @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "tp": [
+            0.0,
+            2.0,
+            12.0
+          ]
+        },
+        {
+          "summon": "twilight_forust:lich",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{ShieldStrength:0}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[type=twilight_forust:lich,nbt={ShadowClone:0},limit=1] 50"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=twilight_forust:lich,nbt={ShadowClone:0},limit=1]",
+            "path": "Health"
+          },
+          "save": "before"
+        },
+        {
+          "expect_value": "$before < 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=twilight_forust:lich,nbt={ShadowClone:0}]"
+          ],
+          "expect": "[Cc]ount: 1\\b"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=twilight_forust:lich,nbt={ShadowClone:0}]"
+          ],
+          "expect": "[Cc]ount: 1\\b"
+        },
+        {
+          "data": {
+            "entity": "@e[type=twilight_forust:lich,nbt={ShadowClone:0},limit=1]",
+            "path": "Health"
+          },
+          "save": "after"
+        },
+        {
+          "expect_value": "$after <= $before + 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=twilight_forust:lich]"
+          ],
+          "expect": "[Cc]ount: [0-3]\\b"
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:lich_spawner: a twilight_forust:lich already in the area stops it spawning another",
+      "level": 3,
+      "covers": [
+        "no lich in 30x30x30"
+      ],
+      "area": [
+        24,
+        24
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "twilight_forust:lich",
+          "at": [
+            6,
+            1,
+            6
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:lich_spawner"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 4"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 820
+        },
+        {
+          "expect_entity": [
+            "twilight_forust:lich",
+            "==1"
+          ],
+          "radius": 20
+        }
+      ]
+    }
+  ]
+}

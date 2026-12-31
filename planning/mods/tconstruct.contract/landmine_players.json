@@ -1,0 +1,179 @@
+{
+  "id": "landmine_players",
+  "name": "Landmine (Players)",
+  "type": "item",
+  "java": "ItemBlockLandmine with the trigger variant",
+  "sprite": "items/landmine_players.png (the landmine look with one coloured mark)",
+  "attributes": [
+    "L1: places a players-trigger landmine on the clicked face and uses up one item",
+    "L2: breaking it, or its support going, drops the players-trigger item back",
+    "L3: the players trigger sets it off only for its own kind of entity or redstone"
+  ],
+  "decisions": [
+    "The item is the landmine of one trigger; its recipe is a landmine plus bone (mobs), leather (players) or redstone (redstone)",
+    "Placed only on a clicked face whose cell beside it is air; facing is the opposite of the clicked face"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:landmine_players: places a players-trigger landmine on the clicked face",
+      "level": 1,
+      "covers": [
+        "places a players-trigger landmine on the clicked face and uses up one item"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "give @s tconstruct:landmine_players"
+        },
+        {
+          "hold": "tconstruct:landmine_players"
+        },
+        {
+          "look": [
+0,
+17.2
+]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "tconstruct:landmine_players",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine\\[[^\\]]*trigger=players"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:landmine_players: breaking it gives back the players-trigger item",
+      "level": 2,
+      "covers": [
+        "breaking it, or its support going, drops the players-trigger item back"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine[facing=down,trigger=players]"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:landmine_players",
+            ">=1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:landmine_players: a zombie on it does not set it off",
+      "level": 3,
+      "covers": [
+        "the players trigger sets it off only for its own kind of entity or redstone"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine[facing=down,trigger=players]"
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine\\[[^\\]]*trigger=players"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    }
+  ],
+  "max_stack": 64
+}

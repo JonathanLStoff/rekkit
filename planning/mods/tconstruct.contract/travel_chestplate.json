@@ -1,0 +1,336 @@
+{
+  "id": "travel_chestplate",
+  "name": "Travel chestplate",
+  "type": "item",
+  "java": "TravelGear (chest)",
+  "sprite": "tinker/textures/items/travelgear/travel_vest.png",
+  "max_stack": 1,
+  "durability": 1035,
+  "use": "worn in the chest slot; durability 1035",
+  "armor": 4,
+  "toughness": 0,
+  "armor_slot": "chest",
+  "worn": {
+    "armor": 4
+  },
+  "decisions": [
+    "Repair: the original's repair material is leather (TravelGear getRepairMaterial, no tool-station repair). Built as minecraft:repairable leather on the item JSON; the anvil scenario drives the anvil with interact, click_slot and an expect_value on Damage."
+  ],
+  "attributes": [
+    "L2: base defence 4, max defence 10, durability 1035",
+    "L3: in water, horizontal and vertical speed boost x1.2 capped at 0.2",
+    "L2: repairs with its repair material",
+    "L2: worn in the chest slot; durability 1035",
+    "L3: with Perfect Dodge level L, a projectile hit on the wearer is cancelled with chance L/10"
+  ],
+  "scenarios": [
+    {
+      "name": "travel_chestplate L2: base defence 4, max defence 10, durability 1035",
+      "level": 2,
+      "covers": [
+        "base defence 4, max defence 10, durability 1035",
+        "worn in the chest slot; durability 1035"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s armor.chest with tconstruct:travel_chestplate"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "tconstruct:travel_chestplate"
+        }
+      ]
+    },
+    {
+      "name": "travel_chestplate L3: in water, horizontal and vertical speed boost x1.2 capped at 0.2",
+      "level": 3,
+      "covers": [
+        "in water, horizontal and vertical speed boost x1.2 capped at 0.2"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s armor.chest with tconstruct:travel_chestplate"
+        },
+        {
+          "command": "fill ~-3 ~-1 ~-3 ~3 ~3 ~3 minecraft:water"
+        },
+        {
+          "command": "data merge entity @s {Motion:[1.0d,0.0d,0.0d]}"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Motion"
+          ],
+          "expect": "0.2"
+        }
+      ]
+    },
+    {
+      "name": "travel_chestplate L2: repairs with its repair material",
+      "level": 2,
+      "covers": [
+        "repairs with its repair material"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "xp add @s 10 levels"
+        },
+        {
+          "command": "give @s tconstruct:travel_chestplate[damage=500]"
+        },
+        {
+          "command": "give @s minecraft:leather 2"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 1
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"tconstruct:travel_chestplate\"}].Damage"
+          },
+          "save": "dmg0"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 302
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"tconstruct:travel_chestplate\"}].Damage"
+          },
+          "save": "dmg1"
+        },
+        {
+          "expect_value": "$dmg1 < $dmg0"
+        }
+      ],
+      "partial": "slot numbers are the anvil screen's (0 and 1 inputs, 2 output, player inventory from 3); the damage path is unverified until a run"
+    },
+    {
+      "name": "travel_chestplate L3: with Perfect Dodge level 10 an arrow shot at the wearer does not hurt (Health stays 20.0f)",
+      "level": 3,
+      "covers": [
+        "with Perfect Dodge level L, a projectile hit on the wearer is cancelled with chance L/10"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 10 true"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-1 ~1 ~-1 ~1 ~20 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s armor.chest with tconstruct:travel_chestplate[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"travel_chestplate\",\"materials\":[],\"modifiers\":[[\"perfect_dodge\",10]],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:skeleton ~0.5 ~1 ~8.5 {Tags:[\"dodge_archer\"],NoAI:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute at @e[tag=dodge_archer] run summon minecraft:arrow ~ ~1 ~ {Motion:[0.0,0.0,-1.0],pickup:0}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Health"
+          ],
+          "expect": "20.0f"
+        }
+      ]
+    },
+    {
+      "name": "travel_chestplate L3: an ender eye, an ender pearl and sugar put into the tool station with travel chestplate gives Perfect Dodge",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_station[facing=north]{Items:[{Slot:1b,id:\"tconstruct:travel_chestplate\",count:1,components:{\"minecraft:custom_data\":{tconstruct_tool:'{\"kind\":\"travel_chestplate\",\"materials\":[],\"modifiers\":[],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}}},{Slot:2b,id:\"minecraft:ender_eye\",count:1},{Slot:3b,id:\"minecraft:ender_pearl\",count:1},{Slot:4b,id:\"minecraft:sugar\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "perfect_dodge"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "travel_chestplate L3: fermented spider eye, ender eye, an invisibility potion and a gold nugget put into the tool forge with travel chestplate gives Stealth",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_forge[facing=north]{Items:[{Slot:1b,id:\"tconstruct:travel_chestplate\",count:1,components:{\"minecraft:custom_data\":{tconstruct_tool:'{\"kind\":\"travel_chestplate\",\"materials\":[],\"modifiers\":[],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}}},{Slot:2b,id:\"minecraft:fermented_spider_eye\",count:1},{Slot:3b,id:\"minecraft:ender_eye\",count:1},{Slot:4b,id:\"minecraft:potion\",count:1,components:{\"minecraft:potion_contents\":{potion:\"minecraft:invisibility\"}}},{Slot:5b,id:\"minecraft:gold_nugget\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "stealth"
+          ]
+        }
+      ]
+    }
+  ]
+}

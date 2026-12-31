@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Activation crystals: weak, awakened, creative
+# blood_rust: Activation crystals: weak, awakened, creative
 
 Three activation crystals: weak (level 1), awakened (level 2), creative. The crystal's level is what the framework reads for a ritual's crystal_level; the creative crystal is not consumed. Hook in ritual_items.rs. Done: make contract-check clean for the three ids; scenarios pass at their levels.
 

@@ -7,11 +7,11 @@ priority: normal
 epic: advanced-machines-5
 labels:
 - asset
-- mod:advanced_machines
+- mod:advanced_rustchines
 - step:5
 ---
 
-# advanced_machines: assets for item refined_iron_dust
+# advanced_rustchines: assets for item refined_iron_dust
 
 ## Description
 

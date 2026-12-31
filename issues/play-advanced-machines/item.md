@@ -7,6 +7,6 @@ priority: normal
 epic: advanced-machines-3-2
 ---
 
-# Play the Advanced Machines contracts in the harness
+# Play the Advanced Rustchines contracts in the harness
 
 Nothing of the hooks has run in the game; check first the supplement clicks (owner and LAN guest), the wrench with items inside, and shift-click.

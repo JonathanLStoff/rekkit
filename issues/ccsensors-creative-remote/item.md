@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative remote_sensor
+# ccrustsensors: creative remote_sensor
 
 ## Description
 

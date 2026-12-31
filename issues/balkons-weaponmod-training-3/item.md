@@ -7,6 +7,6 @@ priority: normal
 epic: balkons-weaponmod-3-2
 ---
 
-# balkons_weaponmod: training_dummy item with place_dummy
+# ferris_weaponry: training_dummy item with place_dummy
 
 Until the item exists, taking a dummy down drops nothing and logs an error.

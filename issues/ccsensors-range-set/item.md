@@ -7,6 +7,6 @@ priority: normal
 epic: ccsensors-2-scaffold
 ---
 
-# ccsensors: does the range set change what an Inventory card reads?
+# ccrustsensors: does the range set change what an Inventory card reads?
 
 In the original it always looks 2 blocks far (SensorModule_INV hides sensorRange); the outline says the range set counts. A person decides, then sensor_controller.json of contract_b follows.

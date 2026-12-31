@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: horizon or hook for EMP tower's machinehum sound and spin rotation
+# rustbm: horizon or hook for EMP tower's machinehum sound and spin rotation
 
-TDianCiQi.g() plays icbm.machinehum every 20 ticks and spins the model by (J/Jmax)^2*0.5 deg per tick; not in the glue yet (no render or sound call written).
+TDianCiQi.g() plays rustbm.machinehum every 20 ticks and spins the model by (J/Jmax)^2*0.5 deg per tick; not in the glue yet (no render or sound call written).

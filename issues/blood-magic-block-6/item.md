@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block rune_of_superior_capacity
+# blood_rust: block rune_of_superior_capacity
 
 ## Description
 

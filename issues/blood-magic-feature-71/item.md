@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature filling_agents
+# blood_rust: feature filling_agents
 
 ## Description
 

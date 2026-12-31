@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: Act::Next carries no grenade source
+# rustbm: Act::Next carries no grenade source
 
 A grenade's blast is half as large for some kinds (Source.grenade). grenade.rs emits Act::Next { what, at } with no Source, so the glue cannot start the blast with grenade: true. Add the source to Act::Next (blasts/mod.rs, owned by the blasts worker).

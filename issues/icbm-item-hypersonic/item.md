@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item hypersonic_missile
+# rustbm: item hypersonic_missile
 
 ## Description
 

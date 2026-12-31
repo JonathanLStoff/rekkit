@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item wood_ash
+# blood_rust: assets for item wood_ash
 
 ## Description
 

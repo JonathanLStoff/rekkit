@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# ccsensors: feature controller_peripheral
+# ccrustsensors: feature controller_peripheral
 
 ## Description
 

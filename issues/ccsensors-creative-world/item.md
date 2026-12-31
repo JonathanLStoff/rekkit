@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative world_sensor_card
+# ccrustsensors: creative world_sensor_card
 
 ## Description
 

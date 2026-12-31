@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry bee_items: read GuiAlyzer overview and classification pages and ItemInventoryImprinter
+# forustry bee_items: read GuiAlyzer overview and classification pages and ItemInventoryImprinter
 
 beealyzer pages 4, 6 and overview and the imprinter's stored logic are not in the spec

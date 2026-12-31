@@ -1,0 +1,41 @@
+{
+  "id": "star_fissure",
+  "name": "Star fissure (spawn chunk cut)",
+  "java": "symbol_StarFissure, WorldGenMystStarFissure",
+  "version": "0.10.1.00",
+  "placement": "spawn chunk only, once per age; 10 to 17 rows, two blocks wide, of mystcraft:starfissure at ground level, air above up to y 128",
+  "attributes": [
+    "L4: cuts one jagged two-wide fissure in the spawn chunk, air above it to y 128",
+    "L4: placed once, no retry loop"
+  ],
+  "scenarios": [
+    {
+      "name": "star fissure is cut in the spawn chunk",
+      "level": 4,
+      "for": ["star_fissure"],
+      "covers": ["cuts one jagged two-wide fissure in the spawn chunk, air above it to y 128"],
+      "steps": [
+        {"command": "tick rate 20"},
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_normal\",\"star_fissure\"]'}]"},
+        {"wait": 5},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": 1},
+        {"wait": 10},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"wait": 100},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"], "expect": "Test passed"},
+        {"ctl": ["command", "forceload add 0 0 15 15"]},
+        {"ctl": ["command", "fill 0 64 0 15 64 15 minecraft:gold_block replace mystcraft:starfissure"], "expect": "filled [1-9][0-9]* block"},
+        {"ctl": ["command", "execute in minecraft:overworld run tp @s 1200 64 1200"]},
+        {"command": "tick rate 60"}
+      ],
+      "partial": "reads the fissure's blocks at y 64 in the spawn chunk; the jagged two-wide shape and the air above y 128 are not checked"
+    }
+  ],
+  "not_observable": {
+    "star fissure is placed once with no retry": "a single placement and the absence of a retry leave no block difference a step can read"
+  }
+}

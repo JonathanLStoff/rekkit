@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: master stone re-activation calls onRitualBroken
+# blood_rust: master stone re-activation calls onRitualBroken
 
 TEMasterStone.activateRitual calls Rituals.onRitualBroken(ACTIVATE) for an existing ritual before replacing it; activate() skips it.

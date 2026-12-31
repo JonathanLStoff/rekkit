@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: decide whether ender farm (FarmLogicEnder) is in scope; it needs ExtraUtilities ender lily, which is not a Rekkit mod
+# forustry: decide whether ender farm (FarmLogicEnder) is in scope; it needs ExtraUtilities ender lily, which is not a Rekkit mod
 
 PluginExtraUtilities adds the managedEnder circuit and the farmEnder germling; no tube is bound in this build, so the ender ticket is not written.

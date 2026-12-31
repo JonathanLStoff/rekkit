@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry bee_items: identify the attack on whoever breaks a beehive
+# forustry bee_items: identify the attack on whoever breaks a beehive
 
 spec says an attack exists; BlockBeehives, TileSwarm and MaterialBeehive show none; read the bee AI or the hive's other class

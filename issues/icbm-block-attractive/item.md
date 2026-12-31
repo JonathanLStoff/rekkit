@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block attractive_explosives
+# rustbm: block attractive_explosives
 
 ## Description
 

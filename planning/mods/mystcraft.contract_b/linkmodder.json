@@ -1,0 +1,437 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "front": "content/assets/mystcraft/textures/block/linkmodder_front.png",
+    "back": "content/assets/mystcraft/textures/block/linkmodder_side.png",
+    "left": "content/assets/mystcraft/textures/block/linkmodder_front.png",
+    "right": "content/assets/mystcraft/textures/block/linkmodder_side.png",
+    "top": "content/assets/mystcraft/textures/block/linkmodder_top.png",
+    "bottom": "content/assets/mystcraft/textures/block/linkmodder_bottom.png"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Link Modifier",
+    "slots": [
+      [
+        80,
+        35
+      ]
+    ],
+    "gauges": []
+  },
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "linkmodder: north and west faces use sprite 254, south and east sprite 253",
+      "level": 1,
+      "covers": [
+        "north and west faces use sprite 254, south and east use 253"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "mystcraft:linkmodder",
+          "count": 1
+        },
+        {
+          "hold": "mystcraft:linkmodder"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:linkmodder"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:linkmodder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "linkmodder: right-click with an empty hand opens the link modifier",
+      "level": 3,
+      "covers": [
+        "right-click opens its modifier GUI"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:linkmodder"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "minecraft:air",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": "Link Modifier"
+        }
+      ]
+    },
+    {
+      "name": "linkmodder: breaking it drops the linking book stored in it",
+      "level": 2,
+      "covers": [
+        "breaking it drops its stored items"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:linkmodder"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data merge block 0 0 0 {Items:[{id:\"mystcraft:linkbook\",count:1,Slot:0b}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "mystcraft:linkbook",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "linkmodder: stored items survive a chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its stored items on chunk reload"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:linkmodder"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data merge block 0 0 0 {Items:[{id:\"mystcraft:linkbook\",count:1,Slot:0b}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "mystcraft:linkbook",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "linkmodder: hardness 2.0, resistance 2.0, timed dig stands at 6 ticks, gone at 23",
+      "level": 1,
+      "covers": [
+        "hardness 2.0, resistance 2.0"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "mystcraft:linkmodder"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "mystcraft:linkmodder\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 23
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "linkmodder: north and south faces use a different sprite from east and west",
+      "level": 1,
+      "covers": [
+        "north and south faces use a different sprite from east and west"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:linkmodder"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            1.0,
+            -2.0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "north"
+        },
+        {
+          "tp": [
+            0,
+            1.0,
+            2.0
+          ]
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "south"
+        },
+        {
+          "tp": [
+            2.0,
+            1.0,
+            0
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "east"
+        },
+        {
+          "tp": [
+            -2.0,
+            1.0,
+            0
+          ]
+        },
+        {
+          "look": [
+            270,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "west"
+        },
+        {
+          "expect_photo": {
+            "name": "north_vs_east",
+            "diff_from": "north",
+            "region": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "min_changed": 1
+          }
+        }
+      ]
+    }
+  ],
+  "id": "linkmodder",
+  "name": "Link Modifier",
+  "java": "BlockLinkModifier",
+  "attributes": [
+    "L1: north and south faces use a different sprite from east and west",
+    "L3: right-click opens its modifier GUI",
+    "L2: breaking it drops its stored items",
+    "L5: keeps its stored items on chunk reload",
+    "L1: hardness 2.0, resistance 2.0"
+  ],
+  "hardness": 2.0,
+  "notes": [
+    "Java: north and west (sides 2 and 4) use sprite 254; south and east use 253"
+  ]
+}

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative aquasalus
+# blood_rust: creative aquasalus
 
 ## Description
 

@@ -1,0 +1,259 @@
+{
+  "type": "item",
+  "id": "scepter_life_draining",
+  "max_stack": 1,
+  "sprite": "twilightforest/items.png#4",
+  "scenarios": [
+    {
+      "name": "scepter_life_draining stacks to 1",
+      "level": 1,
+      "covers": [
+        "stack 1"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:scepter_life_draining",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "twilight_forust:scepter_life_draining",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "twilight_forust:scepter_life_draining",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scepter_life_draining has 99 durability",
+      "level": 1,
+      "covers": [
+        "99 charges"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1 and tooltip: Scepter of Life Draining durability 99 charges.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:scepter_life_draining",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:scepter_life_draining"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand twilight_forust:scepter_life_draining[minecraft:max_damage=99]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "scepter of life draining drains a zombie every 5 ticks and slows it",
+      "level": 1,
+      "covers": [
+        "drain every 5 ticks",
+        "Slowness 3"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1: drain every 5 ticks, Slowness 3 for 20 ticks on the target.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "twilight_forust:scepter_life_draining",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:scepter_life_draining"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.6
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombie,limit=1] active_effects"
+          ],
+          "expect": "(?=.*minecraft:slowness)(?=.*amplifier:\\s*2b)"
+        },
+        {
+          "command": "data get entity @e[type=minecraft:zombie,limit=1] Health",
+          "save": {
+            "name": "hp",
+            "regex": "([0-9.]+)f"
+          }
+        },
+        {
+          "expect_value": "$hp < 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        }
+      ]
+    },
+    {
+      "name": "scepter of life draining recharges with a fermented spider eye",
+      "level": 1,
+      "covers": [
+        "recharge with fermented spider eye"
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "twilight_forust:scepter_life_draining",
+          "count": 1
+        },
+        {
+          "give": "minecraft:fermented_spider_eye",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100,
+          "right": true
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 101,
+          "right": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "twilight_forust:scepter_life_draining",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "twilight_forust:scepter_life_draining",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

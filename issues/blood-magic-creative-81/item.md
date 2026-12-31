@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative void_sigil
+# blood_rust: creative void_sigil
 
 ## Description
 

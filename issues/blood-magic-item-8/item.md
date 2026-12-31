@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item bound_blade
+# blood_rust: item bound_blade
 
 ## Description
 

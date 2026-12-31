@@ -1,0 +1,805 @@
+{
+  "id": "bullet_shell",
+  "name": "Bullet Shell",
+  "java": "rustbm/sentry/turret/ItemAmmo.java meta 0",
+  "sprite": "rustbm/sentry/textures/items.png#0",
+  "max_stack": 64,
+  "durability": null,
+  "use": "none: a spent shell the gun drops; not right-clicked",
+  "attributes": [
+    "L4: crafted as rcp-bullet-shell",
+    "L2: dropped by the gun on shots",
+    "L2: dropped on 90% of shots",
+    "L2: not used as ammunition",
+    "L5: no durability",
+    "L5: stacks to 64",
+    "L4: crafted as rcp-bullet-shell"
+  ],
+  "scenarios": [
+    {
+      "name": "bullet_shell: given as ammunition, the item exists",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "give": "rustbm:bullet_shell",
+          "count": 1
+        },
+        {
+          "expect_item": [
+            "rustbm:bullet_shell",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "bullet_shell: the gun drops a shell on shots",
+      "level": 2,
+      "covers": [
+        "dropped by the gun on shots"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:100.0d}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"rustbm:bullet\",count:3,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            4,
+            1,
+            10
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:bullet_shell\"}}",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "bullet_shell: a shell in the platform is not fired at a zombie",
+      "level": 2,
+      "covers": [
+        "not used as ammunition"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:100.0d}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"rustbm:bullet_shell\",count:3,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            4,
+            1,
+            10
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=zombie,distance=..2,limit=1] run data get entity @s Health"
+          ],
+          "at": [
+            4,
+            1,
+            10
+          ],
+          "save": {
+            "name": "h0",
+            "regex": "data: (-?[0-9.]+)"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=zombie,distance=..2,limit=1] run data get entity @s Health"
+          ],
+          "at": [
+            4,
+            1,
+            10
+          ],
+          "save": {
+            "name": "h1",
+            "regex": "data: (-?[0-9.]+)"
+          }
+        },
+        {
+          "expect_value": "$h0 == $h1"
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            4,
+            "rustbm:bullet_shell",
+            "==3"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "bullet_shell: 64 shells stack in one slot and survive a reload",
+      "level": 5,
+      "covers": [
+        "stacks to 64"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            1,
+            2,
+            "rustbm:bullet_shell",
+            64
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            2,
+            "rustbm:bullet_shell",
+            "==64"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            1,
+            2,
+            "[Cc]ount[^0-9]{1,3}64[^0-9]"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "bullet_shell: no durability",
+      "level": 5,
+      "covers": [
+        "no durability"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            1,
+            2,
+            "rustbm:bullet_shell",
+            1
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            2,
+            "rustbm:bullet_shell",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            1,
+            2,
+            "^(?![\\s\\S]*damage)[\\s\\S]*rustbm:bullet_shell"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "bullet_shell: 64 shots leave 80 to 98% of their shells, picked up by the player",
+      "level": 2,
+      "covers": [
+        "dropped on 90% of shots"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:1100.0d}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            4,
+            1,
+            10
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Attributes:[{id:\"minecraft:max_health\",base:1000d},{id:\"minecraft:armor\",base:0d},{id:\"minecraft:knockback_resistance\",base:1d}]}"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=zombie,distance=..2,limit=1] run attribute @s minecraft:max_health base set 1000"
+          ],
+          "at": [
+            4,
+            1,
+            10
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=zombie,distance=..2,limit=1] run data merge entity @s {{Health:1000f}}"
+          ],
+          "at": [
+            4,
+            1,
+            10
+          ]
+        },
+        {
+          "tp": [
+            4,
+            3,
+            4
+          ]
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            4,
+            "rustbm:bullet",
+            "==0"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @p at @s run tp @e[type=item,nbt={{Item:{{id:\"rustbm:bullet_shell\"}}}},distance=..20] @s"
+          ],
+          "at": [
+            4,
+            2,
+            4
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @p store result storage rustbm:p7 si int 1 run clear @s rustbm:bullet_shell 0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} store result storage rustbm:p7 sg int 1 if entity @e[type=item,nbt={{Item:{{id:\"rustbm:bullet_shell\"}}}},distance=..10]"
+          ],
+          "at": [
+            4,
+            2,
+            4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get storage rustbm:p7 si"
+          ],
+          "save": {
+            "name": "si",
+            "regex": "contents: (-?[0-9]+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get storage rustbm:p7 sg"
+          ],
+          "save": {
+            "name": "sg",
+            "regex": "contents: (-?[0-9]+)"
+          }
+        },
+        {
+          "expect_value": "$si >= 51.2"
+        },
+        {
+          "expect_value": "$si <= 62.7"
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "for": [
+        "bullet_shell"
+      ],
+      "name": "bullet_shell: crafted from its recipe",
+      "level": 4,
+      "covers": [
+        "crafted as rcp-bullet-shell"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with inrustrialcraft_2:tin_ingot"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with inrustrialcraft_2:tin_ingot"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:bullet_shell",
+            "==16"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    }
+  ]
+}

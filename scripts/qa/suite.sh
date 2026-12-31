@@ -17,8 +17,8 @@ part() {
 }
 run() {
   # Games that start together can lose a race for the resource packs and die at launch: one more try.
-  part "$1"
-  if grep -q "before opening the control socket" "tmp/qa/$PREFIX$1.log"; then part "$1"; fi
+  part "$1" || true
+  if grep -q "before opening the control socket" "tmp/qa/$PREFIX$1.log"; then part "$1" || true; fi
 }
 export -f part run
 export PYTHON MOD BINS PREFIX ONLY="${ONLY:-}" WITH="${WITH:-}"

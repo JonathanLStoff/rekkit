@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature platform_terminal
+# rustbm: feature platform_terminal
 
 ## Description
 

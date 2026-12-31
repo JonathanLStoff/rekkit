@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative wind_generator
+# blood_rust: creative wind_generator
 
 ## Description
 

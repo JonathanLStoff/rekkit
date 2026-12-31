@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative terrae
+# blood_rust: creative terrae
 
 ## Description
 

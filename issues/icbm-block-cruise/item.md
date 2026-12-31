@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block cruise_launcher
+# rustbm: block cruise_launcher
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness alchemic_calcinator
+# blood_rust: harness alchemic_calcinator
 
 ## Description
 

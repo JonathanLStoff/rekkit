@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature gun_fire
+# rustbm: feature gun_fire
 
 ## Description
 

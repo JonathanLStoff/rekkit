@@ -7,11 +7,11 @@ priority: normal
 epic: advanced-machines-3-2
 labels:
 - block
-- mod:advanced_machines
+- mod:advanced_rustchines
 - step:3
 ---
 
-# advanced_machines: block centrifuge_extractor
+# advanced_rustchines: block centrifuge_extractor
 
 ## Description
 

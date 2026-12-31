@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative repulsive_minecart
+# rustbm: creative repulsive_minecart
 
 ## Description
 

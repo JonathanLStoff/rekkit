@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative pink_transmitter_card
+# ccrustsensors: creative pink_transmitter_card
 
 ## Description
 

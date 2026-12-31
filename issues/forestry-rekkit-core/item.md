@@ -9,7 +9,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# forestry: rekkit_core needs fruit item and mulch items
+# forustry: rekkit_core needs fruit item and mulch items
 
 ItemFruit and mulch are used by arboriculture recipes; core must provide them or arboriculture must own them.
 
@@ -17,4 +17,4 @@ ItemFruit and mulch are used by arboriculture recipes; core must provide them or
 
 ### 2026-12-29T23:04:22Z · @conductor
 
-Not a core need: forestry owns these itself (content item/mulch.json, crated_mulch.json, fruit_cherry/walnut/chestnut/lemon/plum/dates/papaya.json). Nothing goes into rekkit_core.
+Not a core need: forustry owns these itself (content item/mulch.json, crated_mulch.json, fruit_cherry/walnut/chestnut/lemon/plum/dates/papaya.json). Nothing goes into rekkit_core.

@@ -15,7 +15,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Contracts (B): sensor-cards-2
+# ccrustsensors: Contracts (B): sensor-cards-2
 
 Write the 6 files in planning/mods/ccsensors.contract_b/ from the spec and the Java, every outlined attribute with a scenario at its level. A card for another mod's machines works only with that mod loaded: say with. The Magic card has nothing a player sees (Q8). Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: the files are valid JSON and every attribute is in a scenario's covers.
 

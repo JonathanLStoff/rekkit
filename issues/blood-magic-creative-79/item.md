@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative water_sigil
+# blood_rust: creative water_sigil
 
 ## Description
 

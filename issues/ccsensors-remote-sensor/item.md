@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Remote sensor block entity: container, sides, saving
+# ccrustsensors: Remote sensor block entity: container, sides, saving
 
 The block entity on the mod_api container: two one-card slots at (36, 186) and (10, 186), the hotbar at (48, 220), no main inventory, no shift-click; slot rules on the screen, on hoppers and on `/item` alike. A changed slot (also by a hopper or a command) updates state, network and the block's `channel` and `module` states. Leaves the network when unloaded or removed, joins again on load. The menu closes when the block is gone or 8 blocks away. Placing, right-clicking with a card and drops are the blocks part's tickets; channel membership needs the network ticket of the `other` part. Done: these scenarios of the sensor's contract pass: both slot scenarios, the shift-click one and the hopper one.
 

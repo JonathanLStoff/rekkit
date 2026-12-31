@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness radar_station
+# rustbm: harness radar_station
 
 ## Description
 

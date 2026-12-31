@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item key_of_binding
+# blood_rust: assets for item key_of_binding
 
 ## Description
 

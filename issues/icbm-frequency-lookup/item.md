@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: frequency lookup for the launcher registry
+# rustbm: frequency lookup for the launcher registry
 
 Java registry has no frequency index; the port's frequency lookup comes from frequency.rs (contraption-disrupter-logic), to confirm.
 

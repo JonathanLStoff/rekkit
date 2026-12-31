@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block turret_platform
+# rustbm: block turret_platform
 
 ## Description
 

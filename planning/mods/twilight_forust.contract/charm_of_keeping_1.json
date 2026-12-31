@@ -1,0 +1,93 @@
+{
+  "type": "item",
+  "id": "charm_of_keeping_1",
+  "sprite": "twilightforest/items.png#42",
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "name": "keeping I keeps armour and held sword",
+      "level": 2,
+      "covers": [
+        "keeps armour and held item",
+        "used up on death"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 4 death: charm_of_keeping_1 keeps what it names on death and is used up.",
+      "steps": [
+        {
+          "command": "gamerule keep_inventory false"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.5 with twilight_forust:charm_of_keeping_1 1"
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "twilight_forust:ironwood_sword",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:ironwood_sword"
+        },
+        {
+          "equip": "twilight_forust:ironwood_plate",
+          "slot": "chest"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 100 minecraft:generic"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "respawn"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.chest twilight_forust:ironwood_plate"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand twilight_forust:ironwood_sword"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* twilight_forust:charm_of_keeping_1"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

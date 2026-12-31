@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature spell_earth_bender
+# blood_rust: feature spell_earth_bender
 
 ## Description
 

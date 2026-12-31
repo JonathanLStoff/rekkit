@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm missile coordinator saved value
+# rustbm missile coordinator saved value
 
 fangXiang:4b is a chosen value; check the Java range of the saved direction and a default-not-set risk

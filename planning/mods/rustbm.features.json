@@ -1,0 +1,2488 @@
+{
+ "entities": [
+  {
+   "id": "fragment",
+   "java": "rustbm/zhapin/ESuiPian.java",
+   "attributes": [
+    "L1: flying arrow-shaped entity, spawned in a ring by shrapnel, anvil and fragmentation blasts; no hitbox of its own beyond the entity box",
+    "L2: not held or used by a player; made only by blasts",
+    "L3: flies with gravity 0.05 and drag 0.99 (0.8 in water); hits living entities for ceil(speed*11) damage after 5 ticks in the air",
+    "L3: anvil fragments drop 5 damage on entities inside their box; explosive fragments explode at 1.5 on stick or entity hit within 40 ticks",
+    "L4: sticks in a block and can be broken loose when the block changes",
+    "L5: save and load of stuck cell, inGround, shake and damage fields to NBT; flags sent on spawn",
+    "L4: fragments from one blast hit mobs and blocks in the same tick as the other blasts",
+    "L1: fragment of a blast, tracking 40 update 8",
+    "L3: damages what it hits"
+   ]
+  },
+  {
+   "id": "explosive",
+   "name": "Lit explosive",
+   "java": "EZhaDan, entity id 50 (RustBMExplosive)",
+   "attributes": [
+    "L1: placement and hitbox: entity 0.98 x 0.98, falls with gravity, drifts sideways on spawn",
+    "L3: block function: fuse counts down from the kind's fuse (base 100), then createBaoZha; fuse on a blast-set-off block is onBeiZha (50 to 74)",
+    "L5: persistence: fuse (byte), kind, metadata and orientation saved and synced",
+    "L2: all mods together: a banned region drops the lit explosive as an item",
+    "L1: lit explosive block entity, tracking 50 update 5",
+    "L3: counts down its fuse and explodes"
+   ]
+  },
+  {
+   "id": "blast",
+   "name": "Blast",
+   "java": "EZhaPin, entity id 52 (RustBMProceduralExplosion)",
+   "attributes": [
+    "L3: block function: runs the kind's doBaoZha every tick (interval -1 from the base), ends when doBaoZha returns false or endExplosion is set",
+    "L5: persistence: kind, metadata, call counter and ticks saved",
+    "L3: all mods together: a banned region ends it at once",
+    "L1: procedural explosion entity, tracking 100 update 5",
+    "L3: runs the block-by-block blast (explosion slice)",
+    "L3: runs the procedural blast per tick (baoZhaQian, doBaoZha, baoZhaHou, setDead)",
+    "L5: ray list, lifted blocks and block queue are not saved (quirk to fix)",
+    "L4: rendered as the kind's model, or the red matter star for red matter"
+   ]
+  },
+  {
+   "id": "grenade",
+   "name": "Grenade",
+   "java": "EShouLiuDan, entity id 56 (RustBMGrenade)",
+   "attributes": [
+    "L1: placement and hitbox: 0.25 x 0.3, thrown from the eye with speed 0.4 * 0.9, gravity 0.03 per tick",
+    "L3: block function: bounces on ground (velocity halved), explodes after max(60, kind fuse) ticks",
+    "L5: persistence: kind saved and synced",
+    "L2: all mods together: a banned grenade region turns it into an item",
+    "L1: thrown grenade, tracking 50 update 5",
+    "L3: explodes its kind on landing"
+   ]
+  },
+  {
+   "id": "explosive_minecart",
+   "name": "Explosive minecart",
+   "java": "EChe, entity id 58 (RustBMChe)",
+   "attributes": [
+    "L1: placement and hitbox: a vanilla minecart body with the EChe kind data",
+    "L3: block function: primed fuse counts down from max(kind fuse, 60), then explodes",
+    "L4: interaction: flint and steel primes it",
+    "L5: persistence: kind, fuse and primed state saved",
+    "L2: all mods together: no ban check on priming (kept quirk)",
+    "L1: explosive minecart, tracking 50 update 4",
+    "L3: explodes when it hits or is lit"
+   ]
+  },
+  {
+   "id": "missile",
+   "attributes": [
+    "L1: spawns from launcher; tracking range 100, update 1",
+    "L4: flies to target (missile slice)",
+    "L1: hitbox 1.0 x 1.0, immune to fire, renders with shadow size 1.0, renderDistanceWeight 2.0",
+    "L1: placement by faShe (launcher, cruise launcher, hand-held); no placement from the world",
+    "L2: spawned by rocket_launcher or launchers; no item use of its own",
+    "L3: flies ballistic (DAO_DAN), cruise (XIAO_DAN) or straight (HUO_JIAN) with climb, gravity jiaSu and collision explode rules",
+    "L3: detonates on ground hit, on contact after 20 protection ticks, at u > 1000, after 20000 ticks, or when motion is zero",
+    "L4: right-click with a tracker sets the homing target (DZhuiZhong)",
+    "L5: saves kaiShi, muBiao, faSheQi, jiaSu, baoZhaGaoDu, haoMa, feiXingTick, qiFeiGaoDu, xingShi; motion is not saved",
+    "L5: spawn sync sends haoMa, xingShi, kaiShi and faSheQi",
+    "L6: keeps a 5x5 chunk area loaded through a forced ENTITY ticket when ZhuYao.ZAI_KUAI is on",
+    "L3: banned spots drop it as the kind item; other mods' explosions do not stop it except by contact"
+   ],
+   "name": "Missile",
+   "java": "rustbm/zhapin/daodan/EDaoDan.java, entity id 51 (RustBMMissile)"
+  },
+  {
+   "id": "flying_block",
+   "attributes": [
+    "L1: block flying from a blast, tracking 50 update 15",
+    "L3: lands as a block (setBlock)",
+    "L1: a block-sized flying entity (0.98 x 0.98) made only by sonic, hypersonic and anti-gravitational blasts; no hitbox of its own beyond the entity box",
+    "L2: not held or used by a player; spawned only by blasts",
+    "L3: falls with gravity 0.045 (0.0 when made by anti-gravitational, so it floats), spins with yawChange and pitchChange decaying by 2 a tick",
+    "L3: when it hits living entities at speed above 2 it deals int(1.2 * (|mx|+|my|+|mz|)) falling-block damage",
+    "L3: removed without placing the block when its block id is missing, it is above y 400, or it is the multiblock, piston extension, water or lava block",
+    "L4: lands by placing its block at its floored position after 20 ticks on the ground, or after 2401 ticks in the air",
+    "L5: save and load of blockID, metadata and gravity to NBT; the same three values are sent on spawn",
+    "L4: flying blocks from one blast land in the same ticks as the other blasts' ray and entity pushes"
+   ],
+   "java": "rustbm/zhapin/EFeiBlock.java"
+  },
+  {
+   "id": "light_beam",
+   "attributes": [
+    "L1: light beam, tracking 80 update 5",
+    "L3: lives 400 ticks, coloured by the kind, drawn as a column of quads",
+    "L5: life and colour are sent on spawn only"
+   ]
+  },
+  {
+   "id": "turret_seat",
+   "attributes": [
+    "L1: invisible seat for the sentry turret, id RustBMFake, tracking 50 update 5",
+    "L4: lets a player sit at a turret (sentry slice)",
+    "L1: 1.0 wide, 0.5 high seat spawned only by the railgun's mount, at (x + 0.5, y, z + 0.5)",
+    "L4: the rider is carried by it and does not sit (shouldRiderSit false)",
+    "L5: not saved; dies when its turret tile is gone or invalid",
+    "L3: entity id 57, tracks at 50 blocks, updates every 5 ticks, velocity sent"
+   ]
+  }
+ ],
+ "features": [
+  {
+   "id": "blast_condensed",
+   "java": "rustbm/zhapin/zhapin/ex/ExYaSuo.java",
+   "attributes": [
+    "L3: blows a 16^3 shell ray field (1352 rays, step 0.3) removing blocks by resistance; damages entities within 4 blocks at power 10",
+    "L3: energy 4000 J, radius 2"
+   ]
+  },
+  {
+   "id": "blast_shrapnel",
+   "java": "rustbm/zhapin/zhapin/ex/ExQunDan.java",
+   "attributes": [
+    "L3: spawns 900 fragments in a ring grid (30 by 30) from the centre; no block damage",
+    "L3: grenade halves the grid (225 fragments)"
+   ]
+  },
+  {
+   "id": "blast_incendiary",
+   "java": "rustbm/zhapin/zhapin/ex/ExHuo.java",
+   "attributes": [
+    "L3: radius 14 shell rays; sets fire blocks on air over solid ground where the chance test passes; clears the ice-like block",
+    "L3: grenade halves the radius to 7; plays explosionfire sound; lava particle on fuse"
+   ]
+  },
+  {
+   "id": "blast_chemical",
+   "java": "rustbm/zhapin/zhapin/ExDuQi.java",
+   "attributes": [
+    "L3: poisons every living entity in a 14-block cube with Toxin (600 ticks) and two vanilla effects; no block change",
+    "L3: grenade halves the radius to 7",
+    "L3: poisons every living entity in a 14-block cube with Toxin (600 ticks) and three vanilla effects; no block change"
+   ]
+  },
+  {
+   "id": "blast_anvil",
+   "java": "rustbm/zhapin/zhapin/ex/ExQunDan.java",
+   "attributes": [
+    "L3: spawns 400 anvil fragments (20 by 20 grid); anvil fragments deal 5 damage on contact",
+    "L3: grenade halves the grid (100)"
+   ]
+  },
+  {
+   "id": "blast_repulsive",
+   "java": "rustbm/zhapin/zhapin/ex/ExTuiLa.java",
+   "attributes": [
+    "L3: blows the 1352-ray shell field for blocks; pushes every entity within 20 blocks outward, strongest at centre (3.0)",
+    "L4: energy 2000 J"
+   ]
+  },
+  {
+   "id": "blast_attractive",
+   "java": "rustbm/zhapin/zhapin/ex/ExTuiLa.java",
+   "attributes": [
+    "L3: blows the 1352-ray shell field for blocks; pulls every entity within 20 blocks inward, strongest at the edge (4.0)",
+    "L4: energy 2000 J"
+   ]
+  },
+  {
+   "id": "blast_fragmentation",
+   "java": "rustbm/zhapin/zhapin/ex/ExQunDan.java",
+   "attributes": [
+    "L3: spawns 225 explosive fragments (15 by 15 grid); each fragment explodes (size 1.5) on stick or entity hit",
+    "L3: grenade halves the grid (49)"
+   ]
+  },
+  {
+   "id": "blast_contagious",
+   "java": "rustbm/zhapin/zhapin/ex/ExDuQi.java",
+   "attributes": [
+    "L3: poisons every living entity in a 20-block cube with Virus (900 ticks) and a vanilla effect; then converts mobs in the cube (ExBianZhong)",
+    "L3: grenade halves the radius to 10; mutant spawn bug kept and flagged",
+    "L3: poisons every living entity in a 20-block cube with Virus (900 ticks) and three vanilla effects; then converts mobs in the cube (ExBianZhong)"
+   ]
+  },
+  {
+   "id": "blast_breaching",
+   "java": "rustbm/zhapin/zhapin/ex/ExTuPuo.java",
+   "attributes": [
+    "L3: drills up to 8 layers along the source direction (DOWN by default), each layer a radius-4 shell blast at power 3.5",
+    "L3: stops at blocks above the explosion resistance cap and force-field blocks"
+   ]
+  },
+  {
+   "id": "blast_poison",
+   "java": "rustbm/zhapin/po/PDaDu.java",
+   "attributes": [
+    "L3: Toxin potion, 1 damage every 40 ticks of duration except mutant mobs",
+    "L4: applied by the chemical blast for 600 ticks"
+   ]
+  },
+  {
+   "id": "blast_contagion",
+   "java": "rustbm/zhapin/po/PChuanRanDu.java",
+   "attributes": [
+    "L3: Virus potion, 1 damage every 40 ticks; spreads to the nearest mob within 13 blocks unless the flag check is met (inverted in the Java, see Open questions)",
+    "L4: applied by the contagious blast for 900 ticks"
+   ]
+  },
+  {
+   "id": "blast_frostbite",
+   "java": "rustbm/zhapin/po/PDongShang.java",
+   "attributes": [
+    "L3: Frost Bite potion every 20 ticks: exhaustion for players, extinguishes and removes itself in water, 2 damage on a frost block, kills below 3 hearts",
+    "L4: applied by a source in another slice (unread)"
+   ]
+  },
+  {
+   "id": "frequency_key",
+   "attributes": [
+    "L2: a frequency is a number 0 to 9999 typed in the screen",
+    "L5: stored in the disrupter's NBT and in the detector's saved state",
+    "L4: a disrupter and a detector with the same number are paired"
+   ]
+  },
+  {
+   "id": "explosive_registry",
+   "name": "Explosive registry",
+   "java": "ZhaPin.list, ZhaPin ctor, ZhuYaoZhaPin.preInit/load",
+   "attributes": [
+    "L5: kind table ids 0-31 (22-24 unused), tiers 1-4, fuse default 100 per kind, disable config per kind"
+   ]
+  },
+  {
+   "id": "explosion_ban_flags",
+   "name": "Explosion ban flags",
+   "java": "ZhuYaoZhaPin.shiBaoHu (ModFlags)",
+   "attributes": [
+    "L1: global ban and per-type ban (minecart, missile, grenade, explosive) and per-kind ban_<name>"
+   ]
+  },
+  {
+   "id": "explosion_damage_entities",
+   "name": "Explosion damage to entities",
+   "java": "ZhaPin.doDamageEntities",
+   "attributes": [
+    "L3: entities within (2r + 1) box take (int)((v*v+v)/2*8*power+1) damage and are knocked back by (1 - d) * exposure"
+   ]
+  },
+  {
+   "id": "config_keys",
+   "attributes": [
+    "L1: every key in Registry: config keys is read at its preInit and saved",
+    "L5: values persist through RustBM.CONFIGURATION.save"
+   ]
+  },
+  {
+   "id": "sulfur_ore_generation",
+   "attributes": [
+    "L1: sulfur ore spawns only next to lava, 25 tries per chunk, y below 40"
+   ]
+  },
+  {
+   "id": "creative_tab",
+   "attributes": [
+    "L1: RustBM creative tab lists every block and item of the mod",
+    "L1: the tab icon is the last preInit icon"
+   ]
+  },
+  {
+   "id": "sounds",
+   "attributes": [
+    "L3: 18 sound files play through rustbm/<file>.ogg"
+   ]
+  },
+  {
+   "id": "icbm_command",
+   "attributes": [
+    "L4: /rustbm lag <radius> removes flying blocks and blasts in range, op level 2"
+   ]
+  },
+  {
+   "id": "sentry_commands",
+   "attributes": [
+    "L4: access, user, destroy, help and get commands registered (sentry slice)"
+   ]
+  },
+  {
+   "id": "ic2_energy_bridge",
+   "attributes": [
+    "L6: machines and stores exchange EU through TIC2Runnable and TIC2Storable",
+    "L4: electric items charge at 0.005 of their max joules per transfer"
+   ]
+  },
+  {
+   "id": "poison_damage",
+   "attributes": [
+    "L3: poison types Chemical and Contagious plus radiation (bundled)"
+   ]
+  },
+  {
+   "id": "blast_sonic",
+   "java": "rustbm/zhapin/zhapin/ex/ExShengBuo.java",
+   "attributes": [
+    "L3: ray field of a side-8 cube, power 40 * (0.7..1.3) per ray, bedrock stops rays, fluids cost 2.0, other blocks cost (resistance + 0.3) * 0.3",
+    "L3: 9 wave steps every 4 ticks (36 ticks), shell r-3..r at radius 8; removes blocks to air, and spawns flying blocks with chance 0.3 * (8 - r)",
+    "L3: explosive blocks in the shell are detonated (BZhaDan.yinZha) instead of removed; missiles in the cube explode and stop the push loop",
+    "L3: pushes entities in a cube of half-size 2r: motionX/Z by (8 - offset) * 0.02 * rand, motionY += 3 * rand",
+    "L3: tier 2, radius 8.0, energy 0.0 (NENG_LIANG 40 unused), sound rustbm.sonicwave volume 4.0",
+    "L4: shares the ray and flying-block code with the other ray blasts"
+   ]
+  },
+  {
+   "id": "blast_hypersonic",
+   "java": "rustbm/zhapin/zhapin/ex/ExChaoShengBuo.java",
+   "attributes": [
+    "L3: clears every block in a 48-cube that is glass or has explosion resistance above 70 (bedrock and fluids kept), in one call",
+    "L3: ray field of a side-12 cube, power 70 * (0.7..1.3), same resistance rule as sonic",
+    "L3: 13 wave steps every 4 ticks (52 ticks), shell r-3..r at radius 12, flying-block chance 0.2 * (12 - r), motionY += 4 * rand",
+    "L3: tier 3, radius 12.0, energy 500.0 (NENG_LIANG 70 unused), sound rustbm.hypersonic volume 6.0",
+    "L5: no state beyond the flying blocks and the wave; nothing saved"
+   ]
+  },
+  {
+   "id": "blast_thermobaric",
+   "java": "rustbm/zhapin/zhapin/ex/ExWenYa.java",
+   "attributes": [
+    "L3: 7938 ray directions (2 * 63 * 63 from steps = ceil(pi / atan 0.05)); 801 rays are marched per tick, 10 ticks to cover them",
+    "L3: rays walk up to 20 blocks, power 75..150 starting, 2.25 lost per step; blocks cost 1.0 (fluid), 80 (obsidian), resistance * 5 (others)",
+    "L3: broken blocks are recorded in dataList2 and removed at the end (air, then the block's onBlockDestroyedByExplosion); 41 ticks in total",
+    "L3: then doDamageEntities(radius 20, power 150000); sounds rustbm.redmatter every tick (copy of the redmatter sound) and rustbm.explosion at the end",
+    "L3: tier 2, radius 20.0, energy 80000.0 (NENG_LIANG 150 unused), yinXin 120 set by the constructor",
+    "L4: client only: hugeexplosion and smoke particles in an expanding and then shrinking ring"
+   ]
+  },
+  {
+   "id": "blast_ender",
+   "java": "rustbm/zhapin/zhapin/ex/ExWan.java",
+   "attributes": [
+    "L3: creates a power-5 explosion (fire flag true) when it starts, then lasts 161 ticks",
+    "L3: every tick pulls entities in a cube of half-size 20 toward the centre (motionX and motionZ by 6e-4, motionY by 0.0011 times the squared offset)",
+    "L3: an entity within 4 blocks is sent to the other dimension (End to overworld, overworld to End); 'hugeexplosion' once every 5 ticks",
+    "L3: after the last tick spawns 20 endermen at the centre; tier 3, radius 20.0, energy 0.0, mobile",
+    "L4: client only: portal particles on the expanding then shrinking shell, sound portal.portal volume 2.0"
+   ]
+  },
+  {
+   "id": "blast_rejuvenation",
+   "java": "rustbm/zhapin/zhapin/ex/ExHuanYuan.java",
+   "attributes": [
+    "L3: one tick: regenerates the chunk under the centre from the world generator (all block ids, metadata and tile entities), then runs the generator's populate step",
+    "L3: failures print 'RustBM Rejuvenation Failed!' and the stack trace and leave the chunk as it was; tier 2, radius 16.0 (only the centre chunk is used), energy 0.0",
+    "L5: the regenerated chunk is saved as any chunk; nothing else is stored"
+   ]
+  },
+  {
+   "id": "blast_anti_gravitational",
+   "java": "rustbm/zhapin/zhapin/ex/ExPiaoFu.java",
+   "attributes": [
+    "L3: ray field of a side-15 cube, power 15 * (0.7..1.3); fluids cost 1.0, other blocks (resistance + 0.3) * 0.3",
+    "L3: 2401 ticks; each tick removes up to 20 blocks on the shell r-2..r, turning some into flying blocks with gravity 0 (they float), chance 0.3 * (15 - r)",
+    "L3: lifts entities in a box of radius 15 (top at absolute y 100) below centre + 100 by 0.15 in motionY while motionY < 0.4",
+    "L3: tier 3, radius 15.0, energy 0.0, sound rustbm.antigravity volume 6.0",
+    "L3: floating blocks land when their 2401 ticks end, at their position"
+   ]
+  },
+  {
+   "id": "blast_emp",
+   "java": "rustbm/zhapin/zhapin/ex/ExDianCi.java",
+   "attributes": [
+    "L3: one tick: EMP signal then EMP wave over radius 50 (the wrapper is ExDianCi, the halves are ExDianCiSignal and ExDianCiWave)",
+    "L3: signal: missiles in radar range are dropped as items; player items: IEMPItem onEMP, IItemElectric setJoules 0, ICustomElectricItem discharged; explosive block entities killed",
+    "L3: wave: cube of radius 50 (dist not greater than 50): force-field weakened, IEMPBlock onEMP, tile energy zeroed, IDisableable disabled for 400 ticks, IEnergyStorage set to 0",
+    "L3: quirk kept: forcefield energy drain is (int) rand, which is 0, so drains nothing; smoke test uses round(x + y) against centre Y",
+    "L3: tier 3, radius 50.0, energy 0.0, sound rustbm.emp volume 4.0"
+   ]
+  },
+  {
+   "id": "blast_decay",
+   "java": "rustbm/zhapin/zhapin/ex/ExFuLan.java",
+   "attributes": [
+    "L3: one tick over a sphere of radius 50: grass and sand (90%), stone (97%) and tilled field become the decay block",
+    "L3: leaves become air; tall grass becomes cobblestone half the time and air otherwise",
+    "L3: tier 3, radius 50.0, energy 0.0; no entities touched"
+   ]
+  },
+  {
+   "id": "blast_nuclear",
+   "attributes": [
+    "L3: ray-cast blast of about 24000 rays, 501 rays a tick, removes blocks at the end (crater = union of rays)",
+    "L4: nuclear blast sets off decayLand and mutateLiving stages (other slice)"
+   ]
+  },
+  {
+   "id": "blast_exothermic",
+   "attributes": [
+    "L3: lifts blocks within radius 5 for 36 ticks when focused (daytime, open sky), then spawns conflagration",
+    "L3: starts a power-4 fire explosion and a light beam of life 400"
+   ]
+  },
+  {
+   "id": "blast_endothermic",
+   "attributes": [
+    "L3: lifts blocks within radius 5 (2 for grenades) when focused, then spawns frost",
+    "L3: applies potion effects to living entities in its radius at the end"
+   ]
+  },
+  {
+   "id": "blast_antimatter",
+   "attributes": [
+    "L3: clears a cube of side 2R in one tick (callCount 1), then damages entities in 2R",
+    "L3: rises 5 blocks at the start"
+   ]
+  },
+  {
+   "id": "blast_red_matter",
+   "attributes": [
+    "L3: removes up to 6 blocks a tick from the innermost shell outward, radius 35",
+    "L3: pushes living entities, kills blasts within 4 blocks with 15 percent chance and ends"
+   ]
+  },
+  {
+   "id": "blast_conflagration",
+   "attributes": [
+    "L3: sets fire and netherrack and lava over a cube surface stage, skips the day forward while it burns",
+    "L5: stage only, spawned by exothermic; not placed by a player"
+   ]
+  },
+  {
+   "id": "blast_endothermic_frost",
+   "attributes": [
+    "L3: turns fire and lava to snow and places ice in the frost stage",
+    "L5: stage only, spawned by endothermic; not placed by a player"
+   ]
+  },
+  {
+   "id": "launcher_registry",
+   "attributes": [
+    "L3: lists live launchers and finds them by area (strict bounds)",
+    "L5: list is rebuilt each call (purged, not persisted)"
+   ]
+  },
+  {
+   "id": "launcher_computer_peripheral",
+   "attributes": [
+    "L4: seven methods (launch, get/set target, canLaunch, get/set frequency, missile name)",
+    "L6: attach to a computer side as a peripheral (control panel and cruise)"
+   ]
+  },
+  {
+   "id": "missile_flight",
+   "name": "Missile flight",
+   "java": "rustbm/zhapin/daodan/EDaoDan.java#j_",
+   "attributes": [
+    "L3: ballistic: climb 0.012 * tick * (tick/2) until qiFeiGaoDu is used up, then gravity jiaSu per tick",
+    "L3: cruise and hand-held: straight motion (target - kaiShi) / (feiXingShiJian * 0.3)",
+    "L3: pitch and yaw from atan and atan2, degrees"
+   ]
+  },
+  {
+   "id": "missile_launch",
+   "name": "Missile launch",
+   "java": "rustbm/zhapin/daodan/EDaoDan.java#faShe",
+   "attributes": [
+    "L2: launch sets tianGao 160 + dist*3.0, feiXingShiJian max(100, 2.0*dist), jiaSu tianGao*2/T^2, plays rustbm.missilelaunch 4.0",
+    "L3: cruise launcher claims pending missiles and sets tianGao 150 + dist*1.8, T max(100, 2.4*dist)"
+   ]
+  },
+  {
+   "id": "missile_protection",
+   "name": "Missile protection and defusing",
+   "java": "rustbm/zhapin/ZhuYaoZhaPin.java#shiBaoHu",
+   "attributes": [
+    "L3: banned spots (global, missile, kind flag) drop a flying missile as its item and remove a pending one",
+    "L4: contact after 20 protection ticks makes missiles explode each other with plain 5.0 blasts"
+   ]
+  },
+  {
+   "id": "missile_chunk_loading",
+   "name": "Missile chunk loading",
+   "java": "rustbm/zhapin/daodan/EDaoDan.java#updateLoadChunk",
+   "attributes": [
+    "L6: ENTITY ticket per missile; 5x5 chunks generated and 3x3 chunks forced each tick while ZhuYao.ZAI_KUAI is true (default true)"
+   ]
+  },
+  {
+   "id": "radar_missile_alarm",
+   "attributes": [
+    "L3: a dangerous missile is one within 100 blocks of the radar with its target within 50 blocks",
+    "L6: the alarm is redstone on the face away from the missile's nearest side"
+   ]
+  },
+  {
+   "id": "air_strike_call",
+   "attributes": [
+    "L3: laser designator air strike: countdown, then launches one missile every 40 ticks per launcher of the same frequency",
+    "L4: strike launchers are the control panel and cruise launchers of the launchers slice"
+   ]
+  },
+  {
+   "id": "platform_terminal",
+   "name": "Platform terminal and commands",
+   "java": "rustbm/sentry/terminal/CommandRegistry.java, command/*.java, TileEntityTerminal.java",
+   "attributes": [
+    "L4: command line on Terminal screen, Enter sends, Up/Down and arrows scroll the 15-line console",
+    "L4: help, get owner, get position, get kills, access ?, access set, users list/add/remove, destroy; exact replies in the terminal heading",
+    "L5: console is not saved; user list and wattsReceived are saved"
+   ]
+  },
+  {
+   "id": "platform_access",
+   "name": "Platform access levels and users",
+   "java": "rustbm/sentry/terminal/AccessLevel.java, UserAccess.java, GuiPlatformAccess.java",
+   "attributes": [
+    "L4: Access screen lists users as name (level); a row click steps the level BASIC -> USER -> ADMIN -> OWNER -> BASIC",
+    "L5: Users NBT list saved (username, ID ordinal); placer is saved OWNER",
+    "L6: ammunition take-out and ammunition shift-click need access above NONE; access set and users need ADMIN"
+   ]
+  },
+  {
+   "id": "turret_rotation",
+   "attributes": [
+    "L3: turns at 4 degrees per tick toward its target yaw and pitch, pitch clamped to 60 degrees, snaps within 4.1 degrees"
+   ]
+  },
+  {
+   "id": "turret_ai",
+   "attributes": [
+    "L3: search, kill and repeat queue on the server, 3 ticks per cycle, players' attackers first, animals never targeted"
+   ]
+  },
+  {
+   "id": "turret_patrol",
+   "attributes": [
+    "L3: patrol sweep when no target; random stops drawn when the queue is built"
+   ]
+  },
+  {
+   "id": "gun_fire",
+   "attributes": [
+    "L3: each shot costs 10 J and one bullet, 3 damage at 90%, knockback strength 0, shell ejected at 90%"
+   ]
+  },
+  {
+   "id": "railgun_charge",
+   "attributes": [
+    "L3: charge 70 ticks from a redstone pulse, then the ray and the explosions, store set to zero"
+   ]
+  },
+  {
+   "id": "rider_aim",
+   "attributes": [
+    "L4: the rider's pitch is clamped to -45..30 and yaw copied into the railgun's target each tick"
+   ]
+  }
+ ],
+ "blocks": [
+  {
+   "id": "glass_pressure_plate",
+   "shape": "plate",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: a flat transparent plate on the floor, hardness 0.3, resistance 1.0, drops nothing",
+    "L3: pressed by entities; output lasts 10 ticks (r_), base plate class unsure",
+    "L5: no saved state",
+    "L1: placed from glass_pressure_plate, plate hitbox (BBuoLiPan ctor)",
+    "L3: pressure plate, glass material, hardness 0.3 (BBuoLiPan ctor)",
+    "L3: pressed by any living entity (EnumMobType.everything); output lasts 10 ticks (tickRate r_)"
+   ]
+  },
+  {
+   "id": "glass_button",
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: a transparent full cube, drops nothing",
+    "L1: placed from glass_button, button hitbox (BEnNiu ctor)",
+    "L3: button, glass, unlocalised glassButton (BEnNiu ctor)",
+    "L3: pressed by a click and by an arrow (sensible = true); press time is the BlockButton tickRate (value not read here)"
+   ]
+  },
+  {
+   "id": "spikes",
+   "shape": "half_height_spike",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placed on a solid face or beside the three support ids; half-height collision box, no outline",
+    "L2: item form IBZha, metadata 0 (plain)",
+    "L3: each touch by a living entity deals 1 damage",
+    "L4: breaks into its item when the support is removed",
+    "L5: metadata only",
+    "L1: placed from spikes, cube (BZha ctor, texture 1)",
+    "L4: crafted from CCC/BBB (rcp-spikes)",
+    "L1: placed on a solid face or beside a piston block; half-high outline, no collision (walk-through)"
+   ]
+  },
+  {
+   "id": "poison_spikes",
+   "shape": "half_height_spike",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: as spikes, metadata 1",
+    "L2: item form IBZha, metadata 1",
+    "L3: each touch deals 1 damage and poisons for 140 ticks (potion id unsure)",
+    "L4: breaks into its item when the support is removed",
+    "L5: metadata only",
+    "L1: placed from poison_spikes (BZha)",
+    "L4: crafted from poison_powder over spikes (rcp-poison-spikes)",
+    "L3: each touch deals 1 damage and poisons for 140 ticks (Potion.poison)"
+   ]
+  },
+  {
+   "id": "flammable_spikes",
+   "shape": "half_height_spike",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: as spikes, metadata 2",
+    "L2: item form IBZha, metadata 2",
+    "L3: each touch deals 1 damage and sets the entity on fire for 7 s",
+    "L4: breaks into its item when the support is removed",
+    "L5: metadata only",
+    "L1: placed from flammable_spikes (BZha)",
+    "L4: crafted from dustSulfur over spikes (rcp-flammable-spikes)"
+   ]
+  },
+  {
+   "id": "proximity_detector",
+   "shape": "machine_cube",
+   "facing": "bottom and top faces own textures, four sides share one; no facing",
+   "gui": {
+    "size": "unsure (GuiBase xSize/ySize)",
+    "title": "Proximity Detector",
+    "slots": []
+   },
+   "energy": "8 W at the base class voltage (Universal Electricity, not IC2); power in side unsure",
+   "attributes": [
+    "L1: one block, one creative item, not opaque",
+    "L3: while powered (8 W per check), every 20 ticks it scans a box around itself for players and mobs and outputs redstone on all sides",
+    "L4: right-click opens the detector screen (GUI id 4); wrench toggles Include or Exclude",
+    "L5: saves frequency, mode, inverted flag and the scan box",
+    "L6: redstone power on all six sides while something is detected",
+    "L4: a player carrying a signal disrupter of the same frequency counts as detected only in Include mode",
+    "L1: placed from proximity_detector (BYinGanQi ctor, texture 7)",
+    "L6: electric machine, EU on IC2 wires (TIC2 bridge)"
+   ]
+  },
+  {
+   "id": "camouflage",
+   "shape": "cube",
+   "facing": "per face: a face can show block amq.P instead",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: a non-opaque cube, hardness 0.3, resistance 1.0",
+    "L2: right-click with a full-cube block copies its id and metadata; the stack is kept",
+    "L3: looks like the copied block on every face, grass colour for grass; the selection outline can be turned off",
+    "L4: wrench toggles one face's look; sneak wrench toggles the outline",
+    "L5: saves the copied block, the six face flags and the outline flag",
+    "L6: no sides, no energy, no items",
+    "L4: an EMP clears the copy and all face flags",
+    "L4: no copy hides faces against the same block",
+    "L1: placed from camouflage, cube, hardness 0.3 (BYinXing ctor)",
+    "L3: copies the look of the block it is placed against; reacts to EMP (BYinXing#onEMP)",
+    "L5: no saved state read",
+    "L3: looks like the copied block on every face, grass colour for grass; collision can be turned off (walk-through)",
+    "L4: wrench toggles one face's look; sneak wrench toggles collision",
+    "L5: saves the copied block, the six face flags and the collision flag"
+   ]
+  },
+  {
+   "id": "s_mine",
+   "name": "S-mine",
+   "java": "BZhaDan with explosive id 25 (ZhaPin.diLei, ExDiLei, tier 2)",
+   "shape": "0.2 m tall plate, full footprint (setBlockBounds 0..1 x 0..0.2 x 0..1 when haoMa == 25)",
+   "facing": "6-way from the placer, as the explosive block",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L1: plate hitbox 0.2 m tall (the one difference from the explosive block)",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead"
+   ]
+  },
+  {
+   "id": "condensed_explosives",
+   "name": "Condensed explosive",
+   "java": "BZhaDan + TZhaDan, id 0 (condensed, ExYaSuo, tier 1)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L3: a kind disabled in the config does not spawn when primed",
+    "L1: placed from condensed_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind condensed runs the blast (explosion slice)",
+    "L4: payload of condensed_missile, condensed_grenade and condensed_minecart"
+   ]
+  },
+  {
+   "id": "shrapnel_explosives",
+   "name": "Shrapnel explosive",
+   "java": "BZhaDan + TZhaDan, id 1 (shrapnel, ExQunDan, tier 1)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from shrapnel_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind shrapnel runs the blast (explosion slice)",
+    "L4: payload of shrapnel_missile, shrapnel_grenade and shrapnel_minecart"
+   ]
+  },
+  {
+   "id": "incendiary_explosives",
+   "name": "Incendiary explosive",
+   "java": "BZhaDan + TZhaDan, id 2 (incendiary, ExHuo, tier 1)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from incendiary_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind incendiary runs the blast (explosion slice)",
+    "L4: payload of incendiary_missile, incendiary_grenade and incendiary_minecart"
+   ]
+  },
+  {
+   "id": "chemical_explosives",
+   "name": "Chemical explosive",
+   "java": "BZhaDan + TZhaDan, id 3 (chemical, ExDuQi, tier 1)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from chemical_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind chemical runs the blast (explosion slice)",
+    "L4: payload of chemical_missile, chemical_grenade and chemical_minecart"
+   ]
+  },
+  {
+   "id": "anvil_explosives",
+   "name": "Anvil explosive",
+   "java": "BZhaDan + TZhaDan, id 4 (anvil, ExQunDan, tier 1)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from anvil_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind anvil runs the blast (explosion slice)",
+    "L4: payload of anvil_missile, anvil_grenade and anvil_minecart"
+   ]
+  },
+  {
+   "id": "repulsive_explosives",
+   "name": "Repulsive explosive",
+   "java": "BZhaDan + TZhaDan, id 5 (repulsive, ExTuiLa, tier 1)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from repulsive_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind repulsive runs the blast (explosion slice)",
+    "L4: payload of repulsive_missile, repulsive_grenade and repulsive_minecart"
+   ]
+  },
+  {
+   "id": "attractive_explosives",
+   "name": "Attractive explosive",
+   "java": "BZhaDan + TZhaDan, id 6 (attractive, ExTuiLa, tier 1)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from attractive_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind attractive runs the blast (explosion slice)",
+    "L4: payload of attractive_missile, attractive_grenade and attractive_minecart"
+   ]
+  },
+  {
+   "id": "fragmentation_explosives",
+   "name": "Fragmentation explosive",
+   "java": "BZhaDan + TZhaDan, id 7 (fragmentation, ExQunDan, tier 2)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from fragmentation_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind fragmentation runs the blast (explosion slice)",
+    "L4: payload of fragmentation_missile (grenade and minecart only for the first kinds)"
+   ]
+  },
+  {
+   "id": "contagious_explosives",
+   "name": "Contagious explosive",
+   "java": "BZhaDan + TZhaDan, id 8 (contagious, ExDuQi, tier 2)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from contagious_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind contagious runs the blast (explosion slice)",
+    "L4: payload of contagious_missile (grenade and minecart only for the first kinds)"
+   ]
+  },
+  {
+   "id": "sonic_explosives",
+   "name": "Sonic explosive",
+   "java": "BZhaDan + TZhaDan, id 9 (sonic, ExShengBuo, tier 2)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from sonic_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind sonic runs the blast (explosion slice)",
+    "L4: payload of sonic_missile (grenade and minecart only for the first kinds)"
+   ]
+  },
+  {
+   "id": "breaching_explosives",
+   "name": "Breaching explosive",
+   "java": "BZhaDan + TZhaDan, id 10 (breaching, ExTuPuo, tier 2)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from breaching_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind breaching runs the blast (explosion slice)",
+    "L4: payload of breaching_missile (grenade and minecart only for the first kinds)"
+   ]
+  },
+  {
+   "id": "rejuvenation_explosives",
+   "name": "Rejuvenation explosive",
+   "java": "BZhaDan + TZhaDan, id 11 (rejuvenation, ExHuanYuan, tier 2)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from rejuvenation_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind rejuvenation runs the blast (explosion slice)",
+    "L4: payload of rejuvenation_missile (grenade and minecart only for the first kinds)"
+   ]
+  },
+  {
+   "id": "thermobaric_explosives",
+   "name": "Thermobaric explosive",
+   "java": "BZhaDan + TZhaDan, id 12 (thermobaric, ExWenYa, tier 2)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from thermobaric_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind thermobaric runs the blast (explosion slice)",
+    "L4: payload of thermobaric_missile (grenade and minecart only for the first kinds)"
+   ]
+  },
+  {
+   "id": "nuclear_explosives",
+   "name": "Nuclear explosive",
+   "java": "BZhaDan + TZhaDan, id 13 (nuclear, ExYuanZi, tier 3)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from nuclear_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind nuclear runs the blast (explosion slice)",
+    "L4: payload of nuclear_missile (grenade and minecart only for the first kinds)"
+   ]
+  },
+  {
+   "id": "emp_explosives",
+   "name": "Emp explosive",
+   "java": "BZhaDan + TZhaDan, id 14 (emp, ExDianCi, tier 3)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from emp_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind emp runs the blast (explosion slice)",
+    "L4: payload of emp_missile (grenade and minecart only for the first kinds)"
+   ]
+  },
+  {
+   "id": "exothermic_explosives",
+   "name": "Exothermic explosive",
+   "java": "BZhaDan + TZhaDan, id 15 (exothermic, ExTaiYang, tier 3)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from exothermic_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind exothermic runs the blast (explosion slice)",
+    "L4: payload of exothermic_missile (grenade and minecart only for the first kinds)"
+   ]
+  },
+  {
+   "id": "endothermic_explosives",
+   "name": "Endothermic explosive",
+   "java": "BZhaDan + TZhaDan, id 16 (endothermic, ExBingDan, tier 3)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from endothermic_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind endothermic runs the blast (explosion slice)",
+    "L4: payload of endothermic_missile (grenade and minecart only for the first kinds)"
+   ]
+  },
+  {
+   "id": "anti_gravitational_explosives",
+   "name": "Anti Gravitational explosive",
+   "java": "BZhaDan + TZhaDan, id 17 (antiGravitational, ExPiaoFu, tier 3)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from anti_gravitational_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind anti_gravitational runs the blast (explosion slice)",
+    "L4: payload of anti_gravitational_missile (grenade and minecart only for the first kinds)"
+   ]
+  },
+  {
+   "id": "ender_explosives",
+   "name": "Ender explosive",
+   "java": "BZhaDan + TZhaDan, id 18 (ender, ExWan, tier 3)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from ender_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind ender runs the blast (explosion slice)",
+    "L4: payload of ender_missile (grenade and minecart only for the first kinds)"
+   ]
+  },
+  {
+   "id": "hypersonic_explosives",
+   "name": "Hypersonic explosive",
+   "java": "BZhaDan + TZhaDan, id 19 (hypersonic, ExChaoShengBuo, tier 3)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from hypersonic_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind hypersonic runs the blast (explosion slice)",
+    "L4: payload of hypersonic_missile (grenade and minecart only for the first kinds)"
+   ]
+  },
+  {
+   "id": "antimatter_explosives",
+   "name": "Antimatter explosive",
+   "java": "BZhaDan + TZhaDan, id 20 (antimatter, ExFanWuSu, tier 4)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from antimatter_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind antimatter runs the blast (explosion slice)",
+    "L4: payload of antimatter_missile (grenade and minecart only for the first kinds)"
+   ]
+  },
+  {
+   "id": "red_matter_explosives",
+   "name": "Red Matter explosive",
+   "java": "BZhaDan + TZhaDan, id 21 (redMatter, ExHongSu, tier 4)",
+   "shape": "full cube",
+   "facing": "6-way from the placer, rotated by wrench",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+    "L2: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+    "L3: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+    "L4: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+    "L5: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+    "L6: automation and sides: no inventory or energy; redstone input primes it on any face",
+    "L1: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+    "L1: placed from red_matter_explosives (BZhaDan ctor, base texture 16)",
+    "L3: a lit explosive of kind red_matter runs the blast (explosion slice)",
+    "L4: payload of red_matter_missile (grenade and minecart only for the first kinds)"
+   ]
+  },
+  {
+   "id": "sulfur_ore",
+   "shared_with": "rustyrails",
+   "attributes": [
+    "L1: placed from sulfur_ore, cube, hardness 3.0, pickaxe level 1 (BLiu ctor)",
+    "L3: breaks into sulfur 3 to 5 (a(Random) = 3 + rand 3), fortune adds rand(level+1)",
+    "L4: smelts to sulfur x4 (rcp-sulfur-smelt)",
+    "L1: generates in stone only next to lava (sulfur ore generation)"
+   ],
+   "shape": "cube",
+   "facing": "none",
+   "gui": null
+  },
+  {
+   "id": "launcher_platform_t1",
+   "attributes": [
+    "L1: placed from BJiQi (tier 1), hitbox of the machine (BJiQi#getJiQiID)",
+    "L3: launcher platform, tier 1 (ITier TE)",
+    "L4: crafted as rcp-launcher-platform-t1",
+    "L1: 3x3 multiblock placed on air (7 cells), base at the bottom middle",
+    "L3: holds one missile in slot 0 and launches it at a target 10 to max range",
+    "L4: right click inserts a held missile or opens the platform GUI",
+    "L5: missile slot and tier persist; breaking it drops the machine item and clears the multiblock"
+   ],
+   "shape": "not read",
+   "facing": "not read (see BLiu/BlockMachine)",
+   "gui": {
+    "size": "not read",
+    "title": "not read",
+    "slots": "not read"
+   },
+   "energy": "not read (machine slice)",
+   "tier": 0,
+   "accuracy_blocks": 15
+  },
+  {
+   "id": "launcher_platform_t2",
+   "attributes": [
+    "L1: placed from BJiQi (tier 2), hitbox of the machine (BJiQi#getJiQiID)",
+    "L3: launcher platform, tier 2 (ITier TE)",
+    "L4: crafted as rcp-launcher-platform-t2",
+    "L1: 3x3 multiblock placed on air (7 cells), same as t1",
+    "L3: range max/5 for the far limit",
+    "L3: inaccuracy from the linked frame",
+    "L5: tier persists"
+   ],
+   "shape": "not read",
+   "facing": "not read (see BLiu/BlockMachine)",
+   "gui": {
+    "size": "not read",
+    "title": "not read",
+    "slots": "not read"
+   },
+   "energy": "not read (machine slice)",
+   "tier": 1
+  },
+  {
+   "id": "launcher_platform_t3",
+   "attributes": [
+    "L1: placed from BJiQi (tier 3), hitbox of the machine (BJiQi#getJiQiID)",
+    "L3: launcher platform, tier 3 (ITier TE)",
+    "L4: crafted as rcp-launcher-platform-t3",
+    "L1: 3x3 multiblock placed on air (7 cells), same as t1",
+    "L3: range max (full DAO_DAN_ZUI_YUAN) for the far limit",
+    "L5: tier persists"
+   ],
+   "shape": "not read",
+   "facing": "not read (see BLiu/BlockMachine)",
+   "gui": {
+    "size": "not read",
+    "title": "not read",
+    "slots": "not read"
+   },
+   "energy": "not read (machine slice)",
+   "tier": 2
+  },
+  {
+   "id": "launcher_control_panel_t1",
+   "attributes": [
+    "L1: placed from BJiQi (tier 1)",
+    "L3: control panel, tier 1 (ITier TE)",
+    "L4: crafted as rcp-control-panel-t1",
+    "L1: placed on a solid block, the cell above and the next two must be air is not required (ground only)",
+    "L3: launches the linked platform when powered by redstone or the launch packet, once energy is full",
+    "L4: right click opens the control panel GUI (id 2)",
+    "L6: redstone pulse launches once; no item sides",
+    "L5: target, frequency, detonation height and energy persist"
+   ],
+   "shape": "not read",
+   "facing": "not read (see BLiu/BlockMachine)",
+   "gui": {
+    "size": "not read",
+    "title": "not read",
+    "slots": "not read"
+   },
+   "energy": "not read (machine slice)",
+   "tier": 0
+  },
+  {
+   "id": "launcher_control_panel_t2",
+   "attributes": [
+    "L1: placed from BJiQi (tier 2)",
+    "L3: control panel, tier 2 (ITier TE)",
+    "L4: crafted as rcp-control-panel-t2",
+    "L1: ground-only placement, same as t1",
+    "L3: same launch rules, store 60000 J (quirk: smaller than t1)",
+    "L6: redstone pulse launches once",
+    "L5: persists"
+   ],
+   "shape": "not read",
+   "facing": "not read (see BLiu/BlockMachine)",
+   "gui": {
+    "size": "not read",
+    "title": "not read",
+    "slots": "not read"
+   },
+   "energy": "not read (machine slice)",
+   "tier": 1
+  },
+  {
+   "id": "launcher_control_panel_t3",
+   "attributes": [
+    "L1: placed from BJiQi (tier 3)",
+    "L3: control panel, tier 3 (ITier TE)",
+    "L4: crafted as rcp-control-panel-t3",
+    "L1: ground-only placement, same as t1",
+    "L3: same launch rules, store 800000 J",
+    "L6: redstone pulse launches once",
+    "L5: persists"
+   ],
+   "shape": "not read",
+   "facing": "not read (see BLiu/BlockMachine)",
+   "gui": {
+    "size": "not read",
+    "title": "not read",
+    "slots": "not read"
+   },
+   "energy": "not read (machine slice)",
+   "tier": 2
+  },
+  {
+   "id": "launcher_support_frame_t1",
+   "attributes": [
+    "L1: placed from BJiQi (tier 1)",
+    "L4: crafted as rcp-support-frame-t1",
+    "L1: placed on solid ground with 3 air cells above; adds 2 multiblock cells above it",
+    "L3: sets platform inaccuracy to 15 blocks",
+    "L5: tier and facing persist; breaking clears its 3 cells"
+   ],
+   "shape": "not read",
+   "facing": "not read (see BLiu/BlockMachine)",
+   "gui": {
+    "size": "not read",
+    "title": "not read",
+    "slots": "not read"
+   },
+   "energy": "not read (machine slice)",
+   "tier": 0,
+   "accuracy_blocks": 15
+  },
+  {
+   "id": "launcher_support_frame_t2",
+   "attributes": [
+    "L1: placed from BJiQi (tier 2)",
+    "L4: crafted as rcp-support-frame-t2",
+    "L1: placed like t1",
+    "L3: inaccuracy 7 blocks",
+    "L5: persists"
+   ],
+   "shape": "not read",
+   "facing": "not read (see BLiu/BlockMachine)",
+   "gui": {
+    "size": "not read",
+    "title": "not read",
+    "slots": "not read"
+   },
+   "energy": "not read (machine slice)",
+   "tier": 1,
+   "accuracy_blocks": 7
+  },
+  {
+   "id": "launcher_support_frame_t3",
+   "attributes": [
+    "L1: placed from BJiQi (tier 3)",
+    "L4: crafted as rcp-support-frame-t3",
+    "L1: placed like t1",
+    "L3: inaccuracy 0 blocks (exact aim)",
+    "L5: persists"
+   ],
+   "shape": "not read",
+   "facing": "not read (see BLiu/BlockMachine)",
+   "gui": {
+    "size": "not read",
+    "title": "not read",
+    "slots": "not read"
+   },
+   "energy": "not read (machine slice)",
+   "tier": 2,
+   "accuracy_blocks": 0
+  },
+  {
+   "id": "radar_station",
+   "attributes": [
+    "L1: placed from BJiQi (radar_station)",
+    "L4: crafted as rcp-radar-station",
+    "L1: placed as base plus 9 fake cells above, cleared together on break",
+    "L3: scans every tick while powered (15 W per tick), spins 0.05 per tick, lists missiles, players, machines within 500 blocks",
+    "L3: missile alarm when a missile is within alarm range (100) of the radar and its target within safety range (50)",
+    "L4: right-click opens GUI 3; wrench right-click toggles emit on all sides",
+    "L4: radar screen shows dots and coordinates, edits safety and alarm ranges (0..500, 3 digits)",
+    "L5: saves safetyBanJing, alarmBanJing, emitAll",
+    "L6: redstone output on the face away from the nearest threat, or all sides in emit-all mode",
+    "L6: radar redstone drives a missile alarm circuit with the EMP and launchers"
+   ],
+   "shape": "not read",
+   "facing": "not read (see BLiu/BlockMachine)",
+   "gui": {
+    "size": "not read",
+    "title": "not read",
+    "slots": "not read"
+   },
+   "energy": "not read (machine slice)",
+   "name": "Radar Station",
+   "java": "rustbm.zhapin.jiqi.TLeiDaTai (BJiQi.LeiDaTai)"
+  },
+  {
+   "id": "emp_tower",
+   "attributes": [
+    "L1: placed from BJiQi (emp_tower)",
+    "L4: crafted as rcp-emp-tower, behind config toggle 'EMP Tower'",
+    "L1: placed as a single block",
+    "L2: no item use",
+    "L3: charges joules; discharges on a redstone rising edge only when joules >= max, then joules = 0",
+    "L3: mode 0 both, 1 disrupts missiles (signal blast), 2 depletes electricity (wave blast), radius 10..150 blocks",
+    "L4: right-click opens GUI 6; buttons Missiles, Electricity, Both; radius field",
+    "L5: saves banJing and muoShi",
+    "L6: receives EU from any side unless the consuming side list narrows it (base, not read)",
+    "L4: fires the EMP blasts that the blasts slice runs against missiles and electrics"
+   ],
+   "shape": "not read",
+   "facing": "not read (see BLiu/BlockMachine)",
+   "gui": {
+    "size": "not read",
+    "title": "not read",
+    "slots": "not read"
+   },
+   "energy": "not read (machine slice)",
+   "name": "EMP Tower",
+   "java": "rustbm.zhapin.jiqi.TDianCiQi (BJiQi.DianCiQi)"
+  },
+  {
+   "id": "cruise_launcher",
+   "attributes": [
+    "L1: placed from BJiQi (cruise_launcher)",
+    "L4: crafted as rcp-cruise-launcher; its meta is the input of rcp-rocket-launcher",
+    "L1: placed on solid ground only (default placement rule)",
+    "L2: right click with a cruise missile in hand inserts it into slot 0",
+    "L3: aims at the target (yaw and pitch ease toward it) and launches a cruise missile when powered or by packet; battery in slot 1 charges the store",
+    "L4: right click opens the cruise GUI (id 1)",
+    "L6: redstone pulse launches once; only the missile slot is exposed to automation",
+    "L5: missile, battery, target and frequency persist"
+   ],
+   "shape": "not read",
+   "facing": "not read (see BLiu/BlockMachine)",
+   "gui": {
+    "size": "not read",
+    "title": "not read",
+    "slots": "not read"
+   },
+   "energy": "not read (machine slice)",
+   "tier": null
+  },
+  {
+   "id": "missile_coordinator",
+   "attributes": [
+    "L1: placed from BJiQi (missile_coordinator)",
+    "L1: placed as a single block",
+    "L3: block function: a block with a facing and a model; nothing reads the facing; no own tick and no GUI",
+    "L5: saves fangXiang (byte)",
+    "L6: a wrench right-click does not turn it; facing is set only when placed (4 directions from the placer's yaw)"
+   ],
+   "shape": "not read",
+   "facing": "not read (see BLiu/BlockMachine)",
+   "gui": {
+    "size": "not read",
+    "title": "not read",
+    "slots": "not read"
+   },
+   "energy": "not read (machine slice)",
+   "name": "Missile Coordinator",
+   "java": "rustbm.zhapin.jiqi.TYinDaoQi (BJiQi.YinDaoQi)"
+  },
+  {
+   "id": "gun_turret",
+   "attributes": [
+    "L1: placed from gun_turret (sentry config Turret 3517)",
+    "L4: crafted as rcp-gun-turret",
+    "L1: placed only on a turret platform block (platform block id 3518 below), refused elsewhere",
+    "L2: its item (ItemBlockTurret) places the gun",
+    "L3: auto targets hostile mobs",
+    "L3: targets within 15 blocks",
+    "L3: targets unauthorised players too",
+    "L3: shoots 3 damage a hit",
+    "L3: 90% hit chance",
+    "L3: 5-tick cooldown",
+    "L3: 10 J per shot",
+    "L3: with no target it sweeps",
+    "L3: sweeps 30 to 89 degrees either side",
+    "L3: idles 10 to 59 ticks at each stop",
+    "L4: right-click reaches the platform screen below",
+    "L4: the turret has no screen of its own",
+    "L5: target rotation saved in NBT",
+    "L5: hp saved in NBT",
+    "L6: a redstone signal stops it while it is powered",
+    "L6: a platform with no power does not fire",
+    "L6: a platform with no ammo does not fire",
+    "L4: blast resistance 100, so a primed TNT beside it does not break it",
+    "L4: hardness 50 (break time)",
+    "L4: drops itself",
+    "L4: takes the platform's ammo and power"
+   ],
+   "shape": "not read",
+   "facing": "not read (see BLiu/BlockMachine)",
+   "gui": {
+    "size": "not read",
+    "title": "not read",
+    "slots": "not read"
+   },
+   "energy": "not read"
+  },
+  {
+   "id": "railgun",
+   "attributes": [
+    "L1: placed from railgun (BlockTurret)",
+    "L4: crafted as rcp-railgun-turret from gun_turret",
+    "L1: placed on a turret platform",
+    "L1: the upper half is set without a check (a block above is replaced)",
+    "L1: the upper half replaces any block above; placement needs only a turret platform below",
+    "L2: its item (ItemBlockTurret) places the railgun",
+    "L3: fires a block ray of 2000 blocks",
+    "L3: fires after a 70-tick charge",
+    "L3: 3,000,000 J spends the whole platform store",
+    "L3: explosion size 5, depth 5 (antimatter: 8 and 10)",
+    "L3: antimatter bullet first",
+    "L3: else the railgun bullet",
+    "L3: antimatter removes explosives in a 50-block cube silently",
+    "L4: a rider mounts it through the seat entity",
+    "L4: aims with the mouse (packets 1 and 2)",
+    "L4: the block's own click does not reach it",
+    "L5: target rotation saved in NBT",
+    "L5: hp saved in NBT",
+    "L5: the rider and charge are not saved",
+    "L6: a redstone pulse arms one shot",
+    "L6: the pulse must be a rising edge into an idle gun",
+    "L3: breaking either half removes both",
+    "L3: bedrock is never removed",
+    "L3: protected places are skipped"
+   ],
+   "shape": "not read",
+   "facing": "not read (see BLiu/BlockMachine)",
+   "gui": {
+    "size": "not read",
+    "title": "not read",
+    "slots": "not read"
+   },
+   "energy": "not read"
+  },
+  {
+   "id": "turret_platform",
+   "attributes": [
+    "L1: placed from turret_platform (sentry config Platform 3518)",
+    "L4: crafted as rcp-turret-platform",
+    "L1: placed by a player, the placer becomes OWNER of the terminal",
+    "L2: right-click with no turret does nothing",
+    "L2: with a turret opens the ammunition screen",
+    "L2: with the turret block on the deploy side returns false so the turret places",
+    "L3: feeds turret ammunition from slots 0-11",
+    "L3: takes 1 per shot",
+    "L3: energy in only as the turret needs it: request = turret J at turret volts",
+    "L3: over-voltage sets air and explodes 1.5",
+    "L3: destroy command breaks the platform (no explosion)",
+    "L3: destroy with any word destroys only the turret",
+    "L4: tab bar opens Terminal, Access and Ammunition screens",
+    "L4: the screens are GUI 1 (Terminal), GUI 2 (Access) and GUI 0 (Ammunition)",
+    "L4: Protection tab opens Ammunition (quirk kept)",
+    "L5: Items are saved (Slot byte)",
+    "L5: Items have 16 slots",
+    "L5: wattsReceived is saved",
+    "L5: Users are saved",
+    "L5: deployDirection, console, scroll and playersUsing are not saved",
+    "L6: the west and east sides expose slots 0-11 only",
+    "L6: the top, north and south sides expose slots 0-11 only",
+    "L6: the bottom exposes slots 0-11 only",
+    "L6: a hopper under it takes ammunition out"
+   ],
+   "shape": "not read",
+   "facing": "not read (see BLiu/BlockMachine)",
+   "gui": {
+    "size": "not read",
+    "title": "not read",
+    "slots": "not read"
+   },
+   "energy": "not read",
+   "name": "Turret Platform",
+   "java": "rustbm/sentry/platform/BlockTurretPlatform.java"
+  },
+  {
+   "id": "multiblock_filler",
+   "name": "MultiBlock filler (bJia)",
+   "java": "universalelectricity/prefab/multiblock/BlockMulti.java:8-61; TileEntityMulti.java:8-69",
+   "shape": "full cube hitbox and collision, no world model (render type -1)",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placed only by a multiblock's onCreate through makeFakeBlock; hitbox and collision are the full cube; no model is drawn (render -1, not opaque)",
+    "L2: no item in hand; a middle-click pick returns the main block's item at the main position",
+    "L3: hardness 0.8; breaking it drops nothing and calls the main block's onDestroy first",
+    "L4: right click (or wrench) on any filler cell is the main block's onActivated; the result is returned as is; with no main, nothing happens",
+    "L5: saves mainBlockPosition (Vector3) in the tile NBT; the Java crashes when saving a filler with no main (fixed: skip when unset)",
+    "L6: no sides, no inventory, no power, no ticking (canUpdate false)",
+    "L4: the radar (3x3 top layer) and launcher platforms place fillers; a filler from one machine never acts on another"
+   ]
+  },
+  {
+   "id": "radioactive_block",
+   "name": "Radioactive Block",
+   "java": "ZhuYao#init; atomicscience/api/BlockRadioactive",
+   "sprite": "rustbm/textures/blocks.png#4",
+   "attributes": [
+    "L1: placed from the 'Radioactive Block' config id (default BlockRadioactive.RECOMMENDED_ID, value not found), cube, hardness 0.2 (blast resistance 0.2), light value 0.1, texture 4 of blocks.png (BlockRadioactive ctor)",
+    "L4: the decay blast (decayLand, id 29) sets stone (3%) to it (blasts_waves decay blast)",
+    "L4: the decay blast (decayLand, id 29) sets grass or sand (10%) and tilled field to it (blasts_waves decay blast)"
+   ],
+   "shape": "cube",
+   "facing": "none",
+   "gui": null
+  }
+ ],
+ "items": [
+  {
+   "id": "signal_disrupter",
+   "attributes": [
+    "L1: an item, stack size 1 (it has NBT)",
+    "L2: right-click opens the frequency screen (GUI id 5); tooltip shows its frequency",
+    "L3: holds up to 80000 J at 25 V, can discharge, drains 1 J per server tick while in any inventory",
+    "L4: frequency typed in the screen",
+    "L4: frequency clamped to 0 to 9999",
+    "L5: frequency kept in the stack's NBT",
+    "L4: a proximity detector of the same frequency sees a player who carries it",
+    "L1: item signal_disrupter, texture 7, unlocalised signalDisrupter",
+    "L4: crafted as rcp-signal-disrupter"
+   ],
+   "energy": "IC2 electric item, max joules not read"
+  },
+  {
+   "id": "condensed_grenade",
+   "name": "Condensed grenade",
+   "java": "ItShouLiuDan, damage 0 (condensed), stack 64, texture 64",
+   "attributes": [
+    "L1: placement: none (thrown); the item is a stack of 64 with the kind's icon",
+    "L2: item use: right click throws a grenade of the kind (one item used unless creative); refused in a banned region with a chat message",
+    "L3: block function: the grenade flies, bounces and explodes after max(60, kind fuse) ticks with the kind's blast",
+    "L4: interaction: dispenser throws it forward with speed 0.5, inaccuracy 1.0 (no ban check)",
+    "L5: persistence: the kind is the item damage; a dropped grenade item keeps it",
+    "L6: automation and sides: a dispenser fires it; no other sides",
+    "L2: all mods together: a grenade in a banned grenade region becomes an item (pickup delay 10) instead of flying",
+    "L1: item condensed_grenade, base texture 64, stack 64",
+    "L2: throws an EShouLiuDan of kind condensed",
+    "L4: crafted as rcp-condensed-grenade"
+   ]
+  },
+  {
+   "id": "shrapnel_grenade",
+   "name": "Shrapnel grenade",
+   "java": "ItShouLiuDan, damage 1 (shrapnel), stack 64, texture 64",
+   "attributes": [
+    "L1: placement: none (thrown); the item is a stack of 64 with the kind's icon",
+    "L2: item use: right click throws a grenade of the kind (one item used unless creative); refused in a banned region with a chat message",
+    "L3: block function: the grenade flies, bounces and explodes after max(60, kind fuse) ticks with the kind's blast",
+    "L4: interaction: dispenser throws it forward with speed 0.5, inaccuracy 1.0 (no ban check)",
+    "L5: persistence: the kind is the item damage; a dropped grenade item keeps it",
+    "L6: automation and sides: a dispenser fires it; no other sides",
+    "L2: all mods together: a grenade in a banned grenade region becomes an item (pickup delay 10) instead of flying",
+    "L1: item shrapnel_grenade, base texture 64, stack 64",
+    "L2: throws an EShouLiuDan of kind shrapnel",
+    "L4: crafted as rcp-shrapnel-grenade"
+   ]
+  },
+  {
+   "id": "incendiary_grenade",
+   "name": "Incendiary grenade",
+   "java": "ItShouLiuDan, damage 2 (incendiary), stack 64, texture 64",
+   "attributes": [
+    "L1: placement: none (thrown); the item is a stack of 64 with the kind's icon",
+    "L2: item use: right click throws a grenade of the kind (one item used unless creative); refused in a banned region with a chat message",
+    "L3: block function: the grenade flies, bounces and explodes after max(60, kind fuse) ticks with the kind's blast",
+    "L4: interaction: dispenser throws it forward with speed 0.5, inaccuracy 1.0 (no ban check)",
+    "L5: persistence: the kind is the item damage; a dropped grenade item keeps it",
+    "L6: automation and sides: a dispenser fires it; no other sides",
+    "L2: all mods together: a grenade in a banned grenade region becomes an item (pickup delay 10) instead of flying",
+    "L1: item incendiary_grenade, base texture 64, stack 64",
+    "L2: throws an EShouLiuDan of kind incendiary",
+    "L4: crafted as rcp-incendiary-grenade"
+   ]
+  },
+  {
+   "id": "chemical_grenade",
+   "name": "Chemical grenade",
+   "java": "ItShouLiuDan, damage 3 (chemical), stack 64, texture 64",
+   "attributes": [
+    "L1: placement: none (thrown); the item is a stack of 64 with the kind's icon",
+    "L2: item use: right click throws a grenade of the kind (one item used unless creative); refused in a banned region with a chat message",
+    "L3: block function: the grenade flies, bounces and explodes after max(60, kind fuse) ticks with the kind's blast",
+    "L4: interaction: dispenser throws it forward with speed 0.5, inaccuracy 1.0 (no ban check)",
+    "L5: persistence: the kind is the item damage; a dropped grenade item keeps it",
+    "L6: automation and sides: a dispenser fires it; no other sides",
+    "L2: all mods together: a grenade in a banned grenade region becomes an item (pickup delay 10) instead of flying",
+    "L1: item chemical_grenade, base texture 64, stack 64",
+    "L2: throws an EShouLiuDan of kind chemical",
+    "L4: crafted as rcp-chemical-grenade"
+   ]
+  },
+  {
+   "id": "anvil_grenade",
+   "name": "Anvil grenade",
+   "java": "ItShouLiuDan, damage 4 (anvil), stack 64, texture 64",
+   "attributes": [
+    "L1: placement: none (thrown); the item is a stack of 64 with the kind's icon",
+    "L2: item use: right click throws a grenade of the kind (one item used unless creative); refused in a banned region with a chat message",
+    "L3: block function: the grenade flies, bounces and explodes after max(60, kind fuse) ticks with the kind's blast",
+    "L4: interaction: dispenser throws it forward with speed 0.5, inaccuracy 1.0 (no ban check)",
+    "L5: persistence: the kind is the item damage; a dropped grenade item keeps it",
+    "L6: automation and sides: a dispenser fires it; no other sides",
+    "L2: all mods together: a grenade in a banned grenade region becomes an item (pickup delay 10) instead of flying",
+    "L1: item anvil_grenade, base texture 64, stack 64",
+    "L2: throws an EShouLiuDan of kind anvil",
+    "L4: crafted as rcp-anvil-grenade"
+   ]
+  },
+  {
+   "id": "repulsive_grenade",
+   "name": "Repulsive grenade",
+   "java": "ItShouLiuDan, damage 5 (repulsive), stack 64, texture 64",
+   "attributes": [
+    "L1: placement: none (thrown); the item is a stack of 64 with the kind's icon",
+    "L2: item use: right click throws a grenade of the kind (one item used unless creative); refused in a banned region with a chat message",
+    "L3: block function: the grenade flies, bounces and explodes after max(60, kind fuse) ticks with the kind's blast",
+    "L4: interaction: dispenser throws it forward with speed 0.5, inaccuracy 1.0 (no ban check)",
+    "L5: persistence: the kind is the item damage; a dropped grenade item keeps it",
+    "L6: automation and sides: a dispenser fires it; no other sides",
+    "L2: all mods together: a grenade in a banned grenade region becomes an item (pickup delay 10) instead of flying",
+    "L1: item repulsive_grenade, base texture 64, stack 64",
+    "L2: throws an EShouLiuDan of kind repulsive",
+    "L4: crafted as rcp-repulsive-grenade"
+   ]
+  },
+  {
+   "id": "attractive_grenade",
+   "name": "Attractive grenade",
+   "java": "ItShouLiuDan, damage 6 (attractive), stack 64, texture 64",
+   "attributes": [
+    "L1: placement: none (thrown); the item is a stack of 64 with the kind's icon",
+    "L2: item use: right click throws a grenade of the kind (one item used unless creative); refused in a banned region with a chat message",
+    "L3: block function: the grenade flies, bounces and explodes after max(60, kind fuse) ticks with the kind's blast",
+    "L4: interaction: dispenser throws it forward with speed 0.5, inaccuracy 1.0 (no ban check)",
+    "L5: persistence: the kind is the item damage; a dropped grenade item keeps it",
+    "L6: automation and sides: a dispenser fires it; no other sides",
+    "L2: all mods together: a grenade in a banned grenade region becomes an item (pickup delay 10) instead of flying",
+    "L1: item attractive_grenade, base texture 64, stack 64",
+    "L2: throws an EShouLiuDan of kind attractive",
+    "L4: crafted as rcp-attractive-grenade"
+   ]
+  },
+  {
+   "id": "condensed_minecart",
+   "name": "Condensed minecart",
+   "java": "ItChe, damage 0 (condensed), stack 1, texture 135",
+   "attributes": [
+    "L1: placement: placed on a rail as an EChe minecart at block centre; the item is one stack unit (max stack 1)",
+    "L2: item use: right click on a rail places the cart; the item is used up",
+    "L3: block function: the cart is a vanilla minecart that primes when on a powered TNT or rail block; primed it burns the fuse and explodes",
+    "L4: interaction: flint and steel on the cart primes it; breaking it while unprimed drops the item",
+    "L5: persistence: kind saved as haoMa, fuse as yinXin, primed as isPrimed",
+    "L6: automation and sides: a dispenser places it (rail check, drop one block when the front is air over a rail); no ban check",
+    "L3: all mods together: the cart ignores the minecart ban (kept quirk); the blast uses the kind's radius",
+    "L1: item condensed_minecart, base texture 135",
+    "L2: placed on rails or dispensed as an EChe of kind condensed",
+    "L4: crafted as rcp-condensed-minecart"
+   ]
+  },
+  {
+   "id": "shrapnel_minecart",
+   "name": "Shrapnel minecart",
+   "java": "ItChe, damage 1 (shrapnel), stack 1, texture 135",
+   "attributes": [
+    "L1: placement: placed on a rail as an EChe minecart at block centre; the item is one stack unit (max stack 1)",
+    "L2: item use: right click on a rail places the cart; the item is used up",
+    "L3: block function: the cart is a vanilla minecart that primes when on a powered TNT or rail block; primed it burns the fuse and explodes",
+    "L4: interaction: flint and steel on the cart primes it; breaking it while unprimed drops the item",
+    "L5: persistence: kind saved as haoMa, fuse as yinXin, primed as isPrimed",
+    "L6: automation and sides: a dispenser places it (rail check, drop one block when the front is air over a rail); no ban check",
+    "L3: all mods together: the cart ignores the minecart ban (kept quirk); the blast uses the kind's radius",
+    "L1: item shrapnel_minecart, base texture 135",
+    "L2: placed on rails or dispensed as an EChe of kind shrapnel",
+    "L4: crafted as rcp-shrapnel-minecart"
+   ]
+  },
+  {
+   "id": "incendiary_minecart",
+   "name": "Incendiary minecart",
+   "java": "ItChe, damage 2 (incendiary), stack 1, texture 135",
+   "attributes": [
+    "L1: placement: placed on a rail as an EChe minecart at block centre; the item is one stack unit (max stack 1)",
+    "L2: item use: right click on a rail places the cart; the item is used up",
+    "L3: block function: the cart is a vanilla minecart that primes when on a powered TNT or rail block; primed it burns the fuse and explodes",
+    "L4: interaction: flint and steel on the cart primes it; breaking it while unprimed drops the item",
+    "L5: persistence: kind saved as haoMa, fuse as yinXin, primed as isPrimed",
+    "L6: automation and sides: a dispenser places it (rail check, drop one block when the front is air over a rail); no ban check",
+    "L3: all mods together: the cart ignores the minecart ban (kept quirk); the blast uses the kind's radius",
+    "L1: item incendiary_minecart, base texture 135",
+    "L2: placed on rails or dispensed as an EChe of kind incendiary",
+    "L4: crafted as rcp-incendiary-minecart"
+   ]
+  },
+  {
+   "id": "chemical_minecart",
+   "name": "Chemical minecart",
+   "java": "ItChe, damage 3 (chemical), stack 1, texture 135",
+   "attributes": [
+    "L1: placement: placed on a rail as an EChe minecart at block centre; the item is one stack unit (max stack 1)",
+    "L2: item use: right click on a rail places the cart; the item is used up",
+    "L3: block function: the cart is a vanilla minecart that primes when on a powered TNT or rail block; primed it burns the fuse and explodes",
+    "L4: interaction: flint and steel on the cart primes it; breaking it while unprimed drops the item",
+    "L5: persistence: kind saved as haoMa, fuse as yinXin, primed as isPrimed",
+    "L6: automation and sides: a dispenser places it (rail check, drop one block when the front is air over a rail); no ban check",
+    "L3: all mods together: the cart ignores the minecart ban (kept quirk); the blast uses the kind's radius",
+    "L1: item chemical_minecart, base texture 135",
+    "L2: placed on rails or dispensed as an EChe of kind chemical",
+    "L4: crafted as rcp-chemical-minecart"
+   ]
+  },
+  {
+   "id": "anvil_minecart",
+   "name": "Anvil minecart",
+   "java": "ItChe, damage 4 (anvil), stack 1, texture 135",
+   "attributes": [
+    "L1: placement: placed on a rail as an EChe minecart at block centre; the item is one stack unit (max stack 1)",
+    "L2: item use: right click on a rail places the cart; the item is used up",
+    "L3: block function: the cart is a vanilla minecart that primes when on a powered TNT or rail block; primed it burns the fuse and explodes",
+    "L4: interaction: flint and steel on the cart primes it; breaking it while unprimed drops the item",
+    "L5: persistence: kind saved as haoMa, fuse as yinXin, primed as isPrimed",
+    "L6: automation and sides: a dispenser places it (rail check, drop one block when the front is air over a rail); no ban check",
+    "L3: all mods together: the cart ignores the minecart ban (kept quirk); the blast uses the kind's radius",
+    "L1: item anvil_minecart, base texture 135",
+    "L2: placed on rails or dispensed as an EChe of kind anvil",
+    "L4: crafted as rcp-anvil-minecart"
+   ]
+  },
+  {
+   "id": "repulsive_minecart",
+   "name": "Repulsive minecart",
+   "java": "ItChe, damage 5 (repulsive), stack 1, texture 135",
+   "attributes": [
+    "L1: placement: placed on a rail as an EChe minecart at block centre; the item is one stack unit (max stack 1)",
+    "L2: item use: right click on a rail places the cart; the item is used up",
+    "L3: block function: the cart is a vanilla minecart that primes when on a powered TNT or rail block; primed it burns the fuse and explodes",
+    "L4: interaction: flint and steel on the cart primes it; breaking it while unprimed drops the item",
+    "L5: persistence: kind saved as haoMa, fuse as yinXin, primed as isPrimed",
+    "L6: automation and sides: a dispenser places it (rail check, drop one block when the front is air over a rail); no ban check",
+    "L3: all mods together: the cart ignores the minecart ban (kept quirk); the blast uses the kind's radius",
+    "L1: item repulsive_minecart, base texture 135",
+    "L2: placed on rails or dispensed as an EChe of kind repulsive",
+    "L4: crafted as rcp-repulsive-minecart"
+   ]
+  },
+  {
+   "id": "attractive_minecart",
+   "name": "Attractive minecart",
+   "java": "ItChe, damage 6 (attractive), stack 1, texture 135",
+   "attributes": [
+    "L1: placement: placed on a rail as an EChe minecart at block centre; the item is one stack unit (max stack 1)",
+    "L2: item use: right click on a rail places the cart; the item is used up",
+    "L3: block function: the cart is a vanilla minecart that primes when on a powered TNT or rail block; primed it burns the fuse and explodes",
+    "L4: interaction: flint and steel on the cart primes it; breaking it while unprimed drops the item",
+    "L5: persistence: kind saved as haoMa, fuse as yinXin, primed as isPrimed",
+    "L6: automation and sides: a dispenser places it (rail check, drop one block when the front is air over a rail); no ban check",
+    "L3: all mods together: the cart ignores the minecart ban (kept quirk); the blast uses the kind's radius",
+    "L1: item attractive_minecart, base texture 135",
+    "L2: placed on rails or dispensed as an EChe of kind attractive",
+    "L4: crafted as rcp-attractive-minecart"
+   ]
+  },
+  {
+   "id": "fragmentation_minecart",
+   "name": "Fragmentation minecart",
+   "java": "ItChe, damage 7 (fragmentation), stack 1, texture 135",
+   "attributes": [
+    "L1: placement: placed on a rail as an EChe minecart at block centre; the item is one stack unit (max stack 1)",
+    "L2: item use: right click on a rail places the cart; the item is used up",
+    "L3: block function: the cart is a vanilla minecart that primes when on a powered TNT or rail block; primed it burns the fuse and explodes",
+    "L4: interaction: flint and steel on the cart primes it; breaking it while unprimed drops the item",
+    "L5: persistence: kind saved as haoMa, fuse as yinXin, primed as isPrimed",
+    "L6: automation and sides: a dispenser places it (rail check, drop one block when the front is air over a rail); no ban check",
+    "L3: all mods together: the cart ignores the minecart ban (kept quirk); the blast uses the kind's radius",
+    "L1: item fragmentation_minecart, base texture 135",
+    "L2: placed on rails or dispensed as an EChe of kind fragmentation",
+    "L4: crafted as rcp-fragmentation-minecart"
+   ]
+  },
+  {
+   "id": "contagious_minecart",
+   "name": "Contagious minecart",
+   "java": "ItChe, damage 8 (contagious), stack 1, texture 135",
+   "attributes": [
+    "L1: placement: placed on a rail as an EChe minecart at block centre; the item is one stack unit (max stack 1)",
+    "L2: item use: right click on a rail places the cart; the item is used up",
+    "L3: block function: the cart is a vanilla minecart that primes when on a powered TNT or rail block; primed it burns the fuse and explodes",
+    "L4: interaction: flint and steel on the cart primes it; breaking it while unprimed drops the item",
+    "L5: persistence: kind saved as haoMa, fuse as yinXin, primed as isPrimed",
+    "L6: automation and sides: a dispenser places it (rail check, drop one block when the front is air over a rail); no ban check",
+    "L3: all mods together: the cart ignores the minecart ban (kept quirk); the blast uses the kind's radius",
+    "L1: item contagious_minecart, base texture 135",
+    "L2: placed on rails or dispensed as an EChe of kind contagious",
+    "L4: crafted as rcp-contagious-minecart"
+   ]
+  },
+  {
+   "id": "sonic_minecart",
+   "name": "Sonic minecart",
+   "java": "ItChe, damage 9 (sonic), stack 1, texture 135",
+   "attributes": [
+    "L1: placement: placed on a rail as an EChe minecart at block centre; the item is one stack unit (max stack 1)",
+    "L2: item use: right click on a rail places the cart; the item is used up",
+    "L3: block function: the cart is a vanilla minecart that primes when on a powered TNT or rail block; primed it burns the fuse and explodes",
+    "L4: interaction: flint and steel on the cart primes it; breaking it while unprimed drops the item",
+    "L5: persistence: kind saved as haoMa, fuse as yinXin, primed as isPrimed",
+    "L6: automation and sides: a dispenser places it (rail check, drop one block when the front is air over a rail); no ban check",
+    "L3: all mods together: the cart ignores the minecart ban (kept quirk); the blast uses the kind's radius",
+    "L1: item sonic_minecart, base texture 135",
+    "L2: placed on rails or dispensed as an EChe of kind sonic",
+    "L4: crafted as rcp-sonic-minecart"
+   ]
+  },
+  {
+   "id": "breaching_minecart",
+   "name": "Breaching minecart",
+   "java": "ItChe, damage 10 (breaching), stack 1, texture 135",
+   "attributes": [
+    "L1: placement: placed on a rail as an EChe minecart at block centre; the item is one stack unit (max stack 1)",
+    "L2: item use: right click on a rail places the cart; the item is used up",
+    "L3: block function: the cart is a vanilla minecart that primes when on a powered TNT or rail block; primed it burns the fuse and explodes",
+    "L4: interaction: flint and steel on the cart primes it; breaking it while unprimed drops the item",
+    "L5: persistence: kind saved as haoMa, fuse as yinXin, primed as isPrimed",
+    "L6: automation and sides: a dispenser places it (rail check, drop one block when the front is air over a rail); no ban check",
+    "L3: all mods together: the cart ignores the minecart ban (kept quirk); the blast uses the kind's radius",
+    "L1: item breaching_minecart, base texture 135",
+    "L2: placed on rails or dispensed as an EChe of kind breaching",
+    "L4: crafted as rcp-breaching-minecart"
+   ]
+  },
+  {
+   "id": "rejuvenation_minecart",
+   "name": "Rejuvenation minecart",
+   "java": "ItChe, damage 11 (rejuvenation), stack 1, texture 135",
+   "attributes": [
+    "L1: placement: placed on a rail as an EChe minecart at block centre; the item is one stack unit (max stack 1)",
+    "L2: item use: right click on a rail places the cart; the item is used up",
+    "L3: block function: the cart is a vanilla minecart that primes when on a powered TNT or rail block; primed it burns the fuse and explodes",
+    "L4: interaction: flint and steel on the cart primes it; breaking it while unprimed drops the item",
+    "L5: persistence: kind saved as haoMa, fuse as yinXin, primed as isPrimed",
+    "L6: automation and sides: a dispenser places it (rail check, drop one block when the front is air over a rail); no ban check",
+    "L3: all mods together: the cart ignores the minecart ban (kept quirk); the blast uses the kind's radius",
+    "L1: item rejuvenation_minecart, base texture 135",
+    "L2: placed on rails or dispensed as an EChe of kind rejuvenation",
+    "L4: crafted as rcp-rejuvenation-minecart"
+   ]
+  },
+  {
+   "id": "thermobaric_minecart",
+   "name": "Thermobaric minecart",
+   "java": "ItChe, damage 12 (thermobaric), stack 1, texture 135",
+   "attributes": [
+    "L1: placement: placed on a rail as an EChe minecart at block centre; the item is one stack unit (max stack 1)",
+    "L2: item use: right click on a rail places the cart; the item is used up",
+    "L3: block function: the cart is a vanilla minecart that primes when on a powered TNT or rail block; primed it burns the fuse and explodes",
+    "L4: interaction: flint and steel on the cart primes it; breaking it while unprimed drops the item",
+    "L5: persistence: kind saved as haoMa, fuse as yinXin, primed as isPrimed",
+    "L6: automation and sides: a dispenser places it (rail check, drop one block when the front is air over a rail); no ban check",
+    "L3: all mods together: the cart ignores the minecart ban (kept quirk); the blast uses the kind's radius",
+    "L1: item thermobaric_minecart, base texture 135",
+    "L2: placed on rails or dispensed as an EChe of kind thermobaric",
+    "L4: crafted as rcp-thermobaric-minecart"
+   ]
+  },
+  {
+   "id": "sulfur",
+   "shared_with": "rustyrails",
+   "attributes": [
+    "L1: item sulfur, texture 1, unlocalised sulfur",
+    "L4: smelting output of sulfur_ore",
+    "L4: input of rcp-gunpowder-coal",
+    "L4: input of rcp-flammable-spikes"
+   ],
+   "not_vanilla": "vanilla's minecraft:sulfur is a building block; RustBM's sulfur is the dust smelted from its ore (dustSulfur), used in gunpowder"
+  },
+  {
+   "id": "poison_powder",
+   "attributes": [
+    "L1: item poison_powder, texture 0, unlocalised poisonPowder",
+    "L4: shapeless input of rcp-poison-powder inputs",
+    "L4: input of rcp-poison-spikes",
+    "L2: item use: none; it is only a recipe ingredient"
+   ]
+  },
+  {
+   "id": "antidote",
+   "attributes": [
+    "L1: item antidote, texture 2, stack 32, drink action",
+    "L2: right click consumes it and clears the player's potion effects (ItYao#b)",
+    "L4: crafted as rcp-antidote-x6 or rcp-antidote"
+   ]
+  },
+  {
+   "id": "radar_gun",
+   "attributes": [
+    "L2: right click stores a target coord (getSavedCoord)",
+    "L4: input of rcp-rocket-launcher, rcp-laser-designator, rcp-radar-station",
+    "L2: right-click in air scans the block under the cursor within 1000 blocks and sends its coordinate to the server",
+    "L2: right-click on a control panel or cruise launcher sends the saved coordinate as the target",
+    "L5: saves the coordinate as NBT x, y, z",
+    "L4: feeds launcher targets through the frequency and launcher slices"
+   ],
+   "energy": "IC2 electric item, max joules not read in this slice",
+   "name": "radarGun",
+   "java": "rustbm.zhapin.dianqi.ItLeiDaQiang"
+  },
+  {
+   "id": "remote_detonator",
+   "attributes": [
+    "L2: stores coords (setSavedCoords, getSavedCoord) to detonate remotely",
+    "L4: input of rcp-laser-designator",
+    "L2: sneak right-click on an explosive (yaSuo or tuPuo) locks it, costs 1500 J",
+    "L2: right-click in air fires the locked explosive, or the one hit within 100 blocks, costs 1500 J",
+    "L5: saves the locked coordinate as NBT x, y, z",
+    "L4: triggers the explosive block of the carriers slice"
+   ],
+   "energy": "IC2 electric item, max joules not read in this slice",
+   "name": "remoteDetonator",
+   "java": "rustbm.zhapin.dianqi.ItYaoKong"
+  },
+  {
+   "id": "defuser",
+   "attributes": [
+    "L4: crafted as rcp-defuser",
+    "L2: left-click on an entity costs 2000.0 J when above 2000.0 J",
+    "L2: lit explosive: drops its explosive item and is removed; primed TNT: drops TNT and is removed; minecart: setPrimed(false) and setFuse(-1)",
+    "L2: a missile clicked with it is charged but not defused (no branch for EDaoDan)",
+    "L3: out of power prints \"Defuser out of electricity!\"",
+    "L5: energy in the item NBT (IC2 electric item)",
+    "L4: missiles are stopped only by region protection, never by the defuser",
+    "L2: left-click on an explosive entity drops its item and removes it, costs 2000 J",
+    "L2: left-click on a cart primes off and cuts its fuse",
+    "L4: refuses with 'Defuser out of electricity!' under 2000 J"
+   ],
+   "energy": "IC2 electric item, max joules not read",
+   "name": "Defuser",
+   "java": "rustbm/zhapin/dianqi/ItJieJa.java"
+  },
+  {
+   "id": "laser_designator",
+   "attributes": [
+    "L2: sets the missile target (IItemFrequency)",
+    "L4: crafted as rcp-laser-designator",
+    "L2: right-click a launcher sets the designator frequency to the launcher's frequency",
+    "L2: right-click in air within 400 blocks calls an air strike on the hit block with all launchers of the same frequency in a 200-block box",
+    "L3: strike timer: 5 s countdown (20 ticks each message), then one launch every 40 ticks",
+    "L4: hides the holder from radar scans (implements IItemFrequency)",
+    "L5: saves frequency and strike state in NBT"
+   ],
+   "energy": "IC2 electric item, max joules not read",
+   "name": "laserDesignator",
+   "java": "rustbm.zhapin.dianqi.ItLeiSheZhiBiao"
+  },
+  {
+   "id": "tracker",
+   "attributes": [
+    "L2: left click an entity to track it (ItGenZongQi#onLeftClickEntity)",
+    "L3: while tracking, drains 0.05 J per tick and stops below 0.05 J",
+    "L4: crafted as rcp-tracker; input of rcp-proximity-detector",
+    "L2: left-click on an entity starts tracking it (requires 0.05 J), message 'Now tracking'",
+    "L2: created item tracks its holder",
+    "L3: drains 0.05 J per tick while held in the hand and tracking; clears tracking under 0.05 J",
+    "L3: the needle (minecraft:lodestone_tracker component) targets the tracked entity's block",
+    "L5: saves the tracked entity's session id",
+    "L5: lost after reload (quirk kept, flagged)"
+   ],
+   "energy": "100000 J max, 20 V (getMaxJoules, getVoltage)",
+   "name": "tracker",
+   "java": "rustbm.core.ItGenZongQi"
+  },
+  {
+   "id": "rocket_launcher",
+   "attributes": [
+    "L4: crafted as rcp-rocket-launcher; ItemID 3911 is also used by minecart (see Quirks)",
+    "L2: right-click fires the first stack of kinds 0..12 in the inventory, costs 5000.0 J of 100000.0 J at 25.0 V",
+    "L2: launch point is 2 blocks ahead of the eye, target 100 blocks along the look vector; the missile is removed unless creative",
+    "L2: protected spot prints \"Region being is protected.\" and the scan continues",
+    "L3: launched missile flies straight (HUO_JIAN) with protection 10 ticks",
+    "L5: energy in the item NBT (IC2 electric item)",
+    "L4: a missile fired this way is the same EDaoDan as a launcher missile"
+   ],
+   "energy": "IC2 electric item, max joules not read",
+   "name": "Rocket launcher",
+   "java": "rustbm/zhapin/dianqi/ItFaSheQi.java"
+  },
+  {
+   "id": "bullet_shell",
+   "attributes": [
+    "L4: crafted as rcp-bullet-shell",
+    "L2: dropped by the gun on shots",
+    "L2: dropped on 90% of shots",
+    "L2: not used as ammunition",
+    "L5: no durability",
+    "L5: stacks to 64"
+   ]
+  },
+  {
+   "id": "bullet",
+   "attributes": [
+    "L4: crafted as rcp-bullet",
+    "L2: the gun's ammunition, one per shot, held in the platform"
+   ]
+  },
+  {
+   "id": "railgun_bullet",
+   "attributes": [
+    "L4: crafted as rcp-railgun-bullet",
+    "L2: the railgun's ammunition when no antimatter bullet is loaded"
+   ]
+  },
+  {
+   "id": "antimatter_bullet",
+   "attributes": [
+    "L4: crafted as rcp-antimatter-bullet",
+    "L2: used first by the railgun",
+    "L2: sets the 8 and 10 explosion"
+   ]
+  },
+  {
+   "id": "condensed_missile",
+   "attributes": [
+    "L2: right click launches a missile of kind condensed (missile slice)",
+    "L4: shapeless missile_module + condensed_explosives (rcp-condensed-missile)",
+    "L1: stacks to 1",
+    "L2: fired by the hand-held rocket launcher (kinds below nuclear)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind condensed",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_condensed) drops it back as this item"
+   ],
+   "name": "Condensed missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 0)"
+  },
+  {
+   "id": "shrapnel_missile",
+   "attributes": [
+    "L2: right click launches a missile of kind shrapnel (missile slice)",
+    "L4: shapeless missile_module + shrapnel_explosives (rcp-shrapnel-missile)",
+    "L1: stacks to 1",
+    "L2: fired by the hand-held rocket launcher (kinds below nuclear)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind shrapnel",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_shrapnel) drops it back as this item"
+   ],
+   "name": "Shrapnel missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 1)"
+  },
+  {
+   "id": "incendiary_missile",
+   "attributes": [
+    "L2: right click launches a missile of kind incendiary (missile slice)",
+    "L4: shapeless missile_module + incendiary_explosives (rcp-incendiary-missile)",
+    "L1: stacks to 1",
+    "L2: fired by the hand-held rocket launcher (kinds below nuclear)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind incendiary",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_incendiary) drops it back as this item"
+   ],
+   "name": "Incendiary missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 2)"
+  },
+  {
+   "id": "chemical_missile",
+   "attributes": [
+    "L2: right click launches a missile of kind chemical (missile slice)",
+    "L4: shapeless missile_module + chemical_explosives (rcp-chemical-missile)",
+    "L1: stacks to 1",
+    "L2: fired by the hand-held rocket launcher (kinds below nuclear)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind chemical",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_chemical) drops it back as this item"
+   ],
+   "name": "Chemical missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 3)"
+  },
+  {
+   "id": "anvil_missile",
+   "attributes": [
+    "L2: right click launches a missile of kind anvil (missile slice)",
+    "L4: shapeless missile_module + anvil_explosives (rcp-anvil-missile)",
+    "L1: stacks to 1",
+    "L2: fired by the hand-held rocket launcher (kinds below nuclear)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind anvil",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_anvil) drops it back as this item"
+   ],
+   "name": "Anvil missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 4)"
+  },
+  {
+   "id": "repulsive_missile",
+   "attributes": [
+    "L2: right click launches a missile of kind repulsive (missile slice)",
+    "L4: shapeless missile_module + repulsive_explosives (rcp-repulsive-missile)",
+    "L1: stacks to 1",
+    "L2: fired by the hand-held rocket launcher (kinds below nuclear)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind repulsive",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_repulsive) drops it back as this item"
+   ],
+   "name": "Repulsive missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 5)"
+  },
+  {
+   "id": "attractive_missile",
+   "attributes": [
+    "L2: right click launches a missile of kind attractive (missile slice)",
+    "L4: shapeless missile_module + attractive_explosives (rcp-attractive-missile)",
+    "L1: stacks to 1",
+    "L2: fired by the hand-held rocket launcher (kinds below nuclear)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind attractive",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_attractive) drops it back as this item"
+   ],
+   "name": "Attractive missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 6)"
+  },
+  {
+   "id": "fragmentation_missile",
+   "attributes": [
+    "L2: right click launches a missile of kind fragmentation (missile slice)",
+    "L4: shapeless missile_module + fragmentation_explosives (rcp-fragmentation-missile)",
+    "L1: stacks to 1",
+    "L2: fired by the hand-held rocket launcher (kinds below nuclear)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind fragmentation",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_fragmentation) drops it back as this item"
+   ],
+   "name": "Fragmentation missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 7)"
+  },
+  {
+   "id": "contagious_missile",
+   "attributes": [
+    "L2: right click launches a missile of kind contagious (missile slice)",
+    "L4: shapeless missile_module + contagious_explosives (rcp-contagious-missile)",
+    "L1: stacks to 1",
+    "L2: fired by the hand-held rocket launcher (kinds below nuclear)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind contagious",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_contagious) drops it back as this item"
+   ],
+   "name": "Contagious missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 8)"
+  },
+  {
+   "id": "sonic_missile",
+   "attributes": [
+    "L2: right click launches a missile of kind sonic (missile slice)",
+    "L4: shapeless missile_module + sonic_explosives (rcp-sonic-missile)",
+    "L1: stacks to 1",
+    "L2: fired by the hand-held rocket launcher (kinds below nuclear)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind sonic",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_sonic) drops it back as this item"
+   ],
+   "name": "Sonic missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 9)"
+  },
+  {
+   "id": "breaching_missile",
+   "attributes": [
+    "L2: right click launches a missile of kind breaching (missile slice)",
+    "L4: shapeless missile_module + breaching_explosives (rcp-breaching-missile)",
+    "L1: stacks to 1",
+    "L2: fired by the hand-held rocket launcher (kinds below nuclear)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind breaching",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_breaching) drops it back as this item"
+   ],
+   "name": "Breaching missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 10)"
+  },
+  {
+   "id": "rejuvenation_missile",
+   "attributes": [
+    "L2: right click launches a missile of kind rejuvenation (missile slice)",
+    "L4: shapeless missile_module + rejuvenation_explosives (rcp-rejuvenation-missile)",
+    "L1: stacks to 1",
+    "L2: fired by the hand-held rocket launcher (kinds below nuclear)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind rejuvenation",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_rejuvenation) drops it back as this item"
+   ],
+   "name": "Rejuvenation missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 11)"
+  },
+  {
+   "id": "thermobaric_missile",
+   "attributes": [
+    "L2: right click launches a missile of kind thermobaric (missile slice)",
+    "L4: shapeless missile_module + thermobaric_explosives (rcp-thermobaric-missile)",
+    "L1: stacks to 1",
+    "L2: fired by the hand-held rocket launcher (kinds below nuclear)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind thermobaric",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_thermobaric) drops it back as this item"
+   ],
+   "name": "Thermobaric missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 12)"
+  },
+  {
+   "id": "nuclear_missile",
+   "attributes": [
+    "L4: shapeless missile_module + nuclear_explosives (rcp-nuclear-missile)",
+    "L1: stacks to 1",
+    "L2: not fired by the hand-held rocket launcher (nuclear and up); launched by platforms and cruise launchers only",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind nuclear",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_nuclear) drops it back as this item"
+   ],
+   "name": "Nuclear missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 13)"
+  },
+  {
+   "id": "emp_missile",
+   "attributes": [
+    "L4: shapeless missile_module + emp_explosives (rcp-emp-missile)",
+    "L1: stacks to 1",
+    "L2: not fired by the hand-held rocket launcher (nuclear and up); launched by platforms and cruise launchers only",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind emp",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_emp) drops it back as this item"
+   ],
+   "name": "Emp missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 14)"
+  },
+  {
+   "id": "exothermic_missile",
+   "attributes": [
+    "L4: shapeless missile_module + exothermic_explosives (rcp-exothermic-missile)",
+    "L1: stacks to 1",
+    "L2: not fired by the hand-held rocket launcher (nuclear and up); launched by platforms and cruise launchers only",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind exothermic",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_exothermic) drops it back as this item"
+   ],
+   "name": "Exothermic missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 15)"
+  },
+  {
+   "id": "endothermic_missile",
+   "attributes": [
+    "L4: shapeless missile_module + endothermic_explosives (rcp-endothermic-missile)",
+    "L1: stacks to 1",
+    "L2: not fired by the hand-held rocket launcher (nuclear and up); launched by platforms and cruise launchers only",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind endothermic",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_endothermic) drops it back as this item"
+   ],
+   "name": "Endothermic missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 16)"
+  },
+  {
+   "id": "anti_gravitational_missile",
+   "attributes": [
+    "L4: shapeless missile_module + anti_gravitational_explosives (rcp-anti-gravitational-missile)",
+    "L1: stacks to 1",
+    "L2: not fired by the hand-held rocket launcher (nuclear and up); launched by platforms and cruise launchers only",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind anti_gravitational",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_anti_gravitational) drops it back as this item"
+   ],
+   "name": "Anti gravitational missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 17)"
+  },
+  {
+   "id": "ender_missile",
+   "attributes": [
+    "L4: shapeless missile_module + ender_explosives (rcp-ender-missile)",
+    "L1: stacks to 1",
+    "L2: not fired by the hand-held rocket launcher (nuclear and up); launched by platforms and cruise launchers only",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind ender",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_ender) drops it back as this item"
+   ],
+   "name": "Ender missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 18)"
+  },
+  {
+   "id": "hypersonic_missile",
+   "attributes": [
+    "L4: shapeless missile_module + hypersonic_explosives (rcp-hypersonic-missile)",
+    "L1: stacks to 1",
+    "L2: not fired by the hand-held rocket launcher (nuclear and up); launched by platforms and cruise launchers only",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind hypersonic",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_hypersonic) drops it back as this item"
+   ],
+   "name": "Hypersonic missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 19)"
+  },
+  {
+   "id": "antimatter_missile",
+   "attributes": [
+    "L4: shapeless missile_module + antimatter_explosives (rcp-antimatter-missile)",
+    "L1: stacks to 1",
+    "L2: not fired by the hand-held rocket launcher (nuclear and up); launched by platforms and cruise launchers only",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind antimatter",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_antimatter) drops it back as this item"
+   ],
+   "name": "Antimatter missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 20)"
+  },
+  {
+   "id": "red_matter_missile",
+   "attributes": [
+    "L4: shapeless missile_module + red_matter_explosives (rcp-red-matter-missile)",
+    "L1: stacks to 1",
+    "L2: not fired by the hand-held rocket launcher (nuclear and up); launched by platforms and cruise launchers only",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind red_matter",
+    "L5: the kind is the meta, saved with the item stack",
+    "L3: a banned spot (missile flag or ban_red_matter) drops it back as this item"
+   ],
+   "name": "Red matter missile",
+   "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 21)"
+  },
+  {
+   "id": "missile_module",
+   "attributes": [
+    "L4: crafted as rcp-missile-module-fuel; input of every special missile",
+    "L3: no flight, no entity",
+    "L3: a module is consumed by each missile recipe",
+    "L2: no use; ingredient only"
+   ],
+   "name": "Missile module",
+   "java": "rustbm/zhapin/daodan/ItTeBieDaoDan.java"
+  },
+  {
+   "id": "homing_missile",
+   "attributes": [
+    "L4: crafted as rcp-tebie-1; the id is a guess from the recipe (unsure)",
+    "L4: right-click with a tracker (ItGenZongQi) that holds a target sets the target while unlaunched",
+    "L5: the meta is saved with the item stack",
+    "L2: the hand-held launcher does not fire specials",
+    "L3: a banned spot drops the missile back as this item"
+   ],
+   "name": "Homing missile",
+   "java": "rustbm/zhapin/daodan/ItTeBieDaoDan.java"
+  },
+  {
+   "id": "cluster_missile",
+   "attributes": [
+    "L4: crafted as rcp-cluster-missile",
+    "L3: releases up to 12 kind-0 children on descent, then vanishes silently",
+    "L5: the meta is saved with the item stack",
+    "L2: the hand-held launcher does not fire specials",
+    "L3: a banned spot drops the missile back as this item"
+   ],
+   "name": "Cluster missile",
+   "java": "rustbm/zhapin/daodan/ItTeBieDaoDan.java"
+  },
+  {
+   "id": "nuclear_cluster_missile",
+   "attributes": [
+    "L4: crafted as rcp-nuclear-cluster-missile",
+    "L3: releases up to 4 nuclear children on descent, then vanishes silently",
+    "L5: the meta is saved with the item stack",
+    "L2: the hand-held launcher does not fire specials",
+    "L3: a banned spot drops the missile back as this item"
+   ],
+   "name": "Nuclear cluster missile",
+   "java": "rustbm/zhapin/daodan/ItTeBieDaoDan.java"
+  },
+  {
+   "id": "anti_ballistic_missile",
+   "attributes": [
+    "L4: crafted as rcp-anti-ballistic-missile; the id is a guess (unsure)",
+    "L3: hunts missiles within 30 blocks and detonates at 6.0 (see Missiles: anti-ballistic)",
+    "L5: the meta is saved with the item stack",
+    "L2: the hand-held launcher does not fire specials",
+    "L3: a banned spot drops the missile back as this item"
+   ],
+   "name": "Anti ballistic missile",
+   "java": "rustbm/zhapin/daodan/ItTeBieDaoDan.java"
+  }
+ ],
+ "multiblocks": []
+}

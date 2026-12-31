@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature battleaxes
+# ferris_weaponry: feature battleaxes
 
 ## Description
 

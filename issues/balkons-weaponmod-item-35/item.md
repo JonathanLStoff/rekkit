@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item musket_round
+# ferris_weaponry: item musket_round
 
 ## Description
 

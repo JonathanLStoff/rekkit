@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature reloading
+# ferris_weaponry: feature reloading
 
 ## Description
 

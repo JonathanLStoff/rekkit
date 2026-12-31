@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: UE IC2 ratio constants
+# rustbm: UE IC2 ratio constants
 
 TO_IC2_RATIO and IC2_RATIO are not in the classes read; the bridge needs their values from the UE library.
 

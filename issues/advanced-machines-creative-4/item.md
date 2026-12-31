@@ -8,11 +8,11 @@ epic: advanced-machines-8
 labels:
 - creative
 - harness
-- mod:advanced_machines
+- mod:advanced_rustchines
 - step:8
 ---
 
-# advanced_machines: creative refined_iron_dust
+# advanced_rustchines: creative refined_iron_dust
 
 ## Description
 

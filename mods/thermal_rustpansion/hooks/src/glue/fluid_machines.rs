@@ -13,7 +13,7 @@ use rekkit_core::fluid::{FluidStack, FluidTank};
 use rekkit_core::inventory::ItemStack as Held;
 use rekkit_core::side::Direction as Side;
 use rekkit_hooks::game::face;
-use rekkit_hooks::rf::{RF, RfReceiver, RfStore};
+use rekkit_hooks::rf::{RfReceiver, RfStore};
 use rekkit_hooks::{Entity, Game, Stack, bridge, machine};
 use std::cell::Cell;
 use std::collections::HashMap;
@@ -910,7 +910,7 @@ pub fn register(r: &mut dyn Registrar) {
         r.block_entity_capability_before_game(&ITEMS, &entity, move |host, at| {
             provide_items(kind, host, at)
         });
-        r.block_entity_capability(&RF, &entity, move |_, at| {
+        rekkit_hooks::rf::offer(r, &entity, move |_, at| {
             Some(Box::new(Power { kind, at }))
         });
     }

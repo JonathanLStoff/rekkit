@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative demon_chest
+# blood_rust: creative demon_chest
 
 ## Description
 

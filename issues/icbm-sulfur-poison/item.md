@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: sulfur and poison_powder stack size unverified
+# rustbm: sulfur and poison_powder stack size unverified
 
 Default 64 assumed; setMaxStackSize not read for these two items.

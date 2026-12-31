@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative incendiary_minecart
+# rustbm: creative incendiary_minecart
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: energy blaster shot cost and toggle scenarios
+# blood_rust: energy blaster shot cost and toggle scenarios
 
 EnergyBlast getEnergyUsed and the 50 LP per 100 ticks charge not read

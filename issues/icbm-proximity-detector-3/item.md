@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: proximity detector L7 wording conflicts with spec
+# rustbm: proximity detector L7 wording conflicts with spec
 
 Outline says a disrupter carrier counts as detected only in Include mode; spec (BYinGanQi tick) says isInverted (the wrench's Exclude/Include toggle) detects matching carriers and non-inverted hides them. Scenario follows the Java; confirm the screen label mapping.

@@ -14,13 +14,13 @@ labels:
 closed: 2026-12-28
 ---
 
-# blood_magic: Contracts of alchemy, writer a
+# blood_rust: Contracts of alchemy, writer a
 
 Write planning/mods/blood_magic.contract/<id>.json for each id covered, through the generator mods/blood_magic/gen_contracts_alchemy.py: shape, facing, face sprites, GUI slots, sprite, stack size, durability, from the Java and the spec, and one scenario per attribute of the id at its level (planning/mods/blood_magic.features.json). Screens get photo or expect_photo. Quirks of the original stay and are named in the contract (planning/classic-bug-policy.md). Never read the other writer's folder. Save after every 6 ids. Done: contract-check reports nothing about these ids that a contract file can answer. Ids: alchemic_chemistry_set, alchemy_relay, alchemic_calcinator, crystal_belljar, potion_flask, standard_binding_agent, mundane_power_catalyst, average_power_catalyst, greater_power_catalyst, mundane_lengthening_catalyst, average_lengthening_catalyst, greater_lengthening_catalyst, incendium, magicales, sanctus, aether, simple_catalyst, crepitous, crystallos, terrae, aquasalus, tenebrae, weak_filling_agent, standard_filling_agent, enhanced_filling_agent, weak_binding_agent, combinational_catalyst, alchemic_router, alchemic_segmenter, alchemic_cleanser, offensa, praesidium, orbis_terrae, strengthened_catalyst, concentrated_catalyst, fractured_bone, virtus, reductus, potentia, wood_ash, byrrus, livens, viridis, purpura.
 
 Size: ~200k tokens.
 Covers: alchemic_chemistry_set, alchemy_relay, alchemic_calcinator, crystal_belljar, potion_flask, standard_binding_agent, mundane_power_catalyst, average_power_catalyst, greater_power_catalyst, mundane_lengthening_catalyst, average_lengthening_catalyst, greater_lengthening_catalyst, incendium, magicales, sanctus, aether, simple_catalyst, crepitous, crystallos, terrae, aquasalus, tenebrae, weak_filling_agent, standard_filling_agent, enhanced_filling_agent, weak_binding_agent, combinational_catalyst, alchemic_router, alchemic_segmenter, alchemic_cleanser, offensa, praesidium, orbis_terrae, strengthened_catalyst, concentrated_catalyst, fractured_bone, virtus, reductus, potentia, wood_ash, byrrus, livens, viridis, purpura
-Read first: spec blood_magic: block registry (blocks part), blood_magic: item registry (slice: items), Alchemic chemistry set (TEWritingTable, block writing table), Alchemy potions (flask, agents, catalysts), Reagents (api/alchemy/energy)
+Read first: spec blood_rust: block registry (blocks part), blood_rust: item registry (slice: items), Alchemic chemistry set (TEWritingTable, block writing table), Alchemy potions (flask, agents, catalysts), Reagents (api/alchemy/energy)
 Files: mods/blood_magic/gen_contracts_alchemy.py
 
 ## Comments

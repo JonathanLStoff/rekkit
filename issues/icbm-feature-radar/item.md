@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature radar_missile_alarm
+# rustbm: feature radar_missile_alarm
 
 ## Description
 

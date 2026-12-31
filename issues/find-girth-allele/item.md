@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# Find the Girth allele value table (forestry Girth chromosome) and fill the girth numbers in tree_growth spec
+# Find the Girth allele value table (forustry Girth chromosome) and fill the girth numbers in tree_growth spec
 
 tree-genome ticket needs girth values; GuiTreealyzer and GrowthProvider use the girth

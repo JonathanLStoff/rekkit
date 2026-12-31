@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative magicians_blood_orb
+# blood_rust: creative magicians_blood_orb
 
 ## Description
 

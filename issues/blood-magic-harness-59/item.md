@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness alchemy_relay
+# blood_rust: harness alchemy_relay
 
 ## Description
 

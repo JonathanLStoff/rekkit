@@ -7,6 +7,6 @@ priority: normal
 epic: ccsensors-2-scaffold
 ---
 
-# ccsensors spec: getSensorReading2's answer for an unknown probe
+# ccrustsensors spec: getSensorReading2's answer for an unknown probe
 
 TileEntityComputerSensor#getReading2 answers Probe 'X' not found in Module.; section 2.3.2 leaves it out

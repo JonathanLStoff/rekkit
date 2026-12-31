@@ -1,0 +1,156 @@
+{
+  "id": "incendium",
+  "name": "Incendium",
+  "java": "potion.AlchemyReagent (reg incendium)",
+  "sprite": "textures/items/Incendium.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "Alchemy reagent (effect not part of this slice)",
+  "attributes": [
+    "L4: reagent source (1000 units, calcinator)",
+    "L2: max stack 64",
+    "L2: sprite Incendium"
+  ],
+  "notes": "Java sprite AlchemicalWizardry:Incendium (registration in the item's own code, not re-read). Reagent source of 1000 incendium units (AlchemicalWizardry.java:3053). UNTESTED [sprite Incendium]: the sprite is a pixel compare of the icon the Java registers; no scenario step reads an item's icon",
+  "scenarios": [
+    {
+      "name": "stack holds 64, the one past it starts a second stack [incendium]",
+      "for": [
+        "incendium"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 64"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:incendium",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:incendium",
+            "==64"
+          ]
+        }
+      ],
+      "notes": "AlchemyReagent.java:20 sets max stack 64; the inventory reply must show a stack of 64."
+    },
+    {
+      "name": "incendium: L2: sprite Incendium [w]",
+      "for": [
+        "incendium"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite Incendium"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:incendium",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:incendium"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "calcinator makes 1000 incendium from the reagent item [incendium]",
+      "for": [
+        "incendium"
+      ],
+      "level": 4,
+      "covers": [
+        "reagent source (1000 units, calcinator)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "blood_rust:apprentice_blood_orb",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:apprentice_blood_orb"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemic_calcinator"
+          ]
+        },
+        {
+          "use": "blood_rust:apprentice_blood_orb",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_rust:incendium",
+            1
+          ]
+        },
+        {
+          "wait": 270
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "incendium\\W+amount_mb\\W+1000\\b"
+          ]
+        }
+      ],
+      "notes": "The orb must be owned to syphon. 200 ticks at 10 LP fill the buffer with 1000, which moves to the main tank at 20 a tick."
+    }
+  ]
+}

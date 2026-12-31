@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item blank_slate
+# blood_rust: item blank_slate
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative laser_designator
+# rustbm: creative laser_designator
 
 ## Description
 

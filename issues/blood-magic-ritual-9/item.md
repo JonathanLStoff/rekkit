@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: ritual_unbinding never resets var1
+# blood_rust: ritual_unbinding never resets var1
 
 RitualEffectUnbinding.java:62-105; possible dupe or crash, the port must fix it under classic-bug-policy; no scenario covers it

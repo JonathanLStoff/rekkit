@@ -10,7 +10,7 @@ labels:
 - role:test-smith
 ---
 
-# icbm: Minecart scenarios measured at the rail
+# rustbm: Minecart scenarios measured at the rail
 
 ## Description
 

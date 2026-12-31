@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block crucible_of_fire
+# blood_rust: assets for block crucible_of_fire
 
 ## Description
 

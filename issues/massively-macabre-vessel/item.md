@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item projectile_core
+# blood_rust: item projectile_core
 
 ## Description
 

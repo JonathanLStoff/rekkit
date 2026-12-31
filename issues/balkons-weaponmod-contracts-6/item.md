@@ -15,9 +15,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Contracts (B): dynamite, cannon ball, cannon, dummy
+# ferris_weaponry: Contracts (B): dynamite, cannon ball, cannon, dummy
 
-Write balkons_weaponmod.contract_b/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec. The four entity ids are also item ids: these files hold both, so write `for` on the scenarios and leave the item's fields (sprite, max_stack, use) to the items pass. Cannon: load, wait 101 ticks, get on, press jump, and expect the blocks 10 or more away broken; empty, expect nothing; break it with a hand, a hit every 2 ticks because the damage sum decays (the cannon) and with a diamond sword (loot). Dummy: 60 hits by hand leave it standing; /damage without an attacker 50 in all breaks it. Dynamite: a dispenser's fuse is 20 to 49 ticks, so look after 60; in water expect no block broken. Block damage off needs the setting changed before the world loads. Done: every outline attribute of these ids has a scenario at its level.
+Write ferris_weaponry.contract_b/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec. The four entity ids are also item ids: these files hold both, so write `for` on the scenarios and leave the item's fields (sprite, max_stack, use) to the items pass. Cannon: load, wait 101 ticks, get on, press jump, and expect the blocks 10 or more away broken; empty, expect nothing; break it with a hand, a hit every 2 ticks because the damage sum decays (the cannon) and with a diamond sword (loot). Dummy: 60 hits by hand leave it standing; /damage without an attacker 50 in all breaks it. Dynamite: a dispenser's fuse is 20 to 49 ticks, so look after 60; in water expect no block broken. Block damage off needs the setting changed before the world loads. Done: every outline attribute of these ids has a scenario at its level.
 
 Size: ~180k tokens.
 Covers: dynamite, cannon_ball, cannon, training_dummy, explosions_knockback

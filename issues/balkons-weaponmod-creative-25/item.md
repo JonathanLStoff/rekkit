@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative golden_knife
+# ferris_weaponry: creative golden_knife
 
 ## Description
 

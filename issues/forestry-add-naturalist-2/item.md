@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: add naturalist_chest to the map features
+# forustry: add naturalist_chest to the map features
 
 it is not in map_core, map_bees or map_goods; the ticket covers an id the outline does not have

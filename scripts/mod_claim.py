@@ -17,6 +17,7 @@ import datetime as dt
 import functools
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -71,18 +72,41 @@ def parse_iso(val: str | None) -> dt.datetime | None:
         return None
 
 
+KNOWN_GITHUB_USERS: dict[str, str] = {
+    "jonathan stoff": "JonathanLStoff",
+    "jonathanlstoff": "JonathanLStoff",
+    "taylor gratzer": "Nickardson",
+    "nickardson": "Nickardson",
+    "ryan shavell": "Ornamus",
+    "ornamus": "Ornamus",
+}
+
+
+def canonical_handle(raw: str, email: str = "") -> str:
+    s = (raw or "").strip()
+    if s.lower() in KNOWN_GITHUB_USERS:
+        return KNOWN_GITHUB_USERS[s.lower()]
+    if email:
+        m = re.match(r"^(?:\d+\+)?([^@]+)@users\.noreply\.github\.com$", email.strip(), re.I)
+        if m:
+            login = m.group(1)
+            return KNOWN_GITHUB_USERS.get(login.lower(), login)
+    return s
+
+
 def local_identity() -> dict[str, str]:
     name = git("config", "user.name").stdout.strip() or os.environ.get("USERNAME") or os.environ.get("USER") or "unknown"
     email = git("config", "user.email").stdout.strip() or ""
-    gh_user = os.environ.get("GITHUB_ACTOR") or ""
+    gh_user = os.environ.get("GITHUB_ACTOR") or git("config", "github.user").stdout.strip() or ""
     if not gh_user and shutil.which("gh"):
         r = subprocess.run(["gh", "api", "user", "--jq", ".login"], capture_output=True, text=True)
         if r.returncode == 0:
             gh_user = r.stdout.strip()
+    handle = canonical_handle(gh_user or name, email=email)
     return {
         "name": name,
         "email": email,
-        "github_user": gh_user or name,
+        "github_user": handle or name,
         "host": socket.gethostname(),
     }
 
@@ -111,10 +135,11 @@ def fetch_claims(remote: str = "origin") -> dict[str, dict]:
             meta = {"raw": body.strip()}
         exp = parse_iso(meta.get("expires_at"))
         expired = bool(exp and exp <= now)
+        raw_claimer = meta.get("github_user") or meta.get("name") or "unknown"
         claims[mod_id] = {
             "mod": mod_id,
             "oid": oid,
-            "claimer": meta.get("github_user") or meta.get("name") or "unknown",
+            "claimer": canonical_handle(str(raw_claimer), email=str(meta.get("email") or "")) or "unknown",
             "name": meta.get("name") or "",
             "email": meta.get("email") or "",
             "host": meta.get("host") or "",

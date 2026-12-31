@@ -1,0 +1,165 @@
+{
+  "id": "armor_boots_wood",
+  "name": "Wood Boots",
+  "type": "item",
+  "shape": "item",
+  "sprite": "armor/wood_boots.png",
+  "max_stack": 1,
+  "durability": 26,
+  "scenarios": [
+    {
+      "name": "tconstruct:armor_boots_wood: protection and durability from its material",
+      "level": 2,
+      "covers": [
+        "protection and durability from its material"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:armor_boots_wood"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "equip": "tconstruct:armor_boots_wood",
+          "slot": "feet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.feet tconstruct:armor_boots_wood[minecraft:max_damage=26]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:armor_boots_wood: wears with its texture on each slot",
+      "level": 3,
+      "covers": [
+        "wears with its texture on each slot"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:armor_boots_wood"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "photo": "a"
+        },
+        {
+          "equip": "tconstruct:armor_boots_wood",
+          "slot": "feet"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "tconstruct:armor_boots_wood_worn",
+            "diff_from": "a",
+            "no_magenta": true
+          }
+        }
+      ],
+      "partial": "third-person worn look is a photo diff against the bare-player photo; the perspective switch is not set by this step"
+    },
+    {
+      "name": "tconstruct:armor_boots_wood: wears as boots",
+      "level": 2,
+      "covers": [
+        "wears as boots"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:armor_boots_wood"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "equip": "tconstruct:armor_boots_wood",
+          "slot": "feet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.feet tconstruct:armor_boots_wood"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s armor.head tconstruct:armor_boots_wood"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:armor_boots_wood: its biped model on the feet",
+      "level": 3,
+      "covers": [
+        "its biped model on the feet"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:armor_boots_wood"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "photo": "a"
+        },
+        {
+          "equip": "tconstruct:armor_boots_wood",
+          "slot": "feet"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "boots_on_feet",
+            "diff_from": "a",
+            "no_magenta": true
+          }
+        }
+      ],
+      "partial": "a photo diff only; the boot shape on the feet is judged by the diff, not by a model read"
+    }
+  ],
+  "decisions": [
+    "Wood boots: protection 1 and durability 26 from the wood armour material (vanilla base 11/16/15/13 times factor 2, damage reduction 1/2/2/1)"
+  ]
+}

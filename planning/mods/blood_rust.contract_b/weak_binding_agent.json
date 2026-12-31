@@ -1,0 +1,61 @@
+{
+  "id": "weak_binding_agent",
+  "name": "Weak Binding Agent",
+  "java": "potion/WeakBindingAgent",
+  "reg": "weakBindingAgent",
+  "sprite": "textures/items/WeakBindingAgent.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "binding agent: success 0.65^n or 0.4^n per flask effect count; writing-table path, not tested here",
+  "notes": "WeakBindingAgent.java:7-18: extends StandardBindingAgent, 0.4^n (:10), sprite :16. Registry weakBindingAgent (ModItems:383/419). Max stack not set: 64 default. Attributes with no scenario here (no step reaches them, or the Java gives no number to check): L3: not read; L3: weak agent succeeds 0.4^n, standard 0.65^n (n = potion effects in the flask); failure (1 - rate) destroys the flask, ingredient and agent and explodes at (x, y+1, z) with power 2.0 (TEWritingTable:329-351).",
+  "scenarios": [
+    {
+      "name": "Weak Binding Agent: max stack 64 (Java default)",
+      "level": 2,
+      "covers": [
+        "Java: max stack 64 (ctor or vanilla default, not a features attribute)"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:weak_binding_agent",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:weak_binding_agent",
+            "==64"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Weak Binding Agent: sprite WeakBindingAgent",
+      "level": 2,
+      "covers": [
+        "Java: sprite WeakBindingAgent.png (registerIcons, not a features attribute)"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:weak_binding_agent"
+        },
+        {
+          "hold": "blood_rust:weak_binding_agent"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "held"
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    "L3: not read",
+    "L3: weak agent succeeds 0.4^n, standard 0.65^n (n = potion effects in the flask); failure (1 - rate) destroys the flask, ingredient and agent and explodes at (x, y+1, z) with power 2.0 (TEWritingTable:329-351)"
+  ]
+}

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature warhammers
+# ferris_weaponry: feature warhammers
 
 ## Description
 

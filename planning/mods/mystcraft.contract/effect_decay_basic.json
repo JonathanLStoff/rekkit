@@ -1,0 +1,63 @@
+{
+  "id": "effect_decay_basic",
+  "name": "effect decay basic",
+  "java": "EffectDecayBasic",
+  "scenarios": [
+    {
+      "name": "effect_decay_basic: an unstable age places decay blocks in new chunks",
+      "level": 3,
+      "covers": [
+        "on chunk populate, places decay blocks scaled by the instability score"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"dense_ores\", \"villages\", \"env_meteor\", \"env_scorch\", \"env_explosions\", \"weather_storm\", \"caves\", \"huge_trees\"]', mystcraft_seed:'3'}] 1"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-7 0 ~-7 ~7 127 ~7 minecraft:sponge replace mystcraft:unstable"
+          ],
+          "expect": "filled [1-9][0-9]* block"
+        }
+      ],
+      "partial": "populate places mystcraft:unstable with its kind (white 6, blue 3, purple 4, red 1) through the Place hook, which now sets kind from meta. The count covers any kind, so the basic kinds are not each checked."
+    }
+  ],
+  "not_observable": {}
+}

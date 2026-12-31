@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item dynamic_mace
+# blood_rust: item dynamic_mace
 
 ## Description
 

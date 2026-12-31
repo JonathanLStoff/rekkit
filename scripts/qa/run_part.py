@@ -129,6 +129,10 @@ p.add_argument("--start-pack", default="", help='start the game with a resource 
 # BINS must hold them all: native_build.sh MOD+A+B. A scenario with "with": [A] is skipped without it.
 p.add_argument("--with", dest="others", default="", help="other mods to load beside MOD, comma-separated; none of their steps run")
 a = p.parse_args()
+if a.bins.is_file():
+    a.bins = Path(a.bins.read_text(encoding="utf-8").strip())
+if not a.dry and not (a.bins / f"horizon-client{h.EXE}").is_file():
+    p.error(f"{a.bins}: no horizon-client in it (give the build folder, or the bins file that names it)")
 m = re.fullmatch(r"(\d+)/(\d+)", a.part)
 k, n = map(int, m.groups()) if m else (0, 0)
 if not 1 <= k <= n:
@@ -183,8 +187,16 @@ def part(spec, plot_index=0):
     if a.only:
         groups = [g for g in groups if re.search(a.only, json.dumps([g[0].get("scenario"), g[0].get("for"), g[0].get("block")]))]
     if a.headless or a.drawn:
-        pixels = re.compile(r'click[-_](at|slot)|c_click_slot|photo_check|"key", "|"type", "|"cmd": "ui"|"ui"')
-        groups = [g for g in groups if bool(pixels.search(json.dumps(g))) == a.drawn]
+        pixels = re.compile(r'click[-_](at|slot)|c_click_slot|photo_check|"key", "|"type", "|"cmd": "ui"|"ui"|"photo')
+        kept = [g for g in groups if bool(pixels.search(json.dumps(g))) == a.drawn]
+        if a.only and len(kept) < len(groups):
+            dropped = [g[0].get("scenario") or g[0].get("block") or "?" for g in groups if g not in kept]
+            need = "--drawn" if a.headless else "--headless"
+            mode_flag = "--headless" if a.headless else "--drawn"
+            print(f"[WARN] {mode_flag} skipped {len(dropped)} --only scenario(s) requiring {need}: {', '.join(str(x) for x in dropped)}")
+        groups = kept
+    if a.only and not groups:
+        raise h.HarnessError(f"nothing played: no scenario matches --only {a.only!r} in this mode, so this run proves nothing")
     mine = groups[k - 1::n]
     print(f"{len(mine)} of {len(groups)} groups, {sum(map(len, mine))} steps")
     for g in mine:
@@ -272,6 +284,9 @@ def strict(self, *words, timeout=120):
         seen.append(call(self, "command", f"tick rate {a.rate}", timeout=60))
         print(seen[2][1])
     tick_command(self, words)
+    # Escape with no screen open brings up the pause menu, and a paused single-player game stops ticking.
+    if [str(w).lower() for w in words[:2]] == ["key", "escape"] and call(self, "screen", timeout=60)[1].get("screen") == "playing":
+        return 0, {"ok": True, "skipped": "no screen open"}
     if a.headless and words[0] == "screenshot":
         return 0, {"ok": True, "skipped": "headless"}
     # The clock below answers in chat: the checks that read it see past those lines.
@@ -284,18 +299,23 @@ def strict(self, *words, timeout=120):
         return code, r
     # The harness's wait counts the client's ticks; a busy machine's server falls behind them.
     if words[0] == "wait" and int(words[1]) >= 4 and not own["frozen"] and (t0 := clock(self)) is not None:
-        now = t0
+        now, moved = t0, time.time()
         for _ in range(200):
             left = int(words[1]) - (now - t0)
             if left <= 0:
                 break
+            # A paused game (an Escape with no screen open) answers but never ticks: 200 waits of 60 s held a slot for hours.
+            if time.time() - moved > 120:
+                hung(words)
             # The client's wait runs at 20 a second above the server's rate: scaled, so a fast clock is not overshot.
             # Below 20 the client slows down with the server, so a slow clock is not scaled (it overshot 4x at rate 5).
             # In pieces of 40 s: a wait past the time limit goes on in the game and the next one finds it busy.
             call(self, "wait", min(800, max(1, left * 20 // max(20, rate_now()))), timeout=60)
-            now = clock(self)
+            was, now = now, clock(self)
             if now is None:
                 hung(words)
+            if now != was:
+                moved = time.time()
         with open(QA_OUT / f"trace_{a.name or k}.jsonl", "a", encoding="utf-8") as t:
             t.write(json.dumps([seen[0], [str(w) for w in words], {"ok": True, "server_ticks": now - t0}, round(time.time() - began, 2)]) + "\n")
         return 0, {"ok": True, "server_ticks": now - t0}
@@ -359,4 +379,8 @@ if a.start_pack:
     os.environ["REKKIT_START_PACK"] = a.start_pack
 out = h.run_live_session(f"part_{a.name or k}", [spec, *others], a.bins.resolve(), res, Args)
 (QA_OUT / f"part_{a.name or k}.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
-print(out.get("status"), len(out.get("errors", [])), "errors")
+errs = out.get("errors", [])
+print(out.get("status"), len(errs), "errors")
+if out.get("status") != "passed":
+    launch_err = any((e.get("stage") == "0_launch" if isinstance(e, dict) else "0_launch" in str(e)) for e in errs)
+    raise SystemExit(2 if launch_err else 1)

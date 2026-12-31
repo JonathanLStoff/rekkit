@@ -575,16 +575,31 @@ def validate_registrations(mod_dir: Path) -> None:
                   f"\"attributes\", so give it the same values")
 
 
-def invisible_lines(source: str) -> list[tuple[int, str]]:
-    """The tooltip lines pushed with a colour whose top byte, its opacity, is 0: (line number, colour as written)."""
-    source = re.sub(r"//[^\r\n]*", "", source)
-    clear = {name for name, value in re.findall(r"\bconst (\w+): u32 = 0x([0-9A-Fa-f_]+);", source)
-             if int(value, 16) >> 24 == 0}
+TOOLTIP_CODE = re.compile(r"TooltipEvent<|\blines\s*\.\s*(?:push|extend|insert)\(")
+
+
+def invisible_lines(hooks_src: Path) -> list[tuple[Path, int, str]]:
+    """The tooltip lines a mod draws in a colour whose top byte, its opacity, is 0: (file, line number, colour as written).
+    Looks at every function that takes the tooltip event or adds to `lines`, whatever helper or closure passes the colour
+    on, and follows a constant to the file that sets it."""
+    sources = {p: re.sub(r"//[^\r\n]*", "", p.read_text(encoding="utf-8")) for p in sorted(hooks_src.rglob("*.rs"))}
+    own = {p: {n: int(v, 16) for n, v in re.findall(r"\bconst (\w+): u32 = (0x[0-9A-Fa-f_]+);", s)} for p, s in sources.items()}
     found = []
-    for push in re.finditer(r"\blines\s*\.\s*(?:push|extend|insert)\([^;]*;", source):
-        for word in re.finditer(r"\b0x[0-9A-Fa-f_]+\b|\b[A-Z][A-Z0-9_]*\b", push[0]):
-            if word[0] in clear or word[0].startswith("0x") and int(word[0], 16) >> 24 == 0:
-                found.append((source.count("\n", 0, push.start() + word.start()) + 1, word[0]))
+    for path, source in sources.items():
+        starts = [m.start() for m in re.finditer(r"(?m)^\s*(?:pub(?:\([^)]*\))?\s+)?(?:const\s+)?fn \w+", source)] + [len(source)]
+        for start, end in zip(starts, starts[1:]):
+            body = source[start:end]
+            if not TOOLTIP_CODE.search(body) or "(Text, u32)" not in body and "TooltipEvent<" not in body and "Text::" not in body:
+                continue
+            for word in re.finditer(r"\b0x[0-9A-Fa-f_]{6,}\b|\b(?:(\w+)::)?([A-Z][A-Z0-9_]*)\b", body):
+                if word[0].startswith("0x"):
+                    colour = int(word[0], 16)
+                elif word[1]:
+                    colour = next((c[word[2]] for p, c in own.items() if p.stem == word[1] and word[2] in c), None)
+                else:
+                    colour = own[path].get(word[2])
+                if colour is not None and colour >> 24 == 0:
+                    found.append((path, source.count("\n", 0, start + word.start()) + 1, word[0]))
     return found
 
 
@@ -793,10 +808,10 @@ def process_mod(mod_dir: Path, pack: bool) -> None:
 
     if (mod_dir / "hooks" / "src").is_dir():
         validate_registrations(mod_dir)
-        for path in sorted((mod_dir / "hooks" / "src").rglob("*.rs")):
-            for line, colour in invisible_lines(path.read_text(encoding="utf-8")):
-                print(f"[WARN] {path}:{line}: a tooltip line in {colour} is invisible: the top byte is its opacity, "
-                      f"so an opaque grey is 0xFFAA_AAAA")
+        if unseen := invisible_lines(mod_dir / "hooks" / "src"):
+            raise ValidationError("a tooltip line is drawn see-through, so no player sees it (the top byte is its opacity and "
+                                  "the rest is blue, green, red: an opaque grey is 0xFFAA_AAAA, yellow 0xFF55_FFFF): "
+                                  + "; ".join(f"{path}:{line} in {colour}" for path, line, colour in unseen))
 
     if not (cargo_version == content_manifest["version"] == native_manifest["version"]):
         raise ValidationError(

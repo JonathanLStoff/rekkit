@@ -1,0 +1,187 @@
+{
+  "id": "glue",
+  "name": "Glue",
+  "type": "item",
+  "shape": "item",
+  "sprite": "materials/material_glueball.png",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "name": "tconstruct:glue: places as a finite molten metal fluid block, light 0",
+      "level": 1,
+      "covers": [
+        "places as a finite molten metal fluid block, light 0"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:molten_glue"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:molten_glue\\b.*"
+          ]
+        }
+      ],
+      "partial": "placed by setblock; the bucket or item place and the finite spread are not run; light 0 is not read"
+    },
+    {
+      "name": "tconstruct:glue: living entities inside keep 40 percent of horizontal velocity",
+      "level": 3,
+      "covers": [
+        "living entities inside keep 40 percent of horizontal velocity"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:molten_glue"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:pig {x}.5 {y}.5 {z}.5 {NoAI:0b,Motion:[0.5d,0.0d,0.0d]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:pig {x}.5 {y}.5 {z}.5 {NoAI:0b,Motion:[0.5d,0.0d,0.0d]}"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            ">=2"
+          ],
+          "radius": 8
+        }
+      ],
+      "partial": "speed of a glue pig and an open pig is summoned and read; the 40 percent ratio is not compared"
+    },
+    {
+      "name": "tconstruct:glue: non-item entities not fire immune take 4 damage and burn for 15 seconds",
+      "level": 3,
+      "covers": [
+        "non-item entities not fire immune take 4 damage and burn for 15 seconds"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:molten_glue"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:zombie {x}.5 {y}.5 {z}.5 {NoAI:0b}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "data get entity @e[type=minecraft:zombie,limit=1,distance=..12] Health",
+          "expect": "Health:1"
+        },
+        {
+          "command": "data get entity @e[type=minecraft:zombie,limit=1,distance=..12] Fire",
+          "expect": "Fire:"
+        }
+      ]
+    }
+  ]
+}

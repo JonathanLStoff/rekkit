@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness proximity_detector
+# rustbm: harness proximity_detector
 
 ## Description
 

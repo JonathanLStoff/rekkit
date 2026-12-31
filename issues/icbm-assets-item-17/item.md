@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item contagious_minecart
+# rustbm: assets for item contagious_minecart
 
 ## Description
 

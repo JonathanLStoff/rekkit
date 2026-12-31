@@ -81,6 +81,7 @@ In a contract file, `scenarios` is a list like the one above (its `for` defaults
 - **worldgen**: every feature, structure and template the mod ships is placed by the harness and its mod blocks found; the outline's `features` name how it generates (ores in stone, rubber trees in swamps) so a scenario can `place` it and `expect_blocks`.
 - **multiblocks** (`"multiblocks": [...]`, in the outline or a block's contract file): every structure the original checks for — a multiblock machine, an altar, a ritual of chalk or placed items, a summoning (the wither's T), a powered network (a solar panel through wire into a machine) — as its `build` (layers and key), its `trigger`, and what it does when `formed`, when `broken` and when `incomplete` (one block missing), in each of its `rotations`. Take the pattern from the original's structure check (the class that scans the blocks), never from the port. Format: `planning/harness.md`, *Multiblocks, rituals and networks*.
 - **Not a second copy.** An item or block Minecraft 26.4.1 already has (copper ingot, copper ore and block, raw copper, nuggets, amethyst, paper) is not ported: recipes, loot tables and tags use `minecraft:<id>` (or a `c:` tag). Nor one another ported mod owns (tin ingot): mark it `"shared_with": "<mod>"` and use that mod's id or a `c:` tag. `make contract-check` fails on both; when it really is a different thing with the same name (RedPower's basalt is not vanilla's), say why: `"not_vanilla": "why"` / `"not_shared": "why"`.
+- **ports, tanks, structures:** a block whose sides differ declares `"ports"`; one that holds a fluid and has a screen, `"gui": {"tanks": [[x, y, w, h]]}`; one that belongs to a structure, a `"multiblocks"` entry or `"not_multiblock": "why"`. Format: `planning/harness.md`, *What a player must see*. `make contract-check` refuses a block without them.
 - **scenarios**: one at least for every outlined attribute (`covers`), and for every machine, generator, tool, armor piece, entity and item that does something a player sees: what goes in, how long, and what the player can read or measure afterwards. Write the expectation from the original's numbers and messages, never from the port. Every step kind is in `planning/harness.md` (*Scenario steps*): world (`setblock`, `command`, `wait`, `place`, `reload_chunk`), player (`give`, `hold`, `equip`, `use`, `use_item`, `interact`, `key`, `tp`, `look`), entities (`summon`, `attack`, `interact_entity`), containers and menus (`insert`, `click_slot`), measurements kept with `"save": "<name>"` (`damage`, `fall`, `jump_height`, `walk_speed`, `attribute`, `state`, `blocks`, `ctl`, `command`), and checks (`expect_message`, `expect_block`, `expect_data`, `expect_value` (`"$boots >= $bare * 2"`), `expect_item`, `expect_entity`, `expect_container`, `expect_slot`, `expect_blocks`, `expect_effect`, `ctl` + `expect`). Compare against the same measurement without the item (bare, then equipped), so the test holds whatever the base values are. Before writing or correcting one, read *What makes a scenario fail by itself* in the same file.
 
 ## Test levels
@@ -97,7 +98,15 @@ Every attribute has a level, and a scenario of that level must pass (`"level"` o
 | 6 Automation & sides | hoppers and tubes insert and extract through the original's sided access | a scenario for each sided block |
 | 7 All mods together | the all-mods harness phase: no conflicts with other mods | `make e2e-all-mods` |
 
-Scenario steps beyond the ones above: `{"ctl": ["inventory"], "expect": "\"damage\": 1"}` runs any horizon-ctl command (`{x}` `{y}` `{z}` in its words become the scenario's position, `"at"` offsets it) and matches its JSON reply; `{"reload_chunk": true}` saves, drops and reloads the patch's chunk.
+Scenario steps beyond the ones above: `{"ctl": ["inventory"], "expect": "\"damage\": 1"}` runs any horizon-ctl command (`{x}` `{y}` `{z}` in its words become the scenario's position, `"at"` offsets it) and matches its JSON reply; `{"reload_chunk": true}` saves, drops and reloads the patch's chunk. `{"expect_tooltip": {"slot": 0, "lines": 2, "text": ["EMC: 864"]}}` points at a slot of the open screen, reads the tooltip off the screenshot, and wants that many readable lines (the item's name included) and each text in one of them; every item whose tooltip the mod adds to needs one.
+
+## Combinations, dimensions and numbers
+
+- An expected number comes from the original's rules, never from running or reading our code: a copied number passes for as long as it is wrong.
+- What a player can combine (materials, wand parts, pages) is played with `rows`, every value in every place at least once.
+- What spans dimensions says which one it is in with `expect_dimension`, and checks that the others did not change.
+- An item the original gives in creative only says `"creative_only": "why"` in its contract.
+- Every system in the features file has a level-4 scenario that uses it as a player does.
 
 ## Tickets
 

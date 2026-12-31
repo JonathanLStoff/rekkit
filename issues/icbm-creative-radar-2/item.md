@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative radar_gun
+# rustbm: creative radar_gun
 
 ## Description
 

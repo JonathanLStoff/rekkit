@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Lua programs: console, console_OLD and the three dashboards
+# ccrustsensors: Lua programs: console, console_OLD and the three dashboards
 
 Our own Lua: the originals have no licence (Q1), so write from the spec and copy no line. Lua 5.1 with only what ComputerCraft 1.3 has. Screens of 51 x 19 at the rows and columns the spec gives. Without a controller, sensor or target a program says so in one line and ends. block_entities-controller-peripheral compiles these files in, so this ticket comes before it. Done: every file parses as Lua 5.1; the scenarios of lua_files.json pass once the controller mounts them.
 

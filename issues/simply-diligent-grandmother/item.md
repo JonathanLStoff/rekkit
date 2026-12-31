@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative weak_activation_crystal
+# blood_rust: creative weak_activation_crystal
 
 ## Description
 

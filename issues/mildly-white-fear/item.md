@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item potentia
+# blood_rust: item potentia
 
 ## Description
 

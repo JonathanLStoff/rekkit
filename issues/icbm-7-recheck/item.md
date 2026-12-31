@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@icbm-4-check', '@icbm-6-new']
 ---
 
-# icbm: 7 Recheck
+# rustbm: 7 Recheck
 
 ## Description
 

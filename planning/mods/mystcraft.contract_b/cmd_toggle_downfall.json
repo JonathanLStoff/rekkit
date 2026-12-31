@@ -1,0 +1,50 @@
+{
+  "id": "cmd_toggle_downfall",
+  "name": "Command myst-toggledownfall: rain on or off per dimension",
+  "java": "CommandToggleDownfall",
+  "version": "0.10.1.00",
+  "command": "myst-toggledownfall",
+  "usage": "/myst-toggledownfall [dimension]",
+  "permission_level": 2,
+  "arguments": [
+    {"name": "dimension", "type": "dimension id", "optional": true, "default": "the sender's dimension"}
+  ],
+  "attributes": [
+    "the rain of the dimension is toggled: rain on when it is clear, rain off when it rains",
+    "the reply names the new state, as 'Rain on in <dimension>.' or 'Rain off in <dimension>.'",
+    "no dimension and no player sender gives the error 'No loaded dimension to change the weather of.'"
+  ],
+  "scenarios": [
+    {
+      "name": "myst-toggledownfall: two uses in a row start then stop the rain of the overworld",
+      "level": 3,
+      "for": ["cmd_toggle_downfall"],
+      "covers": [
+        "the rain of the dimension is toggled: rain on when it is clear, rain off when it rains",
+        "the reply names the new state, as 'Rain on in <dimension>.' or 'Rain off in <dimension>.'"
+      ],
+      "partial": "the rain state is not read back by a query (vanilla has none); the replies are checked for the flip only",
+      "steps": [
+        {"command": "gamemode survival"},
+        {"command": "weather clear"},
+        {"wait": 5},
+        {"ctl": ["command", "myst-toggledownfall minecraft:overworld"], "expect": "Rain on in minecraft:overworld\\."},
+        {"wait": 5},
+        {"ctl": ["command", "myst-toggledownfall minecraft:overworld"], "expect": "Rain off in minecraft:overworld\\."},
+        {"command": "gamemode creative"},
+        {"command": "execute in minecraft:overworld run tp @s 8 120 8"}
+      ]
+    },
+    {
+      "name": "myst-toggledownfall: with no dimension from the console the command is refused",
+      "level": 3,
+      "for": ["cmd_toggle_downfall"],
+      "covers": [
+        "no dimension and no player sender gives the error 'No loaded dimension to change the weather of.'"
+      ],
+      "steps": [
+        {"ctl": ["command", "myst-toggledownfall"], "expect": "No loaded dimension to change the weather of\\."}
+      ]
+    }
+  ]
+}

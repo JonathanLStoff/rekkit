@@ -1,0 +1,287 @@
+{
+  "id": "smeltery_brick",
+  "name": "Smeltery Brick",
+  "type": "block",
+  "java": "BlockSmelteryBrick (meta 0 plain, meta 2 structure brick)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "blocks/searedbrick.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": null,
+  "sound": "stone",
+  "attributes": [
+    "L1: places as a full smeltery brick block",
+    "L3: a brick at metadata 2 or higher counts as a bottom brick of the smeltery structure",
+    "L2: breaking drops itself"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:smeltery_brick: places as a full smeltery brick block",
+      "level": 1,
+      "covers": [
+        "places as a full smeltery brick block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:smeltery_brick"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:smeltery_brick\\b.*"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_brick: a meta 2 brick on the bottom ring counts as a smeltery bottom brick",
+      "level": 3,
+      "covers": [
+        "a brick at metadata 2 or higher counts as a bottom brick of the smeltery structure"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~0 ~1 ~1 ~2 tconstruct:smeltery_brick[variant=smeltery]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~2 ~0 ~1 ~2 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~3 ~0 ~1 ~3 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~2 ~1 ~0 ~2 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:smeltery_controller[facing=south]"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "formed\\W+true\\b"
+          ]
+        }
+      ],
+      "area": [
+        5,
+        5
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_brick: breaking a roof brick drops the brick",
+      "level": 2,
+      "covers": [
+        "breaking drops itself"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~0 ~1 ~1 ~2 tconstruct:smeltery_brick[variant=smeltery]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~2 ~0 ~1 ~2 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~3 ~0 ~1 ~3 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~2 ~1 ~0 ~2 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:smeltery_controller[facing=south]"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "break": [
+            -1,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            -1,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:smeltery_brick",
+            ">=1"
+          ]
+        }
+      ],
+      "area": [
+        5,
+        5
+      ]
+    }
+  ],
+  "multiblocks": [
+    {
+      "name": "smeltery: 3 by 3 floor, walls and roof of brick with the controller on the floor ring",
+      "covers": [
+        "a closed brick rectangle on a bottom layer of brick forms the smeltery; an open one stays inactive"
+      ],
+      "rotations": [
+        0,
+        90
+      ],
+      "build": {
+        "layers": [
+          [
+            "BCB",
+            "BBB",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "B B",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "BBB",
+            "BBB"
+          ]
+        ],
+        "key": {
+          "B": "tconstruct:smeltery_brick[variant=smeltery]",
+          "C": {
+            "item": "tconstruct:smeltery_controller",
+            "by_player": true
+          }
+        },
+        "player": "last"
+      },
+      "formed": [
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "formed\\W+true\\b"
+          ]
+        }
+      ],
+      "incomplete": [
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "formed\\W+false\\b"
+          ]
+        }
+      ]
+    }
+  ]
+}

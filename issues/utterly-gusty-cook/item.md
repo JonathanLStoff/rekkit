@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item paradigm_plate
+# blood_rust: item paradigm_plate
 
 ## Description
 

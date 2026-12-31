@@ -6,6 +6,6 @@ status: open
 priority: normal
 ---
 
-# icbm: confirm the defuser click on a missile should only charge 2000 J
+# rustbm: confirm the defuser click on a missile should only charge 2000 J
 
 planning/mods/icbm.md says missiles are not defused, only charged.

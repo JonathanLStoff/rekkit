@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@icbm-9-package']
 ---
 
-# icbm: 10 Human
+# rustbm: 10 Human
 
 ## Description
 

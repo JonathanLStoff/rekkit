@@ -15,9 +15,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Contracts (A): spears
+# ferris_weaponry: Contracts (A): spears
 
-Write balkons_weaponmod.contract/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. The file has the item's fields (sprite, stack, durability, use, held) from the Java already: keep them and add the scenarios. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. Throw: the hand is empty, one balkons_weaponmod:spear entity near. The flying spear itself is in the entities part's spear.json: do not test its hit again. Done: every outline attribute these ids have as items and features has a scenario at its level.
+Write ferris_weaponry.contract/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. The file has the item's fields (sprite, stack, durability, use, held) from the Java already: keep them and add the scenarios. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. Throw: the hand is empty, one ferris_weaponry:spear entity near. The flying spear itself is in the entities part's spear.json: do not test its hit again. Done: every outline attribute these ids have as items and features has a scenario at its level.
 
 Size: ~90k tokens.
 Covers: wooden_spear, stone_spear, iron_spear, diamond_spear, golden_spear, spears

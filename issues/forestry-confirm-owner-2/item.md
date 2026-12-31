@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: confirm owner of peat items between engines and trees slices
+# forustry: confirm owner of peat items between engines and trees slices
 
 peat and bituminous_peat are listed in the engines slice as fuel and may also belong to the trees slice.

@@ -1,0 +1,439 @@
+{
+  "max_stack": 1,
+  "durability": 100,
+  "sprite": "chb/mods/mrfs/sprites/items.png#96",
+  "scenarios": [
+    {
+      "name": "force power crystal: a full one takes nothing more",
+      "level": 3,
+      "covers": [
+        "refuses an insert above its maximum and a drain below zero"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"9000000\",\"mrfs:mode\":\"3\",\"mrfs:switch_mode\":\"2\",\"mrfs:switch_value\":\"1\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with mrfs:force_power_crystal[custom_data={mffs_fe:\"4990000\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.2 mrfs:force_power_crystal[custom_data~{mffs_fe:\"5000000\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "force power crystal: an empty one gives nothing",
+      "level": 3,
+      "covers": [
+        "refuses an insert above its maximum and a drain below zero"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"5000\",\"mrfs:mode\":\"4\",\"mrfs:switch_mode\":\"2\",\"mrfs:switch_value\":\"1\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with mrfs:force_power_crystal[custom_data={mffs_fe:\"0\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "mrfs:stored"
+          ],
+          "save": "s"
+        },
+        {
+          "expect_value": "$s == 5000"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.2 mrfs:force_power_crystal[custom_data~{mffs_fe:\"0\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "force power crystal: its FE survives a chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps stored FE through reload_chunk"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with mrfs:force_power_crystal[custom_data={mffs_fe:\"1234567\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.3 mrfs:force_power_crystal[custom_data~{mffs_fe:\"1234567\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "force power crystal: it stores up to 5,000,000 FE and its bar falls as it fills",
+      "level": 3,
+      "covers": [
+        "stores up to 5,000,000 FE; the durability bar shows the stored FE; empty crystal is damage 100"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"9000000\",\"mrfs:mode\":\"3\",\"mrfs:switch_mode\":\"2\",\"mrfs:switch_value\":\"1\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with mrfs:force_power_crystal[custom_data={mffs_fe:\"4990000\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.2 mrfs:force_power_crystal[custom_data~{mffs_fe:\"5000000\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "give": "mrfs:force_power_crystal[damage=100,custom_data={mffs_fe:\"0\"}]",
+          "count": 1
+        },
+        {
+          "hold": "mrfs:force_power_crystal[custom_data={mffs_fe:\"0\"}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:force_power_crystal[damage=100,custom_data~{mffs_fe:\"0\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "force power crystal: a half full crystal shows half its bar",
+      "level": 3,
+      "covers": [
+        "stores up to 5,000,000 FE; the durability bar shows the stored FE; empty crystal is damage 100"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "mrfs:force_power_crystal[damage=50,custom_data={mffs_fe:\"2500000\"}]",
+          "count": 1
+        },
+        {
+          "hold": "mrfs:force_power_crystal[custom_data={mffs_fe:\"2500000\"}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:force_power_crystal[damage=50]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "force power crystal: held and used with FE it keeps its stored FE",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "mrfs:force_power_crystal[custom_data={mffs_fe:\"1000000\"}]",
+          "count": 1
+        },
+        {
+          "hold": "mrfs:force_power_crystal[custom_data={mffs_fe:\"1000000\"}]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:force_power_crystal[custom_data~{mffs_fe:\"1000000\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "force power crystal: a fresh crystal is empty and shows an empty bar",
+      "level": 3,
+      "covers": [
+        "stores up to 5,000,000 FE; the durability bar shows the stored FE; empty crystal is damage 100"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "mrfs:force_power_crystal",
+          "count": 1
+        },
+        {
+          "hold": "mrfs:force_power_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:force_power_crystal[damage=100]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

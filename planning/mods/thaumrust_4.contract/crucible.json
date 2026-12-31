@@ -1,0 +1,257 @@
+{
+  "id": "crucible",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    12,
+    16
+  ],
+  "facing": "none",
+  "faces": {
+    "crucible": "block/crucible.png",
+    "particle": "block/crucible.png"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "looks: devices",
+      "for": [
+        "crucible"
+      ],
+      "level": 2,
+      "covers": [
+        "looks: devices"
+      ],
+      "steps": [
+        {
+          "command": "time set day"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~8 ~ ~2 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~1 ~-2 ~8 ~6 ~2 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            2,
+            1,
+            -4
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_4:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "thaumrust_4:arcane_worktable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "thaumrust_4:research_table"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "thaumrust_4:aura_node"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "thaumrust_4:air_crystal_cluster"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "devices"
+        },
+        {
+          "expect_photo": {
+            "name": "devices",
+            "no_magenta": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "crucible: coal becomes alumentum only for someone who researched it",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "thaumcraft research @s reset"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:magma_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_4:crucible{Crucible:'{\"water\":1000,\"heat\":200,\"counter\":0,\"aspects\":[[\"potentia\",3],[\"ignis\",3],[\"perditio\",3]]}'}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Changed the block"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1.6,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:coal\",count:1},Motion:[0.0,0.0,0.0]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"minecraft:coal\"}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"thaumrust_4:alumentum\"}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "thaumcraft research @s all"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:magma_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_4:crucible{Crucible:'{\"water\":1000,\"heat\":200,\"counter\":0,\"aspects\":[[\"potentia\",3],[\"ignis\",3],[\"perditio\",3]]}'}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Changed the block"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1.6,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:coal\",count:1},Motion:[0.0,0.0,0.0]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"minecraft:coal\"}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"thaumrust_4:alumentum\"}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "water\\\\*\":950"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..8]"
+        },
+        {
+          "command": "thaumcraft research @s reset"
+        }
+      ]
+    }
+  ]
+}

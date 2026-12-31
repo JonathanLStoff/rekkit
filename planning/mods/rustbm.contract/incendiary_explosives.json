@@ -1,0 +1,1950 @@
+{
+  "id": "incendiary_explosives",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "bottom": "rustbm/textures/blocks.png#22",
+    "top": "rustbm/textures/blocks.png#23",
+    "side": "rustbm/textures/blocks.png#24"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "incendiary_explosives: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+      "for": [
+        "incendiary_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face"
+      ],
+      "area": [
+        34,
+        34
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "incendiary_explosives: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+      "for": [
+        "incendiary_explosives"
+      ],
+      "level": 2,
+      "covers": [
+        "item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look"
+      ],
+      "area": [
+        34,
+        34
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:incendiary_explosives",
+          "count": 2
+        },
+        {
+          "tp": [
+            1,
+            1,
+            5
+          ]
+        },
+        {
+          "use": "rustbm:incendiary_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+south"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "use": "rustbm:incendiary_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+east"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "incendiary_explosives: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+      "for": [
+        "incendiary_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops"
+      ],
+      "area": [
+        34,
+        34
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives"
+          ]
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:incendiary_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "incendiary_explosives: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+      "for": [
+        "incendiary_explosives"
+      ],
+      "level": 4,
+      "covers": [
+        "interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5"
+      ],
+      "area": [
+        34,
+        34
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "incendiary_explosives: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+      "for": [
+        "incendiary_explosives"
+      ],
+      "level": 5,
+      "covers": [
+        "persistence: explosive id saved as tile entity explosiveID; facing kept as metadata"
+      ],
+      "area": [
+        34,
+        34
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:incendiary_explosives",
+          "count": 1
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "use": "rustbm:incendiary_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "incendiary_explosives: automation and sides: no inventory or energy; redstone input primes it on any face",
+      "for": [
+        "incendiary_explosives"
+      ],
+      "level": 6,
+      "covers": [
+        "automation and sides: no inventory or energy; redstone input primes it on any face"
+      ],
+      "area": [
+        34,
+        34
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives"
+          ]
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:incendiary_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "incendiary_explosives: automation and sides: no inventory or energy; redstone input primes it on any face",
+      "for": [
+        "incendiary_explosives"
+      ],
+      "level": 6,
+      "covers": [
+        "automation and sides: no inventory or energy; redstone input primes it on any face"
+      ],
+      "area": [
+        34,
+        34
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives"
+          ]
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:incendiary_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "incendiary_explosives: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead; a disabled kind (config) does not spawn",
+      "for": [
+        "incendiary_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead; a disabled kind (config) does not spawn"
+      ],
+      "area": [
+        34,
+        34
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:incendiary_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:incendiary_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} incendiary_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:incendiary_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:incendiary_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} incendiary_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:incendiary_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:incendiary_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "incendiary_explosives: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+      "for": [
+        "incendiary_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead"
+      ],
+      "area": [
+        34,
+        34
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:incendiary_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:incendiary_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} incendiary_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:incendiary_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:incendiary_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} incendiary_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:incendiary_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:incendiary_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "incendiary_explosives: placed from incendiary_explosives (BZhaDan ctor, base texture 16)",
+      "for": [
+        "incendiary_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placed from incendiary_explosives (BZhaDan ctor, base texture 16)"
+      ],
+      "area": [
+        34,
+        34
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "incendiary_explosives: a lit explosive of kind incendiary runs the blast (explosion slice)",
+      "for": [
+        "incendiary_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "a lit explosive of kind incendiary runs the blast (explosion slice)"
+      ],
+      "area": [
+        34,
+        34
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 130
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -2,
+            1,
+            -2,
+            4,
+            3,
+            4,
+            "minecraft:fire",
+            ">=1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:incendiary_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "for": [
+        "incendiary_explosives"
+      ],
+      "name": "incendiary_explosives: payload of incendiary_missile, incendiary_grenade and incendiary_minecart",
+      "level": 4,
+      "covers": [
+        "payload of incendiary_missile, incendiary_grenade and incendiary_minecart"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustbm:missile_module"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with rustbm:incendiary_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:incendiary_missile",
+            "==1"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:string"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with rustbm:incendiary_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:incendiary_grenade",
+            "==1"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustbm:incendiary_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:minecart"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:incendiary_minecart",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "incendiary_explosives: placed from incendiary_explosives (BZhaDan ctor, base texture 16)",
+      "for": [
+        "incendiary_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placed from incendiary_explosives (BZhaDan ctor, base texture 16)"
+      ],
+      "area": [
+        34,
+        34
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "incendiary_explosives: a lit explosive of kind incendiary runs the blast (explosion slice)",
+      "for": [
+        "incendiary_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "a lit explosive of kind incendiary runs the blast (explosion slice)"
+      ],
+      "area": [
+        34,
+        34
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 130
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            "rustbm:incendiary_explosives",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -2,
+            1,
+            -2,
+            4,
+            3,
+            4,
+            "minecraft:fire",
+            ">=1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:incendiary_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "for": [
+        "incendiary_explosives"
+      ],
+      "name": "incendiary_explosives: payload of incendiary_missile, incendiary_grenade and incendiary_minecart",
+      "level": 4,
+      "covers": [
+        "payload of incendiary_missile, incendiary_grenade and incendiary_minecart"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustbm:missile_module"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with rustbm:incendiary_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:incendiary_missile",
+            "==1"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:string"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with rustbm:incendiary_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:incendiary_grenade",
+            "==1"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustbm:incendiary_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:minecart"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:incendiary_minecart",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "incendiary_explosives: a fuse of 100 ticks, then fire on the floor and near ice gone; stone and ice 31 blocks off stay",
+      "for": [
+        "incendiary_explosives"
+      ],
+      "level": 3,
+      "covers": [],
+      "area": [
+        34,
+        34
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~16 ~ ~16 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            12,
+            1,
+            8,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "setblock": [
+            12,
+            1,
+            9,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "setblock": [
+            12,
+            2,
+            8,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "setblock": [
+            12,
+            2,
+            9,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "setblock": [
+            13,
+            1,
+            8,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "setblock": [
+            13,
+            1,
+            9,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "setblock": [
+            13,
+            2,
+            8,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "setblock": [
+            13,
+            2,
+            9,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "setblock": [
+            30,
+            1,
+            30,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            1,
+            8,
+            "rustbm:incendiary_explosives"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            2,
+            8,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==1"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            3,
+            13,
+            1,
+            13,
+            "minecraft:fire",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            12,
+            1,
+            8,
+            13,
+            2,
+            9,
+            "minecraft:ice",
+            "==8"
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            3,
+            13,
+            1,
+            13,
+            "minecraft:fire",
+            ">=40"
+          ]
+        },
+        {
+          "expect_blocks": [
+            12,
+            1,
+            8,
+            13,
+            2,
+            9,
+            "minecraft:ice",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            16,
+            0,
+            16,
+            "minecraft:stone",
+            "==289"
+          ]
+        },
+        {
+          "expect_blocks": [
+            30,
+            1,
+            30,
+            30,
+            1,
+            30,
+            "minecraft:ice",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,440 @@
+{
+  "id": "link_options_flags",
+  "name": "Link options: flags, properties, spawn and momentum",
+  "java": "LinkOptions, LinkListenerBasic#isLinkPermitted, LinkListenerBasic#handleMomentum",
+  "attributes": [
+    "L4: Intra Linking allows a link to the same dimension",
+    "L4: Disarm keeps mobs and link books behind",
+    "L4: Maintain Momentum keeps horizontal velocity rotated by spawn yaw"
+  ],
+  "scenarios": [
+    {
+      "name": "link options: without Intra Linking a same-dimension walk-in is refused and the player stays",
+      "level": 4,
+      "covers": [
+        "Intra Linking allows a link to the same dimension"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[{x},{y},{z}],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ 0 0"
+          ],
+          "at": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "w",
+          "action": "down"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "key": "w",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_message": "This book links only to another dimension\\."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~0.5 ~ ~0.5 unless entity @s[distance=..1.5]"
+          ],
+          "expect": "Test passed",
+          "at": [
+            5,
+            1,
+            0
+          ]
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ],
+      "partial": "the positive side (a same-dimension link that goes through) is the walking scenario in linkportal"
+    },
+    {
+      "name": "link options: Disarm keeps a summoned item on the portal side",
+      "level": 4,
+      "covers": [
+        "Disarm keeps mobs and link books behind"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[{x},{y},{z}],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":true,\"disarm\":true,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~ ~-4 ~ unless entity @e[type=minecraft:item,dx=1,dy=10,dz=1]"
+          ],
+          "expect": "Test passed",
+          "at": [
+            5,
+            1,
+            0
+          ]
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ]
+    },
+    {
+      "name": "link options: Maintain Momentum with spawn yaw 90 sends a +z item along +x",
+      "level": 4,
+      "covers": [
+        "Maintain Momentum keeps horizontal velocity rotated by spawn yaw"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[{x},{y},{z}],\"yaw\":90.0,\"generate_platform\":false,\"intra_linking\":true,\"disarm\":false,\"maintain_momentum\":true,\"op_tp\":false}'}]"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1},Motion:[0.0d,0.0d,0.5d]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~1 ~-4 ~ if entity @e[type=minecraft:item,dx=6,dy=10,dz=1]"
+          ],
+          "expect": "Test passed",
+          "at": [
+            5,
+            1,
+            0
+          ]
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ]
+    }
+  ]
+}

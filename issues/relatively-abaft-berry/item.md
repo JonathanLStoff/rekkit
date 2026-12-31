@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item ethereal_slate
+# blood_rust: item ethereal_slate
 
 ## Description
 

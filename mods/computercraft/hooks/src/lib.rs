@@ -18,6 +18,18 @@ impl mod_api::Hooks for ComputerCraft {
         glue::register(r);
     }
 
+    fn player_container_open(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerContainerOpenEvent<'_>,
+    ) {
+        rekkit_hooks::clicks::menu_opened(host, event);
+    }
+
+    fn right_click_item(&self, host: HostSide, event: &mut RightClickItemEvent<'_>) -> Flow {
+        rekkit_hooks::clicks::block_goes_first(host, event)
+    }
+
     fn server_tick(&self, host: &mut dyn ServerHost, _: &mut ServerTickEvent) {
         computers::clean(host);
     }
@@ -33,7 +45,7 @@ impl mod_api::Hooks for ComputerCraft {
 
     fn item_tooltip(&self, host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>) {
         if let Some(title) = printout::title(&event.stack.item().id(host), event.stack) {
-            event.lines.push((Text::literal(&title), 0xAA_AAAA));
+            event.lines.push((Text::literal(&title), 0xFFAA_AAAA));
         }
     }
 

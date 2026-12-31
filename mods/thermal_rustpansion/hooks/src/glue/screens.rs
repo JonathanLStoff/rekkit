@@ -141,17 +141,10 @@ pub fn px(value: u64, capacity: u64, full: f32) -> i32 {
     }
 }
 
-/// The side buttons of the item, fluid and grower screens, one per face in `Side::ALL` order. They sit
-/// in the strip above the inventory, which no machine's slots, tanks or bars reach. Ids 40-45.
 pub const SIDE_IDS: i32 = 40;
-const SIDE_RECTS: [[f32; 4]; 6] = [
-    [58.0, 71.0, 18.0, 12.0],
-    [77.0, 71.0, 18.0, 12.0],
-    [96.0, 71.0, 18.0, 12.0],
-    [115.0, 71.0, 18.0, 12.0],
-    [134.0, 71.0, 18.0, 12.0],
-    [153.0, 71.0, 18.0, 12.0],
-];
+const REDSTONE_ROW: usize = 0;
+const FIRST_SIDE_ROW: usize = 1;
+const FACES: [&str; 6] = ["Down", "Up", "North", "South", "West", "East"];
 /// Data `SIDE_AT + face` is that face's state; data `RECONFIG_AT` is 1 while the reconfig augment is in.
 pub const SIDE_AT: usize = 8;
 pub const RECONFIG_AT: usize = 14;
@@ -167,9 +160,8 @@ pub fn with_sides(mut data: Vec<i32>, sides: [usize; 6], reconfig: bool) -> Vec<
 
 /// The side button a click at `at` presses, if any.
 pub fn side_click(at: [f32; 2]) -> Option<i32> {
-    SIDE_RECTS
-        .iter()
-        .position(|&rect| inside(rect, at))
+    (0..FACES.len())
+        .find(|face| inside(tab_rect(FIRST_SIDE_ROW + face), at))
         .map(|face| SIDE_IDS + face as i32)
 }
 
@@ -180,10 +172,7 @@ pub fn side_face(id: i32) -> Option<usize> {
         .then(|| (id - SIDE_IDS) as usize)
 }
 
-/// The redstone button, left of the player inventory and above its top edge: clear of every sheet's parts.
-/// Menu button 46; cells' right clicks are ids 16-25, so it cannot be read as one.
 pub const REDSTONE_ID: i32 = 46;
-const REDSTONE_RECT: [f32; 4] = [8.0, 71.0, 48.0, 12.0];
 
 /// The data index of the redstone code: after the reconfig flag, or after a dynamo's or cell's own values.
 fn redstone_at(kind: Key) -> usize {
@@ -210,26 +199,25 @@ pub fn redstone_data(augment: bool, mode: Redstone) -> i32 {
 
 fn redstone_label(code: i32) -> &'static str {
     match code {
-        2 => "RS Low",
-        3 => "RS High",
-        _ => "RS Off",
+        2 => "Low",
+        3 => "High",
+        _ => "Off",
     }
 }
 
 /// The redstone button a click at `at` presses, if any.
 pub fn redstone_click(at: [f32; 2]) -> Option<i32> {
-    inside(REDSTONE_RECT, at).then_some(REDSTONE_ID)
+    inside(tab_rect(REDSTONE_ROW), at).then_some(REDSTONE_ID)
 }
 
-/// A side button's label: the state's number, then what the state does.
 fn side_label(states: &[SideState], state: usize) -> String {
-    let what = match states.get(state) {
-        Some(side) if side.insert && side.extract => " I/O",
-        Some(side) if side.insert => " In",
-        Some(side) if side.extract => " Out",
-        _ => "",
-    };
-    format!("{state}{what}")
+    match states.get(state) {
+        Some(side) if side.insert && side.extract => format!("I/O {state}"),
+        Some(side) if side.insert => format!("In {state}"),
+        Some(side) if side.extract => format!("Out {state}"),
+        _ if state == 0 => "Off".to_string(),
+        _ => format!("Out {state}"),
+    }
 }
 
 const PRECIPITATOR_CHOICES: &[Choice] = &[
@@ -595,20 +583,69 @@ pub fn inside(rect: [f32; 4], at: [f32; 2]) -> bool {
 /// The original's side tab, always open: the width it adds to a 176 pixel screen, and its rows of one button each.
 pub const TAB_WIDTH: f32 = 108.0;
 
-pub fn tab_rect(row: usize) -> [f32; 4] {
+pub const fn tab_rect(row: usize) -> [f32; 4] {
     [232.0, 6.0 + 18.0 * row as f32, 48.0, 16.0]
 }
 
-/// Draws the tab's rows: a label and what its button shows.
 pub fn tab(page: &mut Page, rows: &[(&str, &str)]) {
+    let rows: Vec<_> = rows
+        .iter()
+        .map(|&(label, shown)| (label, shown.to_string(), true))
+        .collect();
+    tab_rows(page, &rows);
+}
+
+fn tab_rows(page: &mut Page, rows: &[(&str, String, bool)]) {
     let height = 8.0 + 18.0 * rows.len() as f32;
     page.fill([176.0, 2.0, TAB_WIDTH, height + 2.0], 0xFF00_0000);
     page.fill([176.0, 3.0, TAB_WIDTH - 1.0, height], 0xFFC6_C6C6);
-    for (row, (label, shown)) in rows.iter().enumerate() {
+    for (row, (label, shown, pressable)) in rows.iter().enumerate() {
         let rect = tab_rect(row);
         page.text(label, [180.0, rect[1] + 4.0], LABEL);
-        page.button(rect, shown);
+        if *pressable {
+            page.button(rect, shown);
+        } else {
+            page.text(shown, [rect[0] + 4.0, rect[1] + 4.0], LOCKED);
+        }
     }
+}
+
+const LOCKED: u32 = 0x80_8080;
+
+fn tab_of(kind: Key, value: &impl Fn(usize) -> i32) -> Vec<(&'static str, String, bool)> {
+    if kind == Key::Assembler {
+        return Vec::new();
+    }
+    let code = value(redstone_at(kind));
+    let redstone = if code == 0 {
+        "None".to_string()
+    } else {
+        redstone_label(code).to_string()
+    };
+    let mut rows = vec![("Redstone", redstone, code != 0)];
+    let states = match kind {
+        Key::Dynamo(_) => return rows,
+        Key::Cell => {
+            rows.extend(FACES.into_iter().enumerate().map(|(face, name)| {
+                let mode = match value(3 + face) {
+                    1 => "Out",
+                    2 => "In",
+                    _ => "Off",
+                };
+                (name, mode.to_string(), true)
+            }));
+            return rows;
+        }
+        Key::Item(kind) => kind.spec().sides,
+        Key::Fluid(kind) => kind.spec().sides,
+        _ => &[],
+    };
+    let pressable = value(RECONFIG_AT) != 0;
+    rows.extend(FACES.into_iter().enumerate().map(|(face, name)| {
+        let state = usize::try_from(value(SIDE_AT + face)).unwrap_or(0);
+        (name, side_label(states, state), pressable)
+    }));
+    rows
 }
 
 /// A plain click on a block with a screen opens its menu; a sneaking click is left to the block.
@@ -632,13 +669,19 @@ pub fn open_on_click(
 pub fn screen(sheet: &Sheet) -> Screen {
     let mut slots = sheet.slots.to_vec();
     slots.resize(menu(slots.len()), None);
+    let tab = if sheet.kind == Key::Assembler {
+        0.0
+    } else {
+        TAB_WIDTH
+    };
     Screen {
-        width: sheet.size[0],
+        width: sheet.size[0] + tab,
         height: sheet.size[1],
         slots,
         inventory_x: 8.0,
         inventory_y: sheet.inventory_y,
         own_labels: true,
+        own_background: true,
         ..Screen::default()
     }
 }
@@ -693,30 +736,13 @@ pub fn paint(sheet: &Sheet, draw: &mut dyn DrawContext, origin: [f32; 2], data: 
         let recv_x = if value(1) < 10 { 32.0 } else { 20.0 };
         page.text(&value(1).to_string(), [recv_x, 44.0], LABEL);
         page.text(&value(2).to_string(), [110.0, 44.0], LABEL);
-        // The face each side button (cells.rs) sets.
-        for (row, face) in ["D", "U", "N", "S", "W", "E"].into_iter().enumerate() {
-            page.text(face, [148.0, 12.0 + 12.0 * row as f32], LABEL);
-        }
     }
-    let code = value(redstone_at(sheet.kind));
-    if code != 0 {
-        page.button(REDSTONE_RECT, redstone_label(code));
-    }
-    if value(RECONFIG_AT) != 0 {
-        let states = match sheet.kind {
-            Key::Item(kind) => kind.spec().sides,
-            Key::Fluid(kind) => kind.spec().sides,
-            _ => &[],
-        };
-        for (face, rect) in SIDE_RECTS.into_iter().enumerate() {
-            let state = usize::try_from(value(SIDE_AT + face)).unwrap_or(0);
-            page.button(rect, &side_label(states, state));
-        }
+    let rows = tab_of(sheet.kind, &value);
+    if !rows.is_empty() {
+        tab_rows(&mut page, &rows);
     }
     page.title(sheet.title, sheet.size[0], 6.0);
-    // The redstone button stands at the caption's place: the caption moves past it.
-    let caption_x = if code != 0 { 60.0 } else { 8.0 };
-    page.text("Inventory", [caption_x, sheet.inventory_y - 12.0], LABEL);
+    page.text("Inventory", [8.0, sheet.inventory_y - 12.0], LABEL);
 }
 
 /// Gives the machine block `name` its slots, and the menu `thermal_rustpansion:slots_N`. Every

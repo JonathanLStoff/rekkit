@@ -1,0 +1,322 @@
+{
+  "blocks": [
+    {
+      "id": "farm_basic",
+      "name": "Farm Block",
+      "java": "BlockFarm meta 0 (BlockFarmType.BASIC), registry ffarm",
+      "shape": "cube",
+      "facing": "none",
+      "gui": {
+        "size": "216x220",
+        "title": "for.gui.farm.title",
+        "slots": "22 items (resources 6, germlings 6, products 8, fertilizer 1, can 1), 1 water tank, 1 circuit socket, 4 logic icons"
+      },
+      "energy": null,
+      "attributes": [
+        "L1: placed as a full cube, hardness 1.0, pickaxe level 0; a formed farm's housing (TileFarmPlain) and the only type that is not a multiblock role of its own",
+        "L2: a placed stack restores its texture from the item NBT FarmBlock (BlockFarm.func_149689_a); a stack without NBT gives BRICK_STONE",
+        "L3: housing for the multiblock; carries no function alone; on the band layer of a formed farm its metadata becomes 1 (farm_band)",
+        "L4: right click opens the farm GUI (TileFarm.getGui -> GuiFarm / ContainerFarm)",
+        "L5: texture saved as NBT FarmBlock in the item and the tile; breaking drops one item with the texture",
+        "L6: allowsAutomation false: pipes cannot insert or extract at this block; its inventory is the controller's",
+        "L4: all 11 textures give 11 variants of this id, one recipe each (basic recipe), all in the creative tab"
+      ]
+    },
+    {
+      "id": "farm_band",
+      "name": "Farm Band",
+      "java": "BlockFarm meta 1 (BlockFarmType.BAND), set by TileFarmPlain on the band layer; drops as farm_basic",
+      "shape": "cube",
+      "facing": "none",
+      "gui": {
+        "size": "216x220",
+        "title": "for.gui.farm.title",
+        "slots": "same as farm_basic"
+      },
+      "energy": null,
+      "attributes": [
+        "L1: not an item and not craftable: exists only as the band layer (y2 of a 4-high formed farm, maxY - 1); placed as farm_basic",
+        "L2: no item use; breaking it gives farm_basic with the texture (getDrops meta 1 -> 0)",
+        "L3: the band layer must be TileFarmPlain (farm_housing); its overlay is farm/band on all faces",
+        "L5: its texture is saved like farm_basic; its metadata reverts to 0 when the farm is broken (TileFarmPlain.onMachineBroken)",
+        "L1: rendered with the band overlay on all faces; no different shape"
+      ]
+    },
+    {
+      "id": "farm_gearbox",
+      "name": "Farm Gearbox",
+      "java": "BlockFarm meta 2 (BlockFarmType.GEARBOX), TileFarmGearbox",
+      "shape": "cube",
+      "facing": "none",
+      "gui": {
+        "size": "216x220",
+        "title": "for.gui.farm.title",
+        "slots": "same as farm_basic"
+      },
+      "energy": {
+        "buffer": 10000,
+        "constructor": "EnergyManager(200, 10000)",
+        "per_increment": 200,
+        "increments_per_step": 4,
+        "backoff_ticks": "0,10,20..120",
+        "note": "argument order not read; RF units per engines-powered-base"
+      },
+      "attributes": [
+        "L1: placed as a cube; at least one gearbox must be in a formed farm (needGearbox)",
+        "L2: no item use; placed with the texture from NBT",
+        "L3: converts stored energy into farm steps: each 50 energy adds one of 4 work increments, a full 4 starts controller.doWork on tick % 5 == 0; success resets, failure backs off 0..120 ticks",
+        "L4: no GUI action beyond the farm GUI; energy meter in the farm GUI's energy display (not drawn: none in GuiFarm)",
+        "L5: energy, activationDelay, previousDelays and workCounter saved in NBT (TileFarmGearbox read/write)",
+        "L6: receives RF and reports stored/max on every side (receiveEnergy, extractEnergy, canConnectEnergy any side); no items or fluids",
+        "L3: several gearboxes each run their own clock and each call doWork, so more gearboxes do more steps and draw more energy"
+      ]
+    },
+    {
+      "id": "farm_hatch",
+      "name": "Farm Hatch",
+      "java": "BlockFarm meta 3 (BlockFarmType.HATCH), TileFarmHatch",
+      "shape": "cube",
+      "facing": "none",
+      "gui": {
+        "size": "216x220",
+        "title": "for.gui.farm.title",
+        "slots": "same as farm_basic"
+      },
+      "energy": null,
+      "attributes": [
+        "L1: placed as a cube on any exterior level except the band layer",
+        "L2: no item use",
+        "L3: every 40 server ticks (on its tick offset) moves one product to a pipe below (DOWN); if no pipe takes it, moves the stack to the adjacent inventories lower than the hatch (not TileFarm)",
+        "L4: right click opens the farm GUI",
+        "L5: texture saved as NBT",
+        "L6: allowsAutomation true; ISidedInventory: insertion by slot rules (resources 0-5, germlings 6-11, fertilizer 20, can 21), extraction only from products 12-19 on any side; side argument ignored",
+        "L6: the only farm block that moves items out of the farm without the player"
+      ]
+    },
+    {
+      "id": "farm_valve",
+      "name": "Farm Valve",
+      "java": "BlockFarm meta 4 (BlockFarmType.VALVE), TileFarmValve",
+      "shape": "cube",
+      "facing": "none",
+      "gui": {
+        "size": "216x220",
+        "title": "for.gui.farm.title",
+        "slots": "same as farm_basic"
+      },
+      "energy": null,
+      "attributes": [
+        "L1: placed as a cube on any exterior level except the band layer",
+        "L2: no item use",
+        "L3: fluid port: fill, drain (by fluid and by amount), canFill, canDrain and tank info go to the controller's one water tank (10000 mB)",
+        "L4: right click opens the farm GUI",
+        "L5: texture saved as NBT; tank contents are the controller's (saved in controller NBT)",
+        "L6: fluid handler on every side; no item handling",
+        "L6: the only way to put water into the farm apart from the can in slot 21"
+      ]
+    },
+    {
+      "id": "farm_control",
+      "name": "Farm Control",
+      "java": "BlockFarm meta 5 (BlockFarmType.CONTROL), TileFarmControl",
+      "shape": "cube",
+      "facing": "none",
+      "gui": {
+        "size": "216x220",
+        "title": "for.gui.farm.title",
+        "slots": "same as farm_basic"
+      },
+      "energy": null,
+      "attributes": [
+        "L1: placed as a cube on any exterior level except the band layer",
+        "L2: no item use; crafted with a gold tube and redstone dust (recipe heading)",
+        "L3: a farm listener: redstone at a side's neighbour cancels that side's work; redstone above or below cancels all sides",
+        "L4: right click opens the farm GUI",
+        "L5: texture saved as NBT",
+        "L6: the only block that connects to redstone (canConnectRedstone meta 5); strong or weak power counts",
+        "L3: cancelled sides are skipped before windfall or work, so redstone stops the farm side by side"
+      ]
+    }
+  ],
+  "items": [],
+  "features": [
+    {
+      "id": "farm_block_textures",
+      "name": "Farm block textures",
+      "java": "EnumFarmBlockTexture (render/EnumFarmBlockTexture.java:15-108)",
+      "attributes": [
+        "L2: the texture is chosen when the item is made (creative list 11 per type) and kept in item NBT FarmBlock (ordinal 0-10)",
+        "L3: the 11 values give the surface base block (stone brick x4, brick, sandstone x2, nether brick, quartz x3); the base icon shows on every face, the overlay on top",
+        "L5: NBT int FarmBlock is the only storage; out-of-range reads BRICK_STONE",
+        "L6: the overlay per type: BASIC uses farm/top (bottom, top), farm/reverse (north), farm/plain (other sides); others one icon on all faces",
+        "L3: 55 recipes (11 textures x 5 types) in the map's recipe list"
+      ]
+    },
+    {
+      "id": "farm_housing",
+      "name": "Farm housing",
+      "java": "TileFarmPlain (farming/tiles/TileFarmPlain.java:6-21)",
+      "attributes": [
+        "L3: the housing type; stores nothing; sets its metadata to 1 on the band layer when assembled and to 0 when broken",
+        "L5: no state of its own beyond the TileFarm texture"
+      ],
+      "notes": [
+        "the only type allowed on the band layer and in the interior"
+      ]
+    },
+    {
+      "id": "farm_control_system",
+      "name": "Farm control block",
+      "java": "TileFarmControl (farming/tiles/TileFarmControl.java:12-41); map named it TileControl",
+      "attributes": [
+        "L3: a farm listener: cancelTask per side from redstone (control block heading)",
+        "L6: redstone input only; no output",
+        "L3: runs in the controller's doWork loop, before windfall"
+      ]
+    },
+    {
+      "id": "farm_gui",
+      "name": "Farm GUI",
+      "java": "GuiFarm (gui/GuiFarm.java:13-44), ContainerFarm (gui/ContainerFarm.java:11-53), FarmLedger (gui/FarmLedger.java:8-53)",
+      "attributes": [
+        "L4: 216x220 window, texture mfarm.png; water gauge at (15,19), socket at (69,40), logic icons N (69,22), S (69,58), W (51,40), E (87,40)",
+        "L4: fertilizer gauge at (81, 94..110): 4 px wide, grows up, value = stored * 16 / (fertilizerValue + 200)",
+        "L4: slots: resources x123/141 y22/40/58; germlings x164/182 y22/40/58; products x123/141 and x164/182 at y86/104; fertilizer (63,95); can (15,95)",
+        "L4: hydration ledger with heat, humidity, rainfall (drought days) and overall percentages",
+        "L5: the GUI reads state only; nothing saved"
+      ]
+    }
+  ],
+  "entities": [],
+  "multiblocks": [
+    {
+      "id": "farm_multiblock",
+      "name": "Farm",
+      "java": "MultiblockLogicFarm, FarmController (multiblock/FarmController.java), FarmMultiblockSizeLimits",
+      "build": {
+        "layers": [
+          [
+            "PPP",
+            "PPP",
+            "PPP"
+          ],
+          [
+            "PGP",
+            "PPP",
+            "PHP"
+          ],
+          [
+            "PPP",
+            "PPP",
+            "PPP"
+          ],
+          [
+            "PPP",
+            "PPP",
+            "PPP"
+          ]
+        ],
+        "key": {
+          "P": "forustry:farm_basic",
+          "G": "forustry:farm_gearbox",
+          "H": "forustry:farm_hatch"
+        },
+        "player": "last"
+      },
+      "formed": [
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            2,
+            2,
+            2,
+            "forustry:farm_band",
+            "==8"
+          ]
+        }
+      ],
+      "broken": [
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            2,
+            2,
+            2,
+            "forustry:farm_band",
+            "==0"
+          ]
+        }
+      ],
+      "incomplete": [
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            2,
+            2,
+            2,
+            "forustry:farm_band",
+            "==0"
+          ]
+        },
+        {
+          "command": "item replace entity @p weapon.mainhand with minecraft:air"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_message": "."
+        }
+      ],
+      "attributes": [
+        "L1: size 3..5 x 4 x 3..5, 36 blocks minimum; band layer plain; interior plain",
+        "L2: formed by placing the blocks; no item use on the controller itself",
+        "L3: doWork every gearbox tick: pending products, fertilizer, pending crop, else per side cultivate or harvest (alternating stage); see the controller work cycle heading",
+        "L4: GUI shows the four sides' logics, the water, the socket and the ledger",
+        "L5: controller NBT: sockets, hydration (delay and ticks since rainfall), tank, fertilizer, inventory",
+        "L6: sides: products out through the hatch only; water in through a valve or the can; redstone cancels sides via control; power via gearbox energy",
+        "L4: runs with the farm logics (farm_logic-base) and the socket circuits (workbenches-circuit-boards)"
+      ],
+      "notes": [
+        "build: A rectangle 3..5 x 4 high x 3..5, at least 36 blocks, all TileFarm types: the band layer (y2 of the shell) and the interior are TileFarmPlain, at least one gearbox somewhere, other shell blocks may be plain, gearbox, hatch, valve or control. The bottom ground must be a brick block (FarmHelper.bricks: stone brick, brick, sandstone, nether brick, quartz) for the farmland to exist.",
+        "trigger: Placing or breaking a farm block of a shell or interior position, assembly runs the base check; isMachineWhole adds the gearbox rule; failure gives the lang message for the first broken rule.",
+        "formed: Controller assembled: each TileFarm onMachineAssembled (texture re-render; band layer meta 1); listeners and active components registered; the controller's inventory and tank become the GUI's; targets built on the first doWork.",
+        "broken: onMachineDisassembled clears targets; each part's onMachineBroken (band back to meta 0); listeners and active components removed; the contents of the controller's inventory and tank on break are not read here (the base class decides).",
+        "incomplete: Validation messages: for.multiblock.farm.error.needGearbox (no gearbox), needPlainBand (band layer not plain), needPlainInterior (interior not plain); base-class messages for size and shell (not read). Half unloaded: the base decides; the farm does nothing extra (onAssimilate empty). While incomplete the GUI shows no items and the farm does no work."
+      ],
+      "covers": [
+        "size 3..5 x 4 x 3..5, 36 blocks minimum; band layer plain; interior plain",
+        "formed by placing the blocks; no item use on the controller itself"
+      ],
+      "level": 1,
+      "rotations": [
+        0,
+        90
+      ],
+      "wait": 40,
+      "break": [
+        1,
+        1,
+        0
+      ],
+      "omit": [
+        1,
+        1,
+        0
+      ]
+    }
+  ]
+}

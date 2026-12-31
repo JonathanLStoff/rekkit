@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness master_ritual_stone
+# blood_rust: harness master_ritual_stone
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block ender_explosives
+# rustbm: block ender_explosives
 
 ## Description
 

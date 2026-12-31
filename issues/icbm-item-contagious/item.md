@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item contagious_minecart
+# rustbm: item contagious_minecart
 
 ## Description
 

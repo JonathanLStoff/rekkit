@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# ccsensors: feature block_screens
+# ccrustsensors: feature block_screens
 
 ## Description
 

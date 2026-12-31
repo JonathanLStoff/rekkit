@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative equivalent_exchange_sensor_card
+# ccrustsensors: creative equivalent_exchange_sensor_card
 
 ## Description
 

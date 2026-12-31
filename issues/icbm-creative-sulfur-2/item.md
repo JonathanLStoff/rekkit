@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative sulfur
+# rustbm: creative sulfur
 
 ## Description
 

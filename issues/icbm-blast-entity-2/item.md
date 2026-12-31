@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-lit-explosive', '@icbm-contracts-carriers', '@icbm-contracts-carriers-2', '@icbm-blast-core']
 ---
 
-# icbm: Blast entity: procedural tick loop over the kind's doBaoZha
+# rustbm: Blast entity: procedural tick loop over the kind's doBaoZha
 
 Build the blast entity (id 52): the tick order (ban check, mobile move, pre-explosion at tick 1, call counter against proceduralInterval, doBaoZha, post-explosion, gengXin), the NBT fields. The kind's doBaoZha work is the blasts slices. Done: make contract-check clean for blast; its L3 and L5 scenarios pass.
 

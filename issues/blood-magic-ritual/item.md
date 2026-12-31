@@ -16,7 +16,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# blood_magic: Ritual framework: trait, registry, layout check, performRitual, costs, tanks, saved state
+# blood_rust: Ritual framework: trait, registry, layout check, performRitual, costs, tanks, saved state
 
 Framework in src/ritual/mod.rs: trait Ritual {id, layout() -> &[Rune{offset, kind}], activation, refresh, period, crystal_level, tick(&mut World)}; registry keyed by the original's AW0nn id, each module's register fn (scaffold declares them, the registry calls them). Layout check every 100 ticks (a broken layout deactivates the stone); performRitual every tick while active, per-ritual cooldown. Crystal levels from the activation crystal. Activation and refresh LP from the registration table (config defaults in the spec). Refresh is syphoned through the core network: LP only, never EU. Reagent tanks as rekkit_core fluid tanks with hooks in ritual.rs. One saved state per master stone keyed by dimension and coords. Area scans budgeted per tick and resumed next tick; may_change(owner, pos) before any block changes. Done: builds; the layout check and the tick path are the only tick hooks; contract-check clean once the master and ritual stone tickets land.
 

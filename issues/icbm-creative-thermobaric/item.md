@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative thermobaric_explosives
+# rustbm: creative thermobaric_explosives
 
 ## Description
 

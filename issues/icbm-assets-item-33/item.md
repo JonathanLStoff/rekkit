@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item railgun_bullet
+# rustbm: assets for item railgun_bullet
 
 ## Description
 

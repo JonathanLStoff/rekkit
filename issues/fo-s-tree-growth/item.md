@@ -10,7 +10,7 @@ labels:
 - step:1
 ---
 
-# forestry spec slice: tree_growth
+# forustry spec slice: tree_growth
 
 ## Description
 

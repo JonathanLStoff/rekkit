@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block tool_forger
+# blood_rust: assets for block tool_forger
 
 ## Description
 

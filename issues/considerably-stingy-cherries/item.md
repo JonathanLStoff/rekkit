@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative simple_catalyst
+# blood_rust: creative simple_catalyst
 
 ## Description
 

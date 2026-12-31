@@ -7,6 +7,6 @@ priority: normal
 epic: ccsensors-2-scaffold
 ---
 
-# ccsensors: Q8, let the Magic card's click through on blocks without a block entity, or drop the card
+# ccrustsensors: Q8, let the Magic card's click through on blocks without a block entity, or drop the card
 
 magic_sensor_card's level-2 scenario fails until then

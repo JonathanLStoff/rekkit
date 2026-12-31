@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative enhanced_filling_agent
+# blood_rust: creative enhanced_filling_agent
 
 ## Description
 

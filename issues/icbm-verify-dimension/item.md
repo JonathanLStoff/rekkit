@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: verify the dimension key matches between block_signal and tick
+# rustbm: verify the dimension key matches between block_signal and tick
 
 block_signal keys the kept mask by event.dimension.key().id(), tick by LevelRef::dimension_id(). If the two strings differ, redstone never reaches neighbours. Check on the first live run (contract L6 scenario).

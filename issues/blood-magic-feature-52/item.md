@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_conduit
+# blood_rust: feature ritual_conduit
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: keep the TileCandle.addColour green-from-red averaging as a quirk
+# forustry: keep the TileCandle.addColour green-from-red averaging as a quirk
 
 original averages red into green (TileCandle 57); the port keeps it unless the owner decides otherwise

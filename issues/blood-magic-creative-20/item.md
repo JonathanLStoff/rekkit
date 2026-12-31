@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative large_bloodstone_brick
+# blood_rust: creative large_bloodstone_brick
 
 ## Description
 

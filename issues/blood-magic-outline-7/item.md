@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic outline: fire grunts burn for 10 and 15 seconds, not ticks
+# blood_rust outline: fire grunts burn for 10 and 15 seconds, not ticks
 
 EntityMinorDemonGruntFire:24 and EntityMinorDemonGruntGuardianFire:24 call func_70015_d (setFire), which takes seconds; features.json says ticks.

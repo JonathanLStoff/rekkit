@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_binding
+# blood_rust: feature ritual_binding
 
 ## Description
 

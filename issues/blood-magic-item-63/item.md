@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item greater_power_catalyst
+# blood_rust: item greater_power_catalyst
 
 ## Description
 

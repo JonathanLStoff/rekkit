@@ -1,0 +1,116 @@
+{
+  "id": "strange_food_blood",
+  "name": "Coagulated Blood",
+  "type": "item",
+  "shape": "item",
+  "sprite": "food/edibleblood.png",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "name": "tconstruct:strange_food_blood: meta 1 gives its effect for 300 ticks",
+      "level": 3,
+      "covers": [
+        "eating the blood kind gives health boost for 300 ticks (amplifier 0)",
+        "nutrition 2, saturation 4.0"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:strange_food_blood 2"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "effect give @s minecraft:hunger 7 255"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "state": "food",
+          "save": "a"
+        },
+        {
+          "hold": "tconstruct:strange_food_blood"
+        },
+        {
+          "use_item": 2.5
+        },
+        {
+          "state": "food",
+          "save": "b"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "expect_value": "$b > $a"
+        },
+        {
+          "expect_effect": "(?i)health"
+        },
+        {
+          "command": "data get entity @s active_effects"
+        },
+        {
+          "expect_item": [
+            "tconstruct:strange_food_blood",
+            "==2"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:strange_food_blood: 160 mB of molten blood makes coagulated blood",
+      "level": 3,
+      "covers": [
+        "160 mB of molten blood makes coagulated blood"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:casting_table{pour:'{\"fluid\":\"tconstruct:molten_blood\",\"amount\":160,\"delay\":0}'}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "tconstruct:strange_food_blood\\b"
+          ]
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    "L3: eating the blood kind gives health boost for 300 ticks (amplifier 0)",
+    "L3: nutrition 2, saturation 4.0"
+  ],
+  "decisions": [
+    "Only this kind gives the health boost, as in the original (meta 1). Dropping and casting paths for it are not in this mod's data yet."
+  ]
+}

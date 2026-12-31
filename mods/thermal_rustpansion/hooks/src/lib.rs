@@ -16,6 +16,14 @@ impl mod_api::Hooks for ThermalExpansion {
         glue::register(r);
     }
 
+    fn player_container_open(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerContainerOpenEvent<'_>,
+    ) {
+        rekkit_hooks::clicks::menu_opened(host, event);
+    }
+
     fn entity_tick_listened(&self, _: &mut dyn ServerHost, event: &mut EntityTickListenedEvent) {
         event.listened = true;
     }
@@ -44,14 +52,7 @@ impl mod_api::Hooks for ThermalExpansion {
 
     /// A bucket that a block just filled or emptied is not used in the air too: it would pour out what it took.
     fn right_click_item(&self, host: HostSide, event: &mut RightClickItemEvent<'_>) -> Flow {
-        if let HostSide::Server(host) = host
-            && let Some(game) = rekkit_hooks::Game::new(host)
-            && game.with_player(event.click.player, None).answered()
-        {
-            event.cancelled = true;
-            *event.cancellation_result = InteractionResult::Success;
-        }
-        Flow::Continue
+        rekkit_hooks::clicks::block_goes_first(host, event)
     }
 
     fn player_tick_post(&self, host: HostSide, event: &mut PlayerTickPostEvent) {

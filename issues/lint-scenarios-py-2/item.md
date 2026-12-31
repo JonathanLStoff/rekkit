@@ -9,4 +9,4 @@ epic: icbm-3-code
 
 # lint_scenarios.py: known() keeps the [component] suffix of an item id
 
-39 false 'unknown item' messages on give steps such as icbm:rocket_launcher[custom_data={joules:100000}]
+39 false 'unknown item' messages on give steps such as rustbm:rocket_launcher[custom_data={joules:100000}]

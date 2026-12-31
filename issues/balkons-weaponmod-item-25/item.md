@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item golden_knife
+# ferris_weaponry: item golden_knife
 
 ## Description
 

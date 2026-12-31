@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness red_matter_explosives
+# rustbm: harness red_matter_explosives
 
 ## Description
 

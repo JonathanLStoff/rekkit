@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative spectral_container
+# blood_rust: creative spectral_container
 
 ## Description
 

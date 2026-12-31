@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@blood-magic-output', '@blood-magic-contracts-3', '@blood-magic-contracts-4', '@blood-magic-ritual', '@blood-magic-acts', '@blood-magic-contracts-19', '@blood-magic-contracts-20']
 ---
 
-# blood_magic: AW035: Orchestra of the Phantom Hands
+# blood_rust: AW035: Orchestra of the Phantom Hands
 
 Every 20 world ticks: up to 4 output buffer chests at (2,0,2),(-2,0,2),(2,0,-2),(-2,0,-2) are scanned for focus stacks; input buffer chests at (1,0,0),(-1,0,0),(0,0,1),(0,0,-1) feed matching items into the output chest, limited by maximumAmount. No essence check and no syphon. Guard the null newStack at line 143 (original dereferences without a test).
 

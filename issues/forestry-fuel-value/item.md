@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: fuel value of wood blocks in plugin fuel handler
+# forustry: fuel value of wood blocks in plugin fuel handler
 
 fuel burn time for wood blocks is not in the tree_blocks classes; the plugin fuel handler needs a slice.

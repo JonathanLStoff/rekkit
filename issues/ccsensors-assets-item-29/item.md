@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# ccsensors: assets for item proximity_sensor_card
+# ccrustsensors: assets for item proximity_sensor_card
 
 ## Description
 

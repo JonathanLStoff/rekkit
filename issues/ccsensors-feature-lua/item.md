@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# ccsensors: feature lua_files
+# ccrustsensors: feature lua_files
 
 ## Description
 

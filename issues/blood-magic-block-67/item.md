@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block glyph_of_arcane_potential
+# blood_rust: block glyph_of_arcane_potential
 
 ## Description
 

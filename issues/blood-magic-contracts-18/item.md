@@ -15,7 +15,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Contracts of ritual_fx_one, writer b
+# blood_rust: Contracts of ritual_fx_one, writer b
 
 Write the scenarios of these features into planning/mods/blood_magic.contract_b/, through the generator planning/mods/blood_magic.contract_b/gen_ritual_fx_one.py: one file per ritual, <ritual id>.json with "for": ["master_ritual_stone"]. Their attributes stand on that block in planning/mods/blood_magic.features.json, each starting with the feature id: every one gets a scenario of its level whose "covers" repeats its text. A ritual scenario builds the real layout, gives the owner LP, activates it with the crystal, and checks the effect and the LP taken; it must fail when the ritual does nothing. Quirks of the original stay and are named (planning/classic-bug-policy.md). Never read the other writer's folder. Save after every 4 features. Ids: ritual_water, ritual_lava, ritual_green_grove, ritual_interdiction, ritual_containment, ritual_binding, ritual_unbinding, ritual_high_jump, ritual_magnetism, ritual_crusher, ritual_speed, ritual_animal_growth, ritual_suffering, ritual_regen, ritual_feathered_knife, ritual_feathered_earth, ritual_gaia, ritual_condor.
 
@@ -36,7 +36,7 @@ Water: source at y+1 for 25 LP :97-105; reagents :44-79, :108-129. Lava: offensa
 Interdiction: range 5, 0.1 x offset, 1 LP on even time :33-92. Containment: range 5/10, -0.05 toward y+3 :41-72. Jumping: 1.5/3.0, 5 LP :29-66. Leap: range 2, up 1.2/0.6, along 3/6, 5 LP :32-146. FeatheredEarth: 20/30/45/64 out, 30/60 up :30-73, :134-140. Flight: +-20, 20/600 ticks :30-67.
 Binding: cooldown 200 :111-113, recipes AlchemicalWizardry.java:3031-3037. Unbinding: sanctus :48-58, armour to 5/8/7/4 sockets :61-102, UnbindingRegistry.java:13-19. WellOfSuffering: 25 ticks, 1 or 2 damage, 10 LP x2 x2 to the altar, 2 LP a hit :33-73. Healing: 50 ticks, range 15, 20 LP a mob (60 virtus) :32-86. FeatheredKnife: 20/10 ticks, stops at 0.3/0.7, altar +100, 20 LP :31-91. BiomeChanger: cooldown 200 :244-246, radius 10 :53-104, items :111-179, biome :188-207.
 Untested: sanctus filling a fluid tile (water, lava: no vanilla fluid tile); every branch about a player who is not the owner (reductus in water, lava, condor; magicales in the knife): one player; crusher fortune (random; and the Java never calls isSilkTouch/getFortuneLevel from performEffect, :178-220); gaia's blood stone brick border (biome cells are 4 blocks); without a scenario of their own: potentia (suffering), praesidium (regen), reductus (knife).
-Assumed, not proven: potion ids blood_magic:drowning, fire_fuse, planar_binding, feather_fall, flight (the outline names no ids); `insert` on arcane_plinth; motion thresholds computed, not measured. The scenarios set gamerule advance_time true, since the effects read the world's day time. May flake: wheat growth (random), binding output struck by a late lightning bolt.
+Assumed, not proven: potion ids blood_rust:drowning, fire_fuse, planar_binding, feather_fall, flight (the outline names no ids); `insert` on arcane_plinth; motion thresholds computed, not measured. The scenarios set gamerule advance_time true, since the effects read the world's day time. May flake: wheat growth (random), binding output struck by a late lightning bolt.
 The brief was cut at its limit of 12,000 tokens (ticket too big).
 
 ## Resolution

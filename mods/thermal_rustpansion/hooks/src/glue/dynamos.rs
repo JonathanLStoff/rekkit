@@ -9,7 +9,7 @@ use mod_api::*;
 use rekkit_core::fluid::FluidTank;
 use rekkit_core::side::Direction as Side;
 use rekkit_hooks::game::face;
-use rekkit_hooks::rf::{RF, RfReceiver, RfStore, receiver};
+use rekkit_hooks::rf::{RfReceiver, RfStore, receiver};
 use rekkit_hooks::{Entity, Game, bridge, machine};
 use std::collections::HashMap;
 use thermal::augment;
@@ -571,6 +571,6 @@ pub fn register(r: &mut dyn Registrar) {
         if kind.spec().tanks > 0 {
             r.block_fluids(&block, fluids(kind));
         }
-        r.block_entity_capability(&RF, &entity, move |_, at| Some(Box::new(Coil { kind, at })));
+        rekkit_hooks::rf::offer(r, &entity, move |_, at| Some(Box::new(Coil { kind, at })));
     }
 }

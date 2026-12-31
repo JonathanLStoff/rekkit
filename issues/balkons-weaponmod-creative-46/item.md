@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative blunderbuss_barrel
+# ferris_weaponry: creative blunderbuss_barrel
 
 ## Description
 

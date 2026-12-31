@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative efficiency_rune
+# blood_rust: creative efficiency_rune
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: finish the compat bodies (HarvestCraft, PlantMegaPack, MagicalCrops, BiomesOPlenty helpers) before compat tickets
+# forustry: finish the compat bodies (HarvestCraft, PlantMegaPack, MagicalCrops, BiomesOPlenty helpers) before compat tickets
 
 Only the first 60 to 100 lines of these were read.

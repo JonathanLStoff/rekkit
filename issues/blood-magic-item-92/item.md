@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item key_of_binding
+# blood_rust: item key_of_binding
 
 ## Description
 

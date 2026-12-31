@@ -201,18 +201,9 @@ jobs:
                   raise SystemExit(f"ERROR: manifest [native].{key} is missing")
           print(f"Validated {art}: native-1/{native['horizon']}/{native['mixins']} (game {native['game']})")
           PY
-          if command -v cargo-horizon-mod >/dev/null 2>&1; then
-            if ! out="$(cargo horizon-mod check "$art" 2>&1)"; then
-              echo "$out"
-              if echo "$out" | grep -q "unknown field \`shapes_from_block_entity\`"; then
-                echo "::warning::Installed cargo-horizon-mod is older than horizon/ submodule (does not recognize shapes_from_block_entity yet); continuing."
-              else
-                exit 1
-              fi
-            fi
-          else
-            echo "::notice::cargo-horizon-mod is not installed on this runner; skipped full SDK check (manifest and archive structure verified)."
-          fi
+          # Built from the pinned Horizon: an installed copy goes stale and refuses newer content fields.
+          (cd horizon && CARGO_TARGET_DIR="$CARGO_TARGET_DIR/checker" cargo build --release -p cargo-horizon-mod)
+          "$CARGO_TARGET_DIR/checker/release/cargo-horizon-mod" horizon-mod check "$art"
 
       - name: Sign with minisign (when key & secret are configured)
         env:
@@ -390,7 +381,7 @@ jobs:
       needs.plan.outputs.mode == 'rel' &&
       needs.plan.result == 'success' &&
       needs.ensure-release.result == 'success' &&
-      (needs.release.result == 'success' || needs.release.result == 'skipped')
+      needs.release.result != 'cancelled'
     runs-on: [self-hosted, windows, x64, rekkit]
     permissions:
       contents: write
@@ -408,7 +399,10 @@ jobs:
       - name: Download release .hmod assets
         run: |
           mkdir -p "$RUNNER_TEMP/hmods"
-          gh release download "$RELEASE_TAG" -p "*.hmod" -D "$RUNNER_TEMP/hmods" --clobber
+          # A mod that failed in this release keeps its newest earlier file; the pack builder takes the newest version.
+          for tag in $(gh release list --limit 100 --json tagName --jq '.[].tagName' | grep -E '^v[0-9]' | grep -vx "$RELEASE_TAG" | sort -V) "$RELEASE_TAG"; do
+            gh release download "$tag" -p "*.hmod" -D "$RUNNER_TEMP/hmods" --clobber || echo "::notice::$tag has no .hmod files"
+          done
           ls -la "$RUNNER_TEMP/hmods"
 
       - name: Build 4 rekkit .hpack modpacks (tekkit, direwolf20, agrarian, combined)

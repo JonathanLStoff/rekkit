@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature rider_aim
+# rustbm: feature rider_aim
 
 ## Description
 

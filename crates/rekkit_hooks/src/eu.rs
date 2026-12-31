@@ -26,6 +26,23 @@ pub fn tile(game: &mut Game, pos: [i32; 3], side: Direction) -> Option<Capabilit
     game.level.capability(game.host, &EU, pos, Some(side))
 }
 
+pub fn give(game: &mut Game, pos: [i32; 3], sides: &[Direction], packet: i32) -> i32 {
+    if packet <= 0 {
+        return 0;
+    }
+    for &side in sides {
+        let step = side.offset();
+        let there = [pos[0] + step[0], pos[1] + step[1], pos[2] + step[2]];
+        let Some(sink) = tile(game, there, side.opposite()) else {
+            continue;
+        };
+        if sink.takes(game.host) && sink.demand(game.host) > 0 {
+            return packet - sink.inject(game.host, packet);
+        }
+    }
+    0
+}
+
 /// An item that takes or gives EU, as one stack place holds it (IC2's electric items). The handler is
 /// asked per place: a place answers for the stack it holds.
 #[mod_api::extension]
@@ -38,3 +55,17 @@ pub trait EuItem: Send + Sync {
 
 pub const EU_ITEM: ItemCapabilityKey<dyn EuItem> =
     ItemCapabilityKey::extension("inrustrialcraft_2:eu_item");
+
+#[mod_api::extension]
+pub trait EuStorage: Send + Sync {
+    fn stored(&self, host: &mut dyn ServerHost) -> i32;
+    fn capacity(&self, host: &mut dyn ServerHost) -> i32;
+    fn set_stored(&self, host: &mut dyn ServerHost, energy: i32);
+}
+
+pub const EU_STORAGE: CapabilityKey<dyn EuStorage> =
+    CapabilityKey::extension("inrustrialcraft_2:eu_storage");
+
+pub fn storage(game: &mut Game, pos: [i32; 3]) -> Option<Capability<dyn EuStorage>> {
+    game.level.capability(game.host, &EU_STORAGE, pos, None)
+}

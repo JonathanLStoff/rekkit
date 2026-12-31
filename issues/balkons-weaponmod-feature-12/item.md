@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature blunderbuss
+# ferris_weaponry: feature blunderbuss
 
 ## Description
 

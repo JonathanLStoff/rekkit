@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# balkons_weaponmod: assets for item blunderbuss_shot
+# ferris_weaponry: assets for item blunderbuss_shot
 
 ## Description
 

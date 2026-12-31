@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_lava
+# blood_rust: feature ritual_lava
 
 ## Description
 

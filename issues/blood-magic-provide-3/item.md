@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-5
 ---
 
-# blood_magic: provide recipes.json or the per-recipe ingredient table for the 128 crafting recipes
+# blood_rust: provide recipes.json or the per-recipe ingredient table for the 128 crafting recipes
 
 Spec crafting sections are summaries only; no machine-readable source exists in planning/mods.

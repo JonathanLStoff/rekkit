@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block contagious_explosives
+# rustbm: assets for block contagious_explosives
 
 ## Description
 

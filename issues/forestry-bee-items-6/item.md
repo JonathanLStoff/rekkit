@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry bee_items: confirm the bee_genetics and bee_housing ticket keys for the cross-slice order
+# forustry bee_items: confirm the bee_genetics and bee_housing ticket keys for the cross-slice order
 
 ticket after lists for gene items and the locator depend on those slices by key, which are not named here

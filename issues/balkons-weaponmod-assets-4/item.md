@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# balkons_weaponmod: assets for item diamond_spear
+# ferris_weaponry: assets for item diamond_spear
 
 ## Description
 

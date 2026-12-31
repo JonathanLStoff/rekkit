@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative condensed_minecart
+# rustbm: creative condensed_minecart
 
 ## Description
 

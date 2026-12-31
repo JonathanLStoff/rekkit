@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative incendiary_missile
+# rustbm: creative incendiary_missile
 
 ## Description
 

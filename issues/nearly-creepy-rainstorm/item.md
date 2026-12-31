@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative weak_binding_agent
+# blood_rust: creative weak_binding_agent
 
 ## Description
 

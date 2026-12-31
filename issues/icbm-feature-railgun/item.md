@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature railgun_charge
+# rustbm: feature railgun_charge
 
 ## Description
 

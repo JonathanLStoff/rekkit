@@ -1,6 +1,6 @@
 //! What a machine keeps in its block entity: its own state, its power and its tanks.
 
-use mod_api::{Compound, Tag};
+use mod_api::{Compound, ItemStack, Tag};
 use rekkit_core::fluid::{FluidStack, FluidTank};
 use serde::{Serialize, de::DeserializeOwned};
 
@@ -77,4 +77,10 @@ pub fn set_tanks(nbt: &mut Compound, tanks: &[&FluidTank]) {
         Tag::Compound(saved)
     });
     nbt.insert(FLUIDS.into(), Tag::List(list.collect()));
+}
+
+pub fn sized(items: &mut Vec<Option<ItemStack>>, slots: usize) {
+    if items.len() < slots {
+        items.resize(slots, None);
+    }
 }

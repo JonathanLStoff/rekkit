@@ -7,6 +7,6 @@ priority: normal
 epic: ccsensors-2-scaffold
 ---
 
-# ccsensors: decide whether a bare RedPower backplane counts in totalMemory
+# ccrustsensors: decide whether a bare RedPower backplane counts in totalMemory
 
 Spec 2.6.3 says only filled ones, TileCPU#refreshBackplane counts both

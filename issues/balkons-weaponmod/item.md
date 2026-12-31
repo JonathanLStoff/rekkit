@@ -14,7 +14,7 @@ labels:
 beads_id: rk-vifh
 ---
 
-# balkons_weaponmod
+# ferris_weaponry
 
 rk-vwt
 

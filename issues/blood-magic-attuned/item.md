@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-5
 ---
 
-# blood_magic: attuned crystal has no item id in the mod
+# blood_rust: attuned crystal has no item id in the mod
 
-blood_magic: attuned crystal has no item id in the mod
+blood_rust: attuned crystal has no item id in the mod

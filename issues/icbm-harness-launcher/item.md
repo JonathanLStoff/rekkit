@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness launcher_platform_t1
+# rustbm: harness launcher_platform_t1
 
 ## Description
 

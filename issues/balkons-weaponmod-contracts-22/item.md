@@ -15,9 +15,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Contracts (B): blunderbuss, crossbow, blowgun and their ammunition
+# ferris_weaponry: Contracts (B): blunderbuss, crossbow, blowgun and their ammunition
 
-Write balkons_weaponmod.contract_b/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. Write the item's fields (sprite, max_stack, durability, use, held) from the spec too. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. Ten blunder_shot entities a shot. Crossbow: photo of the loaded and unloaded sprite, a second crossbow stays unloaded. Blowgun: a tap keeps the dart. The entities are in blunder_shot.json, crossbow_bolt.json and blowgun_dart.json. Done: every outline attribute these ids have as items and features has a scenario at its level.
+Write ferris_weaponry.contract_b/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. Write the item's fields (sprite, max_stack, durability, use, held) from the spec too. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. Ten blunder_shot entities a shot. Crossbow: photo of the loaded and unloaded sprite, a second crossbow stays unloaded. Blowgun: a tap keeps the dart. The entities are in blunder_shot.json, crossbow_bolt.json and blowgun_dart.json. Done: every outline attribute these ids have as items and features has a scenario at its level.
 
 Size: ~150k tokens.
 Covers: blunderbuss, blunderbuss_shot, blunderbuss_barrel, crossbow, blowgun, poisonous_dart

@@ -1,0 +1,571 @@
+{
+  "id": "smeltery_drain",
+  "name": "Smeltery Drain",
+  "type": "block",
+  "java": "SmelteryDrainLogic (facing block on the smeltery wall)",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "all": "blocks/drain_side.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": null,
+  "sound": "stone",
+  "attributes": [
+    "L3: a drain on the smeltery wall gives molten metal only while the smeltery is valid",
+    "L4: a drain reports only a fluid that is in the smeltery's molten list",
+    "L2: breaking drops itself"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:smeltery_drain: a drain on a formed smeltery gives 144 mB of molten iron",
+      "level": 3,
+      "covers": [
+        "a drain on the smeltery wall gives molten metal only while the smeltery is valid"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~0 ~1 ~1 ~2 tconstruct:smeltery_brick[variant=smeltery]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~2 ~0 ~1 ~2 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~3 ~0 ~1 ~3 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~2 ~1 ~0 ~2 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:smeltery_controller[facing=south]{fluids:[{Fluid:\"tconstruct:molten_iron\",Amount:288}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "tconstruct:smeltery_drain[facing=east]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:bucket"
+        },
+        {
+          "use": "minecraft:bucket",
+          "on": [
+            1,
+            2,
+            1
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            1,
+            2,
+            1,
+            "tconstruct:molten_iron",
+            "144"
+          ]
+        }
+      ],
+      "area": [
+        5,
+        5
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_drain: a drain on a smeltery with its roof open gives no molten iron",
+      "level": 3,
+      "covers": [
+        "a drain on the smeltery wall gives molten metal only while the smeltery is valid"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~0 ~1 ~1 ~2 tconstruct:smeltery_brick[variant=smeltery]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~2 ~0 ~1 ~2 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~3 ~0 ~1 ~3 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~2 ~1 ~0 ~2 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:smeltery_controller[facing=south]{fluids:[{Fluid:\"tconstruct:molten_iron\",Amount:288}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "tconstruct:smeltery_drain[facing=east]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:bucket"
+        },
+        {
+          "use": "minecraft:bucket",
+          "on": [
+            1,
+            2,
+            1
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            1,
+            2,
+            1,
+            "tconstruct:molten_iron",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        5,
+        5
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_drain: a drain on a smeltery holding only molten copper gives copper, not iron",
+      "level": 4,
+      "covers": [
+        "a drain reports only a fluid that is in the smeltery's molten list"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~0 ~1 ~1 ~2 tconstruct:smeltery_brick[variant=smeltery]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~2 ~0 ~1 ~2 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~3 ~0 ~1 ~3 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~2 ~1 ~0 ~2 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:smeltery_controller[facing=south]{fluids:[{Fluid:\"tconstruct:molten_copper\",Amount:288}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "tconstruct:smeltery_drain[facing=east]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:bucket"
+        },
+        {
+          "use": "minecraft:bucket",
+          "on": [
+            1,
+            2,
+            1
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            1,
+            2,
+            1,
+            "tconstruct:molten_copper",
+            "144"
+          ]
+        }
+      ],
+      "area": [
+        5,
+        5
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_drain: breaking the drain gives the drain back",
+      "level": 2,
+      "covers": [
+        "breaking drops itself"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~0 ~1 ~1 ~2 tconstruct:smeltery_brick[variant=smeltery]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~2 ~0 ~1 ~2 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~3 ~0 ~1 ~3 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~2 ~1 ~0 ~2 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:smeltery_controller[facing=south]{fluids:[{Fluid:\"tconstruct:molten_iron\",Amount:288}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "tconstruct:smeltery_drain[facing=east]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "break": [
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:smeltery_drain",
+            ">=1"
+          ]
+        }
+      ],
+      "area": [
+        5,
+        5
+      ]
+    }
+  ],
+  "multiblocks": [
+    {
+      "name": "smeltery: 3 by 3 floor, walls and roof of brick with the controller on the floor ring",
+      "covers": [
+        "a closed brick rectangle on a bottom layer of brick forms the smeltery; an open one stays inactive"
+      ],
+      "rotations": [
+        0,
+        90
+      ],
+      "build": {
+        "layers": [
+          [
+            "BCB",
+            "BBB",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "B B",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "BBB",
+            "BBB"
+          ]
+        ],
+        "key": {
+          "B": "tconstruct:smeltery_brick[variant=smeltery]",
+          "C": {
+            "item": "tconstruct:smeltery_controller",
+            "by_player": true
+          }
+        },
+        "player": "last"
+      },
+      "formed": [
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "formed\\W+true\\b"
+          ]
+        }
+      ],
+      "incomplete": [
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "formed\\W+false\\b"
+          ]
+        }
+      ]
+    }
+  ]
+}

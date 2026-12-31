@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item fire_rod
+# ferris_weaponry: item fire_rod
 
 ## Description
 

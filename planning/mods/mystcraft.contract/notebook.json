@@ -1,0 +1,583 @@
+{
+  "id": "notebook",
+  "name": "Notebook",
+  "java": "ItemNotebook",
+  "version": "0.10.1.00",
+  "sprite": "myst/items.png#2",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click opens the notebook GUI (container 6) with its pages",
+  "tooltip": "the notebook's name when it has one",
+  "gui": {
+    "size": "from GuiInventoryNotebook",
+    "slots": "4 rows x 9 columns of pages at x = 8 + 18*col, y = 22 + 18*row (ContainerNotebook); rowCount = pages/9 + 1, so more pages scroll"
+  },
+  "custom_data": {
+    "mystcraft_pages": "list of page entries, one per symbol (key name chosen by this contract)"
+  },
+  "scenarios": [
+    {
+      "name": "notebook: right-click opens the notebook GUI",
+      "level": 2,
+      "for": [
+        "notebook"
+      ],
+      "covers": [
+        "right-click opens the notebook GUI (container 6)"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:notebook"
+        },
+        {
+          "hold": "mystcraft:notebook"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"screen\":\\s*\"container\""
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "notebook: a notebook holds the pages put into it",
+      "level": 3,
+      "covers": [
+        "stores pages in its inventory"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:notebook"
+        },
+        {
+          "command": "give @s mystcraft:page[minecraft:custom_data={mystcraft_symbol:\"nature\"}] 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:notebook"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mystcraft:notebook[minecraft:custom_data~{mystcraft_pages:'[\"nature\"]'}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s inventory.* mystcraft:page[minecraft:custom_data~{mystcraft_symbol:\"nature\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the page's player-inventory slot (64, first hotbar slot after the notebook's 36 page slots) and the entry key mystcraft_symbol are assumed; the notebook menu is not built yet, so this fails until it is"
+    },
+    {
+      "name": "notebook: its pages survive a chunk reload",
+      "level": 5,
+      "for": [
+        "notebook"
+      ],
+      "covers": [
+        "keeps its pages when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:notebook[minecraft:custom_data={mystcraft_pages:'[\"nature\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mystcraft:notebook[minecraft:custom_data~{mystcraft_pages:'[\"nature\"]'}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "notebook: opening and closing with no click keeps all three pages inside",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:notebook[minecraft:custom_data={mystcraft_pages:'[\"nature\",\"terrain_gen_void\",\"caves\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:notebook"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s inventory.* mystcraft:page"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mystcraft:notebook[minecraft:custom_data~{mystcraft_pages:'[\"nature\",\"terrain_gen_void\",\"caves\"]'}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "notebook: a shift click takes one page out, leaving two inside",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:notebook[minecraft:custom_data={mystcraft_pages:'[\"nature\",\"terrain_gen_void\",\"caves\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:notebook"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_slot": 300,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s inventory.* mystcraft:page[minecraft:custom_data~{mystcraft_symbol:\"nature\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mystcraft:notebook[minecraft:custom_data~{mystcraft_pages:'[\"terrain_gen_void\",\"caves\"]'}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s weapon.mainhand mystcraft:notebook[minecraft:custom_data~{mystcraft_pages:'[\"nature\"]'}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "notebook: a shift click puts a loose page in, leaving four inside",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:notebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_void\",\"caves\"]'}]"
+        },
+        {
+          "command": "give @s mystcraft:page[minecraft:custom_data={mystcraft_symbol:\"nature\"}] 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:notebook"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s inventory.* mystcraft:page"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mystcraft:notebook[minecraft:custom_data~{mystcraft_pages:'[\"nature\",\"terrain_gen_void\",\"caves\"]'}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the player slot 64 is assumed as in the existing notebook scenario"
+    },
+    {
+      "name": "notebook: swapping hotbar slots while one is open leaves both lists unchanged",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:notebook[minecraft:custom_data={mystcraft_pages:'[\"nature\"]'}]"
+        },
+        {
+          "command": "give @s mystcraft:notebook[minecraft:custom_data={mystcraft_pages:'[\"caves\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "1"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "key": "1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s hotbar.1 mystcraft:notebook[minecraft:custom_data~{mystcraft_pages:'[\"nature\"]'}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s hotbar.0 mystcraft:notebook[minecraft:custom_data~{mystcraft_pages:'[\"caves\"]'}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the swap is a real hotbar key press: click_slot 64 hovers the second notebook (hotbar 1, same slot convention as the notebook scenario above) and key 1 moves it into the open notebook's hand slot; the menu then sees a different notebook in hand, so it writes nothing and both lists stay as they were. Unverified until a game run."
+    },
+    {
+      "name": "notebook: a loose page put in and a hotbar change leaves the page with the player",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:notebook[minecraft:custom_data={mystcraft_pages:'[\"nature\"]'}]"
+        },
+        {
+          "command": "give @s mystcraft:page[minecraft:custom_data={mystcraft_symbol:\"caves\"}] 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:notebook"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "2"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s inventory.* mystcraft:page[minecraft:custom_data~{mystcraft_symbol:\"caves\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s hotbar.0 mystcraft:notebook[minecraft:custom_data~{mystcraft_pages:'[\"nature\"]'}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "exactly one page is asserted by a presence check on the inventory plus the notebook keeping only its original page; a count of one is not checked by the step format used here. Whether key 2 changes the held slot while the notebook is open is unverified until a game run; if the engine does not change it, the commit succeeds and the notebook check fails, which is a scenario to review, not a pass."
+    },
+    {
+      "name": "notebook: a named notebook shows its name and page count in the tooltip",
+      "level": 2,
+      "for": [
+        "notebook"
+      ],
+      "covers": [
+        "tooltip lines: item name and the page count"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:notebook[minecraft:custom_name=\"Field notes\",minecraft:custom_data={mystcraft_pages:'[\"nature\"]'}]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_tooltip": {
+            "slot": 0,
+            "lines": 2,
+            "text": [
+              "Field notes",
+              "Pages: 1"
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ],
+      "partial": "slot 0 is the first slot of the open screen; not checked in game"
+    },
+    {
+      "for": [
+        "notebook"
+      ],
+      "name": "notebook shows its tooltip lines on the screen (2)",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:notebook"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_tooltip": {
+            "slot": 0,
+            "lines": 2,
+            "text": [
+              "Pages: 0"
+            ],
+            "name": "notebook_tooltip_0"
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    }
+  ]
+}

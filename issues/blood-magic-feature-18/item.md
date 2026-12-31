@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature spell_teleport
+# blood_rust: feature spell_teleport
 
 ## Description
 

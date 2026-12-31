@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# contract-check MOD=icbm: 857 problems across all groups, mostly 'no block' and 'give' for unbuilt ids and placeholder scenarios from other roles
+# contract-check MOD=rustbm: 857 problems across all groups, mostly 'no block' and 'give' for unbuilt ids and placeholder scenarios from other roles
 
 the gate is not green for the mod; mine are the expected unbuilt kind, but the gate will not pass until the port exists.

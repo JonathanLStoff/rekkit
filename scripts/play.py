@@ -10,7 +10,10 @@ in a row per mod at y=100, from x=0. Close the game window when done; run it aga
 Usage:
   make play MOD=rustpower_2         one mod
   make play                         every mod
-  python3 scripts/play.py [--mod a,b] [--fresh] [--offscreen]
+  make playtest                     compile & play every mod in the playtest phase at once
+  make playtest LIST=1              list mods currently in the playtest phase
+  make play-completed               the same with every mod you already approved as well (LIST=1 lists them)
+  python3 scripts/play.py [--playtest | --completed] [--mod a,b] [--build] [--fresh] [--offscreen]
 """
 
 from __future__ import annotations
@@ -20,17 +23,120 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import e2e_harness as h  # noqa: E402
+import look_checks  # noqa: E402
+import mod_claim  # noqa: E402
+import mod_license  # noqa: E402
 import pack_mod  # noqa: E402
 
 PLAY = h.TARGET_ROOT / "play"
 WORLD = "Rekkit test"
 SHOWCASE_STAGES = {"2_clear_plot", "2_floor_plot", "2_plot_ready", "2_place_mod_block", "2_block_lands"}
+ADDON_DEPS: dict[str, tuple[str, ...]] = {
+    "extra_rustpipes": ("buildrust",),
+    "advanced_rustchines": ("inrustrialcraft_2",),
+    "charging_rustbench": ("inrustrialcraft_2",),
+    "chargerust_pads": ("inrustrialcraft_2",),
+    "compact_solrust": ("inrustrialcraft_2",),
+    "inrustrial_nuclear_control": ("inrustrialcraft_2",),
+    "rustitation_suite": ("inrustrialcraft_2",),
+    "ferris_bees": ("forustry",),
+    "thaumrust_bees": ("forustry",),
+    "genrustry": ("forustry",),
+}
+
+
+def discover_playtest_mods(all_dirs: list[Path]) -> list[str]:
+    """Return sorted mod IDs currently in the playtest phase (brand_approved=true, human_approved!=true) that are
+    finished: completed, unclaimed, and past texturing where this machine can texture at all."""
+
+    done_file = h.ROOT / "tmp" / "qa" / "swarm-completed.txt"
+    completed = set(done_file.read_text(encoding="utf-8").split()) if done_file.is_file() else set()
+    ready: list[str] = []
+    claimed = {mod for mod, c in mod_claim.fetch_claims().items() if not c["expired"]}
+    for d in all_dirs:
+        if d.name == "example_mod":
+            continue
+        if not ((d / "hooks" / "Cargo.toml").is_file() and (d / "content" / "horizon-mod.toml").is_file()):
+            continue
+        rp = d / "rekkit-release.json"
+        if not rp.is_file():
+            continue
+        try:
+            rel = json.loads(rp.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if rel.get("brand_approved") and not rel.get("human_approved"):
+            # A claim means a worker is still on it, whatever its release flags say.
+            aliases = mod_claim.mod_aliases(d.name)
+            why = ("claimed, still being worked on" if claimed & aliases
+                   else "not marked complete" if not completed & aliases
+                   else "item textures pending" if rel.get("asset_status") == "pending"
+                   else "art to redraw" if mod_needs_retexture(d.name)
+                   else "")
+            if why:
+                print(f"[playtest] Skipping {d.name}: {why}", file=sys.stderr)
+                continue
+            ready.append(d.name)
+    return sorted(ready)
+
+
+def discover_approved_mods(all_dirs: list[Path]) -> list[str]:
+    """Return sorted mod IDs a person approved (human_approved=true) that have code here and nobody is working on."""
+    claimed = {mod for mod, c in mod_claim.fetch_claims().items() if not c["expired"]}
+    approved = []
+    for d in all_dirs:
+        rp = d / "rekkit-release.json"
+        if not (rp.is_file() and (d / "hooks" / "Cargo.toml").is_file()
+                and json.loads(rp.read_text(encoding="utf-8")).get("human_approved")):
+            continue
+        if claimed & mod_claim.mod_aliases(d.name):
+            print(f"[play] Skipping {d.name}: approved, but claimed and being worked on", file=sys.stderr)
+            continue
+        approved.append(d.name)
+    return approved
+
+
+def resolve_companion_deps(mod_ids: list[str], available: set[str]) -> list[str]:
+    """Return sorted companion dependency mod IDs required by any mod in mod_ids."""
+    chosen = set(mod_ids)
+    deps: set[str] = set()
+    for mid in mod_ids:
+        for dep in ADDON_DEPS.get(mid, ()):
+            if dep in available and dep not in chosen:
+                deps.add(dep)
+    return sorted(deps)
+
+
+def find_bash() -> str:
+    for cand in (
+        shutil.which("bash"),
+        r"C:\Program Files\Git\bin\bash.exe",
+        r"C:\Program Files\Git\usr\bin\bash.exe",
+    ):
+        if cand and Path(cand).is_file():
+            return str(cand)
+    raise h.HarnessError("Git Bash (`bash`) not found on PATH; needed to run scripts/qa/native_build.sh.")
+
+
+def mod_needs_retexture(mod_id: str) -> bool:
+    """True when a mod still has textures the local model painted where its own script must draw (look_checks.art)."""
+    return any(kind == "art" for _, kind, _, _ in look_checks.art(mod_id))
+
+
+def run_native_build(hooked_ids: list[str]) -> None:
+    bash = find_bash()
+    joined = "+".join(hooked_ids)
+    print(f"[play] Compiling native Horizon build with {len(hooked_ids)} mod(s): {', '.join(hooked_ids)}", flush=True)
+    r = subprocess.run([bash, "scripts/qa/native_build.sh", joined], cwd=h.ROOT)
+    if r.returncode != 0:
+        raise h.HarnessError(f"native_build.sh failed (exit {r.returncode}) for: {joined}")
 
 
 def harness_args(args: argparse.Namespace) -> argparse.Namespace:
@@ -42,6 +148,13 @@ def harness_args(args: argparse.Namespace) -> argparse.Namespace:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--mod", action="append", help="Mod id(s), comma-separated (default: every mod)")
+    parser.add_argument("--playtest", action="store_true",
+                        help="Select every mod in the playtest phase (brand_approved=true, human_approved=false), compile them together, and launch")
+    parser.add_argument("--completed", action="store_true", help="--playtest plus every approved mod (human_approved=true)")
+    parser.add_argument("--list", action="store_true", help="Print selected playtest mods and exit without building or launching")
+    parser.add_argument("--build", action="store_true", help="Automatically compile a combined native build via scripts/qa/native_build.sh if missing/stale")
+    parser.add_argument("--no-deps", action="store_true", help="With --playtest, do not auto-include companion base mods (e.g. buildrust, inrustrialcraft_2)")
+    parser.add_argument("--exclude", action="append", default=[], help="Mod id(s) to exclude, comma-separated")
     parser.add_argument("--fresh", action="store_true", help="Start over with a new game folder and world")
     parser.add_argument("--offscreen", action="store_true", help="No window (for checking this command itself)")
     parser.add_argument("--prepare", action=argparse.BooleanOptionalAction, default=True,
@@ -56,14 +169,75 @@ def main() -> int:
     args = parser.parse_args()
 
     all_dirs = sorted(p for p in h.MODS_ROOT.iterdir() if p.is_dir() and (p / "Cargo.toml").is_file())
+    available_ids = {p.name for p in all_dirs}
+    excludes = {m.strip() for raw in (args.exclude or []) for m in raw.split(",") if m.strip()}
+    playtest_ids: list[str] = []
+    companion_ids: list[str] = []
+
+    approved_ids: list[str] = []
+
+    if args.playtest or args.completed:
+        args.playtest = args.build = True
+        if args.completed:
+            approved_ids = [m for m in discover_approved_mods(all_dirs) if m not in excludes]
+        playtest_ids = [m for m in discover_playtest_mods(all_dirs) if m not in excludes]
+        if not playtest_ids and not approved_ids:
+            print("[playtest] No mods currently waiting in the playtest phase (brand_approved=true, human_approved=false).")
+            return 0
+        if not args.no_deps:
+            companion_ids = [m for m in resolve_companion_deps(playtest_ids + approved_ids, available_ids) if m not in excludes]
+        selected_ids = playtest_ids + approved_ids + companion_ids
+        if args.list:
+            sys.path.insert(0, str(h.ROOT / "scripts" / "qa"))
+            import rd_flow_retexture as rdf  # noqa: E402
+            print(f"Mods in playtest phase ({len(playtest_ids)}):")
+            for mid in playtest_ids:
+                if mod_license.is_open_source(mid):
+                    status = "open-source (upstream art)"
+                else:
+                    tex_state = "art to redraw (make contract-check)" if mod_needs_retexture(mid) else "custom art ready"
+                    status = f"permission-required · {tex_state}"
+                print(f"  - {mid:26s} [{status}]")
+            if approved_ids:
+                print(f"Approved mods ({len(approved_ids)}): {', '.join(approved_ids)}")
+            if companion_ids:
+                print(f"Auto-loaded companion deps ({len(companion_ids)}): {', '.join(companion_ids)}")
+            return 0
+        args.mod = [",".join(selected_ids)]
+    elif args.list:
+        dirs_preview = [d for d in h.selected_mods(args.mod, all_dirs) if d.name not in excludes]
+        print(f"Selected mods ({len(dirs_preview)}): {', '.join(d.name for d in dirs_preview)}")
+        return 0
+
     try:
-        dirs = h.selected_mods(args.mod, all_dirs)
+        dirs = [d for d in h.selected_mods(args.mod, all_dirs) if d.name not in excludes]
+        if not dirs:
+            raise h.HarnessError("No mods selected after applying --exclude.")
         for d in dirs:
-            pack_mod.process_mod(d, pack=True)
+            try:
+                pack_mod.process_mod(d, pack=True)
+            except pack_mod.ValidationError as exc:
+                if not (args.playtest and (d / "hooks" / "Cargo.toml").is_file()):
+                    raise
+                print(f"[play] {d.name} does not validate right now, playing what was last built: {exc}", file=sys.stderr)
         specs = [h.discover_mod_spec(d) for d in dirs]
         hargs = harness_args(args)
         sub = h.ensure_submodule(fetch=False)
-        hargs.bin_dir = hargs.bin_dir or h.hooks_build(specs, current=True)
+        hooked_ids = [s["id"] for s in specs if (h.MODS_ROOT / s["id"] / "hooks" / "Cargo.toml").is_file()]
+        if hargs.bin_dir is None and hooked_ids:
+            if not (args.rebuild and args.build):
+                try:
+                    hargs.bin_dir = h.hooks_build(specs, current=True)
+                except h.HarnessError:
+                    if not args.build:
+                        raise
+            if hargs.bin_dir is None:
+                try:
+                    run_native_build(hooked_ids)
+                except h.HarnessError as exc:
+                    print(f"[play] {exc}\n[play] Trying the last build that worked instead.", file=sys.stderr)
+                # Not current=True: workers edit the sources while the build compiles.
+                hargs.bin_dir = h.hooks_build(specs)
         bins, rev = h.prepare_build(specs, hargs, sub)
         if args.bin_dir is None and hargs.bin_dir:
             print(f"[play] Using the build with the mods' code: {bins}")
@@ -76,7 +250,7 @@ def main() -> int:
         return 1
 
     names = [s["id"] for s in specs]
-    key = names[0] if len(names) == 1 else "all" if len(names) == len(all_dirs) else "-".join(names)[:60]
+    key = "completed" if args.completed else "playtest" if args.playtest else (names[0] if len(names) == 1 else "all" if len(names) == len(all_dirs) else "-".join(names)[:60])
     home = PLAY / key
     if args.fresh:
         shutil.rmtree(home, ignore_errors=True)
@@ -133,9 +307,17 @@ def main() -> int:
         ctl("quit", timeout=60)
         print("[play] Checked offscreen and closed.")
         return 0
-    print(f"[play] Horizon is open in world \"{WORLD}\": every block is on the showcase plot in front of you "
-          f"(one row per mod, from x=0, y=100). Close the window when you are done; `make play"
-          f"{' MOD=' + ','.join(names) if key != 'all' else ''}` brings you back.")
+    if args.playtest:
+        print(f"\n[playtest] Horizon is open in \"{WORLD}\" with {len(playtest_ids)} playtest mod(s)"
+              + (f" and {len(approved_ids)} approved mod(s)" if approved_ids else "")
+              + (f" (+ {len(companion_ids)} companion dep(s): {', '.join(companion_ids)})" if companion_ids else "") + ".")
+        print("[playtest] Every block is laid out in rows at y=100 from x=0. After testing any mod, greenlight it:")
+        for mid in playtest_ids:
+            print(f"  make greenlight MOD={mid}")
+    else:
+        print(f"[play] Horizon is open in world \"{WORLD}\": every block is on the showcase plot in front of you "
+              f"(one row per mod, from x=0, y=100). Close the window when you are done; `make play"
+              f"{' MOD=' + ','.join(names) if key != 'all' else ''}` brings you back.")
     return 0
 
 

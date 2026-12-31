@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness glass_pressure_plate
+# rustbm: harness glass_pressure_plate
 
 ## Description
 

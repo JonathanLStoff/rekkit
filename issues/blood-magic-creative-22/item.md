@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative spell_table
+# blood_rust: creative spell_table
 
 ## Description
 

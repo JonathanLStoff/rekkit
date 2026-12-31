@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_sonic
+# rustbm: feature blast_sonic
 
 ## Description
 

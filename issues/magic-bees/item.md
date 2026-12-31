@@ -18,4 +18,4 @@ labels:
 
 ## Description
 
-Port Magic Bees (Agrarian Skies 2) as Rustic Bees: Forestry Bees <-> Thaumcraft, Blood Magic, Botania, and Thermal cross-mod bee species and frames.
+Port Magic Bees (Agrarian Skies 2) as Rustic Bees: Forustry Bees <-> Thaumcraft, Blood Magic, Botania, and Thermal cross-mod bee species and frames.

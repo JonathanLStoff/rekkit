@@ -1,0 +1,168 @@
+{
+  "type": "item",
+  "id": "charm_of_life_1",
+  "sprite": "twilightforest/items.png#40",
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "name": "life I saves at 8 health",
+      "level": 2,
+      "covers": [
+        "saves at 8 health"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 4: charm_of_life_1 saves the player from a lethal hit (100 damage here).",
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.5 with twilight_forust:charm_of_life_1 2"
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 100 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "hp"
+        },
+        {
+          "expect_value": "$hp == 8"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "life I is used up on save",
+      "level": 2,
+      "covers": [
+        "used up on save"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 4: charm_of_life_1 saves the player from a lethal hit (100 damage here).",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.5 with twilight_forust:charm_of_life_1 2"
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 100 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "hp"
+        },
+        {
+          "expect_value": "$hp > 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* twilight_forust:charm_of_life_1"
+          ],
+          "expect": "Count: 1\\b"
+        }
+      ]
+    },
+    {
+      "name": "life I gives Regeneration 1 for 100 ticks",
+      "level": 2,
+      "covers": [
+        "Regeneration 1 for 100 ticks"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 4: charm_of_life_1 saves the player from a lethal hit (100 damage here).",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.5 with twilight_forust:charm_of_life_1 2"
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 100 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "duration: (8[0-9]|9[0-9]|100), show_icon: 1b, id: .{0,2}minecraft:regeneration"
+        }
+      ]
+    }
+  ]
+}

@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-5
 ---
 
-# blood_magic: dusk and dawn ritual diviner need NBT support in recipe components
+# blood_rust: dusk and dawn ritual diviner need NBT support in recipe components
 
-blood_magic: dusk and dawn ritual diviner need NBT support in recipe components
+blood_rust: dusk and dawn ritual diviner need NBT support in recipe components

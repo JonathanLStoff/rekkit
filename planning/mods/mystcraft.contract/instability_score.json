@@ -1,0 +1,73 @@
+{
+  "id": "instability_score",
+  "name": "instability score",
+  "java": "AgeController#getInstabilityScore, AgeController#reconstruct",
+  "scenarios": [
+    {
+      "name": "high: minecraft:blindness is applied after a sprint",
+      "level": 3,
+      "covers": [
+        "score = age instability + base, scaled by difficulty"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"dense_ores\", \"villages\", \"env_meteor\", \"env_scorch\", \"env_explosions\", \"weather_storm\", \"caves\", \"huge_trees\"]', mystcraft_seed:'6'}]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [196, 88], "size": [256, 180]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick sprint 200"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:blindness\"}]}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        }
+      ],
+      "partial": "no command prints the score: a high-instability page set is compared with the flat base through its effects"
+    }
+  ]
+}

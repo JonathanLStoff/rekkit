@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item weak_activation_crystal
+# blood_rust: assets for item weak_activation_crystal
 
 ## Description
 

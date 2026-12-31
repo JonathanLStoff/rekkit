@@ -14,7 +14,7 @@ labels:
 beads_id: rk-0ud
 ---
 
-# extrabiomes_xl
+# rustybiomes_xl
 
 worldgen
 

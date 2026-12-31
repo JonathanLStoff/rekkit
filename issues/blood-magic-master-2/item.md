@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: master stone particles on ritual start
+# blood_rust: master stone particles on ritual start
 
 TEMasterStone.activateRitual sends 12 indexed particles on Started; not sent yet.

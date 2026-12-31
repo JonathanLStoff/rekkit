@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block earth_former
+# blood_rust: block earth_former
 
 ## Description
 

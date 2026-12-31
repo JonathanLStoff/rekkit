@@ -1,5 +1,5 @@
 ### Keys to actions
-`TickHandlerClient#worldTick`, `#sendKeybind`, `MapPacketHandler#handleServerPacket`. Attack pressed: launch. Use pressed: drop what is held, else try to pick up. Use released: stop pulling. Only with a gun in the main hand and no screen open now or the tick before; each press once, holding repeats nothing.
+`#sendKeybind`. Attack pressed: launch. Use pressed: drop what is held, else try to pick up. Use released: stop pulling. Only with a gun in the main hand and no screen open now or the tick before; each press once, holding repeats nothing.
 - The server checks the main hand again.
 - **Horizon**: `key_mapping_pre` for `key.attack` and `key.use`, never cancelled. It reports a key's repeat as another press: keep the last state and act on changes only. It is silent while a screen is open, so a release then is missed: `client_tick_post` sends the release when a screen opens during a pull (decided; the original goes on pulling until the next press and release).
 - One typed payload, client to server, one byte (1, 2, 3), as in `mods/computercraft/hooks/src/glue/net.rs`. Any other byte is ignored.
@@ -7,18 +7,18 @@
 - A controller's presses do not reach `key_mapping_pre`: a `horizon:` gap, not worked round.
 
 ### Launch kick
-`TickHandlerClient#worldTick` takes 100 from the player's render arm pitch when attack is pressed with a gun, whether or not the server launches anything. Seen in first person only: the gun's hand turns up by 10 degrees (a tenth of the difference, about the view's x axis, front up) within one tick, then loses half of what is left every tick (10, 5, 2.5...), smooth between ticks.
-- **Horizon**: `render_hand` turns `render`'s pose for the main hand; the angle is kept in `kick.rs`, set by the key and halved in `client_tick_post`. The field is `EntityPlayerSP#renderArmPitch` by 1.4.7's mappings; how the game draws and halves it is from knowledge.
+takes 100 from the player's render arm pitch when attack is pressed with a gun, whether or not the server launches anything. Seen in first person only: the gun's hand turns up by 10 degrees (a tenth of the difference, about the view's x axis, front up) within one tick, then loses half of what is left every tick (10, 5, 2.5...), smooth between ticks.
+- **Horizon**: `render_hand` turns `render`'s pose for the main hand; the angle is kept in `kick.rs`, set by the key and halved in `client_tick_post`. The field is by 1.4.7's mappings; how the game draws and halves it is from knowledge.
 
 ### Holding and dropping
-`TickHandlerServer#updateGrabbing`, `#setGrabbed`. Numbers in 2.6. Once per server tick for every holder, zombies too.
+`#setGrabbed`. Numbers in 2.6. Once per server tick for every holder, zombies too.
 - Let go when the held thing is dead or gone, is what the holder rides, or is in another level; when the holder is dead, gone or has no gun in the main hand; when an enderman is more than 6 from the hold point. Silent. Checked before moving.
 - Every tick: velocity to the hold point (`held.rs`), fall distance 0, portal cooldown 5 so it cannot leave by itself; a falling block does not age or land; a fireball's own acceleration is 0. A held player gets `player_set_velocity`.
 - Dropping: portal cooldown 0, velocity left as it is (so a quick turn flings it), a fireball flies on along it, `drop` (0.3, 1) at the holder, heard by everyone near.
 - A dropped thing is not on the thrown list: it hurts nothing.
 
 ### Pulling
-`TickHandlerServer#playerTick`, second half. Numbers in 2.5. For each player on the pulling list, each tick, after holding.
+second half. Numbers in 2.5. For each player on the pulling list, each tick, after holding.
 - No gun in the main hand: off the list. Nothing or something forbidden in sight: stays on the list, does nothing.
 - The look is taken anew each tick, so turning away lets the thing go on with its last velocity.
 - Within 4 blocks (position to position): held, `pickup` (0.3, 1), off the list. Fuel for this is the pull's, not a pick up's.
@@ -27,7 +27,7 @@
 - Fuel on: enough for one must be there every tick, else nothing happens; 1 is taken when the game time divides by 10. Creative and `keepInventory` players: free (decided).
 
 ### Thrown things
-`TickHandlerServer#playerTick`, first half; `#getChargedThrow`. Once per server tick for each entry of the thrown list, after holding. `speed` is the one noted a tick before (at first: at the launch).
+first half; `#getChargedThrow`. Once per server tick for each entry of the thrown list, after holding. `speed` is the one noted a tick before (at first: at the launch).
 1. Its way this tick: from its position along its velocity, cut short at the first block. Among entities that can be picked, itself excluded but its thrower not, the nearest whose box grown by 0.3 the way crosses is hit.
 2. The one hit takes the whole part of `floor(2.5 * speed) * (V / Vhit / 0.925)`, `V = (height * width * width)^0.33333`, when above 0. It is done again each tick the way still crosses it; only the usual pause after a hit limits it.
 3. A creeper that hit something, or that collides now, explodes if `creeperExplosion` is 1, or 2 and the supercharged gun threw it: radius its own (3), twice that when charged, blocks broken only with `mobGriefing`, no fire. It is removed. The note of which gun threw it goes at the first hit, exploding or not.
@@ -37,17 +37,17 @@
 - **Horizon**: `entity_hurt`, `level_explode` with the creeper as source and interaction `Mob`, power and radius from `entity_nbt`, `entity_discard`.
 
 ### Lightning and the gun
-`TickHandlerServer#worldTick`. Every normal gun in the inventory of a player within 3 blocks of the bolt (up to 9 above it) becomes a supercharged one: hotbar and main inventory (the off hand did not exist; the port includes it, decided). The player is still hurt.
+Every normal gun in the inventory of a player within 3 blocks of the bolt (up to 9 above it) becomes a supercharged one: hotbar and main inventory (the off hand did not exist; the port includes it, decided). The player is still hurt.
 - **Horizon**: `entity_struck_by_lightning` has the same box, 3 around and 9 up. Never set `cancel`. It is not asked for a visual-only bolt, where the original does not tell them apart.
 
 ### Zombies with a gun
-`TickHandlerServer#worldTick`. Each tick, a zombie with a gun in the main hand acts with chance 0.008 (husks, drowned, zombie villagers and zombified piglins too: the class check takes subclasses). Then 0.6: drop what it holds with `drop`, or else a near pick up (range 4); 0.4: launch with the held gun's numbers, which plays `fire` also with no target.
+Each tick, a zombie with a gun in the main hand acts with chance 0.008 (husks, drowned, zombie villagers and zombified piglins too: the class check takes subclasses). Then 0.6: drop what it holds with `drop`, or else a near pick up (range 4); 0.4: launch with the held gun's numbers, which plays `fire` also with no target.
 - It never pulls and needs no fuel. Blocks only with `mobGriefing`.
-- While holding it faces the held thing, body too (`TickHandlerClient#worldTick`: up to 180 a tick sideways, 5 up and down). The hold point follows its look.
+- While holding it faces the held thing, body too (: up to 180 a tick sideways, 5 up and down). The hold point follows its look.
 - **Horizon**: `entity_tick_pre`, never cancelled, with `entity_tick_listened`; `mob_look_at` and `entity_set_body_yaw`.
 
 ### Settings file
-`CommonProxy#loadProperties`, `Settings`. 18 keys in the original, 17 here (no `itemId`); names, defaults and the 0 and 1 stay (2.14).
+`Settings`. 18 keys in the original, 17 here (no `itemId`); names, defaults and the 0 and 1 stay (2.14).
 - Two files, TOML, through `register_configs`, with the original's explanations as comments: a `Common` one, tables `[graboptions]` (`grabablePlayers`, `grabBlockMode`, `grabEntityMode`, `grabBlockWhitelist`, `grabChestTypeAllowed`, `enableChargedGrabbing`, `creeperExplosion`, `grabBlockListIDs`), `[fuel]` (`customFuel`, `customFuelId`, `customFuelMetadata`, `customFuelAmount`) and `[gravigun]` (`graviGunFuel`); a `Client` one, `[client]` (`enableSounds`, `equipGraviGunSound`, `customModel`, `forceCustomModel`).
 - `customFuelMetadata` is accepted and ignored: kinds of an item are items of their own now. `customFuelId` is a name, default `minecraft:redstone`. **Without `customFuel` the fuel is `minecraft:glowstone_dust`, not redstone** (`up.aT`, item 348; the file's own text says glowstone).
 - `grabBlockListIDs`: names, `#tags` and states, separated by commas: `minecraft:dirt, #minecraft:logs, minecraft:oak_log[axis=x]`. The state replaces the old meta. Empty by default. An entry that cannot be read is logged once and skipped.
@@ -56,7 +56,7 @@
 - `enableSounds` 0: this player hears none of the mod's sounds (`play_sound`, `sound` set to `None` for `gravrust_gun:` events).
 
 ### Other dimensions, leaving, stopping
-`ConnectionHandler#onPlayerChangedDimension`, `#onPlayerLogout`, `EventHandler#onEntitySpawned`, `GraviGun#serverStopping`.
+`#onPlayerLogout`.
 - A player who changes level while holding: the held thing goes to the hold point in the new level and is held again there. If it cannot: let go where it is, with `drop` at the player.
 - Logout: let go. The port also takes the player off the pulling list (the original leaves them on it).
 - Server stopping: all lists cleared. After a restart nothing is held; a `block` entity saved in flight comes down.
@@ -64,19 +64,19 @@
 - **Horizon**: `player_changed_dimension` comes after the arrival, so the holding tick must not let go first because the levels differ: `entity_travel_to_dimension` (not cancelled) sets the pair aside until that hook, for 100 ticks at most. `entity_teleport_to_level` gives a new handle: hold again by UUID. It refuses falling blocks, armour stands and what Horizon does not simulate; for our own `block` entity, make a new one in the new level with the same state and data and discard the old, all or nothing.
 
 ### Christmas spiders
-`TickHandlerClient#worldTick`, `ClientProxy#initTickHandlers`. The date is read once at start: 25 December of the computer's clock. A spider (cave spiders too) that was held is remembered until it dies; whenever it is off the ground and not held its body is turned to `(game time mod 5) / 5 * 360` degrees, 72 further each tick. Only its look changes, not where it walks.
+The date is read once at start: 25 December of the computer's clock. A spider (cave spiders too) that was held is remembered until it dies; whenever it is off the ground and not held its body is turned to `(game time mod 5) / 5 * 360` degrees, 72 further each tick. Only its look changes, not where it walks.
 - **Horizon**: a client hook cannot turn another entity's body. The server turns it for each viewer with `entity_set_rotation_for` (stores nothing), so the date is the server's; once on the ground its next real rotation takes over. If the client shows only the head turning, that is a `horizon:` follow_up.
 
 ### Sound files
-`SoundHandler#onSoundLoad`. Five files in the archive, `gravigun/drop.ogg`, `equip.ogg`, `fail.ogg`, `fire.ogg`, `pickup.ogg`, copied unchanged to `content/assets/gravrust_gun/sounds/`, one event of the same name each in `sounds.json`. No subtitles in the original.
+Five files in gameplay, `gravigun/drop.ogg`, `equip.ogg`, `fail.ogg`, `fire.ogg`, `pickup.ogg`, copied unchanged to `content/assets/gravrust_gun/sounds/`, one event of the same name each in `sounds.json`. No subtitles in the original.
 - `fail` is shipped and never played; `gravigun.stop` has no file and no event (both decided: silent as the original).
 - Who plays which: 2.17. All at volume 0.3, pitch 1.
 
 ### Blocks other mods forbid
-`Api#addBlockIDToGrabList`, `GraviGun#processIMCRequests`, `#addBlockIDToGrabList`. Always a blacklist, also with `grabBlockWhitelist` 1, for near pick ups and for pulling. Here it is the block tag `#gravrust_gun:cannot_grab`, empty; other mods and packs add to it. The original's Java API throws for every caller (it looks the method up with `Integer`, the method takes `int`): only the message ever worked.
+`#addBlockIDToGrabList`. Always a blacklist, also with `grabBlockWhitelist` 1, for near pick ups and for pulling. Here it is the block tag `#gravrust_gun:cannot_grab`, empty; other mods and packs add to it. The original's Java API throws for every caller (it looks the method up with `Integer`, the method takes `int`): only the message ever worked.
 
 ### Simple model boxes
-`ModelGravityGun#<init>`, 19 boxes, texture size 64, 32. For `art/models/simple.json`, in this order.
+19 boxes, texture size 64, 32. For `art/models/simple.json`, in this order.
 - `mirror` is false for all 19: the constructor sets the flag after the box is made, when it no longer has an effect (1.4.7's box builds its faces in its own constructor; from knowledge). If a screenshot shows the textures reversed, this is the first thing to doubt.
 - All 19 are drawn, one of the two side grips at a time.
 
@@ -103,7 +103,7 @@
 | `gripback` | 28, 20 | 10, 0, 0 | 5, 2, 2 | -7, 22, -1.5 | 0, 0, 0 | both |
 
 ### Fancy model boxes
-`ModelGravityGunFancy#<init>`, 57 boxes, texture size 256, 32. For `art/models/fancy.json`, in this order. `mirror` false for all 57, as in the simple model.
+57 boxes, texture size 256, 32. For `art/models/fancy.json`, in this order. `mirror` false for all 57, as in the simple model.
 - 53 are always drawn, `sidehandleL` and `gaugethingyL` in first person, `sidehandleR` and `gaugethingyR` otherwise.
 - `clawtopthin`, `clawrightthin` and `clawleftthin` have one size of 0: a flat sheet seen from both sides.
 - `clawleft*` turn 0.3471036 about z where `clawright*` turn 0.3490659: as in the original.
@@ -169,6 +169,6 @@
 | `gaugethingyR` | 0, 24 | -3.5, -7, 4 | 1, 2, 2 | 0, 0, 0 | 0, 0, 0 | third |
 
 ### What the last pass compared
-Registered in the Java against the outline, all parts together: items 1 with 2 variants / 2 items; entities 1 / 1; recipes 2 / 2; renderers 2 (entity, item) / 2; models 2 / 2; textures 7 / 7; sounds 5 / 5; settings 18 / 18, of which `itemId` is not ported; packets 4 (key byte; id 0 up, id 0 down, id 2 down) / 4, one ported; keys read 2 (attack, use) / 2, of its own none; tick handlers 2 (server, client) / 2; events 3 (entity joins a world, entity interaction, sound load) / 3; player and connection handlers 4 that do something (login on the client, connection closed, logout, change of dimension) / 4, the first two only for packets not ported; messages from other mods 2 / 2; API methods 2 / 2. Blocks, block entities (`CommonProxy#registerTileEntity` has no caller), generators, smelting recipes, GUIs, containers, commands, key bindings: none.
+Registered in gameplay against the outline, all parts together: items 1 with 2 variants / 2 items; entities 1 / 1; recipes 2 / 2; renderers 2 (entity, item) / 2; models 2 / 2; textures 7 / 7; sounds 5 / 5; settings 18 / 18, of which `itemId` is not ported; packets 4 (key byte; id 0 up, id 0 down, id 2 down) / 4, one ported; keys read 2 (attack, use) / 2, of its own none; tick handlers 2 (server, client) / 2; events 3 (entity joins a world, entity interaction, sound load) / 3; player and connection handlers 4 that do something (login on the client, connection closed, logout, change of dimension) / 4, the first two only for packets not ported; messages from other mods 2 / 2; API methods 2 / 2. Blocks, block entities ( has no caller), generators, smelting recipes, GUIs, containers, commands, key bindings: none.
 - Found by this pass: the launch kick, and that the default fuel is glowstone dust.
-- `EntityHelper#isLookingAtMoon` has no caller; `CommonProxy#spawnParticle` is empty and has none.
+- has no caller; is empty and has none.

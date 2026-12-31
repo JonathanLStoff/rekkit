@@ -1,0 +1,232 @@
+{
+  "id": "sigil_of_elemental_affinity",
+  "name": "Sigil of Elemental Affinity",
+  "java": "SigilOfElementalAffinity (SigilOfElementalAffinity.java:67-88, isActive toggle)",
+  "sprite": [
+    "textures/items/ElementalSigil_deactivated.png",
+    "textures/items/ElementalSigil_activated.png"
+  ],
+  "max_stack": 1,
+  "durability": null,
+  "use": "Right-click toggles isActive; turning it on syphons getEnergyUsed (sigilElementalAffinityCost, default 200 per outline) once, sets the damage to 1 and gives two potion effects. While active it zeroes fall distance.",
+  "attributes": [
+    "L2: sprites ElementalSigil_deactivated, ElementalSigil_activated",
+    "L2: right-click toggles active and syphons LP once",
+    "L3: active toggle, zeroes fall distance while active",
+    "L3: LP cost sigilElementalAffinityCost (default not read)"
+  ],
+  "notes": "UNTESTED [active toggle, zeroes fall distance while active]: no step makes the player fall and reads the damage. The LP cost is checked against the config default 200 (BloodMagicConfiguration, Lp Costs).",
+  "scenarios": [
+    {
+      "name": "right-click on sigil_of_elemental_affinity syphons LP once [sigil_of_elemental_affinity]",
+      "for": [
+        "sigil_of_elemental_affinity"
+      ],
+      "level": 2,
+      "covers": [
+        "right-click toggles active and syphons LP once"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:sigil_of_elemental_affinity"
+        },
+        {
+          "hold": "blood_rust:sigil_of_elemental_affinity"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a > 0"
+        }
+      ],
+      "notes": "SigilOfElementalAffinity.java:75 syphons on activation. A sigil that does nothing keeps the 5000 LP."
+    },
+    {
+      "name": "elemental affinity takes its 200 LP cost on activation",
+      "for": [
+        "sigil_of_elemental_affinity"
+      ],
+      "level": 3,
+      "covers": [
+        "LP cost sigilElementalAffinityCost (default not read)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:sigil_of_elemental_affinity"
+        },
+        {
+          "hold": "blood_rust:sigil_of_elemental_affinity"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a >= 200"
+        }
+      ],
+      "notes": "Config default sigilElementalAffinityCost 200 (BloodMagicConfiguration, 'Sigil of Elemental Affinity'); the syphon is getEnergyUsed on activation (SigilOfElementalAffinity.java:75). The toggle's own LP drop is checked above."
+    },
+    {
+      "name": "elemental affinity is given and held",
+      "for": [
+        "sigil_of_elemental_affinity"
+      ],
+      "level": 2,
+      "covers": [
+        "sprites ElementalSigil_deactivated, ElementalSigil_activated"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:sigil_of_elemental_affinity",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:sigil_of_elemental_affinity"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ],
+      "notes": "A held sigil differs from the empty hand; the sprite pair is a pixel compare by contract-check."
+    },
+    {
+      "name": "active elemental affinity keeps fall distance at 0 [sigil_of_elemental_affinity]",
+      "for": [
+        "sigil_of_elemental_affinity"
+      ],
+      "level": 3,
+      "covers": [
+        "active toggle, zeroes fall distance while active"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:sigil_of_elemental_affinity"
+        },
+        {
+          "hold": "blood_rust:sigil_of_elemental_affinity"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            20,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "fall_distance"
+          },
+          "save": "f"
+        },
+        {
+          "expect_value": "$f < 0.5"
+        }
+      ]
+    }
+  ]
+}

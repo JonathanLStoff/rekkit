@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature knives
+# ferris_weaponry: feature knives
 
 ## Description
 

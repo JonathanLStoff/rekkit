@@ -10,7 +10,7 @@ labels:
 - role:test-smith
 ---
 
-# icbm: Launcher contracts and rocket launcher, proven in game
+# rustbm: Launcher contracts and rocket launcher, proven in game
 
 ## Description
 

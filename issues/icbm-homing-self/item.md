@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: homing self-track ordering
+# rustbm: homing self-track ordering
 
 Spec line for homing reads 'if it is the missile itself -> setExplode(); muBiao = ...' with no clear end of the branch. I return after setExplode without retargeting. Visible behaviour is the same; check the Java.

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature soul_network
+# blood_rust: feature soul_network
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: a step (or a readable key) to type radar range values and read the screen
+# rustbm: a step (or a readable key) to type radar range values and read the screen
 
 radar_station L4 screen edits and GUI open are untestable without it

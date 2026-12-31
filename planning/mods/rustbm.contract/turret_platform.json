@@ -1,0 +1,4210 @@
+{
+  "id": "turret_platform",
+  "name": "Turret Platform",
+  "java": "rustbm/sentry/platform/BlockTurretPlatform.java + TileEntityTurretPlatform",
+  "facing": "none",
+  "shape": "full",
+  "gui": {
+    "size": [
+      176,
+      190
+    ],
+    "slots": [
+      [
+        8,
+        40
+      ],
+      [
+        26,
+        40
+      ],
+      [
+        44,
+        40
+      ],
+      [
+        62,
+        40
+      ],
+      [
+        8,
+        58
+      ],
+      [
+        26,
+        58
+      ],
+      [
+        44,
+        58
+      ],
+      [
+        62,
+        58
+      ],
+      [
+        8,
+        76
+      ],
+      [
+        26,
+        76
+      ],
+      [
+        44,
+        76
+      ],
+      [
+        62,
+        76
+      ],
+      [
+        89,
+        77
+      ],
+      [
+        107,
+        77
+      ],
+      [
+        125,
+        77
+      ],
+      [
+        143,
+        77
+      ]
+    ],
+    "gauges": []
+  },
+  "faces": {
+    "bottom": "rustbm/sentry/textures/blocks.png#0",
+    "top": "rustbm/sentry/textures/blocks.png#1",
+    "side": "rustbm/sentry/textures/blocks.png#2"
+  },
+  "attributes": [
+    "L1: placed from turret_platform (sentry config Platform 3518)",
+    "L4: crafted as rcp-turret-platform",
+    "L1: placed by a player, the placer becomes OWNER of the terminal",
+    "L2: right-click with no turret does nothing",
+    "L2: with a turret opens the ammunition screen",
+    "L2: with the turret block on the deploy side returns false so the turret places",
+    "L3: feeds turret ammunition from slots 0-11",
+    "L3: takes 1 per shot",
+    "L3: energy in only as the turret needs it: request = turret J at turret volts",
+    "L3: over-voltage sets air and explodes 1.5",
+    "L3: destroy command breaks the platform (no explosion)",
+    "L3: destroy with any word destroys only the turret",
+    "L4: tab bar opens Terminal, Access and Ammunition screens",
+    "L4: the screens are GUI 1 (Terminal), GUI 2 (Access) and GUI 0 (Ammunition)",
+    "L4: Protection tab opens Ammunition (quirk kept)",
+    "L5: Items are saved (Slot byte)",
+    "L5: Items have 16 slots",
+    "L5: wattsReceived is saved",
+    "L5: Users are saved",
+    "L5: deployDirection, console, scroll and playersUsing are not saved",
+    "L6: the west and east sides expose slots 0-11 only",
+    "L6: the top, north and south sides expose slots 0-11 only",
+    "L6: the bottom exposes slots 0-11 only",
+    "L6: a hopper under it takes ammunition out"
+  ],
+  "features": [
+    "L4: command line on Terminal screen, Enter sends, Up/Down and arrows scroll the 15-line console",
+    "L4: help, get owner, get position, get kills, access ?, access set, users list/add/remove, destroy; exact replies in the terminal heading",
+    "L5: console is not saved; user list and wattsReceived are saved",
+    "L4: Access screen lists users as name (level); a row click steps the level BASIC -> USER -> ADMIN -> OWNER -> BASIC",
+    "L6: ammunition take-out and ammunition shift-click need access above NONE; access set and users need ADMIN"
+  ],
+  "scenarios": [
+    {
+      "name": "turret_platform: placed by a player, the placer is saved as its user",
+      "level": 1,
+      "covers": [
+        "placed by a player, the placer becomes OWNER of the terminal",
+        "placed from turret_platform (sentry config Platform 3518)"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "give": "rustbm:turret_platform",
+          "count": 1
+        },
+        {
+          "use": "rustbm:turret_platform",
+          "on": [
+            4,
+            0,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            1,
+            4,
+            "Users:\\s*\\[\\{[^}]*ID[^a-zA-Z0-9]+4"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: right-click with a turret opens the ammunition screen",
+      "level": 2,
+      "covers": [
+        "with a turret opens the ammunition screen",
+        "with the turret block on the deploy side returns false so the turret places"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "expect_block": [
+            4,
+            2,
+            4,
+            "rustbm:gun_turret"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"rustbm:bullet\",count:3,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "interact": [
+            4,
+            1,
+            4
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "rustbm:bullet"
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: feeds turret ammunition from slot 11, takes 1 per shot",
+      "level": 3,
+      "covers": [
+        "feeds turret ammunition from slots 0-11",
+        "takes 1 per shot"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:100.0d}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:11b,id:\"rustbm:bullet\",count:3,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            4,
+            1,
+            10
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=zombie,distance=..2,limit=1] run data get entity @s Health"
+          ],
+          "at": [
+            4,
+            1,
+            10
+          ],
+          "save": {
+            "name": "h0",
+            "regex": "data: (-?[0-9.]+)"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=zombie,distance=..2,limit=1] run data get entity @s Health"
+          ],
+          "at": [
+            4,
+            1,
+            10
+          ],
+          "save": {
+            "name": "h1",
+            "regex": "data: (-?[0-9.]+)"
+          }
+        },
+        {
+          "expect_value": "$h0 - $h1 >= 2.9"
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            4,
+            "rustbm:bullet",
+            "==0"
+          ]
+        },
+        {
+          "data": [
+            4,
+            1,
+            4,
+            "joules"
+          ],
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 70"
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: with no turret it stores no energy",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:0.0d}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            4,
+            1,
+            4,
+            "joules"
+          ],
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 0"
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: ammunition and stored energy survive a chunk reload",
+      "level": 5,
+      "covers": [
+        "Items are saved (Slot byte)",
+        "wattsReceived is saved"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:42.0d}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"rustbm:bullet\",count:16,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "data": [
+            4,
+            1,
+            4,
+            "joules"
+          ],
+          "save": "e0"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            4,
+            "rustbm:bullet",
+            "==16"
+          ]
+        },
+        {
+          "data": [
+            4,
+            1,
+            4,
+            "joules"
+          ],
+          "save": "e1"
+        },
+        {
+          "expect_value": "$e0 == $e1"
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: a hopper feeds bullets in from the west and a hopper under it takes them out",
+      "level": 6,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            4,
+            "minecraft:hopper[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            4,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            4,
+            "minecraft:hopper[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            4,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            3,
+            2,
+            4,
+            "rustbm:bullet",
+            16
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"rustbm:bullet\",count:4,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            3,
+            2,
+            4,
+            "rustbm:bullet",
+            "<=15"
+          ]
+        },
+        {
+          "expect_container": [
+            5,
+            0,
+            4,
+            "rustbm:bullet",
+            ">=1"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "for": [
+        "turret_platform"
+      ],
+      "name": "turret_platform: crafted from its recipe",
+      "level": 4,
+      "covers": [
+        "crafted as rcp-turret-platform"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustyrails:steel_plate"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:piston"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with rustyrails:steel_plate"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:chest"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with inrustrialcraft_2:electronic_circuit"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:chest"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with rustyrails:steel_plate"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with inrustrialcraft_2:re_battery"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with rustyrails:steel_plate"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:turret_platform",
+            "==1"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2",
+        "rustyrails"
+      ]
+    },
+    {
+      "name": "turret_platform: a 32 EU source fills a gun's platform to the gun's 10 J and stops there",
+      "level": 3,
+      "covers": [
+        "energy in only as the turret needs it: request = turret J at turret volts"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            2,
+            1,
+            4
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            4,
+            "inrustrialcraft_2:insulated_copper_cable"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            4,
+            1,
+            4,
+            "joules"
+          ],
+          "save": "j"
+        },
+        {
+          "expect_value": "abs($j - 10.0) < 0.5"
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "turret_platform: the same 32 EU source with no turret beside it stays at 0 J",
+      "level": 3,
+      "covers": [
+        "energy in only as the turret needs it: request = turret J at turret volts"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            2,
+            1,
+            4
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            4,
+            "inrustrialcraft_2:insulated_copper_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:0.0d}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            4,
+            1,
+            4,
+            "joules"
+          ],
+          "save": "j"
+        },
+        {
+          "expect_value": "abs($j) < 0.5"
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "turret_platform: a 128 EU source over the gun's 32 EU volts sets its platform to air; a railgun's platform 8 blocks away takes the same packets",
+      "level": 3,
+      "covers": [
+        "over-voltage sets air and explodes 1.5"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              11
+            ]
+          }
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            12,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "tp": [
+            6,
+            1,
+            12
+          ]
+        },
+        {
+          "give": "rustbm:railgun",
+          "count": 1
+        },
+        {
+          "use": "rustbm:railgun",
+          "on": [
+            4,
+            1,
+            12
+          ],
+          "face": "up"
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            1,
+            4,
+            "(?s)^(?!.*joules:\\s*[1-9])"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:mfe[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            2,
+            1,
+            4
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            4,
+            "inrustrialcraft_2:gold_cable"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:mfe[facing=east]{{energy:10000}}"
+          ],
+          "at": [
+            2,
+            1,
+            12
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            12,
+            "inrustrialcraft_2:gold_cable"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            4,
+            "minecraft:air"
+          ]
+        },
+        {
+          "data": [
+            4,
+            1,
+            12,
+            "joules"
+          ],
+          "save": "jr"
+        },
+        {
+          "expect_value": "$jr > 0"
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "turret_platform: a hopper on either side fills slots 0 to 11 only, a 13th stack stays in the hopper",
+      "level": 6,
+      "covers": [
+        "the west and east sides expose slots 0-11 only"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:1b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:2b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:3b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:4b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:5b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:6b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:7b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:8b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:9b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:10b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:11b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            4,
+            "minecraft:hopper[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            4,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            3,
+            2,
+            4,
+            "rustbm:bullet",
+            64
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            4,
+            "minecraft:hopper[facing=west]"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            2,
+            4,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            5,
+            2,
+            4,
+            "rustbm:bullet",
+            64
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            3,
+            1,
+            4,
+            "rustbm:bullet",
+            ">=1"
+          ]
+        },
+        {
+          "expect_container": [
+            5,
+            1,
+            4,
+            "rustbm:bullet",
+            ">=1"
+          ]
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            4,
+            "rustbm:bullet",
+            "==768"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: a hopper under it takes ammunition out",
+      "level": 6,
+      "covers": [
+        "a hopper under it takes ammunition out",
+        "the bottom exposes slots 0-11 only"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"rustbm:bullet\",count:16,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data modify block {x} {y} {z} Items append value {{Slot:13b,id:\"rustbm:bullet\",count:4,components:{{\"minecraft:damage\":0}}}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            4,
+            "minecraft:hopper[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            3,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            4,
+            0,
+            3,
+            "rustbm:bullet",
+            ">=1"
+          ]
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            4,
+            "rustbm:bullet",
+            "<=15"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            1,
+            4,
+            "Slot: ?13b[^}]*count: ?4[^0-9]|count: ?4,[^}]*Slot: ?13b"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: hoppers on the top, north and south fill slots 0 to 11 only, a free slot takes one",
+      "level": 6,
+      "covers": [
+        "the top, north and south sides expose slots 0-11 only"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:1b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:2b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:3b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:4b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:5b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:6b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:7b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:8b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:9b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:10b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}},{{Slot:11b,id:\"rustbm:bullet\",count:64,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            2,
+            4,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            3,
+            4,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            4,
+            3,
+            4,
+            "rustbm:bullet",
+            64
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            3,
+            "minecraft:hopper[facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            2,
+            3,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            4,
+            2,
+            3,
+            "rustbm:bullet",
+            64
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            5,
+            "minecraft:hopper[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            2,
+            5,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            4,
+            2,
+            5,
+            "rustbm:bullet",
+            64
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            4,
+            2,
+            4,
+            "rustbm:bullet",
+            ">=1"
+          ]
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            3,
+            "rustbm:bullet",
+            ">=1"
+          ]
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            5,
+            "rustbm:bullet",
+            ">=1"
+          ]
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            4,
+            "rustbm:bullet",
+            "==768"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data remove block {x} {y} {z} Items[{{Slot:5b}}]"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            4,
+            1,
+            4,
+            "Slot: ?5b"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: items in slots 0, 11 and 15 survive a chunk reload",
+      "level": 5,
+      "covers": [
+        "Items have 16 slots"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"rustbm:bullet\",count:4,components:{{\"minecraft:damage\":0}}}},{{Slot:11b,id:\"rustbm:bullet\",count:4,components:{{\"minecraft:damage\":0}}}},{{Slot:15b,id:\"rustbm:bullet\",count:4,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            4,
+            "rustbm:bullet",
+            "==12"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            4,
+            "rustbm:bullet",
+            "==12"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            1,
+            4,
+            "Slot: ?0b"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            1,
+            4,
+            "Slot: ?11b"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            1,
+            4,
+            "Slot: ?15b"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: items, stored energy and the placer's user entry survive a chunk reload",
+      "level": 5,
+      "covers": [
+        "Users are saved"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "give": "rustbm:turret_platform",
+          "count": 1
+        },
+        {
+          "use": "rustbm:turret_platform",
+          "on": [
+            4,
+            0,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:42.0d}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"rustbm:bullet\",count:16,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data modify block {x} {y} {z} Items append value {{Slot:11b,id:\"rustbm:bullet_shell\",count:5,components:{{\"minecraft:damage\":0}}}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            1,
+            4,
+            "Slot: ?11b"
+          ]
+        },
+        {
+          "data": [
+            4,
+            1,
+            4,
+            "joules"
+          ],
+          "save": "e0"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            4,
+            "rustbm:bullet",
+            "==16"
+          ]
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            4,
+            "rustbm:bullet_shell",
+            "==5"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            1,
+            4,
+            "Slot: ?0b"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            1,
+            4,
+            "Users:\\s*\\[\\{[^}]*(username[^a-zA-Z0-9]+\\w+[^}]*ID[^a-zA-Z0-9]+4|ID[^a-zA-Z0-9]+4[^}]*username[^a-zA-Z0-9]+\\w+)"
+          ]
+        },
+        {
+          "data": [
+            4,
+            1,
+            4,
+            "joules"
+          ],
+          "save": "e1"
+        },
+        {
+          "expect_value": "$e0 == $e1"
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: the tab buttons switch between its screens",
+      "level": 4,
+      "covers": [
+        "tab bar opens Terminal, Access and Ammunition screens"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "interact": [
+            4,
+            1,
+            4
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "photo": "ammo"
+        },
+        {
+          "click_at": [
+            -12,
+            10
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "expect_photo": {
+            "name": "to_terminal",
+            "diff_from": "ammo",
+            "region": [
+              0.25,
+              0.15,
+              0.75,
+              0.85
+            ]
+          }
+        },
+        {
+          "photo": "term"
+        },
+        {
+          "click_at": [
+            -12,
+            32
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "expect_photo": {
+            "name": "to_access",
+            "diff_from": "term",
+            "region": [
+              0.25,
+              0.15,
+              0.75,
+              0.85
+            ]
+          }
+        },
+        {
+          "photo": "access"
+        },
+        {
+          "click_at": [
+            -12,
+            76
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "expect_photo": {
+            "name": "to_ammo",
+            "diff_from": "access",
+            "region": [
+              0.25,
+              0.15,
+              0.75,
+              0.85
+            ]
+          }
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: a right-click with no turret opens no screen",
+      "level": 2,
+      "covers": [
+        "right-click with no turret does nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "interact": [
+            4,
+            1,
+            4
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"playing\""
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: deployDirection, console, scroll and playersUsing are not saved",
+      "level": 5,
+      "covers": [
+        "deployDirection, console, scroll and playersUsing are not saved"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "give": "rustbm:turret_platform",
+          "count": 1
+        },
+        {
+          "use": "rustbm:turret_platform",
+          "on": [
+            4,
+            0,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "command": "clear @s rustbm:turret_platform"
+        },
+        {
+          "interact": [
+            4,
+            1,
+            4
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "click_at": [
+            -12,
+            10
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "click_at": [
+            60,
+            170
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "ctl": [
+            "type",
+            "help"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            4,
+            1,
+            4,
+            "^(?![\\s\\S]*deployDirection)(?![\\s\\S]*console)(?![\\s\\S]*scroll)(?![\\s\\S]*playersUsing)[\\s\\S]+$"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: destroy command breaks the platform (no explosion)",
+      "level": 3,
+      "covers": [
+        "destroy command breaks the platform (no explosion)"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "give": "rustbm:turret_platform",
+          "count": 1
+        },
+        {
+          "use": "rustbm:turret_platform",
+          "on": [
+            4,
+            0,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "command": "clear @s rustbm:turret_platform"
+        },
+        {
+          "interact": [
+            4,
+            1,
+            4
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "click_at": [
+            -12,
+            10
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "click_at": [
+            60,
+            170
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "ctl": [
+            "type",
+            "destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            4,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            0,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @p store result storage rustbm:p7 ai int 1 run clear @s rustbm:turret_platform 0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} store result storage rustbm:p7 ag int 1 if entity @e[type=item,nbt={{Item:{{id:\"rustbm:turret_platform\"}}}},distance=..10]"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get storage rustbm:p7 ai"
+          ],
+          "save": {
+            "name": "ai",
+            "regex": "contents: (-?[0-9]+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get storage rustbm:p7 ag"
+          ],
+          "save": {
+            "name": "ag",
+            "regex": "contents: (-?[0-9]+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run kill @e[type=item,nbt={{Item:{{id:\"rustbm:turret_platform\"}}}},distance=..10]"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "expect_value": "$ai + $ag == 1"
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: destroy with any word destroys only the turret",
+      "level": 3,
+      "covers": [
+        "destroy with any word destroys only the turret"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "give": "rustbm:turret_platform",
+          "count": 1
+        },
+        {
+          "use": "rustbm:turret_platform",
+          "on": [
+            4,
+            0,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "command": "clear @s rustbm:turret_platform"
+        },
+        {
+          "interact": [
+            4,
+            1,
+            4
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "click_at": [
+            -12,
+            10
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "click_at": [
+            60,
+            170
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "ctl": [
+            "type",
+            "destroy x"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            4,
+            2,
+            4,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            0,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: the screens are GUI 1 (Terminal), GUI 2 (Access) and GUI 0 (Ammunition)",
+      "level": 4,
+      "covers": [
+        "the screens are GUI 1 (Terminal), GUI 2 (Access) and GUI 0 (Ammunition)"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "give": "rustbm:turret_platform",
+          "count": 1
+        },
+        {
+          "use": "rustbm:turret_platform",
+          "on": [
+            4,
+            0,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "command": "clear @s rustbm:turret_platform"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"rustbm:bullet\",count:3,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "interact": [
+            4,
+            1,
+            4
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "rustbm:bullet"
+        },
+        {
+          "click_at": [
+            -12,
+            10
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "click_at": [
+            60,
+            170
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "ctl": [
+            "type",
+            "help"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            4,
+            1,
+            4,
+            "Help command"
+          ]
+        },
+        {
+          "click_at": [
+            -12,
+            32
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "click_at": [
+            60,
+            170
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "ctl": [
+            "type",
+            "x"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            4,
+            1,
+            4,
+            "username[^a-zA-Z0-9]+x[^a-zA-Z0-9]"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: Protection tab opens Ammunition (quirk kept)",
+      "level": 4,
+      "covers": [
+        "Protection tab opens Ammunition (quirk kept)"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "give": "rustbm:turret_platform",
+          "count": 1
+        },
+        {
+          "use": "rustbm:turret_platform",
+          "on": [
+            4,
+            0,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "command": "clear @s rustbm:turret_platform"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"rustbm:bullet\",count:3,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "interact": [
+            4,
+            1,
+            4
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "click_at": [
+            -12,
+            10
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "click_at": [
+            -12,
+            54
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "rustbm:bullet"
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: help prints its lines to the console",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "give": "rustbm:turret_platform",
+          "count": 1
+        },
+        {
+          "use": "rustbm:turret_platform",
+          "on": [
+            4,
+            0,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "command": "clear @s rustbm:turret_platform"
+        },
+        {
+          "interact": [
+            4,
+            1,
+            4
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "click_at": [
+            -12,
+            10
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "click_at": [
+            60,
+            170
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "ctl": [
+            "type",
+            "help"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            4,
+            1,
+            4,
+            "Help command"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            1,
+            4,
+            "get owner"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: a row click in Access raises a user from 2 to 3",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "give": "rustbm:turret_platform",
+          "count": 1
+        },
+        {
+          "use": "rustbm:turret_platform",
+          "on": [
+            4,
+            0,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "command": "clear @s rustbm:turret_platform"
+        },
+        {
+          "interact": [
+            4,
+            1,
+            4
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "click_at": [
+            -12,
+            10
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "click_at": [
+            60,
+            170
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "ctl": [
+            "type",
+            "users add x"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            -12,
+            32
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "photo": "access_rows"
+        },
+        {
+          "click_at": [
+            60,
+            36
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "expect_data": [
+            4,
+            1,
+            4,
+            "username[^a-zA-Z0-9]+x[^}]*ID[^a-zA-Z0-9]+3|ID[^a-zA-Z0-9]+3[^}]*username[^a-zA-Z0-9]+x"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: typing the letter e does not close the Terminal screen",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "give": "rustbm:turret_platform",
+          "count": 1
+        },
+        {
+          "use": "rustbm:turret_platform",
+          "on": [
+            4,
+            0,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "command": "clear @s rustbm:turret_platform"
+        },
+        {
+          "interact": [
+            4,
+            1,
+            4
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "click_at": [
+            -12,
+            10
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "click_at": [
+            60,
+            170
+          ],
+          "size": [
+            176,
+            190
+          ]
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "turret_platform: the ammunition screen's photo changes when its joules change",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "give": "rustbm:turret_platform",
+          "count": 1
+        },
+        {
+          "use": "rustbm:turret_platform",
+          "on": [
+            4,
+            0,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "command": "clear @s rustbm:turret_platform"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"rustbm:bullet\",count:3,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "interact": [
+            4,
+            1,
+            4
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"rustbm:bullet\",count:3,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "photo": "before"
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:500.0d}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            4,
+            1,
+            4
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"screen\": \"container\""
+        },
+        {
+          "expect_photo": {
+            "name": "joules_changed",
+            "diff_from": "before",
+            "region": [
+              0.25,
+              0.15,
+              0.75,
+              0.85
+            ]
+          }
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    }
+  ]
+}

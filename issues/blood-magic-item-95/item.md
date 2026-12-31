@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item complex_spell_crystal
+# blood_rust: item complex_spell_crystal
 
 ## Description
 

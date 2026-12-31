@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-5-extract
 ---
 
-# icbm: blasts/mod.rs Running::tick does not write World.center back to Running.center
+# rustbm: blasts/mod.rs Running::tick does not write World.center back to Running.center
 
 Running::tick copies self.center into World and never copies it back, so a blast that moves its centre (the S-mine flies up) loses the move every tick. Fix in blasts/mod.rs: after the call, self.center = w.center.

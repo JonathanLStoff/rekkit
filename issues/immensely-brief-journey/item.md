@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item enhanced_filling_agent
+# blood_rust: assets for item enhanced_filling_agent
 
 ## Description
 

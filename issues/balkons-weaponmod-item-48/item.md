@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item gun_stock
+# ferris_weaponry: item gun_stock
 
 ## Description
 

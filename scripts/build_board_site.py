@@ -7,8 +7,9 @@ Pure Python 3.11+ standard library only (zero external deps, no `issuectl`
 required), designed to run both locally (`file://` friendly) and in GitHub
 Actions for GitHub Pages.
 
-Writes the tracker (index.html from scripts/site/index.html, plus the world.json it
-polls to follow main) and the full ticket board (tickets/index.html).
+Writes the Blueprint home page (index.html), the live 3D progress tracker
+(progress/index.html + world.json), direct downloads (downloads/index.html +
+downloads.json), and the full ticket board (tickets/index.html).
 
 Usage:
   python scripts/build_board_site.py --out target/board-site
@@ -19,6 +20,8 @@ import argparse
 import base64
 import datetime
 import html
+import importlib.util
+import io
 import json
 import os
 import re
@@ -26,8 +29,10 @@ import shutil
 import struct
 import subprocess
 import sys
+import tomllib
 import urllib.error
 import urllib.request
+import zipfile
 import zlib
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -38,7 +43,11 @@ ISSUES_DIR = ROOT / "issues"
 MODS_DIR = ROOT / "mods"
 MOD_NAMES_PATH = ROOT / "planning" / "mod-names.json"
 README_PATH = ROOT / "README.md"
-TRACKER_TEMPLATE = ROOT / "scripts" / "site" / "index.html"
+HOME_TEMPLATE = ROOT / "scripts" / "site" / "index.html"
+PROGRESS_TEMPLATE = ROOT / "scripts" / "site" / "progress.html"
+DOWNLOADS_TEMPLATE = ROOT / "scripts" / "site" / "downloads.html"
+PACK_HPACK_SCRIPT = ROOT / "scripts" / "pack_hpack.py"
+INSTALL_GUIDE = ROOT / "scripts" / "site" / "install.html"
 FLEET_BOARD_PATH = ROOT / "planning" / "fleet-board.md"
 PRIORITY_PATH = ROOT / "planning" / "priority.md"
 PLAN_MODS_DIR = ROOT / "planning" / "mods"
@@ -64,15 +73,34 @@ FLOOR_NAMES = [
 ]
 # Original mod names that title-casing the id gets wrong.
 ORIGINAL_NAMES = {
-    "ae2_stuff": "AE2 Stuff", "balkons_weaponmod": "Balkon's WeaponMod", "buildcraft": "BuildCraft",
-    "carpenters_blocks": "Carpenter's Blocks", "ccsensors": "ccSensors", "chickenchunks": "ChickenChunks",
-    "computercraft": "ComputerCraft", "enderstorage": "EnderStorage", "endertech": "EnderTech",
-    "extra_tic": "ExtraTiC", "extrabiomes_xl": "ExtrabiomesXL", "ic2_nuclear_control": "IC2 Nuclear Control",
-    "icbm": "ICBM", "industrialcraft_2": "IndustrialCraft 2", "jabba": "JABBA",
-    "mffs": "Modular Force Field System", "minefactory_reloaded": "MineFactory Reloaded", "omnitools": "OmniTools",
-    "redpower_2": "RedPower 2", "rf_windmill": "RF Windmill", "special_ai": "Special AI",
-    "steves_carts_2": "Steve's Carts 2", "tconstruct": "Tinkers' Construct", "travellers_gear": "Traveller's Gear",
-    "wireless_redstone_cbe": "Wireless Redstone CBE", "xenos_reliquary": "Xeno's Reliquary", "xycraft": "XyCraft",
+    "ae2_stuff": "AE2 Stuff", "balkons_weaponmod": "Balkon's WeaponMod", "ferris_weaponry": "Balkon's WeaponMod",
+    "buildcraft": "BuildCraft", "carpenters_blocks": "Carpenter's Blocks", "ccrustsensors": "ccSensors",
+    "chickenchunks": "ChickenChunks", "computercraft": "ComputerCraft", "enderstorage": "EnderStorage",
+    "endertech": "EnderTech", "ex_astris": "Ex Astris", "ex_nihilo": "Ex Nihilo", "extra_tic": "ExtraTiC",
+    "rustybiomes_xl": "ExtrabiomesXL", "hqm": "HQM", "ic2_nuclear_control": "IC2 Nuclear Control",
+    "icbm": "ICBM", "rustbm": "ICBM", "industrialcraft_2": "IndustrialCraft 2", "jabba": "JABBA",
+    "mrfs": "Modular Force Field System", "minefactory_reloaded": "MineFactory Reloaded",
+    "obsidian_pressure_plates": "ObsidiPlates", "omnitools": "OmniTools",
+    "pams_harvestcraft": "Pam's HarvestCraft", "railcraft": "Railcraft", "redpower_2": "RedPower 2",
+    "rf_windmill": "RF Windmill", "special_ai": "Special AI", "steves_carts_2": "Steve's Carts 2",
+    "tconstruct": "Tinkers' Construct", "thaumcraft_3": "Thaumcraft 3", "thaumrust_4": "Thaumcraft 4",
+    "travellers_gear": "Traveller's Gear", "wireless_redstone_cbe": "Wireless Redstone CBE",
+    "xenos_reliquary": "Xeno's Reliquary", "xycraft": "XyCraft",
+}
+EXTERNAL_REGISTRY_NAMES = {
+    "enderstorage": "EnderStorage",
+    "computercraft": "CC: Tweaked",
+    "jei_horizon": "JEI",
+    "ae2_horizon": "Applied Energistics 2",
+    "mekanism_horizon": "Mekanism",
+    "mekanismgenerators": "Mekanism Generators",
+    "mekanismtools": "Mekanism Tools",
+    "bigreactors": "Extreme Reactors",
+    "chisel": "Chisel",
+    "chunkmap": "Chunk Map",
+    "bibliocraft": "BiblioCraft",
+    "waila": "WAILA",
+    "accelerateddecay": "Accelerated Decay",
 }
 CLOSING_STATUSES = {"done", "fixed", "wontfix", "duplicate", "cannot-reproduce", "obsolete", "closed", "resolved"}
 STATUS_MAP = {
@@ -382,6 +410,14 @@ def load_active_claims(mod_names: dict[str, dict[str, str]]) -> dict[str, dict[s
         claimer = str(meta.get("github_user") or meta.get("name") or "").strip()
         if not claimer:
             continue
+        claimer = {
+            "jonathan stoff": "JonathanLStoff",
+            "jonathanlstoff": "JonathanLStoff",
+            "taylor gratzer": "Nickardson",
+            "nickardson": "Nickardson",
+            "ryan shavell": "Ornamus",
+            "ornamus": "Ornamus",
+        }.get(claimer.lower(), claimer)
         info = {
             "claimer": claimer,
             "claimed_at": str(meta.get("claimed_at") or ""),
@@ -641,6 +677,7 @@ def build_board_data(repo_override: str | None = None) -> dict[str, Any]:
                 "steps": step_states,
                 "readme": rm,
                 "release": {
+                    "dir_name": str(rel.get("mod_id") or ""),
                     "brand_approved": bool(rel.get("brand_approved", False)),
                     "human_approved": bool(rel.get("human_approved", False)),
                     "human_approved_at": str(rel.get("human_approved_at") or ""),
@@ -742,8 +779,14 @@ HTML_TEMPLATE = r"""<!doctype html>
     display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem;
   }
   .brand { display: flex; align-items: baseline; gap: 1rem; }
+  .brand a { text-decoration: none; }
   .brand h1 { margin: 0; font-size: 1.4rem; font-weight: 800; font-stretch: 125%; }
-  .meta-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.5rem; }
+  .meta-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1.35rem; }
+  .meta-bar nav { display: flex; flex-wrap: wrap; gap: .35rem 1.35rem; align-items: baseline; }
+  .meta-bar nav a { text-decoration: none; padding-bottom: .18rem; border-bottom: 2px solid transparent; opacity: .88; }
+  .meta-bar nav a:hover { opacity: 1; border-bottom-color: rgb(213 226 255 / .45); }
+  .meta-bar nav a.current { opacity: 1; font-weight: 700; border-bottom-color: #fff; }
+  #build-meta { font-size: .88rem; color: #d5e2ff; }
   main { max-width: 83rem; margin: 0 auto; padding: 2rem clamp(1rem, 3vw, 2.5rem) 4rem; }
   .btn { background: #fff; border: 1px solid var(--plan); padding: .5rem 1rem; }
   .btn:hover { background: var(--wash); }
@@ -813,13 +856,17 @@ HTML_TEMPLATE = r"""<!doctype html>
 <body>
 <header>
   <div class="brand">
-    <h1>Rekkit tickets</h1>
+    <a href="../"><h1>Rekkit</h1></a>
     <span class="pill" id="branch-pill">main</span>
   </div>
   <div class="meta-bar">
     <span id="build-meta"></span>
-    <a href="../">Tracker</a>
-    <a id="repo-link" target="_blank" rel="noopener">GitHub</a>
+    <nav aria-label="Primary">
+      <a href="../">Home</a>
+      <a href="../progress/">Progress</a>
+      <a href="../downloads/">Downloads</a>
+      <a href="./" class="current" aria-current="page">Tickets</a>
+    </nav>
   </div>
 </header>
 
@@ -934,8 +981,6 @@ HTML_TEMPLATE = r"""<!doctype html>
   // Header & Theme
   document.getElementById("branch-pill").textContent = BRANCH + " @ " + DATA.meta.sha;
   document.getElementById("build-meta").textContent = "Updated " + DATA.meta.built_at;
-  const rl = document.getElementById("repo-link");
-  rl.href = REPO_URL;
 
 
   // KPIs
@@ -1338,21 +1383,393 @@ def inline_json(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
+def _load_pack_hpack_module() -> Any:
+    if not PACK_HPACK_SCRIPT.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location("_rekkit_pack_hpack", PACK_HPACK_SCRIPT)
+    if not spec or not spec.loader:
+        return None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _fallback_version_key(version: str) -> tuple:
+    m = re.match(r"^(\d+(?:\.\d+)*)(?:-([0-9A-Za-z.-]+))?", str(version or ""))
+    if not m:
+        return ((), 0, ())
+    core = tuple(int(p) for p in m.group(1).split("."))
+    core += (0,) * (4 - len(core))
+    pre = m.group(2)
+    if pre is None:
+        return core, 1, ()
+    return core, 0, tuple((0, int(p), "") if p.isdigit() else (1, 0, p) for p in pre.split("."))
+
+
+def _fetch_hpack_mods(url: str, headers: dict[str, str]) -> list[dict[str, str]] | None:
+    try:
+        req = urllib.request.Request(url, headers={k: v for k, v in headers.items() if k != "Accept"})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            raw = resp.read()
+        with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+            manifest = tomllib.loads(zf.read("horizon-modpack.toml").decode("utf-8"))
+        mods = manifest.get("mods") or []
+        return [
+            {"id": str(entry.get("id") or ""), "version": str(entry.get("version") or "")}
+            for entry in mods
+            if isinstance(entry, dict) and entry.get("id")
+        ]
+    except Exception:
+        return None
+
+
+def load_mod_repos() -> dict[str, dict[str, str]]:
+    """Parse standalone per-mod GitHub repositories from .gitmodules (`mods/<id>`)."""
+    out: dict[str, dict[str, str]] = {}
+    gm = ROOT / ".gitmodules"
+    if not gm.is_file():
+        return out
+    cur_path = ""
+    for raw in gm.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.strip()
+        if line.startswith("[submodule "):
+            cur_path = ""
+        elif line.startswith("path ="):
+            cur_path = line.split("=", 1)[1].strip()
+        elif line.startswith("url =") and cur_path.startswith("mods/"):
+            mod_id = cur_path.removeprefix("mods/").strip("/")
+            url = line.split("=", 1)[1].strip()
+            if url.endswith(".git"):
+                url = url[:-4]
+            m = re.match(r"^https?://github\.com/([^/]+/[^/]+?)/?$", url)
+            if mod_id and m:
+                out[mod_id] = {"url": f"https://github.com/{m.group(1)}", "slug": m.group(1)}
+    return out
+
+
+def build_downloads_data(data: dict[str, Any]) -> dict[str, Any]:
+    """Resolve newest direct .hmod and .hpack release URLs and pack mod breakdowns."""
+    repo = str(data["meta"].get("repo") or "JonathanLStoff/rekkit")
+    mod_names = load_mod_names()
+    horizon_provided = load_horizon_provided()
+    mod_repos = load_mod_repos()
+    pack_mod = _load_pack_hpack_module()
+    pack_profiles = getattr(pack_mod, "PACK_PROFILES", {}) if pack_mod else {}
+    ext_registry = getattr(pack_mod, "EXTERNAL_REGISTRY_MODS", {}) if pack_mod else {}
+    vkey = getattr(pack_mod, "version_key", _fallback_version_key) if pack_mod else _fallback_version_key
+
+    alias_to_canon: dict[str, str] = {}
+    display_by_id: dict[str, str] = {}
+    original_by_id: dict[str, str] = {}
+    horizon_by_id: dict[str, str] = {}
+
+    for orig_id, entry in mod_names.items():
+        if not isinstance(entry, dict):
+            continue
+        canon = str(entry.get("id") or orig_id)
+        disp = str(entry.get("display_name") or original_name(orig_id))
+        alias_to_canon[orig_id] = canon
+        alias_to_canon[canon] = canon
+        display_by_id[canon] = disp
+        display_by_id[orig_id] = disp
+        orig_disp = original_name(orig_id)
+        if orig_disp.lower() != disp.lower():
+            original_by_id[canon] = orig_disp
+
+    for m in data["mods"]:
+        mid = m["mod_id"]
+        canon = alias_to_canon.get(mid, mid)
+        alias_to_canon[mid] = canon
+        display_by_id.setdefault(canon, m["display_name"])
+        horizon_by_id[canon] = str(m["release"].get("horizon_status") or "")
+
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "rekkit-tracker"}
+    tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+    if tok:
+        headers["Authorization"] = f"Bearer {tok}"
+
+    def fetch_repo_releases(slug: str, per_page: int = 10) -> list[dict[str, Any]]:
+        try:
+            req = urllib.request.Request(
+                f"https://api.github.com/repos/{slug}/releases?per_page={per_page}",
+                headers=headers,
+            )
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                parsed = json.loads(resp.read().decode("utf-8", errors="replace"))
+                return parsed if isinstance(parsed, list) else []
+        except Exception:
+            return []
+
+    releases = fetch_repo_releases(repo, per_page=30)
+
+    # Mods with a repository of their own that is not a submodule here
+    try:
+        owner = repo.split("/")[0]
+        req = urllib.request.Request(f"https://api.github.com/users/{owner}/repos?per_page=100&sort=pushed", headers=headers)
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            for r in json.loads(resp.read().decode("utf-8")):
+                if alias_to_canon.get(r["name"]) == r["name"]:
+                    mod_repos.setdefault(r["name"], {"url": r["html_url"], "slug": r["full_name"]})
+    except (OSError, ValueError) as exc:
+        print(f"note: could not list {repo}'s sibling repositories ({exc})", file=sys.stderr)
+    install_urls: dict[str, str] = {}
+
+    hmod_rx = re.compile(r"^([a-z0-9_]+)-([0-9][0-9A-Za-z.+-]*)\.hmod$")
+    pack_rxs = [
+        ("tekkit", re.compile(r"^rekkit-tekkit-([0-9][0-9A-Za-z.+-]*)\.hpack$")),
+        ("direwolf20", re.compile(r"^rekkit-direwolf20-([0-9][0-9A-Za-z.+-]*)\.hpack$")),
+        ("agrarian", re.compile(r"^rekkit-agrarian-([0-9][0-9A-Za-z.+-]*)\.hpack$")),
+        ("all", re.compile(r"^rekkit-([0-9][0-9A-Za-z.+-]*)\.hpack$")),
+    ]
+
+    best_mods: dict[str, dict[str, Any]] = {}
+    best_packs: dict[str, dict[str, Any]] = {}
+
+    def record_hmod(fname: str, url: str, size: int, tag: str, pub: str, standalone: bool) -> None:
+        mm = hmod_rx.match(fname)
+        if not mm:
+            return
+        raw_id, ver = mm.group(1), mm.group(2)
+        cid = alias_to_canon.get(raw_id, raw_id)
+        # Prefer higher semver; on equal semver prefer standalone mod repo release over aggregate release
+        cand_rank = (vkey(ver), 1 if standalone else 0, pub)
+        prev = best_mods.get(cid)
+        if prev is None or cand_rank > prev["_rank"]:
+            rinfo = mod_repos.get(cid) or {}
+            best_mods[cid] = {
+                "_rank": cand_rank,
+                "id": cid,
+                "name": display_by_id.get(cid) or original_name(cid),
+                "original": original_by_id.get(cid, ""),
+                "version": ver,
+                "filename": fname,
+                "download_url": url,
+                "size": size,
+                "tag": tag,
+                "published_at": pub,
+                "horizon": horizon_by_id.get(cid, ""),
+                "repo_url": rinfo.get("url", ""),
+                "repo_slug": rinfo.get("slug", ""),
+            }
+
+    for rel in releases:
+        if not isinstance(rel, dict) or rel.get("draft"):
+            continue
+        tag = str(rel.get("tag_name") or "")
+        pub = str(rel.get("published_at") or "")
+        for asset in rel.get("assets") or []:
+            if not isinstance(asset, dict):
+                continue
+            fname = str(asset.get("name") or "")
+            url = str(asset.get("browser_download_url") or "")
+            size = int(asset.get("size") or 0)
+            if not url:
+                continue
+            if mm := hmod_rx.match(fname):
+                record_hmod(fname, url, size, tag, pub, standalone=False)
+                # The launcher takes the first mod of a release, so only a release of one mod is a link to it
+                if tag == mm.group(1):
+                    install_urls[alias_to_canon.get(tag, tag)] = f"https://github.com/{repo}/releases/tag/{tag}"
+                continue
+            for pkey, prx in pack_rxs:
+                pm = prx.match(fname)
+                if not pm:
+                    continue
+                ver = pm.group(1)
+                cand_rank = (vkey(ver), pub)
+                prev = best_packs.get(pkey)
+                if prev is None or cand_rank > prev["_rank"]:
+                    best_packs[pkey] = {
+                        "_rank": cand_rank,
+                        "version": ver,
+                        "filename": fname,
+                        "download_url": url,
+                        "size": size,
+                        "tag": tag,
+                        "published_at": pub,
+                    }
+                break
+
+    # Also query each standalone mod repo so individual downloads pull directly from each mod's own repo
+    for mid, rinfo in mod_repos.items():
+        for rel in fetch_repo_releases(rinfo["slug"], per_page=5):
+            if not isinstance(rel, dict) or rel.get("draft"):
+                continue
+            tag = str(rel.get("tag_name") or "")
+            pub = str(rel.get("published_at") or "")
+            for asset in rel.get("assets") or []:
+                if not isinstance(asset, dict):
+                    continue
+                fname = str(asset.get("name") or "")
+                url = str(asset.get("browser_download_url") or "")
+                size = int(asset.get("size") or 0)
+                if url and hmod_rx.match(fname):
+                    record_hmod(fname, url, size, tag, pub, standalone=True)
+                    install_urls[mid] = rinfo["url"]
+
+    all_planned_canon = {
+        alias_to_canon.get(m["mod_id"], m["mod_id"])
+        for m in data["mods"]
+        if m["mod_id"] != "rekkit_core" and "triage" not in m["mod_id"]
+    }
+
+    packs_out: list[dict[str, Any]] = []
+    for pkey in ("all", "tekkit", "direwolf20", "agrarian"):
+        prof = pack_profiles.get(pkey)
+        if not prof:
+            continue
+        asset_info = best_packs.get(pkey) or {}
+        bundled_raw = _fetch_hpack_mods(asset_info["download_url"], headers) if asset_info.get("download_url") else None
+
+        inc_rekkit_map: dict[str, dict[str, str]] = {}
+        inc_ext_map: dict[str, dict[str, str]] = {}
+
+        if bundled_raw is not None:
+            for entry in bundled_raw:
+                mid = entry["id"]
+                ver = entry["version"]
+                if mid in ext_registry or mid in EXTERNAL_REGISTRY_NAMES:
+                    inc_ext_map[mid] = {
+                        "id": mid,
+                        "name": EXTERNAL_REGISTRY_NAMES.get(mid) or original_name(mid),
+                        "version": ver,
+                    }
+                else:
+                    cid = alias_to_canon.get(mid, mid)
+                    inc_rekkit_map[cid] = {
+                        "id": cid,
+                        "name": display_by_id.get(cid) or original_name(cid),
+                        "original": original_by_id.get(cid, ""),
+                        "version": ver,
+                    }
+        else:
+            for eid in prof.get("external_ids") or []:
+                pin = ext_registry.get(eid) or {}
+                inc_ext_map[eid] = {
+                    "id": eid,
+                    "name": EXTERNAL_REGISTRY_NAMES.get(eid) or original_name(eid),
+                    "version": str(pin.get("version") or ""),
+                }
+
+        allow = prof.get("rekkit_allow")
+        if allow is None:
+            planned_ids = set(all_planned_canon) | set(inc_rekkit_map.keys())
+        else:
+            planned_ids = {
+                alias_to_canon.get(mid, mid)
+                for mid in allow
+                if mid not in horizon_provided and alias_to_canon.get(mid, mid) not in horizon_provided
+            } | set(inc_rekkit_map.keys())
+
+        coming_soon = [
+            {
+                "id": cid,
+                "name": display_by_id.get(cid) or original_name(cid),
+                "original": original_by_id.get(cid, ""),
+            }
+            for cid in planned_ids
+            if cid not in inc_rekkit_map
+        ]
+        coming_soon.sort(key=lambda x: x["name"].lower())
+
+        inc_rekkit = sorted(inc_rekkit_map.values(), key=lambda x: x["name"].lower())
+        inc_ext = sorted(inc_ext_map.values(), key=lambda x: x["name"].lower())
+
+        packs_out.append(
+            {
+                "key": pkey,
+                "pack_id": str(prof.get("pack_id") or pkey),
+                "name": str(prof.get("name") or pkey),
+                "description": str(prof.get("description") or ""),
+                "version": str(asset_info.get("version") or ""),
+                "filename": str(asset_info.get("filename") or ""),
+                "download_url": str(asset_info.get("download_url") or ""),
+                "size": int(asset_info.get("size") or 0),
+                "tag": str(asset_info.get("tag") or ""),
+                "published_at": str(asset_info.get("published_at") or ""),
+                "included_rekkit": inc_rekkit,
+                "included_external": inc_ext,
+                "coming_soon": coming_soon,
+            }
+        )
+
+    mods_out = [
+        {**{k: v for k, v in item.items() if k != "_rank"}, "install_url": install_urls.get(item["id"], "")}
+        for item in sorted(best_mods.values(), key=lambda x: x["name"].lower())
+    ]
+    live_ids = {m["id"] for m in mods_out}
+    coming_soon_mods = [
+        {
+            "id": cid,
+            "name": display_by_id.get(cid) or original_name(cid),
+            "original": original_by_id.get(cid, ""),
+            "repo_url": (mod_repos.get(cid) or {}).get("url", ""),
+        }
+        for cid in all_planned_canon
+        if cid not in live_ids
+    ]
+    coming_soon_mods.sort(key=lambda x: x["name"].lower())
+
+    public_meta = {
+        "sha": data["meta"].get("sha", ""),
+        "built_at": data["meta"].get("built_at", ""),
+    }
+
+    return {
+        "meta": public_meta,
+        "packs": packs_out,
+        "mods": mods_out,
+        "coming_soon_mods": coming_soon_mods,
+    }
+
+
 def render_site(data: dict[str, Any], out_dir: Path) -> None:
+    (out_dir / "progress").mkdir(parents=True, exist_ok=True)
+    (out_dir / "downloads").mkdir(parents=True, exist_ok=True)
     (out_dir / "tickets").mkdir(parents=True, exist_ok=True)
+
     world = build_world(data)
-    page = TRACKER_TEMPLATE.read_text(encoding="utf-8").replace("__WORLD_JSON__", inline_json(world))
-    (out_dir / "index.html").write_text(page, encoding="utf-8")
+    downloads = build_downloads_data(data)
+
+    guide = INSTALL_GUIDE.read_text(encoding="utf-8")
+    shutil.copytree(INSTALL_GUIDE.with_suffix(""), out_dir / "install", dirs_exist_ok=True)
+
+    home_world = {
+        "meta": {"sha": world["meta"]["sha"], "built_at": world["meta"]["built_at"]},
+        "tickets": world["tickets"],
+        "mods": [{"id": m["id"], "state": m["state"], "floors": m["floors"]} for m in world["mods"]],
+    }
+    home_page = (
+        HOME_TEMPLATE.read_text(encoding="utf-8")
+        .replace("__INSTALL__", guide.replace("__ROOT__", ""))
+        .replace("__WORLD_JSON__", inline_json(home_world))
+        .replace("__DOWNLOADS_JSON__", inline_json(downloads))
+    )
+    (out_dir / "index.html").write_text(home_page, encoding="utf-8")
+
+    progress_page = PROGRESS_TEMPLATE.read_text(encoding="utf-8").replace("__WORLD_JSON__", inline_json(world))
+    (out_dir / "progress" / "index.html").write_text(progress_page, encoding="utf-8")
+
+    downloads_page = DOWNLOADS_TEMPLATE.read_text(encoding="utf-8").replace("__INSTALL__", guide.replace("__ROOT__", "../")).replace("__DOWNLOADS_JSON__", inline_json(downloads))
+    (out_dir / "downloads" / "index.html").write_text(downloads_page, encoding="utf-8")
+
     (out_dir / "world.json").write_text(json.dumps(world, ensure_ascii=False), encoding="utf-8")
+    (out_dir / "downloads.json").write_text(json.dumps(downloads, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
     board = HTML_TEMPLATE.replace("__BOARD_DATA_JSON__", inline_json(data))
     (out_dir / "tickets" / "index.html").write_text(board, encoding="utf-8")
     (out_dir / "board-data.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     for m in data["mods"]:
         for shot in m["release"]["screenshots"]:
+            src = ROOT / m["path"] / "screenshots" / shot
+            if not src.is_file() and m["release"].get("dir_name"):
+                src = MODS_DIR / m["release"]["dir_name"] / "screenshots" / shot
+            if not src.is_file():
+                continue
             dest = out_dir / "shots" / m["mod_id"] / shot
             dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / m["path"] / "screenshots" / shot, dest)
+            shutil.copyfile(src, dest)
 
 
 def main() -> int:

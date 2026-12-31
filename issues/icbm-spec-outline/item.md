@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: spec outline says two vanilla effects for chemical and a vanilla effect for contagious
+# rustbm: spec outline says two vanilla effects for chemical and a vanilla effect for contagious
 
 The outline (blast_chemical, blast_contagious) contradicts itself and the Java: ExDuQi.doPoisonEntity gives chemical Toxin + confusion + hunger + weakness (three vanilla) and contagious Virus + blindness + hunger + weakness (three vanilla). Implemented the Java; the contract scenario should match it.

@@ -15,7 +15,7 @@ beads_id: rk-1no3
 blocked_by: ['@notably-wonderful-pipe']
 ---
 
-# ccsensors
+# ccrustsensors
 
 rk-zzi
 

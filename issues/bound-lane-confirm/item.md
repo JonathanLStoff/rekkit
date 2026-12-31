@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# bound lane: confirm element-specific bound ids blood_magic:bound_<piece>_<element> (Java boundHelmet
+# bound lane: confirm element-specific bound ids blood_rust:bound_<piece>_<element> (Java boundHelmet
 
-bound lane: confirm element-specific bound ids blood_magic:bound_<piece>_<element> (Java boundHelmetWater etc.)
+bound lane: confirm element-specific bound ids blood_rust:bound_<piece>_<element> (Java boundHelmetWater etc.)

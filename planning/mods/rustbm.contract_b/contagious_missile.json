@@ -1,0 +1,65 @@
+{
+  "id": "contagious_missile",
+  "name": "Contagious missile",
+  "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 8)",
+  "sprite": "rustbm/textures/items.png#32",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click with the hand-held rocket launcher: launches a contagious missile",
+  "attributes": [
+    "L1: item contagious_missile meta 8 (ItemID4 3903), base texture 32",
+    "L2: right click launches a missile of kind contagious (missile slice)",
+    "L4: shapeless missile_module + contagious_explosives (rcp-contagious-missile)",
+    "L1: item stack 1, meta 8 = kind id, icon index 32 on items.png, creative tab RustBM",
+    "L1: drawn as the contagious model with /icbm/textures/MissileContagious.png (RItDaoDan)",
+    "L2: fired by the hand-held rocket launcher (meta 8 is under 13)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind contagious",
+    "L5: the kind is the meta, saved with the item stack",
+    "L7: a banned spot (missile flag or ban_contagious) drops it back as this item"
+  ],
+  "scenarios": [
+    {
+      "name": "contagious_missile: a charged launcher fires it",
+      "for": [
+        "contagious_missile",
+        "rocket_launcher"
+      ],
+      "level": 2,
+      "covers": [
+        "L2: fired by the hand-held rocket launcher (meta 8 is under 13)"
+      ],
+      "steps": [
+        {
+          "give": "rustbm:rocket_launcher[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "give": "rustbm:contagious_missile",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:rocket_launcher"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_missile",
+            "==1"
+          ],
+          "radius": 120
+        },
+        {
+          "expect_item": [
+            "rustbm:contagious_missile",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature spears
+# ferris_weaponry: feature spears
 
 ## Description
 

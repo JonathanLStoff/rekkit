@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative glass_chip
+# ccrustsensors: creative glass_chip
 
 ## Description
 

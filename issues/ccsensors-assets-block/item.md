@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# ccsensors: assets for block remote_sensor
+# ccrustsensors: assets for block remote_sensor
 
 ## Description
 

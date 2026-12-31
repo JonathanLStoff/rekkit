@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness turret_platform
+# rustbm: harness turret_platform
 
 ## Description
 

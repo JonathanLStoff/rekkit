@@ -14,7 +14,7 @@ labels:
 - agrarian
 ---
 
-# blood_magic
+# blood_rust
 
 ## Description
 

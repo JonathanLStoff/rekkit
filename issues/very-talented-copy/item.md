@@ -18,4 +18,4 @@ labels:
 
 ## Description
 
-Port Gendustry (Agrarian Skies 2) as GenRustry: industrial apiaries, mutagen, genetic imprinter, sampler, and Forestry bee/tree breeding automation.
+Port Gendustry (Agrarian Skies 2) as GenRustry: industrial apiaries, mutagen, genetic imprinter, sampler, and Forustry bee/tree breeding automation.

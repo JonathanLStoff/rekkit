@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block life_essence
+# blood_rust: assets for block life_essence
 
 ## Description
 

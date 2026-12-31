@@ -15,7 +15,7 @@ labels:
 blocked_by: ['@blood-magic-teleposer', '@blood-magic-contracts-11', '@blood-magic-contracts-12']
 ---
 
-# blood_magic: Teleposition focus tiers and the teleposer screen
+# blood_rust: Teleposition focus tiers and the teleposer screen
 
 Four focus items, unstackable, storing level 1, 2, 3 and 4 (the 1x1x1 to 7x7x7 swap cubes). The teleposer screen (ContainerTeleposer, GuiTeleposer) has one focus slot (slot 0) and the target display; draw it as the original does, with the stored target shown from the focus. The screen is a photo scenario at level 4. Done: make contract-check clean for the four focus items and the teleposer's screen; the level 1 and 4 scenarios pass.
 

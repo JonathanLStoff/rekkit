@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature training_dummy
+# ferris_weaponry: feature training_dummy
 
 ## Description
 

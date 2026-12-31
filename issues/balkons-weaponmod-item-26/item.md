@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item wooden_flail
+# ferris_weaponry: item wooden_flail
 
 ## Description
 

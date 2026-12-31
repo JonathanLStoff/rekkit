@@ -1,0 +1,98 @@
+{
+  "id": "biome_controller_single",
+  "name": "Single Biome (symbol)",
+  "java": "symbol_BiomeControllerSingle (BioConSingle)",
+  "version": "0.10.1.00",
+  "symbol": "BioConSingle",
+  "display": "Single Biome",
+  "biome_count": {
+    "min": 1,
+    "max": 1
+  },
+  "behaviour": "one biome everywhere: the first biome in the age's biome list; its rainfall and temperature are clamped to 1.0",
+  "scenarios": [
+    {
+      "name": "biome controller single: the age has one biome at the origin and 256 blocks away",
+      "level": 3,
+      "for": [
+        "biome_controller_single"
+      ],
+      "covers": [
+        "one biome everywhere, the first biome in the list"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"biome_controller_single\", \"desert_hills\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if biome ~ ~ ~ minecraft:desert"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tp @s ~256 ~ ~"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if biome ~ ~ ~ minecraft:desert"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "biome id minecraft:desert for the symbol desert_hills is assumed, confirm in game"
+    }
+  ],
+  "not_observable": {
+    "rainfall and temperature clamped to 1.0": "climate values are not printed by any command"
+  }
+}

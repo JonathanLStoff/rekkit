@@ -754,11 +754,11 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mo
                 if "check" in step:
                     step.update(tag)
             out += extra
-        # "save" on a ctl or command step keeps a number of its reply ("regex" or "path").
-        if isinstance(st.get("save"), (dict, str)) and ("ctl" in st or "command" in st):
+        # "save" on a ctl, command or break step keeps a number of its reply ("regex" or "path").
+        if isinstance(st.get("save"), (dict, str)) and any(key in st for key in ("ctl", "command", "break")):
             s = st["save"] if isinstance(st["save"], dict) else {"name": st["save"], "regex": probes.NUMBER}
             for step in reversed(out[first:]):
-                if step.get("cmd") in ("raw", "command"):
+                if step["stage"] == "10_scenario_break" or ("break" not in st and step.get("cmd") in ("raw", "command")):
                     step["save"] = s
                     break
     out.append({"stage": "10_scenario_close", "cmd": "close", "args": {}, "allow_kinds": ["state"]})
@@ -1505,9 +1505,9 @@ class OpenWorld:
         if not rate:
             raise StepFailed(f"relog: no tick rate in {clock[:200]!r}")
         if self.ask("state").get("screen") != "playing":
-            self.ask("close")  # Escape would only close the open menu
-        self.ask("key", "escape", "tap")
-        self.screen("paused", 15, "after Escape")
+            self.ask("close")
+        self.ask("pause")
+        self.screen("paused", 15, "after pause")
         if self.ask("status").get("renderer"):
             self.ask("click", "save-and-quit-to-title")
         else:  # headless: nothing is drawn to click (`ui` waits for a frame forever). The lowest button is Save and Quit to Title.
@@ -1872,6 +1872,9 @@ def photo_problem(shots: Path, cfg: dict) -> str | None:
     optional pixel diff against a `diff_from` baseline photo (catches invisible items/plans/slots),
     and optional `min_colors` non-blank region checks."""
     sys.path.insert(0, str(ROOT / "scripts"))
+    if "tooltip" in cfg:
+        import tooltip_photo
+        return tooltip_photo.problem(shots / f"photo_{cfg['name']}.png", *cfg["tooltip"])
     from art import read_png
     name = cfg["name"]
     try:
@@ -2173,7 +2176,7 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                 pass
             elif "error" in reply and reply.get("kind") not in step.get("allow_kinds", []):
                 problem = reply
-            elif any("<--[HERE]" in str(line) for line in reply.get("chat") or []):
+            elif "Can't find element" not in step.get("expect_json", "") and any("<--[HERE]" in str(line) for line in reply.get("chat") or []):
                 problem = f"the game cannot read this command: {' '.join(reply['chat'])[:300]}"
             elif step.get("check"):
                 problem = probes.check(step, reply, variables)

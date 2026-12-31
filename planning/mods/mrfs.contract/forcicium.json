@@ -1,0 +1,257 @@
+{
+  "max_stack": 64,
+  "sprite": "chb/mods/mrfs/sprites/items.png#97",
+  "scenarios": [
+    {
+      "name": "forcicium: a fresh stack of forcicium stacks to 64",
+      "level": 3,
+      "for": [
+        "forcicium"
+      ],
+      "covers": [
+        "stacks to 64"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "mrfs:forcicium",
+          "count": 1
+        },
+        {
+          "hold": "mrfs:forcicium"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:forcicium[minecraft:max_stack_size=64]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "forcicium: an extractor in fuel mode burns one forcicium from the inventory",
+      "level": 2,
+      "for": [
+        "forcicium"
+      ],
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:extractor[facing=north]"
+          ]
+        },
+        {
+          "give": "mrfs:forcicium",
+          "count": 1
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "mrfs:forcicium",
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"energy\":200000,\"mrfs:active\":\"true\",\"mrfs:ex_cycles\":\"249\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "mrfs:forcicium",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "forcicium: one gives 250 work cycles",
+      "level": 3,
+      "covers": [
+        "burns as extractor fuel for 250 work cycles"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:extractor[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:forcicium 2"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:ex_cycles\":\"245\",\"energy\":200000,\"mrfs:active\":\"true\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 260
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "mrfs:forcicium",
+            "==1"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "mrfs:ex_cycles"
+          ],
+          "save": "c"
+        },
+        {
+          "expect_value": "$c < 100"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "forcicium: one lasts 250 work cycles, so a pair is still whole after a few passes",
+      "level": 2,
+      "for": [
+        "forcicium"
+      ],
+      "covers": [
+        "burns as extractor fuel for 250 work cycles"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:extractor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:forcicium 2"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"energy\":200000,\"mrfs:active\":\"true\",\"mrfs:ex_cycles\":\"200\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "mrfs:forcicium",
+            "==2"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "mrfs:ex_cycles"
+          ],
+          "save": "c"
+        },
+        {
+          "expect_value": "$c >= 201 && $c <= 249"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

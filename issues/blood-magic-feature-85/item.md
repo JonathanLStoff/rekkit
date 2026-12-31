@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature commands
+# blood_rust: feature commands
 
 ## Description
 

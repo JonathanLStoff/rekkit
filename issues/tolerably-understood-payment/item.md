@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative water_omega_helmet
+# blood_rust: creative water_omega_helmet
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item anti_gravitational_missile
+# rustbm: assets for item anti_gravitational_missile
 
 ## Description
 

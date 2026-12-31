@@ -7,6 +7,6 @@ priority: normal
 epic: balkons-weaponmod-2-2
 ---
 
-# balkons_weaponmod: outline has no attribute for a melee hit's damage and push, or for spears dropping from a dispenser
+# ferris_weaponry: outline has no attribute for a melee hit's damage and push, or for spears dropping from a dispenser
 
 Tested here under the wear attribute or with no covers; the outline should name them.

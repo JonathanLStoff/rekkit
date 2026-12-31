@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature javelins
+# ferris_weaponry: feature javelins
 
 ## Description
 

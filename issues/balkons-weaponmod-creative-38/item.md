@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative blowgun
+# ferris_weaponry: creative blowgun
 
 ## Description
 

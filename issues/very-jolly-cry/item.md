@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item orb_of_testing
+# blood_rust: assets for item orb_of_testing
 
 ## Description
 

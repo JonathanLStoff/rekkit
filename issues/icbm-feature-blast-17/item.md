@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_ender
+# rustbm: feature blast_ender
 
 ## Description
 

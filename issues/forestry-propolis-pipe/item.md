@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: propolis pipe type filters
+# forustry: propolis pipe type filters
 
 PipeLogicPropolis.matchType is never called in PipeItemsPropolis.filterPossibleMovements; the BEE, PURE and typed filters have no effect unless a caller outside this slice uses them.

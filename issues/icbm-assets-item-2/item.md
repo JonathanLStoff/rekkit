@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item condensed_grenade
+# rustbm: assets for item condensed_grenade
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item radar_gun
+# rustbm: assets for item radar_gun
 
 ## Description
 

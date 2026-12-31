@@ -6,12 +6,12 @@ status: open
 priority: normal
 epic: additional-pipes
 labels:
-- mod:additional_pipes
+- mod:extra_rustpipes
 - step:1
 - story
 ---
 
-# additional_pipes: 1 Spec
+# extra_rustpipes: 1 Spec
 
 ## Description
 

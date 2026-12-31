@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness self_augmentator
+# blood_rust: harness self_augmentator
 
 ## Description
 

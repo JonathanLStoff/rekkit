@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative ender_explosives
+# rustbm: creative ender_explosives
 
 ## Description
 

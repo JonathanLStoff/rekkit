@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block s_mine
+# rustbm: assets for block s_mine
 
 ## Description
 

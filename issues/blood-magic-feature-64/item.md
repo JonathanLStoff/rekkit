@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature writing_table
+# blood_rust: feature writing_table
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: ccsensors-2-scaffold
 ---
 
-# ccsensors: what does a reading say when nothing is in range?
+# ccrustsensors: what does a reading say when nothing is in range?
 
 The outline says 'No Available Targets.'; the Java says 'no results', and nothing at all for the Inventory card.

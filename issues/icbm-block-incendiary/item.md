@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block incendiary_explosives
+# rustbm: block incendiary_explosives
 
 ## Description
 

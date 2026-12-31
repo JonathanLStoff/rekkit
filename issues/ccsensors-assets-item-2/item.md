@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# ccsensors: assets for item iron_chip
+# ccrustsensors: assets for item iron_chip
 
 ## Description
 

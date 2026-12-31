@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item training_dummy
+# ferris_weaponry: item training_dummy
 
 ## Description
 

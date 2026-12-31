@@ -12,7 +12,7 @@ labels:
 closed: 2026-12-28
 ---
 
-# blood_magic: 1 Spec
+# blood_rust: 1 Spec
 
 ## Description
 

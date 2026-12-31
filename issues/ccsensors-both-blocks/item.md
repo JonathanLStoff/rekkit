@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Both blocks: definition, states, models, item models, loot, lang
+# ccrustsensors: Both blocks: definition, states, models, item models, loot, lang
 
 remote_sensor: states channel 0..10 and module 0..11, a multipart blockstate of 11 posts, one head and 12 tips. sensor_controller: channel 0..10 and attached, 22 variants of one bottom-top cube. Item models as the original draws items (post 80, head 128, no tip, 4/3 larger; controller 16 on top, 50 elsewhere): remote_sensor.json and sensor_controller.json only, under items/ and models/block/. Each loot table drops the block alone: the cards are blocks-clicks' work. Names in lang: Sensor, Sensor Controller. Container, slots and screen are not here. make content-gen may draft the plain files. Done: contract-check has nothing against shape, facing and models of either block.
 

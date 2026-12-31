@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item stone_brace
+# blood_rust: item stone_brace
 
 ## Description
 

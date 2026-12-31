@@ -358,6 +358,73 @@ def set_toml_top_authors(path: Path, authors: list[str]) -> None:
         path.write_text(new_text, encoding="utf-8", newline="\n")
 
 
+OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
+    "buildrust": {
+        "orig_name": "BuildCraft 3.2.0",
+        "authors": "SpaceToad and BuildCraft contributors",
+        "license": "MMPL-1.0.1",
+        "url": "https://github.com/BuildCraft/BuildCraft/tree/3.2.0",
+        "license_url": "https://github.com/BuildCraft/BuildCraft/blob/3.2.0/buildcraft_resources/LICENSE.txt",
+    },
+    "extra_rustpipes": {
+        "orig_name": "Additional Pipes",
+        "authors": "Zeldo, DaStormBringer, tcooc, and Additional Pipes contributors",
+        "license": "MMPL-1.0.1",
+        "url": "https://github.com/tcooc/AdditionalPipesBC",
+        "license_url": "https://github.com/tcooc/AdditionalPipesBC",
+    },
+    "blood_rust": {
+        "orig_name": "Blood Magic",
+        "authors": "WayofTime and Blood Magic contributors",
+        "license": "CC-BY-4.0",
+        "url": "https://github.com/WayofTime/BloodMagic",
+        "license_url": "https://github.com/WayofTime/BloodMagic/blob/1.7.10/LICENSE",
+    },
+    "forustry": {
+        "orig_name": "Forestry",
+        "authors": "SirSengir, mezz, and Forestry contributors",
+        "license": "LGPL-3.0-or-later",
+        "url": "https://github.com/ForestryMC/ForestryMC",
+        "license_url": "https://github.com/ForestryMC/ForestryMC/blob/mc-1.7.10/LICENSE",
+    },
+    "rustbm": {
+        "orig_name": "ICBM-Classic",
+        "authors": "Calclavia, DarkGuardsman, and Built Broken Modding",
+        "license": "MIT",
+        "url": "https://github.com/BuiltBrokenModding/ICBM-Classic",
+        "license_url": "https://github.com/BuiltBrokenModding/ICBM-Classic/blob/development/LICENSE",
+    },
+    "compact_solrust": {
+        "orig_name": "CompactSolars",
+        "authors": "cpw and CompactSolars contributors",
+        "license": "GPL-3.0-only",
+        "url": "https://github.com/cpw/compactsolars",
+        "license_url": "https://github.com/cpw/compactsolars/blob/master/LICENSE",
+    },
+    "compact_rustlars": {
+        "orig_name": "CompactSolars",
+        "authors": "cpw and CompactSolars contributors",
+        "license": "GPL-3.0-only",
+        "url": "https://github.com/cpw/compactsolars",
+        "license_url": "https://github.com/cpw/compactsolars/blob/master/LICENSE",
+    },
+    "rust_chests": {
+        "orig_name": "IronChests",
+        "authors": "cpw and IronChests contributors",
+        "license": "GPL-3.0-only",
+        "url": "https://github.com/cpw/ironchest",
+        "license_url": "https://github.com/cpw/ironchest/blob/master/LICENSE",
+    },
+    "computerrust": {
+        "orig_name": "CC: Tweaked / ComputerCraft",
+        "authors": "Dan200, SquidDev, and CC: Tweaked contributors",
+        "license": "CCPL",
+        "url": "https://github.com/cc-tweaked/CC-Tweaked",
+        "license_url": "https://github.com/cc-tweaked/CC-Tweaked/blob/mc-1.20.x/LICENSE",
+    },
+}
+
+
 def render_contributors_md(
     mod_id: str,
     name: str,
@@ -380,15 +447,15 @@ def render_contributors_md(
         "",
     ]
     lines.extend(bullet(c) for c in (mod_contribs or repo_contribs))
-    if upstream_credits:
+    upstream = OPEN_SOURCE_UPSTREAMS.get(mod_id)
+    if upstream or upstream_credits:
         lines.extend(["", "## Upstream / Original Mod Attribution", ""])
-        lines.extend(f"- {u}" for u in upstream_credits)
-    lines.extend([
-        "",
-        f"## Rekkit Project Contributors ([`{rekkit_slug}`](https://github.com/{rekkit_slug}))",
-        "",
-    ])
-    lines.extend(bullet(c) for c in repo_contribs)
+        if upstream:
+            lines.append(
+                f"- **[{upstream['orig_name']}]({upstream['url']})** by {upstream['authors']} "
+                f"([{upstream['license']}]({upstream['license_url']}))"
+            )
+        lines.extend(f"- {u}" for u in upstream_credits if not (upstream and upstream["orig_name"].lower() in u.lower()))
     lines.append("")
     return "\n".join(lines)
 
@@ -398,9 +465,9 @@ PORT_PHRASE_RE = re.compile(
 )
 
 
-def sanitize_mod_description(desc: str, name: str, summary: str, license_id: str) -> str:
-    """Remove 'Rust port of <mod>' boilerplate from standalone READMEs/descriptions (except MMPL/upstream-required licenses)."""
-    if license_id.upper().startswith("MMPL"):
+def sanitize_mod_description(desc: str, name: str, summary: str, license_id: str, mod_id: str = "") -> str:
+    """Remove 'Rust port of <mod>' boilerplate unless mod is a credited open-source port."""
+    if license_id.upper().startswith("MMPL") or mod_id in OPEN_SOURCE_UPSTREAMS:
         return desc.strip()
     lines = [ln for ln in desc.splitlines() if not PORT_PHRASE_RE.match(ln)]
     cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
@@ -420,8 +487,9 @@ def render_standalone_readme(
 ) -> str:
     name = str(meta.get("name") or mod_id)
     summary = str(meta.get("summary") or "").strip()
-    lic = str(meta.get("license") or "MIT")
-    desc = sanitize_mod_description(str(meta.get("description") or "").strip(), name, summary, lic)
+    upstream = OPEN_SOURCE_UPSTREAMS.get(mod_id)
+    lic = str(upstream["license"] if upstream else (meta.get("license") or "MIT"))
+    desc = sanitize_mod_description(str(meta.get("description") or "").strip(), name, summary, lic, mod_id=mod_id)
     body = desc if desc else f"# {name}\n\n{summary}"
     if not body.lstrip().startswith("#"):
         body = f"# {name}\n\n{body}"
@@ -430,6 +498,14 @@ def render_standalone_readme(
     if shots:
         imgs = "\n".join(f"![{Path(s).stem}]({s})" for s in shots[:4])
         shot_block = f"\n## Screenshots\n\n{imgs}\n"
+
+    upstream_block = ""
+    if upstream:
+        upstream_block = (
+            "\n## Upstream Credit\n\n"
+            f"Based on **[{upstream['orig_name']}]({upstream['url']})** by {upstream['authors']}, "
+            f"used under [{upstream['license']}]({upstream['license_url']}).\n"
+        )
 
     contribs_list = mod_contribs or repo_contribs or []
     contrib_block = ""
@@ -441,7 +517,7 @@ def render_standalone_readme(
         contrib_block = (
             "\n## Contributors\n\n"
             f"{c_lines}\n\n"
-            f"Built as part of [`{rekkit_slug}`](https://github.com/{rekkit_slug}). See [CONTRIBUTORS.md](CONTRIBUTORS.md) for full credits.\n"
+            "See [CONTRIBUTORS.md](CONTRIBUTORS.md) for full credits.\n"
         )
 
     return (
@@ -450,16 +526,8 @@ def render_standalone_readme(
         + shot_block
         + "\n## Installing\n\n"
         + f"Install `{mod_id}` from the **Horizon Launcher** Mods browser or download the latest `.hmod` release from "
-        + f"[Releases]({repo_url}/releases/latest) and place it in `horizon-native-mods/`.\n\n"
-        + "## Building from Source\n\n"
-        + f"This repository is mounted as a submodule at `mods/{mod_id}` inside [`{rekkit_slug}`](https://github.com/{rekkit_slug}) "
-        + "(which provides the shared `rekkit_core`, `rekkit_hooks`, and `horizon` workspace crates):\n\n"
-        + "```bash\n"
-        + f"git clone --recurse-submodules https://github.com/{rekkit_slug}.git\n"
-        + "cd rekkit\n"
-        + f"make hooks-cargo MOD={mod_id} ARGS=\"test\"\n"
-        + f"python scripts/package_hooks.py {mod_id}\n"
-        + "```\n"
+        + f"[Releases]({repo_url}/releases/latest) and place it in `horizon-native-mods/`.\n"
+        + upstream_block
         + contrib_block
         + "\n## License\n\n"
         + f"Distributed under `{lic}`. See [LICENSE](LICENSE).\n"
@@ -668,7 +736,7 @@ def graduate_one(
         run(["git", "add", "-A"], cwd=work, env=env)
         st = run(["git", "status", "--porcelain"], cwd=work, env=env).stdout.strip()
         if st:
-            commit_msg = f"chore: sync {mod_id} {version} from {rekkit_slug}"
+            commit_msg = f"release: {mod_id} {version}"
             if trailers:
                 commit_msg += "\n\n" + "\n".join(trailers)
             run(["git", "commit", "-m", commit_msg], cwd=work, env=env)

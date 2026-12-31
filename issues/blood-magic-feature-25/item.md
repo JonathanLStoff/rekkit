@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature spell_paradigm_tool
+# blood_rust: feature spell_paradigm_tool
 
 ## Description
 

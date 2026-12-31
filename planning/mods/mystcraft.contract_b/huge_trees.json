@@ -1,0 +1,48 @@
+{
+  "id": "huge_trees",
+  "name": "Huge trees",
+  "java": "symbol_HugeTrees, WorldGenMystBigTree",
+  "version": "0.10.1.00",
+  "attempt": "one per populated chunk, at 8 to 23 blocks into the chunk, on the surface",
+  "height_limit": "20 + nextInt(50) (20 to 69); the trunk is placed only when height is 28 or more",
+  "trunk": "2 x 2 oak log, height floor(0.9 x height limit)",
+  "leaves": "oak leaves, three disks per crown node (12, 32 and 12 blocks)",
+  "roots": "floor(trunk / 4) oak log lines down into the ground",
+  "materials": {"log": "minecraft:oak_log", "leaves": "minecraft:oak_leaves"},
+  "attributes": [
+    "L4: grows one huge tree in 1 in 8 chunks",
+    "L4: one attempt per populated chunk at 8 to 23 blocks into the chunk, on the surface",
+    "L4: height 28 to 69 places a tree, below 28 places nothing"
+  ],
+  "scenarios": [
+    {
+      "name": "a huge tree grows in a populated chunk",
+      "level": 4,
+      "for": ["huge_trees"],
+      "covers": ["grows one huge tree in 1 in 8 chunks"],
+      "steps": [
+        {"command": "tick rate 20"},
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_normal\",\"huge_trees\"]'}]"},
+        {"wait": 5},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": 1},
+        {"wait": 10},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"wait": 100},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"], "expect": "Test passed"},
+        {"ctl": ["command", "forceload add -32 -32 31 31"]},
+        {"ctl": ["command", "fill ~-16 ~-16 ~-16 ~15 ~15 ~15 minecraft:oak_log replace minecraft:oak_log"], "expect": "filled [1-9][0-9]* block"},
+        {"ctl": ["command", "execute in minecraft:overworld run tp @s 1200 64 1200"]},
+        {"command": "tick rate 60"}
+      ],
+      "partial": "a rare feature: one attempt per populated chunk, about 1 in 8 chunks"
+    }
+  ],
+  "not_observable": {
+    "huge tree attempt lands 8 to 23 blocks into the chunk": "a block count does not give the position of a tree inside its chunk, and no allowed step reads it",
+    "height 28 to 69 places a tree, below 28 places nothing": "the height roll is random and not shown; no allowed step reads the trunk height or the placed height"
+  }
+}

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature flails
+# ferris_weaponry: feature flails
 
 ## Description
 

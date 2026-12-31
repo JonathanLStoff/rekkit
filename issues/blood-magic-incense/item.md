@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Incense crucible and the five incense items
+# blood_rust: Incense crucible and the five incense items
 
 src/altar/incense.rs and hooks/src/glue/incense.rs: crucible radius 5. Slot 0 takes an incense item; when the timer is empty it takes one and copies colour, duration (1000 ticks), min, max and tick rate. Each tick each player in range below max gains min(tickRate, max - incense) and the timer drops 1 per player. State 2 if any player gained, 1 if all are at max, 0 if none or the timer ends. Tiers: Woodash 0-200 (rate 1.0), Red 200-600 (1.5), Blue 600-1200 (3.0), Green 1200-2000 (4.0), Purple 2000-3000 (5.0); the incense value is a float under BM:CurrentIncense. Item metas 0-4 are wood_ash, byrrus, livens, viridis, purpura in that tier order; confirm each meta in its contract. Decay: read it in the Java (not in the incense classes). Done: contract-check is clean for the six ids and their scenarios at their levels pass.
 

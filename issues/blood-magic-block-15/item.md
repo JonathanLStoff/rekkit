@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block filled_socket
+# blood_rust: block filled_socket
 
 ## Description
 

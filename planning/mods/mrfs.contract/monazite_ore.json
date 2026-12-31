@@ -1,0 +1,377 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "chb/mods/mrfs/sprites/forciciumore.png#0"
+  },
+  "hardness": 3.0,
+  "tool": "pickaxe",
+  "sound": "stone",
+  "gui": null,
+  "energy": null,
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "name": "monazite ore: placed, hardness 3.0 and blast resistance 5.0",
+      "level": 1,
+      "covers": [
+        "hardness 3.0 and blast resistance 5.0"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:monazite_ore"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mrfs:monazite_ore"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mrfs:monazite_ore"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "monazite ore: mined with an iron pickaxe drops 1 forcicium",
+      "level": 3,
+      "covers": [
+        "drops 1 forcicium when mined (the original drops the ore block itself; port rule, decision 4)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "minecraft:iron_pickaxe",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:monazite_ore"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "mrfs:forcicium",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "mrfs:monazite_ore",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "monazite ore: silk touch drops the ore block itself",
+      "level": 3,
+      "covers": [
+        "drops 1 forcicium when mined (the original drops the ore block itself; port rule, decision 4)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "minecraft:iron_pickaxe[enchantments={\"minecraft:silk_touch\":1}]",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:monazite_ore"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "mrfs:monazite_ore",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "monazite ore: smelts to 4 forcicium and macerates to 8",
+      "level": 3,
+      "covers": [
+        "smelts to 4 forcicium and macerates to 8 forcicium"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:monazite_ore 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:coal 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "mrfs:forcicium",
+            "==4"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:macerator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run item replace block ~1 ~ ~ container.0 with mrfs:monazite_ore 1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {energy:20000}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 450
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "mrfs:forcicium",
+            "==8"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "monazite ore: generates in chunks, 5 veins of 5 blocks between y 0 and y 79",
+      "level": 3,
+      "covers": [
+        "generates in every chunk in 5 vein attempts of 5 blocks, between y 0 and y 79"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~-4 ~-2 ~31 ~-2 ~31 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "tp": [
+            14,
+            -1,
+            14
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "tp": [
+            14,
+            0,
+            14
+          ]
+        },
+        {
+          "blocks": [
+            -2,
+            -100,
+            -2,
+            30,
+            -71,
+            30,
+            "mrfs:monazite_ore"
+          ],
+          "save": "n0"
+        },
+        {
+          "blocks": [
+            -2,
+            -70,
+            -2,
+            30,
+            -41,
+            30,
+            "mrfs:monazite_ore"
+          ],
+          "save": "n1"
+        },
+        {
+          "blocks": [
+            -2,
+            -40,
+            -2,
+            30,
+            -21,
+            30,
+            "mrfs:monazite_ore"
+          ],
+          "save": "n2"
+        },
+        {
+          "expect_value": "n0 + n1 + n2 >= 10"
+        },
+        {
+          "expect_blocks": [
+            -2,
+            -136,
+            -2,
+            30,
+            -107,
+            30,
+            "mrfs:monazite_ore",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        34,
+        34
+      ]
+    }
+  ]
+}

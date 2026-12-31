@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative crossbow_bolt
+# ferris_weaponry: creative crossbow_bolt
 
 ## Description
 

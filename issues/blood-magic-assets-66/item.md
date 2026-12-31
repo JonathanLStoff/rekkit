@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block glyph_of_the_adept_enchanter
+# blood_rust: assets for block glyph_of_the_adept_enchanter
 
 ## Description
 

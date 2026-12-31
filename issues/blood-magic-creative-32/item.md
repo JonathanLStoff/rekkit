@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative tool_forger
+# blood_rust: creative tool_forger
 
 ## Description
 

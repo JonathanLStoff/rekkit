@@ -45,7 +45,7 @@ STATIONS = {
 }
 FUEL = "minecraft:coal"
 COMPOUND = {"none", "c_tick_step", "c_damage", "c_fall", "c_jump", "c_walk", "c_attack", "c_interact_entity", "c_station",
-            "c_entity_attr", "c_click_at", "c_click_slot"}
+            "c_entity_attr", "c_click_at", "c_click_slot", "c_hover_slot"}
 NUMBER = r"(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)"
 
 
@@ -634,6 +634,25 @@ def expand_multiblock(mb: dict, default_for: list[str]) -> list[dict]:
     return out
 
 
+def expand_rows(sc: dict) -> dict:
+    """A scenario with "rows" is its `steps`, then `rows.steps` once for each row of `rows.values` with every <column>
+    filled in, then `then`: one check over every combination that matters (materials, pages, wand parts)."""
+    rows = sc.pop("rows", None)
+    if rows is None:
+        return sc
+    text, columns = json.dumps(rows["steps"]), rows["columns"]
+    missing = set(re.findall(r"<([a-z_0-9]+)>", text)) - set(columns)
+    if missing or any(len(v) != len(columns) for v in rows["values"]) or not rows["values"]:
+        raise ValueError(f"rows: every row needs a value for each column, and every <name> a column ({sorted(missing) or columns})")
+    for values in rows["values"]:
+        filled = text
+        for column, value in zip(columns, values):
+            filled = filled.replace(f"<{column}>", json.dumps(str(value))[1:-1])
+        sc["steps"] = sc.get("steps", []) + json.loads(filled)
+    sc["steps"] += sc.pop("then", [])
+    return sc
+
+
 def stand_for(pos: tuple[int, int, int], ctx: dict) -> tuple[float, float, float]:
     """Where the player stands to reach `pos` by hand: on the patch floor, out of every built cell,
     within reach of the block."""
@@ -815,6 +834,23 @@ def scenario_step(st: dict, at, stand, ctx: dict | None = None) -> list[dict] | 
         return [{"stage": "10_scenario_click_at", "cmd": "c_click_at",
                  "args": {"at": st["click_at"], "size": st["size"], "right": bool(st.get("right"))}},
                 wait("10_scenario_click_lands", 5)]
+    if "expect_dimension" in st:
+        # Every age is a dimension of its own, `<mod>:age_<n>`: "save" keeps n, "same" and "other" compare it with saved ones.
+        want, name = st["expect_dimension"], save if isinstance(save, str) else "dimension"
+        many = want.endswith("*")
+        step = {**command("10_scenario_dimension", "data get entity @s Dimension"),
+                "expect_match": re.escape(want.rstrip("*")) + (r"\d+" if many else '"')}
+        if many:
+            step["save"] = {"name": name, "regex": re.escape(want.rstrip("*")) + r"(\d+)"}
+        others = [f"${name} == ${st[k]}" for k in ("same",) if k in st] + [f"${name} != ${o}" for o in st.get("other", [])]
+        return [step] + [{"stage": "10_scenario_expect", "cmd": "none", "args": {}, "check": {"type": "value", "expr": e}} for e in others]
+    if "expect_tooltip" in st:
+        cfg = st["expect_tooltip"]
+        name = cfg.get("name") or f"tooltip_{cfg['slot']}"
+        return [{"stage": "10_scenario_hover_slot", "cmd": "c_hover_slot", "args": {"slot": int(cfg["slot"])}},
+                wait("10_scenario_hover_lands", 4),
+                {"stage": "10_scenario_expect_tooltip", "cmd": "screenshot", "args": {"path": f"photo_{name}.png"},
+                 "photo_check": {"name": name, "tooltip": [int(cfg["lines"]), cfg["text"]]}}]
     if "photo" in st:
         name = st["photo"] if isinstance(st["photo"], str) else st["photo"]["name"]
         return [{"stage": "10_scenario_photo", "cmd": "screenshot", "args": {"path": f"photo_{name}.png"}}]
@@ -1208,23 +1244,28 @@ def _open_menu(ctl) -> dict:
     return shown if shown.get("slots") else ctl("menu")[1]
 
 
+def _slot_middle(ctl, slot: int) -> tuple[float, float] | None:
+    """Where a slot of the open screen is drawn, in GUI pixels. None without a window: `ui` then has no rectangles."""
+    _, ui = ctl("ui")
+    node = next((d for d in walk(ui) if isinstance(d, dict) and d.get("id") == f"slot-{slot}"
+                 and isinstance(d.get("bounds"), list) and len(d["bounds"]) >= 4), None)
+    if node is None:
+        return None
+    x, y, w, h = (float(v) for v in node["bounds"][:4])
+    return round(x + w / 2.0, 2), round(y + h / 2.0, 2)
+
+
 def _click_slot_real(ctl, slot: int, right: bool = False, shift: bool = False) -> tuple[int, dict]:
     """Click a menu/inventory slot through Horizon's real mouse+keyboard input pipeline (`ui` ->
     `key shift down` + `click-at X Y [right]` + `key shift up`) so shift-click and native screen
     mouse hooks run identically to a human click. Falls back to `click-slot` only when headless
     (no renderer, so `ui` has no slot rectangles)."""
-    _, ui = ctl("ui")
-    target_id = f"slot-{slot}"
-    node = next(
-        (d for d in walk(ui) if isinstance(d, dict) and d.get("id") == target_id and isinstance(d.get("bounds"), list) and len(d["bounds"]) >= 4),
-        None,
-    )
-    if node is None:
+    middle = _slot_middle(ctl, slot)
+    if middle is None:
         words = ["click-slot", slot] + (["right"] if right else []) + (["shift"] if shift else [])
         code, reply = ctl(*words)
         return code, ({**reply, "fallback": "headless_click_slot"} if isinstance(reply, dict) else reply)
-    x, y, w, h = (float(v) for v in node["bounds"][:4])
-    cx, cy = round(x + w / 2.0, 2), round(y + h / 2.0, 2)
+    cx, cy = middle
     click_words = ["click-at", cx, cy] + (["right"] if right else [])
     if shift:
         ctl("key", "shift", "down")
@@ -1247,6 +1288,11 @@ def run_compound(ctl, step: dict) -> tuple[int, dict]:
         return 0, {"ok": True}
     if cmd == "c_click_slot":
         return _click_slot_real(ctl, int(a["slot"]), right=bool(a.get("right")), shift=bool(a.get("shift")))
+    if cmd == "c_hover_slot":
+        middle = _slot_middle(ctl, int(a["slot"]))
+        if middle is None:
+            return 1, {"error": f"no slot {a['slot']} is drawn on the open screen", "kind": "unparsed"}
+        return ctl("scroll-at", *middle, 0)
     if cmd == "c_click_at":
         # A mod's screen stands in the middle of the window, `size` big.
         _, ui = ctl("ui")

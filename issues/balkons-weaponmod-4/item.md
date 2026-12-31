@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@balkons-weaponmod-3-2']
 ---
 
-# balkons_weaponmod: 4 Check
+# ferris_weaponry: 4 Check
 
 ## Description
 

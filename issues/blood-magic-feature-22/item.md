@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature spell_paradigm_projectile
+# blood_rust: feature spell_paradigm_projectile
 
 ## Description
 

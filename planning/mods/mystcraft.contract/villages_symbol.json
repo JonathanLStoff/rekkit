@@ -1,0 +1,157 @@
+{
+  "id": "villages_symbol",
+  "name": "villages symbol",
+  "java": "see planning/mods/mystcraft.features.json",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "villages_symbol: village generation",
+      "level": 4,
+      "for": [
+        "villages_symbol"
+      ],
+      "covers": [
+        "turns on village generation for the age"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_normal\",\"villages\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "forceload add -32 -32 31 31"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-16 ~-16 ~-16 ~15 ~15 ~15 minecraft:oak_planks replace minecraft:oak_planks"
+          ],
+          "expect": "filled [1-9][0-9]* block"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the planks count is a weak proxy; no village generator file exists under mods/mystcraft/hooks/src/worldgen"
+    },
+    {
+      "name": "villages_symbol: an age with only this symbol has no mineshafts",
+      "level": 4,
+      "for": [
+        "villages_symbol"
+      ],
+      "covers": [
+        "villages are placed in an age that has the village symbol",
+        "mineshafts are not placed in an age that lacks the mineshaft symbol"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_normal\",\"villages\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 160
+        },
+        {
+          "ctl": [
+            "command",
+            "locate structure minecraft:mineshaft"
+          ],
+          "expect": "Could not find"
+        },
+        {
+          "ctl": [
+            "command",
+            "locate structure minecraft:village_plains"
+          ],
+          "expect": "The nearest"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    }
+  ]
+}

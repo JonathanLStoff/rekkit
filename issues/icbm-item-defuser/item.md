@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item defuser
+# rustbm: item defuser
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative gun_stock
+# ferris_weaponry: creative gun_stock
 
 ## Description
 

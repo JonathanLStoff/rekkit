@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature altar_comparator
+# blood_rust: feature altar_comparator
 
 ## Description
 

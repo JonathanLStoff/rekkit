@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative sonic_missile
+# rustbm: creative sonic_missile
 
 ## Description
 

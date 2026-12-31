@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: outline attributes without a test level (L7 disrupter/detector pairing, camouflage EMP, filler radar, sulfur_ore generation)
+# rustbm: outline attributes without a test level (L7 disrupter/detector pairing, camouflage EMP, filler radar, sulfur_ore generation)
 
 contract-check: no test level 1-6

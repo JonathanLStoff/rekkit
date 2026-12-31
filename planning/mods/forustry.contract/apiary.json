@@ -1,0 +1,804 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "bottom": "forustry/textures/blocks/apiary.0.png",
+    "top": "forustry/textures/blocks/apiary.1.png",
+    "front": "forustry/textures/blocks/apiary.2.png",
+    "back": "forustry/textures/blocks/apiary.2.png",
+    "left": "forustry/textures/blocks/apiary.4.png",
+    "right": "forustry/textures/blocks/apiary.4.png"
+  },
+  "gui": {
+    "size": [
+      176,
+      190
+    ],
+    "title": "Apiary",
+    "slots": [
+      [
+        29,
+        39
+      ],
+      [
+        29,
+        65
+      ],
+      [
+        116,
+        52
+      ],
+      [
+        137,
+        39
+      ],
+      [
+        137,
+        65
+      ],
+      [
+        116,
+        78
+      ],
+      [
+        95,
+        65
+      ],
+      [
+        95,
+        39
+      ],
+      [
+        116,
+        26
+      ],
+      [
+        66,
+        23
+      ],
+      [
+        66,
+        52
+      ],
+      [
+        66,
+        81
+      ]
+    ],
+    "gauges": [
+      {
+        "at": [
+          20,
+          37
+        ],
+        "from": [
+          176,
+          0
+        ],
+        "size": [
+          4,
+          46
+        ],
+        "grow": "up",
+        "shows": "progress",
+        "full": 100
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "for": [
+        "apiary"
+      ],
+      "name": "apiary 0 (1)",
+      "level": 1,
+      "covers": [
+        "placed as the Apiary (meta 0), tile TileApiary, one block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "forustry:apiary",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            "forustry:apiary",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "apiary"
+      ],
+      "name": "apiary breeds a queen (2)",
+      "level": 2,
+      "covers": [
+        "a queen or princess in slot 0 starts the cycle; a drone in slot 1 makes a princess breed"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-8 ~-8 ~-8 ~8 ~8 ~8 minecraft:plains"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:poppy"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:apiary{Items:[{Slot:0b,id:\"forustry:bee_princess_ge\",count:1,components:{\"minecraft:custom_data\":{bee:'{\"genome\":[\"speciesMeadows\"]}'}}},{Slot:1b,id:\"forustry:bee_drone_ge\",count:1,components:{\"minecraft:custom_data\":{bee:'{\"genome\":[\"speciesMeadows\"]}'}}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:bee_queen_ge",
+            "==0"
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:bee_queen_ge",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "apiary"
+      ],
+      "name": "apiary 3 (4)",
+      "level": 4,
+      "covers": [
+        "right click opens GuiBeeHousing (Icon.APIARY) with 3 frame slots; the progress meter shows breeding or queen health"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:apiary{Items:[{Slot:0b,id:\"forustry:bee_queen_ge\",count:1,components:{\"minecraft:custom_data\":{bee:'{\"genome\":[\"speciesMeadows\"],\"mate\":[\"speciesMeadows\"]}'}}},{Slot:1b,id:\"forustry:bee_drone_ge\",count:1,components:{\"minecraft:custom_data\":{bee:'{\"genome\":[\"speciesMeadows\"]}'}}},{Slot:2b,id:\"forustry:honey_comb\",count:1},{Slot:9b,id:\"forustry:frame_untreated\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "forustry:bee_queen_ge",
+            ">=1"
+          ]
+        },
+        {
+          "expect_slot": [
+            301,
+            "forustry:bee_drone_ge",
+            ">=1"
+          ]
+        },
+        {
+          "expect_slot": [
+            302,
+            "forustry:honey_comb",
+            ">=1"
+          ]
+        },
+        {
+          "expect_slot": [
+            309,
+            "forustry:frame_untreated",
+            ">=1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "apiary"
+      ],
+      "name": "apiary 4 (5)",
+      "level": 5,
+      "covers": [
+        "saves BreedingTime, Throttle, queen, Active, hasFlowerCache and Offspring"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:apiary{Items:[{Slot:1b,id:\"forustry:bee_drone_ge\",count:1,components:{\"minecraft:custom_data\":{bee:'{\"genome\":[\"speciesMeadows\"]}'}}},{Slot:2b,id:\"forustry:honey_comb\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:bee_drone_ge",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:honey_comb",
+            "==1"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:bee_drone_ge",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:honey_comb",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "apiary"
+      ],
+      "name": "apiary takes a princess from a side (6)",
+      "level": 6,
+      "covers": [
+        "queen and drone slots take items from sides; products come out of slots 2-8 only; frames accept only hive frames into empty slots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:apiary"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper{Items:[{Slot:0b,id:\"minecraft:stick\",count:1},{Slot:1b,id:\"forustry:bee_princess_ge\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:bee_princess_ge",
+            ">=1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:stick",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "apiary"
+      ],
+      "name": "apiary gives only its products (6)",
+      "level": 6,
+      "covers": [
+        "queen and drone slots take items from sides; products come out of slots 2-8 only; frames accept only hive frames into empty slots"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:apiary{Items:[{Slot:1b,id:\"forustry:bee_drone_ge\",count:1,components:{\"minecraft:custom_data\":{bee:'{\"genome\":[\"speciesMeadows\"]}'}}},{Slot:2b,id:\"forustry:honey_comb\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:honey_comb",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "forustry:bee_drone_ge",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "apiary"
+      ],
+      "name": "apiary's queen dies and leaves children (3)",
+      "level": 3,
+      "covers": [
+        "works one queen cycle of 550 ticks: products, pollination, flowers, ageing; pending offspring block work while they do not fit"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-8 ~-8 ~-8 ~8 ~8 ~8 minecraft:plains"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:poppy"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:apiary{Items:[{Slot:0b,id:\"forustry:bee_queen_ge\",count:1,components:{\"minecraft:custom_data\":{bee:'{\"genome\":[\"speciesMeadows\"],\"mate\":[\"speciesMeadows\"],\"health\":1}'}}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 700
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:bee_queen_ge",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:bee_princess_ge",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:bee_drone_ge",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "apiary"
+      ],
+      "name": "apiary wears a frame out (3)",
+      "level": 3,
+      "covers": [
+        "frames wear by round(wear modifier) per product cycle; a frame breaks at its max damage"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-8 ~-8 ~-8 ~8 ~8 ~8 minecraft:plains"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:poppy"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:apiary{Items:[{Slot:0b,id:\"forustry:bee_queen_ge\",count:1,components:{\"minecraft:custom_data\":{bee:'{\"genome\":[\"speciesMeadows\"],\"mate\":[\"speciesMeadows\"]}'}}},{Slot:9b,id:\"forustry:frame_untreated\",count:1,components:{\"minecraft:damage\":79}},{Slot:10b,id:\"forustry:frame_untreated\",count:1,components:{\"minecraft:damage\":77}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:frame_untreated",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "apiary"
+      ],
+      "name": "apiary takes one frame a frame slot (6)",
+      "level": 6,
+      "covers": [
+        "queen and drone slots take items from sides; products come out of slots 2-8 only; frames accept only hive frames into empty slots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:apiary"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper{Items:[{Slot:0b,id:\"forustry:frame_untreated\",count:1},{Slot:1b,id:\"forustry:frame_untreated\",count:1},{Slot:2b,id:\"forustry:frame_untreated\",count:1},{Slot:3b,id:\"forustry:frame_untreated\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:frame_untreated",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "forustry:frame_untreated",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "apiary"
+      ],
+      "name": "heroic bees hurt a husk and no slime (3)",
+      "level": 3,
+      "covers": [
+        "a working queen hurts what her effect names"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-8 ~-8 ~-8 ~8 ~8 ~8 minecraft:forest"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:poppy"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:apiary{Items:[{Slot:0b,id:\"forustry:bee_queen_ge\",count:1,components:{\"minecraft:custom_data\":{bee:'{\"genome\":[\"speciesHeroic\"],\"mate\":[\"speciesHeroic\"],\"health\":50,\"max\":50}'}}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:husk {x} {y} {z} {NoAI:1b,PersistenceRequired:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:slime {x} {y} {z} {Size:3,NoAI:1b,PersistenceRequired:1b,Health:16f}"
+          ],
+          "at": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:husk,distance=..8,nbt={Health:20f}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:slime,distance=..8,nbt={Health:16f}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=minecraft:husk,distance=..8,nbt={Health:20f}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:slime,distance=..8,nbt={Health:16f}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:husk]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:slime]"
+          ]
+        }
+      ]
+    }
+  ]
+}

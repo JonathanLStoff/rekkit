@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative particle_generator
+# blood_rust: creative particle_generator
 
 ## Description
 

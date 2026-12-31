@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness life_essence
+# blood_rust: harness life_essence
 
 ## Description
 

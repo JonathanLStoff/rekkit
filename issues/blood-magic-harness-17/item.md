@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness soul_armour_forge
+# blood_rust: harness soul_armour_forge
 
 ## Description
 

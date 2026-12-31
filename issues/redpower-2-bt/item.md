@@ -23,7 +23,7 @@ closed: 2026-11-12
 
 # rustpower_2: BT Battery items: empty and powered portable Blutricity storage
 
-Implement the portable BT Battery items: empty battery and charged/powered battery (ItemBattery). Stores up to 1,200 BT charge units, tracks voltage level, and integrates with Battery Box, Charging Bench, and portable electric tools. Write contract files for battery, battery_powered, and battery_empty. Done: make contract-check clean for battery, battery_powered, and battery_empty; level 2 item use, charge state tracking, and stack limits.
+Implement the portable BT Battery items: empty battery and charged/powered battery (ItemBattery). Stores up to 1,200 BT charge units, tracks voltage level, and integrates with Battery Box, Charging RustBench, and portable electric tools. Write contract files for battery, battery_powered, and battery_empty. Done: make contract-check clean for battery, battery_powered, and battery_empty; level 2 item use, charge state tracking, and stack limits.
 
 Size: ~60k tokens.
 Covers: battery_powered, battery, battery_empty

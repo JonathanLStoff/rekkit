@@ -15,7 +15,7 @@ beads_id: rk-avs
 blocked_by: ['@industrialcraft-2-3']
 ---
 
-# mffs
+# mrfs
 
 Modular Force Field System
 

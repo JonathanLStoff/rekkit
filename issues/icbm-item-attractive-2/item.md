@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item attractive_minecart
+# rustbm: item attractive_minecart
 
 ## Description
 

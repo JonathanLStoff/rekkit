@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block turret_platform
+# rustbm: assets for block turret_platform
 
 ## Description
 

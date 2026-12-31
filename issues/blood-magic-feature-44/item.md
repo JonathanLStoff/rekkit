@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_gaia
+# blood_rust: feature ritual_gaia
 
 ## Description
 

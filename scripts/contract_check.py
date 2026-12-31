@@ -17,7 +17,10 @@ Static checks (make contract-check, and make check-mods COMPLETE=1):
     the message names the sprite the texture really is);
   - the model's shape is the original's (a full cube for a 2-pixel gate fails), and a block that turns
     to face the player has a blockstate that turns its model;
-  - each item's icon is its sprite, its stack size and durability are the original's.
+  - each item's icon is its sprite, its stack size and durability are the original's;
+  - its fluids are drawn as tanks, its sides show in and out, its screens open before the held item acts, its
+    lit explosives are its own blocks, its tooltips are read off the screen, and its structures are built by a
+    scenario (scripts/look_checks.py).
 The GUI slots and scenarios are checked live by scripts/e2e_harness.py.
 
 Usage:
@@ -42,6 +45,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import atlas_sprites  # noqa: E402
 import checkout  # noqa: E402
+import crack_checks
+import look_checks
+import port_marks  # noqa: E402
 from art import read_png  # noqa: E402
 
 DIRS = ("north", "east", "south", "west", "up", "down")
@@ -323,6 +329,9 @@ def default_variant(blockstate: dict, facing: str = "north") -> dict | None:
         for key, v in variants.items():
             if f"facing={facing}" in key.split(","):
                 return pick(v)
+        for key, v in variants.items():
+            if facing in [part.partition("=")[2] for part in key.split(",")]:  # a state of another name (rack=wall_south)
+                return pick(v)
         return pick(next(iter(variants.values())))
     parts = blockstate.get("multipart")
     if isinstance(parts, list) and parts:
@@ -349,7 +358,8 @@ ACTING = ("interact", "use", "command", "wait", "ctl", "reload_chunk", "give", "
           "walk_speed", "insert", "click_slot", "click_at", "place", "craft", "smelt", "state", "attribute", "blocks",
           "build", "break", "remove", "data", "photo", "relog", "settings", "block_tag", "resource_pack")
 OBSERVING = ("expect_message", "expect_data", "expect", "expect_value", "expect_item", "expect_entity",
-             "expect_container", "expect_slot", "expect_blocks", "expect_effect", "expect_photo")
+             "expect_container", "expect_slot", "expect_blocks", "expect_effect", "expect_photo", "expect_tooltip",
+             "expect_dimension")
 
 
 def vanilla_registry() -> dict:
@@ -450,6 +460,10 @@ def vacuous_scenario(sc: dict) -> str:
     state_check = any(isinstance(st.get("expect_block"), list) and len(st["expect_block"]) > 4
                       or (isinstance(st.get("expect_block"), list) and len(st["expect_block"]) == 4
                           and "[" in str(st["expect_block"][3])) for st in steps)
+    if sc.get("multiblock"):  # its blocks turn into others when it forms, and stay as built when one is missing
+        built = json.dumps([st["build"] for st in steps if "build" in st])
+        ids = [re.split(r"[\[{.]", str(st["expect_block"][3]))[0] for st in steps if isinstance(st.get("expect_block"), list)]
+        state_check = state_check or any(f'"{i}' not in built for i in ids) or (bool(ids) and "one block missing" in sc.get("name", ""))
     if not (kinds & set(OBSERVING)) and not state_check:
         return "nothing it reads (expect_message, expect_data, ctl expect or a block-state expect_block) can change when the block works"
     for st in steps:
@@ -500,6 +514,7 @@ def load_contract(mod_id: str, path: Path | None = None) -> dict | None:
     path = path or ROOT / "planning" / "mods" / f"{mod_id}.features.json"
     if not path.is_file():
         return None
+    import e2e_probes  # noqa: E402  (it imports this module)
     contract = json.loads(path.read_text(encoding="utf-8"))
     contract.setdefault("scenarios", [])
     multiblocks = [(mb, []) for mb in contract.pop("multiblocks", [])]
@@ -512,12 +527,14 @@ def load_contract(mod_id: str, path: Path | None = None) -> dict | None:
             continue
         for scenario in data.pop("scenarios", []):
             scenario.setdefault("for", [f.stem])
-            contract["scenarios"].append(scenario)
+            try:
+                contract["scenarios"].append(e2e_probes.expand_rows(scenario))
+            except (KeyError, ValueError, TypeError) as exc:
+                contract.setdefault("broken", []).append(f"{f.name}: scenario {scenario.get('name', '?')!r}: {exc}")
         multiblocks += [(mb, [f.stem]) for mb in data.pop("multiblocks", [])]
         if f.stem in entries:
             entries[f.stem].update({k: v for k, v in data.items() if k not in ("id", "name", "java")})
     # A multiblock (ritual, altar, built machine, powered network) is the scenarios that test it.
-    import e2e_probes  # noqa: E402  (it imports this module)
     for mb, default_for in multiblocks:
         try:
             contract["scenarios"] += e2e_probes.expand_multiblock(mb, default_for)
@@ -676,10 +693,12 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
         rel = f"content/assets/{ns}/textures/{path}.png"
         return rel in replaced
 
+    port_copies = port_marks.sources(mod_id)  # a face with its in/out mark, and the texture under it
+
     def check_face(name: str, label: str, tex: str | None, want: object, alpha: int | None = None) -> None:
         if want == "drawn by the original's code":
             return  # no picture of it to compare with (a TextureFX)
-        ref = parse_ref(want)
+        ref, tex = parse_ref(want), port_copies.get(tex, tex)
         if ref is None:
             problem(name, "contract", "content-author", f"{label}: {want!r} is not a sprite reference (sheet.png#index)")
             return
@@ -790,7 +809,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
     for name, entry in sorted(blocks.items()):
         if name not in port_blocks:
             continue
-        lacking = [k for k in required_block if k not in entry] + ([] if "faces" in entry else ["faces"])
+        lacking = [k for k in required_block if k not in entry and not (k == "shape" and "shape_by_facing" in entry)] + ([] if "faces" in entry else ["faces"])
         if lacking:
             problem(name, "contract", "content-author",
                     f"planning/mods/{mod_id}.contract/{name}.json lacks " + ", ".join(lacking) + " (read them from the Java)")
@@ -851,7 +870,13 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                         given.setdefault(d, want_faces[key])
             for d, ref in given.items():
                 check_any(name, f"face {d}", world_textures(d) or [None], [ref], entry.get("face_alpha"))
-        want_shape = entry.get("shape")
+        by_facing = entry.get("shape_by_facing") or {}
+        for facing, box in by_facing.items():
+            variant_f = default_variant(blockstate, facing)
+            got = mod.model(variant_f["model"]) if variant_f and "model" in variant_f else None
+            if got and got[2] is not None and not same_shape(got[2], tuple(box)):
+                problem(name, "shape", "content-author", f"the original's {facing} shape is {box}; the model is {got[2]}")
+        want_shape = None if by_facing else entry.get("shape")
         if want_shape is not None and shape is not None:
             if want_shape == "full":
                 want_shape = CUBE
@@ -912,6 +937,10 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                 continue  # a block item drawn as its block: the block's faces are checked above
             sprites = entry["sprite"] if isinstance(entry["sprite"], list) else [entry["sprite"]]
             check_any(name, "icon", [texture], sprites)
+    for owner_id, kind, owner, why in look_checks.problems(mod_id, {n: b for n, b in blocks.items() if n in port_blocks}, scenarios):
+        problem(owner_id, kind, owner, why)
+    for owner_id, kind, owner, why in crack_checks.problems(mod_id, blocks, items, scenarios):
+        problem(owner_id, kind, owner, why)
     hook_problems: list[dict] = []
     mixin_dir = ROOT / "mods" / mod_id / "native" / "mixins" / mod_id
     ticks_reg = mixin_dir / "block_entity_ticks.rs"

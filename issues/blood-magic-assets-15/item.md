@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block filled_socket
+# blood_rust: assets for block filled_socket
 
 ## Description
 

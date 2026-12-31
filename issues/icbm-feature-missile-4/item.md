@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature missile_chunk_loading
+# rustbm: feature missile_chunk_loading
 
 ## Description
 

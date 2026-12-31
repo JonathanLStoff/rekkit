@@ -15,7 +15,7 @@ labels:
 blocked_by: ['@blood-magic-life']
 ---
 
-# blood_magic: Commands: /bloodmagic with bind, unbind, sn
+# blood_rust: Commands: /bloodmagic with bind, unbind, sn
 
 hooks/src/glue/registry.rs: register /bloodmagic with its sub-commands CommandBind, CommandUnbind and CommandSN (CommandBloodMagic holds the map). Read the argument and permission bodies in the Java with java-outline and java-show on those classes; the spec does not give them. Done: the command registers, each sub-command runs its rule and the namespace check passes.
 

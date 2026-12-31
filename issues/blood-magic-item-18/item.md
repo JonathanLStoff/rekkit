@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item dagger_of_sacrifice
+# blood_rust: item dagger_of_sacrifice
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature reagent_conduit
+# blood_rust: feature reagent_conduit
 
 ## Description
 

@@ -1,0 +1,163 @@
+{
+  "id": "symbol_modifiers",
+  "name": "symbol modifiers",
+  "java": "ModifierZero, ModifierHalf, ModifierFull, ModifierDouble, ModifierNoon, ModifierEnd, ModifierRising, ModifierSetting, ModifierNorth, ModifierEast, ModifierSouth, ModifierWest, ModifierClear, ModifierNoSea, ModifierBlock, ModifierColor, ModifierGradient, ModifierHorizonColor",
+  "scenarios": [
+    {
+      "name": "symbol_modifiers changes the sun's direction or time against its control age",
+      "level": 3,
+      "covers": [
+        "L3: clear modifiers drops every pending value"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"sun_normal\"]'}]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set 18000"
+        },
+        {
+          "look": [
+            0,
+            -45
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "plain_up"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"mod_noon\", \"mod_clear\", \"sun_normal\"]'}]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set 18000"
+        },
+        {
+          "look": [
+            0,
+            -45
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "cleared_up",
+            "diff_from": "plain_up",
+            "max_changed": 20
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        }
+      ],
+      "proves": [
+        "photo_diff"
+      ],
+      "partial": "the clear modifier removes a pushed noon modifier: the age matches the plain sun age; only the sun's position is compared"
+    }
+  ],
+  "not_observable": {}
+}

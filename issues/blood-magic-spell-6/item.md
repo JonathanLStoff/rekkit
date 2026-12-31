@@ -16,9 +16,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Spell projectiles A: fire, ice, explosion, holy, energy blast
+# blood_rust: Spell projectiles A: fire, ice, explosion, holy, energy blast
 
-EntitySpellProjectile base in projectile.rs: the impact list, the update list, the spell effect list, ricochet count, penetration, damage, silk touch and blocks broken. Kinds: FireProjectile, IceProjectile, ExplosionProjectile (flaming, power 6 for Explosions), HolyProjectile (power 8), EnergyBlastProjectile (the blaster and bazooka base). The impacts run through the chain's impact functions and return Acts; the glue (glue/projectile.rs) spawns the entity with its owner and carries the entity data. The numbers for each use are in the spec's Simple spells and Paradigms sections. Done: make contract-check MOD=blood_magic clean for the five entity ids; L3 scenarios (impact per kind, ricochet count) pass. Hooks check the blood_magic: namespace first. Contract ids follow planning/mods/blood_magic.contract*/. Read only if the spec leaves a doubt: EnergyBlastProjectile.
+EntitySpellProjectile base in projectile.rs: the impact list, the update list, the spell effect list, ricochet count, penetration, damage, silk touch and blocks broken. Kinds: FireProjectile, IceProjectile, ExplosionProjectile (flaming, power 6 for Explosions), HolyProjectile (power 8), EnergyBlastProjectile (the blaster and bazooka base). The impacts run through the chain's impact functions and return Acts; the glue (glue/projectile.rs) spawns the entity with its owner and carries the entity data. The numbers for each use are in the spec's Simple spells and Paradigms sections. Done: make contract-check MOD=blood_rust clean for the five entity ids; L3 scenarios (impact per kind, ricochet count) pass. Hooks check the blood_rust: namespace first. Contract ids follow planning/mods/blood_magic.contract*/. Read only if the spec leaves a doubt: EnergyBlastProjectile.
 
 Size: ~140k tokens.
 Covers: fire_projectile, ice_projectile, explosion_projectile, holy_projectile, energy_blast_projectile

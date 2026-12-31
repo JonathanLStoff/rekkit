@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature spell_lightning_bolt
+# blood_rust: feature spell_lightning_bolt
 
 ## Description
 

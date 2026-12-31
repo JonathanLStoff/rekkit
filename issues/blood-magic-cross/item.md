@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: cross-dimension links refused silently
+# blood_rust: cross-dimension links refused silently
 
 Java resolves the other world with DimensionManager.getWorld(dimensionId); the port only sees the current level, so a link to another dimension never casts or spell-tables.

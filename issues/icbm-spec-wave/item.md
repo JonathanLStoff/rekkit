@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: spec wave count vs Java callCount 9 work
+# rustbm: spec wave count vs Java callCount 9 work
 
 ExShengBuo.doBaoZha returns !(callCount > 8) and still does its work for callCount 9 if the caller makes that call; the spec and contract say 9 waves. Port follows the spec. The test-smith or spec owner should confirm the count.

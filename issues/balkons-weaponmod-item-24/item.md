@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item diamond_knife
+# ferris_weaponry: item diamond_knife
 
 ## Description
 

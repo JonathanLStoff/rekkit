@@ -7,7 +7,7 @@ priority: normal
 epic: advanced-machines-2-2
 labels:
 - key:machines-test-b
-- mod:advanced_machines
+- mod:advanced_rustchines
 - role:test-smith
 - step:2
 - ticket
@@ -15,23 +15,23 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# advanced_machines: Contracts (contract_b): an independent second set
+# advanced_rustchines: Contracts (contract_b): an independent second set
 
-Write the four contract files from the Java and the outline without reading the first set (advanced_machines.contract). Fixes of section 8 and the defaults of section 11 count as the original. Done: every attribute covered; make contract-compare runs.
+Write the four contract files from the Java and the outline without reading the first set (advanced_rustchines.contract). Fixes of section 8 and the defaults of section 11 count as the original. Done: every attribute covered; make contract-compare runs.
 
 Size: ~120k tokens.
 Covers: rotary_macerator, singularity_compressor, centrifuge_extractor, refined_iron_dust
 Read first: spec 2.1 Speed, progress and energy, 2.5 Upgrades, 2.3 Supplements (Rotary Macerator), 3. Machines / devices
 Java: TileEntityAdvancedMachine#n_, TileEntityAdvancedMachine#operate, TileEntityAdvancedMachine#setOverclockRates, TileEntityRotaryMacerator#getSpecialResultFor
-Files: planning/mods/advanced_machines.contract_b/rotary_macerator.json, planning/mods/advanced_machines.contract_b/singularity_compressor.json, planning/mods/advanced_machines.contract_b/centrifuge_extractor.json, planning/mods/advanced_machines.contract_b/refined_iron_dust.json
+Files: planning/mods/advanced_rustchines.contract_b/rotary_macerator.json, planning/mods/advanced_rustchines.contract_b/singularity_compressor.json, planning/mods/advanced_rustchines.contract_b/centrifuge_extractor.json, planning/mods/advanced_rustchines.contract_b/refined_iron_dust.json
 
 ## Comments
 
 ### 2026-12-29T22:51:01Z · @test-smith
 
 [test-smith] done: Second, independent contract set written for the three machines and the refined iron dust: 139 scenarios, every outlined attribute covered. contract-compare runs: 19 differences, all fields only the first set gives; none where the two disagree.
-Files: planning/mods/advanced_machines.contract_b/rotary_macerator.json, planning/mods/advanced_machines.contract_b/singularity_compressor.json, planning/mods/advanced_machines.contract_b/centrifuge_extractor.json, planning/mods/advanced_machines.contract_b/refined_iron_dust.json
-COMPARE (make contract-compare MOD=advanced_machines): 19 differences, all 'only A says'; no field where the two sets disagree. 'make' exits 1 on them until merged. Each settled for A:
+Files: planning/mods/advanced_rustchines.contract_b/rotary_macerator.json, planning/mods/advanced_rustchines.contract_b/singularity_compressor.json, planning/mods/advanced_rustchines.contract_b/centrifuge_extractor.json, planning/mods/advanced_rustchines.contract_b/refined_iron_dust.json
+COMPARE (make contract-compare MOD=advanced_rustchines): 19 differences, all 'only A says'; no field where the two sets disagree. 'make' exits 1 on them until merged. Each settled for A:
 - gui.texts, 3 machines: GuiRotaryMacerator#d, GuiSingularityCompressor#d, GuiCentrifugeExtractor#d: A is right (Inventory at 166-96+2 = 72; format strings from the TileEntity*Extractor/Compressor/Macerator constructors).
 - gui.texture, 3 machines: Gui*#a(float,int,int): A is right.
 - hardness 2.0, sound metal, 3 machines: BlockAdvancedMachines constructor (c(2.0F), a(i)): hardness read as 2.0; the sound constant is an obfuscated name, metal by its material and the outline.

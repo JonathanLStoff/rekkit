@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: read demon_chest faces, facing and GUI from BlockChest and TEDemonChest
+# blood_rust: read demon_chest faces, facing and GUI from BlockChest and TEDemonChest
 
 the contract uses placeholder faces and a vanilla chest GUI; the Java was not read

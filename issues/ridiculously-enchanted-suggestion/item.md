@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative tenebrae
+# blood_rust: creative tenebrae
 
 ## Description
 

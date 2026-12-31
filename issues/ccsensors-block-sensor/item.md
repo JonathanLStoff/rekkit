@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# ccsensors: block sensor_controller
+# ccrustsensors: block sensor_controller
 
 ## Description
 

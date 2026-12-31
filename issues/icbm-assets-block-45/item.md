@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block gun_turret
+# rustbm: assets for block gun_turret
 
 ## Description
 

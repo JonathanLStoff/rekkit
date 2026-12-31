@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic.contract_b/alchemic_chemistry_set.json crashes contract_check
+# blood_rust.contract_b/alchemic_chemistry_set.json crashes contract_check
 
 Its shape is a list of two boxes; rotate_box expects six numbers (ValueError).

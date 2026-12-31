@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative dynamite
+# ferris_weaponry: creative dynamite
 
 ## Description
 

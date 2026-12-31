@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item laser_designator
+# rustbm: assets for item laser_designator
 
 ## Description
 

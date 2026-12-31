@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item rocket_launcher
+# rustbm: item rocket_launcher
 
 ## Description
 

@@ -15,7 +15,7 @@ labels:
 blocked_by: ['@icbm-blast-entity-2', '@icbm-contracts-carriers', '@icbm-contracts-carriers-2']
 ---
 
-# icbm: Grenade item and entity: throw, dispense, fuse
+# rustbm: Grenade item and entity: throw, dispense, fuse
 
 Build the 7 <kind>_grenade items (damage = kind id, stack 64) and the grenade entity (id 56): throw from the eye, heading noise, bounce and drag, fuse max(60, kind fuse), dispenser throw without the ban check. Done: make contract-check clean for the grenade items and grenade; their L2 and L3 scenarios pass.
 
@@ -36,7 +36,7 @@ Checks: cargo fmt done; clippy --all-targets -D warnings clean for grenade.rs; c
 ### 2026-12-28T10:04:45Z · @hook-engineer
 
 [hook-engineer] partial: Not started: turn limit (25) reached on icbm-flying-block; no grenade code written.
-Brief read (contract scenarios L1-L7 for 7 kinds plus grenade entity id 56). Pure half mods/icbm/src/grenade.rs not yet read. Next: read grenade.rs, carriers spec lines 160-178 for the sound, write glue/grenade.rs on movers.rs (Look::Item with the item's look, MoverData variant), item use and dispenser hooks. Guard on icbm: ids. Check: cargo fmt, clippy -D warnings for mods/icbm/hooks.
+Brief read (contract scenarios L1-L7 for 7 kinds plus grenade entity id 56). Pure half mods/icbm/src/grenade.rs not yet read. Next: read grenade.rs, carriers spec lines 160-178 for the sound, write glue/grenade.rs on movers.rs (Look::Item with the item's look, MoverData variant), item use and dispenser hooks. Guard on rustbm: ids. Check: cargo fmt, clippy -D warnings for mods/icbm/hooks.
 
 ### 2026-12-28T10:04:45Z · @conductor
 

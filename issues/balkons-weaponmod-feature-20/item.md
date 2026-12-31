@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature dispensers
+# ferris_weaponry: feature dispensers
 
 ## Description
 

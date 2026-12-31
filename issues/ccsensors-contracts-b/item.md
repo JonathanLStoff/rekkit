@@ -15,7 +15,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Contracts (B): blocks
+# ccrustsensors: Contracts (B): blocks
 
 Write the 2 files in planning/mods/ccsensors.contract_b/ from the spec and the Java, every outlined attribute with a scenario at its level. Screens are in 2.9.1 and 2.9.2, the program side of the controller in 2.3.2: make spec-show. The furnace recipe of the blocks (Q7) is not decided: test it neither way. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: the files are valid JSON and every attribute is in a scenario's covers.
 

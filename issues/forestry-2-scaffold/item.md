@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@forestry-1-spec']
 ---
 
-# forestry: 2 Scaffold
+# forustry: 2 Scaffold
 
 ## Description
 

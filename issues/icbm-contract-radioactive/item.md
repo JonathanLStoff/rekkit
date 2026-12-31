@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm contract radioactive_block: scenarios missing (test-smith to write)
+# rustbm contract radioactive_block: scenarios missing (test-smith to write)
 
 contract written with attributes and faces but scenarios []

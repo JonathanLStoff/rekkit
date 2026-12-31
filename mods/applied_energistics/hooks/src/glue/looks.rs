@@ -8,7 +8,7 @@ use mod_api::*;
 use rekkit_hooks::bridge;
 use rekkit_hooks::game::build;
 
-const GREY: u32 = 0xAA_AAAA;
+const GREY: u32 = 0xFFAA_AAAA;
 const TYPES: usize = 63;
 /// A pixel of the item, and of the number, in blocks (`RenderStorageMonitor`).
 const ITEM: f32 = 16.0 / 42.0;

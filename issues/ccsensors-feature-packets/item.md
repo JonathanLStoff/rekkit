@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# ccsensors: feature packets
+# ccrustsensors: feature packets
 
 ## Description
 

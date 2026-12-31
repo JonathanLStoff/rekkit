@@ -1,0 +1,70 @@
+{
+  "id": "env_lightning",
+  "name": "env lightning",
+  "java": "EffectLightning",
+  "scenarios": [
+    {
+      "name": "storm: lightning strikes appear within a bounded time",
+      "level": 3,
+      "covers": [
+        "lightning strikes the top of a random column while it storms"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"weather_storm\", \"env_lightning\"]'}]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [196, 88], "size": [256, 180]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "expect_entity": [
+            "minecraft:lightning_bolt",
+            ">=1"
+          ],
+          "radius": 64
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        }
+      ],
+      "partial": "1 in 5000 per chunk tick while stormy: a bounded wait may need a repeat"
+    }
+  ]
+}

@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: map butterfly mutations (ButterflyHelper, ButterflyGenome)
+# forustry: map butterfly mutations (ButterflyHelper, ButterflyGenome)
 
 Butterfly mutation parents and chances are missing from the map; the spec's mutation table for butterflies is empty.

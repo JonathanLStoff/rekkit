@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative black_transmitter_card
+# ccrustsensors: creative black_transmitter_card
 
 ## Description
 

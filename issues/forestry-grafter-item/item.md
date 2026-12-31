@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: grafter item and naturalist chest keys for tree_blocks
+# forustry: grafter item and naturalist chest keys for tree_blocks
 
 tree_blocks-village-rules needs the grafter item key and arboriculture chest needs the naturalist chest GUI key; neither slice's keys are known to this part.

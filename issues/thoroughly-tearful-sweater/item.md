@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item wood_ash
+# blood_rust: item wood_ash
 
 ## Description
 

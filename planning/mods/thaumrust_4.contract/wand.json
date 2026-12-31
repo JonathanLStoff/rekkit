@@ -1,0 +1,141 @@
+{
+  "id": "wand",
+  "sprite": null,
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "name": "wand: each cap changes what one shock costs",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        }
+      ],
+      "rows": {
+        "columns": [
+          "cap",
+          "left"
+        ],
+        "values": [
+          [
+            "iron",
+            4973
+          ],
+          [
+            "gold",
+            4975
+          ],
+          [
+            "copper",
+            4973
+          ],
+          [
+            "silver",
+            4977
+          ],
+          [
+            "thaumium",
+            4978
+          ],
+          [
+            "void",
+            4980
+          ]
+        ],
+        "steps": [
+          {
+            "command": "clear @s"
+          },
+          {
+            "command": "item replace entity @s weapon.mainhand with thaumrust_4:wand[minecraft:custom_data={thaumrust_4:'{\"wand\":{\"cap\":\"<cap>\",\"rod\":\"greatwood\",\"sceptre\":false,\"vis\":[5000,5000,5000,5000,5000,5000],\"focus\":{\"kind\":\"shock\",\"upgrades\":{}}}}'}]"
+          },
+          {
+            "wait": 5
+          },
+          {
+            "wait": 25
+          },
+          {
+            "use_item": 1
+          },
+          {
+            "wait": 5
+          },
+          {
+            "ctl": [
+              "command",
+              "data get entity @s SelectedItem.components.\"minecraft:custom_data\""
+            ],
+            "expect": "vis\\\\*\":\\[<left>[,\\]]"
+          }
+        ]
+      },
+      "then": [
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand: each elemental rod refills one whole vis of its own aspect",
+      "level": 4,
+      "covers": [],
+      "steps": [],
+      "rows": {
+        "columns": [
+          "rod",
+          "want"
+        ],
+        "values": [
+          [
+            "obsidian",
+            "0,[1-9]00,0,0,0,0"
+          ],
+          [
+            "blaze",
+            "0,0,[1-9]00,0,0,0"
+          ],
+          [
+            "icy",
+            "0,0,0,[1-9]00,0,0"
+          ],
+          [
+            "quartz",
+            "0,0,0,0,[1-9]00,0"
+          ],
+          [
+            "reed",
+            "[1-9]00,0,0,0,0,0"
+          ],
+          [
+            "bone",
+            "0,0,0,0,0,[1-9]00"
+          ]
+        ],
+        "steps": [
+          {
+            "command": "clear @s"
+          },
+          {
+            "command": "item replace entity @s weapon.mainhand with thaumrust_4:wand[minecraft:custom_data={thaumrust_4:'{\"wand\":{\"cap\":\"gold\",\"rod\":\"<rod>\",\"sceptre\":false,\"vis\":[0,0,0,0,0,0],\"focus\":null}}'}]"
+          },
+          {
+            "wait": 5
+          },
+          {
+            "wait": 210
+          },
+          {
+            "ctl": [
+              "command",
+              "data get entity @s SelectedItem.components.\"minecraft:custom_data\""
+            ],
+            "expect": "vis\\\\*\":\\[<want>\\]"
+          }
+        ]
+      }
+    }
+  ]
+}

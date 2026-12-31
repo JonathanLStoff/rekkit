@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: flask ingredients for Saturation and Deafness are missing
+# blood_rust: flask ingredients for Saturation and Deafness are missing
 
-mods/blood_magic/src/flask.rs ingredient() has no "minecraft:poisonous_potato" => ("minecraft:saturation", 2) (AlchemicalWizardry.java:2637) and no "minecraft:slime_ball" => ("blood_magic:deaf", 1200) (AlchemicalWizardry.java:2673); the deaf effect is already registered. Both are guarded in the Java by potionDisable* options.
+mods/blood_magic/src/flask.rs ingredient() has no "minecraft:poisonous_potato" => ("minecraft:saturation", 2) (AlchemicalWizardry.java:2637) and no "minecraft:slime_ball" => ("blood_rust:deaf", 1200) (AlchemicalWizardry.java:2673); the deaf effect is already registered. Both are guarded in the Java by potionDisable* options.

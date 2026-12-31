@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item repulsive_minecart
+# rustbm: item repulsive_minecart
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block anvil_explosives
+# rustbm: block anvil_explosives
 
 ## Description
 

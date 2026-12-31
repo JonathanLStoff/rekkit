@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: EMP wave empties InrustrialCraft 2 energy stores
+# rustbm: EMP wave empties InrustrialCraft 2 energy stores
 
 Needs the EuStore capability in shared_needs.

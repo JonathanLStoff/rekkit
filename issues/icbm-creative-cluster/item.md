@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative cluster_missile
+# rustbm: creative cluster_missile
 
 ## Description
 

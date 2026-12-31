@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-launcher-control', '@icbm-contracts-launchers', '@icbm-contracts-launchers-2', '@icbm-signal-disrupter']
 ---
 
-# icbm: Cruise launcher: slots, battery charge, aim, launch
+# rustbm: Cruise launcher: slots, battery charge, aim, launch
 
 Build the cruise launcher: missile slot 0 and battery slot 1, battery charge at 1% per tick, aim yaw and pitch easing, cruise missile sync and launch (tier <= 3, not too close, 8 blocks), exposed slot 0 only, insert from hand. The flight is the missiles slice. Done: make contract-check clean for cruise_launcher; levels 1, 3, 4 and 6 pass.
 

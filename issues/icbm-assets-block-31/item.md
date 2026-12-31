@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block sulfur_ore
+# rustbm: assets for block sulfur_ore
 
 ## Description
 

@@ -15,9 +15,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Contracts (A): warhammers
+# ferris_weaponry: Contracts (A): warhammers
 
-Write balkons_weaponmod.contract/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. The file has the item's fields (sprite, stack, durability, use, held) from the Java already: keep them and add the scenarios. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. Smash with a mob 2 blocks away and glass around: the mob hurt, the player and glass whole, durability +4. A second smash straight after does nothing. A new smash 600 ticks later works. Let go at 20 ticks: nothing. Done: every outline attribute these ids have as items and features has a scenario at its level.
+Write ferris_weaponry.contract/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. The file has the item's fields (sprite, stack, durability, use, held) from the Java already: keep them and add the scenarios. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. Smash with a mob 2 blocks away and glass around: the mob hurt, the player and glass whole, durability +4. A second smash straight after does nothing. A new smash 600 ticks later works. Let go at 20 ticks: nothing. Done: every outline attribute these ids have as items and features has a scenario at its level.
 
 Size: ~110k tokens.
 Covers: wooden_warhammer, stone_warhammer, iron_warhammer, diamond_warhammer, golden_warhammer, warhammers

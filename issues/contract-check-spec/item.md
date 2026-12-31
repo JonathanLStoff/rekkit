@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-5-extract
 ---
 
-# contract-check: spec-writer outline gaps and duplicates and texture gaps for other icbm ids (asset-smith)
+# contract-check: spec-writer outline gaps and duplicates and texture gaps for other rustbm ids (asset-smith)
 
 content-author does not own these; listed for the conductor

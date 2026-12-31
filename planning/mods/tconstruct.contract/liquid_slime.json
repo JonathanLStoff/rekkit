@@ -1,0 +1,109 @@
+{
+  "id": "liquid_slime",
+  "name": "Liquid Slime",
+  "type": "fluid",
+  "java": "SlimeFluid (BlockFluidClassic, registered liquid.slime)",
+  "shape": "fluid",
+  "facing": "none",
+  "faces": {
+    "still": "blocks/slime_blue.png",
+    "flow": "blocks/slime_blue_flow.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": null,
+  "sound": "minecraft:water",
+  "attributes": [
+    "L1: places as a classic flowing slime fluid block with still and flow sprites, creative list none",
+    "L3: at 1 in 100 random ticks, when the source has space in a 3-block cube, spawns a blue slime above; 1 in 300 of those is a king blue slime"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:liquid_slime: places as a classic flowing slime fluid block with still and flow sprites, creative list none",
+      "level": 1,
+      "covers": [
+        "places as a classic flowing slime fluid block with still and flow sprites, creative list none"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:liquid_slime"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:liquid_slime\\b.*"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:liquid_slime: at 1 in 100 random ticks, when the source has space in a 3-block cube, spawns a blue slime above; 1 in 300 of those is a king blue slime",
+      "level": 3,
+      "covers": [
+        "at 1 in 100 random ticks, when the source has space in a 3-block cube, spawns a blue slime above; 1 in 300 of those is a king blue slime"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-8 ~1 ~-8 ~8 ~1 ~8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-8 ~1 ~-8 ~8 ~1 ~8 tconstruct:liquid_slime"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=tconstruct:blue_slime,distance=..10]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "The sampler runs each server tick for each non-Peaceful player: 2 random cells in a 17x9x17 box around the feet, a level-0 liquid_slime source spawns a blue slime at 1 in 100. A 17x17 pool of 289 sources at y 1 gives 2*289/2601/100 = 2.2e-3 spawn chance per tick; 4000 ticks give an expected 8.9 rolls-to-spawn, so P(no spawn) = e^-8.9 = 0.014%, under 1 in 1000. The crowd cap (12 entities in the box) cannot stop the first spawn. Tick rate 200 only shortens real time; the wait counts game ticks. Difficulty easy is needed (Peaceful skips sampling); difficulty and tick rate are restored at the end. The check counts blue slimes within 10 blocks."
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "id": "decay_block",
+  "name": "Decay Block (item)",
+  "java": "ItemDecayBlock",
+  "version": "0.10.1.00",
+  "sprite": "myst/blocks.png#32",
+  "sprites_by_meta": "meta selects the decay handler's block cell in the blocks sheet: 32 black, 33 red, 35 blue, 36 purple, 38 white (side 2 of the block); the meta-to-handler order is not yet mapped, OPEN",
+  "max_stack": 64,
+  "durability": null,
+  "use": "places the decay block it stands for (the block from the blocks part, chosen by meta)",
+  "tooltip": "item name shows the decay handler identifier for its meta; 'unknown' when none matches",
+  "scenarios": [
+    {
+      "name": "decay block item: placed on a top face it becomes the decay block for its meta",
+      "level": 1,
+      "for": [
+        "decay_block"
+      ],
+      "covers": [
+        "places as the decay block it stands for"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "mystcraft:decay_block"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "mystcraft:decay_block",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "mystcraft:decay"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "decay block item: placing one of two leaves one in hand",
+      "level": 2,
+      "for": [
+        "decay_block"
+      ],
+      "covers": [
+        "places as the decay block it stands for"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:decay_block 1"
+        },
+        {
+          "hold": "mystcraft:decay_block"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "mystcraft:decay_block",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "mystcraft:decay"
+          ]
+        },
+        {
+          "expect_item": [
+            "mystcraft:decay_block",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

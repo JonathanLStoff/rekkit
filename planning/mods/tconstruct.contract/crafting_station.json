@@ -1,0 +1,371 @@
+{
+  "id": "crafting_station",
+  "name": "Crafting Station",
+  "type": "block",
+  "java": "",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "top": "blocks/craftingstation_top.png",
+    "bottom": "blocks/craftingstation_bottom.png",
+    "side": "blocks/craftingstation_side.png"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Crafting Station",
+    "slots": [
+      [
+        30,
+        17
+      ],
+      [
+        48,
+        17
+      ],
+      [
+        66,
+        17
+      ],
+      [
+        30,
+        35
+      ],
+      [
+        48,
+        35
+      ],
+      [
+        66,
+        35
+      ],
+      [
+        30,
+        53
+      ],
+      [
+        48,
+        53
+      ],
+      [
+        66,
+        53
+      ],
+      [
+        124,
+        35
+      ]
+    ]
+  },
+  "energy": null,
+  "hardness": 2.0,
+  "tool": "pickaxe",
+  "sound": "minecraft:oak_planks",
+  "attributes": [
+    "L1: places as a crafting station facing the placer, with a 3x3 grid and a result slot",
+    "L1: hardness 2.0, pickaxe tool",
+    "L2: breaking drops the station",
+    "L3: four planks in a 2x2 block of the grid make a crafting table, the planks are used up",
+    "L5: keeps its grid and result contents on chunk reload"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:crafting_station: places as a block",
+      "level": 1,
+      "covers": [
+        "places as a crafting station facing the placer, with a 3x3 grid and a result slot",
+        "hardness 2.0, pickaxe tool"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:crafting_station[facing=north]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:crafting_station\\b.*"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:crafting_station: breaking drops the station (hardness 2.0)",
+      "level": 2,
+      "covers": [
+        "hardness 2.0, pickaxe tool",
+        "breaking drops the station"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:crafting_station"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:crafting_station",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:crafting_station: four planks in a 2x2 block of the grid make a crafting table",
+      "level": 3,
+      "covers": [
+        "four planks in a 2x2 block of the grid make a crafting table, the planks are used up"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:crafting_station[facing=north]{Items:[{Slot:0b,id:\"minecraft:oak_planks\",count:1},{Slot:1b,id:\"minecraft:oak_planks\",count:1},{Slot:3b,id:\"minecraft:oak_planks\",count:1},{Slot:4b,id:\"minecraft:oak_planks\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 309,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:crafting_table",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:oak_planks",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:crafting_station: keeps its grid and result contents on chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its grid and result contents on chunk reload"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:crafting_station[facing=north]{Items:[{Slot:0b,id:\"minecraft:oak_planks\",count:2}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:oak_planks",
+            "==2"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:crafting_station: breaking it with a timed dig gives the block and its contents, each exactly once",
+      "level": 3,
+      "covers": [
+        "breaking gives the block and its contents once"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:crafting_station[facing=north]{Items:[{Slot:0b,id:\"minecraft:oak_planks\",count:2}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:crafting_station",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==2"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    }
+  ]
+}

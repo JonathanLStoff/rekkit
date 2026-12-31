@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative tracker
+# rustbm: creative tracker
 
 ## Description
 

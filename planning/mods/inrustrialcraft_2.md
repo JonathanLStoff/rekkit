@@ -5,39 +5,37 @@
 * **Authors:** Alblaka, Player, RichardG, GregoriusT.
 * **Core Philosophy:** Industrial energy grids, voltage-tiered distribution, ore doubling via mechanical pulverization, hazard-rich nuclear power, advanced metallurgy, and powered armor sets (NanoSuit and QuantumSuit).
 
----
-
 ## 2. Electrical Grid & Energy System (EU)
 
 ### 2.1 Voltage Tiers & Explosion Mechanics
 InrustrialCraft 2 uses **Energy Units (EU)**. Electricity is packetized: a cable transmits $N$ packets of size $V$ EU per tick.
 * **Voltage Tiers:**
-  * **Low Voltage (LV):** Up to 32 EU/packet.
-  * **Medium Voltage (MV):** Up to 128 EU/packet.
-  * **High Voltage (HV):** Up to 512 EU/packet.
-  * **Extreme Voltage (EV):** Up to 2048 EU/packet.
+ * **Low Voltage (LV):** Up to 32 EU/packet.
+ * **Medium Voltage (MV):** Up to 128 EU/packet.
+ * **High Voltage (HV):** Up to 512 EU/packet.
+ * **Extreme Voltage (EV):** Up to 2048 EU/packet.
 * **Overvoltage Overload:**
-  * If a machine receives a packet higher than its rated voltage tier (e.g. 128 EU sent into a 32 EU Macerator), **the machine immediately explodes**, destroying itself and dealing damage to surrounding blocks and players.
-  * Transformer upgrades or step-down transformers must be placed before machine clusters.
+ * If a machine receives a packet higher than its rated voltage tier (e.g. 128 EU sent into a 32 EU Macerator), **the machine immediately explodes**, destroying itself and dealing damage to surrounding blocks and players.
+ * Transformer upgrades or step-down transformers must be placed before machine clusters.
 
 ### 2.2 Conductors & Cable Loss
 Energy is lost as packets travel through cable blocks according to cable resistance:
 $$\text{Loss per block} = \text{Cable Loss Rate}$$
 * **Tin Cable (Ultra-Low):**
-  * Max Voltage: 32 EU/t.
-  * Loss: 0.025 EU per meter (1 EU lost every 40 blocks). Extremely low loss for micro-power.
+ * Max Voltage: 32 EU/t.
+ * Loss: 0.025 EU per meter (1 EU lost every 40 blocks). Extremely low loss for micro-power.
 * **Copper Cable:**
-  * Max Voltage: 32 EU/t.
-  * Loss: 0.20 EU per meter (1 EU lost every 5 blocks). Insulated with 1x Rubber.
+ * Max Voltage: 32 EU/t.
+ * Loss: 0.20 EU per meter (1 EU lost every 5 blocks). Insulated with 1x Rubber.
 * **Gold Cable (2x Insulated):**
-  * Max Voltage: 128 EU/t.
-  * Loss: 0.40 EU per meter (1 EU lost every 2.5 blocks).
+ * Max Voltage: 128 EU/t.
+ * Loss: 0.40 EU per meter (1 EU lost every 2.5 blocks).
 * **Iron / HV Cable (3x Insulated):**
-  * Max Voltage: 512 EU/t.
-  * Loss: 0.80 EU per meter (1 EU lost every 1.25 blocks).
+ * Max Voltage: 512 EU/t.
+ * Loss: 0.80 EU per meter (1 EU lost every 1.25 blocks).
 * **Glass Fibre Cable:**
-  * Max Voltage: 512 EU/t.
-  * Loss: 0.025 EU per meter (1 EU lost every 40 blocks). Premium conductor made with Diamonds and Silver/Electrum/Glass.
+ * Max Voltage: 512 EU/t.
+ * Loss: 0.025 EU per meter (1 EU lost every 40 blocks). Premium conductor made with Diamonds and Silver/Electrum/Glass.
 * **Electrocution:** Uninsulated energized cables shock any unarmored creature touching them, dealing damage proportional to the voltage packet.
 
 ### 2.3 Energy Storage Units & Transformers
@@ -45,11 +43,9 @@ $$\text{Loss per block} = \text{Cable Loss Rate}$$
 * **MFE (Multi-Functional Energy storage):** Stores 600,000 EU. Input/Output: 128 EU/t (MV).
 * **MFSU (Multi-Functional Storage Unit):** Stores 10,000,000 EU. Input/Output: 512 EU/t (HV).
 * **Transformers (LV, MV, HV):**
-  * Have 5 low-voltage faces (1 dot) and 1 high-voltage face (3 dots / striped).
-  * Step-down mode (default): Converts high packets into 4 low packets per tick.
-  * Step-up mode (redstone active): Converts 4 low packets into 1 high packet per tick.
-
----
+ * Have 5 low-voltage faces (1 dot) and 1 high-voltage face (3 dots / striped).
+ * Step-down mode (default): Converts high packets into 4 low packets per tick.
+ * Step-up mode (redstone active): Converts 4 low packets into 1 high packet per tick.
 
 ## 3. Power Generation
 
@@ -58,28 +54,26 @@ $$\text{Loss per block} = \text{Cable Loss Rate}$$
 * **Geothermal Generator:** Consumes Lava (1 bucket / capsule = 20,000 EU at 20 EU/t).
 * **Solar Panel:** Generates 1 EU/t during clear day with direct sky exposure. 0 EU/t at night or rain.
 * **Water Mill:**
-  * Passive mode: 0.01 EU/t per adjacent stationary water source block.
-  * Active mode: Consumes Water Buckets/Capsules to output 2 EU/t.
+ * Passive mode: 0.01 EU/t per adjacent stationary water source block.
+ * Active mode: Consumes Water Buckets/Capsules to output 2 EU/t.
 * **Wind Mill:** Generates 0 to 4+ EU/t depending on altitude ($Y=64$ to $Y=250$), weather (storms double output), and unobstructed 9x9x9 clearance.
-  * Hazard: If wind speed exceeds 12 EU/t in high storms, wind turbine breaks into iron ingots.
+ * Hazard: If wind speed exceeds 12 EU/t in high storms, wind turbine breaks into iron ingots.
 
 ### 3.2 Nuclear Reactor
 * **Architecture:** Core block expandable with up to 6 Reactor Chambers for a total 6x9 (54 slots) internal component grid.
 * **Core Components:**
-  * **Uranium Fuel Cells:** Emits energy pulses and heat. Each adjacent uranium cell triggers additional pulses ($P = 1 + \text{adjacent cells}$).
-  * **Coolant Cells (10k, 30k, 60k):** Absorbs heat before deteriorating.
-  * **Heat Vents:** Dissipates heat from the reactor hull or directly from adjacent components into the air.
-  * **Heat Exchangers:** Balances heat between hull and adjacent components.
-  * **Reactor Plating:** Increases hull heat capacity and reduces radiation radius.
-  * **Condensators:** Consumes Redstone or Lapis to instantly absorb immense heat spikes.
+ * **Uranium Fuel Cells:** Emits energy pulses and heat. Each adjacent uranium cell triggers additional pulses ($P = 1 + \text{adjacent cells}$).
+ * **Coolant Cells (10k, 30k, 60k):** Absorbs heat before deteriorating.
+ * **Heat Vents:** Dissipates heat from the reactor hull or directly from adjacent components into the air.
+ * **Heat Exchangers:** Balances heat between hull and adjacent components.
+ * **Reactor Plating:** Increases hull heat capacity and reduces radiation radius.
+ * **Condensators:** Consumes Redstone or Lapis to instantly absorb immense heat spikes.
 * **Meltdown Mechanics:**
-  * Reactor core tracks internal hull heat ($0$ to $10,000$).
-  * At 4,000 heat: Surrounding flammable blocks ignite.
-  * At 5,000 heat: Surrounding stone converts into Lava.
-  * At 8,500 heat: Water around reactor evaporates instantly.
-  * At 10,000 heat: **Catastrophic Meltdown.** Enormous explosion (equivalent to 40–80 TNT), destroys bedrock/casing, leaves radioactive fallout, creates lava pools, and applies Radiation debuff to players within 50 blocks.
-
----
+ * Reactor core tracks internal hull heat ($0$ to $10,000$).
+ * At 4,000 heat: Surrounding flammable blocks ignite.
+ * At 5,000 heat: Surrounding stone converts into Lava.
+ * At 8,500 heat: Water around reactor evaporates instantly.
+ * At 10,000 heat: **Catastrophic Meltdown.** Enormous explosion (equivalent to 40–80 TNT), destroys bedrock/casing, leaves radioactive fallout, creates lava pools, and applies Radiation debuff to players within 50 blocks.
 
 ## 4. Machines & Industrial Processing
 
@@ -87,39 +81,37 @@ $$\text{Loss per block} = \text{Cable Loss Rate}$$
 * **Iron Furnace:** 20% faster than vanilla furnace; burns fuel 25% more efficiently.
 * **Electric Furnace:** 100% electric; consumes 3 EU/t for 130 ticks (390 EU per operation).
 * **Macerator:**
-  * Pulverizes 1 raw ore into **2 Crushed Ores / Dusts**, effectively doubling mining yields.
-  * Crushes Cobblestone $\rightarrow$ Sand, Sand $\rightarrow$ Clay Dust, Gravel $\rightarrow$ Flint, Coal $\rightarrow$ Coal Dust, Plants $\rightarrow$ Bio Chaff.
-  * Power: 2 EU/t for 400 ticks (800 EU).
+ * Pulverizes 1 raw ore into **2 Crushed Ores / Dusts**, effectively doubling mining yields.
+ * Crushes Cobblestone $\rightarrow$ Sand, Sand $\rightarrow$ Clay Dust, Gravel $\rightarrow$ Flint, Coal $\rightarrow$ Coal Dust, Plants $\rightarrow$ Bio Chaff.
+ * Power: 2 EU/t for 400 ticks (800 EU).
 * **Extractor:**
-  * Extracts 3x Rubber from 1x Sticky Resin (smelting in a furnace only yields 1x).
-  * Extracts 1x Rubber from 1x Rubber Wood.
+ * Extracts 3x Rubber from 1x Sticky Resin (smelting in a furnace only yields 1x).
+ * Extracts 1x Rubber from 1x Rubber Wood.
 * **Compressor:**
-  * Compresses materials into dense industrial plates and gems:
-    * Refined Iron $\rightarrow$ Advanced Alloy.
-    * Carbon Mesh $\rightarrow$ Carbon Plate.
-    * Compressed Coal Ball + Obsidian + Brick $\rightarrow$ Industrial Diamond.
-    * 9x Snowballs $\rightarrow$ Ice Block.
+ * Compresses materials into dense industrial plates and gems:
+ * Refined Iron $\rightarrow$ Advanced Alloy.
+ * Carbon Mesh $\rightarrow$ Carbon Plate.
+ * Compressed Coal Ball + Obsidian + Brick $\rightarrow$ Industrial Diamond.
+ * 9x Snowballs $\rightarrow$ Ice Block.
 
 ### 4.2 Advanced & Synthesis Machinery
 * **Induction Furnace:**
-  * Dual-slot high-efficiency electric smelter with a Heat Gauge ($0\% - 100\%$).
-  * Smelts continuously to retain heat; at 100% heat, smelts 2 items every ~20 ticks at minimal EU cost.
+ * Dual-slot high-efficiency electric smelter with a Heat Gauge ($0\% - 100\%$).
+ * Smelts continuously to retain heat; at 100% heat, smelts 2 items every ~20 ticks at minimal EU cost.
 * **Recycler:**
-  * Rapidly consumes any junk item (1 EU/t, 45 ticks).
-  * Has a 12.5% (1 in 8) chance to output **Scrap**.
+ * Rapidly consumes any junk item (1 EU/t, 45 ticks).
+ * Has a 12.5% (1 in 8) chance to output **Scrap**.
 * **Mass Fabricator (Matter Generator):**
-  * The pinnacle of IC2 endgame.
-  * Generates **UU-Matter** (Universal Unique Matter), a pink alchemical liquid/matter that crafts any vanilla resource (diamonds, iridium, ores, grass).
-  * Power: Requires 1,000,000 EU per UU-Matter.
-  * Scrap Amplifier: Consuming 1 Scrap provides 45,000 amplifier points, reducing the net power cost to ~166,666 EU per UU-Matter.
+ * The pinnacle of IC2 endgame.
+ * Generates **UU-Matter** (Universal Unique Matter), a pink alchemical liquid/matter that crafts any vanilla resource (diamonds, iridium, ores, grass).
+ * Power: Requires 1,000,000 EU per UU-Matter.
+ * Scrap Amplifier: Consuming 1 Scrap provides 45,000 amplifier points, reducing the net power cost to ~166,666 EU per UU-Matter.
 * **Canning Machine:** Cans food into Tin Cans, packs Uranium fuel into empty fuel cells, and fills Hydration/Coolant Cells.
 * **Teleporter:**
-  * Consumes EU to teleport players/animals between two linked pads.
-  * Formula: $\text{EU Cost} = \text{Weight} \times (\text{Distance} + 10)^2 / 100$.
+ * Consumes EU to teleport players/animals between two linked pads.
+ * Formula: $\text{EU Cost} = \text{Weight} \times (\text{Distance} + 10)^2 / 100$.
 * **Terraformer:**
-  * Modifies the local biome using terraformer blueprints: Cultivation, Irrigation, Chilling, Desertification, Flatificator.
-
----
+ * Modifies the local biome using terraformer blueprints: Cultivation, Irrigation, Chilling, Desertification, Flatificator.
 
 ## 5. Tools, Armor & Weapons
 
@@ -128,33 +120,29 @@ $$\text{Loss per block} = \text{Cable Loss Rate}$$
 * **Chainsaw:** Cuts down trees, shears sheep, slices leaves instantly.
 * **Electric Wrench:** Configures and dismantles IC2 machines safely with 100% drop rate (lossless mode).
 * **Mining Laser:**
-  * Modes toggled via keybind: Mining (straight beam), Low-Focus (short range), Long-Range, Horizontal, Super-Heat (auto-smelts mined blocks), Explosive (causes explosive detonation on block impact).
+ * Modes toggled via keybind: Mining (straight beam), Low-Focus (short range), Long-Range, Horizontal, Super-Heat (auto-smelts mined blocks), Explosive (causes explosive detonation on block impact).
 * **Nano Saber:** Lightsaber-style melee weapon. Consumes EU while turned on; deals 20 points of true damage (10 hearts) per swing.
 
 ### 5.2 Armor Sets
 * **Rubber Boots:** Fully cushions falling damage, converting it into durability loss.
 * **Composite Armor:** Mid-tier armor made of Advanced Alloys.
 * **NanoSuit Armor:**
-  * High-tech armor storing 1,000,000 EU per piece.
-  * Provides 90% total damage absorption as long as EU charge remains.
+ * High-tech armor storing 1,000,000 EU per piece.
+ * Provides 90% total damage absorption as long as EU charge remains.
 * **QuantumSuit Armor:**
-  * Endgame powered armor storing 10,000,000 EU per piece.
-  * **Quantum Helmet:** Underwater rebreather (consumes EU for oxygen), cures status effects, built-in night vision.
-  * **Quantum Bodyarmor:** Absorbs 100% of physical damage, fires personal forcefield, built-in Jetpack mode.
-  * **Quantum Leggings:** Super-sprint boost (speeds up player movement up to 300%).
-  * **Quantum Boots:** High-jump boost (9 blocks vertical leap) with complete fall-damage nullification.
-
----
+ * Endgame powered armor storing 10,000,000 EU per piece.
+ * **Quantum Helmet:** Underwater rebreather (consumes EU for oxygen), cures status effects, built-in night vision.
+ * **Quantum Bodyarmor:** Absorbs 100% of physical damage, fires personal forcefield, built-in Jetpack mode.
+ * **Quantum Leggings:** Super-sprint boost (speeds up player movement up to 300%).
+ * **Quantum Boots:** High-jump boost (9 blocks vertical leap) with complete fall-damage nullification.
 
 ## 6. World Generation & Materials
 * **Copper Ore:** Generates Y=10 to Y=70, vein size 8-15.
 * **Tin Ore:** Generates Y=0 to Y=40, vein size 4-8.
 * **Uranium Ore:** Generates Y=0 to Y=64, vein size 1-4. Mined with Iron Pickaxe or better.
 * **Rubber Tree:**
-  * Features distinctive pointed leaves and orange sap spots on trunk blocks.
-  * Harvesting sap spot with a Treetap yields 1-3 Sticky Resin without destroying the trunk.
-
----
+ * Features distinctive pointed leaves and orange sap spots on trunk blocks.
+ * Harvesting sap spot with a Treetap yields 1-3 Sticky Resin without destroying the trunk.
 
 ## 7. Complete Registry
 
@@ -230,14 +218,12 @@ $$\text{Loss per block} = \text{Cable Loss Rate}$$
 29. `ic2:nano_helmet`, `ic2:nano_chestplate`, `ic2:nano_leggings`, `ic2:nano_boots`
 30. `ic2:quantum_helmet`, `ic2:quantum_chestplate`, `ic2:quantum_leggings`, `ic2:quantum_boots`
 
----
-
 ## 8. Recreation Implementation Notes for Rekkit (Rust)
 1. **Packet-Based Power Graph:** Maintain an energy grid solver. Do not simulate individual electron particles; compute per-tick breadth-first-search spanning trees of connected cables with cumulative voltage drops. Emit exploding event when a node receives packet voltage > max rated tier.
 2. **Machine Lossless Dismantle:** When broken with pickaxes, machines drop basic `machine_block` (losing circuits/upgrades). When broken with an Electric Wrench in lossless mode, drop the exact machine block with internal state.
 3. **Reactor Grid Simulation:** Reactor logic can run as a separate 1-tick subsystem: update uranium fuel pulses, transfer heat to neighbor cooling elements, evaluate meltdown thresholds, and radiate damage if unshielded.
 
 ### 8.1 What decides (2026-12-24)
-Sections 1 to 8 are the first outline. Where they differ from these, these are right, as they were read from the Java:
+Sections 1 to 8 are the first outline. Where they differ from these, these are right, as they were read in gameplay:
 `inrustrialcraft_2.features.json` (every block and item with its facts), `inrustrialcraft_2.contract/` (shapes, faces, slots,
 scenarios) and `inrustrialcraft_2.parts/` (numbers, recipes, machine rules).

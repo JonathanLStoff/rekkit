@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry map_bees: read ComponentVillageBeeHouse internals and HiveGen implementations
+# forustry map_bees: read ComponentVillageBeeHouse internals and HiveGen implementations
 
 village bee house contents and worldgen placement not read

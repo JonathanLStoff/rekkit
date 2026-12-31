@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: 30 items: definitions, item models, creative tab, lang
+# ccrustsensors: 30 items: definitions, item models, creative tab, lang
 
 One flat item each: name and stack size from 6.1 (64, 32, 32 for the blank sensor card, 16 for modules). One creative tab ccRustSensors: the two blocks, then the items in 6.1's order. The Magic card's item exists but stays out of the tab until Q8 is answered. Leave the two block item models alone. make content-gen drafts most of it. Done: contract-check has nothing against the items but sprites.
 

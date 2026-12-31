@@ -12,7 +12,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# forestry spec slice: machines_a
+# forustry spec slice: machines_a
 
 ## Description
 

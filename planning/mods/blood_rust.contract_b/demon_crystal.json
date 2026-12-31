@@ -1,0 +1,141 @@
+{
+  "id": "demon_crystal",
+  "sprite": "textures/items/DemonPlacer.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "use on a block face spawns the demon named in the crystal",
+  "quirks": [
+    "a renamed crystal names the demon; used up outside creative",
+    "the demon is tamed if the crystal's owner is online"
+  ],
+  "scenarios": [
+    {
+      "name": "demon_crystal: does not stack",
+      "level": 2,
+      "covers": [
+        "L2: max stack 1"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:demon_crystal",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:demon_crystal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "blood_rust:demon_crystal",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "demon_crystal: sprite",
+      "level": 2,
+      "covers": [
+        "L2: sprite DemonPlacer"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:demon_crystal"
+        },
+        {
+          "hold": "blood_rust:demon_crystal"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "held"
+        }
+      ]
+    },
+    {
+      "name": "demon_crystal: a guardian's crystal spawns it again and is used up",
+      "level": 3,
+      "covers": [
+        "L3: places a demon (entity not mine)"
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!player,distance=..40]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "blood_rust:lower_guardian",
+          "at": [
+            1,
+            0,
+            2
+          ],
+          "nbt": "{dropCrystal:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=blood_rust:lower_guardian,distance=..10]"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "blood_rust:demon_crystal",
+            "==1"
+          ]
+        },
+        {
+          "hold": "blood_rust:demon_crystal"
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "blood_rust:lower_guardian",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "expect_item": [
+            "blood_rust:demon_crystal",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

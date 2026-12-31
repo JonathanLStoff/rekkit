@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block spectral_container
+# blood_rust: block spectral_container
 
 ## Description
 

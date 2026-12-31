@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item dynamite
+# ferris_weaponry: item dynamite
 
 ## Description
 

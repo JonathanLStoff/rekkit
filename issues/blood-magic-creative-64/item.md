@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative crystal_cluster_brick
+# blood_rust: creative crystal_cluster_brick
 
 ## Description
 

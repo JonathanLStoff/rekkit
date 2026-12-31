@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-5-extract
 ---
 
-# icbm: radioactive_block has no contract entry and no texture index
+# rustbm: radioactive_block has no contract entry and no texture index
 
 Spec-writer must add planning/mods/icbm.contract/radioactive_block.json with its blocks.png sprite index.

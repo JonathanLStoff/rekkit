@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative ender_shard
+# blood_rust: creative ender_shard
 
 ## Description
 

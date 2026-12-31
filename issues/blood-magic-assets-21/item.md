@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block alchemic_chemistry_set
+# blood_rust: assets for block alchemic_chemistry_set
 
 ## Description
 

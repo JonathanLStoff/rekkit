@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: 21 shaped recipes and the red card in the furnace
+# ccrustsensors: 21 shaped recipes and the red card in the furnace
 
 The 21 shaped recipes of section 7, one file each, named after what they make. Planks and saplings took any kind: #minecraft:planks, #minecraft:saplings; the rest are the plain vanilla items. None depends on another mod being loaded. Smelting: red transmitter card to one blank, 200 ticks, no experience, no other colour. DO NOT write the furnace recipe that turns a sensor or controller into 4 iron ingots: Q7 waits for a person. Done: every 'crafted from' and 'smelts into' scenario passes.
 

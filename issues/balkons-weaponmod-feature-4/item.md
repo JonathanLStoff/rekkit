@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature halberds
+# ferris_weaponry: feature halberds
 
 ## Description
 

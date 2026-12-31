@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# Read the Forestry config keys: researchMutationBoostMultiplier, maxResearchMutationBoostPercent, clearInvalidChromosomes
+# Read the Forustry config keys: researchMutationBoostMultiplier, maxResearchMutationBoostPercent, clearInvalidChromosomes
 
 Research boost and genome loading need their values.

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block unstable_spell_augmentor
+# blood_rust: block unstable_spell_augmentor
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item antidote
+# rustbm: assets for item antidote
 
 ## Description
 

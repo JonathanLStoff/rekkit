@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-missile-flight', '@icbm-contracts-missiles', '@icbm-contracts-missiles-2']
 ---
 
-# icbm: Anti-ballistic, cluster, nuclear cluster and homing rules (src/missile.rs)
+# rustbm: Anti-ballistic, cluster, nuclear cluster and homing rules (src/missile.rs)
 
 Add the four special kinds to missile.rs: lock and steer, child spawning with the 12 and 4 caps and the silent removal, tracker targeting, 6.0 blasts. Done: make contract-check clean for the four; their level 3 and 4 scenarios pass.
 

@@ -1,5 +1,5 @@
 ### Spawned mobs in the original
-`EntitySpawnedBlaze`, `EntitySpawnedSkeleton`, `EntitySpawnedZombie`, made only by `TESoulCage#g`. `SoulShards#init` registers them with ids 1 to 3, tracking 160 blocks, every 5 ticks. No spawn egg, natural spawning, own texture or name. Corrections and additions to 3.4:
+made only by . registers them with ids 1 to 3, tracking 160 blocks, every 5 ticks. No spawn egg, natural spawning, own texture or name. Corrections and additions to 3.4:
 - **Blaze** (`#a`, the drops): `nextInt(2 + Looting)` blaze rods, so 0 to 1 + Looting, whoever killed it. Vanilla's blaze needs a recent hit by a player. Its experience still does.
 - **Skeleton** (`#bG`, first setup), no flag: random armour and a bow, always. Vanilla 1.4.7 made 4 in 5 of the Nether's skeletons wither skeletons; this one never.
 - **Skeleton, special**: wither skeleton, stone sword, melee, no random armour.
@@ -23,18 +23,18 @@ A type cannot change its template while the game runs, and today's vanilla has t
 
 | Original | Replaced by |
 |---|---|
-| `EntitySpawnedBlaze#a` | loot table `oxidized_shards:entities/spawned_blaze`: vanilla's, without `killed_by_player` |
-| `EntitySpawnedSkeleton#bG` | the template's own finalization (bow and armour, or stone sword); no hook |
-| `EntitySpawnedZombie#bG` | the same, and hook `finalize_spawn`: for the two zombie types `group = Some(SpawnGroup::Zombie { baby: false, jockey: false, tried_camel: None })`, or 1 in 20 is a baby |
+| | loot table `oxidized_shards:entities/spawned_blaze`: vanilla's, without `killed_by_player` |
+| | the template's own finalization (bow and armour, or stone sword); no hook |
+| | the same, and hook `finalize_spawn`: for the two zombie types `group = Some(SpawnGroup::Zombie { baby: false, jockey: false, tried_camel: None })`, or 1 in 20 is a baby |
 | `special` | the cage picks the type |
-| the constructors, `registerModEntity` | the entity type files; tracking is the template's and cannot be set |
+| the constructors, | the entity type files; tracking is the template's and cannot be set |
 
 - **Loot**: a content type has its own table, empty if the file is missing. The other four hold one `minecraft:loot_table` entry for the template's table (`minecraft:entities/skeleton`).
 - **Tags**: a content type is in none of vanilla's entity type tags. Without them it does not burn by day, is no undead for Smite and healing, and wither and golem treat it wrongly. Each type goes in every vanilla tag that names its template directly (`skeletons`, `zombies`, `burn_in_daylight`, `fall_damage_immune` and so on; tags nested in others follow).
 - With vanilla's looting function the rods' range and average are the original's; only the spread within the range differs.
 
 ### Cage mark
-How a mob is known as cage-made. The original: `getEntityData()` boolean `mobcage`, set by `TESoulCage#g` on every mob before it joins the world, saved with it, read by `CommonProxy#livingDeath`.
+How a mob is known as cage-made. The original: boolean `mobcage`, set by on every mob before it joins the world, saved with it, read by .
 - Port: `static CAGE_MADE: AttachmentType<bool>`, namespace `oxidized_shards`, name `mobcage`, default false, with a codec (saved with the mob), `copy_on_death: false`, `sync: false`. It works on vanilla's and other mods' mobs alike.
 - Set: `level_spawn_mob` (`SpawnReason::Spawner`) returns a handle; `set(host, Holder::Entity(id), true)` in the same call, before the mob can be hit.
 - Read: in `living_death`, `has(host, Holder::Entity(event.entity))`. `get` would store the default on every mob killed.

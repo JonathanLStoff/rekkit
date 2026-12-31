@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item bullet_shell
+# rustbm: assets for item bullet_shell
 
 ## Description
 

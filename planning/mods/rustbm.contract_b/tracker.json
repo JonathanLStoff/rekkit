@@ -1,0 +1,461 @@
+{
+  "id": "tracker",
+  "name": "tracker",
+  "java": "rustbm.core.ItGenZongQi",
+  "sprite": "rustbm/textures/tracker.png#0",
+  "max_stack": 1,
+  "durability": 100,
+  "use": "left-click an entity to track it (needs more than 0.05 J); held, drains 0.05 J a tick and its needle points at the target",
+  "attributes": [
+    "L2: left click an entity to track it (ItGenZongQi#onLeftClickEntity)",
+    "L3: while tracking, drains 0.05 J per tick and stops below 0.05 J",
+    "L4: crafted as rcp-tracker; input of rcp-proximity-detector",
+    "L2: left-click on an entity starts tracking it (requires 0.05 J), message 'Now tracking'",
+    "L2: created item tracks its holder",
+    "L3: drains 0.05 J per tick while held in the hand and tracking; clears tracking under 0.05 J",
+    "L3: the needle (minecraft:lodestone_tracker component) targets the tracked entity's block",
+    "L5: saves the tracked entity's session id",
+    "L5: lost after reload (quirk kept, flagged)",
+    "L1: item tracker (ItemID11 3910), texture 0, unlocalised tracker"
+  ],
+  "scenarios": [
+    {
+      "name": "tracker: the item exists and can be given (1)",
+      "for": [
+        "tracker"
+      ],
+      "level": 1,
+      "covers": [
+        "item tracker (ItemID11 3910), texture 0, unlocalised tracker"
+      ],
+      "steps": [
+        {
+          "give": "rustbm:tracker",
+          "count": 1
+        },
+        {
+          "expect_item": [
+            "rustbm:tracker",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tracker: left-click on a pig starts tracking it (2)",
+      "for": [
+        "tracker"
+      ],
+      "level": 2,
+      "covers": [
+        "left click an entity to track it (ItGenZongQi#onLeftClickEntity)",
+        "left-click on an entity starts tracking it (requires 0.05 J), message 'Now tracking'"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..16]"
+        },
+        {
+          "give": "rustbm:tracker[custom_data={joules:1000}]",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:tracker"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "attack": "minecraft:pig",
+          "radius": 6
+        },
+        {
+          "expect_message": "Now tracking"
+        }
+      ]
+    },
+    {
+      "name": "tracker: with no charge it does not track (2)",
+      "for": [
+        "tracker"
+      ],
+      "level": 2,
+      "covers": [
+        "left-click on an entity starts tracking it (requires 0.05 J), message 'Now tracking'"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..16]"
+        },
+        {
+          "give": "rustbm:tracker[custom_data={joules:0}]",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:tracker"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "attack": "minecraft:pig",
+          "radius": 6
+        },
+        {
+          "expect_message": "Tracker out of electricity!"
+        }
+      ]
+    },
+    {
+      "name": "tracker: drains 0.05 J a tick while held and tracking (3)",
+      "for": [
+        "tracker"
+      ],
+      "level": 3,
+      "covers": [
+        "while tracking, drains 0.05 J per tick and stops below 0.05 J",
+        "drains 0.05 J per tick while held in the hand and tracking; clears tracking under 0.05 J"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..16]"
+        },
+        {
+          "give": "rustbm:tracker[custom_data={joules:1000}]",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:tracker"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "attack": "minecraft:pig",
+          "radius": 6
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ]
+        },
+        {
+          "expect_value": "$j0 - $j1 >= 4.5"
+        },
+        {
+          "expect_value": "$j0 - $j1 <= 9"
+        }
+      ]
+    },
+    {
+      "name": "tracker: the drain stops at 0 J (3)",
+      "for": [
+        "tracker"
+      ],
+      "level": 3,
+      "covers": [
+        "while tracking, drains 0.05 J per tick and stops below 0.05 J",
+        "drains 0.05 J per tick while held in the hand and tracking; clears tracking under 0.05 J"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..16]"
+        },
+        {
+          "give": "rustbm:tracker[custom_data={joules:1.0}]",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:tracker"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "attack": "minecraft:pig",
+          "radius": 6
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ]
+        },
+        {
+          "expect_value": "$j >= 0"
+        },
+        {
+          "expect_value": "$j < 0.05"
+        }
+      ]
+    },
+    {
+      "name": "tracker: the needle targets the pig's block (3)",
+      "for": [
+        "tracker"
+      ],
+      "level": 3,
+      "covers": [
+        "the needle (minecraft:lodestone_tracker component) targets the tracked entity's block"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..16]"
+        },
+        {
+          "give": "rustbm:tracker[custom_data={joules:1000}]",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:tracker"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "attack": "minecraft:pig",
+          "radius": 6
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "px"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "pz"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ]
+        },
+        {
+          "expect_value": "$nx == $px - 0.5"
+        },
+        {
+          "expect_value": "$nz == $pz - 0.5"
+        }
+      ]
+    },
+    {
+      "name": "tracker: stores the tracked entity's session id (5)",
+      "for": [
+        "tracker"
+      ],
+      "level": 5,
+      "covers": [
+        "saves the tracked entity's session id"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..16]"
+        },
+        {
+          "give": "rustbm:tracker[custom_data={joules:1000}]",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:tracker"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "attack": "minecraft:pig",
+          "radius": 6
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "trackingEntity: ?\\d+"
+        }
+      ]
+    },
+    {
+      "name": "tracker: tracking is lost after a relog (5)",
+      "for": [
+        "tracker"
+      ],
+      "level": 5,
+      "covers": [
+        "lost after reload (quirk kept, flagged)"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..16]"
+        },
+        {
+          "give": "rustbm:tracker[custom_data={joules:1000}]",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:tracker"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "attack": "minecraft:pig",
+          "radius": 6
+        },
+        {
+          "relog": true
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            ">=1"
+          ],
+          "radius": 8
+        },
+        {
+          "hold": "rustbm:tracker"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ]
+        },
+        {
+          "expect_value": "$j0 == $j1"
+        }
+      ]
+    }
+  ],
+  "energy": "max 100000 J, 20 V, item NBT key joules (the mod-wide key; electricity in the Java) (J) and trackingEntity (session entity id), 0 J when given"
+}

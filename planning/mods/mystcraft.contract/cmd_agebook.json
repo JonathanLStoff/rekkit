@@ -1,0 +1,92 @@
+{
+  "id": "cmd_agebook",
+  "name": "Command myst-agebook: descriptive book for a Mystcraft dimension",
+  "java": "CommandCreateAgebook",
+  "attributes": [
+    "L3: gives the player a Descriptive Book for the given or current dimension",
+    "L4: refuses non-Mystcraft dimensions"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "myst-agebook"
+      ],
+      "name": "cmd_agebook: a book for a created age is given to the player",
+      "level": 3,
+      "covers": [
+        "gives the player a Descriptive Book for the given or current dimension"
+      ],
+      "partial": "the book is for slot 0 only when no earlier scenario created age 0; the check reads the inventory, not the book's link",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "myst-create 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "myst-agebook mystcraft:age_0"
+          ],
+          "expect": "Gave a Descriptive Book for mystcraft:age_0."
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "mystcraft:agebook"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "execute in minecraft:overworld run tp @s 8 120 8"
+        }
+      ]
+    },
+    {
+      "for": [
+        "myst-agebook"
+      ],
+      "name": "cmd_agebook: the overworld is refused",
+      "level": 4,
+      "covers": [
+        "refuses non-Mystcraft dimensions"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "myst-agebook"
+          ],
+          "expect": "minecraft:overworld is not a Mystcraft dimension."
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?!mystcraft:agebook)"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "execute in minecraft:overworld run tp @s 8 120 8"
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "a book for a dimension the player is not in needs the age to be created first": "the created slot is the lowest free one, so the scenario names age 0 and is partial until an age is free"
+  }
+}

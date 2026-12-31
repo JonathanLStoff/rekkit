@@ -19,4 +19,4 @@ labels:
 
 ## Description
 
-Port Atomic Science (Voltz / Universal Electricity companion to Mekanism & ICBM) as Atomic Rust: fission/fusion reactors, turbines, particle accelerator, antimatter, and radioactive fuel processing.
+Port Atomic Science (Voltz / Universal Electricity companion to Mekanism & RustBM) as Atomic Rust: fission/fusion reactors, turbines, particle accelerator, antimatter, and radioactive fuel processing.

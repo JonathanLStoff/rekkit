@@ -15,7 +15,7 @@ blocked_by: ['@blood-magic-altar-4', '@blood-magic-altar-5', '@blood-magic-blood
 closed: 2026-12-28
 ---
 
-# blood_magic: Altar recipe table: 25 crafts and 6 orb fills
+# blood_rust: Altar recipe table: 25 crafts and 6 orb fills
 
 src/altar/recipes.rs: the 31 rows of the ALTAR RECIPES table: 25 crafting rows and 6 orb fills (rows 7-12). Match: tier >= min tier, same item and meta (no NBT). Output count = result x input stack; LP = LP required x input stack. Vanilla inputs are minecraft ids; the field_ names in the table are mapped to them by the contract step, not here. Cross-lane inputs (lava_crystal, teleposition_focus, empty_socket, dusk and other scribe tools, block_crystal) are plain ids. Done: every row matches at its min tier and not below; the crate builds.
 

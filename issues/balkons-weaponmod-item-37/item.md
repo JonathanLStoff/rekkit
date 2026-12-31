@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item crossbow_bolt
+# ferris_weaponry: item crossbow_bolt
 
 ## Description
 

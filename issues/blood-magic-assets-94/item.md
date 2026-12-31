@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item divination_sigil
+# blood_rust: assets for item divination_sigil
 
 ## Description
 

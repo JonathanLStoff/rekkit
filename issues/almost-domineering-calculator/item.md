@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative potency_core
+# blood_rust: creative potency_core
 
 ## Description
 

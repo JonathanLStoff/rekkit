@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item dagger_of_sacrifice
+# blood_rust: assets for item dagger_of_sacrifice
 
 ## Description
 

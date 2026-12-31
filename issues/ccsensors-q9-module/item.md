@@ -7,6 +7,6 @@ priority: normal
 epic: acceptably-dirty-gold
 ---
 
-# ccsensors Q9: module cards by a right-click
+# ccrustsensors Q9: module cards by a right-click
 
 The original's click with any module card but Proximity does nothing on a sensor (onItemUseFirst returns true). Person decides: keep, or let every enabled module card go in.

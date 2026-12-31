@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# balkons_weaponmod: assets for item stone_warhammer
+# ferris_weaponry: assets for item stone_warhammer
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative aps_sensor_card
+# ccrustsensors: creative aps_sensor_card
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm contract a: 92 scenario names are used more than once
+# rustbm contract a: 92 scenario names are used more than once
 
 counted over planning/mods/icbm.contract; some may be the same scenario listed in two files, but red_matter_explosives has repeats within one file

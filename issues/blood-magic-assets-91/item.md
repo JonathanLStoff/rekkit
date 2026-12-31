@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item sigil_of_elemental_affinity
+# blood_rust: assets for item sigil_of_elemental_affinity
 
 ## Description
 

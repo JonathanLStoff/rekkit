@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item diamond_flail
+# ferris_weaponry: item diamond_flail
 
 ## Description
 

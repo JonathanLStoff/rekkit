@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm glue: Act::Push must set the velocity-changed flag on the entity
+# rustbm glue: Act::Push must set the velocity-changed flag on the entity
 
 pushEntities sets isAirBorne = true so clients get the motion; the blast only emits Act::Push.

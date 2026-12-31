@@ -1,0 +1,200 @@
+{
+  "id": "book_inventory",
+  "name": "Book holder (single-book inventory, pipe-accessible)",
+  "java": "see planning/mods/mystcraft.features.json",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "a hopper above puts a linking book into the bookstand",
+      "level": 6,
+      "covers": [
+        "L6: pipes insert and extract the book"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "mystcraft:bookstand[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            2,
+            0,
+            "mystcraft:linkbook",
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "mystcraft:linkbook",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "mystcraft:linkbook",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a hopper below takes the linking book out of the bookstand",
+      "level": 6,
+      "covers": [
+        "L6: pipes insert and extract the book"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "mystcraft:bookstand[facing=north]"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            2,
+            0,
+            "mystcraft:linkbook",
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "mystcraft:linkbook",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "mystcraft:linkbook",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a hopper holding cobblestone puts nothing into the bookstand",
+      "level": 6,
+      "covers": [
+        "L6: pipes insert and extract the book"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "mystcraft:bookstand[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            2,
+            0,
+            "minecraft:cobblestone",
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ],
+  "decisions": [
+    "L6 storage: the bookstand keeps its book in container slot 0 (one book, linking or age book); a book in the old NBT form is moved into the slot on the next server tick. Lectern and receptacle take no hopper input."
+  ]
+}

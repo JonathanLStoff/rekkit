@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative exothermic_missile
+# rustbm: creative exothermic_missile
 
 ## Description
 

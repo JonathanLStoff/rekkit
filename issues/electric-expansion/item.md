@@ -19,4 +19,4 @@ labels:
 
 ## Description
 
-Port Electric Expansion (Voltz / Universal Electricity companion to Mekanism & ICBM) as Electric Rustpansion: tiered insulated wires, transformers, multimeters, and power storage.
+Port Electric Expansion (Voltz / Universal Electricity companion to Mekanism & RustBM) as Electric Rustpansion: tiered insulated wires, transformers, multimeters, and power storage.

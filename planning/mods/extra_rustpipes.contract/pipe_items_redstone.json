@@ -1,0 +1,602 @@
+{
+ "shape": [
+  4,
+  4,
+  4,
+  12,
+  12,
+  12
+ ],
+ "facing": "none",
+ "faces": {
+  "all": "net/minecraft/src/buildcraft/additionalpipes/gui/RS.png"
+ },
+ "gui": null,
+ "energy": null,
+ "scenarios": [
+  {
+   "name": "the lamp is lit while the coal is inside",
+   "level": 4,
+   "covers": [
+    "gives a redstone signal while an item is in it"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:chest{{Items:[{{Slot:0b,id:\"minecraft:coal\",count:1}}]}}"
+     ],
+     "at": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "extra_rustpipes:pipe_items_redstone"
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      0,
+      0,
+      "buildrust:pipe_items_stone"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      0,
+      "minecraft:redstone_lamp"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "buildrust:pipe_items_wood"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "data merge block {x} {y} {z} {{mj:1.0f}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 175
+    },
+    {
+     "expect_block": [
+      1,
+      0,
+      0,
+      "pipe_items_redstone.*powered[^a-z]+true"
+     ]
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    },
+    {
+     "wait": 300
+    },
+    {
+     "expect_block": [
+      1,
+      0,
+      0,
+      "pipe_items_redstone.*powered[^a-z]+false"
+     ]
+    },
+    {
+     "expect_block": [
+      1,
+      1,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_items_redstone"
+   ]
+  },
+  {
+   "name": "no cobblestone pipe",
+   "level": 4,
+   "covers": [
+    "joins no cobblestone pipe"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "extra_rustpipes:pipe_items_redstone"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "buildrust:pipe_items_cobblestone"
+     ]
+    },
+    {
+     "setblock": [
+      -1,
+      0,
+      0,
+      "buildrust:pipe_items_gold"
+     ]
+    },
+    {
+     "wait": 45
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      0,
+      "pipe_items_redstone.*east[^a-z]+false"
+     ]
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      0,
+      "pipe_items_redstone.*west[^a-z]+true"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_items_redstone"
+   ]
+  },
+  {
+   "name": "pipe_items_redstone: broken in survival it drops itself",
+   "level": 2,
+   "covers": [
+    "drops itself when broken by hand"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "for": [
+    "pipe_items_redstone"
+   ],
+   "steps": [
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "extra_rustpipes:pipe_items_redstone"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "break": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if block {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "tp": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "expect_item": [
+      "extra_rustpipes:pipe_items_redstone",
+      "==1"
+     ]
+    },
+    {
+     "expect_entity": [
+      "minecraft:item",
+      "==0"
+     ],
+     "radius": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "clear @s"
+     ],
+     "expect": "Removed 1\\b"
+    },
+    {
+     "command": "gamemode creative @s"
+    }
+   ]
+  },
+  {
+   "name": "pipe_items_redstone: broken with 5 coal inside it drops them too",
+   "level": 2,
+   "covers": [
+    "drops the items inside it when broken"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "for": [
+    "pipe_items_redstone"
+   ],
+   "steps": [
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "buildrust:pipe_items_stone"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} extra_rustpipes:pipe_items_redstone{{state:'{{\"next_id\":1,\"items\":[{{\"id\":0,\"stack\":{{\"item_id\":\"minecraft:coal\",\"count\":5}},\"from\":\"West\",\"to\":\"East\",\"progress\":0.001,\"speed\":0.0001,\"toward_center\":true,\"blacklist\":[\"West\"],\"color\":null}}]}}'}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "minecraft:coal"
+     ]
+    },
+    {
+     "break": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if block {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "tp": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "expect_item": [
+      "extra_rustpipes:pipe_items_redstone",
+      "==1"
+     ]
+    },
+    {
+     "expect_item": [
+      "minecraft:coal",
+      "==5"
+     ]
+    },
+    {
+     "expect_entity": [
+      "minecraft:item",
+      "==0"
+     ],
+     "radius": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "clear @s"
+     ],
+     "expect": "Removed 6\\b"
+    },
+    {
+     "command": "gamemode creative @s"
+    }
+   ]
+  },
+  {
+   "name": "pipe_items_redstone: 8 crafted from redstone and glass",
+   "level": 4,
+   "covers": [
+    "crafted by its recipe"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:crafter[orientation=up_north]"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.0 with minecraft:redstone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.1 with minecraft:glass"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.2 with minecraft:redstone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "minecraft:redstone_block"
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "expect_container": [
+      0,
+      1,
+      0,
+      "extra_rustpipes:pipe_items_redstone",
+      "==8"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_items_redstone"
+   ]
+  },
+  {
+   "name": "the signal passes through a stone, and stops when the pipe is broken",
+   "level": 4,
+   "covers": [
+    "gives a redstone signal while an item is in it"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:chest{{Items:[{{Slot:0b,id:\"minecraft:coal\",count:1}}]}}"
+     ],
+     "at": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "extra_rustpipes:pipe_items_redstone"
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      0,
+      0,
+      "buildrust:pipe_items_stone"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      0,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      2,
+      0,
+      "minecraft:redstone_lamp"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      1,
+      2,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "buildrust:pipe_items_wood"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "data merge block {x} {y} {z} {{mj:1.0f}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 175
+    },
+    {
+     "expect_block": [
+      1,
+      0,
+      0,
+      "pipe_items_redstone.*powered[^a-z]+true"
+     ]
+    },
+    {
+     "expect_block": [
+      1,
+      2,
+      0,
+      "redstone_lamp.*lit[^a-z]+true"
+     ]
+    },
+    {
+     "remove": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      1,
+      2,
+      0,
+      "redstone_lamp.*lit[^a-z]+false"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_items_redstone"
+   ]
+  }
+ ]
+}

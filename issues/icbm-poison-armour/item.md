@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: Poison armour protection is not in the blast
+# rustbm: Poison armour protection is not in the blast
 
 Poison.poisonEntity skips a player wearing a full set of anti-poison armour (IAntiPoisonArmor); Body has no field for it, so chemical and contagious poison such players too. Add a protected flag to Body (blasts/mod.rs, not mine) or have the glue drop those bodies.

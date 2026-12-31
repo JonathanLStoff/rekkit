@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item output_routing_focus_global
+# blood_rust: assets for item output_routing_focus_global
 
 ## Description
 

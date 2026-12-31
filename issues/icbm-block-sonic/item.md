@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block sonic_explosives
+# rustbm: block sonic_explosives
 
 ## Description
 

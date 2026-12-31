@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative viridis
+# blood_rust: creative viridis
 
 ## Description
 

@@ -13,7 +13,7 @@ use rekkit_core::inventory::ItemStack as Held;
 use rekkit_core::side::Direction as Side;
 use rekkit_core::util::XorShift64;
 use rekkit_hooks::game::face;
-use rekkit_hooks::rf::{RF, RfReceiver, RfStore};
+use rekkit_hooks::rf::{RfReceiver, RfStore};
 use rekkit_hooks::{Entity, Game, Stack, machine};
 use std::cell::Cell;
 use thermal::accumulator::{Accumulator, Surroundings};
@@ -933,7 +933,7 @@ pub fn register(r: &mut dyn Registrar) {
         });
         if kind == Grower::Insolator {
             r.block_entity_capability_before_game(&ITEMS, &entity, provide_items);
-            r.block_entity_capability(&RF, &entity, |_, at| Some(Box::new(Power { at })));
+            rekkit_hooks::rf::offer(r, &entity, |_, at| Some(Box::new(Power { at })));
         }
     }
 }

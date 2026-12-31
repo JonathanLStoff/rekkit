@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature weapon_stats
+# ferris_weaponry: feature weapon_stats
 
 ## Description
 

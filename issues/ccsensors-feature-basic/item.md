@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# ccsensors: feature basic_modules
+# ccrustsensors: feature basic_modules
 
 ## Description
 

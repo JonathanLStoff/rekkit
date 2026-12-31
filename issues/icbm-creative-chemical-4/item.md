@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative chemical_missile
+# rustbm: creative chemical_missile
 
 ## Description
 

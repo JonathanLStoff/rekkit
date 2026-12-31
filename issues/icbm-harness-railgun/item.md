@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness railgun
+# rustbm: harness railgun
 
 ## Description
 

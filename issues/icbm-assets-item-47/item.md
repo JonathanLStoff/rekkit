@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item thermobaric_missile
+# rustbm: assets for item thermobaric_missile
 
 ## Description
 

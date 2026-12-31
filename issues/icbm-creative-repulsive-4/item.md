@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative repulsive_missile
+# rustbm: creative repulsive_missile
 
 ## Description
 

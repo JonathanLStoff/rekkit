@@ -1,0 +1,83 @@
+{
+  "id": "slime_pad",
+  "name": "Slime Pad",
+  "type": "block",
+  "java": "SlimePad",
+  "shape": [
+    2,
+    1,
+    2,
+    14,
+    10,
+    14
+  ],
+  "facing": "none",
+  "faces": {
+    "nub": "blocks/slimeblock_blue.png",
+    "fluid": "blocks/greencurrent.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": null,
+  "sound": "minecraft:slime_block",
+  "attributes": [],
+  "scenarios": [
+    {
+      "name": "tconstruct:slime_pad: pushes an entity upward",
+      "level": 3,
+      "covers": [
+        "pushes an entity in its direction (up)"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:pig ~0.5 ~2 ~0.5"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:slime_pad"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=pig,limit=1] Pos"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Pos.*\\[[^,]+,\\s*([3-9]|\\d\\d)\\."
+        }
+      ],
+      "partial": "attributes empty in the outline; the direction is the upward bounce of a pad, a guess until the spec names it"
+    }
+  ]
+}

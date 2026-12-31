@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: read projectile on-hit effects and meteor impact paradigm
+# blood_rust: read projectile on-hit effects and meteor impact paradigm
 
 L4 attributes for 14 projectiles and meteor have no scenario; the classes were not read

@@ -7,6 +7,6 @@ priority: normal
 epic: acceptably-dirty-gold
 ---
 
-# ccsensors: put block_entities-controller-peripheral after other-lua-programs and other-lua-small
+# ccrustsensors: put block_entities-controller-peripheral after other-lua-programs and other-lua-small
 
 It include_str!s their files; without the edge it can start before they exist and not compile.

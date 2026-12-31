@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# ccsensors: creative buildcraft_sensor_card
+# ccrustsensors: creative buildcraft_sensor_card
 
 ## Description
 

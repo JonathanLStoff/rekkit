@@ -1,0 +1,151 @@
+{
+  "id": "mossball",
+  "name": "Mossball",
+  "type": "item",
+  "shape": "item",
+  "sprite": "materials/material_mossball.png",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "name": "tconstruct:mossball: a damaged mossy pickaxe in the inventory repairs while another item is held",
+      "level": 3,
+      "covers": [
+        "moss repairs a damaged tool by one durability on a random tick chance, also in the inventory"
+      ],
+      "for": [
+        "tconstruct:pickaxe"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 100"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.0 with tconstruct:pickaxe[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"pickaxe\",\"materials\":[\"iron\",\"wood\",\"wood\"],\"modifiers\":[[\"moss\",3]],\"free_modifiers\":0,\"damage\":50,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s minecraft:dirt 1"
+          ]
+        },
+        {
+          "hold": "minecraft:dirt"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "d0",
+            "regex": "damage\\W+(\\d+)"
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "d1",
+            "regex": "damage\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d1 < $d0"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "partial": "moss is a random roll per tick (3 in 350 under sky): about 10 repairs expected in 1200 ticks, a run with none is about e^-10; the repair is read from the stored damage, not from the tool bar"
+    },
+    {
+      "name": "tconstruct:mossball: one moss ball put into the tool station with a pickaxe gives the Moss modifier",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_station[facing=north]{Items:[{Slot:1b,id:\"tconstruct:pickaxe\",count:1,components:{\"minecraft:tool\":{rules:[{blocks:'#minecraft:incorrect_for_iron_tool',speed:1.0f,correct_for_drops:0b},{blocks:'#minecraft:mineable/pickaxe',speed:6.0f,correct_for_drops:1b}],default_mining_speed:1.0f},\"minecraft:custom_data\":{tconstruct_tool:'{\"kind\":\"pickaxe\",\"materials\":[\"iron\",\"wood\",\"wood\"],\"modifiers\":[],\"free_modifiers\":3,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}}},{Slot:2b,id:\"tconstruct:mossball\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "tconstruct:mossball",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "tconstruct:pickaxe",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "mod",
+            "regex": "modifiers\\W+\\[\\[\\W+(moss)"
+          }
+        },
+        {
+          "expect_value": "$mod == moss"
+        }
+      ]
+    }
+  ]
+}

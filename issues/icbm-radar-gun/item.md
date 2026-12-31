@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-radar-station-2', '@icbm-radar-screen', '@icbm-contracts-radar', '@icbm-contracts-radar-2']
 ---
 
-# icbm: Radar gun and tracker: scan, aim, needle
+# rustbm: Radar gun and tracker: scan, aim, needle
 
 Build the radar gun (1000 J scan threshold, 1000-block range, saved coordinate and launcher targeting) and the tracker (0.05 J per tick drain while held, left-click tracking, session-id target, needle icon with spring damping) in src/radar.rs and the hooks glue. Done: contract-check clean for radar_gun and tracker; their level 2, 3 and 5 scenarios pass.
 

@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# verify blood_magic block-state spelling and @s selector for /bloodmagic network in the port
+# verify blood_rust block-state spelling and @s selector for /bloodmagic network in the port
 
 Scenarios assume ritual_stone[meta=N], /bloodmagic network set @s and /bloodmagic bind; SubCommandBind not read.

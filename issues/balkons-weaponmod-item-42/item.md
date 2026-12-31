@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item cannon
+# ferris_weaponry: item cannon
 
 ## Description
 

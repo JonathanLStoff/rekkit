@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@forestry-8-harness']
 ---
 
-# forestry: 9 Package
+# forustry: 9 Package
 
 ## Description
 

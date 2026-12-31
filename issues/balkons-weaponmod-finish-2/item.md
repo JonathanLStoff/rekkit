@@ -7,6 +7,6 @@ priority: normal
 epic: balkons-weaponmod-2-2
 ---
 
-# balkons_weaponmod: finish B's contracts-26 generator and check its six files
+# ferris_weaponry: finish B's contracts-26 generator and check its six files
 
 Known defects remain and no shape check has run; the exact edits are in the notes.

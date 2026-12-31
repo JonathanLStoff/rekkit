@@ -9,7 +9,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# content: effect declarations for icbm:toxin, icbm:virus, icbm:frost_bite (ids 21-23, colour 5149489, Virus bad effect false, Toxin bad effect true) and lang names
+# content: effect declarations for rustbm:toxin, rustbm:virus, rustbm:frost_bite (ids 21-23, colour 5149489, Virus bad effect false, Toxin bad effect true) and lang names
 
 The glue registers the keys; the data/lang files that define the potions are not in this ticket.
 

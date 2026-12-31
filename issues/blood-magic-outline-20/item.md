@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic outline: Fire Burst defensive burns 100 seconds
+# blood_rust outline: Fire Burst defensive burns 100 seconds
 
 SpellFireBurst.java:95 setFire(100) is seconds. The features file is right; the spec section and contract_b/spell_table.json still say 100 ticks.

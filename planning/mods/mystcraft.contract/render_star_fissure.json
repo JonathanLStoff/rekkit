@@ -1,0 +1,163 @@
+{
+  "id": "render_star_fissure",
+  "name": "render star fissure",
+  "java": "RenderStarFissure",
+  "scenarios": [
+    {
+      "name": "render_star_fissure: a void age with the star fissure symbol and a placed fissure block draws the block in the view centre, where the control age without the symbol shows the same pad with no fissure",
+      "level": 3,
+      "covers": [
+        "draws the top and bottom faces with per-frame random quads"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\\\"terrain_gen_void\\\"]'}]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "setblock ~ ~-1 ~4 minecraft:stone"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "photo": "base"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\\\"star_fissure\\\", \\\"terrain_gen_void\\\"]'}]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "setblock ~ ~-1 ~4 minecraft:stone"
+        },
+        {
+          "command": "setblock ~ ~ ~4 mystcraft:starfissure"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            4,
+            "mystcraft:starfissure"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "tested",
+            "diff_from": "base",
+            "min_changed": 300,
+            "region": [
+              0.4,
+              0.3,
+              0.6,
+              0.7
+            ]
+          }
+        }
+      ],
+      "proves": [
+        "photo_diff"
+      ],
+      "partial": "the view is horizontal, not sky-only: a fissure is a block, so the only thing that can differ is the block itself, and it is the one terrain object in the void. The control is the same void age without the star_fissure symbol, with the same pad and time; the tested age has the symbol and the same pad plus a fissure block 4 south at the view centre. Because the block is placed by command, the symbol's own worldgen placement is not isolated; a symbol-only check would need the fissure's world location. Region and the 300-pixel threshold are untuned guesses. Changed, not seen in game."
+    }
+  ],
+  "not_observable": {}
+}

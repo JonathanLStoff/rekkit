@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative hypersonic_missile
+# rustbm: creative hypersonic_missile
 
 ## Description
 

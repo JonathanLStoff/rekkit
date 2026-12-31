@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm outline: radar redstone goes toward the nearest threat, not away
+# rustbm outline: radar redstone goes toward the nearest threat, not away
 
 TLeiDaTai:212-245, isPoweringTo gets the direction from the receiver to the radar; check the spec text, the first contract and the hook

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item homing_missile
+# rustbm: item homing_missile
 
 ## Description
 

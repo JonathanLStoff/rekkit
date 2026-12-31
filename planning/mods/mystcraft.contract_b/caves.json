@@ -1,0 +1,97 @@
+{
+  "id": "caves",
+  "name": "Caves (chunk generator)",
+  "java": "MapGenCavesMyst",
+  "version": "0.10.1.00",
+  "attributes": {
+    "chance_per_chunk": "1 in 15",
+    "tunnels_max": 40,
+    "large_node_chance": "1 in 4 of tunnels",
+    "floor_max_y": 128,
+    "carves": [
+      "stone",
+      "dirt",
+      "gravel",
+      "the age filler block"
+    ],
+    "never_removes": [
+      "water",
+      "lava"
+    ],
+    "search_radius_chunks": 8
+  },
+  "scenarios": [
+    {
+      "name": "caves: an age with the caves symbol has air pockets below the surface",
+      "level": 3,
+      "for": [
+        "caves"
+      ],
+      "covers": [
+        "chance_per_chunk",
+        "carves",
+        "tunnels_max"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"caves\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-8 ~-40 ~-8 ~8 ~-5 ~8 minecraft:stone replace minecraft:air"
+          ],
+          "expect": "filled [1-9][0-9]* block"
+        }
+      ],
+      "partial": "counts air below the surface only; a control age without caves is needed to tell caves from other air"
+    }
+  ],
+  "not_observable": {
+    "never_removes": "no command finds a cave tunnel to check against water or lava"
+  }
+}

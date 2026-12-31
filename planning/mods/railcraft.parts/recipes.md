@@ -14,7 +14,7 @@ Kinds and where each API lives:
 | Blast furnace | `blastFurnace.addRecipe` | section 6 |
 | Rock crusher | `rockCrusher.addRecipe` | section 7 |
 | Track recipes | `EnumTrack#registerRecipe` | section 8 |
-| External (needs another mod) | IC2, BuildRust, Forestry | section 9 |
+| External (needs another mod) | IC2, BuildRust, Forustry | section 9 |
 
 Config conditions: "sub-block X" means `RustyRailsConfig.isSubBlockEnabled("rc.<tag>")` and the module is loaded. Most machine recipes sit behind that check. "cart X" means `isCartEnabled`. "recipe X" means `getRecipeConfig("<key>")`, default in the config list of `registry.md` section 5.
 
@@ -241,7 +241,7 @@ Note: `RustyRailsBlocks:71` shape `IRI/ISI/IRI` gives `R = up.aC` redstone.
 | Tank Cart x1 | Filtered Tank Cart (1) | | ModuleTransport:197 |
 | Wood Post x4 | 1 wood tie | always | ModuleStructures:34 |
 | Gunpowder x2 (`up.M`) | `dustSaltpeter` x2, `dustSulfur`, `dustCharcoal` | recipe gunpowder | ModuleWorld:28 (ShapelessOre) |
-| Fertilizer (Forestry item) | `dustSaltpeter`, sand x2, dirt x2 | forestry fertilizer | ModuleWorld:37 (section 9) |
+| Fertilizer (Forustry item) | `dustSaltpeter`, sand x2, dirt x2 | forustry fertilizer | ModuleWorld:37 (section 9) |
 
 Shapeless steel and iron block recipes (also in the shapeless list):
 
@@ -456,9 +456,9 @@ Tracks with no recipe in this list (no `registerRecipe` line): ELEVATOR track is
 - IC2 Energy Detector (`ModuleIC2:113-114`): `"ingotTin"` ore dict; needs IC2 or another tin source.
 - IC2 Batbox, MFE, MFSU Carts (`ModuleIC2:122,132,142`): shape `E / M`, E = IC2 batbox/MFE/MFSU, M = minecart (`up.az`); shapeless back to minecart (`ModuleIC2:123,133,143`).
 - Rubber wood coke (`ModuleFactory:51`): IC2 rubber wood.
-- Forestry Fertilizer (`ModuleWorld:37`): Forestry item.
-- Forestry carpenter tie (`ModuleFactory:362`): `carpenterManager.addRecipe(40, creosote 750 mB, null, Wooden Tie, "###" with slabWood)`.
-- Forestry bottler and squeezer (`ForestryLiquidAdapater:33,61,63`): liquid container recipes, adapters only.
+- Forustry Fertilizer (`ModuleWorld:37`): Forustry item.
+- Forustry carpenter tie (`ModuleFactory:362`): `carpenterManager.addRecipe(40, creosote 750 mB, null, Wooden Tie, "###" with slabWood)`.
+- Forustry bottler and squeezer (`ForustryLiquidAdapater:33,61,63`): liquid container recipes, adapters only.
 - Locomotive painting recipe (`ModuleLocomotives:77-78`): custom `LocomotivePaintingRecipe`, rules not read.
 - Rotor repair (`ModuleEnergy:155`): custom `RotorRepairRecipe`, rules not read.
 

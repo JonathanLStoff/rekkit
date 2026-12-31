@@ -7,6 +7,6 @@ priority: normal
 epic: balkons-weaponmod-2-2
 ---
 
-# balkons_weaponmod: decide whether a throw takes from the first stack or the held one
+# ferris_weaponry: decide whether a throw takes from the first stack or the held one
 
 The original takes from the first stack (from memory); gen.py writes a javelin scenario for that.

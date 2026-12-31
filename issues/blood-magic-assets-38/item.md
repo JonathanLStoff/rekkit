@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block unstable_spell_dampener
+# blood_rust: assets for block unstable_spell_dampener
 
 ## Description
 

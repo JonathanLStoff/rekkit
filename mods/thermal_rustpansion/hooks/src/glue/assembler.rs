@@ -10,7 +10,7 @@ use mod_api::*;
 use rekkit_core::energy::RfBuffer;
 use rekkit_core::fluid::FluidStack;
 use rekkit_core::inventory::ItemStack as Held;
-use rekkit_hooks::rf::{RF, RfReceiver, RfStore};
+use rekkit_hooks::rf::{RfReceiver, RfStore};
 use rekkit_hooks::{Entity, Game, Stack, bridge, machine};
 use serde::Deserialize;
 use std::cell::Cell;
@@ -589,5 +589,5 @@ pub fn register(r: &mut dyn Registrar) {
     r.block_fluids(&block, own);
     r.block_entity_capability_before_game(&FLUIDS, &entity, |host, at| provide_tank(host, at));
     r.block_entity_capability_before_game(&ITEMS, &entity, |host, at| provide_items(host, at));
-    r.block_entity_capability(&RF, &entity, move |_, at| Some(Box::new(Power { at })));
+    rekkit_hooks::rf::offer(r, &entity, move |_, at| Some(Box::new(Power { at })));
 }

@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness standard_spell_augmentor
+# blood_rust: harness standard_spell_augmentor
 
 ## Description
 

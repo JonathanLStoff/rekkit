@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness imperfect_ritual_stone
+# blood_rust: harness imperfect_ritual_stone
 
 ## Description
 

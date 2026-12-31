@@ -15,7 +15,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Second contract of machine_modules, disabled_modules, magic_module
+# ccrustsensors: Second contract of machine_modules, disabled_modules, magic_module
 
 Write the 3 files in planning/mods/ccsensors.contract_b/ from the spec and the Java without opening .contract/, every outlined attribute with a scenario at its level. One scenario for each other mod, with that mod in `with`. Keys and block ids are in 2.6; a value 9.2 calls `none` is not tested. Whether the Magic card is ported at all is Q8. Q1, Q3, Q4 and Q7 to Q10 are not decided: test none of them. Read 'What makes a scenario fail by itself' in planning/harness.md first. Done: the files are valid JSON and every attribute is in a scenario's covers.
 
@@ -37,7 +37,7 @@ Spec against Java:
 3. 2.6.1 says that with several combustion engines totalBurnTime can be another engine's. By BaseSensor#getValuesEx engine.liquidId is read, and saved, for the same engine just before, so in a normal reading each gets its own. Only a call that names :totalBurnTime alone can get a stale one. The wanted result (each its own) is the same and is tested.
 4. 2.6.1 tankcapacity: the module looks for TileTank#getTankCapacity; the BuildCraft 2.2.14 in the archive (server build) has getCapacity (16000) and no getTankCapacity, so with that build the key would be left out. Which client build the pack had was not checked. The outline asks for the capacity, so 16000 is tested.
 5. 2.14: a click with the Magic card is stopped only on a block with a block entity (SensorModule_Reflect#onUse returns true); on any other block it returns false and the block gets its click (a crafting table opens). 2.14 does not say so.
-Q8 is open: magic_module follows the Java, needs ccsensors:magic_sensor_card to be registered, and does not set `reflect` (a settings step fails when the key is not in the file). Drop both scenarios if the card is dropped.
+Q8 is open: magic_module follows the Java, needs ccrustsensors:magic_sensor_card to be registered, and does not set `reflect` (a settings step fails when the key is not in the file). Drop both scenarios if the card is dropped.
 Not tested: maxheat (Q10), the values 9.2 calls none, and engine values 2.6.1 neither keeps nor calls none (maxEnergy, maxEnergyExtracted, energyStage, lastPower, isRedstonePowered).
 The machines' starting data (state, stored, charge, fluids, energy) uses the names our four ports save today: a rename there breaks the set-up.
 

@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: machine.rs:133 E0502 borrow of entity.nbt
+# rustbm: machine.rs:133 E0502 borrow of entity.nbt
 
 machine.rs does not compile (cannot borrow entity.nbt as immutable while mutably borrowed), which blocks clippy for the whole crate.

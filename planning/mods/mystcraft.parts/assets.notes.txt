@@ -1,0 +1,141 @@
+mystcraft asset inventory (archive: assets/direwolf20/mods/mystcraft-uni-1.4.7-0.10.1.00.zip)
+Extracted to: assets/extracted/myst/ (plus mystcraft_logo.png and mcmod.info at assets/extracted/ root).
+Root mcmod.info there is an older file from another extraction (Dec 24); the archive's mcmod.info (536 bytes) was not written.
+
+== Inventory (27 files: 19 textures, 7 audio, 1 config/doc) ==
+Sprite sheets (index = row*cols + col, 0-based):
+  myst/blocks.png        256x256  7,077 B  16x16 grid of 16px cells
+  myst/blocks64.png      1024x1024 45,864 B  16x16 grid of 64px cells (4x copy of blocks, same indices)
+  myst/items.png         256x256  2,104 B  16x16 grid of 16px cells
+GUI pictures (not sheets):
+  myst/bookui_cover.png      256x256  3,716 B
+  myst/bookui_pageL.png      256x256  4,352 B
+  myst/bookui_pageR.png      256x256  4,443 B
+  myst/bookui_rpage_full.png 256x256  4,276 B
+  myst/single_slot.png       256x256  1,250 B
+  myst/scrollable.png        256x256  1,226 B
+  myst/notebook.png          256x256  1,401 B
+  myst/pagebinder.png        256x256  1,398 B
+  myst/writingdesk.png       256x256  2,118 B
+  myst/symbolcomponents.png  512x512  12,477 B
+  myst/agebook.png           64x32    1,070 B  (model/item picture)
+  myst/bookstand.png         64x32    1,576 B  (model picture)
+  myst/lectern.png           64x32    3,711 B  (model picture)
+  myst/linkbook.png          64x32    1,059 B  (model/item picture)
+  myst/villager/archivist.png 64x64   1,994 B  (villager skin)
+  mystcraft_logo.png         200x24   5,139 B
+Audio (7): myst/sound/link.ogg 102,324 B; link-disarm.ogg 116,217 B; link-fissure.ogg 121,513 B;
+  link-following.ogg 142,472 B; link-intra.ogg 142,966 B; link-portal.ogg 128,402 B; pop.wav 16,428 B.
+  Sound ids (lib Sounds): myst.sound.link, myst.sound.pop, myst.sound.link-portal, myst.sound.link-fissure (others use the same prefix, uses not traced).
+Config/doc: mcmod.info 536 B.
+Lang files: none in the archive (no .lang/.properties). English names come from planning/mods/mystcraft.features.json.
+
+== Sprite-sheet cell map (occupied cells found by pixel scan; background green) ==
+Sheet          Cell  Id                      Face / state                   Name
+blocks.png     0     crystal                  all faces                      Crystal (also receptacle base texture 0)
+blocks.png     1     receptacle               attached face                  Book Receptacle
+blocks.png     15    linkportal               portal surface                 Link Portal
+blocks.png     16    bookbinder               top                            Book Binder
+blocks.png     17    bookbinder               side                           Book Binder
+blocks.png     18    bookbinder               bottom                         Book Binder
+blocks.png     32    unstable                 black decay                    Decay Effect (Unstable Block)
+blocks.png     33    unstable                 red decay                      Decay Effect (Unstable Block)
+blocks.png     35    writing_desk             texture 35 (face unverified)   Writing Desk (blue decay handler also returns 35: overlap)
+blocks.png     36    unstable                 purple decay                   Decay Effect (Unstable Block)
+blocks.png     38    unstable                 white decay                    Decay Effect (Unstable Block)
+blocks.png     253   linkmodder (1x copy)     side                           Link Modifier (unused: blocks64 is the source)
+blocks.png     254   linkmodder (1x copy)     side2                          Link Modifier (unused: blocks64 is the source)
+blocks.png     255   linkmodder (1x copy)     bottom                         Link Modifier (unused: blocks64 is the source)
+blocks64.png   252   linkmodder               top                            Link Modifier
+blocks64.png   253   linkmodder               side                           Link Modifier
+blocks64.png   254   linkmodder               side2 (north/south variant)    Link Modifier
+blocks64.png   255   linkmodder               bottom                         Link Modifier
+items.png      0     agebook                  item icon (b(0,0))             Age Book
+items.png      1     linkbook                 item icon (b(1,0))             Linkbook
+items.png      2     notebook                 item icon (b(2,0))             Notebook
+items.png      3     writing_desk_item        item icon (b(3,0))             Writing Desk (item)
+items.png      15    liquid                   item icon (c(15))              Black Ink (liquid item)
+UNMAPPED (cell is empty in the sheet, drawn by code):
+  items.png 4   page (b(4,0)) is empty; the page is drawn from bookui_pageL by the page renderer.
+  items.png 32  vial (c(32)) is empty; the vial is drawn by the vial renderer from the liquid cell 15 tinted by ink.
+  blocks.png 34 (green decay) and 37 (yellow decay): art exists, but no decay handler in the archive returns them (only constants).
+  blocks.png 4 (bookstand and lectern texture index): empty; both use their own 64x32 pictures (bookstand.png, lectern.png) in the model.
+  decay_block item has no own cell: it uses the unstable block's sheet cells.
+
+== Names (English, from planning/mods/mystcraft.features.json) ==
+blocks: writing_desk "Writing Desk"; bookbinder "Book Binder"; linkmodder "Link Modifier"; lectern "Lectern";
+  bookstand "Book Stand"; receptacle "Book Receptacle"; crystal "Crystal"; linkportal "Link Portal";
+  starfissure "Star Fissure"; unstable "Decay Effect (Unstable Block)"; lavaflow "Flowing Myst Lava";
+  lavastill "Still Myst Lava"; volcanocontroller "Volcano Controller".
+items: agebook "Age Book"; linkbook "Linkbook"; notebook "Notebook"; page "Page";
+  writing_desk_item "Writing Desk (item)"; vial "Ink Vial"; liquid "Black Ink (liquid item)";
+  decay_block "Decay Block (item)".
+starfissure: no sheet cell found (its texture index is 0 in the code; cell 0 is the crystal, unverified).
+lavaflow/lavastill/volcanocontroller: no own cell found; they use the item-sheet liquid art or the block sheet 0 (unverified).
+
+== GUI regions (book screen, GuiElementBook draw calls: x, y, u, v, w, h in the screen) ==
+bookui_cover.png  : left cover strip (0,7) 34x192 from u152; spine (34,7) 103x192 from u49; hinge (137,7) 4x192 from u45; right cover (141,7) 186x192 from u0;
+                    edge caps (0,7) and (293,7) 34x192 from u186 (only in the closed-book branch).
+bookui_pageL.png  : left page (7,0) 156x195 from (0,0); bookui_pageR.png: right page (163,0) 156x195 from (0,0) and a 18x18 slot at (20,20) from u156.
+bookui_rpage_full.png: full-width right page (163,0) 156x195 from (0,0).
+Screen size of the book: 312x195 (GuiBook passes 0,0,312,195).
+Other GUIs (single_slot, scrollable, notebook, pagebinder, writingdesk, symbolcomponents, villager): sizes are listed above, regions NOT read (GuiWritingDesk, GuiPageBinder, GuiInventoryNotebook, GuiLinkModifier use obfuscated draw calls; trace them with java-show before step 5).
+
+== GUI screens (read from the GUI classes; "win" = offset from the GUI origin (n,o); c = panel height set by the base container class, not in the archive; b/c unset in a class = base default) ==
+Source of truth: GUIHelper.displayGUI ids: 0 writing desk, 1 book display (lectern and bookstand tile), 2 link modifier, 3 linkbook entity (book screen), 4 age book held in hand (book screen), 5 page binder, 6 notebook held in hand. The lectern and bookstand use the book screen; lectern.png and bookstand.png are model pictures only, no GUI draws them.
+
+-- Writing desk (GuiWritingDesk, id 0). Window: left column 228 px at n, gap 5, right panel 176 px at guiCenter = n+233; total 409 px; height c.
+  Panel: writingdesk.png src (0,0) 176 x c, dest win (233,0). Drawn every frame, first.
+  Up arrow (notebook tabs scroll up): src (0,c+37) 58x9, dest win (0,0). Tint blue (0.5,0.5,1) when the active tab is above the visible four; grey (0.4) when the first visible tab is 0. Click: cycle up one (clicking the strip, not the tabs).
+  Tabs 0..3 (visible tab i = topslot+i): src (0,c) 58x37, dest win (0,9+37i). Tint blue when it is the active tab. Label: the tab's number (DrawableWord of the index, scale 19) at (8,12+37i), drawn on the tab. Name (notebook name, or linking-book display name) at (4,34+37i), colour 0x404040, scaled down to 58 px when name width + 16 > 58. A click on a tab with a held item adds it (right click = one); with no held item it sets the active tab.
+  Down arrow: src (0,c+46) 58x9, dest win (0,157). Blue when the active tab is at or beyond the visible four; grey when the last visible tab is the last notebook (max 25 notebooks).
+  Title box (writing desk textbox): win (261,61), 99 x 14, max 20 chars; colour the box's own. Cleared and written through the book title message.
+  Ink gauge: frame win (132,7) 16 x 70 (outer colour -1728053248, inner -3355410 to -10066279), fill win (133,8) 14 x 68 from the bottom up to min(1, amount/1000) of the inner height, in the ink's liquid colour (drawn by liquid helper). Empty ink draws only the frame.
+  Book preview (target is a book): GuiElementBook at win (30,6) 90 x 50.
+  Notebook list (target is a notebook): GuiElementScrollablePages at win (30,6) 90 x 50 (element 44 high, 33 wide).
+  Page preview (target is a page): drawPage at win (32,6) 37.5 x 50; hover shows the symbol's display name.
+  Page surface: GuiElementPageSurface at win-left column (58,0) 175 x c. Dark panel 155 x c (colour -1442840576) at its left. Scrollbar strip: src (175,0) 21 x c, dest win x = 58+175-21 = 212, y 0; thumb src (196,0) 12 x 15 at x = 58+175-16 = 217, y from 4 to c-19 (position = scroll / max; 1 when nothing to scroll).
+  Surface pages: each placed page is a 30 x 40 frame src (156,0) of bookui_pageL.png, with the symbol drawn above it scaled to the element size (element size is InventoryNotebook.pagewidth/pageheight, not read); the frame is drawn after the symbol.
+  Surface text: none. Surface tooltip: symbol display name at mouse +10, -12 (surface), page preview at mouse +12, -12 (desk).
+  Surface scroll: mouse wheel 20 px per tick, clamped 0..max; thumb drag sets scroll; click on the surface places the held page at X/Y (PlaceHeldAt), right-button release on a hovered page writes that page's symbol (WriteSymbol).
+  Desk slots (container coords, screen = n+x, n+y): notebook tab slots 0..3 at (37, 14+37i) filtered; page slots index 0 (241,60), 1 (241,8), 2 (385,8), 3 (385,60) filtered (window x 8 and 152). Player inventory 3x9 at (241+18k, 84+18i), hotbar at (241+18k, 142). The notebook tab slots sit on the left column over the tab strips.
+  Keys: Esc closes; up (200) and down (208) cycle the tabs; a title keystroke goes to the title box while it has focus.
+  Scroll of the tab strip: wheel is not bound; only the arrow strips.
+
+-- Page binder (GuiPageBinder, id 5). Window 176 x 181, centred on screen.
+  Picture: pagebinder.png src (0,0) 176 x 181, dest (0,0). Drawn every frame.
+  Title box: win (7,9) 116 x 14, max 20 chars.
+  Label: "container.inventory" at (8,87), colour 0x404040.
+  Page list: GuiElementScrollablePages at win (7,45) 162 x 40 (element 34 high, 25 wide, arrow strips 8 px at each end, pages from x 10, 3 px down, 2 px gap). Arrow strips are dark rects (-1442840576) and dim (855638016) at the ends.
+  Page list text: none. Tooltip: symbol display name at mouse +10, -12 when hovering a page.
+  Page list scroll: mouse wheel one page per tick; left arrow strip (0..8) cycles back one, right arrow strip (154..162) cycles forward one; click on empty list space with a held page inserts it at the index under the cursor (InsertHeldAt, single on right click); click on a page takes it on release (TakeFromSlider).
+  Slots (container coords): input page slot at (241,27) filtered (window x 8); output crafted book at (385,27) (window x 152); player inventory 3x9 at (241+18k, 99+18i), hotbar (241+18k, 157).
+  DISCREPANCY: the container slots are 233 px right of the window origin (x 241 and 385 are container x with the 233 shift), but GuiPageBinder draws the panel at its own origin with no shift. As drawn, the input and output slots and the player inventory sit outside the 176 px panel (x 241 is 65 px past the right edge). Not fixed here; block_entities.md notes this.
+
+-- Link modifier (GuiLinkModifier, id 2). Window: width and height not set in the class (base defaults; not read).
+  Background: single_slot.png src (0,0) b x c, dest (0,0). Drawn every frame.
+  Five toggle flags, each an 18 x 18 sprite: on = src (0,0) of the vanilla slot sheet /gui/slot.png, off = src (0,18). Positions in window: Intra Linking (5,10), Generate Platform (5,30), Maintain Momentum (5,50), Disarm (25,10), Following (25,30). Fill order: down 3, then right (rows at 10, 30, 50).
+  Flag hit box: each 18 x 18 at its position. Click (any button) flips the flag and sends the change (Flag, Value).
+  Tooltip: flag name at mouse +12, -12.
+  Title box: win (80,56), width b - 89 (87 at 176 wide), 14 high, max 20 chars, only enabled while a book is in the slot (writes the book title; disabled when the slot is empty).
+  Dimension text: linked dimension UID at win (100,40), colour 0xFFFFFF (drawn with the font's string call; shadow flag not read).
+  Slots: book slot 0 at (80,35) filtered. Player inventory 3x9 at (8+18k, 84+18i), hotbar at (8+18k, 142).
+  No scroll.
+
+-- Notebook (GuiInventoryNotebook, id 6, held item). Window 194 x 181, centred.
+  Picture: scrollable.png src (0,0) 194 x 181, dest (0,0). Drawn every frame.
+  Scroll thumb: src (194,0) 12 x 15, dest (174, 22 + round(136 x pos)), pos 0..1 (track 22..158). Hit area 14 px wide (174..188) x track; dragging sets pos = (mouse y - 22 - 7.5) / 136, clamped; each change sends ScrollTo.
+  Text: notebook name at (8,8), colour 0x404040.
+  Wheel: one row per tick (clamped 0..rowCount), sends ScrollTo. No arrow buttons.
+  Slots: notebook grid 9 columns x visible 4 rows at (8+18j, 22+18i), each a notebook slot (the rows past 4 are reached by scroll). Player inventory 3x9 at (8+18k, 99+18i), hotbar (8+18k, 157).
+  Tooltips: none drawn by this class (slot tooltips come from the container). Esc closes.
+
+-- Book screen (GuiBook, ids 1, 3, 4). Window 312 x 195 (the regions are listed above under "GUI regions"). Drawn: book pictures, then the one slot (80,35) or (21,21) on the page, and the empty-slot frame single_slot.png src (10,10) 18 x 18 at (79,34) when no slot is visible. The lectern (id 1) and linkbook (id 3) and held age book (id 4) all open this screen with the same layout; the tile-based one shows the held book from the display tile. Tooltips and text of the page surfaces: see GuiElementBook (not traced this pass).
+
+-- Unresolved in this pass: GuiElementBook draw calls and its text positions (book screen); window height c for the writing desk and link modifier; base-class sizes.
+
+== Block texture corrections (read from the block classes; "face" = sheet cell index) ==
+- Star fissure: the block constructor passes texture index 0 to its base and the class overrides no face. So every face uses blocks.png cell 0 (the crystal art). Verified by code, not by pixels. (Earlier note "unverified" is now code-verified: cell 0.)
+- Flowing lava (moving) and still lava: no texture index in the mod code; both extend the base fluid classes, which supply the lava art. No mystcraft sheet cell (items cell 15 or blocks cell 0) is referenced by these blocks. The earlier "item-sheet liquid art or block sheet 0" is wrong: they use the base fluid texture (vanilla lava; the base class is not in the archive). Use the vanilla lava texture for both, or draw new art; do not reuse cell 15 unless the spec asks.
+- Volcano controller: the block passes no face index of its own to its base (two-argument constructor); base default is not in the archive. Unresolved: check the base default before assigning a cell; if it is 0 it shows cell 0 (crystal).
+- Writing desk, cell 35: the block passes 35 to its base as the face index. The face getter returns the block's own index (35) for sides 2 to 5 (the four vertical sides), and returns the face of another block (a vanilla block, identity obfuscated, not resolved) for top and bottom (sides 0 and 1). So cell 35 is the side face only; the top and bottom are not from blocks.png cell 35. The blue decay handler's return of 35 (earlier overlap) still stands.

@@ -16,9 +16,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Contracts (B): items that share a name with their entity
+# ferris_weaponry: Contracts (B): items that share a name with their entity
 
-Write balkons_weaponmod.contract_b/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. Write the item's fields (sprite, max_stack, durability, use, held) from the spec too. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. These six files are the entities' too: add the item's scenarios to the file, keep every scenario and field that is there, one file for both. Only the item's own attributes: throwing, lighting, placing, being used up, being dispensed. What the entity does once it is there is tested already. Done: every outline attribute these ids have as items and features has a scenario at its level.
+Write ferris_weaponry.contract_b/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. Write the item's fields (sprite, max_stack, durability, use, held) from the spec too. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. These six files are the entities' too: add the item's scenarios to the file, keep every scenario and field that is there, one file for both. Only the item's own attributes: throwing, lighting, placing, being used up, being dispensed. What the entity does once it is there is tested already. Done: every outline attribute these ids have as items and features has a scenario at its level.
 
 Size: ~140k tokens.
 Covers: javelin, crossbow_bolt, dynamite, cannon, cannon_ball, training_dummy

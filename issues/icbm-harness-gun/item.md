@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness gun_turret
+# rustbm: harness gun_turret
 
 ## Description
 

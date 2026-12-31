@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative anti_gravitational_explosives
+# rustbm: creative anti_gravitational_explosives
 
 ## Description
 

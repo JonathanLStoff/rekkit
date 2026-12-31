@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature potion_strength
+# blood_rust: feature potion_strength
 
 ## Description
 

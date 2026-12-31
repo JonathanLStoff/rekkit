@@ -7,11 +7,11 @@ priority: normal
 epic: advanced-machines-8
 labels:
 - harness
-- mod:advanced_machines
+- mod:advanced_rustchines
 - step:8
 ---
 
-# advanced_machines: harness centrifuge_extractor
+# advanced_rustchines: harness centrifuge_extractor
 
 ## Description
 

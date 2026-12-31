@@ -1,0 +1,68 @@
+{
+  "id": "crafting_recipes",
+  "name": "Crafting recipes (ink vial, linkbook, notebook, receptacle, lectern, bookstand, desk item, binder)",
+  "java": "RecipesMyst",
+  "version": "0.10.1.00",
+  "recipes": [
+    {"output": "mystcraft:vial", "count": 1, "type": "shapeless", "ingredients": {"minecraft:black_dye": 2, "minecraft:potion": 1}, "gate": "always"},
+    {"output": "mystcraft:linkbook", "count": 1, "type": "shapeless", "ingredients": {"minecraft:book": 1}, "gate": "general.options.crafting.linkbook.enabled"},
+    {"output": "mystcraft:notebook", "count": 1, "type": "shaped", "pattern": ["# #", " # "], "key": {"#": "minecraft:leather"}, "gate": "general.options.crafting.notebook.enabled"},
+    {"output": "mystcraft:receptacle", "count": 1, "type": "shaped", "pattern": ["###", "# #", "###"], "key": {"#": "mystcraft:crystal"}, "gate": "general.options.crafting.receptacle.enabled"},
+    {"output": "mystcraft:lectern", "count": 2, "type": "shaped", "pattern": ["#  ", "##S", "###"], "key": {"#": "#planks", "S": "minecraft:stick"}, "gate": "general.options.crafting.lectern.enabled"},
+    {"output": "mystcraft:bookstand", "count": 1, "type": "shaped", "pattern": ["S S", " # "], "key": {"S": "minecraft:stick", "#": "#planks"}, "gate": "general.options.crafting.bookstand.enabled"},
+    {"output": "mystcraft:writing_desk_item", "count": 1, "type": "shaped", "pattern": ["I F", "###", "# #"], "key": {"I": "minecraft:glass_bottle", "F": "minecraft:feather", "#": "#planks"}, "gate": "general.options.crafting.desk.enabled"},
+    {"output": "mystcraft:bookbinder", "count": 1, "type": "shaped", "pattern": ["III", "###", "# #"], "key": {"I": "minecraft:iron_ingot", "#": "#planks"}, "gate": "general.options.crafting.binder.enabled"}
+  ],
+  "attributes": [
+    "L3: ink vial recipe is always registered",
+    "L3: linkbook, notebook, receptacle, lectern, bookstand, desk and binder recipes register only while their toggle is on",
+    "L3: each recipe has the output count and grid shown in recipes"
+  ],
+  "scenarios": [
+    {"name": "ink vial recipe crafts from two black dye and a potion", "level": 3, "for": ["crafting_recipes"], "covers": ["ink vial recipe is always registered"],
+     "steps": [
+       {"command": "clear @s"},
+       {"command": "setblock 0 1 0 minecraft:crafting_table"},
+       {"wait": 2},
+       {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:black_dye 1"], "at": [0, 1, 0]},
+       {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:black_dye 1"], "at": [0, 1, 0]},
+       {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:potion 1"], "at": [0, 1, 0]},
+       {"wait": 2},
+       {"click_slot": 0},
+       {"wait": 5},
+       {"expect_item": ["mystcraft:vial", "==1"]}
+     ],
+     "partial": "shows the always-on vial recipe only; the grid is placed by item replace, the same way the tool station contracts do"},
+    {"name": "linkbook recipe crafts from a book while its toggle is on", "level": 3, "for": ["crafting_recipes"], "covers": ["linkbook, notebook, receptacle, lectern, bookstand, desk and binder recipes register only while their toggle is on"],
+     "steps": [
+       {"command": "clear @s"},
+       {"command": "setblock 0 1 0 minecraft:crafting_table"},
+       {"wait": 2},
+       {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:book 1"], "at": [0, 1, 0]},
+       {"wait": 2},
+       {"click_slot": 0},
+       {"wait": 5},
+       {"expect_item": ["mystcraft:linkbook", "==1"]}
+     ],
+     "partial": "shows the on state only; the off state needs a config toggle step, which is not in the allowed set"},
+    {"name": "receptacle recipe takes eight crystal blocks in a ring", "level": 3, "for": ["crafting_recipes"], "covers": ["each recipe has the output count and grid shown in recipes"],
+     "steps": [
+       {"command": "clear @s"},
+       {"command": "setblock 0 1 0 minecraft:crafting_table"},
+       {"wait": 2},
+       {"ctl": ["command", "item replace block {x} {y} {z} container.1 with mystcraft:crystal 1"], "at": [0, 1, 0]},
+       {"ctl": ["command", "item replace block {x} {y} {z} container.2 with mystcraft:crystal 1"], "at": [0, 1, 0]},
+       {"ctl": ["command", "item replace block {x} {y} {z} container.3 with mystcraft:crystal 1"], "at": [0, 1, 0]},
+       {"ctl": ["command", "item replace block {x} {y} {z} container.4 with mystcraft:crystal 1"], "at": [0, 1, 0]},
+       {"ctl": ["command", "item replace block {x} {y} {z} container.6 with mystcraft:crystal 1"], "at": [0, 1, 0]},
+       {"ctl": ["command", "item replace block {x} {y} {z} container.7 with mystcraft:crystal 1"], "at": [0, 1, 0]},
+       {"ctl": ["command", "item replace block {x} {y} {z} container.8 with mystcraft:crystal 1"], "at": [0, 1, 0]},
+       {"ctl": ["command", "item replace block {x} {y} {z} container.9 with mystcraft:crystal 1"], "at": [0, 1, 0]},
+       {"wait": 2},
+       {"click_slot": 0},
+       {"wait": 5},
+       {"expect_item": ["mystcraft:receptacle", "==1"]}
+     ],
+     "partial": "checks the ring with the centre empty; the notebook, lectern, bookstand, desk and binder grids are not crafted by any scenario here"}
+  ]
+}

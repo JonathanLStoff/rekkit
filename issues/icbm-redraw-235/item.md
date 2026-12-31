@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: redraw the 235 textures contract-check reports as banned procedural output
+# rustbm: redraw the 235 textures contract-check reports as banned procedural output
 
-The only problem left in make contract-check MOD=icbm; asset-smith's.
+The only problem left in make contract-check MOD=rustbm; asset-smith's.

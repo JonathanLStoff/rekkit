@@ -1,0 +1,46 @@
+{
+  "id": "mystcraft_config",
+  "name": "Config file (options, entity, item, block and villager ids)",
+  "java": "MystConfig",
+  "version": "0.10.1.00",
+  "attributes": [
+    "one config file, read once; keys: options.instability (true), options.renderlabels (false), options.difficultyoverride (empty text), options.providerId (5), options.crafting.<name>.enabled (true)",
+    "entity ids: entity.falling.id 218, entity.book.id 219, entity.meteor.id 217",
+    "item and block ids: item.vial.id 8706, block.unstable.id 1282, block.volcano.id 210",
+    "villager.archivist.id 1210950779",
+    "an absent key keeps its default"
+  ],
+  "defaults": {
+    "options.instability": true,
+    "options.renderlabels": false,
+    "options.difficultyoverride": "",
+    "options.providerId": 5,
+    "villager.archivist.id": 1210950779,
+    "entity.falling.id": 218,
+    "entity.book.id": 219,
+    "entity.meteor.id": 217,
+    "item.vial.id": 8706,
+    "block.unstable.id": 1282,
+    "block.volcano.id": 210
+  },
+  "scenarios": [
+    {
+      "name": "config: a fresh config turns instability on",
+      "level": 3,
+      "for": ["mystcraft_config"],
+      "covers": [
+        "options.instability (true)",
+        "an absent key keeps its default"
+      ],
+      "steps": [
+        {"command": "myst-create 6 66"},
+        {"wait": 10},
+        {"ctl": ["command", "myst-toggleworldinstability false mystcraft:age_6"], "expect": "Age instability in mystcraft:age_6 is now false\\."}
+      ]
+    }
+  ],
+  "not_observable": {
+    "options.renderlabels (false), options.difficultyoverride, options.providerId (5), options.crafting.<name>.enabled": "no command or harness read exposes these values; the crafting toggles are covered by recipe_toggles",
+    "entity ids, item and block ids, villager.archivist.id": "the fixed numeric ids of the old config do not exist in this game version and are not read (planning/classic-bug-policy.md, mystcraft admin commands decision)"
+  }
+}

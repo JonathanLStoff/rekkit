@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: launcher.rs:455 chunks_exact with constant chunk size fails clippy -D warnings
+# rustbm: launcher.rs:455 chunks_exact with constant chunk size fails clippy -D warnings
 
-Blocks make check for icbm; the launcher worker's file, not handheld.rs.
+Blocks make check for rustbm; the launcher worker's file, not handheld.rs.

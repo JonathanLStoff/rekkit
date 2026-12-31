@@ -140,7 +140,7 @@ pub fn tooltip(host: &dyn ClientHost, lines: &mut Vec<(Text, u32)>) {
             .filter_map(|group| std::str::from_utf8(group).ok())
             .collect();
         let line = format!("Items Stored: {}", groups.join(","));
-        lines.push((Text::literal(&line), 0xAA_AAAA));
+        lines.push((Text::literal(&line), 0xFFAA_AAAA));
     }
 }
 

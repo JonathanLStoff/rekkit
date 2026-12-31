@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative stone_knife
+# ferris_weaponry: creative stone_knife
 
 ## Description
 

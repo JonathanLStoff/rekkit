@@ -1,0 +1,201 @@
+{
+  "type": "item",
+  "id": "ironwood_sword",
+  "durability": 512,
+  "sprite": "twilightforest/items.png#113",
+  "max_stack": 1,
+  "scenarios": [
+    {
+      "name": "ironwood_sword has durability 512",
+      "level": 2,
+      "covers": [
+        "durability 512"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:ironwood_sword",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:ironwood_sword"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "select",
+            "twilight_forust:ironwood_sword"
+          ],
+          "save": {
+            "name": "max",
+            "path": "held.max_damage"
+          }
+        },
+        {
+          "expect_value": "$max == 512"
+        }
+      ]
+    },
+    {
+      "name": "ironwood_sword hits 5 more than a bare hand",
+      "level": 2,
+      "covers": [
+        "damage 2"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1b: ironwood_sword is a sword of 4 plus material damage 2, so 6 in total; bare hand 1; difference 5.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,attributes:[{id:\"minecraft:armor\",base:0d}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attack": "minecraft:zombie"
+        },
+        {
+          "command": "data get entity @e[type=minecraft:zombie,limit=1] Health",
+          "save": {
+            "name": "bare",
+            "regex": "([0-9.]+)f"
+          }
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:ironwood_sword",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:ironwood_sword"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,attributes:[{id:\"minecraft:armor\",base:0d}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attack": "minecraft:zombie"
+        },
+        {
+          "command": "data get entity @e[type=minecraft:zombie,limit=1] Health",
+          "save": {
+            "name": "sword",
+            "regex": "([0-9.]+)f"
+          }
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_value": "$bare - $sword == 5"
+        }
+      ]
+    },
+    {
+      "name": "ironwood_sword has Knockback I",
+      "level": 2,
+      "covers": [
+        "Knockback I"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1a/1b and 1c: ironwood_sword is enchanted Knockback I when fresh.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:ironwood_sword",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:ironwood_sword"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand twilight_forust:ironwood_sword[minecraft:enchantments={\"minecraft:knockback\":1}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

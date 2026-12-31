@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative ethereal_slate
+# blood_rust: creative ethereal_slate
 
 ## Description
 

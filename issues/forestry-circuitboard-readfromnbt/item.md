@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: CircuitBoard.readFromNBT discards the default layout (layout stays null, getSocketType then fails)
+# forustry: CircuitBoard.readFromNBT discards the default layout (layout stays null, getSocketType then fails)
 
 CircuitBoard.java readFromNBT calls getDefaultLayout() without assigning it; a board with no or unknown layout keeps layout null.

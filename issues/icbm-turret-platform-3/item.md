@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-5-extract
 ---
 
-# icbm: turret_platform model needs its sprite index
+# rustbm: turret_platform model needs its sprite index
 
 contract has no faces; cl is UniversalElectricity.machine (not in the Sentry decompile), so the bottom/top/side sprites cannot be sliced yet.

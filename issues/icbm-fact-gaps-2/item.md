@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: fact gaps for contract fields
+# rustbm: fact gaps for contract fields
 
 Missing: glass plate bounds (base class BlockPressurePlate not read), proximity GUI xSize/ySize and power side, sulfur and poison powder setMaxStackSize, signal disrupter durability and max joules.

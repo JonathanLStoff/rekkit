@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: decide whether stairs burn (Java has no fire override)
+# forustry: decide whether stairs burn (Java has no fire override)
 
 BlockArbStairs has a fireproof flag but no fire override, so stairs never burn in the Java; the port must choose.

@@ -1,0 +1,198 @@
+{
+  "id": "liquid",
+  "name": "Black Ink (liquid item)",
+  "java": "ItemLiquid",
+  "version": "0.10.1.00",
+  "sprite": "myst/items.png#15",
+  "max_stack": 64,
+  "durability": null,
+  "use": "none in the port: no block or item takes the ink; the writing desk takes the ink vial (writing_desk.json)",
+  "tooltip": "none (default item tooltip)",
+  "tint": {
+    "0": [
+      102,
+      102,
+      102
+    ],
+    "other": [
+      255,
+      255,
+      255
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "liquid: the item is held, and a use in the air neither consumes nor changes it",
+      "level": 2,
+      "covers": [
+        "ink has no use in the port: right-click in the air leaves it in hand"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:liquid 3"
+        },
+        {
+          "hold": "mystcraft:liquid"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:liquid"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mystcraft:liquid 3"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "the original has no right-click effect on ink (spec: Liquid Ink and Ink Vial, planning/mods/mystcraft.md:373-377); ink is used only by the writing desk tank (planning/mods/mystcraft.md:221). The check now needs the full stack of 3 still in hand, so a use that eats or swaps ink fails. Writing-desk ink use is not tested here; it belongs to writing_desk.json."
+    },
+    {
+      "name": "liquid: meta 0 renders dark grey",
+      "level": 2,
+      "covers": [
+        "tinted dark grey for meta 0 and white for other metas"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "empty_hand"
+        },
+        {
+          "command": "give @s mystcraft:liquid[minecraft:damage=0]"
+        },
+        {
+          "hold": "mystcraft:liquid[minecraft:damage=0]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "liquid_meta0"
+        },
+        {
+          "expect_photo": {
+            "name": "liquid_meta0",
+            "region": [
+              0.6,
+              0.55,
+              0.95,
+              0.95
+            ],
+            "min_colors": 3,
+            "mean": {
+              "r": [
+                30,
+                110
+              ],
+              "g": [
+                30,
+                110
+              ],
+              "b": [
+                30,
+                110
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "liquid_meta0_vs_empty",
+            "diff_from": "empty_hand",
+            "region": [
+              0.6,
+              0.55,
+              0.95,
+              0.95
+            ],
+            "min_changed": 1
+          }
+        }
+      ],
+      "partial": "the region and mean ranges are untuned guesses for the held item's render; calibrate from a real photo"
+    },
+    {
+      "name": "liquid: other metas render white",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "empty_hand"
+        },
+        {
+          "command": "give @s mystcraft:liquid[minecraft:damage=1]"
+        },
+        {
+          "hold": "mystcraft:liquid[minecraft:damage=1]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "liquid_meta1"
+        },
+        {
+          "expect_photo": {
+            "name": "liquid_meta1",
+            "region": [
+              0.6,
+              0.55,
+              0.95,
+              0.95
+            ],
+            "min_colors": 3,
+            "mean": {
+              "r": [
+                200,
+                255
+              ],
+              "g": [
+                200,
+                255
+              ],
+              "b": [
+                200,
+                255
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "liquid_meta1_vs_empty",
+            "diff_from": "empty_hand",
+            "region": [
+              0.6,
+              0.55,
+              0.95,
+              0.95
+            ],
+            "min_changed": 1
+          }
+        }
+      ],
+      "partial": "the region and mean ranges are untuned guesses for the held item's render; calibrate from a real photo"
+    }
+  ]
+}

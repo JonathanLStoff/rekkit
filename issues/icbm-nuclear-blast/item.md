@@ -16,7 +16,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# icbm: Nuclear blast (ExYuanZi)
+# rustbm: Nuclear blast (ExYuanZi)
 
 Ray list of about 24000 rays, 501 per tick, per-ray power and block removal, removal list applied at the end, damage 200000 in radius 35. Done: level 3 scenarios for blast_nuclear pass; the crater matches the Java.
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block large_bloodstone_brick
+# blood_rust: block large_bloodstone_brick
 
 ## Description
 

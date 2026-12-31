@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# ccsensors: item obsidian_chip
+# ccrustsensors: item obsidian_chip
 
 ## Description
 

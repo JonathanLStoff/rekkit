@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item signal_disrupter
+# rustbm: assets for item signal_disrupter
 
 ## Description
 

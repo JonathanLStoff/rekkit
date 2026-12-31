@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@blood-magic-input', '@blood-magic-contracts-3', '@blood-magic-contracts-4', '@blood-magic-ritual', '@blood-magic-acts']
 ---
 
-# blood_magic: Output Routing Focus and its variants
+# blood_rust: Output Routing Focus and its variants
 
 Five output focus items (default, moditem, ignore meta, matchnbt, global); consecutive focus stacks form the paradigm (cleared when a non-focus stack follows). Hook in hooks/src/glue/routing.rs. Done: make contract-check clean for these ids and the routing feature.
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative incendiary_grenade
+# rustbm: creative incendiary_grenade
 
 ## Description
 

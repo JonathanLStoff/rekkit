@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature poison_damage
+# rustbm: feature poison_damage
 
 ## Description
 

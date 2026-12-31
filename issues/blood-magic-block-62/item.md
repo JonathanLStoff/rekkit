@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block demon_chest
+# blood_rust: block demon_chest
 
 ## Description
 

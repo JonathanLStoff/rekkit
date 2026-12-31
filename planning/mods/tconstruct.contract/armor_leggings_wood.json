@@ -1,0 +1,90 @@
+{
+  "id": "armor_leggings_wood",
+  "name": "Wood Leggings",
+  "type": "item",
+  "shape": "item",
+  "sprite": "armor/wood_leggings.png",
+  "max_stack": 1,
+  "durability": 30,
+  "scenarios": [
+    {
+      "name": "tconstruct:armor_leggings_wood: protection and durability from its material",
+      "level": 2,
+      "covers": [
+        "protection and durability from its material"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:armor_leggings_wood"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "equip": "tconstruct:armor_leggings_wood",
+          "slot": "legs"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.legs tconstruct:armor_leggings_wood[minecraft:max_damage=30]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:armor_leggings_wood: wears with its texture on each slot",
+      "level": 3,
+      "covers": [
+        "wears with its texture on each slot"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:armor_leggings_wood"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "photo": "a"
+        },
+        {
+          "equip": "tconstruct:armor_leggings_wood",
+          "slot": "legs"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "tconstruct:armor_leggings_wood_worn",
+            "diff_from": "a",
+            "no_magenta": true
+          }
+        }
+      ],
+      "partial": "third-person worn look is a photo diff against the bare-player photo; the perspective switch is not set by this step"
+    }
+  ],
+  "decisions": [
+    "Wood leggings: protection 2 and durability 30 from the wood armour material (vanilla base 11/16/15/13 times factor 2, damage reduction 1/2/2/1)"
+  ]
+}

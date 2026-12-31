@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# ccsensors: Controller methods: arguments, answers and failure texts
+# ccrustsensors: Controller methods: arguments, answers and failure texts
 
 Pure Rust: the 11 methods as one function from (method, arguments, the sensors on the channel) to a list of values. The sensors come through a small trait (name, state, place, module names, probes, range, targets, fields, read), which the reading engine and the module cards of the `other` part fill in; until then a sensor without a module answers `no card in slot`. Exact texts, pair order and key words of 2.3.2; failures are values, never errors. Fix the listed bugs: whole numbers accepted for the range and the ByProbe keys, names of any type, no crash without a module card. The first argument (the sensor's name) is passed on to the module with the rest, as in the original: what the module makes of it is settled by the `other` part. Its own value type stays small and maps one to one on rekkit_hooks::peripheral::Value. Done: the crate builds and clippy is clean.
 

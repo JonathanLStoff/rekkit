@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block environmental_spell_modifier
+# blood_rust: assets for block environmental_spell_modifier
 
 ## Description
 

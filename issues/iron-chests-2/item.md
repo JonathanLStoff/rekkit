@@ -14,7 +14,7 @@ labels:
 beads_id: rk-c0e8
 ---
 
-# iron_chests
+# oxidized_chests
 
 rk-dvv
 

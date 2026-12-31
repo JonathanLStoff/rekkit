@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative virtus
+# blood_rust: creative virtus
 
 ## Description
 

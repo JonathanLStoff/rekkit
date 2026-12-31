@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block mimic_block
+# blood_rust: block mimic_block
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item harvest_goddess_sigil
+# blood_rust: assets for item harvest_goddess_sigil
 
 ## Description
 

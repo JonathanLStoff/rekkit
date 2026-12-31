@@ -3,10 +3,6 @@
 use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 
-/// Units in one MJ of BuildRust's.
-pub const PER_MJ: f32 = 5.0;
-/// Units in one EU of IndustrialCraft's.
-pub const PER_EU: f32 = 2.0;
 /// The controller itself, and sixteen cables.
 const CONTROLLER: f32 = 6.0;
 const CABLES: f32 = 16.0;

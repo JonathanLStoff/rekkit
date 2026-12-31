@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# mods/icbm: cargo fmt --check fails on src/lib.rs (mod order)
+# mods/rustbm: cargo fmt --check fails on src/lib.rs (mod order)
 
 The stop hook runs cargo fmt --check on mods/icbm; src/lib.rs has mod declarations out of order. The builder should run cargo fmt on mods/icbm.

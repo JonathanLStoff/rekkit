@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness spell_conduit
+# blood_rust: harness spell_conduit
 
 ## Description
 

@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# blood_magic: Crafting recipes: demon crystal, plinth, pedestal, demon chest
+# blood_rust: Crafting recipes: demon crystal, plinth, pedestal, demon chest
 
 Write the demon crystal, plinth, pedestal and demon chest recipes from the plain and orb-aware tables. Orb cells use the level in the spec. Done: contract-check clean for the four outputs; the recipe scenario at level 1 passes.
 

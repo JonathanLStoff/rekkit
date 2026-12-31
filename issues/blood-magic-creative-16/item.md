@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative imperfect_ritual_stone
+# blood_rust: creative imperfect_ritual_stone
 
 ## Description
 

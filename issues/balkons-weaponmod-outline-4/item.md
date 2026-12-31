@@ -7,6 +7,6 @@ priority: normal
 epic: balkons-weaponmod-2-2
 ---
 
-# balkons_weaponmod: outline lacks battleaxe attributes
+# ferris_weaponry: outline lacks battleaxe attributes
 
 A hit's damage and push, the sprinting push, armour counting, no drop from stone, the dispenser drop, and what the battleaxe setting turns off have no attribute.

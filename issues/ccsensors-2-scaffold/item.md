@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@ccsensors-1-spec']
 ---
 
-# ccsensors: 2 Scaffold
+# ccrustsensors: 2 Scaffold
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item unattuned_core
+# blood_rust: item unattuned_core
 
 ## Description
 

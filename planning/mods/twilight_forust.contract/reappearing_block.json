@@ -1,0 +1,294 @@
+{
+  "type": "block",
+  "id": "reappearing_block",
+  "facing": "none",
+  "gui": null,
+  "java": "BlockTFTowerDevice meta 0 idle (sprite 144), meta 1 active (sprite 145)",
+  "faces_by_meta": {
+    "0": "twilightforest/terrain.png#144",
+    "1": "twilightforest/terrain.png#145"
+  },
+  "shape": "full",
+  "faces": {
+    "side": "twilightforest/terrain.png#144"
+  },
+  "scenarios": [
+    {
+      "name": "reappearing_block places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:reappearing_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:reappearing_block\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reappearing_block emits light 4",
+      "level": 1,
+      "covers": [
+        "light 4"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:reappearing_block[active=true]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:4,max:4}}}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:reappearing_block: right click makes it active",
+      "level": 3,
+      "covers": [
+        "right click or power activates unless locked within 2 blocks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:reappearing_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[active=true,vanished=false\\]"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:reappearing_block: turns translucent after its timer",
+      "level": 3,
+      "covers": [
+        "after 2 to 6 ticks becomes translucent wall"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:reappearing_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick step 7"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[active=false,vanished=true\\]"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "reappearing block turns translucent 2 to 6 ticks after activation",
+      "level": 1,
+      "covers": [
+        "after 2 to 6 ticks becomes translucent wall"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3.2 (reappearing_block_active): after 2 to 6 ticks becomes the translucent wall.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:reappearing_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[active=true,vanished=false\\]"
+          ]
+        },
+        {
+          "command": "tick step 7"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[active=false,vanished=true\\]"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    }
+  ]
+}

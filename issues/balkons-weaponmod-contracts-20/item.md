@@ -15,9 +15,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Contracts (B): muskets, their parts and reloading
+# ferris_weaponry: Contracts (B): muskets, their parts and reloading
 
-Write balkons_weaponmod.contract_b/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. Write the item's fields (sprite, max_stack, durability, use, held) from the spec too. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. Timings from 'Reloading' with a few ticks of room. The round is still there after the reload and gone after the shot. Spread: several shots at a wall, at once and after 20 ticks. The bullet entity is in musket_bullet.json. reloading.json holds what all five guns share. Done: every outline attribute these ids have as items and features has a scenario at its level.
+Write ferris_weaponry.contract_b/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. Write the item's fields (sprite, max_stack, durability, use, held) from the spec too. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. Timings from 'Reloading' with a few ticks of room. The round is still there after the reload and gone after the shot. Spread: several shots at a wall, at once and after 20 ticks. The bullet entity is in musket_bullet.json. reloading.json holds what all five guns share. Done: every outline attribute these ids have as items and features has a scenario at its level.
 
 Size: ~140k tokens.
 Covers: musket, musket_bayonet, musket_barrel, musket_round, gun_stock, reloading

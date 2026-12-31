@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm a/b: minecart item icon
+# rustbm a/b: minecart item icon
 
-a says icbm/textures/items.png#135; b read that the item sets no sheet, so the original draws the vanilla minecart icon (/gui/items.png#135). Seen on condensed_minecart; check the Java and decide the art
+a says rustbm/textures/items.png#135; b read that the item sets no sheet, so the original draws the vanilla minecart icon (/gui/items.png#135). Seen on condensed_minecart; check the Java and decide the art

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item living_brace
+# blood_rust: item living_brace
 
 ## Description
 

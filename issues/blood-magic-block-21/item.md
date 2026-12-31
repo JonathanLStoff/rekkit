@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block alchemic_chemistry_set
+# blood_rust: block alchemic_chemistry_set
 
 ## Description
 

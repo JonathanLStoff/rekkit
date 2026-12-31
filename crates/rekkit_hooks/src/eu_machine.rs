@@ -104,7 +104,7 @@ pub fn joins(r: &mut dyn Registrar, kind: &BlockEntityTypeKey, takes: Takes, exp
     joins_asking(r, kind, takes, explodes, Buffer::demand);
 }
 
-/// [`joins`] for a machine with its own rule for when it asks for energy (Advanced Machines ask
+/// [`joins`] for a machine with its own rule for when it asks for energy (Advanced Rustchines ask
 /// only while a whole packet still fits).
 pub fn joins_asking(
     r: &mut dyn Registrar,

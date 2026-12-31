@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: ender blast arrival points
+# rustbm: ender blast arrival points
 
 to_end in glue/blast.rs uses fixed points; use the End's platform and the overworld spawn.

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item viridis
+# blood_rust: item viridis
 
 ## Description
 
