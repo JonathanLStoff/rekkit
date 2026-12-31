@@ -190,7 +190,7 @@ A chest, a furnace, a hopper, a jukebox, a note block, a beacon, a brewing stand
 
 - Third person (`RenderPlayerEvent.Pre`, for every player wearing the backpack whose magnet this client knows): the arm tip: standing, from the player's position: x -= 0.45 cos(body yaw), z -= 0.45 sin(body yaw), y += 0.65, then the tip 2.4 blocks along the head yaw (x += 2.4 cos, z += 2.4 sin). Sneaking: y += 0.7 and the tip 2.0 blocks along the head yaw, no body offset. The angles are the body and head yaws in degrees plus 90, in radians, interpolated by the partial tick. Other players (`EntityOtherPlayerMP`): y += 1.62.
 - The line goes from the arm tip to the magnet's top: (magnet x, magnet y + magnet height - 0.1, magnet z), interpolated by the partial tick. Drawn with lines of width 2.0, first a yellow dashed line (stipple 1365), then the two-pass `drawLine`.
-- FPP line (`drawLineFPP`, local owner, first person): from the magnet's top (magnet y + height - 0.05) to a point 1.9 blocks ahead of the player at height 0.6 above the feet, in the yaw + 90 direction.
+- FPP line (`drawLineFPP`, local owner, first person): from the magnet's top (magnet y + height - 0.05) to a point 1.9 blocks ahead of the player 0.6 above the eyes (1.7.10's `posY` of the own player is the eye height), in the yaw + 90 direction.
 - `drawLine` (two passes): black dashed (stipple factor 5, pattern 21845), then yellow dashed (stipple 5, pattern -21846); width 2.0; lighting and textures off during it. The Java draws the third-person line twice (once in the stipple call, once in `drawLine`).
 
 ### Magnet (`EntityMagnetRenderer`, client)
@@ -242,7 +242,7 @@ Where the Java keeps a carried block floating, the port must release it (fix, po
 - Whitelist blocks: 4 classes and 1 identity (cactus).
 - Whitelist entities: 3 classes plus living.
 - Arm: 2 x 2 x 42 box; body 8 x 12 x 8; tower 2 x 24 x 2 (model units, as in the Java).
-- Line: 1.9 blocks ahead at 0.6 height (FPP); 2.4 (standing) or 2.0 (sneaking) blocks from the shoulder (third person); offsets 0.45 back, 0.65 up, 0.7 up when sneaking; +1.62 for other players.
+- Line: 1.9 blocks ahead, 0.6 above the eyes (FPP); 2.4 (standing) or 2.0 (sneaking) blocks from the shoulder (third person); offsets 0.45 back, 0.65 up, 0.7 up when sneaking; +1.62 for other players.
 - Magnet model: 6, 4, 2 wide plates; scale 0.125; drawn at height - 0.4.
 - Carried block: size 0.925; gravity off; air factor 0.98 per tick on each motion; drawn at y + 0.5. Void removal at y < -500.
 - Entity tracking: range 64, update every 1 tick (both magnet entities and the carried block, per `OpenBlocks.java` 345-346).

@@ -86,3 +86,6 @@ func_70903_f setTamed, func_70904_g setSitting, func_70909_n isTamed, func_70902
 - An entity a mod declares has no renderer of its own: draw it as a part of the world (`render_level_stage`, `pipeline_quads`); the client finds them by a synced attachment (`host.query`). A client is told no rotation for it: put yaw and pitch into that attachment (`KEPT` in `eye/golden_eye_entity.rs`).
 - The nearest structure: `find_nearest_structure` answers as `/locate`: it takes the first ring of cells with a find, so a village in the next cell can be nearer than the one it names.
 - In a scenario `tp @s @e[...]` stops the whole run: write `teleport`. `/give` refuses an item with its greatest damage: wear it out or craft it instead.
+- A model on whoever wears an item: `register_entity_render_state_modifiers` puts what the layer needs on the picture, `register_entity_layers` draws it (`crane/draw_backpack.rs`: `sheet`, `find`, `face` also draw textured boxes in the world; `dashes` in `src/crane/draw_line.rs` makes dashes of screen pixels).
+- A block out of the world, chests too: a `minecraft:block_display` that is never saved and follows it (`crane/draw_carried.rs`; any `mounted_block` gets one by itself).
+- In 1.7.10's drawing `posY` of the own player on a client is the height of the eyes, of everyone else the feet.
