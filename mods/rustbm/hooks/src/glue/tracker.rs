@@ -67,9 +67,10 @@ impl ItemPart for Tracker {
 
     fn tooltip(&self, _: &dyn ClientHost, event: &mut TooltipEvent<'_>) {
         if let Some(Tag::String(name)) = custom_data(event.stack).get(&NAME.into()) {
-            event
-                .lines
-                .push((Text::literal(format!("Tracking: {}", name.to_string_lossy())), GREY));
+            event.lines.push((
+                Text::literal(format!("Tracking: {}", name.to_string_lossy())),
+                GREY,
+            ));
         }
     }
 }
@@ -177,11 +178,7 @@ pub fn player_tick(host: &mut dyn ServerHost, player: u128) {
         .ok()
         .and_then(|id| game.host.entity(id));
     let Some(entity) = entity else {
-<<<<<<< HEAD
         if owed > 0 || data.contains_key(&NEEDLE.into()) || data.contains_key(&NAME.into()) {
-=======
-        if owed > 0 || data.contains_key(&NEEDLE.into()) {
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
             settle(&mut game, &mut stack, data, left, player);
         }
         return;
@@ -217,10 +214,7 @@ pub fn player_tick(host: &mut dyn ServerHost, player: u128) {
 fn settle(game: &mut Game, stack: &mut ItemStack, mut data: Compound, left: f64, player: u128) {
     machine::set_joules(&mut data, left.max(0.0));
     data.remove(&NEEDLE.into());
-<<<<<<< HEAD
     data.remove(&NAME.into());
-=======
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
     set_pending(player, 0);
     store(game, stack, data, Some(Compound::default()));
 }
@@ -228,7 +222,10 @@ fn settle(game: &mut Game, stack: &mut ItemStack, mut data: Compound, left: f64,
 fn store(game: &mut Game, stack: &mut ItemStack, data: Compound, lodestone: Option<Compound>) {
     let mut patch = Compound::default();
     if !data.contains_key(&NEEDLE.into()) {
-        patch.insert(format!("!{LODESTONE}").as_str().into(), Tag::Compound(Compound::default()));
+        patch.insert(
+            format!("!{LODESTONE}").as_str().into(),
+            Tag::Compound(Compound::default()),
+        );
     }
     patch.insert(CUSTOM_DATA.into(), Tag::Compound(data));
     if let Some(lodestone) = lodestone {

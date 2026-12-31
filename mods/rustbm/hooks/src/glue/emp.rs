@@ -1,9 +1,3 @@
-<<<<<<< HEAD
-=======
-use rustbm::blasts::Source;
-use rustbm::emp::{DEFAULT_RADIUS, RADIUS_MAX, blasts, capacity, full};
-use rustbm::explosive::{Stage, What};
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 use mod_api::*;
 use rekkit_hooks::page::{LABEL, Page};
 use rekkit_hooks::{Entity, Game};

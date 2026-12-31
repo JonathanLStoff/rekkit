@@ -28,4 +28,12 @@ A mod reaches a full release only through its **11 Own art** story (deferred unt
 3. Commit (run `make version-sync` first: it moves the version past main's). The person pushes; the workflow publishes a full release.
 4. Once per mod, a person lists it at [playhorizon.dev/mods/submit](https://playhorizon.dev/mods/submit) with this repository, its page and the key in `minisign.pub`. A Horizon reviewer reads it before it is published.
 
+## Credit on Horizon
+
+`scripts/publish_registry_pr.py` holds a new or update PR until all of this is on record:
+
+- **The right to publish**, one of: the original in `scripts/mod_license.py` (name, authors, licence, link), checked against its repository; `permission_url` and `original_url` in `rekkit-release.json`; or `"clean_room": true` there, only when nobody used the original's code (decompiled too) or art.
+- **The credit**: the page links the original (added from `mod_license.py` when missing, on updates too). A ported mod ships the licence text as `LICENSE.txt` and the original's copyright lines in `NOTICE`; both go into the `.hmod`.
+- **The build proof** for this version in `planning/mod-meta/<id>/build-proof.txt`.
+
 Until then, test builds live on the repository's GitHub releases page as pre-releases.

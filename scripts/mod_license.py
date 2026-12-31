@@ -2,15 +2,9 @@
 """Canonical open-source vs permission-required classification for Rekkit mods.
 
 Open-source mods use their upstream open-source textures (with attribution and
-<<<<<<< HEAD
 license compliance) and do NOT get redrawn or emailed for
 permission. Permission-required (ARR / ND / unlicensed) mods go through the
 greenlight flow: human test -> greenlight -> art check -> new screenshots
-=======
-license compliance) and do NOT get retextured with rd-flow-64 or emailed for
-permission. Permission-required (ARR / ND / unlicensed) mods go through the
-greenlight flow: human test -> greenlight -> rd-flow-64 assets -> new screenshots
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 -> clean standalone repo & release -> permission email.
 """
 from __future__ import annotations
@@ -62,14 +56,14 @@ OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
         "authors": "cpw and CompactSolars contributors",
         "license": "GPL-3.0-only",
         "url": "https://github.com/cpw/compactsolars",
-        "license_url": "https://github.com/cpw/compactsolars/blob/master/LICENSE",
+        "license_url": "https://www.gnu.org/licenses/gpl-3.0.html",
     },
     "oxidized_chests": {
         "orig_name": "IronChests",
         "authors": "cpw and IronChests contributors",
         "license": "GPL-3.0-only",
         "url": "https://github.com/cpw/ironchest",
-        "license_url": "https://github.com/cpw/ironchest/blob/master/LICENSE",
+        "license_url": "https://www.gnu.org/licenses/gpl-3.0.html",
     },
     "computerrust": {
         "orig_name": "CC: Tweaked / ComputerCraft",
@@ -151,7 +145,7 @@ OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
     "mariculture": {
         "orig_name": "Mariculture",
         "authors": "joshiejack",
-        "license": "LGPL-3.0-or-later",
+        "license": "MIT",
         "url": "https://github.com/joshiejack/Mariculture",
         "license_url": "https://github.com/joshiejack/Mariculture",
     },
@@ -172,7 +166,7 @@ OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
     "refined_rustlocation": {
         "orig_name": "Refined Relocation",
         "authors": "Dynious and BlayTheNinth",
-        "license": "MIT",
+        "license": "LGPL-3.0-only",
         "url": "https://github.com/Dynious/RefinedRelocation",
         "license_url": "https://github.com/Dynious/RefinedRelocation",
     },
@@ -186,7 +180,7 @@ OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
     "rustinses": {
         "orig_name": "Bagginses",
         "authors": "lorddusk and Gigabit101",
-        "license": "MIT",
+        "license": "LGPL-3.0-only",
         "url": "https://github.com/lorddusk/Bagginses",
         "license_url": "https://github.com/lorddusk/Bagginses",
     },
@@ -207,14 +201,14 @@ OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
     "solar_rustflux": {
         "orig_name": "Solar Flux",
         "authors": "Nauktis",
-        "license": "MIT",
+        "license": "GPL-3.0-only",
         "url": "https://github.com/Nauktis/SolarFlux",
         "license_url": "https://github.com/Nauktis/SolarFlux",
     },
     "rf_rustmill": {
         "orig_name": "RF Windmill",
         "authors": "PiePenguin",
-        "license": "MIT",
+        "license": "GPL-3.0-only",
         "url": "https://github.com/PiePenguin1995/RFWindmill",
         "license_url": "https://github.com/PiePenguin1995/RFWindmill",
     },
@@ -245,6 +239,14 @@ OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
         "license": "LGPL-2.1-only",
         "url": "https://github.com/Mineshopper/carpentersblocks",
         "license_url": "https://github.com/Mineshopper/carpentersblocks",
+    },
+    "rustybiomes_xl": {
+        "orig_name": "ExtrabiomesXL",
+        "authors": "ScottKillen, MisterFiber and the ExtrabiomesXL Team",
+        "license": "CC-BY-SA-3.0",
+        "port_license": "GPL-3.0-only",
+        "url": "https://github.com/ExtrabiomesXL/ExtrabiomesXL",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
     },
     "special_rustai": {
         "orig_name": "Special AI",
@@ -300,6 +302,21 @@ def upstream_info(mod_id: str) -> dict[str, str] | None:
         return OPEN_SOURCE_UPSTREAMS[mid]
     cid = canonical_mod_id(mid)
     return OPEN_SOURCE_UPSTREAMS.get(cid)
+
+
+def port_license(mod_id: str, default: str = "MIT") -> str:
+    """The licence the port is listed under: the original's, unless its record names another."""
+    info = upstream_info(mod_id)
+    return (info.get("port_license") or info["license"]) if info else default
+
+
+def with_credit(mod_id: str, description: str) -> str:
+    """`description`, naming and linking the original when it does not yet."""
+    info = upstream_info(mod_id)
+    if not info or info["url"].lower() in description.lower():
+        return description
+    return (f"{description.rstrip()}\n\n## Original mod\n- [{info['orig_name']}]({info['url']}) by {info['authors']}, "
+            f"under [{info['license']}]({info['license_url']}).")
 
 
 def is_open_source(mod_id: str) -> bool:

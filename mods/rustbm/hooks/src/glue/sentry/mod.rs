@@ -4,10 +4,6 @@ pub(super) mod railgun;
 mod screens;
 mod turret;
 
-<<<<<<< HEAD
-=======
-use rustbm::sentry::turret::NBT_HEALTH;
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 use mod_api::{Compound, Registrar, Tag};
 use rustbm::sentry::turret::NBT_HEALTH;
 

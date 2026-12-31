@@ -1,22 +1,13 @@
 use super::blast;
 use super::protection;
-<<<<<<< HEAD
-=======
-use rustbm::blasts::Source;
-use rustbm::explosive::{Facing, Kind, What, blast_fuse};
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 use mod_api::*;
 use rekkit_hooks::Game;
 use rustbm::blasts::Source;
 use rustbm::explosive::{Facing, Kind, What, blast_fuse};
 use std::sync::Mutex;
 
-<<<<<<< HEAD
 pub(super) const TNT: &str = "minecraft:tnt";
 const TELL_EVERY: i16 = 20;
-=======
-const TNT: &str = "minecraft:tnt";
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 const NAMESPACE: &str = "rustbm:";
 const KIND_TAG: &str = "icbm_kind:";
 const FACING_TAG: &str = "icbm_facing:";
