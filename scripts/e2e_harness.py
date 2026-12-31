@@ -1708,7 +1708,11 @@ class OpenWorld:
             raise StepFailed(f"relog: no tick rate in {clock[:200]!r}")
         if self.ask("state").get("screen") != "playing":
             self.ask("close")  # Escape would only close the open menu
-        self.ask("key", "escape", "tap")
+        self.ctl.pausing = True  # run_part.py keeps every other Escape from pausing the game
+        try:
+            self.ask("key", "escape", "tap")
+        finally:
+            self.ctl.pausing = False
         self.screen("paused", 15, "after Escape")
         if self.ask("status").get("renderer"):
             self.ask("click", "save-and-quit-to-title")

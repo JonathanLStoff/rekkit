@@ -288,7 +288,7 @@ def strict(self, *words, timeout=120):
         words = tuple("--headless" if w == "--offscreen" else w for w in words)
     tick_command(self, words)
     # Escape with no screen open brings up the pause menu, and a paused single-player game stops ticking.
-    if [str(w).lower() for w in words[:2]] == ["key", "escape"] and call(self, "screen", timeout=60)[1].get("screen") == "playing":
+    if [str(w).lower() for w in words[:2]] == ["key", "escape"] and not getattr(self, "pausing", False) and call(self, "screen", timeout=60)[1].get("screen") == "playing":
         return 0, {"ok": True, "skipped": "no screen open"}
     if a.headless and words[0] == "screenshot":
         return 0, {"ok": True, "skipped": "headless"}
