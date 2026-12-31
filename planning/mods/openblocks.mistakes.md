@@ -401,3 +401,7 @@ Outline and grouping: Opus. Simple items: one Haiku writer. Ordinary blocks: two
 - 5 new trials pass, 27 older ones pass again; the can and icon trials fail on the old build, as they should. It found one more icon (projector) a quarter off.
 - One failed run by a badly chosen measuring spot of its own.
 - The wrong wording stood in the contract, the attribute and the outline; the lead corrected all of them.
+
+### Found by the user while playing, 2026-12-31
+- The info book's page of the fan has no picture (also auto anvil, sprinkler, vacuum hopper): the page draws the placed block's model, which is empty where a renderer draws the block. Made by the info book's coding agent (Opus). Neither its trials nor six reviews saw it: nobody had looked at every page.
+- The showcase world held the golden egg, which wrecked it (tooling, `scripts/play.py`; the egg itself does what the original does).
