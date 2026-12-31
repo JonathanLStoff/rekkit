@@ -29,11 +29,17 @@
 //! - Pure code takes the value as a parameter, so that its tests choose it; the hook reads it.
 //! - In a test nothing is loaded, so `settings()` gives the defaults.
 //!
+//! The switches for single blocks and items, `blocks/<name>` and `items/<name>`, are
+//! `settings().switches`, see [`super::switches`]. They are `Live`; recipes, loot and creative tabs follow
+//! when the game reads them again.
+//!
 //! In a scenario the step is `{"settings": {"dropblock.searchDistance": 5}}`, the original's names.
 
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use toml::{Table, Value};
+
+use super::switches::{heading, Switches, SWITCHES};
 
 /// The mod whose file this is.
 pub const MOD_ID: &str = "openblocks";
@@ -79,6 +85,7 @@ macro_rules! settings {
         #[derive(Clone, Debug, Default, PartialEq)]
         pub struct Settings {
             $(pub $category: $Category,)*
+            pub switches: Switches,
         }
 
         $(
@@ -97,13 +104,21 @@ macro_rules! settings {
         /// Every key, in the order of the file.
         pub fn keys() -> Vec<Key> {
             let defaults = Settings::default();
-            vec![$($(Key {
+            let mut keys = vec![$($(Key {
                 category: stringify!($category),
                 name: $key,
                 applies: Applies::$applies,
                 default: format!("{:?}", defaults.$category.$field),
                 comment: $comment,
-            },)*)*]
+            },)*)*];
+            keys.extend(SWITCHES.iter().map(|switch| Key {
+                category: switch.category,
+                name: switch.name,
+                applies: Applies::Live,
+                default: "true".to_owned(),
+                comment: "",
+            }));
+            keys
         }
 
         impl Settings {
@@ -140,6 +155,8 @@ macro_rules! settings {
                         }
                     }
                 })*)*
+                settings.switches =
+                    Switches::read(|switch| file.take::<bool>(switch.category, switch.name));
                 settings.keep_known_formulas(&mut file.problems);
                 (settings, file.finish())
             }
@@ -274,7 +291,7 @@ settings! {
         Restart last_stand_enchantment_id "lastStandEnchantmentId": i32 = 212,
             "Id of last stand enchantment Without effect here: an enchantment has a name instead.";
         Live flim_flam_enchantment_id "flimFlamEnchantmentId": i32 = 213,
-            "Id of flim flam enchantment An enchantment has a name instead: here this only turns bad luck and its pranks off, at 0 or below.";
+            "Id of flim flam enchantment An enchantment has a name instead: here this only turns bad luck, its pranks and the recipes of its books off, at 0 or below.";
         Live explosive_enchant_grief "explosiveEnchantGrief": bool = true,
             "Explosive enchant can break blocks at level 3";
         Live last_stand_formula "lastStandFormula": String = LAST_STAND_FORMULA.to_owned(),
@@ -465,7 +482,11 @@ pub fn default_text() -> String {
     for key in keys() {
         if key.category != category {
             category = key.category;
-            text += &format!("\n[{category}]\n");
+            text += "\n";
+            for line in heading(category).lines() {
+                text += &format!("# {line}\n");
+            }
+            text += &format!("[{category}]\n");
         }
         for line in key.comment.lines() {
             text += &format!("# {line}\n");
@@ -717,12 +738,16 @@ mod tests {
     #[test]
     fn every_key_of_the_table_has_its_default() {
         assert_eq!(TABLE.len(), 86 + 2);
+        let switches = SWITCHES.map(|one| (format!("{}.{}", one.category, one.name), "true"));
         let mut keys: BTreeMap<String, String> = keys()
             .into_iter()
             .map(|key| (format!("{}.{}", key.category, key.name), key.default))
             .collect();
-        for (name, default) in TABLE {
-            assert_eq!(keys.remove(*name).as_deref(), Some(*default), "{name}");
+        let table = TABLE
+            .iter()
+            .map(|(name, default)| (name.to_string(), *default));
+        for (name, default) in table.chain(switches) {
+            assert_eq!(keys.remove(&name).as_deref(), Some(default), "{name}");
         }
         assert!(keys.is_empty(), "not in the table: {keys:?}");
     }
@@ -797,6 +822,24 @@ fanForce = 1
             assert_eq!(settings, Settings::default(), "{line}");
             assert_eq!(problems.len(), 1, "{line}: {problems:?}");
         }
+    }
+
+    #[test]
+    fn a_switch_is_on_unless_the_file_says_off() {
+        let (settings, problems) = read("[blocks]\ngrave = false\n[items]\ncursor = false\n");
+        assert_eq!(problems, [""; 0]);
+        assert!(!settings.switches.has("openblocks:grave"));
+        assert!(!settings.switches.has("openblocks:cursor"));
+        assert!(settings.switches.has("openblocks:trophy"));
+        for wrong in ["grave = 0", "grave = \"false\"", "noSuchBlock = false"] {
+            let (settings, problems) = read(&format!("[blocks]\n{wrong}\n"));
+            assert_eq!(settings, Settings::default(), "{wrong}");
+            assert_eq!(problems.len(), 1, "{wrong}: {problems:?}");
+        }
+        // The original has no switch for it.
+        let (settings, problems) = read("[items]\ngeneric = false\n");
+        assert_eq!(settings, Settings::default());
+        assert_eq!(problems, ["there is no setting items.generic"]);
     }
 
     #[test]

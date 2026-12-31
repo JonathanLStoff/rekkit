@@ -2,12 +2,16 @@
 //! the grid is the items' own `crafting_remainder`.
 
 use mod_api::*;
+use ox::base::config::settings;
 use ox::imaginary::mixing::{self, mix};
 use ox::imaginary::recipes::{Cell, Glasses, glasses};
 
 use super::block_entity::IMAGINARY;
 use super::eraser::{ERASER, Erasing};
 use super::item::{made, read};
+
+const PENCIL_GLASSES: &str = "openblocks:pencil_glasses";
+const CRAYON_GLASSES: &str = "openblocks:crayon_glasses";
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     let mixing = Mixing {
@@ -16,8 +20,8 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     let glasses = GlassesRecipe {
         drawing: mixing.drawing,
         paper: r.item_key("minecraft:paper"),
-        pencil: r.item_key("openblocks:pencil_glasses"),
-        crayon: r.item_key("openblocks:crayon_glasses"),
+        pencil: r.item_key(PENCIL_GLASSES),
+        crayon: r.item_key(CRAYON_GLASSES),
     };
     let erasing = Erasing {
         eraser: r.item_key(ERASER),
@@ -70,9 +74,15 @@ impl GlassesRecipe {
                 uses: held.uses,
             })
         });
+        let settings = settings();
         match glasses(cells)? {
-            Glasses::Pencil => ItemStack::new(self.pencil, 1),
-            Glasses::Crayon(colour) => super::glasses::coloured(self.crayon, colour),
+            Glasses::Pencil if settings.switches.has(PENCIL_GLASSES) => {
+                ItemStack::new(self.pencil, 1)
+            }
+            Glasses::Crayon(colour) if settings.switches.has(CRAYON_GLASSES) => {
+                super::glasses::coloured(self.crayon, colour)
+            }
+            _ => None,
         }
     }
 }

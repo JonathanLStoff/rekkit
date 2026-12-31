@@ -83,6 +83,7 @@ impl mod_api::Hooks for OpenBlocks {
         gadgets::devnull_screen::register(r, ctx);
         gadgets::info_book::register(r, ctx);
         gadgets::info_book_join::register(r, ctx);
+        gadgets::info_book_picture::register(r, ctx);
         gadgets::info_book_screen::register(r, ctx);
         gadgets::pedometer::register(r, ctx);
         gadgets::pedometer_tracker::register(r, ctx);
@@ -906,6 +907,10 @@ impl mod_api::Hooks for OpenBlocks {
         crane::draw_backpack::render_level_stage(host, event);
         crane::draw_line::render_level_stage(host, event);
         egg::golden_egg_draw::render_level_stage(host, event);
+    }
+
+    fn data_pack_files(&self, _: &mut dyn ServerHost, event: &mut DataPackFilesEvent<'_>) {
+        base::switches::data_pack_files(event);
     }
 
     fn loot_table_load(&self, _: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>) {

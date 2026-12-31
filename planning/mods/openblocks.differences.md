@@ -37,7 +37,8 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 - Sprinkler: a reload keeps counter, tank, flags; bone meal shows the game's sparkle; as water it moistens farmland up to 4 blocks away, hardens lava, is not washed away; it does not grow sugar cane, count as being in water, fill an empty bucket, let sand fall in or spread water sideways; particle setting "decreased" drops every 3rd tick (original 5th); drop texture is ours.
 
 ## Gadgets, world, decorations
-- Pointer: main hand only, stores the dimension as id.
+-- Info book: blocks on their pages are shaded; the original draws them without shades, which leaves a canvas a plain white spot. Items are drawn as in the original.
+ Pointer: main hand only, stores the dimension as id.
 - Sonic glasses: icons last about a second each; player and creeper heads are our drawings; the mapping sound to icon is ours.
 - Sky block: the item has the colour of the fog, as `ItemSkyBlock#func_82790_a` asks. Unsure: 1.7.10 may have painted over it, so that players saw a grey block; a look at a real 1.7.10 game settles it (to undo: `tints` in `items/sky.json`).
 - Donation station: the button is always disabled. `/ob_inventory` and `/luck` show the engine's usage texts.
@@ -87,6 +88,16 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 - A carried block with no free cell around it, let go in lava or fire, takes the place of the lava or fire (the original drops it to burn). A button or plate lifted while pressed comes up again. Double slabs, snow layers and candle cakes drop as all their parts.
 - Golden eye: rests 20 ticks between learn and throw; a structure more than 16 chunks away can be passed over for a farther one; two eyes with a pearl craft nothing (the original swallows one); `/give` refuses damage 100.
 - Golden egg and Mini Me: a lifted block that falls out of the world returns to its place; protected land is not lifted; only the base skin layer is drawn; skins only from players in the player list; built on the engine's wolf.
+
+## Switched-off blocks and items
+
+- A block or item switched off (`blocks.<name>`, `items.<name>`) stays registered: what stands or is carried works on, `/give` and `/setblock` know it. The original does not register it, so it vanishes from the world.
+- These switches are live: graves, trophies and the info book at once; recipes, loot and creative tabs at the next `/reload` or world open. The original reads them at the start.
+- With `blocks.elevator` off rotating elevators still lift; the original's stop too.
+- With the thing off, the paint mixer makes no can of milk, the drawing table no stencil, an empty map no height map.
+- The creative tab keeps its flag icon with `blocks.flag` off; the original shows a sponge. `blocks.canvasglass` has no visible effect.
+- `flimFlamEnchantmentId` of 0 or less also removes the recipes of its four books, as in the original.
+- A recipe of another mod that names a switched-off item as one of several choices is removed as a whole.
 
 ## Unsure or tiny
 - How blocks and the hang glider lie in the hand, and which side an icon shows, is reckoned from the original's code and from memory of Forge, not compared with a running 1.7.10. By the same reckoning the grave, target and other blocks with a drawing of their own would be held at another angle, and the drawing table and XP bottler would show their backs in a slot; ours show the front (`openblocks-other-blocks`). A mob trophy's slot may have shown the mob from behind.

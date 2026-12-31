@@ -12,7 +12,7 @@ pub enum Kind {
 pub struct Documented {
     pub kind: Kind,
     pub name: &'static str,
-    video: Option<&'static str>,
+    pub video: Option<&'static str>,
 }
 
 const fn block(name: &'static str) -> Documented {
@@ -83,18 +83,6 @@ impl Documented {
         format!("openblocks:{}", self.name)
     }
 
-    /// The sprite of an item's picture.
-    pub fn sprite(&self) -> String {
-        let file = match self.name {
-            "crane_control" => "manipulator_idle",
-            "paint_brush" => "paintbrush",
-            "sleeping_bag" => "sleepingbag",
-            "slimalyzer" => "slimeoff",
-            name => name,
-        };
-        format!("openblocks:item/{file}")
-    }
-
     /// The lang key of its name, which is its page's title.
     pub fn title(&self) -> String {
         let kind = match self.kind {
@@ -108,19 +96,27 @@ impl Documented {
         format!("{}.description", self.title())
     }
 
-    /// Where its video is.
-    pub fn video(&self) -> Option<String> {
+    /// Where its video is for a game in `language`, a code as `en_us`.
+    pub fn video_in(&self, language: &str) -> Option<String> {
         let kind = match self.kind {
             Kind::Block => "tile",
             Kind::Item => "item",
         };
+        let language = country_large(language);
         self.video
-            .map(|name| format!("{VIDEOS}/tutorial.openblocks.{kind}.{name}"))
+            .map(|name| format!("{VIDEOS}/{language}/tutorial.openblocks.{kind}.{name}"))
     }
 }
 
-/// The game tells a mod no language, so every link is the English one.
-const VIDEOS: &str = "https://videos.openmods.info/en_US";
+const VIDEOS: &str = "https://videos.openmods.info";
+
+/// The original's game wrote a language as `en_US`, today's as `en_us`.
+fn country_large(language: &str) -> String {
+    match language.split_once('_') {
+        Some((language, country)) => format!("{language}_{}", country.to_uppercase()),
+        None => language.to_owned(),
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -137,19 +133,6 @@ mod tests {
     }
 
     #[test]
-    fn every_item_has_its_picture() {
-        let items = concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/content/assets/openblocks/textures/item"
-        );
-        for one in DOCUMENTED.iter().filter(|one| one.kind == Kind::Item) {
-            let file = one.sprite().replace("openblocks:item/", "");
-            let path = std::path::Path::new(items).join(file + ".png");
-            assert!(path.is_file(), "{}", path.display());
-        }
-    }
-
-    #[test]
     fn a_name_stands_once() {
         let mut ids: Vec<_> = DOCUMENTED.iter().map(Documented::id).collect();
         ids.sort();
@@ -158,15 +141,15 @@ mod tests {
     }
 
     #[test]
-    fn videos_keep_their_first_names() {
-        let video = |name| {
+    fn videos_keep_their_first_names_and_follow_the_language() {
+        let video = |name, language| {
             let one = DOCUMENTED.iter().find(|one| one.name == name);
-            one.and_then(Documented::video)
+            one.and_then(|one| one.video_in(language))
         };
         let brush = "https://videos.openmods.info/en_US/tutorial.openblocks.item.paintbrush";
-        assert_eq!(video("paint_brush").as_deref(), Some(brush));
-        let tank = "https://videos.openmods.info/en_US/tutorial.openblocks.tile.tank";
-        assert_eq!(video("tank").as_deref(), Some(tank));
-        assert_eq!(video("fan"), None);
+        assert_eq!(video("paint_brush", "en_us").as_deref(), Some(brush));
+        let tank = "https://videos.openmods.info/de_DE/tutorial.openblocks.tile.tank";
+        assert_eq!(video("tank", "de_de").as_deref(), Some(tank));
+        assert_eq!(video("fan", "en_us"), None);
     }
 }

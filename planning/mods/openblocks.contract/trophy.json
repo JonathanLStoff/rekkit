@@ -3946,6 +3946,96 @@
           "command": "gamemode creative"
         }
       ]
+    },
+    {
+      "name": "trophies off: a killed cow leaves none however high the chance",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "settings": {
+            "trophy.trophyDropChance": 1000000.0,
+            "blocks.trophy": false
+          }
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{Tags:[\"vic\"],NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=cow,tag=vic,limit=1] 1000 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"openblocks:trophy\"}}]"
+          ],
+          "expect": "failed"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "settings": {
+            "trophy.trophyDropChance": 1000000.0,
+            "blocks.trophy": true
+          }
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{Tags:[\"vic\"],NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=cow,tag=vic,limit=1] 1000 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"openblocks:trophy\"}}]"
+          ],
+          "expect": "[Cc]ount: 1\\b"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "settings": null
+        }
+      ]
     }
   ]
 }

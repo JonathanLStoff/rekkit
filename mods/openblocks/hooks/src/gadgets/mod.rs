@@ -7,6 +7,7 @@ pub mod devnull;
 pub mod devnull_screen;
 pub mod info_book;
 pub mod info_book_join;
+pub mod info_book_picture;
 pub mod info_book_screen;
 pub mod pedometer;
 pub mod pedometer_tracker;

@@ -1,6 +1,7 @@
 //! The empty map and the height map as items: their numbers, their scale, and what they tell.
 
 use mod_api::*;
+use ox::base::config::settings;
 use ox::maps::items::{EMPTY_MAP, HEIGHT_MAP, SCALE, map_id, map_lines, scale_line};
 use ox::maps::record::{self, State};
 
@@ -72,7 +73,7 @@ pub fn upgrade(host: &dyn ServerHost, stack: &ItemStack) -> Option<ItemStack> {
             let id = id_of(stack);
             (data::get(host, id) != State::Invalid).then(|| stack.clone())
         }
-        EMPTY_MAP => {
+        EMPTY_MAP if settings().switches.has(HEIGHT_MAP) => {
             let key = host.item_key(&Identifier::parse(HEIGHT_MAP).ok()?)?;
             let id = data::create(host, scale_of(stack))?;
             let mut map = ItemStack::new(key, 1)?;

@@ -387,7 +387,9 @@ fn pour(host: &mut dyn ServerHost, click: &BlockClick<'_>, stack: &ItemStack) ->
         return true;
     };
     let bucket = game.host.fluid_bucket(fluid);
-    let Some(bucket) = bucket.map(|item| item.id(&*game.host)) else {
+    let bucket = bucket.map(|item| item.id(&*game.host));
+    // One that is switched off is no bucket for the fluid.
+    let Some(bucket) = bucket.filter(|id| settings().switches.has(id)) else {
         return true;
     };
     with_column(&mut game, click.pos, |tanks| {

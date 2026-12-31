@@ -75,6 +75,11 @@ pub fn player_death_message(event: &PlayerDeathMessageEvent<'_>) {
 pub fn living_drops(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Option<()> {
     let uuid = event.player?;
     let cause = with_causes(|causes| causes.remove(&uuid));
+    let settings = config::settings();
+    if !settings.switches.has(GRAVE) {
+        log::debug!("graves are switched off, none for {uuid:032x}");
+        return None;
+    }
     let player = host.player(uuid)?;
     let level = player.level(&*host)?;
     let at = player.entity().position(&*host)?;
@@ -84,7 +89,7 @@ pub fn living_drops(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>)
         cancelled: event.cancelled,
         keep_inventory: matches!(keeps, Ok(GameRuleValue::Bool(true))),
         spawn_graves: game_rules::spawn_graves(&*host),
-        needs_grave: config::settings().graves.requires_grave_in_inv,
+        needs_grave: settings.graves.requires_grave_in_inv,
         is_creative: player.is_creative(&*host) == Some(true),
     };
     let load = match plan(death, event.drops, |drop| take_grave(&*host, drop)) {

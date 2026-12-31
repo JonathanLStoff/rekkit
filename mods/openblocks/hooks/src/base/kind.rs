@@ -4,7 +4,7 @@
 use mod_api::*;
 use ox::base::kind;
 
-const COMPONENT: &str = "minecraft:custom_model_data";
+pub const COMPONENT: &str = "minecraft:custom_model_data";
 
 /// The kind of a stack; 0 for a plain one.
 pub fn of(stack: &ItemStack) -> u32 {

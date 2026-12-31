@@ -2,7 +2,7 @@
 
 use mod_api::*;
 
-const BOOK: &str = "openblocks:info_book";
+pub const BOOK: &str = "openblocks:info_book";
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     let book = r.item_key(BOOK);

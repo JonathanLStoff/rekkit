@@ -26,8 +26,8 @@ impl Refusal {
         match self {
             Self::Ground => Some("openblocks.misc.oh_no_ground"),
             Self::NoSky => None,
-            Self::Day => Some("openblocks.misc.sleeping_bag.no_sleep"),
-            Self::Monsters => Some("openblocks.misc.sleeping_bag.not_safe"),
+            Self::Day => Some("block.minecraft.bed.no_sleep"),
+            Self::Monsters => Some("block.minecraft.bed.not_safe"),
         }
     }
 }

@@ -67,7 +67,11 @@ pub fn edit_creative_mode_tab_contents(
     host: &dyn Host,
     event: &mut EditCreativeModeTabContentsEvent<'_>,
 ) {
-    if event.tab.to_string() != SEARCH_TAB || !settings().tanks.display_all_fluids {
+    let settings = settings();
+    if event.tab.to_string() != SEARCH_TAB
+        || !settings.tanks.display_all_fluids
+        || !settings.switches.has(TANK)
+    {
         return;
     }
     let tank = Identifier::parse(TANK)

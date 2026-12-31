@@ -4,6 +4,7 @@
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
+use ox::base::config::settings;
 use ox::base::facing::towards_player;
 use ox::paint::drawing_table::{UNPREPARED, drawn};
 use ox::paint::drawing_table_screen::{
@@ -13,7 +14,7 @@ use ox::paint::layers::Stencil;
 use ox::redstone::bigbutton_screen::slot_frame;
 
 use super::buttons::Buttons;
-use super::canvas::stencil_stack;
+use super::canvas::{STENCIL, stencil_stack};
 use crate::base::panel::Panel;
 use crate::world::acts::no_screen_when_sneaking;
 
@@ -151,6 +152,9 @@ impl BlockEntityPart for Table {
     }
 
     fn menu_button(&self, host: &mut dyn ServerHost, event: &mut MenuButtonEvent<'_>) {
+        if !settings().switches.has(STENCIL) {
+            return;
+        }
         let Some(place) = event.entity.items.first_mut() else {
             return;
         };

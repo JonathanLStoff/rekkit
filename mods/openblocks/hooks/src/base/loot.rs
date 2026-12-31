@@ -2,22 +2,29 @@
 
 use mod_api::serde_json::{Value, json};
 use mod_api::*;
-use ox::base::config::{Loot, settings};
+use ox::base::config::{Settings, settings};
 use ox::base::loot::{Chest, Thing, WEIGHT};
 
 use crate::decor::donation_station::STATION;
 use crate::gadgets::sound_events::SONIC_GLASSES;
+use crate::imaginary::block_entity::IMAGINARY;
+use crate::paint::canvas::STENCIL;
 use crate::paint::{paint_brush, stencil};
 
 const TECHNICOLOR_GLASSES: &str = "openblocks:technicolor_glasses";
 
-fn is_on(thing: Thing, loot: &Loot) -> bool {
+/// Whether the loot is wanted and the thing itself is not switched off.
+fn is_on(thing: Thing, settings: &Settings) -> bool {
+    let Settings { loot, switches, .. } = settings;
     match thing {
-        Thing::DonationStation => loot.donation_station,
-        Thing::SonicGlasses => loot.sonic_glasses,
-        Thing::TechnicolorGlasses => loot.technicolor_glasses,
-        Thing::PaintBrush => loot.paint_brush,
-        Thing::Stencil => loot.stencil,
+        Thing::DonationStation => loot.donation_station && switches.has(STATION),
+        Thing::SonicGlasses => loot.sonic_glasses && switches.has(SONIC_GLASSES),
+        // The original asks for the crayons too.
+        Thing::TechnicolorGlasses => {
+            loot.technicolor_glasses && switches.has(TECHNICOLOR_GLASSES) && switches.has(IMAGINARY)
+        }
+        Thing::PaintBrush => loot.paint_brush && switches.has(paint_brush::BRUSH),
+        Thing::Stencil => loot.stencil && switches.has(STENCIL),
     }
 }
 
@@ -40,7 +47,7 @@ pub fn loot_table_load(event: &mut LootTableLoadEvent<'_>) {
     let settings = settings();
     let things: Vec<_> = Thing::ALL
         .into_iter()
-        .filter(|&thing| thing.is_in(chest) && is_on(thing, &settings.loot))
+        .filter(|&thing| thing.is_in(chest) && is_on(thing, &settings))
         .map(entries)
         .map(|entries| (WEIGHT * entries.len() as u32, entries))
         .collect();

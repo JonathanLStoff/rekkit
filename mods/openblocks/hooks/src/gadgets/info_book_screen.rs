@@ -5,14 +5,15 @@ use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
-use ox::base::config::MOD_ID;
-use ox::gadgets::info_book::{DOCUMENTED, Documented, Kind};
+use ox::base::config::{MOD_ID, settings};
+use ox::gadgets::info_book::{DOCUMENTED, Documented};
 use ox::gadgets::info_book_screen::{
-    ARROW, CELL, Click, Font, GRID, LEAN, Line, PAGES, PAPER, PICTURE, Page, SIZE, TURN, TURNING,
-    TURNING_SIZE, arrows, cell, click, ingredient, key, numbers, pages, pointed, runs, shown,
-    turned, turned_picture,
+    ARROW, CELL, Click, Font, GRID, Line, PAGES, PAPER, PICTURE, Page, SIZE, TURNING, arrows, cell,
+    click, ingredient, key, numbers, pages, pointed, runs, shown, turned,
 };
 use rekkit_hooks::page::LABEL;
+
+use super::info_book_picture;
 
 const SHEET: &str = "openblocks:gui/book";
 const IMAGE: &str = "openblocks:gui/bookimage";
@@ -102,8 +103,11 @@ pub fn screen_mouse_button_pressed_pre(
         Some(Click::Folder) => {
             host.open_folder(ClientFolder::Data);
         }
-        Some(Click::Watch(url)) => {
-            host.open_url(&url);
+        Some(Click::Watch(one)) => {
+            let language = host.client_session().client_language().unwrap_or_default();
+            if let Some(url) = one.video_in(&language) {
+                host.open_url(&url);
+            }
         }
         None => {}
     }
@@ -149,8 +153,14 @@ fn origin([x, y, w, h]: [f32; 4]) -> [f32; 2] {
 
 impl Book {
     fn new(host: &dyn ClientHost) -> Self {
+        // What is switched off has no page.
+        let settings = settings();
         let has = |one: &Documented| {
-            let item = host.item_key(&Identifier::parse(&one.id()).ok()?)?;
+            let id = one.id();
+            if !settings.switches.has(&id) {
+                return None;
+            }
+            let item = host.item_key(&Identifier::parse(&id).ok()?)?;
             Some((one.name, ItemStack::of(item)))
         };
         let stacks: HashMap<_, _> = DOCUMENTED.iter().filter_map(has).collect();
@@ -321,7 +331,8 @@ impl Screen<'_> {
                     }
                 }
                 if let Some(stack) = book.stacks.get(one.name) {
-                    self.turning(draw, *one, stack, self.at(within(TURNING)));
+                    let at = self.at(within(TURNING));
+                    info_book_picture::draw(self.host, draw, stack, at, self.ticks);
                 }
             }
             _ => {}
@@ -331,48 +342,6 @@ impl Screen<'_> {
     /// Which of the items a cell takes it shows now.
     fn turn_of(&self, n: usize, taken: &[ItemStack]) -> usize {
         shown(self.ticks as i64, n, taken.len())
-    }
-
-    fn turning(
-        &self,
-        draw: &mut dyn DrawContext,
-        one: Documented,
-        stack: &ItemStack,
-        at: [f32; 2],
-    ) {
-        let angle = (self.ticks * f64::from(TURN) % 360.0) as f32;
-        let [x, y] = at;
-        let drawn = match one.kind {
-            Kind::Block => self.block(draw, one, at, angle).is_some(),
-            Kind::Item => {
-                let sprite = one.sprite();
-                let uv = [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0]];
-                turned_picture(angle).all(|corners| {
-                    let corners = corners.map(|[dx, dy]| [x + dx, y + dy]);
-                    draw.sprite_quad(&sprite, corners, uv, None)
-                })
-            }
-        };
-        if !drawn {
-            let half = TURNING_SIZE / 2.0;
-            draw.item_stack(stack, [x - half, y - half], TURNING_SIZE);
-        }
-    }
-
-    fn block(
-        &self,
-        draw: &mut dyn DrawContext,
-        one: Documented,
-        [x, y]: [f32; 2],
-        angle: f32,
-    ) -> Option<()> {
-        let block = self.host.block_key(&one.id())?;
-        let state = BlockState::of(&self.host.block_states(), block, &[]).ok()?;
-        // Room for a cube seen from its edge, from corner to corner.
-        let rect = [x - 30.0, y - 30.0, x + 30.0, y + 30.0];
-        let view = SceneView::new([0.5; 3], angle, LEAN, TURNING_SIZE);
-        let scene = Scene::new(vec![SceneBlock::new([0; 3], state, None)]);
-        draw.draw_scene(rect, &scene, view).ok()
     }
 
     fn tooltip(&self, book: &Book, page: &Page, mouse: [f32; 2]) -> Option<String> {

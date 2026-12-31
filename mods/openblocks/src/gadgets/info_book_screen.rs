@@ -23,8 +23,6 @@ pub const TURNING_SIZE: f32 = 30.0;
 pub const TURN: f32 = 1.8;
 /// How far its top leans towards the reader, in degrees.
 pub const LEAN: f32 = 20.0;
-/// An item is as thick as one of its pixels, drawn as this many pictures one behind the other.
-const LAYERS: u8 = 5;
 /// The ticks for which a cell of the grid shows one of the items it takes.
 pub const SHOWN: i64 = 21;
 /// The picture on the first page.
@@ -94,7 +92,8 @@ pub enum Click {
     Turn(usize),
     /// Open the folder of the saved inventories.
     Folder,
-    Watch(String),
+    /// Show its video.
+    Watch(Documented),
 }
 
 /// A line of text with its place and scale.
@@ -285,22 +284,6 @@ pub fn shown(time: i64, n: usize, kinds: usize) -> usize {
     mixed as usize % kinds.max(1)
 }
 
-/// The corners of an item's picture turned by `angle` degrees, from its middle: top left, bottom
-/// left, bottom right, top right. The furthest layer comes first and the nearest last.
-pub fn turned_picture(angle: f32) -> impl Iterator<Item = [[f32; 2]; 4]> {
-    let (sin, cos) = angle.to_radians().sin_cos();
-    let (down, up) = LEAN.to_radians().sin_cos();
-    let corner = move |x: f32, y: f32, z: f32| {
-        let (x, z) = (x * cos + z * sin, z * cos - x * sin);
-        [x * TURNING_SIZE, (z * down - y * up) * TURNING_SIZE]
-    };
-    (0..LAYERS).map(move |layer| {
-        let deep = (f32::from(layer) / f32::from(LAYERS - 1) - 0.5) / 16.0;
-        let z = if cos < 0.0 { -deep } else { deep };
-        [(-0.5, 0.5), (-0.5, -0.5), (0.5, -0.5), (0.5, 0.5)].map(|(x, y)| corner(x, y, z))
-    })
-}
-
 impl Page {
     /// The places a click does something at.
     pub fn buttons(&self) -> Vec<([f32; 4], Click)> {
@@ -322,13 +305,7 @@ impl Page {
                 some.map(|(n, &(_, page))| (place(n), Click::Turn(page)))
                     .collect()
             }
-            Page::Thing(one) => {
-                let video = one.video();
-                video
-                    .map(|at| (BUTTON, Click::Watch(at)))
-                    .into_iter()
-                    .collect()
-            }
+            Page::Thing(one) if one.video.is_some() => vec![(BUTTON, Click::Watch(*one))],
             _ => Vec::new(),
         }
     }
@@ -337,7 +314,7 @@ impl Page {
     pub fn button(&self) -> Option<(Part, &'static str)> {
         let (from, key) = match self {
             Page::Text { folder: true, .. } => (FOLDER, "openblocks.gui.save_folder"),
-            Page::Thing(one) if one.video().is_some() => (WATCH, "openblocks.gui.watch_video"),
+            Page::Thing(one) if one.video.is_some() => (WATCH, "openblocks.gui.watch_video"),
             _ => return None,
         };
         Some((Part::new([BUTTON[0], BUTTON[1]], from), key))
@@ -483,26 +460,60 @@ impl Block {
     }
 }
 
-/// Breaks at the line ends and at spaces. The style codes that hold at a break hold on after it.
+/// The lines of a text, broken as the original's font does (`listFormattedStringToWidth`). The
+/// style codes that hold at a break hold on after it.
 fn wrap(text: &str, most: f32, width: &dyn Fn(&str) -> f32) -> Vec<String> {
     let mut lines = Vec::new();
-    let mut style = String::new();
-    for paragraph in text.split('\n') {
-        let mut line = style.clone();
-        let mut begun = false;
-        for word in paragraph.split_inclusive(' ') {
-            if begun && measure(&format!("{line}{}", word.trim_end()), width) > most {
-                style = held(&line);
-                lines.push(line.trim_end().to_owned());
-                line.clone_from(&style);
-            }
-            line.push_str(word);
-            begun = true;
-        }
-        style = held(&line);
-        lines.push(line.trim_end().to_owned());
+    let mut rest = text.to_owned();
+    while !rest.is_empty() {
+        let (line, after) = rest.split_at(fitting(&rest, most, width));
+        let next = after.strip_prefix([' ', '\n']).unwrap_or(after);
+        let next = if after.is_empty() {
+            String::new()
+        } else {
+            held(line) + next
+        };
+        lines.push(line.to_owned());
+        rest = next;
     }
     lines
+}
+
+/// Where the first line of `text` ends: at a line end, else at the last space before it is wider
+/// than `most`, else at the letter that is too much. One letter always fits.
+fn fitting(text: &str, most: f32, width: &dyn Fn(&str) -> f32) -> usize {
+    let (mut wide, mut bold) = (0.0, false);
+    let (mut space, mut begun) = (None, false);
+    let mut letters = text.char_indices();
+    while let Some((at, letter)) = letters.next() {
+        match letter {
+            '\n' => return at,
+            '§' => {
+                bold = bolder(
+                    bold,
+                    letters.next().map(|(_, code)| code.to_ascii_lowercase()),
+                );
+                continue;
+            }
+            ' ' => space = Some(at),
+            _ => {}
+        }
+        wide += width(letter.encode_utf8(&mut [0; 4])) + f32::from(u8::from(bold));
+        if wide > most && begun {
+            return space.unwrap_or(at);
+        }
+        begun = true;
+    }
+    text.len()
+}
+
+/// Whether letters are bold after a style code; a colour ends it too.
+fn bolder(bold: bool, code: Option<char>) -> bool {
+    match code {
+        Some('l') => true,
+        Some('0'..='9' | 'a'..='f' | 'r') => false,
+        _ => bold,
+    }
 }
 
 /// The style codes of a text, small, each with what is written in it.
@@ -521,11 +532,7 @@ pub fn measure(text: &str, width: &dyn Fn(&str) -> f32) -> f32 {
     let mut bold = false;
     let mut wide = 0.0;
     for (code, part) in runs(text) {
-        bold = match code {
-            Some('l') => true,
-            Some('0'..='9' | 'a'..='f' | 'r') => false,
-            _ => bold,
-        };
+        bold = bolder(bold, code);
         let more = if bold { part.chars().count() } else { 0 };
         wide += width(part) + more as f32;
     }
@@ -660,6 +667,13 @@ mod tests {
         let at = book.iter().position(folder).unwrap();
         let place = [PAGES[at % 2][0] + 12.0, 150.0];
         assert_eq!(click(&book, at & !1, place), Some(Click::Folder));
+        let filmed = |page: &Page| matches!(page, Page::Thing(one) if one.video.is_some());
+        let at = book.iter().position(filmed).unwrap();
+        let place = [PAGES[at % 2][0] + 12.0, 150.0];
+        let Page::Thing(one) = book[at] else {
+            panic!("{:?}", book[at]);
+        };
+        assert_eq!(click(&book, at & !1, place), Some(Click::Watch(one)));
     }
 
     #[test]
@@ -700,6 +714,30 @@ mod tests {
     }
 
     #[test]
+    fn a_text_without_spaces_breaks_between_its_letters() {
+        let lines = wrap("这本书很长很长", 18.0, &width);
+        assert_eq!(lines, ["这本书", "很长很", "长"]);
+        // At a space where the line has one, however early.
+        assert_eq!(wrap("a bcdef", 24.0, &width), ["a", "bcde", "f"]);
+        // The space itself may be what is too much.
+        assert_eq!(wrap("abcd ef", 24.0, &width), ["abcd", "ef"]);
+        assert_eq!(wrap("ab  c", 16.0, &width), ["ab ", "c"]);
+    }
+
+    #[test]
+    fn colours_and_styles_go_on_in_the_next_line() {
+        let lines = wrap("§4§o这本书§r很长", 12.0, &width);
+        assert_eq!(lines, ["§4§o这本", "§4§o书§r很", "长"]);
+        assert_eq!(wrap("§l这本", 13.0, &width), ["§l这", "§l本"]);
+    }
+
+    #[test]
+    fn a_line_with_room_for_no_letter_takes_one() {
+        assert_eq!(wrap("§l这本", 2.0, &width), ["§l这", "§l本"]);
+        assert_eq!(wrap("", 2.0, &width), [""; 0]);
+    }
+
+    #[test]
     fn every_page_stays_in_the_book() {
         let book = pages(&all(), [true; 3]);
         for page in &book {
@@ -707,23 +745,6 @@ mod tests {
                 assert!(line.at[0] >= 0.0 && line.at[1] < SIZE[1] - 15.0, "{line:?}");
             }
         }
-    }
-
-    #[test]
-    fn a_picture_turns_about_its_middle() {
-        let wide = |angle: f32| {
-            let [left, .., right] = turned_picture(angle).last().unwrap();
-            right[0] - left[0]
-        };
-        assert!((wide(0.0) - 30.0).abs() < 0.01);
-        assert!(wide(90.0).abs() < 0.01);
-        assert!((wide(180.0) + 30.0).abs() < 0.01);
-        // Seen from the side it is as wide as one pixel of it.
-        let layers: Vec<_> = turned_picture(90.0).map(|corners| corners[0][0]).collect();
-        assert!((layers[4] - layers[0]).abs() > 1.8);
-        // The nearest is the lowest of them: its top leans forward.
-        let tops: Vec<_> = turned_picture(180.0).map(|corners| corners[0][1]).collect();
-        assert!(tops.is_sorted());
     }
 
     #[test]
@@ -739,7 +760,7 @@ mod tests {
         let at = |wide: f32| {
             let font = Font {
                 say: &|key| key.to_owned(),
-                width: &|text| if text.is_empty() { 0.0 } else { wide },
+                width: &|text| text.chars().count() as f32 * wide / 11.0,
             };
             let lines = Page::Section("Miscellanea").lines(&font);
             assert_eq!(lines.len(), 1);

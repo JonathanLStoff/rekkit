@@ -7,13 +7,17 @@ use ox::gadgets::info_book_join::{SAVED, gives};
 pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
 
 pub fn player_logged_in(host: &mut dyn ServerHost, player: u128) -> Option<()> {
+    let settings = settings();
+    if !settings.switches.has(super::info_book::BOOK) {
+        return None;
+    }
     let player = host.player(player)?;
     let [kept, ours, flag] = SAVED;
     let mut data = player.persistent_data(&*host)?;
     let mut outer = inner(&data, kept);
     let mut own = inner(&outer, ours);
     let had = matches!(own.get(&flag.into()), Some(&Tag::Byte(had)) if had != 0);
-    if !gives(settings().features.info_book, had) {
+    if !gives(settings.features.info_book, had) {
         return None;
     }
     let book = super::info_book::stack(&*host)?;

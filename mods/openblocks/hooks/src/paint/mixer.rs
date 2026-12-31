@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
+use ox::base::config::settings;
 use ox::base::facing::towards_player;
 use ox::decor::donation_station::turn;
 use ox::paint::mixer::{Held, Ink, MODEL, Mixer, PAINT_SLOT, SLOTS, TEXTURE, can, mark};
@@ -92,7 +93,8 @@ fn held(host: &dyn Host, stack: Option<&ItemStack>) -> Option<Held> {
     let stack = stack?;
     match stack.item().id(host).as_ref() {
         CAN => Some(Held::Can(colour_of(stack).unwrap_or(0))),
-        MILK => Some(Held::Milk),
+        // Milk becomes a new can: none while cans are switched off.
+        MILK if settings().switches.has(CAN) => Some(Held::Milk),
         _ => None,
     }
 }
