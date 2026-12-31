@@ -233,10 +233,10 @@ impl mod_api::Hooks for OpenBlocks {
 
     fn register_commands(&self, _: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
         death::command::register_commands(event);
+        enchant::commands::register_commands(event);
     }
 
     fn run_mod_command(
-        enchant::commands::register_commands(event);
         &self,
         host: &mut dyn ServerHost,
         event: &mut RunModCommandEvent<'_>,
@@ -274,9 +274,6 @@ impl mod_api::Hooks for OpenBlocks {
         enchant::last_stand::living_damage_pre(level, event);
     }
 
-    fn living_jump_power(&self, context: &dyn LoopContext, event: &mut LivingJumpPowerEvent<'_>) {
-        enchant::explosive::living_jump_power(context, event);
-    }
     fn living_damage_post(
         &self,
         level: &mut dyn LevelRandomHost,
@@ -305,6 +302,9 @@ impl mod_api::Hooks for OpenBlocks {
         enchant::pranks::items::menu_closed(event.player);
     }
 
+    fn living_jump_power(&self, context: &dyn LoopContext, event: &mut LivingJumpPowerEvent<'_>) {
+        enchant::explosive::living_jump_power(context, event);
+    }
 
     fn living_jump_velocity(
         &self,
@@ -318,11 +318,11 @@ impl mod_api::Hooks for OpenBlocks {
         if let Some(player) = host.player(event.player) {
             enchant::last_stand::settle(host, player);
             enchant::explosive::left(player.entity().id());
+            enchant::luck::left(player.entity().id());
         }
     }
 
     fn player_death_message(
-            enchant::luck::left(player.entity().id());
         &self,
         _: &mut dyn ServerHost,
         event: &mut PlayerDeathMessageEvent<'_>,
@@ -336,14 +336,14 @@ impl mod_api::Hooks for OpenBlocks {
         death::store::server_stopped();
         enchant::explosive::server_stopped();
         enchant::last_stand::server_stopped();
+        enchant::luck::server_stopped();
+        enchant::pranks::items::server_stopped();
         simple::later::stopped();
         gadgets::cursor::stopped();
         imaginary::targeting::server_stopped();
         gadgets::devnull::stopped();
         glider::entity::server_stopped();
         guide::builder::server_stopped();
-        enchant::luck::server_stopped();
-        enchant::pranks::items::server_stopped();
         machines::sprinkler::server_stopped();
         world::acts::stopped();
         world::cannon::server_stopped();
@@ -395,6 +395,7 @@ impl mod_api::Hooks for OpenBlocks {
         enchant::explosive::player_tick_pre(&mut host, event.player);
         if let HostSide::Server(host) = &mut host {
             enchant::last_stand::player_tick_pre(&mut **host, event.player);
+            enchant::luck::player_tick_pre(&mut **host, event.player);
             imaginary::glasses::player_tick_pre(&mut **host, event.player);
             imaginary::targeting::player_tick_pre(&mut **host, event.player);
             sleep::sleeping_bag::player_tick_pre(&mut **host, event.player);
@@ -414,7 +415,6 @@ impl mod_api::Hooks for OpenBlocks {
         imaginary::targeting::chunk_sent(event);
     }
 
-            enchant::luck::player_tick_pre(&mut **host, event.player);
     fn left_click_block(&self, host: &mut dyn ServerHost, event: &mut LeftClickBlockEvent) -> Flow {
         imaginary::targeting::left_click_block(host, event)
     }
