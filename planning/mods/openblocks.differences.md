@@ -12,6 +12,7 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 - Two settings of our own: `guide.maxHalfAxis` (64), `golden_eye.structures`.
 - The machines save tank, sides and flags. The big button's time left is saved.
 - 23 blocks turn and mirror with a structure block; directions kept in block data do not (flag and fan angle, cannon aim, projector rotation, canvas paint per side; `openblocks-directions-kept`). A turned guide's top points only up, north or west; mirrored, one direction is wrong.
+- The formulas in the settings (trophy drop chance, Last Stand) are known only in their default form; any other text is read as the default.
 - Creative tab: glass canvas and height map are hidden from the search too. The flag is listed once, as in the original.
 - Key B stops the engine's emote wheel where it drops a brick.
 
@@ -32,6 +33,7 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 ## Gadgets, world, decorations
 - Pointer: main hand only, stores the dimension as id.
 - Sonic glasses: icons last about a second each; player and creeper heads are our drawings; the mapping sound to icon is ours.
+- Sky block: the item has the colour of the fog, as `ItemSkyBlock#func_82790_a` asks. Unsure: 1.7.10 may have painted over it, so that players saw a grey block; a look at a real 1.7.10 game settles it (to undo: `tints` in `items/sky.json`).
 - Donation station: the button is always disabled. `/ob_inventory` and `/luck` show the engine's usage texts.
 - Trophies are drawn with the game's own mob models; the enderman's pearl starts 0.9 above the floor; the mooshroom's grows nothing on lit stone.
 - Flying item: onEntityItemUpdate and the expire event are left out.

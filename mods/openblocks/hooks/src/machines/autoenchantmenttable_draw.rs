@@ -11,9 +11,8 @@ use rekkit_hooks::model_box::{ModelBox, Quad, block_box};
 use super::autoenchantmenttable::{lets_through, shelf};
 use super::vacuumhopper::chance;
 
-/// In the world the game's own sprites go by their name without its `minecraft:`.
-const BOOK: &str = "entity/enchantment/enchanting_table_book";
-const BOOK_ON_SCREEN: &str = "minecraft:entity/enchantment/enchanting_table_book";
+/// The game's own book, by the name `atlases/blocks.json` gives it.
+const BOOK: &str = "openblocks:mob/enchanting_table_book";
 const TOP: &str = "openblocks:block/autoenchantmenttable_top";
 const BOTTOM: &str = "openblocks:block/autoenchantmenttable_bottom";
 const SIDE: &str = "openblocks:block/autoenchantmenttable";
@@ -95,11 +94,7 @@ pub fn faces(pos: Option<[i32; 3]>) -> Vec<(&'static str, Quad)> {
         .into_iter()
         .zip(block_box([0.0; 3], [1.0, 0.75, 1.0]));
     table
-        .chain(
-            book_faces(&pose)
-                .into_iter()
-                .map(|face| (BOOK_ON_SCREEN, face)),
-        )
+        .chain(book_faces(&pose).into_iter().map(|face| (BOOK, face)))
         .collect()
 }
 

@@ -1,7 +1,9 @@
 //! The sky block in the world. `sky_draw` draws the active one; a block model draws the other.
 
+use std::sync::atomic::{AtomicU32, Ordering};
+
 use mod_api::*;
-use ox::decor::sky::{DELAY, Sky};
+use ox::decor::sky::{DELAY, Sky, fog_tint};
 use rekkit_hooks::game::Game;
 
 pub const SKY: &str = "openblocks:sky";
@@ -18,6 +20,27 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     let entity = r.block_entity_type("sky").blocks(&["sky"]).build();
     if let Err(error) = r.block_entity_part(&entity, SkyBlock) {
         log::error!("{SKY}: {error:?}");
+    }
+}
+
+const TINT: &str = "openblocks:fog";
+/// The colour of the fog in this window's last picture (`RenderUtils.FogColorUpdater`).
+static FOG: AtomicU32 = AtomicU32::new(0xFF00_0000);
+
+pub fn register_item_tint_sources(event: &mut RegisterItemTintSourcesEvent<'_>) {
+    event.sources.push(TINT.into());
+}
+
+/// The colour as every other mod left it, as the original's listener is the last one asked.
+pub fn render_fog(event: &RenderFogEvent<'_>) {
+    let [red, green, blue, _] = event.fog.color;
+    FOG.store(fog_tint([red, green, blue]), Ordering::Relaxed);
+}
+
+/// Both kinds of the item (`ItemSkyBlock.getColorFromItemStack`).
+pub fn item_tint_source(event: &mut ItemTintSourceEvent<'_>) {
+    if event.source == TINT {
+        event.color = FOG.load(Ordering::Relaxed);
     }
 }
 

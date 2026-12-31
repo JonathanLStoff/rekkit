@@ -14,6 +14,8 @@ pub const GROUND: f32 = 1.501;
 #[derive(Clone, Copy, Debug)]
 pub struct Layer {
     pub model: &'static str,
+    /// The game's texture. One that an item shows too is in the atlas of blocks, which every mod
+    /// shares: `atlases/blocks.json` puts it there under a name of ours, `openblocks:mob/...`.
     pub sprite: &'static str,
     /// Eyes, which are bright in the dark.
     pub glows: bool,
@@ -167,84 +169,84 @@ pub fn mob(kind: Trophy) -> Mob {
         Mob { layers, ..PLAIN }
     }
     match kind {
-        Trophy::Wolf => plain(const { &[layer("minecraft:wolf#main", "entity/wolf/wolf")] }),
-        Trophy::Chicken => plain(const { &[layer("minecraft:chicken#main", "entity/chicken/chicken_temperate")] }),
-        Trophy::Cow => plain(const { &[layer("minecraft:cow#main", "entity/cow/cow_temperate")] }),
-        Trophy::Creeper => plain(const { &[layer("minecraft:creeper#main", "entity/creeper/creeper")] }),
+        Trophy::Wolf => plain(const { &[layer("minecraft:wolf#main", "openblocks:mob/wolf")] }),
+        Trophy::Chicken => plain(const { &[layer("minecraft:chicken#main", "openblocks:mob/chicken_temperate")] }),
+        Trophy::Cow => plain(const { &[layer("minecraft:cow#main", "openblocks:mob/cow_temperate")] }),
+        Trophy::Creeper => plain(const { &[layer("minecraft:creeper#main", "openblocks:mob/creeper")] }),
         Trophy::Skeleton => Mob {
             poses: REACHING,
-            ..plain(const { &[layer("minecraft:skeleton#main", "entity/skeleton/skeleton")] })
+            ..plain(const { &[layer("minecraft:skeleton#main", "openblocks:mob/skeleton")] })
         },
         Trophy::PigZombie => Mob {
             poses: REACHING,
-            ..plain(const { &[layer("minecraft:zombified_piglin#main", "entity/piglin/zombified_piglin")] })
+            ..plain(const { &[layer("minecraft:zombified_piglin#main", "openblocks:mob/zombified_piglin")] })
         },
         // Today's model hangs lower than the original's, whose ears just clear the stand.
         Trophy::Bat => Mob {
             poses: RESTING,
             lift: 0.31,
-            ..plain(const { &[layer("minecraft:bat#main", "entity/bat/bat")] })
+            ..plain(const { &[layer("minecraft:bat#main", "openblocks:mob/bat")] })
         },
         Trophy::Zombie => Mob {
             poses: REACHING,
-            ..plain(const { &[layer("minecraft:zombie#main", "entity/zombie/zombie")] })
+            ..plain(const { &[layer("minecraft:zombie#main", "openblocks:mob/zombie")] })
         },
-        Trophy::Witch => plain(const { &[layer("minecraft:witch#main", "entity/witch/witch")] }),
+        Trophy::Witch => plain(const { &[layer("minecraft:witch#main", "openblocks:mob/witch")] }),
         // The original's farmer wore the brown robe, which is today's villager of the plains.
         Trophy::Villager => plain(const { &[
-            layer("minecraft:villager#main", "entity/villager/villager"),
-            layer("minecraft:villager#main", "entity/villager/type/plains"),
+            layer("minecraft:villager#main", "openblocks:mob/villager"),
+            layer("minecraft:villager#main", "openblocks:mob/villager_plains"),
         ] }),
         // A tamed one, which its renderer makes smaller.
         Trophy::Ozelot => Mob {
             size: 0.8,
-            ..plain(const { &[layer("minecraft:ocelot#main", "entity/cat/ocelot")] })
+            ..plain(const { &[layer("minecraft:ocelot#main", "openblocks:mob/ocelot")] })
         },
         Trophy::Sheep => plain(const { &[
-            layer("minecraft:sheep#main", "entity/sheep/sheep"),
-            layer("minecraft:sheep#wool", "entity/sheep/sheep_wool"),
+            layer("minecraft:sheep#main", "openblocks:mob/sheep"),
+            layer("minecraft:sheep#wool", "openblocks:mob/sheep_wool"),
         ] }),
-        Trophy::Blaze => plain(const { &[layer("minecraft:blaze#main", "entity/blaze/blaze")] }),
-        Trophy::Silverfish => plain(const { &[layer("minecraft:silverfish#main", "entity/silverfish/silverfish")] }),
+        Trophy::Blaze => plain(const { &[layer("minecraft:blaze#main", "openblocks:mob/blaze")] }),
+        Trophy::Silverfish => plain(const { &[layer("minecraft:silverfish#main", "openblocks:mob/silverfish")] }),
         Trophy::Spider => plain(const { &[
-            layer("minecraft:spider#main", "entity/spider/spider"),
+            layer("minecraft:spider#main", "openblocks:mob/spider"),
             eyes("minecraft:spider#main", "entity/spider/spider_eyes"),
         ] }),
         Trophy::CaveSpider => plain(const { &[
-            layer("minecraft:cave_spider#main", "entity/spider/cave_spider"),
+            layer("minecraft:cave_spider#main", "openblocks:mob/cave_spider"),
             eyes("minecraft:cave_spider#main", "entity/spider/spider_eyes"),
         ] }),
         Trophy::Slime => Mob {
-            clear: Some(layer("minecraft:slime#outer", "entity/slime/slime")),
-            ..plain(const { &[layer("minecraft:slime#main", "entity/slime/slime")] })
+            clear: Some(layer("minecraft:slime#outer", "openblocks:mob/slime")),
+            ..plain(const { &[layer("minecraft:slime#main", "openblocks:mob/slime")] })
         },
         Trophy::Ghast => Mob {
             poses: TENTACLES,
-            ..plain(const { &[layer("minecraft:ghast#main", "entity/ghast/ghast")] })
+            ..plain(const { &[layer("minecraft:ghast#main", "openblocks:mob/ghast")] })
         },
         Trophy::Enderman => Mob {
             poses: HANGING,
             ..plain(const { &[
-                layer("minecraft:enderman#main", "entity/enderman/enderman"),
+                layer("minecraft:enderman#main", "openblocks:mob/enderman"),
                 eyes("minecraft:enderman#main", "entity/enderman/enderman_eyes"),
             ] })
         },
-        Trophy::LavaSlime => plain(const { &[layer("minecraft:magma_cube#main", "entity/slime/magmacube")] }),
+        Trophy::LavaSlime => plain(const { &[layer("minecraft:magma_cube#main", "openblocks:mob/magmacube")] }),
         // `SquidRenderer` turns it about a point half a block up and sets it 1.2 lower.
         Trophy::Squid => Mob {
             lift: -0.7,
-            ..plain(const { &[layer("minecraft:squid#main", "entity/squid/squid")] })
+            ..plain(const { &[layer("minecraft:squid#main", "openblocks:mob/squid")] })
         },
         Trophy::MushroomCow => Mob {
             worn: MUSHROOMS,
-            ..plain(const { &[layer("minecraft:mooshroom#main", "entity/cow/mooshroom_red")] })
+            ..plain(const { &[layer("minecraft:mooshroom#main", "openblocks:mob/mooshroom_red")] })
         },
-        Trophy::VillagerGolem => plain(const { &[layer("minecraft:iron_golem#main", "entity/iron_golem/iron_golem")] }),
+        Trophy::VillagerGolem => plain(const { &[layer("minecraft:iron_golem#main", "openblocks:mob/iron_golem")] }),
         Trophy::SnowMan => Mob {
             worn: PUMPKIN,
-            ..plain(const { &[layer("minecraft:snow_golem#main", "entity/snow_golem/snow_golem")] })
+            ..plain(const { &[layer("minecraft:snow_golem#main", "openblocks:mob/snow_golem")] })
         },
-        Trophy::Pig => plain(const { &[layer("minecraft:pig#main", "entity/pig/pig_temperate")] }),
+        Trophy::Pig => plain(const { &[layer("minecraft:pig#main", "openblocks:mob/pig_temperate")] }),
     }
 }
 
@@ -259,6 +261,26 @@ mod tests {
             assert_eq!(first.model, format!("{}#main", kind.mob()));
             assert!(!first.glows);
         }
+    }
+
+    /// The atlas is shared with every mod: a texture of the game goes in under a name of ours.
+    #[test]
+    fn every_texture_in_the_atlas_has_a_name_of_ours() {
+        let atlas = include_str!("../../content/assets/minecraft/atlases/blocks.json");
+        for line in atlas
+            .lines()
+            .filter(|line| line.contains("minecraft:entity/"))
+        {
+            assert!(line.contains(r#""sprite": "openblocks:mob/"#), "{line}");
+        }
+        let there = |sprite: &str| atlas.contains(&format!(r#""sprite": "{sprite}""#));
+        for kind in Trophy::all() {
+            let mob = mob(kind);
+            for layer in mob.layers.iter().chain(&mob.clear) {
+                assert!(layer.glows || there(layer.sprite), "{}", layer.sprite);
+            }
+        }
+        assert!(there(crate::luggage::render::CHARGE));
     }
 
     #[test]

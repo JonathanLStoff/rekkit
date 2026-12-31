@@ -8,6 +8,12 @@ pub struct Sky {
     pub powered: bool,
 }
 
+/// The item's colour from the fog's: `ColorUtils.RGB` cuts each part down to a whole number.
+pub fn fog_tint([red, green, blue]: [f32; 3]) -> u32 {
+    let part = |value: f32| (value * 255.0) as u32 & 0xFF;
+    0xFF00_0000 | part(red) << 16 | part(green) << 8 | part(blue)
+}
+
 /// A change of the signal shows this many ticks later.
 pub const DELAY: i32 = 1;
 
@@ -45,6 +51,12 @@ mod tests {
         assert!(!normal.active() && inverted.active());
         assert!(normal.ticked(true).active() && !inverted.ticked(true).active());
         assert_eq!(inverted.ticked(true).ticked(false), inverted);
+    }
+
+    #[test]
+    fn the_item_has_the_fogs_colour() {
+        assert_eq!(fog_tint([0.0; 3]), 0xFF00_0000);
+        assert_eq!(fog_tint([1.0, 0.5, 0.2]), 0xFFFF_7F33);
     }
 
     #[test]

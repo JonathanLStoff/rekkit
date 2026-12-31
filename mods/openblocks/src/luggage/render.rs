@@ -2,8 +2,8 @@
 
 pub const PLAIN: &str = "openblocks:models/luggage";
 pub const SPECIAL: &str = "openblocks:models/luggage_special";
-/// The charge over a special one that has an owner.
-pub const CHARGE: &str = "minecraft:entity/creeper/creeper_armor";
+/// The charge over a special one that has an owner: the game's, by its name in our atlas file.
+pub const CHARGE: &str = "openblocks:mob/creeper_armor";
 /// Its colour: half grey, added to what is behind.
 pub const CHARGE_COLOUR: u32 = 0xFF80_8080;
 /// The age at which the item's mob is drawn.

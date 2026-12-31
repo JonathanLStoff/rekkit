@@ -98,7 +98,11 @@ impl Record {
     fn add(&mut self, sprite: &str, corners: [[f32; 3]; 4], uvs: [[f32; 2]; 4]) {
         let frame = self.frames.last().unwrap();
         let corners = corners.map(|corner| apply(frame, corner));
-        let sprite = format!("minecraft:{sprite}");
+        let sprite = if sprite.contains(':') {
+            sprite.to_owned()
+        } else {
+            format!("minecraft:{sprite}")
+        };
         self.quads.push(Quad {
             sprite,
             corners,

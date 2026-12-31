@@ -653,11 +653,17 @@ impl mod_api::Hooks for OpenBlocks {
         event: &mut RegisterItemTintSourcesEvent<'_>,
     ) {
         paint::paint_brush::register_item_tint_sources(event);
+        decor::sky::register_item_tint_sources(event);
         imaginary::item::register_item_tint_sources(event);
+    }
+
+    fn render_fog(&self, _: &dyn ClientHost, event: &mut RenderFogEvent<'_>) {
+        decor::sky::render_fog(event);
     }
 
     fn item_tint_source(&self, _: &dyn ClientHost, event: &mut ItemTintSourceEvent<'_>) {
         paint::paint_brush::item_tint_source(event);
+        decor::sky::item_tint_source(event);
         imaginary::item::item_tint_source(event);
     }
 
