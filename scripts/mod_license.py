@@ -240,6 +240,13 @@ OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
         "url": "https://github.com/Mineshopper/carpentersblocks",
         "license_url": "https://github.com/Mineshopper/carpentersblocks",
     },
+    "openblocks": {
+        "orig_name": "OpenBlocks",
+        "authors": "Mikee, NeverCast, boq, Lyqyd, and the OpenMods Team",
+        "license": "MIT",
+        "url": "https://github.com/OpenMods/OpenBlocks",
+        "license_url": "https://github.com/OpenMods/OpenBlocks/blob/master/LICENSE",
+    },
     "special_rustai": {
         "orig_name": "Special AI",
         "authors": "Father Toast",
