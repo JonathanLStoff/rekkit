@@ -89,3 +89,5 @@ func_70903_f setTamed, func_70904_g setSitting, func_70909_n isTamed, func_70902
 - A model on whoever wears an item: `register_entity_render_state_modifiers` puts what the layer needs on the picture, `register_entity_layers` draws it (`crane/draw_backpack.rs`: `sheet`, `find`, `face` also draw textured boxes in the world; `dashes` in `src/crane/draw_line.rs` makes dashes of screen pixels).
 - A block out of the world, chests too: a `minecraft:block_display` that is never saved and follows it (`crane/draw_carried.rs`; any `mounted_block` gets one by itself).
 - In 1.7.10's drawing `posY` of the own player on a client is the height of the eyes, of everyone else the feet.
+- A block with a side in a structure that is turned or mirrored: the block parts `rotate` and `mirror` (`base/turning.rs`, one for all of ours: a new block with a `facing` goes into its list, a test finds it otherwise). Nothing turns what a block entity saves (a flag's angle, a canvas's paint).
+- In a scenario `messages` needs a count (`["messages", "30"]`), and a changed attribute (`gravity`) stays for the next scenario: put it back.

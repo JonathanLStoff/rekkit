@@ -78,10 +78,14 @@ fn begin(host: &mut dyn ServerHost, uuid: u128, hand: Hand) -> Option<(PlayerRef
 /// The nearest of the structures `entry` names. The game may need long for this.
 fn search(host: &dyn ServerHost, player: PlayerRef, entry: &str) -> Option<[i32; 3]> {
     let body = player.entity();
-    let from = body.position(host)?.map(|at| at.floor() as i32);
+    let feet = body.position(host)?;
+    let from = feet.map(|at| at.floor() as i32);
     let level = body.level(host)?;
-    let found = level.find_nearest_structure(host, entry, StructureSearch::new(from, RADIUS))?;
-    Some(found.position)
+    let ask = |search| Some(level.find_nearest_structure(host, entry, search)?.position);
+    let first = ask(StructureSearch::new(from, RADIUS));
+    let near = around(from).filter_map(|place| ask(StructureSearch::new(place, 0)));
+    let found: Vec<_> = first.into_iter().chain(near).collect();
+    Some(found[nearest(feet, &found)?])
 }
 
 /// The debug line of a structure that was found, if the setting asks for it.

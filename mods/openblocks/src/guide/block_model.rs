@@ -83,6 +83,31 @@ impl Orientation {
         turned.names().map(|_| turned)
     }
 
+    /// How a guide stands in a structure that is turned or mirrored: `change` leads each way of
+    /// the old place to its new one. A guide cannot stand in every way and none is its own mirror
+    /// image, so of those along the same lines it is the one with the most ways right: first the
+    /// upright one, then its top, then its east.
+    pub fn nearest_to(&self, change: impl Fn(Axis) -> Axis) -> Self {
+        let wanted = [self.x, self.y, self.z].map(&change);
+        let all = VALID
+            .iter()
+            .flat_map(|(_, top, easts)| easts.map(|east| Self::new(east, *top)));
+        let right = |stands: &Self| {
+            let [x, y, z] = [stands.x, stands.y, stands.z];
+            let upright = [x, y, z]
+                .iter()
+                .zip(wanted)
+                .any(|(way, wanted)| wanted[1] != 0 && *way == wanted);
+            [upright, y == wanted[1], x == wanted[0]]
+        };
+        let along = |stands: &Self| {
+            let ways = [stands.x, stands.y, stands.z];
+            let same = |(way, wanted): (&Axis, Axis)| way.map(i32::abs) == wanted.map(i32::abs);
+            ways.iter().zip(wanted).all(same)
+        };
+        all.filter(along).max_by_key(right).unwrap_or(*self)
+    }
+
     /// Where a cell of the guide's own space lies around it in the world.
     pub fn to_world(&self, [x, y, z]: [i32; 3]) -> [i32; 3] {
         std::array::from_fn(|i| self.x[i] * x + self.y[i] * y + self.z[i] * z)
@@ -169,6 +194,33 @@ mod tests {
         // `POS_Y`: the new east is the old south.
         let turned = Orientation::default().turned(true);
         assert_eq!(turned.and_then(|o| o.names()), Some(("up", "2")));
+    }
+
+    #[test]
+    fn with_a_structure_it_turns_as_far_as_it_can() {
+        let quarter = |[x, y, z]: Axis| [-z, y, x];
+        let across = |[x, y, z]: Axis| [-x, y, z];
+        for (facing, turn) in all() {
+            let start = Orientation::of(facing, turn);
+            assert_eq!(start.nearest_to(|way| way), start);
+            let turned = start.nearest_to(quarter);
+            assert_eq!(turned.x[1], start.x[1], "its height stays, turned");
+            assert_eq!(turned.y[1], start.y[1]);
+            assert_eq!(turned.z[1], start.z[1]);
+            let ways = |o: Orientation| [o.x, o.y, o.z];
+            // North would be east, where no guide's top points: half a turn more.
+            let half = if facing == "north" { -1 } else { 1 };
+            for (new, old) in ways(turned).into_iter().zip(ways(start)) {
+                let [x, y, z] = quarter(old);
+                assert_eq!(new, [x * half, y, z * half]);
+            }
+            // One way must be wrong in a mirror, never the upright one.
+            let mirrored = ways(start.nearest_to(across));
+            let wanted = ways(start).map(across);
+            let wrong: Vec<_> = (0..3).filter(|i| mirrored[*i] != wanted[*i]).collect();
+            assert_eq!(wrong.len(), 1, "{facing} {turn}");
+            assert_eq!(wanted[wrong[0]][1], 0);
+        }
     }
 
     #[test]

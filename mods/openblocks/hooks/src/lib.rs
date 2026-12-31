@@ -40,6 +40,7 @@ impl mod_api::Hooks for OpenBlocks {
         base::game_rules::register(r, ctx);
         base::pointer::register(r, ctx);
         base::radio_villager::register(r, ctx);
+        base::turning::register(r, ctx);
         crane::backpack::register(r, ctx);
         crane::carried::register(r, ctx);
         crane::control::register(r, ctx);

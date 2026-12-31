@@ -11,8 +11,6 @@ use mod_api::*;
 const DISPLAY: &str = "minecraft:block_display";
 /// The ticks a client takes to move it to where it was last told: a late message is not seen.
 const GLIDE: i32 = 2;
-/// As bright as can be, at night too.
-const BRIGHT: i32 = 15;
 
 struct Picture {
     block: EntityRef,
@@ -104,12 +102,9 @@ fn show(
     at: [f64; 3],
     state: &Compound,
 ) -> Option<EntityRef> {
-    let mut light = Compound::new();
-    light.insert("sky".into(), Tag::Int(BRIGHT));
-    light.insert("block".into(), Tag::Int(BRIGHT));
+    // Without a `brightness` it is as bright as its place.
     let mut data = Compound::new();
     data.insert("block_state".into(), Tag::Compound(state.clone()));
-    data.insert("brightness".into(), Tag::Compound(light));
     data.insert("teleport_duration".into(), Tag::Int(GLIDE));
     let id = host.summon(level.dimension_id(), DISPLAY, at, data)?;
     let entity = host.entity(id)?;

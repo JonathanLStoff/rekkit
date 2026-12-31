@@ -8,6 +8,10 @@ pub const STRUCTURE: &str = "Structure";
 pub const REST: i32 = 20;
 /// How far a search goes, in chunks, as `/locate` does.
 pub const RADIUS: i32 = 100;
+/// The game goes ring by ring and stops at the first with a find, though one just over the border
+/// of the next cell may be far nearer. So it is asked again from places so far around, in blocks,
+/// for their own cells only.
+pub const AROUND: i32 = 16 * 16;
 /// So many entries of the list are looked for in one click.
 pub const SEARCHES: usize = 8;
 pub const VOLUME: f32 = 0.5;
@@ -15,6 +19,14 @@ pub const VOLUME: f32 = 0.5;
 /// Whether a click with it looks for its structure.
 pub fn may_fly(damage: u32, structure: &str) -> bool {
     damage < USED_UP && !structure.is_empty()
+}
+
+/// The eight places around `from` whose cells are searched too.
+pub fn around([x, y, z]: [i32; 3]) -> impl Iterator<Item = [i32; 3]> {
+    const STEPS: [i32; 3] = [-AROUND, 0, AROUND];
+    let all = STEPS.into_iter().flat_map(|dx| STEPS.map(|dz| (dx, dz)));
+    all.filter(|step| *step != (0, 0))
+        .map(move |(dx, dz)| [x.saturating_add(dx), y, z.saturating_add(dz)])
 }
 
 /// Which of the `found` places is the nearest to `from`; the first one of two as near.
@@ -55,6 +67,24 @@ mod tests {
         let found = [[0, 0, 0], [160, 0, -20], [90, 0, -90]];
         assert_eq!(nearest(from, &found), Some(1));
         assert_eq!(nearest([0.0; 3], &[[5, 0, 0], [0, 0, 5]]), Some(0));
+    }
+
+    #[test]
+    fn no_cell_within_sixteen_chunks_is_left_out() {
+        let from = [-37, 70, 400];
+        let mut asked: Vec<_> = around(from).collect();
+        assert_eq!(asked.len(), 8);
+        asked.push(from);
+        // The smallest cells that need it are some 24 chunks wide, a village's 34.
+        for cell in [24 * 16, 27 * 16, 34 * 16] {
+            for dx in (-AROUND..=AROUND).step_by(16) {
+                for dz in (-AROUND..=AROUND).step_by(16) {
+                    let of = |[x, _, z]: [i32; 3]| [x.div_euclid(cell), z.div_euclid(cell)];
+                    let there = of([from[0] + dx, 0, from[2] + dz]);
+                    assert!(asked.iter().any(|&place| of(place) == there));
+                }
+            }
+        }
     }
 
     #[test]
