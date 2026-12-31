@@ -392,3 +392,7 @@ Outline and grouping: Opus. Simple items: one Haiku writer. Ordinary blocks: two
 ### Repairs after review 5 (Opus), 2026-12-31: 12 points and one more, 99 calls, 44 minutes, 338k context, 2 builds; done
 - 14 scenarios, all pass in their last run; photos of cannon, grave, mixer, piggy, glasses, trophies looked at by the lead: right. Two of its trials failed at first by its own mistakes.
 - Corrected the lead's brief: 8 to 11 rolls in a mineshaft chest, not 8 to 12 (Forge's upper bound is exclusive, from memory).
+
+### Review 6 (Opus, read only), 2026-12-31: drawing and models nobody had opened, and the repairs after review 5; 84 calls, 17 minutes, 245k context
+- 0 blockers, 0 major, 7 minor: the paint can's sides, five icons turned the wrong way, the glider in the hand. Nothing wrong in the repairs of 9cb604b9e. The mistakes thin out: 1 blocker and 10 major in the first five reviews, none here.
+- The paint can's sides were wrong in the contract already (Haiku) and taken over by the code (Opus).
