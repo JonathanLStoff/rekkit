@@ -3452,7 +3452,7 @@ No entities, no multiblocks in this group. Kinds of thing: 5 blocks, 3 items and
 ### paintcan
 
 - Block `BlockPaintCan` (`OpenBlock`): material rock (`field_151576_e`), hardness 0.0 (`func_149711_c(0.0F)`), rotation FOUR_DIRECTIONS, placement ENTITY_ANGLE, bounds 0.25, 0.0, 0.25 to 0.7, 0.6875, 0.75. Not opaque (`func_149662_c` false), pick-block suppressed. Two render passes: pass 0 is the can body (white), pass 1 is the lid colour on the UP side only (`renderPass`, `func_149720_d`).
-- Faces: east right, west left, north back, south front, up top, down bottom (textures `paintcan_right/left/side/front/top/bottom`).
+- Faces for a player looking north: east right, west left, north back, south front, up top, down bottom; they turn with the facing, the box does not (textures `paintcan_right/left/side/front/top/bottom`).
 - Block entity `TileEntityPaintCan` (`DroppableTileEntity`): `color` and `amount` are `@StoreOnDrop` (names `color`, `amount`), so the item keeps them; `canUpdate` false.
 - Right-click with a paint brush in the hand (server side, amount > 0): the brush takes the colour (`ItemPaintBrush.setColor`), its damage resets to 0, amount -1, sound `game.neutral.swim.splash` (0.1, 1.2). When amount reaches 0 the block drops a bucket (`field_151133_ar`, `bucket`) and is removed; the check runs on every right-click, so an empty can goes at the next click. Returns false (no GUI).
 - Item `ItemPaintCan(Block)`: max stack 1, durability 30; damage shown = 30 - amount; tooltip `#RRGGBB`. Creative lists one stack per colour (16), each with amount 30. Its NBT: `color` (int), `amount` (int); `getColorFromStack` and `getAmountFromStack` read 0 if there is no tag.

@@ -2,7 +2,7 @@
   "id": "paintcan",
   "name": "Paint Can",
   "original": "paintcan",
-  "java": "BlockPaintCan (renderPass 0 body, 1 lid): material rock, hardness 0.0 (set by the constructor), FOUR_DIRECTIONS with ENTITY_ANGLE placement, not opaque, pick-block suppressed. Textures are fixed per world side (not turned by facing): north = paintcan_side (front), south = paintcan_front (back), east = paintcan_right, west = paintcan_left, up = paintcan_top, down = paintcan_bottom. Pass 0 draws every side but the top in white (16777215); pass 1 draws only the up side in the block's colour (TileEntityPaintCan.color), so the lid is tinted. TileEntityPaintCan: color and amount are StoreOnDrop; no tick. Right-click on the server with a paint brush held and amount > 0: the brush takes the colour, its damage is set to 0, amount -1, sound game.neutral.swim.splash (0.1, 1.2); at amount <= 0, checked on every right-click, the block drops a bucket and is removed. No GUI. Item: ItemPaintCan (ItemOpenBlock of the block): max stack 1, max damage 30. NBT color (int) and amount (int); no tag reads 0. Damage shown = 30 - amount, durability for display 1 - amount / 30. Tooltip #RRGGBB of the colour. The item's sprite is the lid (paintcan_top).",
+  "java": "BlockPaintCan (renderPass 0 body, 1 lid): material rock, hardness 0.0 (set by the constructor), FOUR_DIRECTIONS with ENTITY_ANGLE placement, not opaque, pick-block suppressed. Textures turn with the facing (OpenBlock#rotateSideByMetadata), the box does not: the front (paintcan_front, the handle) looks at the player who places it, paintcan_side is the back; for a player looking north: south = paintcan_front, north = paintcan_side, east = paintcan_right, west = paintcan_left, up = paintcan_top, down = paintcan_bottom. Pass 0 draws every side but the top in white (16777215); pass 1 draws only the up side in the block's colour (TileEntityPaintCan.color), so the lid is tinted. TileEntityPaintCan: color and amount are StoreOnDrop; no tick. Right-click on the server with a paint brush held and amount > 0: the brush takes the colour, its damage is set to 0, amount -1, sound game.neutral.swim.splash (0.1, 1.2); at amount <= 0, checked on every right-click, the block drops a bucket and is removed. No GUI. Item: ItemPaintCan (ItemOpenBlock of the block): max stack 1, max damage 30. NBT color (int) and amount (int); no tag reads 0. Damage shown = 30 - amount, durability for display 1 - amount / 30. Tooltip #RRGGBB of the colour. The item's sprite is the lid (paintcan_top).",
   "shape": [
     4,
     0,
@@ -15,10 +15,10 @@
   "faces": {
     "top": "openblocks/textures/blocks/paintcan_top.png",
     "bottom": "openblocks/textures/blocks/paintcan_bottom.png",
-    "front": "openblocks/textures/blocks/paintcan_side.png",
-    "back": "openblocks/textures/blocks/paintcan_front.png",
-    "left": "openblocks/textures/blocks/paintcan_left.png",
-    "right": "openblocks/textures/blocks/paintcan_right.png"
+    "front": "openblocks/textures/blocks/paintcan_front.png",
+    "back": "openblocks/textures/blocks/paintcan_side.png",
+    "left": "openblocks/textures/blocks/paintcan_right.png",
+    "right": "openblocks/textures/blocks/paintcan_left.png"
   },
   "gui": null,
   "energy": null,
@@ -137,7 +137,7 @@
       ],
       "level": 3,
       "covers": [
-        "model is a can: sides and bottom in white, the top (lid) in the colour, faces east right, west left, north back, south front, up top, down bottom"
+        "model is a can: sides and bottom in white, the top (lid) in the colour, faces for a player looking north: east right, west left, north back, south front, up top, down bottom; they turn with the facing, the box does not"
       ],
       "steps": [
         {
@@ -888,6 +888,579 @@
         },
         {
           "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "the paint can shows the side with the handle to the player who places it, as the drawing table shows its front, from all four sides",
+      "level": 3,
+      "covers": [
+        "registered, not opaque, hardness 0.0, rock material, placeable with entity angle in four directions",
+        "model is a can: sides and bottom in white, the top (lid) in the colour, faces for a player looking north: east right, west left, north back, south front, up top, down bottom; they turn with the facing, the box does not"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "tp": [
+            0.5,
+            0,
+            -1.9
+          ]
+        },
+        {
+          "look": [
+            0,
+            36
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "fs6_bare_north"
+        },
+        {
+          "use": "openblocks:paintcan[custom_data={color:16711680,amount:30}]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:drawingtable",
+          "on": [
+            1,
+            -1,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "look": [
+            0,
+            36
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "paintcan.*facing[^a-z]+north"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "drawingtable.*facing[^a-z]+north"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "fs6_can_north",
+            "diff_from": "fs6_bare_north",
+            "region": [
+              0.2,
+              0.15,
+              0.8,
+              0.95
+            ],
+            "min_changed": 3000
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "fs6_handle_north",
+            "region": [
+              0.59479,
+              0.5,
+              0.61562,
+              0.50741
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                0,
+                60
+              ]
+            }
+          }
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "tp": [
+            0.5,
+            0,
+            1.9
+          ]
+        },
+        {
+          "look": [
+            180,
+            36
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "fs6_bare_south"
+        },
+        {
+          "use": "openblocks:paintcan[custom_data={color:16711680,amount:30}]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:drawingtable",
+          "on": [
+            1,
+            -1,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "look": [
+            180,
+            36
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "paintcan.*facing[^a-z]+south"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "drawingtable.*facing[^a-z]+south"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "fs6_can_south",
+            "diff_from": "fs6_bare_south",
+            "region": [
+              0.2,
+              0.15,
+              0.8,
+              0.95
+            ],
+            "min_changed": 3000
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "fs6_handle_south",
+            "region": [
+              0.39062,
+              0.5,
+              0.41146,
+              0.50741
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                0,
+                60
+              ]
+            }
+          }
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "tp": [
+            1.9,
+            0,
+            0.5
+          ]
+        },
+        {
+          "look": [
+            90,
+            36
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "fs6_bare_east"
+        },
+        {
+          "use": "openblocks:paintcan[custom_data={color:16711680,amount:30}]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:drawingtable",
+          "on": [
+            0,
+            -1,
+            1
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "look": [
+            90,
+            36
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "paintcan.*facing[^a-z]+east"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "drawingtable.*facing[^a-z]+east"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "fs6_can_east",
+            "diff_from": "fs6_bare_east",
+            "region": [
+              0.2,
+              0.15,
+              0.8,
+              0.95
+            ],
+            "min_changed": 3000
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "fs6_handle_east",
+            "region": [
+              0.58437,
+              0.49074,
+              0.60521,
+              0.49815
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                0,
+                60
+              ]
+            }
+          }
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "tp": [
+            -1.9,
+            0,
+            0.5
+          ]
+        },
+        {
+          "look": [
+            -90,
+            36
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "fs6_bare_west"
+        },
+        {
+          "use": "openblocks:paintcan[custom_data={color:16711680,amount:30}]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:drawingtable",
+          "on": [
+            0,
+            -1,
+            1
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "look": [
+            -90,
+            36
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "paintcan.*facing[^a-z]+west"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "drawingtable.*facing[^a-z]+west"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "fs6_can_west",
+            "diff_from": "fs6_bare_west",
+            "region": [
+              0.2,
+              0.15,
+              0.8,
+              0.95
+            ],
+            "min_changed": 3000
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "fs6_handle_west",
+            "region": [
+              0.39167,
+              0.50185,
+              0.4125,
+              0.50926
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                0,
+                60
+              ]
+            }
+          }
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the paint can in the hand, its lid in the colour",
+      "level": 3,
+      "covers": [
+        "model is a can: sides and bottom in white, the top (lid) in the colour, faces for a player looking north: east right, west left, north back, south front, up top, down bottom; they turn with the facing, the box does not"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "fs6_paintcan_no1"
+        },
+        {
+          "hold": "openblocks:paintcan[custom_data={color:16711680,amount:30}]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "fs6_paintcan_first",
+            "diff_from": "fs6_paintcan_no1",
+            "region": [
+              0.4,
+              0.3,
+              1,
+              1
+            ],
+            "min_changed": 1000
+          }
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "photo": "fs6_paintcan_back"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "photo": "fs6_paintcan_front"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
         }
       ]
     }

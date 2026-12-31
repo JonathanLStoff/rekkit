@@ -11,7 +11,7 @@ pub fn register_item_models(event: &mut RegisterItemModelsEvent<'_>) {
     event.models.push(ITEM.into());
 }
 
-/// The original's place in the hand is that of every flat item of its game, and so is the model's.
+/// The original holds its flat item where a block goes, half a block aside; the model's `display` has that place.
 pub fn item_model_update(event: &mut ItemModelUpdateEvent<'_>) {
     if event.kind != ITEM {
         return;

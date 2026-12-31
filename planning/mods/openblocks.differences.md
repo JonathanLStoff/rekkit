@@ -87,3 +87,12 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 - A carried block with no free cell around it, let go in lava or fire, takes the place of the lava or fire (the original drops it to burn). A button or plate lifted while pressed comes up again. Double slabs, snow layers and candle cakes drop as all their parts.
 - Golden eye: rests 20 ticks between learn and throw; a structure more than 16 chunks away can be passed over for a farther one; two eyes with a pearl craft nothing (the original swallows one); `/give` refuses damage 100.
 - Golden egg and Mini Me: a lifted block that falls out of the world returns to its place; protected land is not lifted; only the base skin layer is drawn; skins only from players in the player list; built on the engine's wolf.
+
+## Unsure or tiny
+- How blocks and the hang glider lie in the hand, and which side an icon shows, is reckoned from the original's code and from memory of Forge, not compared with a running 1.7.10. By the same reckoning the grave, target and other blocks with a drawing of their own would be held at another angle, and the drawing table and XP bottler would show their backs in a slot; ours show the front (`openblocks-other-blocks`). A mob trophy's slot may have shown the mob from behind.
+- The crane's line starts 0.2 blocks lower for others while its wearer sneaks; the crane backpack is 0.3 pixels larger on each side; the magnet trails a walking player by a few ticks. Armour stands, zombies, skeletons and piglins show a worn crane, mannequins do not.
+- `/luck` shows an extra optional `[more]` in its hint and answers with the player's name; an unknown player gets the game's own error line.
+- A broken grave throws a full stack in several piles. The prank's ice bowl may form at height 314 instead of 250.
+- Entities of mods are not moved by `/tp`. The golden eye works from the off hand too; `/kill` drops it. While the skin of a new name is looked up, a Mini Me has no owner for a moment.
+- A sprinkler does not stand on another mod's block that has a full top but is no opaque cube.
+- The luggage often waits on the far bank of a river until its owner is 10 blocks away; the original probably did too.
