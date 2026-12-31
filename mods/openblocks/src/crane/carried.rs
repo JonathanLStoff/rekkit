@@ -167,11 +167,17 @@ mod tests {
             count: 1,
             bites: None,
         };
-        assert_eq!(made("minecraft:stone", "", ""), [one.clone()]);
-        assert_eq!(made("minecraft:oak_slab", "type", "top"), [one.clone()]);
+        assert_eq!(made("minecraft:stone", "", ""), std::slice::from_ref(&one));
+        assert_eq!(
+            made("minecraft:oak_slab", "type", "top"),
+            std::slice::from_ref(&one)
+        );
         assert_eq!(made("other:slab", "type", "double")[0].count, 2);
         assert_eq!(made("minecraft:snow", "layers", "8")[0].count, 8);
-        assert_eq!(made("minecraft:cake", "bites", "0"), [one.clone()]);
+        assert_eq!(
+            made("minecraft:cake", "bites", "0"),
+            std::slice::from_ref(&one)
+        );
         let cut = made("minecraft:cake", "bites", "3");
         assert_eq!(cut[0].bites.as_deref(), Some("3"));
         let items = made("minecraft:red_candle_cake", "lit", "false");

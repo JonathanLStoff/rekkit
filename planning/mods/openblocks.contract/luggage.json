@@ -562,6 +562,23 @@
       ],
       "steps": [
         {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-3 ~ ~-3 ~5 ~6 ~5 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
           "setblock": [
             0,
             0,
@@ -608,7 +625,7 @@
             1,
             1
           ],
-          "nbt": "{Item:{id:\"openblocks:luggage\",count:1}}"
+          "nbt": "{Item:{id:\"openblocks:luggage\",count:1},Tags:[\"fx9_lava\"]}"
         },
         {
           "summon": "minecraft:item",
@@ -617,24 +634,46 @@
             1,
             1
           ],
-          "nbt": "{Item:{id:\"openblocks:luggage\",count:1,components:{\"minecraft:custom_data\":{Note:7}}}}"
+          "nbt": "{Item:{id:\"openblocks:luggage\",count:1,components:{\"minecraft:custom_data\":{Note:7}}},Tags:[\"fx9_lava\"]}"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,tag=fx9_lava,distance=..8]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "[Cc]ount: [12]\\b"
         },
         {
           "wait": 100
         },
         {
-          "expect_entity": [
-            "minecraft:item",
-            "==1"
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,tag=fx9_lava,distance=..8]"
           ],
-          "radius": 10
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "[Cc]ount: 1\\b"
         },
         {
           "ctl": [
             "command",
-            "execute if entity @e[type=item,limit=1,sort=nearest,nbt={Item:{components:{\"minecraft:custom_data\":{Note:7}}}}]"
+            "execute positioned {x} {y} {z} if entity @e[type=item,tag=fx9_lava,distance=..8,nbt={Item:{components:{\"minecraft:custom_data\":{Note:7}}}}]"
           ],
-          "expect": "Test passed"
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "[Cc]ount: 1\\b"
         }
       ]
     },

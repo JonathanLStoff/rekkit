@@ -1,7 +1,7 @@
 //! `/dev/null` in the world: its one slot is the engine's container inside the item
 //! (`minecraft:container`), which its screen, a pickup and a placed block all go through.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
@@ -23,6 +23,35 @@ static OVERFLOWED: LazyLock<Mutex<HashSet<u128>>> = LazyLock::new(Mutex::default
 
 fn overflowed() -> MutexGuard<'static, HashSet<u128>> {
     OVERFLOWED.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// The game time at which a click on a block was over for a player who may not build. The engine
+/// uses the item in the air after each of their clicks on a block, whatever became of it.
+static ENDED: LazyLock<Mutex<HashMap<u128, i64>>> = LazyLock::new(Mutex::default);
+/// How many ticks later that use may come; the next click comes after four.
+const FOLLOWS: i64 = 2;
+
+fn ended() -> MutexGuard<'static, HashMap<u128, i64>> {
+    ENDED.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// The click is over: no screen opens by it.
+fn end(host: &dyn ServerHost, uuid: u128) -> Option<()> {
+    let player = host.player(uuid)?;
+    if player.may_build(host) == Some(false) {
+        let now = player.level(host)?.game_time(host)?;
+        ended().insert(uuid, now);
+    }
+    None
+}
+
+/// Whether this use in the air only follows a click that was over.
+fn was_ended(host: &dyn ServerHost, uuid: u128) -> bool {
+    let Some(then) = ended().remove(&uuid) else {
+        return false;
+    };
+    let now = || host.player(uuid)?.level(host)?.game_time(host);
+    now().is_some_and(|now| (then..=then + FOLLOWS).contains(&now))
 }
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -77,7 +106,9 @@ struct DevNull;
 #[mod_api::horizon_part]
 impl ItemPart for DevNull {
     fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
-        if let HostSide::Server(host) = host {
+        if let HostSide::Server(host) = host
+            && !was_ended(host, event.player)
+        {
             open(host, event.player, event.hand);
         }
         // The original's click moves no hand.
@@ -90,32 +121,54 @@ impl ItemPart for DevNull {
         event: &mut OnItemUseFirstEvent<'_>,
     ) -> Option<InteractionResult> {
         let click = event.click;
-        let (block, held) = block_inside(&*host, event.stack)?;
         let at = Aim {
             player: click.player,
             pos: click.pos,
             face: click.hit.face,
             point: click.hit.point,
         };
+        let Some((block, held)) = block_inside(&*host, event.stack) else {
+            // Its own use ends the click (`use_on`), but the engine leaves that out for who may
+            // not build.
+            end(host, at.player);
+            return None;
+        };
         let mut game = Game::new(host)?;
-        // With no room for the block, the clicked one is not used either.
-        match placement(&mut game, &at, block, &held) {
-            Some(_) => None,
-            None => Some(InteractionResult::SuccessServer),
+        if placement(&mut game, &at, block, &held).is_some() {
+            return None;
         }
+        // With no room for the block, the clicked one is not used either.
+        end(host, at.player);
+        Some(InteractionResult::SuccessServer)
     }
 
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
-        if let HostSide::Server(host) = host {
+        let host = match host {
+            HostSide::Server(host) => host,
+            HostSide::Client(host) => {
+                // Only the server knows whether the click is over for who may not build.
+                let builds = host.player(event.player)?.may_build(&*host);
+                return Some(match builds {
+                    Some(false) => InteractionResult::Pass,
+                    _ => InteractionResult::Success,
+                });
+            }
+        };
+        if let Some((block, held)) = block_inside(&*host, event.stack) {
             let at = Aim {
                 player: event.player,
                 pos: event.pos,
                 face: event.face,
                 point: event.hit.point,
             };
-            place(host, &at, event.hand, event.stack);
+            // Who may not build here places nothing, and the click goes on to the screen.
+            if !may_edit(host, &at, &held) {
+                return Some(InteractionResult::Pass);
+            }
+            place(host, &at, event.hand, block, held);
         }
-        // Also with nothing to place: a click on a block never opens the screen.
+        end(host, event.player);
+        // Also with nothing to place: such a click never opens the screen.
         Some(InteractionResult::Success)
     }
 
@@ -137,10 +190,26 @@ fn award(host: &mut dyn ServerHost) -> Option<()> {
     None
 }
 
+fn sneaks(host: &dyn ServerHost, uuid: u128) -> bool {
+    host.player(uuid)
+        .and_then(|player| player.entity().is_shift_key_down(host))
+        == Some(true)
+}
+
+/// Whether the player may use `stack` on the block that was clicked (`canPlayerEdit`).
+fn may_edit(host: &dyn ServerHost, aim: &Aim, stack: &ItemStack) -> bool {
+    let beside = std::array::from_fn(|i| aim.pos[i] + aim.face[i]);
+    let may = || {
+        let (_, face) = faces(aim.face)?;
+        host.player(aim.player)?
+            .may_use_item_at(host, beside, face, stack)
+    };
+    may() == Some(true)
+}
+
 fn open(host: &mut dyn ServerHost, uuid: u128, hand: Hand) -> Option<()> {
     let player = host.player(uuid)?;
-    let sneaks = player.entity().is_shift_key_down(&*host) == Some(true);
-    if settings().devnull.sneak_click_to_gui && !sneaks {
+    if settings().devnull.sneak_click_to_gui && !sneaks(host, uuid) {
         return None;
     }
     let mut menus = host.menu_keys().into_iter();
@@ -167,7 +236,8 @@ struct Aim {
     point: [f64; 3],
 }
 
-/// Where the block goes and in which state; None when it cannot be placed there.
+/// Where the block goes and in which state; None when there is no room for it. Whether the player
+/// may build there is another question (`may_edit`).
 fn placement(
     game: &mut Game,
     aim: &Aim,
@@ -180,8 +250,7 @@ fn placement(
     let old = level.block_state(&*game.host, aim.pos)?;
     if let Some(joined) = joined(game, aim, block) {
         let (pos, state) = joined;
-        let (_, block_face) = faces(aim.face)?;
-        return may_go(game, player, pos, state, block_face, held).then_some(joined);
+        return has_room(game, pos, state).then_some(joined);
     }
     // Eight layers of snow are a block like any other, and one makes any click one on its top.
     let layers = game.native_block_property(aim.pos, "layers");
@@ -196,7 +265,7 @@ fn placement(
     if clicked == Clicked::Other && states.replaceable(there) != Some(true) {
         return None;
     }
-    let (side, block_face) = faces(face)?;
+    let (side, _) = faces(face)?;
     let [x, y, z] = pos;
     let mut context = PlacementContext::new(BlockPos { x, y, z }, side, Some(held.item()));
     let [x, y, z] = aim.pos;
@@ -213,22 +282,13 @@ fn placement(
     let state = level
         .state_for_placement(game.host, block, &context)
         .ok()??;
-    may_go(game, player, pos, state, block_face, held).then_some((pos, state))
+    has_room(game, pos, state).then_some((pos, state))
 }
 
-fn may_go(
-    game: &Game,
-    player: PlayerRef,
-    pos: [i32; 3],
-    state: BlockState,
-    face: BlockFace,
-    held: &ItemStack,
-) -> bool {
+fn has_room(game: &Game, pos: [i32; 3], state: BlockState) -> bool {
     let host = &*game.host;
     game.level.can_survive(host, pos, state) == Ok(true)
         && game.level.is_unobstructed(host, pos, state) == Ok(true)
-        && player.may_interact(host, pos) == Some(true)
-        && player.may_use_item_at(host, pos, face, held) == Some(true)
 }
 
 /// The double slab that a slab makes with an equal one, and where; None when there is none to join
@@ -267,8 +327,13 @@ fn faces(face: [i32; 3]) -> Option<(Direction, BlockFace)> {
 }
 
 /// Places one of the blocks inside. As in the original, it is used up in creative mode too.
-fn place(host: &mut dyn ServerHost, aim: &Aim, hand: Hand, stack: &ItemStack) -> Option<()> {
-    let (block, held) = block_inside(&*host, stack)?;
+fn place(
+    host: &mut dyn ServerHost,
+    aim: &Aim,
+    hand: Hand,
+    block: BlockKey,
+    held: ItemStack,
+) -> Option<()> {
     let mut game = Game::new(host)?;
     let (pos, state) = placement(&mut game, aim, block, &held)?;
     let plain = held
@@ -287,7 +352,8 @@ fn place(host: &mut dyn ServerHost, aim: &Aim, hand: Hand, stack: &ItemStack) ->
     let level = game.level;
     let (_, face) = faces(aim.face)?;
     let player = game.host.player(aim.player)?;
-    let placed = player.place_canceled(game.host, pos, face, state) == Some(false)
+    let placed = player.may_interact(&*game.host, pos) == Some(true)
+        && player.place_canceled(game.host, pos, face, state) == Some(false)
         && player
             .place_block(game.host, level, pos, state, true)
             .is_ok();
@@ -345,6 +411,7 @@ pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
 pub fn stopped() {
     waiting().clear();
     overflowed().clear();
+    ended().clear();
 }
 
 fn place_carrying(game: &mut Game, click: &Waiting) -> Option<()> {
@@ -355,10 +422,16 @@ fn place_carrying(game: &mut Game, click: &Waiting) -> Option<()> {
     let living = game.host.living(player.entity())?;
     let hand = living.hand_item(&*game.host, click.hand)?;
     let (block, held) = block_inside(&*game.host, &hand)?;
-    if player.level(&*game.host)? != level || held != click.held {
+    if player.level(&*game.host)? != level
+        || held != click.held
+        || !may_edit(&*game.host, aim, &held)
+    {
         return None;
     }
     let (pos, state) = placement(game, aim, block, &held)?;
+    if player.may_interact(&*game.host, pos) != Some(true) {
+        return None;
+    }
     let (_, face) = faces(aim.face)?;
     if player.place_canceled(game.host, pos, face, state) != Some(false) {
         return None;

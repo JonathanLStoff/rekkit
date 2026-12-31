@@ -94,7 +94,8 @@ mod tests {
         assert_eq!(sides("minecraft:stone", true, &[]), "dunswe");
         assert_eq!(sides("othermod:marble", true, &[]), "dunswe");
         assert_eq!(sides("minecraft:redstone_block", false, &[]), "dunswe");
-        for id in ["glass", "ice", "glowstone", "oak_leaves", "sea_lantern"] {
+        assert_eq!(sides("othermod:pipe", false, &[]), "");
+        for id in ["glass", "ice", "frosted_ice", "glowstone", "oak_leaves"] {
             assert_eq!(sides(&format!("minecraft:{id}"), false, &[]), "");
         }
         assert_eq!(sides("minecraft:piston", true, &[("facing", "up")]), "");

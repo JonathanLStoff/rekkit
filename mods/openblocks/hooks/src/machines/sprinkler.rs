@@ -6,14 +6,13 @@ use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 use mod_api::*;
 use ox::base::config::settings;
 use ox::machines::autoanvil_render::axis;
-use ox::machines::sprinkler::{
-    LAVA, Rates, SLOTS, WATER, Work, capacity, carries, hardened, takes, wets,
-};
+use ox::machines::sprinkler::{LAVA, Rates, SLOTS, WATER, Work, capacity, hardened, takes, wets};
 use ox::machines::sprinkler_rates::{cells, draws, hits, offset};
 use ox::xp::tank_fluid::{FluidTank, accepts, fill_column};
 use rekkit_hooks::game::Game;
 
 use super::sides::{send_tank, space, write_tank};
+use crate::base::carries::carries;
 use crate::paint::paint_brush::number;
 use crate::world::acts::{as_player, no_screen_when_sneaking};
 use crate::xp::tank::{self, SAVED};
@@ -176,14 +175,7 @@ impl BlockPart for Sprinkler {
 }
 
 fn stands(level: &dyn LevelHost, BlockPos { x, y, z }: BlockPos) -> bool {
-    let below = [x, y - 1, z];
-    let Some(state) = level.block_state(below) else {
-        return false;
-    };
-    let sturdy = level.face_sturdy(below, BlockFace::Up, SupportType::Full) == Some(true);
-    let full = level.block_states().is_redstone_conductor(state) == Some(true);
-    let block = level.state_block(state);
-    block.is_some_and(|block| carries(block, sturdy, full))
+    carries(level, [x, y - 1, z], BlockFace::Up)
 }
 
 /// Lava at its sides hardens as beside water, and lava above makes stone of it (`BlockLiquid`).

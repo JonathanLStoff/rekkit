@@ -21,22 +21,6 @@ pub fn capacity(setting: i32) -> u32 {
     u32::try_from(setting).unwrap_or(0)
 }
 
-/// Whether the block `id` carries a sprinkler (`isSideSolid` of its top in the original's game).
-/// `sturdy` and `full` are today's words for its top and for the whole block.
-pub fn carries(id: &str, sturdy: bool, full: bool) -> bool {
-    match id {
-        "openblocks:tank" | "minecraft:hopper" => return true,
-        "minecraft:ice" | "minecraft:frosted_ice" => return false,
-        "minecraft:redstone_block" => return sturdy,
-        _ => {}
-    }
-    let old = id.starts_with("minecraft:") || id.starts_with("openblocks:");
-    // Glass, leaves and glowstone are full and carry nothing; what others make is asked no more
-    // than for its top.
-    let half = id.ends_with("_slab") || id.ends_with("_stairs") || id == "minecraft:snow";
-    sturdy && (full || half || !old)
-}
-
 /// The settings a tick goes by.
 #[derive(Clone, Copy, Debug)]
 pub struct Rates {
@@ -158,19 +142,6 @@ mod tests {
         assert!(takes("minecraft:water") && takes("openblocks:xpjuice"));
         assert!(!takes("minecraft:lava") && !takes("minecraft:milk"));
         assert_eq!((capacity(50), capacity(-1)), (50, 0));
-    }
-
-    #[test]
-    fn stands_on_what_was_solid() {
-        assert!(carries("minecraft:stone", true, true));
-        assert!(carries("minecraft:oak_slab", true, false));
-        assert!(!carries("minecraft:oak_slab", false, false));
-        assert!(!carries("minecraft:glass", true, false));
-        assert!(!carries("minecraft:ice", true, true));
-        assert!(carries("minecraft:hopper", false, false));
-        assert!(carries("openblocks:tank", true, false));
-        assert!(carries("other:tank", true, false));
-        assert!(!carries("other:pipe", false, false));
     }
 
     #[test]
