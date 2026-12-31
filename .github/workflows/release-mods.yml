@@ -137,6 +137,8 @@ jobs:
       RELEASE_TAG: ${{ matrix.release_tag }}
       GH_TOKEN: ${{ github.token }}
       CARGO_TARGET_DIR: X:/rekkit-build/cargo-target
+      # The release builds have a launcher home of their own, apart from the test runs on this computer.
+      REKKIT_BUILD_ROOT: X:/rekkit-build/release
     steps:
       - uses: actions/checkout@v4
         with:
@@ -147,7 +149,9 @@ jobs:
       - name: Test
         run: cargo test --manifest-path "mods/$ID/Cargo.toml"
 
-      - name: Package 26.4.1 single-package .hmod
+      # Horizon's launcher builds the package here, as a player's does. If it cannot, nothing below runs:
+      # no signature, no upload, no registry PR.
+      - name: Package 26.4.1 single-package .hmod and prove it builds
         env:
           HORIZON_REV: ${{ inputs.horizon_rev || vars.HORIZON_REV }}
         run: |
@@ -157,16 +161,18 @@ jobs:
           fi
           if [ -z "$HORIZON_REV" ]; then
             echo "::warning::HORIZON_REV is not set; pinning to horizon/ submodule HEAD. Set repo variable HORIZON_REV (or 'registry') or dispatch input horizon_rev to pin a published Horizon build."
-            python scripts/package_hooks.py "$ID"
-          else
-            echo "Pinning native mod package to Horizon revision: $HORIZON_REV"
-            python scripts/package_hooks.py "$ID" "$HORIZON_REV"
+            HORIZON_REV="$(git -C horizon rev-parse HEAD)"
           fi
+          echo "Pinning native mod package to Horizon revision: $HORIZON_REV"
+          bash scripts/qa/native_build.sh "$ID" "$HORIZON_REV"
           mkdir -p target/release-artifacts
-          python - "$ID" "$VERSION" <<'PY'
-          import sys, zipfile
+          python - "$ID" "$VERSION" "$HORIZON_REV" <<'PY'
+          import hashlib, sys, zipfile
           from pathlib import Path
-          mod_id, version = sys.argv[1], sys.argv[2]
+          mod_id, version, rev = sys.argv[1:4]
+          log = Path(f"tmp/qa/native_build_{mod_id}.log").read_text(encoding="utf-8", errors="replace").strip()
+          if "Your mods are built" not in log:
+              raise SystemExit(f"ERROR: horizon-launcher native-build did not report a finished build of {mod_id}")
           src = Path("target/package") / mod_id
           out = Path("target/release-artifacts") / f"{mod_id}-{version}.hmod"
           with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
@@ -175,6 +181,10 @@ jobs:
                       zi = zipfile.ZipInfo(p.relative_to(src).as_posix(), date_time=(2026, 1, 1, 0, 0, 0))
                       zf.writestr(zi, p.read_bytes())
           print(f"Built {out} ({out.stat().st_size} bytes)")
+          sha = hashlib.sha256(out.read_bytes()).hexdigest()
+          Path(f"{out}.proof.txt").write_text(
+              f"Output of `horizon-launcher native-build` for `{mod_id}` `{version}` (sha256 `{sha}`) against the published "
+              f"Horizon build of `{rev}`, on Windows:\n\n```\n{log}\n```\n", encoding="utf-8", newline="\n")
           PY
 
       - name: Validate .hmod package
@@ -248,7 +258,9 @@ jobs:
       - name: Upload to repo release
         run: |
           art="target/release-artifacts/${ID}-${VERSION}.hmod"
-          files=("$art")
+          sha="$(python -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$art" | tr -d '\r')"
+          grep -q "$sha" "${art}.proof.txt" || { echo "::error::No build proof for this exact ${art}; not releasing it."; exit 1; }
+          files=("$art" "${art}.proof.txt")
           [ -f "${art}.minisig" ] && files+=("${art}.minisig")
           gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
           echo "### Uploaded \`$(basename "$art")\` to \`$RELEASE_TAG\`" >> "$GITHUB_STEP_SUMMARY"
@@ -278,7 +290,7 @@ jobs:
             gh release create "$ID" --target "$GITHUB_SHA" --title "$ID" \
               --notes-file "$RUNNER_TEMP/mod-release-notes.md"
           fi
-          mod_files=("$art")
+          mod_files=("$art" "${art}.proof.txt")
           [ -f "${art}.minisig" ] && mod_files+=("${art}.minisig")
           shot_dir="target/registry/${ID}/screenshots"
           if [ ! -d "$shot_dir" ] || [ -z "$(ls -A "$shot_dir" 2>/dev/null)" ]; then
@@ -310,7 +322,7 @@ jobs:
           standalone_slug="${standalone_slug%/}"
           tag="v${VERSION}"
           art="target/release-artifacts/${ID}-${VERSION}.hmod"
-          mod_files=("$art")
+          mod_files=("$art" "${art}.proof.txt")
           [ -f "${art}.minisig" ] && mod_files+=("${art}.minisig")
           shot_dir="target/registry/${ID}/screenshots"
           if [ ! -d "$shot_dir" ] || [ -z "$(ls -A "$shot_dir" 2>/dev/null)" ]; then
