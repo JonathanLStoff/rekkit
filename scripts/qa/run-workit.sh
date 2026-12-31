@@ -250,12 +250,15 @@ print(old)
 PY
 )"
 
-  echo "=== [$TAG] Stage 3: Spec cleanup & human playtest handoff for $new_mod ==="
+  echo "=== [$TAG] Stage 3: Custom texturing (permission mods only) & spec cleanup for $new_mod ==="
+  if [ "$ASSET_TOOL" = "rdflow" ] || [ -f "/x/rd-flow-64/.venv/Scripts/python.exe" ] || [ -f "X:/rd-flow-64/.venv/Scripts/python.exe" ]; then
+    "$PYTHON" "$ROOT/scripts/qa/rd_flow_retexture.py" --mod "$new_mod" --size 64 || echo "[$TAG] WARNING: rd_flow_retexture.py returned non-zero for $new_mod; continuing." >&2
+  fi
   "$PYTHON" "$ROOT/scripts/qa/clean_spec.py" --mod "$new_mod" || true
-  echo "[$TAG] $new_mod is ready for human playtest."
+  echo "[$TAG] $new_mod is ready for human playtest (run: make playtest)."
   echo "[$TAG] After playtesting, greenlight it with: make greenlight MOD=$new_mod"
   echo "[$TAG]   - Open-source mods keep upstream textures & skip permission emails."
-  echo "[$TAG]   - Permission-required mods run rd-flow-64 -> new screenshots -> clean standalone repo -> permission email."
+  echo "[$TAG]   - Permission-required mods already got custom rd-flow-64 textures; greenlight takes new screenshots -> clean standalone repo -> permission email."
 
   "$PYTHON" "$ROOT/scripts/mod_claim.py" release "$mod" 2>/dev/null || true
   [ "$new_mod" != "$mod" ] && "$PYTHON" "$ROOT/scripts/mod_claim.py" release "$new_mod" 2>/dev/null || true

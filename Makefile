@@ -335,6 +335,7 @@ playtest:
 		$(if $(filter 1 true yes,$(FRESH)),--fresh,) \
 		$(if $(filter 1 true yes,$(REBUILD)),--rebuild,) \
 		$(if $(filter 1 true yes,$(NO_DEPS)),--no-deps,) \
+		$(if $(filter 1 true yes,$(SKIP_RETEXTURE)),--skip-retexture,) \
 		$(if $(EXCLUDE),--exclude "$(EXCLUDE)",) $(ARGS)
 
 claims:
