@@ -29,6 +29,11 @@ use mod_api::Registrar;
 pub fn register(r: &mut dyn Registrar) {
     registry::register(r);
     explosive::register(r);
+    rekkit_hooks::lit::register(
+        r,
+        "rustbm:lit",
+        rustbm::explosive::Kind::ALL.map(explosive::block_id),
+    );
     blast::register(r);
     fragment::register(r);
     movers::register(r);

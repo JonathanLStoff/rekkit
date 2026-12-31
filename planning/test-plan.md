@@ -54,6 +54,7 @@ Beside these, as before: placement by command and by hand, a chunk reload in the
 | `make gui-gauges MOD=<id>` | a gauge whose art leaves its well showing, or whose well is elsewhere, against the original's sheet and Java | calls with computed positions (it lists them as `look`), what a gauge means, and any archive but the one it is given |
 | `make test-gaps MOD=<id>` | machines without a proof, contracts that leave a fact out | whether the expectation is right: that is the second writer's job |
 | `make contract-compare MOD=<id>` | anything the two writers read differently, or only one wrote | a mistake both make |
+| `expect_tooltip` | a tooltip line that is missing or drawn see-through, or says something else, on the real screen | letters outside ASCII |
 | `expect_photo` with `gauge` | a gauge that does not move, moves elsewhere, or to the wrong length | the art's shape (that is `gui-gauges`) |
 
 Results on 2026-12-26:
@@ -68,6 +69,29 @@ Results on 2026-12-26:
 | thermal_rustpansion | 0 (none readable) | not known | not known | 89 |
 | applied_energistics | 0 (none readable) | not known | 13 of 13 | 14 |
 | computercraft | 2 | 0 | not known | 8 |
+
+## How faults slip through
+
+Each of these let a fault past a mod whose checks all passed. `scripts/contract_check.py` runs `scripts/crack_checks.py` for the first six.
+
+| The gap | What it let through | What catches it now |
+|---|---|---|
+| a look proven by the data behind it | the RustBM tracker's needle, the EMC tooltip | `unseen look`: such an attribute needs `expect_photo` or `expect_tooltip` |
+| text with no words, a sound that does not exist | the player reads the key; silence, in a harness without audio | `no words`, `silent sound` |
+| an id that names nothing | the game drops the whole recipe and only logs it | `names nothing` |
+| a screen the code names and no file declares | none of Thaumcraft's nine screens opened; its slot scenarios fill the container by command | `never opens` |
+| a screen drawn from a picture nobody made | the alchemical furnace opened as a plain grey box | `no picture` |
+| a check that is true before anything happens | "redstone adds the redstone modifier" looked for "redstone", the item its own setblock had put in | `already true` |
+| a button nobody pressed | every pattern button of the stencil table was drawn and none could be clicked; the test never opened the screen | `never pressed` |
+| a look the block can never have | 50 blocks had models for turned, open or lit, and no such state: they never turned, and the code setting it failed in silence | `no such state` |
+| a drop file the game skips | nine ore and crate drop files had a number range the game cannot read, so those blocks dropped nothing | `no drops` |
+| a run that played nothing | a drawn run of scenarios that need no screen skipped them all with a warning | `run_part.py` fails: "nothing played" |
+| contents never saved and loaded | a machine empty after the world is reopened | `never reloaded`: a block with a screen, energy or a tank needs a `reload_chunk` scenario |
+| no way to get it | items only the creative tab gives | `no way to get it`, or `"creative_only": why` in the contract. An item the mod's code names is not reported |
+| a number copied from our own code | every Tinkers' tool had the wrong durability and harvest level, and its scenario agreed | numbers come from the original; `scripts/tool_matrix.py` works them out apart from the mod |
+| only the usual combination played | an iron pickaxe says nothing of the other 6,858 | `rows` in a scenario; `tool_matrix.py` compares every tool and material |
+| one dimension only | a block of one age seen in another | `expect_dimension` with `save`, `same` and `other` |
+| a system with no scenario at all | nodes gave a hundredth of their vis and no altar could be built, behind 173 scenarios of stack sizes | every system in the features file needs a level-4 scenario that uses it as a player does |
 
 ## What this does not promise
 

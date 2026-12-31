@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# Run make fleet-tickets MOD=forestry CHECK=1 once the bees and butterflies slices have their tickets
+# Run make fleet-tickets MOD=forustry CHECK=1 once the bees and butterflies slices have their tickets
 
 the goods tickets name bee and butterfly keys that only the other slices can resolve

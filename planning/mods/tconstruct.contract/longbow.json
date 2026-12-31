@@ -1,0 +1,340 @@
+{
+  "id": "longbow",
+  "name": "Longbow",
+  "type": "item",
+  "java": "BowBase",
+  "shape": "item",
+  "faces": {
+    "all": "tinker:longbow"
+  },
+  "stack_size": 1,
+  "durability": null,
+  "attributes": [
+    "L2: accuracy starts at 7.5 and tightens to 3.33 at full draw",
+    "L2: zoom 1.7 while drawn"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:longbow: accuracy starts at 7.5 and tightens to 3.33 at full draw",
+      "level": 2,
+      "covers": [
+        "accuracy starts at 7.5 and tightens to 3.33 at full draw"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "give @s tconstruct:longbow"
+        },
+        {
+          "command": "give @s tconstruct:arrow 4"
+        },
+        {
+          "hold": "tconstruct:longbow"
+        },
+        {
+          "command": "tp @s ~ ~ ~ 270 0"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=tconstruct:projectile,limit=1]",
+            "path": "Motion[2]"
+          },
+          "save": "mx"
+        },
+        {
+          "expect_value": "$mx >= -0.1"
+        },
+        {
+          "expect_value": "$mx <= 0.1"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "only the full-draw side spread is read: the bound 0.1 is 3.33 x 0.0075 x speed with the default top speed 3.0 (about 0.075), so it is certain only while the limb's max speed is 4 or less. The 7.5 start value and the early-release spread are not measured; they need the limb table in ranged.rs, which is not owned here"
+    },
+    {
+      "name": "tconstruct:longbow: a shot takes one arrow and the target loses health",
+      "level": 2,
+      "covers": [
+        "fires arrows from the inventory"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:longbow"
+        },
+        {
+          "command": "give @s tconstruct:arrow 4"
+        },
+        {
+          "hold": "tconstruct:longbow"
+        },
+        {
+          "look": [
+            -90,
+            5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=tc_t]"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            3,
+            0,
+            -2
+          ],
+          "nbt": "{Tags:[\"tc_t\"],NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_t,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "tconstruct:arrow",
+            "==3"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_t,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 < $h0"
+        },
+        {
+          "expect_entity": [
+            "minecraft:iron_golem",
+            ">=1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the hit is read from the saved Health values h0 and h1 (the harness compares them); the wall pickup is a tp to the landing spot"
+    },
+    {
+      "name": "tconstruct:longbow: zooms the view 1.7 while drawn, a control item does not",
+      "level": 2,
+      "covers": [
+        "zoom 1.7 while drawn"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:longbow"
+        },
+        {
+          "command": "give @s tconstruct:arrow 4"
+        },
+        {
+          "hold": "tconstruct:longbow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "a"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "photo": "b"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "drawn",
+            "diff_from": "a",
+            "min_changed": 2000,
+            "region": [0.0, 0.0, 1.0, 1.0]
+          }
+        },
+        {
+          "command": "kill @e[tag=tc_t]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "zoom factor is read from the photo change only; the factor value itself is not measured"
+    },
+    {
+      "name": "tconstruct:longbow: control item does not zoom while in use",
+      "level": 2,
+      "covers": [
+        "zoom 1.7 while drawn"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s minecraft:stick"
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "c"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "photo": "d"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "control",
+            "diff_from": "c",
+            "max_changed": 0.02
+          }
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "control: a stick in use must not change the view"
+    }
+  ],
+  "max_stack": 1,
+  "sprite": [
+    "longbow/_bow_bottom.png",
+    "longbow/_bow_bottom_1.png",
+    "longbow/_bow_bottom_2.png",
+    "longbow/_bow_bottom_3.png",
+    "longbow/_bow_grip.png",
+    "longbow/_bow_top.png",
+    "longbow/_bow_top_1.png",
+    "longbow/_bow_top_2.png",
+    "longbow/_bow_top_3.png",
+    "longbow/_bowstring.png",
+    "longbow/_bowstring_1.png",
+    "longbow/_bowstring_2.png",
+    "longbow/_bowstring_3.png"
+  ],
+  "decisions": [
+    "Zoom: while a ranged weapon is in use (drawn, held by use), the view zooms by the weapon's zoom number, eased in, mouse turn unchanged; the zoom does not grow with draw (the outline gives no growth). With goggles worn at the same time the larger factor wins (no stacking)."
+  ]
+}

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item blowgun
+# ferris_weaponry: item blowgun
 
 ## Description
 

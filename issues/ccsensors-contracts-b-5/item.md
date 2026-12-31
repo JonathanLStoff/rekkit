@@ -31,7 +31,7 @@ Files: planning/mods/ccsensors.contract_b/blank_sensor_card.json, planning/mods/
 
 [test-smith] done: B contracts of 6 sensor cards, 31 scenarios, written from the Java; every outlined attribute is covered at its level.
 Files: planning/mods/ccsensors.contract_b/blank_sensor_card.json, planning/mods/ccsensors.contract_b/world_sensor_card.json, planning/mods/ccsensors.contract_b/inventory_sensor_card.json, planning/mods/ccsensors.contract_b/buildcraft_sensor_card.json, planning/mods/ccsensors.contract_b/industrialcraft_sensor_card.json, planning/mods/ccsensors.contract_b/forestry_sensor_card.json
-Checked: JSON parses, covers/sprite/max_stack equal the outline. Not run: cargo test, e2e-gen, e2e-mod dry run (told to skip), no scenario was played. Assumed: sensor menu slot 300 is the module slot. Q9: written as the Java does (a right-click with a module card does nothing). Q6: the Forestry card is only tested as refused without forestry; nothing says what it does with Forestry loaded. The Java checks isDisabled only in the screen slot. The blank card right-clicked in the air crashes in the original (null module); a scenario wants nothing to happen.
+Checked: JSON parses, covers/sprite/max_stack equal the outline. Not run: cargo test, e2e-gen, e2e-mod dry run (told to skip), no scenario was played. Assumed: sensor menu slot 300 is the module slot. Q9: written as the Java does (a right-click with a module card does nothing). Q6: the Forustry card is only tested as refused without forustry; nothing says what it does with Forustry loaded. The Java checks isDisabled only in the screen slot. The blank card right-clicked in the air crashes in the original (null module); a scenario wants nothing to happen.
 
 ## Resolution
 

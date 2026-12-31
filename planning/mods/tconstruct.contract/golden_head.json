@@ -1,0 +1,170 @@
+{
+  "id": "golden_head",
+  "name": "Golden head",
+  "type": "item",
+  "shape": "item",
+  "sprite": "skull_char_gold.png",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "name": "tconstruct:golden_head: meta 0 is plain food",
+      "level": 3,
+      "covers": [
+        "meta 0 is plain food"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "give @s tconstruct:golden_head_plain 2"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "effect give @s minecraft:hunger 7 255"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "state": "food",
+          "save": "a"
+        },
+        {
+          "use_item": 2.5
+        },
+        {
+          "state": "food",
+          "save": "b"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "expect_value": "$b > $a"
+        },
+        {
+          "command": "data get entity @s active_effects"
+        },
+        {
+          "expect_item": [
+            "tconstruct:golden_head_plain",
+            "==1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:golden_head: meta above 0 gives its effects on eating",
+      "level": 3,
+      "covers": [
+        "meta above 0 gives its effects on eating"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "give @s tconstruct:golden_head 2"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "effect give @s minecraft:hunger 7 255"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "state": "food",
+          "save": "a"
+        },
+        {
+          "use_item": 2.5
+        },
+        {
+          "state": "food",
+          "save": "b"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "expect_value": "$b > $a"
+        },
+        {
+          "expect_effect": "(?i)regeneration"
+        },
+        {
+          "expect_effect": "(?i)speed"
+        },
+        {
+          "expect_effect": "(?i)resistance"
+        },
+        {
+          "command": "data get entity @s active_effects"
+        },
+        {
+          "expect_item": [
+            "tconstruct:golden_head",
+            "==1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:golden_head: 1152 mB of molten gold poured on a player head makes the golden head, head used up",
+      "level": 3,
+      "covers": [
+        "1152 mB of molten gold poured on a player head makes the golden head, head used up"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:casting_table{Items:[{Slot:0b,id:\"minecraft:player_head\",count:1}],pour:'{\"fluid\":\"tconstruct:molten_gold\",\"amount\":1152,\"delay\":0}'}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "tconstruct:golden_head\\b"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -31,6 +31,7 @@ import tempfile
 import tomllib
 from pathlib import Path
 
+import mod_license
 import strip_code_comments
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -358,73 +359,6 @@ def set_toml_top_authors(path: Path, authors: list[str]) -> None:
         path.write_text(new_text, encoding="utf-8", newline="\n")
 
 
-OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
-    "buildrust": {
-        "orig_name": "BuildCraft 3.2.0",
-        "authors": "SpaceToad and BuildCraft contributors",
-        "license": "MMPL-1.0.1",
-        "url": "https://github.com/BuildCraft/BuildCraft/tree/3.2.0",
-        "license_url": "https://github.com/BuildCraft/BuildCraft/blob/3.2.0/buildcraft_resources/LICENSE.txt",
-    },
-    "extra_rustpipes": {
-        "orig_name": "Additional Pipes",
-        "authors": "Zeldo, DaStormBringer, tcooc, and Additional Pipes contributors",
-        "license": "MMPL-1.0.1",
-        "url": "https://github.com/tcooc/AdditionalPipesBC",
-        "license_url": "https://github.com/tcooc/AdditionalPipesBC",
-    },
-    "blood_rust": {
-        "orig_name": "Blood Magic",
-        "authors": "WayofTime and Blood Magic contributors",
-        "license": "CC-BY-4.0",
-        "url": "https://github.com/WayofTime/BloodMagic",
-        "license_url": "https://github.com/WayofTime/BloodMagic/blob/1.7.10/LICENSE",
-    },
-    "forustry": {
-        "orig_name": "Forestry",
-        "authors": "SirSengir, mezz, and Forestry contributors",
-        "license": "LGPL-3.0-or-later",
-        "url": "https://github.com/ForestryMC/ForestryMC",
-        "license_url": "https://github.com/ForestryMC/ForestryMC/blob/mc-1.7.10/LICENSE",
-    },
-    "rustbm": {
-        "orig_name": "ICBM-Classic",
-        "authors": "Calclavia, DarkGuardsman, and Built Broken Modding",
-        "license": "MIT",
-        "url": "https://github.com/BuiltBrokenModding/ICBM-Classic",
-        "license_url": "https://github.com/BuiltBrokenModding/ICBM-Classic/blob/development/LICENSE",
-    },
-    "compact_solrust": {
-        "orig_name": "CompactSolars",
-        "authors": "cpw and CompactSolars contributors",
-        "license": "GPL-3.0-only",
-        "url": "https://github.com/cpw/compactsolars",
-        "license_url": "https://github.com/cpw/compactsolars/blob/master/LICENSE",
-    },
-    "compact_rustlars": {
-        "orig_name": "CompactSolars",
-        "authors": "cpw and CompactSolars contributors",
-        "license": "GPL-3.0-only",
-        "url": "https://github.com/cpw/compactsolars",
-        "license_url": "https://github.com/cpw/compactsolars/blob/master/LICENSE",
-    },
-    "rust_chests": {
-        "orig_name": "IronChests",
-        "authors": "cpw and IronChests contributors",
-        "license": "GPL-3.0-only",
-        "url": "https://github.com/cpw/ironchest",
-        "license_url": "https://github.com/cpw/ironchest/blob/master/LICENSE",
-    },
-    "computerrust": {
-        "orig_name": "CC: Tweaked / ComputerCraft",
-        "authors": "Dan200, SquidDev, and CC: Tweaked contributors",
-        "license": "CCPL",
-        "url": "https://github.com/cc-tweaked/CC-Tweaked",
-        "license_url": "https://github.com/cc-tweaked/CC-Tweaked/blob/mc-1.20.x/LICENSE",
-    },
-}
-
-
 def render_contributors_md(
     mod_id: str,
     name: str,
@@ -447,7 +381,7 @@ def render_contributors_md(
         "",
     ]
     lines.extend(bullet(c) for c in (mod_contribs or repo_contribs))
-    upstream = OPEN_SOURCE_UPSTREAMS.get(mod_id)
+    upstream = mod_license.upstream_info(mod_id)
     if upstream or upstream_credits:
         lines.extend(["", "## Upstream / Original Mod Attribution", ""])
         if upstream:
@@ -467,7 +401,7 @@ PORT_PHRASE_RE = re.compile(
 
 def sanitize_mod_description(desc: str, name: str, summary: str, license_id: str, mod_id: str = "") -> str:
     """Remove 'Rust port of <mod>' boilerplate unless mod is a credited open-source port."""
-    if license_id.upper().startswith("MMPL") or mod_id in OPEN_SOURCE_UPSTREAMS:
+    if license_id.upper().startswith("MMPL") or mod_license.is_open_source(mod_id):
         return desc.strip()
     lines = [ln for ln in desc.splitlines() if not PORT_PHRASE_RE.match(ln)]
     cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
@@ -487,8 +421,8 @@ def render_standalone_readme(
 ) -> str:
     name = str(meta.get("name") or mod_id)
     summary = str(meta.get("summary") or "").strip()
-    upstream = OPEN_SOURCE_UPSTREAMS.get(mod_id)
-    lic = str(upstream["license"] if upstream else (meta.get("license") or "MIT"))
+    upstream = mod_license.upstream_info(mod_id)
+    lic = mod_license.port_license(mod_id, str(meta.get("license") or "MIT"))
     desc = sanitize_mod_description(str(meta.get("description") or "").strip(), name, summary, lic, mod_id=mod_id)
     body = desc if desc else f"# {name}\n\n{summary}"
     if not body.lstrip().startswith("#"):
@@ -539,6 +473,7 @@ MOD_ONLY_FILES = {
     "Cargo.lock",
     "LICENSE",
     "LICENSE.txt",
+    "NOTICE",
     "horizon-registry.toml",
     "rekkit-release.json",
 }
@@ -613,7 +548,10 @@ def graduate_one(
     repo_slug = f"{owner}/{mod_id}"
     repo_url = f"https://github.com/{repo_slug}"
     summary = re.sub(r"\s+", " ", str(meta["summary"])).strip()[:200]
-    lic = str(meta.get("license") or "MIT")
+    lic = mod_license.port_license(mod_id, str(meta.get("license") or "MIT"))
+    if lic != "MIT" and not any((mod_dir / n).is_file() for n in ("LICENSE.txt", "LICENSE")):
+        print(f"ERROR: {mod_id} is {lic} but mods/{mod_id} has no LICENSE.txt with that licence's text.", file=sys.stderr)
+        return False
     version = str(meta.get("version") or "0.1.0")
 
     print(f"=== Graduating {mod_id} ({meta['name']} {version}, license={lic}) -> {repo_url} ===")

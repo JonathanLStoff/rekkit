@@ -1,0 +1,462 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "bottom": "PowerConverterSprites/terrain_0.png#30",
+    "top": "PowerConverterSprites/terrain_0.png#31",
+    "front": "PowerConverterSprites/terrain_0.png#32",
+    "back": "PowerConverterSprites/terrain_0.png#33",
+    "left": "PowerConverterSprites/terrain_0.png#34",
+    "right": "PowerConverterSprites/terrain_0.png#35"
+  },
+  "gui": null,
+  "hardness": 1.0,
+  "energy": {
+    "role": "consumer",
+    "in": [
+      "all"
+    ],
+    "out": []
+  },
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "name": "energy link: takes EU from a batbox beside it",
+      "level": 3,
+      "covers": [
+        "takes EU from a storage beside it into a 2500 EU buffer, from any side"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:energy_link"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox[facing=west]{energy:2000}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$b <= 500"
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "energy link: sends MJ on to a machine beside it",
+      "level": 3,
+      "covers": [
+        "sends its EU on as BuildCraft MJ to a machine beside it"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:energy_link{energy:2000}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pump{mj:0.0f}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "mj"
+          ],
+          "save": "m"
+        },
+        {
+          "expect_value": "$m >= 50"
+        }
+      ],
+      "with": [
+        "buildrust",
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "energy link: redstone stops its MJ and not its EU",
+      "level": 4,
+      "covers": [
+        "sends no MJ while a redstone signal reaches it, and still takes EU"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:energy_link{energy:2000}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pump{mj:0.0f}"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox[facing=west]{energy:2000}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            0,
+            0,
+            -1,
+            "mj"
+          ],
+          "save": "m"
+        },
+        {
+          "expect_value": "abs($m) < 0.5"
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$b < 2000"
+        }
+      ],
+      "with": [
+        "buildrust",
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "energy link: faces show connected toward machine and storage",
+      "level": 4,
+      "covers": [
+        "shows each face connected to the machine or storage beside it"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:energy_link"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pump{mj:0.0f}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox[facing=south]{energy:0}"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "east[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "north[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "up[^a-z]+false"
+          ]
+        }
+      ],
+      "with": [
+        "buildrust",
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "energy link: keeps its EU through a reload",
+      "level": 5,
+      "covers": [
+        "keeps its EU when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:energy_link{energy:2000}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "$e >= 1900"
+        },
+        {
+          "expect_value": "$e <= 2100"
+        }
+      ]
+    },
+    {
+      "name": "energy link: crafted in a crafting table",
+      "level": 2,
+      "covers": [
+        "is crafted in a crafting table from advanced alloys, redstone, insulated copper cable, a wooden power pipe and BC gold gears"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "give": "inrustrialcraft_2:advanced_alloy",
+          "count": 2
+        },
+        {
+          "give": "minecraft:redstone",
+          "count": 3
+        },
+        {
+          "give": "inrustrialcraft_2:insulated_copper_cable",
+          "count": 1
+        },
+        {
+          "give": "buildrust:pipe_power_wood",
+          "count": 1
+        },
+        {
+          "give": "buildrust:gold_gear",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100,
+          "right": true
+        },
+        {
+          "click_slot": 102,
+          "right": true
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 101,
+          "right": true
+        },
+        {
+          "click_slot": 104,
+          "right": true
+        },
+        {
+          "click_slot": 107,
+          "right": true
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 103,
+          "right": true
+        },
+        {
+          "click_slot": 3
+        },
+        {
+          "click_slot": 105,
+          "right": true
+        },
+        {
+          "click_slot": 4
+        },
+        {
+          "click_slot": 106,
+          "right": true
+        },
+        {
+          "click_slot": 108,
+          "right": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "power_converters:energy_link",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ],
+      "with": [
+        "buildrust",
+        "inrustrialcraft_2"
+      ]
+    }
+  ]
+}

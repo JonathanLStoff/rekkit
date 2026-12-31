@@ -47,6 +47,7 @@ HOME_TEMPLATE = ROOT / "scripts" / "site" / "index.html"
 PROGRESS_TEMPLATE = ROOT / "scripts" / "site" / "progress.html"
 DOWNLOADS_TEMPLATE = ROOT / "scripts" / "site" / "downloads.html"
 PACK_HPACK_SCRIPT = ROOT / "scripts" / "pack_hpack.py"
+INSTALL_GUIDE = ROOT / "scripts" / "site" / "install.html"
 FLEET_BOARD_PATH = ROOT / "planning" / "fleet-board.md"
 PRIORITY_PATH = ROOT / "planning" / "priority.md"
 PLAN_MODS_DIR = ROOT / "planning" / "mods"
@@ -78,11 +79,11 @@ ORIGINAL_NAMES = {
     "endertech": "EnderTech", "ex_astris": "Ex Astris", "ex_nihilo": "Ex Nihilo", "extra_tic": "ExtraTiC",
     "rustybiomes_xl": "ExtrabiomesXL", "hqm": "HQM", "ic2_nuclear_control": "IC2 Nuclear Control",
     "icbm": "ICBM", "rustbm": "ICBM", "industrialcraft_2": "IndustrialCraft 2", "jabba": "JABBA",
-    "mffs": "Modular Force Field System", "minefactory_reloaded": "MineFactory Reloaded",
+    "mrfs": "Modular Force Field System", "minefactory_reloaded": "MineFactory Reloaded",
     "obsidian_pressure_plates": "ObsidiPlates", "omnitools": "OmniTools",
     "pams_harvestcraft": "Pam's HarvestCraft", "railcraft": "Railcraft", "redpower_2": "RedPower 2",
     "rf_windmill": "RF Windmill", "special_ai": "Special AI", "steves_carts_2": "Steve's Carts 2",
-    "tconstruct": "Tinkers' Construct", "thaumcraft_3": "Thaumcraft 3", "thaumcraft_4": "Thaumcraft 4",
+    "tconstruct": "Tinkers' Construct", "thaumcraft_3": "Thaumcraft 3", "thaumrust_4": "Thaumcraft 4",
     "travellers_gear": "Traveller's Gear", "wireless_redstone_cbe": "Wireless Redstone CBE",
     "xenos_reliquary": "Xeno's Reliquary", "xycraft": "XyCraft",
 }
@@ -1501,6 +1502,18 @@ def build_downloads_data(data: dict[str, Any]) -> dict[str, Any]:
 
     releases = fetch_repo_releases(repo, per_page=30)
 
+    # Mods with a repository of their own that is not a submodule here
+    try:
+        owner = repo.split("/")[0]
+        req = urllib.request.Request(f"https://api.github.com/users/{owner}/repos?per_page=100&sort=pushed", headers=headers)
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            for r in json.loads(resp.read().decode("utf-8")):
+                if alias_to_canon.get(r["name"]) == r["name"]:
+                    mod_repos.setdefault(r["name"], {"url": r["html_url"], "slug": r["full_name"]})
+    except (OSError, ValueError) as exc:
+        print(f"note: could not list {repo}'s sibling repositories ({exc})", file=sys.stderr)
+    install_urls: dict[str, str] = {}
+
     hmod_rx = re.compile(r"^([a-z0-9_]+)-([0-9][0-9A-Za-z.+-]*)\.hmod$")
     pack_rxs = [
         ("tekkit", re.compile(r"^rekkit-tekkit-([0-9][0-9A-Za-z.+-]*)\.hpack$")),
@@ -1552,8 +1565,11 @@ def build_downloads_data(data: dict[str, Any]) -> dict[str, Any]:
             size = int(asset.get("size") or 0)
             if not url:
                 continue
-            if hmod_rx.match(fname):
+            if mm := hmod_rx.match(fname):
                 record_hmod(fname, url, size, tag, pub, standalone=False)
+                # The launcher takes the first mod of a release, so only a release of one mod is a link to it
+                if tag == mm.group(1):
+                    install_urls[alias_to_canon.get(tag, tag)] = f"https://github.com/{repo}/releases/tag/{tag}"
                 continue
             for pkey, prx in pack_rxs:
                 pm = prx.match(fname)
@@ -1589,6 +1605,7 @@ def build_downloads_data(data: dict[str, Any]) -> dict[str, Any]:
                 size = int(asset.get("size") or 0)
                 if url and hmod_rx.match(fname):
                     record_hmod(fname, url, size, tag, pub, standalone=True)
+                    install_urls[mid] = rinfo["url"]
 
     all_planned_canon = {
         alias_to_canon.get(m["mod_id"], m["mod_id"])
@@ -1677,7 +1694,7 @@ def build_downloads_data(data: dict[str, Any]) -> dict[str, Any]:
         )
 
     mods_out = [
-        {k: v for k, v in item.items() if k != "_rank"}
+        {**{k: v for k, v in item.items() if k != "_rank"}, "install_url": install_urls.get(item["id"], "")}
         for item in sorted(best_mods.values(), key=lambda x: x["name"].lower())
     ]
     live_ids = {m["id"] for m in mods_out}
@@ -1714,6 +1731,9 @@ def render_site(data: dict[str, Any], out_dir: Path) -> None:
     world = build_world(data)
     downloads = build_downloads_data(data)
 
+    guide = INSTALL_GUIDE.read_text(encoding="utf-8")
+    shutil.copytree(INSTALL_GUIDE.with_suffix(""), out_dir / "install", dirs_exist_ok=True)
+
     home_world = {
         "meta": {"sha": world["meta"]["sha"], "built_at": world["meta"]["built_at"]},
         "tickets": world["tickets"],
@@ -1721,6 +1741,7 @@ def render_site(data: dict[str, Any], out_dir: Path) -> None:
     }
     home_page = (
         HOME_TEMPLATE.read_text(encoding="utf-8")
+        .replace("__INSTALL__", guide.replace("__ROOT__", ""))
         .replace("__WORLD_JSON__", inline_json(home_world))
         .replace("__DOWNLOADS_JSON__", inline_json(downloads))
     )
@@ -1729,7 +1750,7 @@ def render_site(data: dict[str, Any], out_dir: Path) -> None:
     progress_page = PROGRESS_TEMPLATE.read_text(encoding="utf-8").replace("__WORLD_JSON__", inline_json(world))
     (out_dir / "progress" / "index.html").write_text(progress_page, encoding="utf-8")
 
-    downloads_page = DOWNLOADS_TEMPLATE.read_text(encoding="utf-8").replace("__DOWNLOADS_JSON__", inline_json(downloads))
+    downloads_page = DOWNLOADS_TEMPLATE.read_text(encoding="utf-8").replace("__INSTALL__", guide.replace("__ROOT__", "../")).replace("__DOWNLOADS_JSON__", inline_json(downloads))
     (out_dir / "downloads" / "index.html").write_text(downloads_page, encoding="utf-8")
 
     (out_dir / "world.json").write_text(json.dumps(world, ensure_ascii=False), encoding="utf-8")

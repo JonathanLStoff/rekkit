@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item golden_halberd
+# ferris_weaponry: item golden_halberd
 
 ## Description
 

@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Training dummy
+# ferris_weaponry: Training dummy
 
 The dummy on dummy.rs of the domain crate, with cannon.rs's hit sources: rock, sound, wear only without an attacker, slow or scatter our projectiles, taken down by right-click, falls, clears snow; durability saved; `place_dummy` for the items pass. Done: the dummy's scenarios pass.
 

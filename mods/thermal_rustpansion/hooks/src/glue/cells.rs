@@ -6,7 +6,7 @@ use super::screens::{self, Choice, Key, Sheet};
 use super::tools::charge_bar;
 use mod_api::*;
 use rekkit_core::side::Direction as Side;
-use rekkit_hooks::rf::{RF, RfReceiver, RfStore, receiver};
+use rekkit_hooks::rf::{RfReceiver, RfStore, receiver};
 use rekkit_hooks::{Entity, Game, bridge, game, machine};
 use std::collections::HashMap;
 use thermal::cell::{Cell, CellItem, CellTier};
@@ -17,6 +17,8 @@ const FINE_STEP: u64 = 1;
 
 /// A right click is the same button with `RIGHT` added to its id (the click event has no shift).
 const RIGHT: i32 = 16;
+
+const FIRST_MODE: i32 = 4;
 
 /// The buttons: the four limits (receive less and more, then send less and more, the original's order),
 /// then one side button per face in `Side::ALL` order (ids 4-9). A side button shows its mode, `data[3 + i]`:
@@ -45,42 +47,6 @@ const CHOICES: &[Choice] = &[
         rect: [134.0, 56.0, 14.0, 14.0],
         labels: &["+"],
         pick: 0,
-    },
-    Choice {
-        id: 4,
-        rect: [154.0, 10.0, 18.0, 12.0],
-        labels: &["Off", "Out", "In"],
-        pick: 3,
-    },
-    Choice {
-        id: 5,
-        rect: [154.0, 22.0, 18.0, 12.0],
-        labels: &["Off", "Out", "In"],
-        pick: 4,
-    },
-    Choice {
-        id: 6,
-        rect: [154.0, 34.0, 18.0, 12.0],
-        labels: &["Off", "Out", "In"],
-        pick: 5,
-    },
-    Choice {
-        id: 7,
-        rect: [154.0, 46.0, 18.0, 12.0],
-        labels: &["Off", "Out", "In"],
-        pick: 6,
-    },
-    Choice {
-        id: 8,
-        rect: [154.0, 58.0, 18.0, 12.0],
-        labels: &["Off", "Out", "In"],
-        pick: 7,
-    },
-    Choice {
-        id: 9,
-        rect: [154.0, 70.0, 18.0, 12.0],
-        labels: &["Off", "Out", "In"],
-        pick: 8,
     },
 ];
 
@@ -340,6 +306,10 @@ impl BlockEntityPart for CellBlock {
         {
             return Some(choice.id + if event.right { RIGHT } else { 0 });
         }
+        if let Some(id) = screens::side_click(event.at) {
+            let mode = FIRST_MODE + id - screens::SIDE_IDS;
+            return Some(mode + if event.right { RIGHT } else { 0 });
+        }
         if event.right {
             None
         } else {
@@ -483,6 +453,6 @@ pub fn register(r: &mut dyn Registrar) {
             },
         );
         r.menu_part(&menu, CellMenu(tier));
-        r.block_entity_capability(&RF, &entity, move |_, at| Some(Box::new(Port { tier, at })));
+        rekkit_hooks::rf::offer(r, &entity, move |_, at| Some(Box::new(Port { tier, at })));
     }
 }

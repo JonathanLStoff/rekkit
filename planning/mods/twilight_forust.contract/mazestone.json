@@ -1,0 +1,315 @@
+{
+  "type": "block",
+  "id": "mazestone",
+  "facing": "none",
+  "gui": null,
+  "shape": "full",
+  "java": "BlockTFMazestone meta 0",
+  "faces": {
+    "side": "twilightforest/terrain.png#80"
+  },
+  "scenarios": [
+    {
+      "name": "mazestone places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:mazestone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:mazestone\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mazestone: an iron pickaxe takes 16 durability for one block",
+      "level": 2,
+      "covers": [
+        "non-mazebreaker tool takes 16 damage"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "effect give @s minecraft:haste 1000 9"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:mazestone"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 234\\b"
+        }
+      ]
+    },
+    {
+      "name": "mazestone: hardness 100, timed dig stands at 200 ticks, gone at 444",
+      "level": 2,
+      "covers": [
+        "hardness 100"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:mazestone"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:netherite_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:mazestone\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 444
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:mazestone: a tnt touching it breaks it, a stone control beside it breaks too",
+      "level": 2,
+      "covers": [
+        "blast 3"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:mazestone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            8,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:tnt {x} {y} {z} {fuse:1}"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:tnt {x} {y} {z} {fuse:1}"
+          ],
+          "at": [
+            1,
+            1,
+            8
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            8,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "id": "cmd_time",
+  "name": "Command myst-time: set or add time per dimension",
+  "java": "CommandTime",
+  "version": "0.10.1.00",
+  "command": "myst-time",
+  "usage": "/myst-time <set|add> <day|night|number> [dimension|all]",
+  "permission_level": 2,
+  "arguments": [
+    {"name": "verb", "type": "set or add", "optional": false, "default": null},
+    {"name": "value", "type": "day, night or a number (set); a number (add)", "optional": false, "default": null},
+    {"name": "dimension", "type": "dimension id or all", "optional": true, "default": "the sender's dimension"}
+  ],
+  "attributes": [
+    "set day is time 0, set night is time 12500, set <number> sets that time, add <number> adds to the current time",
+    "all changes every loaded dimension; a dimension id changes only that one",
+    "a non-time value is refused with an error naming the value",
+    "a sender with no world and no dimension argument gets the error 'No loaded dimension to change the time of.'"
+  ],
+  "scenarios": [
+    {
+      "name": "myst-time: set night moves the overworld clock to 12500",
+      "level": 3,
+      "for": ["cmd_time"],
+      "covers": [
+        "set day is time 0, set night is time 12500, set <number> sets that time, add <number> adds to the current time"
+      ],
+      "steps": [
+        {"ctl": ["command", "myst-time set night minecraft:overworld"], "expect": "Time set night\\."},
+        {"wait": 5},
+        {"ctl": ["command", "time query minecraft:day"], "expect": "Timeline minecraft:day is at 12500 tick"}
+      ]
+    },
+    {
+      "name": "myst-time: add 1000 to all loaded clocks moves the overworld clock forward",
+      "level": 3,
+      "for": ["cmd_time"],
+      "covers": [
+        "all changes every loaded dimension; a dimension id changes only that one"
+      ],
+      "steps": [
+        {"ctl": ["command", "myst-time set day all"], "expect": "Time set day\\."},
+        {"wait": 5},
+        {"ctl": ["command", "myst-time add 1000 all"], "expect": "Time add 1000\\."},
+        {"wait": 5},
+        {"ctl": ["command", "time query minecraft:day"], "expect": "Timeline minecraft:day is at 1000 tick"}
+      ]
+    },
+    {
+      "name": "myst-time: an unknown time value is refused",
+      "level": 3,
+      "for": ["cmd_time"],
+      "covers": [
+        "a non-time value is refused with an error naming the value"
+      ],
+      "steps": [
+        {"ctl": ["command", "myst-time set noon minecraft:overworld"], "expect": "noon is not a time\\."}
+      ]
+    },
+    {
+      "name": "myst-time: with no dimension from the console the command is refused",
+      "level": 3,
+      "for": ["cmd_time"],
+      "covers": [
+        "a sender with no world and no dimension argument gets the error 'No loaded dimension to change the time of.'"
+      ],
+      "steps": [
+        {"ctl": ["command", "myst-time set night"], "expect": "No loaded dimension to change the time of\\."}
+      ]
+    }
+  ]
+}

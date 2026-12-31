@@ -1,0 +1,1780 @@
+{
+  "id": "smeltery_controller",
+  "name": "Smeltery Controller",
+  "type": "block",
+  "java": "SmelteryLogic (multi-servant master)",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "all": "blocks/smeltery_side.png"
+  },
+  "gui": "smeltery",
+  "energy": null,
+  "hardness": null,
+  "sound": "stone",
+  "attributes": [
+    "L3: a closed brick rectangle on a bottom layer of brick forms the smeltery; an open one stays inactive",
+    "L4: a lava tank of smeltery fuel lights it; burn time drains 15 mB of fuel per refill",
+    "L4: a meltable item in a slot melts into molten metal at its melting temperature and mixes into alloys",
+    "L4: entities inside take 5 damage every 60 ticks and are melted into fluid when molten metal has room",
+    "L3: molten metal is stored in one fluid list with a capacity of 1440 mB per cross-section block per layer",
+    "L5: keeps its molten list when its chunk reloads"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:smeltery_controller: a closed 3 by 3 brick smeltery with a bottom brick ring forms",
+      "level": 3,
+      "covers": [
+        "a closed brick rectangle on a bottom layer of brick forms the smeltery; an open one stays inactive"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~0 ~1 ~1 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~2 ~0 ~1 ~2 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~3 ~0 ~1 ~3 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~2 ~1 ~0 ~2 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:smeltery_controller[facing=south]"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "formed\\W+true\\b"
+          ]
+        }
+      ],
+      "area": [
+        5,
+        5
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_controller: one bottom ring brick missing leaves the smeltery unformed",
+      "level": 3,
+      "covers": [
+        "a closed brick rectangle on a bottom layer of brick forms the smeltery; an open one stays inactive"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~0 ~1 ~1 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~2 ~0 ~1 ~2 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~3 ~0 ~1 ~3 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~2 ~1 ~0 ~2 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:smeltery_controller[facing=south]"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "formed\\W+false\\b"
+          ]
+        }
+      ],
+      "area": [
+        5,
+        5
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_controller: a lava tank of fuel lights it and drains lava while iron ore melts",
+      "level": 4,
+      "covers": [
+        "a lava tank of smeltery fuel lights it; burn time drains 15 mB of fuel per refill"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~0 ~1 ~1 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~2 ~0 ~1 ~2 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~3 ~0 ~1 ~3 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~2 ~1 ~0 ~2 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:smeltery_controller[facing=south]{Items:[{Slot:0b,id:\"minecraft:iron_ore\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:lava_tank{fluids:[{Fluid:\"minecraft:lava\",Amount:1000}]}"
+          ],
+          "at": [
+            -1,
+            2,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 2100
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "molten_iron\\W+288\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            -1,
+            2,
+            1,
+            "minecraft:lava\\W+(62[5-9]|6[3-7]\\d|68[0-5])\\b"
+          ]
+        }
+      ],
+      "area": [
+        5,
+        5
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_controller: an iron ingot is not melted at 1500 ticks and is melted at 2100",
+      "level": 4,
+      "covers": [
+        "an iron ingot melts after about 1788 ticks at the fuel heat, and lava used by then is about 345 mB"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~0 ~1 ~1 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~2 ~0 ~1 ~2 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~3 ~0 ~1 ~3 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~2 ~1 ~0 ~2 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:smeltery_controller[facing=south]{Items:[{Slot:0b,id:\"minecraft:iron_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:lava_tank{fluids:[{Fluid:\"minecraft:lava\",Amount:1000}]}"
+          ],
+          "at": [
+            -1,
+            2,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "minecraft:iron_ingot"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "^(?!.*molten_iron)"
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "molten_iron\\W+144\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            -1,
+            2,
+            1,
+            "minecraft:lava\\W+(62[5-9]|6[3-7]\\d|68[0-5])\\b"
+          ]
+        }
+      ],
+      "area": [
+        11,
+        11
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_controller: a 7 wide, 7 deep, 7 layer smeltery forms",
+      "level": 4,
+      "covers": [
+        "the interior may be up to 7 by 7 by 7 blocks; a 7 wide cross-section forms"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~1 ~0 ~4 ~1 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~2 ~0 ~4 ~8 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-3 ~2 ~1 ~3 ~8 ~7 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~9 ~0 ~4 ~9 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:smeltery_controller[facing=south]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "formed\\W+true\\b"
+          ]
+        }
+      ],
+      "area": [
+        11,
+        11
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_controller: an 8 wide smeltery does not form",
+      "level": 3,
+      "covers": [
+        "the interior may not be wider than 7 blocks; an 8 wide one stays inactive"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~1 ~0 ~5 ~1 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~2 ~0 ~5 ~8 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-3 ~2 ~1 ~4 ~8 ~7 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~9 ~0 ~5 ~9 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:smeltery_controller[facing=south]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "formed\\W+false\\b"
+          ]
+        }
+      ],
+      "area": [
+        11,
+        11
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_controller: 48 copper and 16 tin mix into 64 mB of bronze",
+      "level": 4,
+      "covers": [
+        "a meltable item in a slot melts into molten metal at its melting temperature and mixes into alloys"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~0 ~1 ~1 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~2 ~0 ~1 ~2 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~3 ~0 ~1 ~3 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~2 ~1 ~0 ~2 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:smeltery_controller[facing=south]{fluids:[{Fluid:\"tconstruct:molten_copper\",Amount:48},{Fluid:\"tconstruct:molten_tin\",Amount:16}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "molten_bronze\\W+64\\b"
+          ]
+        }
+      ],
+      "area": [
+        5,
+        5
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_controller: a pig inside a formed smeltery is melted into 40 mB of blood",
+      "level": 4,
+      "covers": [
+        "entities inside take 5 damage every 60 ticks and are melted into fluid when molten metal has room"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~0 ~1 ~1 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~2 ~0 ~1 ~2 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~3 ~0 ~1 ~3 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~2 ~1 ~0 ~2 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:smeltery_controller[facing=south]"
+          ]
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "command summon minecraft:pig {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "molten_blood\\W+(40|80)\\b"
+          ]
+        }
+      ],
+      "area": [
+        5,
+        5
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_controller: 1440 mB of molten iron is held in the one-slot list",
+      "level": 3,
+      "covers": [
+        "molten metal is stored in one fluid list with a capacity of 1440 mB per cross-section block per layer"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~0 ~1 ~1 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~2 ~0 ~1 ~2 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~3 ~0 ~1 ~3 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~2 ~1 ~0 ~2 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:smeltery_controller[facing=south]{fluids:[{Fluid:\"tconstruct:molten_iron\",Amount:1440}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "molten_iron\\W+1440\\b"
+          ]
+        }
+      ],
+      "area": [
+        5,
+        5
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_controller: 144 mB of molten iron is kept over reload_chunk",
+      "level": 5,
+      "covers": [
+        "keeps its molten list when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~0 ~1 ~1 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~2 ~0 ~1 ~2 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~3 ~0 ~1 ~3 ~2 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~2 ~1 ~0 ~2 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:smeltery_controller[facing=south]{fluids:[{Fluid:\"tconstruct:molten_iron\",Amount:144}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "molten_iron\\W+144\\b"
+          ]
+        }
+      ],
+      "area": [
+        5,
+        5
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_controller: an item in slot 255, the last slot of a 7x7x7 smeltery, stays in its slot",
+      "level": 4,
+      "covers": [
+        "the interior may be up to 7 by 7 by 7 blocks; every one of its 256 slots are reachable through 11 menu pages"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~1 ~0 ~4 ~1 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~2 ~0 ~4 ~8 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-3 ~2 ~1 ~3 ~8 ~7 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~9 ~0 ~4 ~9 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:smeltery_controller[facing=south]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.255 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            255,
+            "minecraft:iron_ingot",
+            "==1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "area": [
+        11,
+        11
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_controller: a hole in the roof of a 7x7x7 smeltery drops the item in slot 255 out of the controller",
+      "level": 4,
+      "covers": [
+        "when the structure stops forming, items in its slots drop at the controller"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~1 ~0 ~4 ~1 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~2 ~0 ~4 ~8 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-3 ~2 ~1 ~3 ~8 ~7 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~9 ~0 ~4 ~9 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:smeltery_controller[facing=south]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.255 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            9,
+            4,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_slot": [
+            255,
+            "minecraft:iron_ingot",
+            "==0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "area": [
+        11,
+        11
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_controller: lava in a wall of a 7x7x7 smeltery melts the item in slot 255 into the tank",
+      "level": 4,
+      "covers": [
+        "the last slot of a 7x7x7 smeltery melts with lava fuel from a wall tank; its iron goes into the tank as 144 mB of molten iron"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~1 ~0 ~4 ~1 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~2 ~0 ~4 ~8 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-3 ~2 ~1 ~3 ~8 ~7 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~9 ~0 ~4 ~9 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:smeltery_controller[facing=south]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:lava_tank{fluids:[{Fluid:\"minecraft:lava\",Amount:1000}]}"
+          ],
+          "at": [
+            -4,
+            2,
+            4
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.255 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2100
+        },
+        {
+          "expect_slot": [
+            255,
+            "minecraft:iron_ingot",
+            "==0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "molten_iron\\W+144\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            -4,
+            2,
+            4,
+            "minecraft:lava\\W+(62[5-9]|6[3-7]\\d|68[0-5])\\b"
+          ]
+        }
+      ],
+      "area": [
+        11,
+        11
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_controller: a 7x7x7 smeltery with its top two layers removed keeps slot 0 and drops slot 255 at the controller",
+      "level": 4,
+      "covers": [
+        "when a formed smeltery shrinks, slots that remain keep their items and items in slots past the new size drop at the controller; total items stay 2 (1 kept, 1 dropped)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~1 ~0 ~4 ~1 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~2 ~0 ~4 ~8 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-3 ~2 ~1 ~3 ~8 ~7 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~9 ~0 ~4 ~9 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:smeltery_controller[facing=south]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.255 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "minecraft:iron_ingot",
+            "==1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            255,
+            "minecraft:iron_ingot",
+            "==1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~7 ~0 ~4 ~7 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~8 ~0 ~4 ~9 ~8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_slot": [
+            0,
+            "minecraft:iron_ingot",
+            "==1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            255,
+            "minecraft:iron_ingot",
+            "==0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 4
+        }
+      ],
+      "area": [
+        11,
+        11
+      ]
+    },
+    {
+      "name": "tconstruct:smeltery_controller: the last page of a 7x7x7 smeltery shows its slot 255 picture and differs from the first page",
+      "level": 4,
+      "covers": [
+        "the last of 11 menu pages is drawn: its 1-slot row shows slot 255 and its page label; the first page picture differs from it"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~1 ~0 ~4 ~1 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~2 ~0 ~4 ~8 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-3 ~2 ~1 ~3 ~8 ~7 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~9 ~0 ~4 ~9 ~8 tconstruct:smeltery_brick"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:smeltery_controller[facing=south]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.255 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "first_page"
+        },
+        {
+          "click_at": [
+            163,
+            60
+          ],
+          "size": [
+            176,
+            246
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            163,
+            60
+          ],
+          "size": [
+            176,
+            246
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            163,
+            60
+          ],
+          "size": [
+            176,
+            246
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            163,
+            60
+          ],
+          "size": [
+            176,
+            246
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            163,
+            60
+          ],
+          "size": [
+            176,
+            246
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            163,
+            60
+          ],
+          "size": [
+            176,
+            246
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            163,
+            60
+          ],
+          "size": [
+            176,
+            246
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            163,
+            60
+          ],
+          "size": [
+            176,
+            246
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            163,
+            60
+          ],
+          "size": [
+            176,
+            246
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            163,
+            60
+          ],
+          "size": [
+            176,
+            246
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "last_page",
+            "diff_from": "first_page",
+            "no_magenta": true
+          }
+        },
+        {
+          "expect_slot": [
+            255,
+            "minecraft:iron_ingot",
+            "==1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "area": [
+        11,
+        11
+      ]
+    }
+  ],
+  "multiblocks": [
+    {
+      "name": "smeltery: 3 by 3 floor, walls and roof of brick with the controller on the floor ring",
+      "covers": [
+        "a closed brick rectangle on a bottom layer of brick forms the smeltery; an open one stays inactive"
+      ],
+      "rotations": [
+        0,
+        90
+      ],
+      "build": {
+        "layers": [
+          [
+            "BCB",
+            "BBB",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "B B",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "BBB",
+            "BBB"
+          ]
+        ],
+        "key": {
+          "B": "tconstruct:smeltery_brick",
+          "C": {
+            "item": "tconstruct:smeltery_controller",
+            "by_player": true
+          }
+        },
+        "player": "last"
+      },
+      "formed": [
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "formed\\W+true\\b"
+          ]
+        }
+      ],
+      "incomplete": [
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "formed\\W+false\\b"
+          ]
+        }
+      ]
+    }
+  ]
+}

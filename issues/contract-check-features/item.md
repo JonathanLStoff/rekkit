@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# contract-check: features.json reported missing for blood_magic with --contract
+# contract-check: features.json reported missing for blood_rust with --contract
 
 scripts/contract_check.py says planning/mods/blood_magic.features.json is missing, though it exists and loads.

@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@forestry-10-human']
 ---
 
-# forestry: 11 Own art
+# forustry: 11 Own art
 
 ## Description
 

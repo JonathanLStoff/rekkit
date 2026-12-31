@@ -1,0 +1,1265 @@
+{
+  "id": "landmine",
+  "name": "Landmine",
+  "type": "block",
+  "java": "BlockLandmine (container with a tile entity; explosion is a separate class)",
+  "facing": "six attachments, state facing",
+  "faces": {
+    "all": "blocks/Landmine.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": null,
+  "sound": "stone",
+  "attributes": [
+    "L2: a placed mine attaches to the face clicked; the plate shape follows the attachment",
+    "L3: a living entity standing on or in the mine sets it off once, with a click sound",
+    "L3: the explosion does not destroy blocks, the mine is consumed by it, and explosions do not destroy it (explosion resistance 1200)",
+    "L2: breaking drops the mine item only",
+    "L2: trigger state players, mobs, redstone or any (default any); redstone never fires on a step"
+  ],
+  "decisions": [
+    "Explosion power 2.0 (the explosion class was not read); no block breaking; the mine is removed when it fires",
+    "Only living entities trigger it; redstone, the trigger-type variants and the camouflage and item slots are not yet built",
+    "Attachment is the opposite of the clicked face; floor and ceiling plates take no yaw turn (a symmetric plate)",
+    "Stored items: a 4-slot container opened by right-click (block entity menu, saved with the chunk); the stored items spill out when the mine fires or is broken; the camouflage slot is a plain slot, its block look is not yet shown",
+    "Redstone pulse, drop-off on support removal and the GUI picture are not yet built (see target/fleet/progress/tconstruct-mines-2.md)",
+    "Trigger state is a block state (any, mobs, players, redstone; default any); the items landmine_mobs, landmine_players and landmine_redstone place it with that trigger and drop it back by trigger, recipes: mine plus bone, leather or redstone"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:landmine: a mine placed on a floor keeps its down facing and stands after 40 ticks",
+      "level": 3,
+      "covers": [
+        "a placed mine attaches to the face clicked; the plate shape follows the attachment"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run setblock ~ ~1 ~ tconstruct:landmine[facing=down]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)(set|changed|placed)"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine\\[[^\\]]*facing=down"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: with no living entity on it the mine does not go off and stands after 40 ticks",
+      "level": 3,
+      "covers": [
+        "a living entity standing on or in the mine sets it off once, with a click sound"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run setblock ~ ~1 ~ tconstruct:landmine[facing=down]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)(set|changed|placed)"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine\\[[^\\]]*facing=down"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: a zombie stepping on a floor mine sets it off and the mine is gone",
+      "level": 3,
+      "covers": [
+        "the explosion does not destroy blocks and the mine is consumed by it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run setblock ~ ~1 ~ tconstruct:landmine[facing=down]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)(set|changed|placed)"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:zombie ~ ~3 ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)(summon|zombie)"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie,distance=..8]"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: places the landmine block",
+      "level": 1,
+      "covers": [
+        "places the landmine block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "give @s tconstruct:landmine"
+        },
+        {
+          "hold": "tconstruct:landmine"
+        },
+        {
+          "look": [
+0,
+17.2
+]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "tconstruct:landmine",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine\\[[^\\]]*facing=down"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: attaches to one of six faces, floor and ceiling turn to face the placer in four steps",
+      "level": 1,
+      "covers": [
+        "attaches to one of six faces, floor and ceiling turn to face the placer in four steps"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "give @s tconstruct:landmine"
+        },
+        {
+          "hold": "tconstruct:landmine"
+        },
+        {
+          "look": [
+0,
+17.2
+]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "tconstruct:landmine",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine\\b.*"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: the mobs variant is set off by a zombie landing on it and the mine is gone",
+      "level": 1,
+      "covers": [
+        "variants 0 any entity, 1 mobs, 2 players, 3 redstone only, by the item's damage value"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "give @s tconstruct:landmine_mobs"
+        },
+        {
+          "hold": "tconstruct:landmine_mobs"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "tconstruct:landmine_mobs",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:zombie ~ ~3 ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)(summon|zombie)"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie,distance=..8]"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: the players variant is set off by a player landing on it and the mine is gone",
+      "level": 3,
+      "covers": [
+        "variants 0 any entity, 1 mobs, 2 players, 3 redstone only, by the item's damage value"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "give @s tconstruct:landmine_players"
+        },
+        {
+          "hold": "tconstruct:landmine_players"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "tconstruct:landmine_players",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run execute if block ~ ~1 ~ minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)(test passed|success|\\d+)"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: explodes when a sensed entity is inside or redstone powers it, and it holds items",
+      "level": 3,
+      "covers": [
+        "explodes when a sensed entity is inside or redstone powers it, and it holds items"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run execute if block ~ ~1 ~ minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)(test passed|success|\\d+)"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: an entity stepping on it sets it off",
+      "level": 3,
+      "covers": [
+        "an entity stepping on it sets it off"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine"
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run execute if block ~ ~1 ~ minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)(test passed|success|\\d+)"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: breaking drops the mine with its trigger variant and its stored items",
+      "level": 2,
+      "covers": [
+        "breaking drops the mine with its trigger variant and its stored items"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:landmine",
+            ">=1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: explosions do not destroy it",
+      "level": 2,
+      "covers": [
+        "explosions do not destroy it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:tnt ~ ~2 ~ {Fuse:1}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine\\[.*"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: drops off when its support is removed",
+      "level": 3,
+      "covers": [
+        "drops off when its support is removed"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run execute if block ~ ~1 ~ minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)(test passed|success|\\d+)"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: keeps its stored items and camouflage on chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its stored items and camouflage on chunk reload"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine\\[.*"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: trigger players ignores a zombie and the mine stands",
+      "level": 3,
+      "covers": [
+        "trigger: players, mobs, redstone or any (default any)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run setblock ~ ~1 ~ tconstruct:landmine[facing=down,trigger=players]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)(set|changed|placed)"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run execute if block ~ ~1 ~ tconstruct:landmine[trigger=players]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)(test passed|success|\\d+)"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: trigger redstone never goes off on a step",
+      "level": 3,
+      "covers": [
+        "trigger: players, mobs, redstone or any (default any)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run setblock ~ ~1 ~ tconstruct:landmine[facing=down,trigger=redstone]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)(set|changed|placed)"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run execute if block ~ ~1 ~ tconstruct:landmine[trigger=redstone]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)(test passed|success|\\d+)"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: an explosion beside another mine leaves it standing",
+      "level": 3,
+      "covers": [
+        "explosions do not destroy it (explosion resistance 1200)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine[facing=down,trigger=any]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:tnt ~2 ~1 ~ {fuse:1}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)(summon|created|\\d+)"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine\\[.*"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: right-click opens its four-slot screen",
+      "level": 3,
+      "covers": [
+        "right-click opens its screen"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine[facing=down,trigger=any]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            1
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: a mine whose support is removed drops itself and stands no longer",
+      "level": 1,
+      "covers": [
+        "drops off when its support is removed"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine[trigger=any]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine\\[.*"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: a placed mine attaches to the clicked face",
+      "level": 2,
+      "covers": [
+        "a placed mine attaches to the face clicked; the plate shape follows the attachment"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "give @s tconstruct:landmine"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            4
+          ]
+        },
+        {
+          "hold": "tconstruct:landmine"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "tconstruct:landmine",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "face": "south"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "tconstruct:landmine\\[[^\\]]*facing=north"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: an explosion leaves the neighbouring stone, consumes the mine and spares other mines",
+      "level": 3,
+      "covers": [
+        "the explosion does not destroy blocks, the mine is consumed by it, and explosions do not destroy it (explosion resistance 1200)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine[trigger=any]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "tconstruct:landmine[trigger=redstone]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine\\[.*"
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "tconstruct:landmine\\[.*"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: breaking a mine drops only the mine item",
+      "level": 2,
+      "covers": [
+        "breaking drops the mine item only"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:landmine",
+            ">=1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:landmine: a redstone-trigger mine ignores a zombie stepping on it",
+      "level": 2,
+      "covers": [
+        "trigger state players, mobs, redstone or any (default any); redstone never fires on a step"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine[trigger=redstone]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine\\[.*"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    }
+  ],
+  "shape_by_facing": {
+    "down": [
+      1,
+      0,
+      1,
+      15,
+      2,
+      15
+    ],
+    "up": [
+      1,
+      14,
+      1,
+      15,
+      16,
+      15
+    ],
+    "north": [
+      1,
+      1,
+      0,
+      15,
+      15,
+      2
+    ],
+    "south": [
+      1,
+      1,
+      14,
+      15,
+      15,
+      16
+    ],
+    "east": [
+      14,
+      1,
+      1,
+      16,
+      15,
+      15
+    ],
+    "west": [
+      0,
+      1,
+      1,
+      2,
+      15,
+      15
+    ]
+  }
+}

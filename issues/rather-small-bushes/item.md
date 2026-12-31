@@ -18,7 +18,7 @@ epic: redpower-2-8
 closed: 2026-11-12
 ---
 
-# rustpower_2: harness charging_bench
+# rustpower_2: harness charging_rustbench
 
 ## Beads import
 

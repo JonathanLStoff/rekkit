@@ -1,7 +1,7 @@
-use rustbm::missile::Payload;
 use mod_api::*;
 use rekkit_hooks::Game;
 use rekkit_hooks::peripheral::{Caller, Mount, PERIPHERAL, Peripheral, Reply, Value};
+use rustbm::missile::Payload;
 
 use super::{
     CRUISE, FREQUENCY, NAMESPACE, PANELS, TARGET, call, centre, edit, flight_of, frequency_of,

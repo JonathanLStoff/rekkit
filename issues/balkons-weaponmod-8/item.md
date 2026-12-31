@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@balkons-weaponmod-7']
 ---
 
-# balkons_weaponmod: 8 Harness
+# ferris_weaponry: 8 Harness
 
 ## Description
 

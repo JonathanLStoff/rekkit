@@ -14,7 +14,7 @@ labels:
 beads_id: rk-wcoo
 ---
 
-# extrabiomes_xl
+# rustybiomes_xl
 
 rk-0ud
 

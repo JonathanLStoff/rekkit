@@ -9,4 +9,4 @@ epic: icbm-3-code
 
 # verify item ids against the item contracts
 
-The coordinator confirmed the per-kind ids (icbm:<kind>_missile); item_of must use them, not the guessed ones.
+The coordinator confirmed the per-kind ids (rustbm:<kind>_missile); item_of must use them, not the guessed ones.

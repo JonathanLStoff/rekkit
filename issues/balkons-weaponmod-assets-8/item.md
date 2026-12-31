@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# balkons_weaponmod: assets for item iron_halberd
+# ferris_weaponry: assets for item iron_halberd
 
 ## Description
 

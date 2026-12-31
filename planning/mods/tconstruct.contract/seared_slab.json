@@ -1,0 +1,185 @@
+{
+  "id": "seared_slab",
+  "name": "Seared Slab",
+  "type": "block",
+  "java": "SearedSlab (SlabBase, 8 variants by metadata)",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    8,
+    16
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "blocks/searedstone.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 12.0,
+  "sound": "minecraft:stone",
+  "attributes": [
+    "L1: places as a half-height seared slab in 8 variants, each drawn from the seared block's sprites",
+    "L1: hardness 12.0",
+    "L2: breaking drops itself as the same variant"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:seared_slab: places as a half-height seared slab in 8 variants, each drawn from the seared block's sprites",
+      "level": 1,
+      "covers": [
+        "places as a half-height seared slab in 8 variants, each drawn from the seared block's sprites"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:seared_slab"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:seared_slab(\\[.*\\])?"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:seared_slab: hardness 12.0, timed dig with iron_pickaxe still there at 25 ticks",
+      "level": 1,
+      "covers": [
+        "hardness 12.0"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:seared_slab"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:seared_slab(\\[.*\\])?"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:seared_slab: breaking drops itself as the same variant",
+      "level": 2,
+      "covers": [
+        "breaking drops itself as the same variant"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:seared_slab"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:diamond_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:seared_slab",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ]
+}

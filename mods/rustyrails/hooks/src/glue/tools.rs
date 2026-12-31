@@ -9,8 +9,7 @@ use rekkit_hooks::{Game, bridge};
 const GOGGLES: &str = "rustyrails:goggles";
 const GLASS: &str = "rustyrails:magnifying_glass";
 const AURAS: [&str; 3] = ["none", "anchor", "tuning"];
-/// `0xAAAAAA`, the grey of the item tooltips.
-const GREY: u32 = 0x00AA_AAAA;
+const GREY: u32 = 0xFFAA_AAAA;
 
 /// The aura a goggles stack shows (`ItemGoggles.getAura`).
 fn current_aura(stack: &ItemStack) -> &'static str {

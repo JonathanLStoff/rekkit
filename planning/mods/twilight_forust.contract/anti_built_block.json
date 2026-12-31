@@ -1,0 +1,337 @@
+{
+  "type": "block",
+  "id": "anti_built_block",
+  "facing": "none",
+  "gui": null,
+  "shape": "full",
+  "java": "BlockTFTowerTranslucent metas 3 and 4",
+  "faces_by_meta": {
+    "3": "twilightforest/terrain.png#163",
+    "4": "twilightforest/terrain.png#164"
+  },
+  "faces": {
+    "side": "twilightforest/terrain.png#163"
+  },
+  "scenarios": [
+    {
+      "name": "anti_built_block places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:anti_built_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:anti_built_block\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "anti built block pops to air after its tick on a neighbour signal and activates the vanishing block beside it",
+      "level": 3,
+      "covers": [
+        "pops to air after its tick",
+        "triggers neighbours"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3.2 (tower_translucent_vanish): after its tick becomes air with a pop; triggers neighbour vanish activation.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:anti_built_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:anti_built_block"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "\\[active=true\\]"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "anti_built_block reverter replacement breaks into nothing and stays put without a live owner",
+      "level": 2,
+      "covers": [
+        "reverter replacement"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3.2 (anti_built_block reverter replacement): hooks/src/devices/anti.rs replaced_tick only restores the saved state when the owner is loaded and not an anti block; with no owner the replacement stays and drops nothing (planning/classic-bug-policy.md).",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "twilight_forust:tower_translucent_replaced"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} twilight_forust:tower_translucent_replaced"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "break": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..4]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "name": "anti_built_block: mines at 0.3, timed dig stands at 500 ticks, gone at 1094",
+      "level": 2,
+      "covers": [
+        "mines at 0.3"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:anti_built_block"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 500
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:anti_built_block\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 1094
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    }
+  ]
+}

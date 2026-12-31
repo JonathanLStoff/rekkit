@@ -5,23 +5,14 @@ pub const TOOLS: [(&str, RuneKind); 6] = [
         "blood_rust:elemental_inscription_tool_water",
         RuneKind::Water,
     ),
-    (
-        "blood_rust:elemental_inscription_tool_fire",
-        RuneKind::Fire,
-    ),
+    ("blood_rust:elemental_inscription_tool_fire", RuneKind::Fire),
     (
         "blood_rust:elemental_inscription_tool_earth",
         RuneKind::Earth,
     ),
     ("blood_rust:elemental_inscription_tool_air", RuneKind::Air),
-    (
-        "blood_rust:elemental_inscription_tool_dusk",
-        RuneKind::Dusk,
-    ),
-    (
-        "blood_rust:elemental_inscription_tool_dawn",
-        RuneKind::Dawn,
-    ),
+    ("blood_rust:elemental_inscription_tool_dusk", RuneKind::Dusk),
+    ("blood_rust:elemental_inscription_tool_dawn", RuneKind::Dawn),
 ];
 
 pub fn rune_of(item: &str) -> Option<RuneKind> {

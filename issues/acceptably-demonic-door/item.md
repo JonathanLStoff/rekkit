@@ -1,8 +1,8 @@
 ---
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2026-12-30
 type: epic
-status: open
+status: in-progress
 priority: normal
 labels:
 - mod
@@ -15,7 +15,7 @@ beads_id: rk-c9nn
 blocked_by: ['@industrialcraft-2']
 ---
 
-# mffs
+# mrfs
 
 rk-avs
 

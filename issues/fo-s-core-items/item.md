@@ -10,7 +10,7 @@ labels:
 - step:1
 ---
 
-# forestry spec slice: core_items
+# forustry spec slice: core_items
 
 ## Description
 

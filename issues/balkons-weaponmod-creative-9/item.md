@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative diamond_halberd
+# ferris_weaponry: creative diamond_halberd
 
 ## Description
 

@@ -1,0 +1,81 @@
+{
+  "id": "strange_food",
+  "name": "Strange food",
+  "type": "item",
+  "shape": "item",
+  "sprite": "food/edibleslime.png",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "name": "tconstruct:strange_food: eating feeds and gives no effect",
+      "level": 3,
+      "covers": [
+        "eating the slime kind feeds (nutrition 2, saturation 4.0) and gives no effect",
+        "uses one per eat"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:strange_food 2"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "effect give @s minecraft:hunger 7 255"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "state": "food",
+          "save": "a"
+        },
+        {
+          "hold": "tconstruct:strange_food"
+        },
+        {
+          "use_item": 2.5
+        },
+        {
+          "state": "food",
+          "save": "b"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "expect_value": "$b > $a"
+        },
+        {
+          "command": "data get entity @s active_effects"
+        },
+        {
+          "expect_item": [
+            "tconstruct:strange_food",
+            "==2"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    "L3: eating the slime kind feeds (nutrition 2, saturation 4.0) and gives no effect",
+    "L3: uses one per eat"
+  ],
+  "decisions": [
+    "Original kind 0 (slime). Split from the blood kind into its own item: the health boost moved to strange_food_blood. Its drop from slime leaves is unchanged."
+  ]
+}

@@ -13,4 +13,4 @@ labels:
 
 ## Description
 
-From forestry-p12-bees3: the habitat locator's contract has a tooltip attribute (the biomes found) and no run_part.py step can read a held or slotted item's tooltip, so make contract-check MOD=forestry keeps 1 problem for it. Wanted: an expect step returning the tooltip lines of the item in a slot or hand.
+From forestry-p12-bees3: the habitat locator's contract has a tooltip attribute (the biomes found) and no run_part.py step can read a held or slotted item's tooltip, so make contract-check MOD=forustry keeps 1 problem for it. Wanted: an expect step returning the tooltip lines of the item in a slot or hand.

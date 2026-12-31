@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature cannon
+# ferris_weaponry: feature cannon
 
 ## Description
 

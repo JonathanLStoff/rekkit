@@ -14,7 +14,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Spec part: entities
+# ferris_weaponry: Spec part: entities
 
 ## Description
 

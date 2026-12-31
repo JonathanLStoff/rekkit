@@ -14,7 +14,7 @@ labels:
 beads_id: rk-4ww
 ---
 
-# forestry
+# forustry
 
 spec exists; gap check
 

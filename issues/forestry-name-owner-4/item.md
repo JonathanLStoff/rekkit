@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: name the owner of hive frames (ItemHiveFrame registrations, max damage, geneticDecay)
+# forustry: name the owner of hive frames (ItemHiveFrame registrations, max damage, geneticDecay)
 
 the apiary's frame slots and modifiers depend on it; not in this slice's Java list

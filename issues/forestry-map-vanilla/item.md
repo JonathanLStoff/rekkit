@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: map vanilla obfuscated item ids to Horizon ids
+# forustry: map vanilla obfuscated item ids to Horizon ids
 
 18 vanilla items in recipes and species are referenced only by obfuscated field names.

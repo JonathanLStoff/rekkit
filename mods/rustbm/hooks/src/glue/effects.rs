@@ -1,10 +1,10 @@
-use rustbm::blasts::contagious::CONTAGIOUS;
-use rustbm::effects::{self, Potion};
 use mod_api::{
     ActiveEffect, Compound, EffectKey, EntityRef, EntityTickPreEvent, LivingRef, Registrar,
     ServerHost, Tag,
 };
 use rekkit_hooks::Game;
+use rustbm::blasts::contagious::CONTAGIOUS;
+use rustbm::effects::{self, Potion};
 use std::sync::OnceLock;
 
 use super::protection;

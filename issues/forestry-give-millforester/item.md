@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: give MillForester, MillTreetap and MillGrower ids or an owning slice
+# forustry: give MillForester, MillTreetap and MillGrower ids or an owning slice
 
 The Java is in the old_farms list, but no map id exists for them.

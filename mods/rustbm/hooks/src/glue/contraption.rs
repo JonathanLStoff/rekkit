@@ -1,10 +1,14 @@
 use std::sync::{Mutex, PoisonError};
 
-use rustbm::contraption::{Spike, supported, touch};
 use mod_api::*;
 use rekkit_hooks::{Game, Stack};
+use rustbm::contraption::{Spike, supported, touch};
 
-const IDS: [&str; 3] = ["rustbm:spikes", "rustbm:poison_spikes", "rustbm:flammable_spikes"];
+const IDS: [&str; 3] = [
+    "rustbm:spikes",
+    "rustbm:poison_spikes",
+    "rustbm:flammable_spikes",
+];
 const PISTONS: [&str; 3] = [
     "minecraft:piston_head",
     "minecraft:piston",

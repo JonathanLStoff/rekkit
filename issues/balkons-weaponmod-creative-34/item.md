@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative musket_barrel
+# ferris_weaponry: creative musket_barrel
 
 ## Description
 

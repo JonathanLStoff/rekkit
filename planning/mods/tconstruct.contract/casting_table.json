@@ -1,0 +1,490 @@
+{
+  "id": "casting_table",
+  "name": "Casting Table",
+  "type": "block",
+  "java": "CastingTableLogic (casting block, cast slot 0, result slot 1)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "blocks/castingtable_side.png"
+  },
+  "gui": "casting_table",
+  "energy": null,
+  "hardness": null,
+  "sound": "stone",
+  "attributes": [
+    "L1: places as a casting table",
+    "L3: accepts a cast and shows the matching recipe result after a pour",
+    "L4: a full pour starts the recipe cool time, then the result replaces the cast slot contents",
+    "L4: a pattern result swaps into the cast slot and the old cast moves to the result slot",
+    "L5: keeps its cast, result and liquid when its chunk reloads"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:casting_table: places as a casting table",
+      "level": 1,
+      "covers": [
+        "places as a casting table"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:casting_table"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:casting_table\\b.*"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:casting_table: a held ingot cast used on the table goes into the cast slot",
+      "level": 3,
+      "covers": [
+        "accepts a cast and shows the matching recipe result after a pour"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:casting_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:ingot_cast"
+        },
+        {
+          "hold": "tconstruct:ingot_cast"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "tconstruct:ingot_cast",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "ingot_cast"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:casting_table: a full 144 mB iron pour on an ingot cast gives an ingot after cooling, the cast stays, and an empty hand takes the ingot",
+      "level": 4,
+      "covers": [
+        "a full pour starts the recipe cool time, then the result replaces the cast slot contents"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:casting_table{Items:[{Slot:0b,id:\"tconstruct:ingot_cast\",count:1}],pour:'{\"fluid\":\"tconstruct:molten_iron\",\"amount\":144,\"delay\":0}'}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 110
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "minecraft:iron_ingot\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "ingot_cast"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:casting_table: cast and 72 mB of iron kept over reload_chunk",
+      "level": 5,
+      "covers": [
+        "keeps its cast, result and liquid when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:casting_table{Items:[{Slot:0b,id:\"tconstruct:ingot_cast\",count:1}],pour:'{\"fluid\":\"tconstruct:molten_iron\",\"amount\":72,\"delay\":0}'}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "ingot_cast"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "amount\\W+72\\b"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:casting_table: a pattern result swaps into the cast slot and the old cast moves to the result slot",
+      "level": 4,
+      "covers": [
+        "a pattern result swaps into the cast slot and the old cast moves to the result slot"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:casting_table{Items:[{Slot:0b,id:\"tconstruct:ingot_cast\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:arrowhead_cast"
+        },
+        {
+          "hold": "tconstruct:arrowhead_cast"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "tconstruct:arrowhead_cast",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "arrowhead_cast"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "ingot_cast"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:casting_table: the cast and result shown on screen after a pour",
+      "level": 4,
+      "covers": [
+        "accepts a cast and shows the matching recipe result after a pour"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:casting_table{Items:[{Slot:0b,id:\"tconstruct:ingot_cast\",count:1}],pour:'{\"fluid\":\"tconstruct:molten_iron\",\"amount\":144,\"delay\":0}'}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 110
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "casting_result",
+            "no_magenta": true
+          }
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:casting_table: breaking it with a timed dig gives the block and its contents, each exactly once",
+      "level": 3,
+      "covers": [
+        "breaking gives the block and its contents once"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:casting_table{Items:[{Slot:0b,id:\"tconstruct:ingot_cast\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:casting_table",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:ingot_cast",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    }
+  ]
+}

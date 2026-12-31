@@ -1,10 +1,13 @@
 //! Power from outside, for the controller and for a chest that stands alone: BuildRust's MJ and IndustrialCraft's EU.
 
 use super::{name_of, net};
-use ae::power::{PER_EU, PER_MJ};
+use rekkit_core::energy::{AE_PER_EU, AE_PER_MJ};
+
+const PER_EU: f32 = AE_PER_EU as f32;
+const PER_MJ: f32 = AE_PER_MJ as f32;
 use mod_api::{BlockEntityTypeKey, BlockSide, Registrar, ServerHost};
 use rekkit_hooks::eu::{EU, EuTile};
-use rekkit_hooks::power::{MJ, MjReceiver, MjStore};
+use rekkit_hooks::power::{MjReceiver, MjStore};
 use rekkit_hooks::{Game, machine};
 
 /// What a chest holds.
@@ -84,7 +87,7 @@ fn is_charged(host: &mut dyn ServerHost, at: &BlockSide) -> bool {
 }
 
 pub fn register(r: &mut dyn Registrar, kind: &BlockEntityTypeKey) {
-    r.block_entity_capability(&MJ, kind, |host, at| {
+    rekkit_hooks::power::offer(r, kind, |host, at| {
         is_charged(host, &at).then(|| Box::new(Charged(at)) as Box<dyn MjReceiver>)
     });
     r.block_entity_capability(&EU, kind, |host, at| {

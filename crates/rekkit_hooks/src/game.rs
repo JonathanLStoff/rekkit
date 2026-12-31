@@ -11,6 +11,7 @@ use mod_api::{
 };
 use rekkit_core::side::Direction as Side;
 use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 pub type Entity = mod_api::ModBlockEntity;
@@ -439,13 +440,39 @@ impl<'a> Game<'a> {
         None
     }
 
-    /// One item out of the first full slot of an entity that holds some (a chest minecart), once
-    /// `pay` agrees.
+    /// The whole stack of a dropped item; None for any other entity.
+    pub fn lying(&self, entity: EntityRef) -> Option<Stack> {
+        let stack = self.host.item_entity(entity)?.stack(self.host)?;
+        Some(self.stack(&stack))
+    }
+
+    /// One item off a dropped item, or out of the first full slot of an entity that holds some (a chest
+    /// minecart), once `pay` agrees.
     pub fn take_from_entity(
         &mut self,
         entity: EntityRef,
         pay: impl FnOnce() -> bool,
     ) -> Option<Stack> {
+        if let Some(item) = self.host.item_entity(entity) {
+            let whole = item.stack(self.host)?;
+            if !pay() {
+                return None;
+            }
+            let mut one = self.stack(&whole);
+            one.count = 1;
+            match whole.shrink(1) {
+                Some(left) => {
+                    if let Err(error) = item.set_stack(self.host, left) {
+                        log::error!("a dropped item kept its size: {error:?}");
+                        return None;
+                    }
+                }
+                None => {
+                    entity.discard(self.host);
+                }
+            }
+            return Some(one);
+        }
         let items = entity.capability(self.host, &ENTITY_ITEMS, ())?;
         let mut slots = 0..items.size(self.host);
         let (slot, resource) =
@@ -682,6 +709,12 @@ impl<'a> Game<'a> {
         }
     }
 
+    pub fn main_hand(&self) -> Option<Stack> {
+        let living = self.player_entity().and_then(|e| self.host.living(e))?;
+        let stack = living.equipment(&*self.host, EquipmentSlot::MainHand)?;
+        Some(self.stack(&stack))
+    }
+
     pub fn is_sneaking(&self) -> bool {
         let player = self.player.and_then(|id| self.host.player(id));
         player.and_then(|p| p.is_secondary_use_active(&*self.host)) == Some(true)
@@ -776,4 +809,13 @@ pub fn face(d: Side) -> Direction {
         Side::West => Direction::West,
         Side::East => Direction::East,
     }
+}
+
+pub fn sample(state: &AtomicU64, bound: u64) -> u64 {
+    let mut x = state.load(Ordering::Relaxed);
+    x ^= x << 13;
+    x ^= x >> 7;
+    x ^= x << 17;
+    state.store(x, Ordering::Relaxed);
+    x % bound
 }

@@ -18,6 +18,18 @@ impl mod_api::Hooks for AppliedEnergistics {
         glue::register(r);
     }
 
+    fn player_container_open(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerContainerOpenEvent<'_>,
+    ) {
+        rekkit_hooks::clicks::menu_opened(host, event);
+    }
+
+    fn right_click_item(&self, host: HostSide, event: &mut RightClickItemEvent<'_>) -> Flow {
+        rekkit_hooks::clicks::block_goes_first(host, event)
+    }
+
     fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
         net::stopped();
         windows::stopped();

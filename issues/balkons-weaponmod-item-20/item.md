@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item golden_warhammer
+# ferris_weaponry: item golden_warhammer
 
 ## Description
 

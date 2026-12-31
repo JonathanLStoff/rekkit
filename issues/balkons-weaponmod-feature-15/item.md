@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature dynamite
+# ferris_weaponry: feature dynamite
 
 ## Description
 

@@ -1,10 +1,10 @@
 use std::sync::Mutex;
 
-use rustbm::explosive::{Kind, What};
-use rustbm::protection::{Carrier, Flags, Protection, Region};
 use mod_api::*;
 use rekkit_core::grid::BlockPos;
 use rekkit_hooks::Game;
+use rustbm::explosive::{Kind, What};
+use rustbm::protection::{Carrier, Flags, Protection, Region};
 
 use super::{blast, movers};
 
@@ -141,7 +141,10 @@ pub fn drop_item(game: &mut Game, id: &str, at: [f64; 3], pickup_delay: i16) -> 
 pub fn register_commands(commands: &mut Vec<Command>) {
     let corners = "<x1:integer> <y1:integer> <z1:integer> <x2:integer> <y2:integer> <z2:integer>";
     commands.push(Command::op(&format!("rustbm ban {corners} <what:word>"), 2));
-    commands.push(Command::op(&format!("rustbm unban {corners} <what:word>"), 2));
+    commands.push(Command::op(
+        &format!("rustbm unban {corners} <what:word>"),
+        2,
+    ));
     commands.push(Command::op("rustbm disable <what:word>", 2));
     commands.push(Command::op("rustbm enable <what:word>", 2));
     commands.push(Command::op("rustbm lag <radius:integer>", 2));
@@ -296,7 +299,8 @@ fn toggle(host: &mut dyn ServerHost, command: &CommandInvocation) {
 }
 
 pub fn run_command(host: &mut dyn ServerHost, command: &CommandInvocation) -> bool {
-    if matches!(command.literals.as_slice(), [root, action] if root == "rustbm" && action == "lag") {
+    if matches!(command.literals.as_slice(), [root, action] if root == "rustbm" && action == "lag")
+    {
         lag(host, command);
         return true;
     }

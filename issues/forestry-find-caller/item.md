@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: find the caller that passes doLodge false (F3 verify)
+# forustry: find the caller that passes doLodge false (F3 verify)
 
 the trade station's stock is spent on a dry run; caller not found in the read Java

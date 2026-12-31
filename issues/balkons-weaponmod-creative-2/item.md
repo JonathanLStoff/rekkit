@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative stone_spear
+# ferris_weaponry: creative stone_spear
 
 ## Description
 

@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@balkons-weaponmod-scaffold', '@balkons-weaponmod-settings', '@balkons-weaponmod-guns', '@balkons-weaponmod-cannon-2', '@balkons-weaponmod-training', '@balkons-weaponmod-cannon-3', '@balkons-weaponmod-contracts-23', '@balkons-weaponmod-contracts-24', '@balkons-weaponmod-contracts-5', '@balkons-weaponmod-contracts-6', '@balkons-weaponmod-contracts-25', '@balkons-weaponmod-contracts-26']
 ---
 
-# balkons_weaponmod: Placing the cannon and dummy; the shot seen by all
+# ferris_weaponry: Placing the cannon and dummy; the shot seen by all
 
 use_item: a 5-block look (water counts), the entity above the block hit, in place of a snow layer, one item used unless creative; export `place_cannon` in cannon.rs if entities-cannon left none, `place_dummy` is there. Then go through what is synced (loading, pitch, rocking, flail material) and see that a second player gets a shot's smoke and sound; mend seat.rs where not. Done: the items' scenarios, those of packets, and the entities' cannon, cannon_ball and training_dummy pass.
 

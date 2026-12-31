@@ -1,0 +1,1090 @@
+{
+  "not_shared": "IC2 reactor field, the projector base with a reactor chamber as its shape",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "bottom": "content/assets/mrfs/textures/block/reactor_field_bottom.png",
+    "top": "content/assets/mrfs/textures/block/reactor_field_top.png",
+    "side": "content/assets/mrfs/textures/block/reactor_field_side.png",
+    "front": "content/assets/mrfs/textures/block/reactor_field_front.png"
+  },
+  "gui": {
+    "size": [
+      176,
+      223
+    ],
+    "title": "Reactor Field",
+    "texture": "content/assets/mrfs/textures/gui/reactor_field.png",
+    "slots": [
+      {
+        "role": "link card",
+        "count": 1
+      }
+    ],
+    "gauges": [],
+    "layout": "one link card slot at (97,120); window 176 x 223; full player inventory and hotbar; its own field page (title, FE, state, link, water button)",
+    "tanks": [],
+    "no_tanks": "the water is in a tank block beside it"
+  },
+  "energy": {
+    "role": "consumer",
+    "in": [
+      "link card"
+    ],
+    "out": [],
+    "note": "FE is taken through the data link card in its one slot, as the projector does; the field has no faces for energy"
+  },
+  "scenarios": [
+    {
+      "name": "reactor_field: placed only when inrustrialcraft_2 is loaded",
+      "level": 2,
+      "covers": [
+        "placed facing the player"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_field[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mrfs:reactor_field[facing=north]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "reactor_field: finds a reactor core within 2 blocks and builds a hollow cube of field around it",
+      "level": 3,
+      "covers": [
+        "scans for a reactor core within 2 blocks and builds a hollow cube of field around the core (radius 1 or 2 by distance)"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_field"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"1000000\",\"mrfs:id\":\"7\"}"
+          ],
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:data_link_card[custom_data={\"mrfs:target\":\"7\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            3,
+            "mrfs:stored"
+          ],
+          "save": "e0"
+        },
+        {
+          "wait": 95
+        },
+        {
+          "data": [
+            0,
+            0,
+            3,
+            "mrfs:stored"
+          ],
+          "save": "e1"
+        },
+        {
+          "expect_value": "$e1 < $e0"
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            0,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            -2,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            -2,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            -3,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "reactor_field: water tank beside it cools the reactor by 50 heat per second",
+      "level": 3,
+      "covers": [
+        "with a water tank next to it (water cool on) the field cools the reactor by 50 heat per second"
+      ],
+      "with": [
+        "inrustrialcraft_2",
+        "buildrust"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_field"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:8000}}]}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"1000000\",\"mrfs:id\":\"7\"}"
+          ],
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:data_link_card[custom_data={\"mrfs:target\":\"7\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":2000,\"output\":0}'}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:waterCool\":true}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "heat\\D+1[89][0-9][0-9]\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_field: link and water flag survive reload_chunk",
+      "level": 5,
+      "covers": [
+        "keeps its reactor link, water cool flag and upgrades through reload_chunk"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_field"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:waterCool\":true}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "waterCool\\D*1b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_field: water cool button toggles the flag, on by default",
+      "level": 3,
+      "covers": [
+        "water cool on by default, its button toggles the flag"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_field"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            63,
+            107
+          ],
+          "size": [
+            176,
+            223
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "waterCool\\D*0b"
+          ]
+        },
+        {
+          "click_at": [
+            63,
+            107
+          ],
+          "size": [
+            176,
+            223
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "waterCool\\D*1b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_field: no FE spent for 40 ticks, then the field starts",
+      "level": 3,
+      "covers": [],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_field"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"1000000\",\"mrfs:id\":\"7\"}"
+          ],
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:data_link_card[custom_data={\"mrfs:target\":\"7\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            3,
+            "mrfs:stored"
+          ],
+          "save": "e0"
+        },
+        {
+          "command": "tick step 39"
+        },
+        {
+          "data": [
+            0,
+            0,
+            3,
+            "mrfs:stored"
+          ],
+          "save": "e1"
+        },
+        {
+          "expect_value": "$e1 == $e0"
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            3,
+            "mrfs:stored"
+          ],
+          "save": "e2"
+        },
+        {
+          "expect_value": "$e2 < $e1"
+        }
+      ]
+    },
+    {
+      "name": "reactor_field: one card slot at (97,120), no player inventory",
+      "level": 1,
+      "covers": [
+        "stage 2, needs IC2 present; its own page with one card slot at (97,120), window 176 x 223 with the full player inventory"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_field"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "reactor_field_layout"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "(?i)reactor field"
+        }
+      ]
+    },
+    {
+      "name": "reactor_field: 4 FE never starts the field",
+      "level": 3,
+      "covers": [],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_field"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"4\",\"mrfs:id\":\"7\"}"
+          ],
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:data_link_card[custom_data={\"mrfs:target\":\"7\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            3,
+            "mrfs:stored"
+          ],
+          "save": "e0"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": [
+            0,
+            0,
+            3,
+            "mrfs:stored"
+          ],
+          "save": "e1"
+        },
+        {
+          "expect_value": "$e1 == $e0"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "rf_active\\D*(false|0b)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_field: with 1000000 FE the field is still off at 30 ticks and on at 60",
+      "level": 3,
+      "covers": [],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_field"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"1000000\",\"mrfs:id\":\"7\"}"
+          ],
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:data_link_card[custom_data={\"mrfs:target\":\"7\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "command": "tick step 30"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "rf_active\\D*(false|0b)"
+          ]
+        },
+        {
+          "command": "tick step 30"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "rf_active\\D*(true|1b)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor field: broken by a player drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_field"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "reactor field: blown up by TNT beside it drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_field"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:tnt ~1.5 ~0.5 ~0.5 {fuse:1}"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "reactor_field: 10 FE per block created, 1 FE per block per second upkeep, 40-tick delay then 5 FE start",
+      "level": 3,
+      "covers": [
+        "uses the projector's FE rules: 1 FE per field block per second upkeep, 10 FE per block created, 40-tick start delay, 5 FE start threshold"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_field"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            5,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"10000\",\"mrfs:id\":\"7\",\"mrfs:switch_mode\":\"2\",\"mrfs:switch_value\":\"1\"}"
+          ],
+          "at": [
+            0,
+            0,
+            5
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:data_link_card[custom_data={\"mrfs:target\":\"7\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            5,
+            "mrfs:stored"
+          ],
+          "save": "e0"
+        },
+        {
+          "expect_value": "$e0 == 10000"
+        },
+        {
+          "command": "tick step 39"
+        },
+        {
+          "data": [
+            0,
+            0,
+            5,
+            "mrfs:stored"
+          ],
+          "save": "e1"
+        },
+        {
+          "expect_value": "$e1 == $e0"
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "command": "tick step 44"
+        },
+        {
+          "data": [
+            0,
+            0,
+            5,
+            "mrfs:stored"
+          ],
+          "save": "ec"
+        },
+        {
+          "expect_value": "$ec > 6800"
+        },
+        {
+          "expect_value": "$ec < 7900"
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick step 65"
+        },
+        {
+          "data": [
+            0,
+            0,
+            5,
+            "mrfs:stored"
+          ],
+          "save": "el"
+        },
+        {
+          "expect_value": "$ec - $el > 400"
+        },
+        {
+          "expect_value": "$ec - $el < 900"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

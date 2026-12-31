@@ -1,12 +1,12 @@
 use std::sync::{Mutex, OnceLock, PoisonError};
 
+use mod_api::*;
+use rekkit_hooks::Game;
 use rustbm::blasts::{Body, Class};
 use rustbm::missile::{
     Act, Boom, Fate, Id, Item, Missile, Moved, Pad, Payload, Scene, Seen, Stuff, Touch,
 };
 use rustbm::protection::Carrier;
-use mod_api::*;
-use rekkit_hooks::Game;
 
 use super::blast;
 use super::launcher;
@@ -344,7 +344,9 @@ pub(super) mod save {
 }
 
 pub(super) fn label(item: Item) -> String {
-    let words = item_key(item).trim_start_matches("rustbm:").replace('_', " ");
+    let words = item_key(item)
+        .trim_start_matches("rustbm:")
+        .replace('_', " ");
     let mut rest = words.chars();
     let first = rest.next();
     first
@@ -356,12 +358,14 @@ pub(super) fn label(item: Item) -> String {
 
 pub(super) fn item_key(item: Item) -> String {
     match item {
-        Item::Missile(id) => rustbm::explosive::Kind::from_id(id).map_or_else(String::new, |kind| {
-            format!(
-                "rustbm:{}_missile",
-                kind.block().trim_end_matches("_explosives")
-            )
-        }),
+        Item::Missile(id) => {
+            rustbm::explosive::Kind::from_id(id).map_or_else(String::new, |kind| {
+                format!(
+                    "rustbm:{}_missile",
+                    kind.block().trim_end_matches("_explosives")
+                )
+            })
+        }
         Item::Special(meta) => {
             let index = usize::from(meta.saturating_sub(1).min(3));
             format!("rustbm:{}", SPECIAL[index])

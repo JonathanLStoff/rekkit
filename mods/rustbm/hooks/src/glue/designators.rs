@@ -1,6 +1,6 @@
-use rustbm::explosive::Kind;
 use mod_api::*;
 use rekkit_hooks::Game;
+use rustbm::explosive::Kind;
 
 use super::explosive::prime;
 use super::handheld::{charge_item, custom_data};

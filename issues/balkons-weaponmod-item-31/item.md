@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item javelin
+# ferris_weaponry: item javelin
 
 ## Description
 

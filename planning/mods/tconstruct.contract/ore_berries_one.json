@@ -1,0 +1,942 @@
+{
+ "id": "ore_berries_one",
+ "name": "Oreberry Bush (first)",
+ "type": "block",
+ "java": "OreberryBush",
+ "shape": [
+  4,
+  0,
+  4,
+  12,
+  8,
+  12
+ ],
+ "facing": "none",
+ "faces": {},
+ "gui": null,
+ "energy": null,
+ "hardness": 0.3,
+ "sound": "minecraft:grass_block",
+ "attributes": [
+  "L1: places in the dark as a cave plant, hardness 0.3",
+  "L3: grows at 1 in 20 random ticks while light is below 10, through stages 0, 4, 8 and ripe 12",
+  "L3: right-click or breaking a ripe bush gives 1 to 3 berries and returns it to stage 8 to 11",
+  "L3: walking into it hurts living entities for 1 point",
+  "L2: generates on the ground as an iron berry bush, 1 in 6 chunks",
+  "L3: generates naturally on the ground: iron bush 1 in 6 chunks, gold 1 in 9, copper 1 in 4 (2 tries), tin 1 in 4 (2 tries)"
+ ],
+ "scenarios": [
+  {
+   "name": "tconstruct:ore_berries_one: places in the dark as a cave plant",
+   "level": 1,
+   "covers": [
+    "places in the dark as a cave plant, hardness 0.3"
+   ],
+   "area": [
+    4,
+    4
+   ],
+   "steps": [
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:stone"
+     ],
+     "at": [
+      0,
+      2,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} tconstruct:ore_berries_one"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      0,
+      "tconstruct:ore_berries_one\\b.*"
+     ]
+    }
+   ],
+   "partial": "dark light level not set up; this checks it places under a roof"
+  },
+  {
+   "name": "tconstruct:ore_berries_one: grows at 1 in 20 random ticks in light below 10, stages 0 4 8 12",
+   "level": 3,
+   "covers": [
+    "grows at 1 in 20 random ticks while light is below 10, through stages 0, 4, 8 and ripe 12"
+   ],
+   "area": [
+    4,
+    4
+   ],
+   "steps": [
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} tconstruct:ore_berries_one[stage=0]"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:stone"
+     ],
+     "at": [
+      0,
+      2,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "command": "gamerule random_tick_speed 300"
+    },
+    {
+     "wait": 120
+    },
+    {
+     "command": "gamerule random_tick_speed 3"
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      0,
+      "tconstruct:ore_berries_one\\[.*stage=(1|2).*\\]"
+     ]
+    }
+   ],
+   "partial": "assumes the state is named stage and the roof gives light below 10"
+  },
+  {
+   "name": "tconstruct:ore_berries_one: right-click on a ripe bush gives 1 to 3 berries and returns it to stage 8 to 11",
+   "level": 3,
+   "covers": [
+    "right-click or breaking a ripe bush gives 1 to 3 berries and returns it to stage 8 to 11"
+   ],
+   "area": [
+    4,
+    4
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode survival"
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      2,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "tp": [
+      0,
+      2,
+      2
+     ]
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:grass_block"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} tconstruct:ore_berries_one[stage=3]"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "look": [
+      180,
+      45
+     ]
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "down"
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "up"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      0,
+      "tconstruct:ore_berries_one\\[.*stage=2.*\\]"
+     ]
+    },
+    {
+     "expect_item": [
+      "tconstruct:iron_berry",
+      ">=1"
+     ]
+    },
+    {
+     "command": "tick rate 60"
+    }
+   ]
+  },
+  {
+   "name": "tconstruct:ore_berries_one: breaking a ripe bush (stage 3) as a survival player drops berries; an unripe bush (stage 0) drops none",
+   "level": 3,
+   "covers": [
+    "breaking a ripe bush gives berries; breaking an unripe one gives none"
+   ],
+   "area": [
+    4,
+    4
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode survival"
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      2,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "tp": [
+      0,
+      2,
+      2
+     ]
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:grass_block"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} tconstruct:ore_berries_one[stage=3]"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "look": [
+      180,
+      45
+     ]
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "down"
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "up"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if entity @e[type=item,distance=..6,nbt={Item:{id:\"tconstruct:iron_berry\"}}]"
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "command": "tick rate 60"
+    }
+   ],
+   "partial": "ground drop is checked by an entity query, not the inventory; the bush's own block state after the break is not asserted"
+  },
+  {
+   "name": "tconstruct:ore_berries_one: breaking an unripe bush (stage 0) gives no berries",
+   "level": 3,
+   "covers": [
+    "breaking an unripe bush gives no berries"
+   ],
+   "area": [
+    4,
+    4
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode survival"
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      2,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "tp": [
+      0,
+      2,
+      2
+     ]
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:grass_block"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} tconstruct:ore_berries_one[stage=0]"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "look": [
+      180,
+      45
+     ]
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "down"
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "up"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_item": [
+      "tconstruct:iron_berry",
+      "==0"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute unless entity @e[type=item,distance=..6,nbt={Item:{id:\"tconstruct:iron_berry\"}}]"
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "command": "tick rate 60"
+    }
+   ],
+   "partial": "ground drop is checked by an entity query; the bush's own block state after the break is not asserted"
+  },
+  {
+   "name": "tconstruct:ore_berries_one: walking into it hurts living entities for 1 point",
+   "level": 3,
+   "covers": [
+    "walking into it hurts living entities for 1 point"
+   ],
+   "area": [
+    4,
+    4
+   ],
+   "steps": [
+    {
+     "command": "gamemode survival"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} tconstruct:ore_berries_one"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "tp": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "ctl": [
+      "command",
+      "data get entity @s Health"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ],
+     "expect": "Health:\\s*1[0-9]"
+    }
+   ]
+  },
+  {
+   "name": "tconstruct:ore_berries_one: breaking a ripe bush gives its berries as well as the bush",
+   "level": 2,
+   "covers": [
+    "breaking a ripe bush gives its berries as well as the bush"
+   ],
+   "steps": [
+    {
+     "command": "gamemode survival"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "kill @e[type=minecraft:item,distance=..8]"
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} tconstruct:ore_berries_one[stage=3,metal=copper]"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "tp": [
+      0,
+      2,
+      2
+     ]
+    },
+    {
+     "break": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "tp": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "expect_item": [
+      "tconstruct:copper_berry",
+      ">=1"
+     ]
+    },
+    {
+     "expect_item": [
+      "tconstruct:ore_berries_one",
+      ">=1"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tconstruct:ore_berries_one: generates in the world when its feature is placed",
+   "level": 2,
+   "covers": [
+    "generates on the ground as an iron berry bush, 1 in 6 chunks"
+   ],
+   "area": [
+    12,
+    12
+   ],
+   "steps": [
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~12 ~12 minecraft:stone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "place feature tconstruct:oreberry_iron {x} {y} {z}"
+     ],
+     "at": [
+      2,
+      4,
+      2
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fill ~ ~ ~ ~12 ~12 ~12 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "filled [1-9][0-9]* block"
+    }
+   ]
+  },
+  {
+   "name": "tconstruct:ore_berries_one: generates naturally on the ground (fresh chunks 4000..4095, 20 fill slabs at y 40..100)",
+   "level": 3,
+   "covers": [
+    "generates naturally on the ground: iron bush 1 in 6 chunks, gold 1 in 9, copper 1 in 4 (2 tries), tin 1 in 4 (2 tries)"
+   ],
+   "steps": [
+    {
+     "command": "execute in minecraft:overworld run forceload add 4000 4000 4095 4095"
+    },
+    {
+     "wait": 200
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives add ore_found dummy"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players set #sum ore_found 0"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4000 4095 100 4004 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4005 4095 100 4009 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4010 4095 100 4014 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4015 4095 100 4019 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4020 4095 100 4024 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4025 4095 100 4029 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4030 4095 100 4034 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4035 4095 100 4039 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4040 4095 100 4044 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4045 4095 100 4049 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4050 4095 100 4054 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4055 4095 100 4059 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4060 4095 100 4064 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4065 4095 100 4069 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4070 4095 100 4074 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4075 4095 100 4079 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4080 4095 100 4084 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4085 4095 100 4089 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4090 4095 100 4094 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute store result score #part ore_found in minecraft:overworld run fill 4000 40 4095 4095 100 4095 minecraft:gold_block replace tconstruct:ore_berries_one"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard players operation #sum ore_found += #part ore_found"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if score #sum ore_found matches 1.."
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "ctl": [
+      "command",
+      "scoreboard objectives remove ore_found"
+     ]
+    },
+    {
+     "command": "execute in minecraft:overworld run forceload remove 4000 4000 4095 4095"
+    }
+   ]
+  }
+ ]
+}

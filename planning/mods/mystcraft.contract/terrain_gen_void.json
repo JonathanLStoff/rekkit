@@ -1,0 +1,84 @@
+{
+  "id": "terrain_gen_void",
+  "name": "terrain gen void",
+  "java": "see planning/mods/mystcraft.features.json",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "terrain_gen_void: air to the bottom beside the platform",
+      "level": 4,
+      "for": [
+        "terrain_gen_void"
+      ],
+      "covers": [
+        "no terrain: every block in the layer block is air"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_void\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~40 -64 ~-16 ~71 -33 ~15 minecraft:stone replace minecraft:air"
+          ],
+          "expect": "filled 32768 block"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the fill replaces air with stone: 32768 replaced means the whole 32x32x32 box was air"
+    }
+  ]
+}

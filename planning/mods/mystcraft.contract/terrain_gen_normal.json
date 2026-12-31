@@ -1,0 +1,175 @@
+{
+  "id": "terrain_gen_normal",
+  "name": "terrain gen normal",
+  "java": "see planning/mods/mystcraft.features.json",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "terrain_gen_normal: stone fill and bedrock band of 0 to 4 random layers with a taper above",
+      "level": 4,
+      "for": [
+        "terrain_gen_normal"
+      ],
+      "covers": [
+        "stone fill below the surface",
+        "bedrock band deeper than one layer, with a taper"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_normal\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-16 ~-16 ~-16 ~15 ~15 ~15 minecraft:stone replace minecraft:stone"
+          ],
+          "expect": "filled [1-9][0-9]* block"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-16 -63 ~-16 ~15 -60 ~15 minecraft:bedrock replace minecraft:bedrock"
+          ],
+          "expect": "filled [1-9][0-9]* block"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the last check fails when every column has at most one bedrock layer: the code makes a random 0 to 4 layer band plus a 3 layer taper above it"
+    },
+    {
+      "name": "terrain_gen_normal: solid ground at y 1 to 40 and nothing built above y 127",
+      "level": 4,
+      "for": [
+        "terrain_gen_normal"
+      ],
+      "covers": [
+        "solid ground at y 1 to 40",
+        "nothing above y 127"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_normal\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-8 1 ~-8 ~7 40 ~7 minecraft:air replace #minecraft:base_stone_overworld"
+          ],
+          "expect": "filled [1-9][0-9]* block"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-8 128 ~-8 ~7 255 ~7 minecraft:stone replace minecraft:stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    }
+  ]
+}

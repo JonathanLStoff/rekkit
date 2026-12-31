@@ -1,0 +1,295 @@
+{
+  "id": "tool_forge",
+  "name": "Tool Forge",
+  "type": "block",
+  "java": "ToolForgeLogic (tool station with a fourth part slot)",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "all": "blocks/toolforge_top.png"
+  },
+  "gui": "tool_forge",
+  "energy": null,
+  "hardness": null,
+  "sound": "stone",
+  "attributes": [
+    "L1: places as a tool forge with a fourth part slot",
+    "L4: a hammer head, a tough rod and two large plates build a hammer",
+    "L4: a damaged tool with a head-type part is repaired and loses damage"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:tool_forge: places as a tool forge",
+      "level": 1,
+      "covers": [
+        "places as a tool forge with a fourth part slot"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:tool_forge[facing=north]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:tool_forge\\b.*"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:tool_forge: a hammer head, a tough rod and two large plates build a hammer",
+      "level": 4,
+      "covers": [
+        "a hammer head, a tough rod and two large plates build a hammer"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_forge[facing=north]{Items:[{Slot:2b,id:\"tconstruct:hammer_head\",count:1,components:{\"minecraft:custom_data\":{tconstruct_material:\"iron\"}}},{Slot:3b,id:\"tconstruct:large_rod\",count:1,components:{\"minecraft:custom_data\":{tconstruct_material:\"wood\"}}},{Slot:4b,id:\"tconstruct:large_plate\",count:1,components:{\"minecraft:custom_data\":{tconstruct_material:\"stone\"}}},{Slot:5b,id:\"tconstruct:large_plate\",count:1,components:{\"minecraft:custom_data\":{tconstruct_material:\"stone\"}}}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "tconstruct:hammer",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:tool_forge: a damaged pickaxe with a stone head part is repaired",
+      "level": 4,
+      "covers": [
+        "a damaged tool with a head-type part is repaired and loses damage"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_forge[facing=north]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with tconstruct:pickaxe[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"pickaxe\",\"materials\":[\"stone\",\"wood\",\"wood\"],\"modifiers\":[],\"free_modifiers\":0,\"damage\":50,\"broken\":false,\"repairs\":0,\"name\":null}'}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with tconstruct:pickaxe_head[minecraft:custom_data={tconstruct_material:\"stone\"}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "Damage\\W+(\\d|[1-4]\\d)\\b"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:tool_forge: keeps its contents on chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its contents on chunk reload"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_forge[facing=north]{Items:[{Slot:0b,id:\"tconstruct:hammer_head\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "tconstruct:hammer_head",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:tool_forge: breaking it with a timed dig gives the block and its contents, each exactly once",
+      "level": 3,
+      "covers": [
+        "breaking gives the block and its contents once"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_forge[facing=north]{Items:[{Slot:0b,id:\"tconstruct:hammer_head\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:tool_forge",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:hammer_head",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    }
+  ]
+}

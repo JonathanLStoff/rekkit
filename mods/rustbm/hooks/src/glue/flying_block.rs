@@ -1,8 +1,8 @@
+use mod_api::*;
+use rekkit_hooks::{Game, Stack};
 use rustbm::blasts::Pos;
 use rustbm::blasts::flying_block::{Check, Fate, FlyingBlock, Landing, Pre, impact_damage};
 use rustbm::fragment::Scene;
-use mod_api::*;
-use rekkit_hooks::{Game, Stack};
 
 use super::fragment::Engine;
 use super::movers::{self, Look, Mover, MoverData, Step};

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature projectiles
+# ferris_weaponry: feature projectiles
 
 ## Description
 

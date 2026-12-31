@@ -1,0 +1,522 @@
+{
+  "id": "pickaxe",
+  "name": "Pickaxe",
+  "type": "item",
+  "java": "ToolCore",
+  "shape": "item",
+  "faces": {
+    "all": "tinker:pickaxe"
+  },
+  "stack_size": 1,
+  "durability": 250,
+  "tool": {
+    "parts": [
+      "pickaxe_head",
+      "rod",
+      "binding"
+    ],
+    "materials": [
+      "iron",
+      "wood",
+      "iron"
+    ],
+    "harvest_level": 2,
+    "mining_speed": 6.0,
+    "mineable": "#minecraft:mineable/pickaxe",
+    "attack": 3.0,
+    "attack_speed": 1.2,
+    "station": "tconstruct:tool_station"
+  },
+  "attributes": [
+    "L2: a pickaxe built from iron parts with a wood handle has harvest level 2, mining speed 6.0 and attack 3",
+    "L2: used up, the tool stays in the inventory as broken and is repaired at the station",
+    "L2: the broken tool is repaired at the station with its head material"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:pickaxe: a pickaxe built from iron parts with a wood handle has harvest level 2, mining speed 6.0 and attack 3",
+      "level": 2,
+      "covers": [
+        "a pickaxe built from iron parts with a wood handle has harvest level 2, mining speed 6.0 and attack 3"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:tool_station[facing=north]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run item replace block ~ ~1 ~ container.2 with tconstruct:pickaxe_head[minecraft:custom_data={tconstruct_material:\"iron\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run item replace block ~ ~1 ~ container.3 with tconstruct:rod[minecraft:custom_data={tconstruct_material:\"wood\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run item replace block ~ ~1 ~ container.4 with tconstruct:binding[minecraft:custom_data={tconstruct_material:\"iron\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_item": [
+            "tconstruct:pickaxe",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* tconstruct:pickaxe[minecraft:tool~{default_mining_speed:1.0f}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* tconstruct:pickaxe[minecraft:attribute_modifiers~{modifiers:{contains:[{id:\"tconstruct:attack_damage\",amount:2.0d}]}}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:pickaxe: used up, the tool stays in the inventory as broken and is repaired at the station",
+      "level": 2,
+      "covers": [
+        "used up, the tool stays in the inventory as broken and is repaired at the station"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:pickaxe[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"pickaxe\",\"materials\":[\"iron\",\"wood\",\"iron\"],\"modifiers\":[],\"free_modifiers\":0,\"damage\":1000000,\"broken\":true,\"repairs\":0,\"name\":null}'}]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_item": [
+            "tconstruct:pickaxe",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* tconstruct:pickaxe[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"pickaxe\",\"materials\":[\"iron\",\"wood\",\"iron\"],\"modifiers\":[],\"free_modifiers\":0,\"damage\":1000000,\"broken\":true,\"repairs\":0,\"name\":null}'}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "checks the broken tool stays in the inventory; the break from use is not run"
+    },
+    {
+      "name": "tconstruct:pickaxe: the broken tool is repaired at the station with its head material",
+      "level": 2,
+      "covers": [
+        "the broken tool is repaired at the station with its head material"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:tool_station[facing=north]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run item replace block ~ ~1 ~ container.1 with tconstruct:pickaxe[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"pickaxe\",\"materials\":[\"iron\",\"wood\",\"iron\"],\"modifiers\":[],\"free_modifiers\":0,\"damage\":1000000,\"broken\":true,\"repairs\":0,\"name\":null}'}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run item replace block ~ ~1 ~ container.2 with tconstruct:pickaxe_head[minecraft:custom_data={tconstruct_material:\"iron\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_item": [
+            "tconstruct:pickaxe",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* tconstruct:pickaxe[minecraft:tool~{default_mining_speed:1.0f}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "pickaxe"
+      ],
+      "name": "tconstruct:pickaxe: every material works in every part",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:tool_station[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        }
+      ],
+      "rows": {
+        "columns": [
+          "m0",
+          "m1",
+          "m2",
+          "attack"
+        ],
+        "values": [
+          [
+            "wood",
+            "netherrack",
+            "bronze",
+            "0.0d"
+          ],
+          [
+            "stone",
+            "slime",
+            "alumite",
+            "1.0d"
+          ],
+          [
+            "iron",
+            "paper",
+            "steel",
+            "2.0d"
+          ],
+          [
+            "flint",
+            "cobalt",
+            "blue_slime",
+            "2.0d"
+          ],
+          [
+            "cactus",
+            "ardite",
+            "pig_iron",
+            "2.0d"
+          ],
+          [
+            "bone",
+            "manyullyn",
+            "wood",
+            "1.0d"
+          ],
+          [
+            "obsidian",
+            "copper",
+            "stone",
+            "2.0d"
+          ],
+          [
+            "netherrack",
+            "bronze",
+            "iron",
+            "1.0d"
+          ],
+          [
+            "slime",
+            "alumite",
+            "flint",
+            "0.0d"
+          ],
+          [
+            "paper",
+            "steel",
+            "cactus",
+            "0.0d"
+          ],
+          [
+            "cobalt",
+            "blue_slime",
+            "bone",
+            "3.0d"
+          ],
+          [
+            "ardite",
+            "pig_iron",
+            "obsidian",
+            "3.0d"
+          ],
+          [
+            "manyullyn",
+            "wood",
+            "netherrack",
+            "4.0d"
+          ],
+          [
+            "copper",
+            "stone",
+            "slime",
+            "2.0d"
+          ],
+          [
+            "bronze",
+            "iron",
+            "paper",
+            "2.0d"
+          ],
+          [
+            "alumite",
+            "flint",
+            "cobalt",
+            "3.0d"
+          ],
+          [
+            "steel",
+            "cactus",
+            "ardite",
+            "4.0d"
+          ],
+          [
+            "blue_slime",
+            "bone",
+            "manyullyn",
+            "0.0d"
+          ],
+          [
+            "pig_iron",
+            "obsidian",
+            "copper",
+            "2.0d"
+          ]
+        ],
+        "steps": [
+          {
+            "command": "clear @s"
+          },
+          {
+            "ctl": [
+              "command",
+              "item replace block {x} {y} {z} container.2 with tconstruct:pickaxe_head[minecraft:custom_data={tconstruct_material:\"<m0>\"}] 1"
+            ],
+            "at": [
+              0,
+              1,
+              0
+            ],
+            "expect": "Replaced 1 slot"
+          },
+          {
+            "ctl": [
+              "command",
+              "item replace block {x} {y} {z} container.3 with tconstruct:rod[minecraft:custom_data={tconstruct_material:\"<m1>\"}] 1"
+            ],
+            "at": [
+              0,
+              1,
+              0
+            ],
+            "expect": "Replaced 1 slot"
+          },
+          {
+            "ctl": [
+              "command",
+              "item replace block {x} {y} {z} container.4 with tconstruct:binding[minecraft:custom_data={tconstruct_material:\"<m2>\"}] 1"
+            ],
+            "at": [
+              0,
+              1,
+              0
+            ],
+            "expect": "Replaced 1 slot"
+          },
+          {
+            "wait": 2
+          },
+          {
+            "click_slot": 300,
+            "shift": true
+          },
+          {
+            "wait": 3
+          },
+          {
+            "ctl": [
+              "command",
+              "execute if items entity @s container.* tconstruct:pickaxe[minecraft:attribute_modifiers~{modifiers:{contains:[{id:\"tconstruct:attack_damage\",amount:<attack>}]}}]"
+            ],
+            "expect": "Test passed"
+          }
+        ]
+      },
+      "then": [
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:pickaxe[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"pickaxe\",\"materials\":[\"wood\",\"netherrack\",\"bronze\"],\"modifiers\":[],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_tooltip": {
+            "slot": 0,
+            "lines": 3,
+            "text": [
+              "Durability: 116/116"
+            ],
+            "name": "matrix_pickaxe"
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        }
+      ]
+    }
+  ],
+  "max_stack": 1,
+  "sprite": [
+    "pickaxe/_pickaxe_accessory.png",
+    "pickaxe/_pickaxe_handle.png",
+    "pickaxe/_pickaxe_head.png"
+  ]
+}

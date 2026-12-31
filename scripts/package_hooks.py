@@ -218,6 +218,40 @@ def local_crate(name: str, source: Path, dependencies: str) -> None:
     )
 
 
+CUBE = REPO / "crates" / "rekkit_core" / "content" / "creative_energy_cube"
+REGISTER = re.compile(r"fn register\(\s*&self,\s*(\w+): &mut dyn Registrar,\s*(\w+): &RegistrationContext,?\s*\)\s*\{")
+
+
+def add_creative_cube() -> None:
+    """Give the package its own creative energy cube (crates/rekkit_core/content, rekkit_hooks::creative_cube): every mod carries
+    one under its own namespace, since two mods cannot share one, in the mod's first creative tab."""
+    for path in sorted(p for p in CUBE.rglob("*") if p.is_file()):
+        target = OUT / path.relative_to(CUBE).as_posix().replace("_mod_", ID)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if path.suffix == ".json":
+            target.write_text(path.read_text(encoding="utf-8").replace("_mod_", ID), encoding="utf-8")
+        else:
+            shutil.copy2(path, target)
+    lang = OUT / "assets" / ID / "lang" / "en_us.json"
+    names = json.loads(lang.read_text(encoding="utf-8")) if lang.is_file() else {}
+    names[f"block.{ID}.creative_energy_cube"] = "Creative Energy Cube"
+    lang.parent.mkdir(parents=True, exist_ok=True)
+    lang.write_text(json.dumps(names, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    for tab in sorted((OUT / "data" / ID / "horizon" / "creative_tab").glob("*.json"))[:1]:
+        listed = json.loads(tab.read_text(encoding="utf-8"))
+        listed.setdefault("items", []).append(f"{ID}:creative_energy_cube")
+        tab.write_text(json.dumps(listed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    lib = OUT / "src" / "lib.rs"
+    code = lib.read_text(encoding="utf-8")
+    found = REGISTER.search(code)
+    if not found:
+        raise SystemExit(f"{ID}: hooks/src/lib.rs has no `fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {{`: "
+                         "the creative energy cube is registered there")
+    name = "r" if found[1].startswith("_") else found[1]
+    head = found[0].replace(f"{found[1]}: &mut", f"{name}: &mut", 1)
+    lib.write_text(f"{code[:found.start()]}{head}\n        rekkit_hooks::creative_cube::register({name});{code[found.end():]}", encoding="utf-8")
+
+
 def main() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -227,6 +261,8 @@ def main() -> None:
         if lic_file.is_file():
             shutil.copy2(lic_file, OUT / lic_name)
             break
+    if (MOD / "NOTICE").is_file():
+        shutil.copy2(MOD / "NOTICE", OUT / "NOTICE")
     requested_rev = sys.argv[2] if sys.argv[2:] else os.environ.get("HORIZON_REV", "").strip() or "HEAD"
     revision = resolve_revision(requested_rev)
     manifest = (OUT / "horizon-mod.toml").read_text(encoding="utf-8").rstrip()
@@ -252,6 +288,7 @@ def main() -> None:
     brought = {pkg["name"]: pkg["version"] for pkg in locked_with(packages, roots)}
     brought = {name: version for name, version in brought.items() if name not in (*KNOWN, *SHARED, *hooks_own)}
     copy_code(HOOKS / "src", OUT / "src")
+    add_creative_cube()
     # The name the hooks crate calls the mod's own crate by.
     hooks_toml = tomllib.loads((HOOKS / "Cargo.toml").read_text(encoding="utf-8"))
     mod_pkg = tomllib.loads((MOD / "Cargo.toml").read_text(encoding="utf-8")).get("package", {})

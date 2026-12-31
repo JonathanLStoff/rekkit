@@ -1,12 +1,13 @@
 use super::blast;
 use super::protection;
-use rustbm::blasts::Source;
-use rustbm::explosive::{Facing, Kind, What, blast_fuse};
 use mod_api::*;
 use rekkit_hooks::Game;
+use rustbm::blasts::Source;
+use rustbm::explosive::{Facing, Kind, What, blast_fuse};
 use std::sync::Mutex;
 
-const TNT: &str = "minecraft:tnt";
+pub(super) const TNT: &str = "minecraft:tnt";
+const TELL_EVERY: i16 = 20;
 const NAMESPACE: &str = "rustbm:";
 const KIND_TAG: &str = "icbm_kind:";
 const FACING_TAG: &str = "icbm_facing:";
@@ -29,12 +30,12 @@ static CHECK: Mutex<Vec<(String, [i32; 3])>> = Mutex::new(Vec::new());
 
 pub fn register(r: &mut dyn Registrar) {
     for kind in Kind::ALL {
-        let block = r.block_key(&id_of(kind));
+        let block = r.block_key(&block_id(kind));
         r.block_part(block, Explosive);
     }
 }
 
-fn id_of(kind: Kind) -> String {
+pub(super) fn block_id(kind: Kind) -> String {
     format!("{NAMESPACE}{}", kind.block())
 }
 
@@ -201,7 +202,10 @@ pub(super) fn prime(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], s
         ),
     );
     let dimension = game.host.dimension();
-    game.host.summon(dimension, TNT, at, nbt);
+    let lit = game.host.summon(dimension, TNT, at, nbt);
+    if let Some(entity) = lit {
+        rekkit_hooks::lit::tell(game.host, entity, &block_id(kind), facing.index(), fuse);
+    }
     game.play_sound("minecraft:entity.tnt.primed", at, 1.0, 1.0);
 }
 
@@ -288,7 +292,7 @@ fn ban_lit(host: &mut dyn ServerHost, entity: EntityRef, kind: Kind) -> bool {
     }
     entity.discard(host);
     if let Some(mut game) = Game::new(host) {
-        protection::drop_item(&mut game, &id_of(kind), at, 0);
+        protection::drop_item(&mut game, &block_id(kind), at, 0);
     }
     true
 }
@@ -316,6 +320,14 @@ pub fn fly(host: &mut dyn ServerHost, event: &mut EntityTickPreEvent<'_>) {
     if fuse.is_some_and(|fuse| fuse <= 1) {
         burst(host, entity, kind, facing);
         event.cancelled = true;
+    } else if let Some(fuse) = fuse.filter(|fuse| fuse % TELL_EVERY == 0) {
+        rekkit_hooks::lit::tell(
+            host,
+            event.entity,
+            &block_id(kind),
+            facing.index(),
+            fuse as u32,
+        );
     }
 }
 

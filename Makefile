@@ -328,9 +328,10 @@ art:
 play:
 	$(PYTHON) scripts/play.py $(if $(MOD),--mod "$(MOD)",) $(ARGS)
 
-.PHONY: playtest
-playtest:
-	$(PYTHON) scripts/play.py --playtest \
+.PHONY: playtest play-completed
+play-completed: PLAY_SET := --completed
+playtest play-completed:
+	$(PYTHON) scripts/play.py $(or $(PLAY_SET),--playtest) \
 		$(if $(filter 1 true yes,$(LIST)),--list,) \
 		$(if $(filter 1 true yes,$(FRESH)),--fresh,) \
 		$(if $(filter 1 true yes,$(REBUILD)),--rebuild,) \

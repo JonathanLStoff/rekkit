@@ -1,0 +1,41 @@
+{
+  "id": "cmd_permissions",
+  "name": "Command myst-permissions: link permissions per player",
+  "java": "CommandMystPermissions",
+  "version": "0.10.1.00",
+  "command": "myst-permissions",
+  "usage": "/myst-permissions <player> <restrict|permit> <entry|depart> <all|dimId>",
+  "permission_level": 2,
+  "arguments": [
+    {"name": "player", "type": "online player name", "optional": false, "default": null},
+    {"name": "mode", "type": "restrict or permit", "optional": false, "default": null},
+    {"name": "gate", "type": "entry or depart", "optional": false, "default": null},
+    {"name": "scope", "type": "all or dimension id", "optional": false, "default": null}
+  ],
+  "attributes": [
+    "permit or restrict sets whether the player may enter (entry) or leave (depart) links, for all dimensions or one",
+    "the sender is told the permission that was set, as 'Set <mode> <gate> for <scope>.'",
+    "needs all four arguments; fewer gives an insufficient-arguments error",
+    "any other mode or gate combination is an invalid-arguments error"
+  ],
+  "scenarios": [
+    {
+      "name": "myst-permissions: restrict then permit entry for all dimensions is acknowledged",
+      "level": 3,
+      "for": ["cmd_permissions"],
+      "covers": [
+        "permit or restrict sets whether the player may enter (entry) or leave (depart) links, for all dimensions or one",
+        "the sender is told the permission that was set, as 'Set <mode> <gate> for <scope>.'"
+      ],
+      "steps": [
+        {"ctl": ["command", "myst-permissions @s restrict entry all"], "expect": "Set restrict entry for all\\."},
+        {"wait": 5},
+        {"ctl": ["command", "myst-permissions @s permit entry all"], "expect": "Set permit entry for all\\."}
+      ]
+    }
+  ],
+  "not_observable": {
+    "needs all four arguments; fewer gives an insufficient-arguments error": "the reply to a short command is the game's own parser text, and the rule listing is not read back, so no harness check can show that nothing changed",
+    "any other mode or gate combination is an invalid-arguments error": "the refusal is the game's own parser text for an unmatched word; the harness reads no text for it"
+  }
+}

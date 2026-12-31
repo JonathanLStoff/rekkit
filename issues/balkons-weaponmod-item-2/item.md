@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item stone_spear
+# ferris_weaponry: item stone_spear
 
 ## Description
 

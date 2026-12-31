@@ -1,0 +1,298 @@
+#!/usr/bin/env python3
+"""crack_checks.py [MOD ...]   the ways a fault passes every other check (planning/test-plan.md, "How faults slip through").
+
+Each one reached a player, or was found in a mod that had passed: a look proven only by the data behind it, a text key
+with no words, a sound the game does not have, an id that names nothing, a block that forgets its contents when the
+world is saved, an item no survival player can get. contract_check.py calls `problems`; run alone it counts them."""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from collections import Counter
+from functools import lru_cache
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LOOKS = re.compile(r"\b(needles?|glows?|glowing|animat\w+|spins?|turns? (?:red|green)|colou?r of|shows? (?:the|its|a)|bar (?:shows|fills)|"
+                   r"overlay|particles?|beam|looks? like|renders?|hud)\b", re.I)
+SEEING = ("expect_photo", "expect_tooltip")
+GAME = {"minecraft", "neoforge", "forge", "c", "horizon"}
+
+
+def _json(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _states(look: dict) -> set[str]:
+    """The states a blockstate file picks its model by."""
+    names = {part.split("=")[0] for key in look.get("variants", {}) for part in key.split(",") if "=" in part}
+    todo = [part["when"] for part in look.get("multipart", []) if "when" in part]
+    while todo:
+        for key, value in todo.pop().items():
+            if key in ("OR", "AND"):
+                todo += value
+            else:
+                names.add(key)
+    return names
+
+
+@lru_cache(maxsize=1)
+def _vanilla() -> dict:
+    import contract_check
+    reg = contract_check.vanilla_registry()
+    assets = Path(reg["root"]) / "assets" / "minecraft" if reg else ROOT / "none"
+    looks = {p.stem: _states(_json(p)) for p in (assets / "blockstates").glob("*.json")}
+    return {"states": looks, "sounds": set(_json(assets / "sounds.json")), "lang": set(_json(assets / "lang" / "en_us.json"))}
+
+
+def _ids(base: Path, kinds: tuple) -> set[str]:
+    return {f"{p.parents[2].name}:{p.stem}" for k in kinds for p in base.glob(f"data/*/horizon/{k}/*.json")}
+
+
+def _fluid_ids(base: Path) -> set[str]:
+    """What a fluid file registers by itself: the liquid, its flowing form, its block and its bucket."""
+    out = set()
+    for p in base.glob("data/*/horizon/fluid/*.json"):
+        ns, bucket = p.parents[2].name, _json(p).get("bucket_item")
+        out |= {f"{ns}:{n}" for n in (p.stem, f"flowing_{p.stem}", f"{p.stem}_bucket", f"bucket_{p.stem}", f"bucket_of_{p.stem}")} | {bucket or ""}
+    return out
+
+
+def _sources(mod_id: str) -> list[tuple[Path, str]]:
+    base = ROOT / "mods" / mod_id
+    return [(p, p.read_text(encoding="utf-8")) for part in ("hooks/src", "src") for p in sorted((base / part).rglob("*.rs"))]
+
+
+def looks(mod_id: str, scenarios: list[dict]) -> list[tuple]:
+    """A claim about what the player sees that every scenario of it proves by data alone (the tracker's needle was in the
+    item's data and never on the screen)."""
+    claims: dict[str, tuple[str, bool]] = {}
+    for sc in scenarios:
+        seen = any(k in st for st in sc.get("steps", []) for k in SEEING)
+        for text in sc.get("covers") or []:
+            if isinstance(text, str) and LOOKS.search(text):
+                name, was = claims.get(text, (str((sc.get("for") or [mod_id])[0]), False))
+                claims[text] = (name, was or seen)
+    return [(name, "unseen look", "test-smith", f'"{text[:110]}" is something the player sees, and no scenario looks at the '
+             "screen for it (expect_photo or expect_tooltip)") for text, (name, seen) in sorted(claims.items()) if not seen]
+
+
+def words(mod_id: str, sources: list) -> list[tuple]:
+    """Text keys the code shows that no language file has: the player reads `gui.mod.thing`."""
+    assets = ROOT / "mods" / mod_id / "content" / "assets"
+    have = {k for p in assets.glob("*/lang/en_us.json") for k in _json(p)}
+    vanilla = _vanilla()["lang"]
+    found = {}
+    for path, text in sources:
+        for m in re.finditer(r'\bText::translate\(\s*"([^"{}]+)"', text):
+            key = m[1]
+            if vanilla and key not in have and key not in vanilla:
+                found.setdefault(key, f"{path.relative_to(ROOT).as_posix()}:{text.count(chr(10), 0, m.start()) + 1}")
+    return [(mod_id, "no words", "content-author", f'{at}: shows "{key}", which en_us.json lacks: the player reads the key')
+            for key, at in sorted(found.items())]
+
+
+def sounds(mod_id: str, sources: list) -> list[tuple]:
+    """Sounds that never play: an event nobody has, or a file that is missing. The harness runs without audio."""
+    found, have = [], set()
+    for path in (ROOT / "mods" / mod_id / "content" / "assets").glob("*/sounds.json"):
+        for name, event in _json(path).items():
+            have.add(f"{path.parent.name}:{name}")
+            for entry in event.get("sounds", []) if isinstance(event, dict) else []:
+                kind = entry.get("type") if isinstance(entry, dict) else None
+                ns, _, rel = (entry if isinstance(entry, str) else entry.get("name", "")).rpartition(":")
+                if kind != "event" and (ns or "minecraft") != "minecraft" \
+                        and not (path.parents[1] / ns / "sounds" / f"{rel}.ogg").is_file():
+                    found.append((mod_id, "silent sound", "asset-smith", f"{path.parent.name}:{name} names {ns}:{rel}, and there is no such .ogg"))
+    vanilla = _vanilla()["sounds"]
+    for path, text in sources:
+        for m in re.finditer(r'\bplay_\w*sound\w*\(|\bplay_sound\(|\bSoundEvent\w*\(|\.play\(', text):
+            for ref in re.findall(r'"([a-z0-9_]+):([a-z0-9_./]+)"', text[m.end():m.end() + 160].split(";")[0]):
+                event = ":".join(ref)
+                if (ref[0] == "minecraft" and vanilla and ref[1] not in vanilla) or (ref[0] == mod_id and event not in have):
+                    found.append((mod_id, "silent sound", "asset-smith", f"{path.relative_to(ROOT).as_posix()}:"
+                                  f"{text.count(chr(10), 0, m.start()) + 1}: plays {event}, which does not exist"))
+    return sorted(set(found))
+
+
+def nothing(mod_id: str, sources: list) -> list[tuple]:
+    """Recipes, drops and tabs that name an item the mod does not have: the game skips the whole recipe."""
+    base = ROOT / "mods" / mod_id / "content"
+    spaces = {p.name for p in (base / "data").glob("*") if (p / "horizon").is_dir()}
+    have = _ids(base, ("block", "item")) | _fluid_ids(base)
+    found = []
+
+    def walk(value: object, key: str = ""):
+        if isinstance(value, dict):
+            for k, v in value.items():
+                yield from walk(v, k)
+        elif isinstance(value, list):
+            for v in value:
+                yield from walk(v, key)
+        elif isinstance(value, str) and key in ("item", "id", "items", "ingredient", "ingredients", "result", "key", "name"):
+            yield value
+    for part in ("recipe", "loot_table", "horizon/creative_tab"):
+        for path in sorted(base.glob(f"data/*/{part}/**/*.json")):
+            for ident in sorted(set(walk(_json(path)))):
+                if re.fullmatch(r"[a-z0-9_]+:[a-z0-9_/]+", ident) and ident.split(":")[0] in spaces and ident not in have:
+                    found.append((path.stem, "names nothing", "content-author", f"{part}/{path.name} names {ident}, which is no item of the mod"))
+    return found
+
+
+def closed(mod_id: str, sources: list) -> list[tuple]:
+    """Screens that never open: the code names a menu, and no horizon/menu file declares it (a right-click does nothing)."""
+    have = _ids(ROOT / "mods" / mod_id / "content", ("menu",))
+    found = {}
+    for path, text in sources:
+        const = dict(re.findall(r'const (\w+): &str =\s*"([a-z0-9_]+:[a-z0-9_/]+)"', text))
+        for literal, name in re.findall(r'(?:\bmenu: Some\(|\bmenu_part\(\s*)(?:"([^"]+)"|(\w+)\b)', text):
+            menu = literal or const.get(name)
+            if menu and menu.split(":")[0] == mod_id and menu not in have:
+                found.setdefault(menu, path.relative_to(ROOT).as_posix())
+    return [(menu.split(":")[1], "never opens", "content-author", f"{at} gives it the screen {menu}, and no horizon/menu/{menu.split(':')[1]}.json "
+             "declares it: a right-click opens nothing") for menu, at in sorted(found.items())]
+
+
+def blank(mod_id: str, sources: list) -> list[tuple]:
+    """Screens drawn from a picture nobody made: the code names <mod>:gui/<name> and no such texture exists (the screen stays plain grey)."""
+    base = ROOT / "mods" / mod_id / "content/assets" / mod_id / "textures"
+    found = {}
+    for path, text in sources:
+        for name in re.findall(rf'"{mod_id}:(gui/[a-z0-9_/]+)"', text):
+            if not (base / f"{name}.png").is_file():
+                found.setdefault(name, path.relative_to(ROOT).as_posix())
+    return [(name.split("/")[-1], "no picture", "asset-smith", f"{at} draws {mod_id}:{name}, and no textures/{name}.png exists")
+            for name, at in sorted(found.items())]
+
+
+def hollow(mod_id: str, scenarios: list[dict]) -> list[tuple]:
+    """Scenarios that pass before the mod does anything: all they check is words their own setblock wrote (reloading is a real check of those)."""
+    found = {}
+    for s in scenarios:
+        steps = s.get("steps", [])
+        if s.get("rows") or s.get("then") or re.search(r"nothing|keeps|kept|refuse|stays|not ", s["name"]) \
+                or any("reload" in key for st in steps for key in st):
+            continue
+        placed, empty, real = {}, None, False
+        for st in steps:
+            ctl, data = st.get("ctl") or [], st.get("expect_data")
+            if len(ctl) > 1 and str(ctl[1]).startswith("setblock ") and "{z}" in str(ctl[1]):
+                placed[tuple(st.get("at") or ())] = str(ctl[1]).split("{z}", 1)[1]
+            elif isinstance(data, list) and len(data) > 3 and re.search(str(data[3]), placed.get(tuple(data[:3]), "")):
+                empty = data[3]
+            elif any(key.startswith("expect") for key in st):
+                real = True
+        if empty and not real:
+            found[s["name"]] = (s["name"].removeprefix(f"{mod_id}:").split(":")[0], "already true", "test-smith",
+                                f"'{s['name'][:90]}' only looks for {empty!r}, which its own setblock wrote: it passes with the machine broken")
+    return list(found.values())
+
+
+def unpressed(mod_id: str, sources: list, scenarios: list[dict]) -> list[tuple]:
+    """Buttons nobody pressed: the mod handles clicks on its screens itself, and no scenario clicks one (`click_at`)."""
+    at = next((p.relative_to(ROOT).as_posix() for p, text in sources
+               if re.search(r"fn (screen_click|screen_mouse_button_pressed_pre)\b", text)), None)
+    if at is None or any("click_at" in st for s in scenarios for part in (s, s.get("rows") or {}) for st in part.get("steps", [])):
+        return []
+    return [("*", "never pressed", "test-smith", f"{at} answers clicks on the mod's own buttons, and no scenario presses one with click_at")]
+
+
+def stateless(mod_id: str) -> list[tuple]:
+    """Looks a block can never have: its blockstate file picks by a state neither the block nor its template has."""
+    vanilla = _vanilla().get("states")
+    if not vanilla:
+        return []
+    out = []
+    for p in sorted((ROOT / "mods" / mod_id / "content").glob("data/*/horizon/block/*.json")):
+        block, look = _json(p), p.parents[4] / "assets" / p.parents[2].name / "blockstates" / p.name
+        template = str(block.get("template", "")).split(":")[-1]
+        if template not in vanilla or not look.is_file():
+            continue
+        extra = {"level"} if template in ("water", "lava") else set()
+        missing = _states(_json(look)) - vanilla[template] - set(block.get("state_properties") or {}) - extra
+        if missing:
+            out.append((p.stem, "no such state", "content-author", f"its look is picked by {', '.join(sorted(missing))}, which the block does not have, so it "
+                        "never turns, opens or lights: declare it in state_properties and set it when the block is placed"))
+    return out
+
+
+def dropless(mod_id: str) -> list[tuple]:
+    """Drop files the game skips whole: a number range without its "type"."""
+    def bare(node) -> bool:
+        if isinstance(node, list):
+            return any(map(bare, node))
+        return isinstance(node, dict) and (any(isinstance(node.get(k), dict) and "min" in node[k] and "type" not in node[k] for k in ("rolls", "count"))
+                                           or any(map(bare, node.values())))
+    return [(p.stem, "no drops", "content-author", f'{p.relative_to(ROOT).as_posix()} gives a range without "type": "minecraft:uniform"; the game skips the '
+             "whole file, so it drops nothing")
+            for p in sorted((ROOT / "mods" / mod_id / "content").glob("data/*/loot_table/**/*.json")) if bare(_json(p))]
+
+
+def forgets(mod_id: str, blocks: dict, scenarios: list[dict]) -> list[tuple]:
+    """Blocks that hold something (a screen, energy, a tank) and no scenario saves, drops and loads again with it inside."""
+    kept = {str(b).split(":")[-1] for sc in scenarios if any("reload_chunk" in st for st in sc.get("steps", [])) for b in sc.get("for") or []}
+    return [(name, "never reloaded", "test-smith", "it holds items, energy or a liquid, and no scenario reloads the chunk with it inside "
+             "(reload_chunk, level 5): what it loses when the world is saved is not known")
+            for name, entry in sorted(blocks.items()) if (entry.get("gui") or entry.get("energy")) and name not in kept]
+
+
+def ungettable(mod_id: str, sources: list, contract_items: dict) -> list[tuple]:
+    """Items only the creative tab gives. One the original hides or gives in creative only says so: "creative_only": why."""
+    base = ROOT / "mods" / mod_id / "content"
+    ids = _ids(base, ("block", "item"))
+    text = "".join(t for _, t in sources)
+    text += "".join(p.read_text(encoding="utf-8") for p in
+                    [*(ROOT / "mods" / mod_id / "src").rglob("*.json"), *(ROOT / "mods" / mod_id / "hooks" / "src").rglob("*.json"),
+                     *(ROOT / "crates").glob("*/src/**/*.json")])
+    for p in base.glob("data/**/*.json"):
+        rel = p.relative_to(base).as_posix()
+        if "/horizon/" in rel or "/tags/" in rel or ("/loot_table/" in rel and f"{mod_id}:{p.stem}" in ids):
+            body = p.read_text(encoding="utf-8") if "/loot_table/" in rel else ""
+            text += re.sub(rf'"{mod_id}:{re.escape(p.stem)}"', "", body)
+        elif "/recipe/" in rel:
+            recipe = _json(p)
+            text += json.dumps([recipe.get(k) for k in ("result", "results", "output", "outputs", "byproduct", "secondary")])
+        else:
+            text += p.read_text(encoding="utf-8")
+    named = set(re.findall(r'"(?:[a-z0-9_]+:)?([a-z0-9_]+)', text))
+    # Names the code puts together (`format!("{wood}_log")`) count when the fixed part says something.
+    shapes = [re.compile(re.sub(r"\{[^}]*\}", "[a-z0-9_]+", t)) for t in set(re.findall(r'"(?:[a-z0-9_]+:|\{[^}]*\}:)?([a-z0-9_]*\{[^}]*\}[a-z0-9_{}]*)"', text))
+              if len(re.sub(r"\{[^}]*\}", "", t)) > 3]
+    return [(name, "no way to get it", "content-author", "no recipe, drop, world generation or code gives it in survival; when the original "
+             'does not either, its contract says "creative_only": why')
+            for name in sorted(i.split(":")[1] for i in ids) if name not in named and not name.endswith("_spawn_egg")
+            and not any(s.fullmatch(name) for s in shapes) and not contract_items.get(name, {}).get("creative_only")]
+
+
+def problems(mod_id: str, blocks: dict, items: dict, scenarios: list[dict]) -> list[tuple[str, str, str, str]]:
+    sources = _sources(mod_id)
+    return (looks(mod_id, scenarios) + hollow(mod_id, scenarios) + unpressed(mod_id, sources, scenarios) + stateless(mod_id) + dropless(mod_id) + words(mod_id, sources) + sounds(mod_id, sources) + nothing(mod_id, sources) + closed(mod_id, sources) + blank(mod_id, sources)
+            + forgets(mod_id, blocks, scenarios) + ungettable(mod_id, sources, {**blocks, **items}))
+
+
+def main() -> int:
+    import contract_check
+    mods = sys.argv[1:] or sorted(p.name.removesuffix(".contract") for p in (ROOT / "planning" / "mods").glob("*.contract")
+                                  if (ROOT / "mods" / p.name.removesuffix(".contract")).is_dir())
+    total: Counter = Counter()
+    for mod in mods:
+        c = contract_check.load_contract(mod) or {}
+        by = {k: {e["id"]: e for e in c.get(k, [])} if isinstance(c.get(k), list) else c.get(k) or {} for k in ("blocks", "items")}
+        found = problems(mod, by["blocks"], by["items"], c.get("scenarios", []))
+        counts = Counter(f[1] for f in found)
+        total += counts
+        print(f"{mod}: {len(found)}  {dict(counts)}")
+        if len(mods) == 1:
+            for name, kind, owner, why in found:
+                print(f"  {mod}:{name}: [{kind} -> {owner}] {why}")
+    print("all:", dict(total))
+    return 1 if total else 0
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(ROOT / "scripts"))
+    raise SystemExit(main())

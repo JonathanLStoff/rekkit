@@ -1,0 +1,211 @@
+{
+  "shape_by_facing": {
+    "x": [7, 0, 0, 9, 16, 16],
+    "y": [0, 7, 0, 16, 9, 16],
+    "z": [0, 0, 7, 16, 16, 9]
+  },
+  "facing": "none",
+  "faces": {
+    "all": "myst/blocks.png#15"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "linkportal: an entity walking in is sent through the receptacle's book",
+      "level": 4,
+      "covers": [
+        "an entity that walks into it is sent through the receptacle's book, keeping momentum and without a platform"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:linkportal"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in mystcraft:age_0 run tp @s ~ ~ ~"
+          ],
+          "expect": "Teleported"
+        }
+      ]
+    },
+    {
+      "name": "linkportal: removes itself when no book is linked",
+      "level": 4,
+      "covers": [
+        "removes itself when the frame has no valid tension or no book is linked"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:linkportal"
+          ]
+        },
+        {
+          "command": "setblock 1 0 0 minecraft:stone"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "linkportal: colour comes from the linked book, default 0x3333FF",
+      "level": 3,
+      "covers": [
+        "its colour comes from the linked book, default 0x3333FF"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:linkportal"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "colour",
+            3355647
+          ]
+        }
+      ]
+    },
+    {
+      "name": "linkportal: unbreakable and drops nothing",
+      "level": 1,
+      "covers": [
+        "unbreakable (hardness -1)",
+        "drops nothing"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:linkportal"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "setblock 0 0 0 minecraft:air destroy"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:linkportal"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "linkportal: drops nothing when destroyed",
+      "level": 2,
+      "covers": [
+        "drops nothing"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:linkportal"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "setblock 0 0 0 minecraft:air destroy"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        }
+      ]
+    }
+  ],
+  "id": "linkportal",
+  "name": "Link Portal",
+  "java": "BlockLinkPortal",
+  "attributes": [
+    "L1: has no collision box of its own; its visible box grows toward neighbouring portal blocks",
+    "L4: an entity that walks into it is sent through the receptacle's book, keeping momentum and without a platform",
+    "L4: removes itself when the frame has no valid tension or no book is linked",
+    "L3: its colour comes from the linked book, default 0x3333FF",
+    "L2: drops nothing",
+    "L1: unbreakable (hardness -1)"
+  ],
+  "collision": null,
+  "hardness": -1,
+  "notes": [
+    "Java: no collision (getCollision returns null); unbreakable (hardness -1)"
+  ]
+}

@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: check InventoryUtil.addStack return value for escritoire bounty overflow
+# forustry: check InventoryUtil.addStack return value for escritoire bounty overflow
 
 TileEscritoire.processTurnResult ignores the result; a full output may drop bounty items.

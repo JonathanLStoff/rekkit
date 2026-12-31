@@ -16,24 +16,24 @@ State: `queued` · `active` · `blocked` · `done`. Steps: `·` todo · `▶` in
 | 6 | inrustrialcraft_2 | `mods/inrustrialcraft_2` | 1 | Hard | rekkit_core | blocked | ✓ | ✓ | ✓ | · | ✓ | · | · | · | · | · | — | rk-x3e | industrialcraft-2 |
 | 7 | rustyrails | `mods/rustyrails` | 1 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-28f | profoundly-pastoral-force |
 | 8 | rustpower_2 | `mods/rustpower_2` | 1 | Hard | rekkit_core | done | ✓ 4/4 | ✓ 2/2 | ✓ 503/503 | ✓ 12/12 | ✓ 225/225 | ✓ 89/89 | ✓ | ✓ 337/337 | ✓ | ✓ | ✓ | domain (`src/lib.rs`) + unit tests (`tests/mod_tests.rs`) written; content subagents authoring 42 blocks, 29 items, 15 recipes | redpower-2-3 |
-| 9 | rekkit_core | `crates/rekkit_core` | core | Hard | — | growing: 35 for balkons_weaponmod, blood_magic, buildrust, equivalent_rust_2, icbm, inrustrialcraft_2, oxidized_shards, rustpower_2, thaumrust_3 | · | · | · | · | · | · | · | · | · | · | · | shared library complete (`crates/rekkit_core` v0.1.0) | rekkit-core-3 |
+| 9 | rekkit_core | `crates/rekkit_core` | core | Hard | — | growing: 21 for blood_magic, buildrust, equivalent_rust_2, icbm, inrustrialcraft_2, rustpower_2, thaumrust_3 | · | · | · | · | · | · | · | · | · | · | · | shared library complete (`crates/rekkit_core` v0.1.0) | rekkit-core-3 |
 | 10 | enderstorage | `mods/enderstorage` | 1 | Std | rekkit_core | done | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | rk-0av | seriously-plastic-glass |
 | 11 | thermal_rustpansion | `mods/thermal_rustpansion` | 1 | Std | rekkit_core | active | · | · | · | · | · | · | · | · | · | · | — | rk-6xj | thermal-expansion |
 | 12 | blood_magic | `mods/blood_magic` | 3 | Big | rekkit_core | active | ✓ | ▶ 19/23 | · 58/453 | · 1/1 | · 4/248 | · | · | · 0/304 | · | · | — | ## Description | blood-magic |
-| 13 | thaumcraft_4 | `mods/thaumcraft_4` | 1 | XL | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | thaumcraft-4 |
-| 14 | mffs | `mods/mffs` | 2 | Hard | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-avs | acceptably-demonic-door |
+| 13 | thaumcraft_4 | `mods/thaumcraft_4` | 1 | XL | rekkit_core | active | · | · | · | · | · | · | · | · | · | · | — | ## Description | thaumcraft-4 |
+| 14 | mffs | `mods/mffs` | 2 | Hard | inrustrialcraft_2 | active | ✓ | ✓ | · | · | · | · | · | · | · | · | — | rk-avs | acceptably-demonic-door |
 | 15 | ccsensors | `mods/ccsensors` | 2 | Std | computercraft | active | · | · 20/20 | · 22/67 | · | · 3/35 | · | · | · 0/34 | · | · | — |  | acceptably-dirty-gold |
 | 16 | extra_rustpipes | `mods/extra_rustpipes` | 2 | Std | buildrust | active | · | · | · | · | · | · | · | · | · | · | — | rk-6hk | additional-pipes |
 | 17 | advanced_rustchines | `mods/advanced_rustchines` | 2 | Std | inrustrialcraft_2 | active | ✓ | · 2/2 | · 5/14 | · | · 1/5 | · | · | · 0/7 | · | · | — | rk-1hg | advanced-machines |
-| 18 | balkons_weaponmod | `mods/balkons_weaponmod` | 2 | Std | rekkit_core | active | · | · 27/27 | · 6/91 | · | · 3/53 | · | · | · 0/48 | · | · | — | rk-vwt | balkons-weaponmod |
+| 18 | balkons_weaponmod | `mods/balkons_weaponmod` | 2 | Std | rekkit_core | active | · | · 27/27 | · 18/91 | · | · 5/53 | · | · | · 0/48 | · | · | — | rk-vwt | balkons-weaponmod |
 | 19 | charging_rustbench | `mods/charging_rustbench` | 2 | Std | inrustrialcraft_2 | active | ✓ | · 2/2 | · 3/10 | · | · 1/4 | · | · | · 0/6 | · | · | — | rk-6t2 | charging-bench |
-| 20 | compact_solars | `mods/compact_solars` | 2 | Std | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-5vi | compact-solars |
-| 21 | dimensional_anchors | `mods/dimensional_anchors` | 2 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-p5e | dimensional-anchors |
-| 22 | ic2_nuclear_control | `mods/ic2_nuclear_control` | 2 | Std | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-xwg | ic2-nuclear-control |
-| 23 | iron_chests | `mods/iron_chests` | 2 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-dvv | iron-chests |
+| 20 | compact_solars | `mods/compact_solars` | 2 | Std | inrustrialcraft_2 | active | ✓ | ✓ 2/2 | ✓ 5/5 | ✓ | ✓ 1/1 | ✓ | ✓ | ✓ | ✓ | · | — | rk-5vi | compact-solars |
+| 21 | dimensional_anchors | `mods/dimensional_anchors` | 2 | Std | rekkit_core | active | ✓ | · | · | · | · | · | · | · | · | · | — | rk-p5e | dimensional-anchors |
+| 22 | ic2_nuclear_control | `mods/ic2_nuclear_control` | 2 | Std | inrustrialcraft_2 | active | · | · | · | · | · | · | · | · | · | · | — | rk-xwg | ic2-nuclear-control |
+| 23 | iron_chests | `mods/iron_chests` | 2 | Std | rekkit_core | active | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | — | rk-dvv | iron-chests |
 | 24 | rusty_nether_ores | `mods/rusty_nether_ores` | 2 | Std | rekkit_core | active | ✓ | ✓ 18/18 | ✓ 53/53 | ✓ | ✓ 34/34 | ✓ | ✓ | ✓ 74/74 | ✓ | · | — | rk-aol | nether-ores |
-| 25 | power_converters | `mods/power_converters` | 2 | Std | buildrust,inrustrialcraft_2,rustpower_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-86f | power-converters |
-| 26 | tubestuff | `mods/tubestuff` | 2 | Std | rustpower_2 | queued | · | · | · | · | · | · | · | · | · | · | · |  | quite-dead-walk |
+| 25 | power_converters | `mods/power_converters` | 2 | Std | buildrust,inrustrialcraft_2,rustpower_2 | active | ✓ | ✓ | ✓ | · | ✓ | ✓ | · | · | · | · | — | rk-86f | power-converters |
+| 26 | tubestuff | `mods/tubestuff` | 2 | Std | rustpower_2 | active | ✓ | ✓ | ✓ | · | ✓ | ✓ | · | · | · | · | — |  | quite-dead-walk |
 | 27 | wireless_redstone_cbe | `mods/wireless_redstone_cbe` | 2 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-9s3 | wireless-redstone-cbe |
 | 28 | icbm | `mods/icbm` | 3 | Hard | rekkit_core | active | ✓ | · 5/12 | · 20/262 | · | · 0/112 | · | · | · 0/157 | · | · | — | ## Description | achingly-humdrum-wall |
 | 29 | ae2_stuff | `mods/ae2_stuff` | 3 | Small | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | ae2-stuff |
@@ -51,7 +51,7 @@ State: `queued` · `active` · `blocked` · `done`. Steps: `·` todo · `▶` in
 | 41 | magic_bees | `mods/magic_bees` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | magic-bees |
 | 42 | minefactory_reloaded | `mods/minefactory_reloaded` | 3 | Big | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | minefactory-reloaded |
 | 43 | jabba | `mods/jabba` | 3 | Small | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | needlessly-educated-design |
-| 44 | tconstruct | `mods/tconstruct` | 3 | Big | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | peculiarly-free-hands |
+| 44 | tconstruct | `mods/tconstruct` | 3 | Big | rekkit_core | active | · | · | · | · | · | · | · | · | · | · | — | ## Description | peculiarly-free-hands |
 | 45 | endertech | `mods/endertech` | 3 | Small | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | perfectly-alert-fifth |
 | 46 | recall_stones | `mods/recall_stones` | 3 | Small | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | recall-stones |
 | 47 | redstone_arsenal | `mods/redstone_arsenal` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | redstone-arsenal |
@@ -82,17 +82,17 @@ State: `queued` · `active` · `blocked` · `done`. Steps: `·` todo · `▶` in
 | 72 | chickenchunks | `mods/chickenchunks` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · |  | essentially-bawdy-note |
 | 73 | omnitools | `mods/omnitools` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · |  | essentially-faded-organization |
 | 74 | extra_bees | `mods/extra_bees` | 3 | Std | forestry | queued | · | · | · | · | · | · | · | · | · | · | · | rk-eh9 | extra-bees |
-| 75 | extrabiomes_xl | `mods/extrabiomes_xl` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-0ud | extrabiomes-xl |
+| 75 | extrabiomes_xl | `mods/extrabiomes_xl` | 3 | Std | rekkit_core | active | · | · | · | · | · | · | · | · | · | · | — | rk-0ud | extrabiomes-xl |
 | 76 | gravitation_suite | `mods/gravitation_suite` | 3 | Std | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-azt | gravitation-suite |
 | 77 | gravrust_gun | `mods/gravrust_gun` | 3 | Std | rekkit_core | active | ✓ | ✓ 20/20 | ✓ 52/52 | ✓ 1/1 | ✓ 7/7 | ✓ | ✓ | ✓ 2/2 | ✓ | · | — | rk-8po | gravity-gun |
 | 78 | misc_peripherals | `mods/misc_peripherals` | 3 | Std | computercraft | queued | · | · | · | · | · | · | · | · | · | · | · | rk-k4p | misc-peripherals |
 | 79 | modular_powersuits | `mods/modular_powersuits` | 3 | Hard | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-1rc | modular-powersuits |
 | 80 | oxidized_pressure_plates | `mods/oxidized_pressure_plates` | 3 | Std | rekkit_core | active | ✓ | ✓ 4/4 | ✓ 17/17 | ✓ | ✓ 9/9 | ✓ | ✓ | ✓ 16/16 | ✓ | · | — | rk-dy0 | obsidian-pressure-plates |
 | 81 | portal_gun | `mods/portal_gun` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-0hi | portal-gun |
-| 82 | mystcraft | `mods/mystcraft` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-x8u | pretty-right-country |
+| 82 | mystcraft | `mods/mystcraft` | 3 | Hard | rekkit_core | active | · 2/14 | · 0/37 | · 0/124 | · | · | · | · | · | · | · | — | rk-x8u | pretty-right-country |
 | 83 | oxidized_shards | `mods/oxidized_shards` | 3 | Std | rekkit_core | deferred | ✓ | ✓ 17/17 | ✓ 59/59 | ✓ 9/9 | ✓ 12/12 | ✓ | ✓ 4/4 | ✓ 24/24 | ✓ 2/2 | · | — | rk-3d4 | soul-shards |
 | 84 | steves_carts_2 | `mods/steves_carts_2` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-aip | steves-carts-2 |
 | 85 | thaumrust_3 | `mods/thaumrust_3` | 3 | Hard | rekkit_core | deferred | ✓ 1/1 | ✓ 135/135 | ✓ 466/509 | ✓ | ✓ 210/210 | ✓ | ✓ | ✓ 0/290 | ✓ | · | — | rk-hic | thaumcraft-3 |
 | 86 | thaumic_bees | `mods/thaumic_bees` | 3 | Std | forestry | queued | · | · | · | · | · | · | · | · | · | · | · | rk-4be | thaumic-bees |
-| 87 | twilight_forest | `mods/twilight_forest` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-dha | twilight-forest |
+| 87 | twilight_forest | `mods/twilight_forest` | 3 | Hard | rekkit_core | active | · | · | · | · | · | · | · | · | · | · | — | rk-dha | twilight-forest |
 | 88 | xenos_reliquary | `mods/xenos_reliquary` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-c59 | xenos-reliquary |

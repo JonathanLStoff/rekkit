@@ -1,0 +1,464 @@
+{
+  "type": "block",
+  "id": "built_tower_block",
+  "facing": "none",
+  "gui": null,
+  "java": "BlockTFTowerTranslucent metas 0 to 2",
+  "shape_by_meta": {
+    "0": "box 0.375 0.375 0.375 0.625 0.625 0.625",
+    "1": "box 0.375 0.375 0.375 0.625 0.625 0.625",
+    "2": "full"
+  },
+  "faces_by_meta": {
+    "0": "twilightforest/terrain.png#160",
+    "1": "twilightforest/terrain.png#161",
+    "2": "twilightforest/terrain.png#162"
+  },
+  "shape": [
+    6,
+    6,
+    6,
+    10,
+    10,
+    10
+  ],
+  "faces": {
+    "side": "twilightforest/terrain.png#160"
+  },
+  "scenarios": [
+    {
+      "name": "built_tower_block places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:built_tower_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:built_tower_block\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:tower_builder: builder places built walls",
+      "level": 3,
+      "covers": [
+        "placed by builder"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:tower_builder"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            -17,
+            0,
+            -17,
+            17,
+            4,
+            17,
+            "twilight_forust:built_tower_block",
+            ">=2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "built tower block survives a tnt blast beside it",
+      "level": 1,
+      "covers": [
+        "blast 1200"
+      ],
+      "text": "planning/mods/twilight_forust.md built tower block: setHardness 50, setResistance 2000 gives blast resistance 1200.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:built_tower_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {owner:\"[1000000,100,1000000]\"}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:tnt {x} {y} {z} {fuse:1}"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:built_tower_block"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "built_tower_block: hardness 50, timed dig stands at 100 ticks, gone at 227",
+      "level": 1,
+      "covers": [
+        "hardness 50"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:built_tower_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {owner:\"[1000000,100,1000000]\"}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:netherite_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:built_tower_block\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 227
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:built_tower_block  holds an armor stand at height 0.625",
+      "level": 1,
+      "covers": [
+        "small box"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3: the block's shape decides where a falling entity rests.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} twilight_forust:built_tower_block"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {owner:\"[1000000,100,1000000]\"}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:armor_stand {x} {y} {z} {Tags:[\"t1\"]}"
+          ],
+          "at": [
+            0.5,
+            3,
+            0.5
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[tag=t1,distance=..0.15]"
+          ],
+          "at": [
+            0.5,
+            1.625,
+            0.5
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[tag=t1]"
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:built_tower_block [active=true] holds an armor stand at height 1.0",
+      "level": 3,
+      "covers": [
+        "full cube"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3: the block's shape decides where a falling entity rests.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} twilight_forust:built_tower_block[active=true]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {owner:\"[1000000,100,1000000]\"}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:armor_stand {x} {y} {z} {Tags:[\"t1\"]}"
+          ],
+          "at": [
+            0.5,
+            3,
+            0.5
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[tag=t1,distance=..0.15]"
+          ],
+          "at": [
+            0.5,
+            2.0,
+            0.5
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[tag=t1]"
+        }
+      ]
+    }
+  ]
+}

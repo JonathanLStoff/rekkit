@@ -14,11 +14,11 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Spec part: other (after map and entities)
+# ferris_weaponry: Spec part: other (after map and entities)
 
 ## Description
 
-spec-writer, part mode, LAST: only after balkons-weaponmod-map and balkons-weaponmod-part-entities have reported and make spec-merge MOD=balkons_weaponmod ran. Part list: target/fleet/parts/balkons_weaponmod/other.txt (42 files, 3,644 lines). Must say whether the mod has any block entities, structure/biome/ore gen, mobs, items, blocks, multiblocks. Writes planning/mods/balkons_weaponmod.tickets/other.json.
+spec-writer, part mode, LAST: only after balkons-weaponmod-map and balkons-weaponmod-part-entities have reported and make spec-merge MOD=ferris_weaponry ran. Part list: target/fleet/parts/balkons_weaponmod/other.txt (42 files, 3,644 lines). Must say whether the mod has any block entities, structure/biome/ore gen, mobs, items, blocks, multiblocks. Writes planning/mods/balkons_weaponmod.tickets/other.json.
 
 ## Comments
 

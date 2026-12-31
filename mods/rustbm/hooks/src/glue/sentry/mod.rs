@@ -4,8 +4,8 @@ pub(super) mod railgun;
 mod screens;
 mod turret;
 
-use rustbm::sentry::turret::NBT_HEALTH;
 use mod_api::{Compound, Registrar, Tag};
+use rustbm::sentry::turret::NBT_HEALTH;
 
 pub fn register(r: &mut dyn Registrar) {
     platform::register(r);

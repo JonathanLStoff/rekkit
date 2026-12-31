@@ -7,7 +7,7 @@ use mod_api::{
 use rekkit_hooks::Game;
 use rekkit_hooks::eu::{EU, EuTile};
 
-pub const JOULES_PER_EU: f64 = 40.0;
+pub use rekkit_core::energy::JOULES_PER_EU;
 
 pub const DRAIN_TICKS: i32 = 400;
 

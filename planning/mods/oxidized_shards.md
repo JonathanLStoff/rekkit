@@ -479,7 +479,7 @@ Stack 1, `max_damage` 1024, sprite 0 in every state: the same picture as the bla
 - **Not ported**: (a shard left in the grid with one soul less). No recipe uses a shard.
 
 ### Souls by mob
-static initialiser, 21 vanilla mobs and 2 of Thaumcraft's. Settles Q2: the list of 2.2 is right. `pk` is the wolf: Twilight Forest's in the same pack extends it. In the same way `pd` is the pig , `pe` the sheep, `oz` the cow, `qg` the ghast, `qo` the slime, `qp` the spider, `qn` the skeleton, `qr` the zombie, `qa` the blaze. The rest are fixed by the alphabetical order between those.
+static initialiser, 21 vanilla mobs and 2 of Thaumcraft's. Settles Q2: the list of 2.2 is right. `pk` is the wolf: Twilight Forust's in the same pack extends it. In the same way `pd` is the pig , `pe` the sheep, `oz` the cow, `qg` the ghast, `qo` the slime, `qp` the spider, `qn` the skeleton, `qr` the zombie, `qa` the blaze. The rest are fixed by the alphabetical order between those.
 
 Three entity type tags of `oxidized_shards`:
 

@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, PoisonError};
 
-use rustbm::camouflage::{Faces, toggle_face};
 use mod_api::*;
 use rekkit_hooks::Game;
+use rustbm::camouflage::{Faces, toggle_face};
 
 use super::machine;
 

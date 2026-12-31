@@ -6,7 +6,7 @@ use mod_api::*;
 use rekkit_core::materials::is_wrench;
 use rekkit_core::pipe::item_kinds;
 use rekkit_core::pipe::liquid::CAPACITY_MB;
-use rekkit_hooks::power::{MJ, MJ_CONDUIT, MjConduit, MjReceiver, MjStore};
+use rekkit_hooks::power::{MJ_CONDUIT, MjConduit, MjReceiver, MjStore};
 use rekkit_hooks::{Entity, Game, bridge, conduit, game, power};
 use std::collections::BTreeMap;
 use std::sync::Mutex;
@@ -35,7 +35,7 @@ pub fn register(r: &mut dyn Registrar) {
         let kind = kind_at(&Game::at(host, at.level), at.pos)?;
         (kind.acts_as().family == Family::Liquids).then(|| Box::new(Entrance(at, kind)) as Box<_>)
     });
-    r.block_entity_capability(&MJ, &entity, |host, at| {
+    rekkit_hooks::power::offer(r, &entity, |host, at| {
         let kind = kind_at(&Game::at(host, at.level), at.pos)?;
         (kind == Kind::AdvancedWood).then(|| Box::new(Entrance(at, kind)) as Box<_>)
     });

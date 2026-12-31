@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@forestry-4-check', '@forestry-6-new']
 ---
 
-# forestry: 7 Recheck
+# forustry: 7 Recheck
 
 ## Description
 

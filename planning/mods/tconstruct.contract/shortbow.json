@@ -1,0 +1,684 @@
+{
+  "id": "shortbow",
+  "name": "Shortbow",
+  "type": "item",
+  "java": "Shortbow",
+  "shape": "item",
+  "faces": {
+    "all": "tinker:shortbow"
+  },
+  "stack_size": 1,
+  "durability": null,
+  "attributes": [
+    "L2: draws for the limb draw time, fires arrows and bolts from the inventory",
+    "L2: accuracy stays at 1.0 while drawn, zoom 1.2",
+    "L2: a shot at full draw flags the arrow critical"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:shortbow: draws for the limb draw time, fires arrows and bolts from the inventory",
+      "level": 2,
+      "covers": [
+        "draws for the limb draw time, fires arrows and bolts from the inventory"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "give @s tconstruct:shortbow"
+        },
+        {
+          "command": "give @s tconstruct:arrow 4"
+        },
+        {
+          "hold": "tconstruct:shortbow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "tconstruct:projectile",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:arrow",
+            "==4"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 1
+        },
+        {
+          "expect_entity": [
+            "tconstruct:projectile",
+            ">=1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "tconstruct:projectile",
+            ">=1"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:arrow",
+            "==3"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "a 0.1 s tap (6 ticks) is under the minimum draw of 10 ticks for a 20-tick limb; the entity and ammo counts are read, the arrow's damage is not"
+    },
+    {
+      "name": "tconstruct:shortbow: a shot at full draw flags the arrow critical",
+      "level": 2,
+      "covers": [
+        "a shot at full draw flags the arrow critical"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "give @s tconstruct:shortbow"
+        },
+        {
+          "command": "give @s tconstruct:arrow 4"
+        },
+        {
+          "hold": "tconstruct:shortbow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=tconstruct:projectile,limit=1]",
+            "path": "tconstruct_flight.critical"
+          },
+          "save": "c_full"
+        },
+        {
+          "expect_value": "$c_full == 1"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=tconstruct:projectile,limit=1]",
+            "path": "tconstruct_flight.critical"
+          },
+          "save": "c_short"
+        },
+        {
+          "expect_value": "$c_short == 0"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the short shot uses 0.2 s (12 ticks), which is 0.6 of a 20-tick limb; if the limb draw differs the 0.6 level shifts. The crit flag is data only; the extra damage it should give is not measured"
+    },
+    {
+      "name": "tconstruct:shortbow: a shot takes one arrow and the target loses health",
+      "level": 2,
+      "covers": [
+        "fires arrows and bolts from the inventory"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:shortbow"
+        },
+        {
+          "command": "give @s tconstruct:arrow 4"
+        },
+        {
+          "hold": "tconstruct:shortbow"
+        },
+        {
+          "look": [
+            -90,
+            5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=tc_t]"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            3,
+            0,
+            -2
+          ],
+          "nbt": "{Tags:[\"tc_t\"],NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_t,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "tconstruct:arrow",
+            "==3"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_t,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 < $h0"
+        },
+        {
+          "expect_entity": [
+            "minecraft:iron_golem",
+            ">=1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the hit is read from the saved Health values h0 and h1 (the harness compares them); the wall pickup is a tp to the landing spot"
+    },
+    {
+      "name": "tconstruct:shortbow: a shot is drawn in flight and stuck in a wall",
+      "level": 2,
+      "covers": [
+        "fires arrows and bolts from the inventory"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:shortbow"
+        },
+        {
+          "command": "give @s tconstruct:arrow 4"
+        },
+        {
+          "hold": "tconstruct:shortbow"
+        },
+        {
+          "look": [
+            -90,
+            5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "a"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "photo": "flight"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "stuck"
+        },
+        {
+          "expect_photo": {
+            "name": "in_flight",
+            "diff_from": "a",
+            "min_changed": 150,
+            "region": [0.3, 0.2, 0.7, 0.8]
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "stuck_in_wall",
+            "diff_from": "a",
+            "min_changed": 150,
+            "region": [0.3, 0.2, 0.7, 0.8]
+          }
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the arrow is seen only as a changed region of the photo; its pose and the wall it hits are not measured, and the aim assumes the level's wall lies in the centre of the view"
+    },
+    {
+      "name": "tconstruct:shortbow: zooms the view 1.2 while drawn, a control item does not",
+      "level": 2,
+      "covers": [
+        "zoom 1.2 while drawn"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:shortbow"
+        },
+        {
+          "command": "give @s tconstruct:arrow 4"
+        },
+        {
+          "hold": "tconstruct:shortbow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "a"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "photo": "b"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "drawn",
+            "diff_from": "a",
+            "min_changed": 2000,
+            "region": [0.0, 0.0, 1.0, 1.0]
+          }
+        },
+        {
+          "command": "kill @e[tag=tc_t]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "zoom factor is read from the photo change only; the factor value itself is not measured"
+    },
+    {
+      "name": "tconstruct:shortbow: control item does not zoom while in use",
+      "level": 2,
+      "covers": [
+        "zoom 1.2 while drawn"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s minecraft:stick"
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "c"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "photo": "d"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "control",
+            "diff_from": "c",
+            "max_changed": 0.02
+          }
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "control: a stick in use must not change the view"
+    },
+    {
+      "name": "tconstruct:shortbow: accuracy stays at 1.0 while drawn, zoom 1.2",
+      "level": 2,
+      "covers": [
+        "accuracy stays at 1.0 while drawn, zoom 1.2"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "give @s tconstruct:shortbow"
+        },
+        {
+          "command": "give @s tconstruct:arrow 12"
+        },
+        {
+          "hold": "tconstruct:shortbow"
+        },
+        {
+          "command": "tp @s ~ ~ ~ 270 0"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "tconstruct:projectile",
+            ">=1"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=tconstruct:projectile,limit=1]",
+            "path": "Motion[2]"
+          },
+          "save": "mx1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=tconstruct:projectile,limit=1]",
+            "path": "Motion[1]"
+          },
+          "save": "my1"
+        },
+        {
+          "expect_value": "$mx1 >= -0.03"
+        },
+        {
+          "expect_value": "$mx1 <= 0.03"
+        },
+        {
+          "expect_value": "$my1 >= -0.03"
+        },
+        {
+          "expect_value": "$my1 <= 0.03"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=tconstruct:projectile,limit=1]",
+            "path": "Motion[2]"
+          },
+          "save": "mx2"
+        },
+        {
+          "expect_value": "$mx2 >= -0.03"
+        },
+        {
+          "expect_value": "$mx2 <= 0.03"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the spread bound 0.03 is the full-draw wobble (accuracy 1.0 x 0.0075 x speed 3.0 = 0.0225) plus margin; the player faces +X (yaw 270) and the side axes are X and Y. A Motion read after one tick of gravity is within the bound. Looking along an axis is assumed; the sign convention of yaw 270 is unverified in game"
+    }
+  ],
+  "max_stack": 1,
+  "sprite": "shortbow/_bow_bottom.png",
+  "decisions": [
+    "Zoom: while a ranged weapon is in use (drawn, held by use), the view zooms by the weapon's zoom number, eased in, mouse turn unchanged; the zoom does not grow with draw (the outline gives no growth). With goggles worn at the same time the larger factor wins (no stacking).",
+    "Critical: a shot released at full draw (progress 1.0) stores a critical flag on the arrow; a partial draw does not."
+  ]
+}

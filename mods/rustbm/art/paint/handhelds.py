@@ -1,4 +1,6 @@
 """Handheld items: each one drawn from what the thing is; light from the top left."""
+import math
+
 from lib import tex, shade
 
 
@@ -209,15 +211,21 @@ def signal_disrupter(c):
     c.outline()
 
 
-@tex("item/tracker", 16)
-def tracker(c):
+def tracker(c, turn=None):
     c.disc(7.5, 8.5, 6.6, "#5a606a"); c.disc(7, 8, 6, "#b9c0c8"); c.disc(7.5, 8.5, 5.3, "#8b929c")
     c.disc(7.5, 8.5, 4.5, "#145028"); c.disc(7.5, 8.5, 4.5, "#208038", r_in=3.6)
     c.rect(7, 1, 9, 2, "#e0b020")
-    c.line(7, 8, 10, 5, "#ff4030")
-    c.line(5, 10, 6, 9, "#e8eef4")
-    c.px(7, 8, "#ffffff"); c.px(5, 6, "#60ff80")
+    if turn is not None:  # the needle: `turn` 32nds clockwise from straight ahead
+        s, a = math.sin(turn * math.pi / 16), -math.cos(turn * math.pi / 16)
+        for k in range(-9, 17):
+            x, y = 7.5 + s * k / 4, 8.5 + a * k / 4
+            c.px(math.floor(x + 0.5 + s * 1e-6), math.floor(y + 0.5 + a * 1e-6), "#ff4030" if k > 0 else "#e8eef4")
     c.outline()
+
+
+tex("item/tracker", 16)(tracker)
+for _turn in range(32):
+    tex(f"item/tracker_{_turn:02}", 16)(lambda c, turn=_turn: tracker(c, turn))
 
 
 @tex("item/poison_powder")

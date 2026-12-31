@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative fire_rod
+# ferris_weaponry: creative fire_rod
 
 ## Description
 

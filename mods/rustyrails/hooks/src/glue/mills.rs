@@ -366,7 +366,7 @@ pub fn register(r: &mut dyn Registrar) {
     if let Err(error) = r.block_entity_part(&crusher, CrusherBlock) {
         log::error!("rustyrails:rock_crusher: {error:?}");
     }
-    r.block_entity_capability(&MJ, &crusher, |host, at| {
+    rekkit_hooks::power::offer(r, &crusher, |host, at| {
         power_at(host, &at, CRUSHER_CAPACITY)
     });
     container(
@@ -386,7 +386,7 @@ pub fn register(r: &mut dyn Registrar) {
     if let Err(error) = r.block_entity_part(&rolling, RollingBlock) {
         log::error!("rustyrails:rolling_machine: {error:?}");
     }
-    r.block_entity_capability(&MJ, &rolling, |host, at| {
+    rekkit_hooks::power::offer(r, &rolling, |host, at| {
         power_at(host, &at, ROLLING_CAPACITY)
     });
     // The buffer and the grid take in from any side; only the result comes out.

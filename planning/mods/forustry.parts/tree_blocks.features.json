@@ -1,0 +1,5676 @@
+{
+ "blocks": [
+  {
+   "id": "sapling_ge",
+   "name": "Sapling",
+   "java": "BlockSapling",
+   "shape": "sapling model (not a full cube)",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placed as a sapling; breaks when the tree cannot stay (neighbour update drops the sapling item)",
+    "L3: on random ticks (about 1 in 10) timesTicked counts up; at the tree's required maturity it generates the tree",
+    "L4: bonemeal succeeds 45% of the time, sets timesTicked to maturity or generates the tree if it can grow",
+    "L4: breaking with a harvesting tool drops the tree's sapling item (not in creative)",
+    "L5: saves timesTicked (TT) and the contained tree"
+   ]
+  },
+  {
+   "id": "leaves",
+   "name": "Leaves",
+   "java": "BlockForustryLeaves",
+   "shape": "leaves cube (translucent)",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placed as leaves; decays when no log sustains it (radius 4)",
+    "L3: random tick (about 1 in 10) ripens fruit at sappiness chance and runs the tree tick handlers; caterpillar matures",
+    "L3: colour is the species colour, pollinated colour with a naturalist eye, brown when destroyed",
+    "L3: flammability 60; fire spreads down 20, up 5, sides 10",
+    "L4: breaking gives saplings of the tree and ripe fruit; a grafter raises the sapling chance and costs 1 durability",
+    "L4: shears keep the species only (decorative leaves); a scoop takes the caterpillar",
+    "L4: bonemeal on ripening fruit ripens it fully",
+    "L5: saves tree, owner, ripening (RT), damage (ENC) and caterpillar; not colours",
+    "L6: pollinated by a tree of another genome (mateWith)"
+   ]
+  },
+  {
+   "id": "fruit_pod",
+   "name": "Pod",
+   "java": "BlockFruitPod",
+   "shape": "pod on a tree side",
+   "facing": "side attached to the tree (directional metadata)",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placed on a side of a tree block; drops as an item when unattached",
+    "L3: three stages (0, 1, 2); each random tick at the sappiness chance matures one stage",
+    "L4: breaking drops the fruit at the current stage; pickFruit resets the stage to 0",
+    "L4: bonemeal matures one stage",
+    "L5: saves UID, MT (maturity), SP (sappiness) and IN (indices)"
+   ]
+  },
+  {
+   "id": "arboriculture_chest",
+   "name": "Arborist's Chest",
+   "java": "BlockArboriculture meta 0",
+   "shape": "chest",
+   "facing": "not read",
+   "gui": null,
+   "energy": null,
+   "attributes": [
+    "L1: placed as the arborist chest (meta 0, TileArboristChest)",
+    "L4: opens the naturalist chest GUI (GUI and inventory in another slice)",
+    "L5: contents saved by the naturalist chest (another slice)"
+   ]
+  },
+  {
+   "id": "larch_log",
+   "name": "Larch Wood",
+   "java": "BlockLog meta 0",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "larch",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "larch_planks",
+   "name": "Larch Wood Planks",
+   "java": "BlockPlanks meta 0",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "larch",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "larch_slab",
+   "name": "Larch Wood Slab",
+   "java": "BlockSlab meta 0",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "larch",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "larch_stairs",
+   "name": "Larch Stairs",
+   "java": "BlockArbStairs meta 0",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "larch",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "larch_fence",
+   "name": "Larch Fence",
+   "java": "BlockArbFence meta 0",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "larch",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "larch_log_fireproof",
+   "name": "Larch Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 0",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "larch",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "larch_planks_fireproof",
+   "name": "Larch Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 0",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "larch",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "larch_slab_fireproof",
+   "name": "Larch Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 0",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "larch",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "larch_stairs_fireproof",
+   "name": "Larch Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 0",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "larch",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "larch_fence_fireproof",
+   "name": "Larch Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 0",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "larch",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "teak_log",
+   "name": "Teak Wood",
+   "java": "BlockLog meta 1",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "teak",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "teak_planks",
+   "name": "Teak Wood Planks",
+   "java": "BlockPlanks meta 1",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "teak",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "teak_slab",
+   "name": "Teak Wood Slab",
+   "java": "BlockSlab meta 1",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "teak",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "teak_stairs",
+   "name": "Teak Stairs",
+   "java": "BlockArbStairs meta 1",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "teak",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "teak_fence",
+   "name": "Teak Fence",
+   "java": "BlockArbFence meta 1",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "teak",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "teak_log_fireproof",
+   "name": "Teak Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 1",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "teak",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "teak_planks_fireproof",
+   "name": "Teak Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 1",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "teak",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "teak_slab_fireproof",
+   "name": "Teak Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 1",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "teak",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "teak_stairs_fireproof",
+   "name": "Teak Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 1",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "teak",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "teak_fence_fireproof",
+   "name": "Teak Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 1",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "teak",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "acacia_log",
+   "name": "Desert Acacia Wood",
+   "java": "BlockLog meta 2",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "acacia",
+   "kind": "log",
+   "fireproof": false,
+   "not_vanilla": "Forustry's own Desert Acacia wood (EnumWoodType ACACIA, own bark.acacia.png and planks.acacia.png), not the vanilla acacia block"
+  },
+  {
+   "id": "acacia_planks",
+   "name": "Desert Acacia Wood Planks",
+   "java": "BlockPlanks meta 2",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "acacia",
+   "kind": "planks",
+   "fireproof": false,
+   "not_vanilla": "Forustry's own Desert Acacia wood (EnumWoodType ACACIA, own bark.acacia.png and planks.acacia.png), not the vanilla acacia block"
+  },
+  {
+   "id": "acacia_slab",
+   "name": "Desert Acacia Wood Slab",
+   "java": "BlockSlab meta 2",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "acacia",
+   "kind": "slab",
+   "fireproof": false,
+   "not_vanilla": "Forustry's own Desert Acacia wood (EnumWoodType ACACIA, own bark.acacia.png and planks.acacia.png), not the vanilla acacia block"
+  },
+  {
+   "id": "acacia_stairs",
+   "name": "Desert Acacia Stairs",
+   "java": "BlockArbStairs meta 2",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "acacia",
+   "kind": "stairs",
+   "fireproof": false,
+   "not_vanilla": "Forustry's own Desert Acacia wood (EnumWoodType ACACIA, own bark.acacia.png and planks.acacia.png), not the vanilla acacia block"
+  },
+  {
+   "id": "acacia_fence",
+   "name": "Desert Acacia Fence",
+   "java": "BlockArbFence meta 2",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "acacia",
+   "kind": "fence",
+   "fireproof": false,
+   "not_vanilla": "Forustry's own Desert Acacia wood (EnumWoodType ACACIA, own bark.acacia.png and planks.acacia.png), not the vanilla acacia block"
+  },
+  {
+   "id": "acacia_log_fireproof",
+   "name": "Desert Acacia Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 2",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "acacia",
+   "kind": "log",
+   "fireproof": true,
+   "not_vanilla": "Forustry's own Desert Acacia wood (EnumWoodType ACACIA, own bark.acacia.png and planks.acacia.png), not the vanilla acacia block"
+  },
+  {
+   "id": "acacia_planks_fireproof",
+   "name": "Desert Acacia Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 2",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "acacia",
+   "kind": "planks",
+   "fireproof": true,
+   "not_vanilla": "Forustry's own Desert Acacia wood (EnumWoodType ACACIA, own bark.acacia.png and planks.acacia.png), not the vanilla acacia block"
+  },
+  {
+   "id": "acacia_slab_fireproof",
+   "name": "Desert Acacia Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 2",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "acacia",
+   "kind": "slab",
+   "fireproof": true,
+   "not_vanilla": "Forustry's own Desert Acacia wood (EnumWoodType ACACIA, own bark.acacia.png and planks.acacia.png), not the vanilla acacia block"
+  },
+  {
+   "id": "acacia_stairs_fireproof",
+   "name": "Desert Acacia Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 2",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "acacia",
+   "kind": "stairs",
+   "fireproof": true,
+   "not_vanilla": "Forustry's own Desert Acacia wood (EnumWoodType ACACIA, own bark.acacia.png and planks.acacia.png), not the vanilla acacia block"
+  },
+  {
+   "id": "acacia_fence_fireproof",
+   "name": "Desert Acacia Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 2",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "acacia",
+   "kind": "fence",
+   "fireproof": true,
+   "not_vanilla": "Forustry's own Desert Acacia wood (EnumWoodType ACACIA, own bark.acacia.png and planks.acacia.png), not the vanilla acacia block"
+  },
+  {
+   "id": "lime_log",
+   "name": "Lime Wood",
+   "java": "BlockLog meta 3",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "lime",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "lime_planks",
+   "name": "Lime Wood Planks",
+   "java": "BlockPlanks meta 3",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "lime",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "lime_slab",
+   "name": "Lime Wood Slab",
+   "java": "BlockSlab meta 3",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "lime",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "lime_stairs",
+   "name": "Lime Stairs",
+   "java": "BlockArbStairs meta 3",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "lime",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "lime_fence",
+   "name": "Lime Fence",
+   "java": "BlockArbFence meta 3",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "lime",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "lime_log_fireproof",
+   "name": "Lime Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 3",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "lime",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "lime_planks_fireproof",
+   "name": "Lime Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 3",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "lime",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "lime_slab_fireproof",
+   "name": "Lime Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 3",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "lime",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "lime_stairs_fireproof",
+   "name": "Lime Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 3",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "lime",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "lime_fence_fireproof",
+   "name": "Lime Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 3",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "lime",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "chestnut_log",
+   "name": "Chestnut Wood",
+   "java": "BlockLog meta 4",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "chestnut",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "chestnut_planks",
+   "name": "Chestnut Wood Planks",
+   "java": "BlockPlanks meta 4",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "chestnut",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "chestnut_slab",
+   "name": "Chestnut Wood Slab",
+   "java": "BlockSlab meta 4",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "chestnut",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "chestnut_stairs",
+   "name": "Chestnut Stairs",
+   "java": "BlockArbStairs meta 4",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "chestnut",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "chestnut_fence",
+   "name": "Chestnut Fence",
+   "java": "BlockArbFence meta 4",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "chestnut",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "chestnut_log_fireproof",
+   "name": "Chestnut Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 4",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "chestnut",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "chestnut_planks_fireproof",
+   "name": "Chestnut Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 4",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "chestnut",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "chestnut_slab_fireproof",
+   "name": "Chestnut Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 4",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "chestnut",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "chestnut_stairs_fireproof",
+   "name": "Chestnut Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 4",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "chestnut",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "chestnut_fence_fireproof",
+   "name": "Chestnut Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 4",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "chestnut",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "wenge_log",
+   "name": "Wenge Wood",
+   "java": "BlockLog meta 5",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "wenge",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "wenge_planks",
+   "name": "Wenge Wood Planks",
+   "java": "BlockPlanks meta 5",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "wenge",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "wenge_slab",
+   "name": "Wenge Wood Slab",
+   "java": "BlockSlab meta 5",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "wenge",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "wenge_stairs",
+   "name": "Wenge Stairs",
+   "java": "BlockArbStairs meta 5",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "wenge",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "wenge_fence",
+   "name": "Wenge Fence",
+   "java": "BlockArbFence meta 5",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "wenge",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "wenge_log_fireproof",
+   "name": "Wenge Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 5",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "wenge",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "wenge_planks_fireproof",
+   "name": "Wenge Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 5",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "wenge",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "wenge_slab_fireproof",
+   "name": "Wenge Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 5",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "wenge",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "wenge_stairs_fireproof",
+   "name": "Wenge Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 5",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "wenge",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "wenge_fence_fireproof",
+   "name": "Wenge Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 5",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "wenge",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "baobab_log",
+   "name": "Baobab Wood",
+   "java": "BlockLog meta 6",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "baobab",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "baobab_planks",
+   "name": "Baobab Wood Planks",
+   "java": "BlockPlanks meta 6",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "baobab",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "baobab_slab",
+   "name": "Baobab Wood Slab",
+   "java": "BlockSlab meta 6",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "baobab",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "baobab_stairs",
+   "name": "Baobab Stairs",
+   "java": "BlockArbStairs meta 6",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "baobab",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "baobab_fence",
+   "name": "Baobab Fence",
+   "java": "BlockArbFence meta 6",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "baobab",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "baobab_log_fireproof",
+   "name": "Baobab Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 6",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "baobab",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "baobab_planks_fireproof",
+   "name": "Baobab Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 6",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "baobab",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "baobab_slab_fireproof",
+   "name": "Baobab Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 6",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "baobab",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "baobab_stairs_fireproof",
+   "name": "Baobab Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 6",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "baobab",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "baobab_fence_fireproof",
+   "name": "Baobab Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 6",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "baobab",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "sequoia_log",
+   "name": "Sequoia Wood",
+   "java": "BlockLog meta 7",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "sequoia",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "sequoia_planks",
+   "name": "Sequoia Wood Planks",
+   "java": "BlockPlanks meta 7",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "sequoia",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "sequoia_slab",
+   "name": "Sequoia Wood Slab",
+   "java": "BlockSlab meta 7",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "sequoia",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "sequoia_stairs",
+   "name": "Sequoia Stairs",
+   "java": "BlockArbStairs meta 7",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "sequoia",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "sequoia_fence",
+   "name": "Sequoia Fence",
+   "java": "BlockArbFence meta 7",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "sequoia",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "sequoia_log_fireproof",
+   "name": "Sequoia Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 7",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "sequoia",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "sequoia_planks_fireproof",
+   "name": "Sequoia Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 7",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "sequoia",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "sequoia_slab_fireproof",
+   "name": "Sequoia Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 7",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "sequoia",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "sequoia_stairs_fireproof",
+   "name": "Sequoia Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 7",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "sequoia",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "sequoia_fence_fireproof",
+   "name": "Sequoia Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 7",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "sequoia",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "kapok_log",
+   "name": "Kapok Wood",
+   "java": "BlockLog meta 8",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "kapok",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "kapok_planks",
+   "name": "Kapok Wood Planks",
+   "java": "BlockPlanks meta 8",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "kapok",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "kapok_slab",
+   "name": "Kapok Wood Slab",
+   "java": "BlockSlab meta 8",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "kapok",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "kapok_stairs",
+   "name": "Kapok Stairs",
+   "java": "BlockArbStairs meta 8",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "kapok",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "kapok_fence",
+   "name": "Kapok Fence",
+   "java": "BlockArbFence meta 8",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "kapok",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "kapok_log_fireproof",
+   "name": "Kapok Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 8",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "kapok",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "kapok_planks_fireproof",
+   "name": "Kapok Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 8",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "kapok",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "kapok_slab_fireproof",
+   "name": "Kapok Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 8",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "kapok",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "kapok_stairs_fireproof",
+   "name": "Kapok Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 8",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "kapok",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "kapok_fence_fireproof",
+   "name": "Kapok Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 8",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "kapok",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "ebony_log",
+   "name": "Ebony Wood",
+   "java": "BlockLog meta 9",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "ebony",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "ebony_planks",
+   "name": "Ebony Wood Planks",
+   "java": "BlockPlanks meta 9",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "ebony",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "ebony_slab",
+   "name": "Ebony Wood Slab",
+   "java": "BlockSlab meta 9",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "ebony",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "ebony_stairs",
+   "name": "Ebony Stairs",
+   "java": "BlockArbStairs meta 9",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "ebony",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "ebony_fence",
+   "name": "Ebony Fence",
+   "java": "BlockArbFence meta 9",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "ebony",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "ebony_log_fireproof",
+   "name": "Ebony Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 9",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "ebony",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "ebony_planks_fireproof",
+   "name": "Ebony Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 9",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "ebony",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "ebony_slab_fireproof",
+   "name": "Ebony Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 9",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "ebony",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "ebony_stairs_fireproof",
+   "name": "Ebony Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 9",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "ebony",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "ebony_fence_fireproof",
+   "name": "Ebony Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 9",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "ebony",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "mahogany_log",
+   "name": "Mahogany Wood",
+   "java": "BlockLog meta 10",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "mahogany",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "mahogany_planks",
+   "name": "Mahogany Wood Planks",
+   "java": "BlockPlanks meta 10",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "mahogany",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "mahogany_slab",
+   "name": "Mahogany Wood Slab",
+   "java": "BlockSlab meta 10",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "mahogany",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "mahogany_stairs",
+   "name": "Mahogany Stairs",
+   "java": "BlockArbStairs meta 10",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "mahogany",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "mahogany_fence",
+   "name": "Mahogany Fence",
+   "java": "BlockArbFence meta 10",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "mahogany",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "mahogany_log_fireproof",
+   "name": "Mahogany Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 10",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "mahogany",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "mahogany_planks_fireproof",
+   "name": "Mahogany Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 10",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "mahogany",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "mahogany_slab_fireproof",
+   "name": "Mahogany Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 10",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "mahogany",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "mahogany_stairs_fireproof",
+   "name": "Mahogany Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 10",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "mahogany",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "mahogany_fence_fireproof",
+   "name": "Mahogany Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 10",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "mahogany",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "balsa_log",
+   "name": "Balsa Wood",
+   "java": "BlockLog meta 11",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "balsa",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "balsa_planks",
+   "name": "Balsa Wood Planks",
+   "java": "BlockPlanks meta 11",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "balsa",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "balsa_slab",
+   "name": "Balsa Wood Slab",
+   "java": "BlockSlab meta 11",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "balsa",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "balsa_stairs",
+   "name": "Balsa Stairs",
+   "java": "BlockArbStairs meta 11",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "balsa",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "balsa_fence",
+   "name": "Balsa Fence",
+   "java": "BlockArbFence meta 11",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "balsa",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "balsa_log_fireproof",
+   "name": "Balsa Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 11",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "balsa",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "balsa_planks_fireproof",
+   "name": "Balsa Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 11",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "balsa",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "balsa_slab_fireproof",
+   "name": "Balsa Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 11",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "balsa",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "balsa_stairs_fireproof",
+   "name": "Balsa Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 11",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "balsa",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "balsa_fence_fireproof",
+   "name": "Balsa Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 11",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "balsa",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "willow_log",
+   "name": "Willow Wood",
+   "java": "BlockLog meta 12",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "willow",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "willow_planks",
+   "name": "Willow Wood Planks",
+   "java": "BlockPlanks meta 12",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "willow",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "willow_slab",
+   "name": "Willow Wood Slab",
+   "java": "BlockSlab meta 12",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "willow",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "willow_stairs",
+   "name": "Willow Stairs",
+   "java": "BlockArbStairs meta 12",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "willow",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "willow_fence",
+   "name": "Willow Fence",
+   "java": "BlockArbFence meta 12",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "willow",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "willow_log_fireproof",
+   "name": "Willow Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 12",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "willow",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "willow_planks_fireproof",
+   "name": "Willow Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 12",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "willow",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "willow_slab_fireproof",
+   "name": "Willow Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 12",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "willow",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "willow_stairs_fireproof",
+   "name": "Willow Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 12",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "willow",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "willow_fence_fireproof",
+   "name": "Willow Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 12",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "willow",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "walnut_log",
+   "name": "Walnut Wood",
+   "java": "BlockLog meta 13",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "walnut",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "walnut_planks",
+   "name": "Walnut Wood Planks",
+   "java": "BlockPlanks meta 13",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "walnut",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "walnut_slab",
+   "name": "Walnut Wood Slab",
+   "java": "BlockSlab meta 13",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "walnut",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "walnut_stairs",
+   "name": "Walnut Stairs",
+   "java": "BlockArbStairs meta 13",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "walnut",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "walnut_fence",
+   "name": "Walnut Fence",
+   "java": "BlockArbFence meta 13",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "walnut",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "walnut_log_fireproof",
+   "name": "Walnut Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 13",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "walnut",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "walnut_planks_fireproof",
+   "name": "Walnut Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 13",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "walnut",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "walnut_slab_fireproof",
+   "name": "Walnut Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 13",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "walnut",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "walnut_stairs_fireproof",
+   "name": "Walnut Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 13",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "walnut",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "walnut_fence_fireproof",
+   "name": "Walnut Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 13",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "walnut",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "greenheart_log",
+   "name": "Greenheart Wood",
+   "java": "BlockLog meta 14",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "greenheart",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "greenheart_planks",
+   "name": "Greenheart Wood Planks",
+   "java": "BlockPlanks meta 14",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "greenheart",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "greenheart_slab",
+   "name": "Greenheart Wood Slab",
+   "java": "BlockSlab meta 14",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "greenheart",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "greenheart_stairs",
+   "name": "Greenheart Stairs",
+   "java": "BlockArbStairs meta 14",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "greenheart",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "greenheart_fence",
+   "name": "Greenheart Fence",
+   "java": "BlockArbFence meta 14",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "greenheart",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "greenheart_log_fireproof",
+   "name": "Greenheart Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 14",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "greenheart",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "greenheart_planks_fireproof",
+   "name": "Greenheart Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 14",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "greenheart",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "greenheart_slab_fireproof",
+   "name": "Greenheart Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 14",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "greenheart",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "greenheart_stairs_fireproof",
+   "name": "Greenheart Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 14",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "greenheart",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "greenheart_fence_fireproof",
+   "name": "Greenheart Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 14",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "greenheart",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "cherry_log",
+   "name": "Cherry Wood",
+   "java": "BlockLog meta 15",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "cherry",
+   "kind": "log",
+   "fireproof": false,
+   "not_vanilla": "Forustry's own Cherry wood (EnumWoodType CHERRY, own bark.cherry.png and planks.cherry.png), not the vanilla cherry block"
+  },
+  {
+   "id": "cherry_planks",
+   "name": "Cherry Wood Planks",
+   "java": "BlockPlanks meta 15",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "cherry",
+   "kind": "planks",
+   "fireproof": false,
+   "not_vanilla": "Forustry's own Cherry wood (EnumWoodType CHERRY, own bark.cherry.png and planks.cherry.png), not the vanilla cherry block"
+  },
+  {
+   "id": "cherry_slab",
+   "name": "Cherry Wood Slab",
+   "java": "BlockSlab meta 15",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "cherry",
+   "kind": "slab",
+   "fireproof": false,
+   "not_vanilla": "Forustry's own Cherry wood (EnumWoodType CHERRY, own bark.cherry.png and planks.cherry.png), not the vanilla cherry block"
+  },
+  {
+   "id": "cherry_stairs",
+   "name": "Cherry Stairs",
+   "java": "BlockArbStairs meta 15",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "cherry",
+   "kind": "stairs",
+   "fireproof": false,
+   "not_vanilla": "Forustry's own Cherry wood (EnumWoodType CHERRY, own bark.cherry.png and planks.cherry.png), not the vanilla cherry block"
+  },
+  {
+   "id": "cherry_fence",
+   "name": "Cherry Fence",
+   "java": "BlockArbFence meta 15",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "cherry",
+   "kind": "fence",
+   "fireproof": false,
+   "not_vanilla": "Forustry's own Cherry wood (EnumWoodType CHERRY, own bark.cherry.png and planks.cherry.png), not the vanilla cherry block"
+  },
+  {
+   "id": "cherry_log_fireproof",
+   "name": "Cherry Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 15",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "cherry",
+   "kind": "log",
+   "fireproof": true,
+   "not_vanilla": "Forustry's own Cherry wood (EnumWoodType CHERRY, own bark.cherry.png and planks.cherry.png), not the vanilla cherry block"
+  },
+  {
+   "id": "cherry_planks_fireproof",
+   "name": "Cherry Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 15",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "cherry",
+   "kind": "planks",
+   "fireproof": true,
+   "not_vanilla": "Forustry's own Cherry wood (EnumWoodType CHERRY, own bark.cherry.png and planks.cherry.png), not the vanilla cherry block"
+  },
+  {
+   "id": "cherry_slab_fireproof",
+   "name": "Cherry Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 15",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "cherry",
+   "kind": "slab",
+   "fireproof": true,
+   "not_vanilla": "Forustry's own Cherry wood (EnumWoodType CHERRY, own bark.cherry.png and planks.cherry.png), not the vanilla cherry block"
+  },
+  {
+   "id": "cherry_stairs_fireproof",
+   "name": "Cherry Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 15",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "cherry",
+   "kind": "stairs",
+   "fireproof": true,
+   "not_vanilla": "Forustry's own Cherry wood (EnumWoodType CHERRY, own bark.cherry.png and planks.cherry.png), not the vanilla cherry block"
+  },
+  {
+   "id": "cherry_fence_fireproof",
+   "name": "Cherry Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 15",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "cherry",
+   "kind": "fence",
+   "fireproof": true,
+   "not_vanilla": "Forustry's own Cherry wood (EnumWoodType CHERRY, own bark.cherry.png and planks.cherry.png), not the vanilla cherry block"
+  },
+  {
+   "id": "mahoe_log",
+   "name": "Mahoe Wood",
+   "java": "BlockLog meta 16",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "mahoe",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "mahoe_planks",
+   "name": "Mahoe Wood Planks",
+   "java": "BlockPlanks meta 16",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "mahoe",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "mahoe_slab",
+   "name": "Mahoe Wood Slab",
+   "java": "BlockSlab meta 16",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "mahoe",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "mahoe_stairs",
+   "name": "Mahoe Stairs",
+   "java": "BlockArbStairs meta 16",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "mahoe",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "mahoe_fence",
+   "name": "Mahoe Fence",
+   "java": "BlockArbFence meta 16",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "mahoe",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "mahoe_log_fireproof",
+   "name": "Mahoe Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 16",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "mahoe",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "mahoe_planks_fireproof",
+   "name": "Mahoe Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 16",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "mahoe",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "mahoe_slab_fireproof",
+   "name": "Mahoe Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 16",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "mahoe",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "mahoe_stairs_fireproof",
+   "name": "Mahoe Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 16",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "mahoe",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "mahoe_fence_fireproof",
+   "name": "Mahoe Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 16",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "mahoe",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "poplar_log",
+   "name": "Poplar Wood",
+   "java": "BlockLog meta 17",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "poplar",
+   "kind": "log",
+   "fireproof": false,
+   "not_vanilla": "Forustry's own poplar wood with its own texture, not vanilla's"
+  },
+  {
+   "id": "poplar_planks",
+   "name": "Poplar Wood Planks",
+   "java": "BlockPlanks meta 17",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "poplar",
+   "kind": "planks",
+   "fireproof": false,
+   "not_vanilla": "Forustry's own poplar wood with its own texture, not vanilla's"
+  },
+  {
+   "id": "poplar_slab",
+   "name": "Poplar Wood Slab",
+   "java": "BlockSlab meta 17",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "poplar",
+   "kind": "slab",
+   "fireproof": false,
+   "not_vanilla": "Forustry's own poplar wood with its own texture, not vanilla's"
+  },
+  {
+   "id": "poplar_stairs",
+   "name": "Poplar Stairs",
+   "java": "BlockArbStairs meta 17",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "poplar",
+   "kind": "stairs",
+   "fireproof": false,
+   "not_vanilla": "Forustry's own poplar wood with its own texture, not vanilla's"
+  },
+  {
+   "id": "poplar_fence",
+   "name": "Poplar Fence",
+   "java": "BlockArbFence meta 17",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "poplar",
+   "kind": "fence",
+   "fireproof": false,
+   "not_vanilla": "Forustry's own poplar wood with its own texture, not vanilla's"
+  },
+  {
+   "id": "poplar_log_fireproof",
+   "name": "Poplar Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 17",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "poplar",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "poplar_planks_fireproof",
+   "name": "Poplar Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 17",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "poplar",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "poplar_slab_fireproof",
+   "name": "Poplar Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 17",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "poplar",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "poplar_stairs_fireproof",
+   "name": "Poplar Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 17",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "poplar",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "poplar_fence_fireproof",
+   "name": "Poplar Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 17",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "poplar",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "palm_log",
+   "name": "Palm Wood",
+   "java": "BlockLog meta 18",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "palm",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "palm_planks",
+   "name": "Palm Wood Planks",
+   "java": "BlockPlanks meta 18",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "palm",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "palm_slab",
+   "name": "Palm Wood Slab",
+   "java": "BlockSlab meta 18",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "palm",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "palm_stairs",
+   "name": "Palm Stairs",
+   "java": "BlockArbStairs meta 18",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "palm",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "palm_fence",
+   "name": "Palm Fence",
+   "java": "BlockArbFence meta 18",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "palm",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "palm_log_fireproof",
+   "name": "Palm Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 18",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "palm",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "palm_planks_fireproof",
+   "name": "Palm Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 18",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "palm",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "palm_slab_fireproof",
+   "name": "Palm Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 18",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "palm",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "palm_stairs_fireproof",
+   "name": "Palm Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 18",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "palm",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "palm_fence_fireproof",
+   "name": "Palm Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 18",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "palm",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "papaya_log",
+   "name": "Papaya Wood",
+   "java": "BlockLog meta 19",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "papaya",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "papaya_planks",
+   "name": "Papaya Wood Planks",
+   "java": "BlockPlanks meta 19",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "papaya",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "papaya_slab",
+   "name": "Papaya Wood Slab",
+   "java": "BlockSlab meta 19",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "papaya",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "papaya_stairs",
+   "name": "Papaya Stairs",
+   "java": "BlockArbStairs meta 19",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "papaya",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "papaya_fence",
+   "name": "Papaya Fence",
+   "java": "BlockArbFence meta 19",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "papaya",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "papaya_log_fireproof",
+   "name": "Papaya Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 19",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "papaya",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "papaya_planks_fireproof",
+   "name": "Papaya Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 19",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "papaya",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "papaya_slab_fireproof",
+   "name": "Papaya Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 19",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "papaya",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "papaya_stairs_fireproof",
+   "name": "Papaya Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 19",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "papaya",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "papaya_fence_fireproof",
+   "name": "Papaya Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 19",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "papaya",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "pine_log",
+   "name": "Pine Wood",
+   "java": "BlockLog meta 20",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "pine",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "pine_planks",
+   "name": "Pine Wood Planks",
+   "java": "BlockPlanks meta 20",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "pine",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "pine_slab",
+   "name": "Pine Wood Slab",
+   "java": "BlockSlab meta 20",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "pine",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "pine_stairs",
+   "name": "Pine Stairs",
+   "java": "BlockArbStairs meta 20",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "pine",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "pine_fence",
+   "name": "Pine Fence",
+   "java": "BlockArbFence meta 20",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "pine",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "pine_log_fireproof",
+   "name": "Pine Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 20",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "pine",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "pine_planks_fireproof",
+   "name": "Pine Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 20",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "pine",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "pine_slab_fireproof",
+   "name": "Pine Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 20",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "pine",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "pine_stairs_fireproof",
+   "name": "Pine Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 20",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "pine",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "pine_fence_fireproof",
+   "name": "Pine Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 20",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "pine",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "plum_log",
+   "name": "Plum Wood",
+   "java": "BlockLog meta 21",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "plum",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "plum_planks",
+   "name": "Plum Wood Planks",
+   "java": "BlockPlanks meta 21",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "plum",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "plum_slab",
+   "name": "Plum Wood Slab",
+   "java": "BlockSlab meta 21",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "plum",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "plum_stairs",
+   "name": "Plum Stairs",
+   "java": "BlockArbStairs meta 21",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "plum",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "plum_fence",
+   "name": "Plum Fence",
+   "java": "BlockArbFence meta 21",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "plum",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "plum_log_fireproof",
+   "name": "Plum Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 21",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "plum",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "plum_planks_fireproof",
+   "name": "Plum Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 21",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "plum",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "plum_slab_fireproof",
+   "name": "Plum Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 21",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "plum",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "plum_stairs_fireproof",
+   "name": "Plum Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 21",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "plum",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "plum_fence_fireproof",
+   "name": "Plum Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 21",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "plum",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "maple_log",
+   "name": "Maple Wood",
+   "java": "BlockLog meta 22",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "maple",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "maple_planks",
+   "name": "Maple Wood Planks",
+   "java": "BlockPlanks meta 22",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "maple",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "maple_slab",
+   "name": "Maple Wood Slab",
+   "java": "BlockSlab meta 22",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "maple",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "maple_stairs",
+   "name": "Maple Stairs",
+   "java": "BlockArbStairs meta 22",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "maple",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "maple_fence",
+   "name": "Maple Fence",
+   "java": "BlockArbFence meta 22",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "maple",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "maple_log_fireproof",
+   "name": "Maple Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 22",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "maple",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "maple_planks_fireproof",
+   "name": "Maple Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 22",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "maple",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "maple_slab_fireproof",
+   "name": "Maple Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 22",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "maple",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "maple_stairs_fireproof",
+   "name": "Maple Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 22",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "maple",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "maple_fence_fireproof",
+   "name": "Maple Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 22",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "maple",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "citrus_log",
+   "name": "Citrus Wood",
+   "java": "BlockLog meta 23",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "citrus",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "citrus_planks",
+   "name": "Citrus Wood Planks",
+   "java": "BlockPlanks meta 23",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "citrus",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "citrus_slab",
+   "name": "Citrus Wood Slab",
+   "java": "BlockSlab meta 23",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "citrus",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "citrus_stairs",
+   "name": "Citrus Stairs",
+   "java": "BlockArbStairs meta 23",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "citrus",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "citrus_fence",
+   "name": "Citrus Fence",
+   "java": "BlockArbFence meta 23",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "citrus",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "citrus_log_fireproof",
+   "name": "Citrus Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 23",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "citrus",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "citrus_planks_fireproof",
+   "name": "Citrus Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 23",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "citrus",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "citrus_slab_fireproof",
+   "name": "Citrus Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 23",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "citrus",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "citrus_stairs_fireproof",
+   "name": "Citrus Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 23",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "citrus",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "citrus_fence_fireproof",
+   "name": "Citrus Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 23",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "citrus",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "giganteum_log",
+   "name": "Giant Sequoia Wood",
+   "java": "BlockLog meta 24",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "giganteum",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "giganteum_planks",
+   "name": "Giant Sequoia Wood Planks",
+   "java": "BlockPlanks meta 24",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "giganteum",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "giganteum_slab",
+   "name": "Giant Sequoia Wood Slab",
+   "java": "BlockSlab meta 24",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "giganteum",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "giganteum_stairs",
+   "name": "Giant Sequoia Stairs",
+   "java": "BlockArbStairs meta 24",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "giganteum",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "giganteum_fence",
+   "name": "Giant Sequoia Fence",
+   "java": "BlockArbFence meta 24",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "giganteum",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "giganteum_log_fireproof",
+   "name": "Giant Sequoia Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 24",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "giganteum",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "giganteum_planks_fireproof",
+   "name": "Giant Sequoia Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 24",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "giganteum",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "giganteum_slab_fireproof",
+   "name": "Giant Sequoia Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 24",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "giganteum",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "giganteum_stairs_fireproof",
+   "name": "Giant Sequoia Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 24",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "giganteum",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "giganteum_fence_fireproof",
+   "name": "Giant Sequoia Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 24",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "giganteum",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "ipe_log",
+   "name": "Ipe Wood",
+   "java": "BlockLog meta 25",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "ipe",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "ipe_planks",
+   "name": "Ipe Wood Planks",
+   "java": "BlockPlanks meta 25",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "ipe",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "ipe_slab",
+   "name": "Ipe Wood Slab",
+   "java": "BlockSlab meta 25",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "ipe",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "ipe_stairs",
+   "name": "Ipe Stairs",
+   "java": "BlockArbStairs meta 25",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "ipe",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "ipe_fence",
+   "name": "Ipe Fence",
+   "java": "BlockArbFence meta 25",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "ipe",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "ipe_log_fireproof",
+   "name": "Ipe Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 25",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "ipe",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "ipe_planks_fireproof",
+   "name": "Ipe Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 25",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "ipe",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "ipe_slab_fireproof",
+   "name": "Ipe Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 25",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "ipe",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "ipe_stairs_fireproof",
+   "name": "Ipe Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 25",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "ipe",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "ipe_fence_fireproof",
+   "name": "Ipe Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 25",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "ipe",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "padauk_log",
+   "name": "Padauk Wood",
+   "java": "BlockLog meta 26",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "padauk",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "padauk_planks",
+   "name": "Padauk Wood Planks",
+   "java": "BlockPlanks meta 26",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "padauk",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "padauk_slab",
+   "name": "Padauk Wood Slab",
+   "java": "BlockSlab meta 26",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "padauk",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "padauk_stairs",
+   "name": "Padauk Stairs",
+   "java": "BlockArbStairs meta 26",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "padauk",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "padauk_fence",
+   "name": "Padauk Fence",
+   "java": "BlockArbFence meta 26",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "padauk",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "padauk_log_fireproof",
+   "name": "Padauk Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 26",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "padauk",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "padauk_planks_fireproof",
+   "name": "Padauk Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 26",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "padauk",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "padauk_slab_fireproof",
+   "name": "Padauk Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 26",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "padauk",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "padauk_stairs_fireproof",
+   "name": "Padauk Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 26",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "padauk",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "padauk_fence_fireproof",
+   "name": "Padauk Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 26",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "padauk",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "cocobolo_log",
+   "name": "Cocobolo Wood",
+   "java": "BlockLog meta 27",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "cocobolo",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "cocobolo_planks",
+   "name": "Cocobolo Wood Planks",
+   "java": "BlockPlanks meta 27",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "cocobolo",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "cocobolo_slab",
+   "name": "Cocobolo Wood Slab",
+   "java": "BlockSlab meta 27",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "cocobolo",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "cocobolo_stairs",
+   "name": "Cocobolo Stairs",
+   "java": "BlockArbStairs meta 27",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "cocobolo",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "cocobolo_fence",
+   "name": "Cocobolo Fence",
+   "java": "BlockArbFence meta 27",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "cocobolo",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "cocobolo_log_fireproof",
+   "name": "Cocobolo Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 27",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "cocobolo",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "cocobolo_planks_fireproof",
+   "name": "Cocobolo Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 27",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "cocobolo",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "cocobolo_slab_fireproof",
+   "name": "Cocobolo Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 27",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "cocobolo",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "cocobolo_stairs_fireproof",
+   "name": "Cocobolo Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 27",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "cocobolo",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "cocobolo_fence_fireproof",
+   "name": "Cocobolo Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 27",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "cocobolo",
+   "kind": "fence",
+   "fireproof": true
+  },
+  {
+   "id": "zebrawood_log",
+   "name": "Zebrawood Wood",
+   "java": "BlockLog meta 28",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads down 20, up 5, sides 10; placing it starts leaf decay checks within radius 4"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "zebrawood",
+   "kind": "log",
+   "fireproof": false
+  },
+  {
+   "id": "zebrawood_planks",
+   "name": "Zebrawood Wood Planks",
+   "java": "BlockPlanks meta 28",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "zebrawood",
+   "kind": "planks",
+   "fireproof": false
+  },
+  {
+   "id": "zebrawood_slab",
+   "name": "Zebrawood Wood Slab",
+   "java": "BlockSlab meta 28",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "zebrawood",
+   "kind": "slab",
+   "fireproof": false
+  },
+  {
+   "id": "zebrawood_stairs",
+   "name": "Zebrawood Stairs",
+   "java": "BlockArbStairs meta 28",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "zebrawood",
+   "kind": "stairs",
+   "fireproof": false
+  },
+  {
+   "id": "zebrawood_fence",
+   "name": "Zebrawood Fence",
+   "java": "BlockArbFence meta 28",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: burns (flammability 20); fire spreads 5 on every face"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "zebrawood",
+   "kind": "fence",
+   "fireproof": false
+  },
+  {
+   "id": "zebrawood_log_fireproof",
+   "name": "Zebrawood Wood (Fireproof) (Fireproof)",
+   "java": "BlockLog meta 28",
+   "attributes": [
+    "L1: placed on any face; the clicked face sets the axis (y, x or z)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one log of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": "axis (y, x or z) from the clicked face",
+   "gui": null,
+   "energy": null,
+   "wood": "zebrawood",
+   "kind": "log",
+   "fireproof": true
+  },
+  {
+   "id": "zebrawood_planks_fireproof",
+   "name": "Zebrawood Wood Planks (Fireproof) (Fireproof)",
+   "java": "BlockPlanks meta 28",
+   "attributes": [
+    "L1: placed as a full cube; the wood type comes from the tile",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one planks block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: the arborist villager sells 32 planks of a random wood for one emerald",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "cube",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "zebrawood",
+   "kind": "planks",
+   "fireproof": true
+  },
+  {
+   "id": "zebrawood_slab_fireproof",
+   "name": "Zebrawood Wood Slab (Fireproof) (Fireproof)",
+   "java": "BlockSlab meta 28",
+   "attributes": [
+    "L1: placed as a top or bottom half; a double slab is the same block in its double state",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking a double slab drops two single slabs of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "half slab, with a double state",
+   "facing": "top or bottom half",
+   "gui": null,
+   "energy": null,
+   "wood": "zebrawood",
+   "kind": "slab",
+   "fireproof": true
+  },
+  {
+   "id": "zebrawood_stairs_fireproof",
+   "name": "Zebrawood Stairs (Fireproof) (Fireproof)",
+   "java": "BlockArbStairs meta 28",
+   "attributes": [
+    "L1: placed with facing and half (vanilla stairs shape)",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one stairs block of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (vanilla stairs, no fire override in Java; the fireproof flag has no fire effect)"
+   ],
+   "shape": "stairs",
+   "facing": "horizontal facing and half",
+   "gui": null,
+   "energy": null,
+   "wood": "zebrawood",
+   "kind": "stairs",
+   "fireproof": true
+  },
+  {
+   "id": "zebrawood_fence_fireproof",
+   "name": "Zebrawood Fence (Fireproof) (Fireproof)",
+   "java": "BlockArbFence meta 28",
+   "attributes": [
+    "L1: connects to other valid fences and to solid blocks",
+    "L2: breaks fastest with an axe (harvest level axe 0)",
+    "L4: breaking drops one fence of the same wood",
+    "L5: keeps its wood type in the tile (saved as WT)",
+    "L3: does not burn (flammability 0, spread 0)"
+   ],
+   "shape": "fence post with connections",
+   "facing": null,
+   "gui": null,
+   "energy": null,
+   "wood": "zebrawood",
+   "kind": "fence",
+   "fireproof": true
+  }
+ ],
+ "items": [],
+ "features": [
+  {
+   "id": "village_arboriculture",
+   "name": "Arborist villager trades",
+   "java": "VillageHandlerArboriculture",
+   "attributes": [
+    "L4: the arborist villager trades 8 emeralds for a random sapling, 2 emeralds for a proven grafter, and 1 emerald for 32 planks of a random wood"
+   ]
+  }
+ ],
+ "entities": [],
+ "multiblocks": []
+}

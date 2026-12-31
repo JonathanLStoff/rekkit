@@ -1,7 +1,7 @@
-use rustbm::missile::{CLIMB, Item, Missile, Payload, hand_held_line, hand_held_ok};
-use rustbm::protection::Carrier;
 use mod_api::*;
 use rekkit_hooks::Game;
+use rustbm::missile::{CLIMB, Item, Missile, Payload, hand_held_line, hand_held_ok};
+use rustbm::protection::Carrier;
 
 use super::explosive::lit_of;
 use super::machine::{self, JOULES_PER_EU};
@@ -92,11 +92,11 @@ impl ItemPart for Charge {
     fn tooltip(&self, _: &dyn ClientHost, event: &mut TooltipEvent<'_>) {
         let have = joules(event.stack);
         let colour = if have <= self.0 / 3.0 {
-            0xAA_0000
+            0xFF00_00AA
         } else if have > self.0 * 2.0 / 3.0 {
-            0x00_AA00
+            0xFF00_AA00
         } else {
-            0xFF_AA00
+            0xFF00_AAFF
         };
         let line = format!(
             "{} - {:.0}%",

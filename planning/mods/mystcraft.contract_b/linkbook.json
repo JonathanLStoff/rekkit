@@ -1,0 +1,40 @@
+{
+  "id": "linkbook",
+  "name": "Linkbook",
+  "java": "ItemLinkbook (ItemLinking)",
+  "version": "0.10.1.00",
+  "sprite": "myst/items.png#1",
+  "max_stack": 1,
+  "durability": 10,
+  "use": "right-click opens the link GUI (container 4); a linked book sends the holder to its recorded position and drops a linking entity unless the link is marked following",
+  "tooltip": "the recorded link's display name",
+  "custom_data": {"mystcraft_link": "link options recorded from the holder's position on first update (key name chosen by this contract)"},
+  "scenarios": [
+    {
+      "name": "linkbook: a blank book records the holder's position on its first update",
+      "level": 2,
+      "for": ["linkbook"],
+      "covers": ["first update records the holder's position as link data"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:linkbook"},
+        {"hold": "mystcraft:linkbook"},
+        {"wait": 40},
+        {"ctl": ["command", "execute if items entity @s weapon.mainhand mystcraft:linkbook[minecraft:custom_data~{mystcraft_link:{}}]"], "expect": "Test passed"}
+      ]
+    },
+    {
+      "name": "linkbook: right-click opens the link GUI",
+      "level": 2,
+      "for": ["linkbook"],
+      "covers": ["right-click opens the link GUI (container 4)"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:linkbook"},
+        {"hold": "mystcraft:linkbook"},
+        {"use_item": 1},
+        {"ctl": ["command", "execute if entity @s[nbt={OpenContainer:4}]"], "expect": "Test passed"}
+      ]
+    }
+  ]
+}

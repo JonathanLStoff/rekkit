@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# balkons_weaponmod: assets for item cannon
+# ferris_weaponry: assets for item cannon
 
 ## Description
 

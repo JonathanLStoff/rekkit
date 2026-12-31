@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry alveary: read the unread bodies before building
+# forustry alveary: read the unread bodies before building
 
 TileAlveary getGui/getContainer, the allowsAutomation bodies of plain and sieve, the EnumTemperature and EnumHumidity thresholds, the bee logic's modifier multiplication, BeeManager.inducers values, HiveDecorator.genHive and the energy manager side rules are listed as unread in the alveary spec part.

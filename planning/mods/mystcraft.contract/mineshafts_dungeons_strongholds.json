@@ -1,0 +1,97 @@
+{
+  "id": "mineshafts_dungeons_strongholds",
+  "name": "Structure symbols (mineshafts, dungeons, strongholds, nether fortress, obelisks, villages)",
+  "java": "symbol_Mineshafts, symbol_Dungeons, symbol_Strongholds, symbol_NetherFort, symbol_Obelisks",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "mineshafts_dungeons_strongholds: dungeon spawners",
+      "level": 4,
+      "for": [
+        "mineshafts_dungeons_strongholds"
+      ],
+      "covers": [
+        "dungeon rooms place spawners"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_normal\",\"dungeons\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run forceload add -32 -32 31 31"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run fill -16 10 -16 15 40 15 minecraft:spawner replace minecraft:spawner"
+          ],
+          "expect": "filled [1-9][0-9]* block"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "spawners are counted in one fixed box; a dungeon outside it would fail the check"
+    }
+  ],
+  "decisions": [
+    "mineshafts: mineshafts.json scenario 'mineshafts: mineshafts'",
+    "strongholds: strongholds.json scenario 'strongholds: strongholds'",
+    "nether fortress: nether_fort.json scenario 'nether_fort: nether fortress'",
+    "obelisks: obelisks.json scenario 'obelisks: obsidian obelisks'",
+    "villages: villages_symbol.json scenario 'villages_symbol: village generation'"
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "id": "terrain_gen_flat",
+  "name": "terrain gen flat",
+  "java": "see planning/mods/mystcraft.features.json",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "terrain_gen_flat: same top block over several columns and bedrock layer 0",
+      "level": 4,
+      "for": [
+        "terrain_gen_flat"
+      ],
+      "covers": [
+        "same top block over several columns",
+        "layer 0 bedrock across the whole layer"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if block ~ ~-3 ~ minecraft:stone if block ~8 ~-3 ~ minecraft:stone if block ~-8 ~-3 ~8 minecraft:stone if block ~6 ~-3 ~-6 minecraft:stone"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill -16 -64 -16 15 -64 15 minecraft:bedrock replace minecraft:bedrock"
+          ],
+          "expect": "filled 1024 block"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    }
+  ]
+}

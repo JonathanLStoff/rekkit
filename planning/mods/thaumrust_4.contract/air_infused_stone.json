@@ -1,0 +1,124 @@
+{
+  "id": "air_infused_stone",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "top": "block/air_infused_stone.png",
+    "bottom": "block/air_infused_stone.png",
+    "front": "block/air_infused_stone.png",
+    "back": "block/air_infused_stone.png",
+    "left": "block/air_infused_stone.png",
+    "right": "block/air_infused_stone.png"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "Air Infused Stone: drops its shards",
+      "for": [
+        "air_infused_stone"
+      ],
+      "level": 1,
+      "covers": [
+        "drops 1 + random(2 + fortune) air shards"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~1 ~ ~2 minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_4:air_infused_stone"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "minecraft:wooden_pickaxe",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:wooden_pickaxe"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_4:air_shard",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "air_infused_stone: mined with a pickaxe it drops air shards",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_4:air_infused_stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} mine {x} {y} {z} minecraft:diamond_pickaxe"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Dropped"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"thaumrust_4:air_shard\"}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        }
+      ]
+    }
+  ]
+}

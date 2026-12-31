@@ -256,9 +256,9 @@ def cmd_queue_split(main: pathlib.Path, lane_a_n: int, lane_b_n: int) -> int:
         "rustyrails": "rustyrails",
         "railcraft": "rustyrails",
         "thermal expansion": "thermal_rustpansion",
-        "forestry": "forestry",
+        "forustry": "forustry",
         "rustbm (icbm) & voltz/mekanism companions": "icbm",
-        "blood rust (blood magic) & agrarian skies 2 suite": "blood_magic",
+        "blood rust (blood magic) & agrarian skies 2 suite": "blood_rust",
     }
     priority_order: list[str] = []
     prio_file = main / "planning" / "priority.md"

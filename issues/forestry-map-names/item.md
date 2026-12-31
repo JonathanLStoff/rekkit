@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: map names for infernal planter and harvester
+# forustry: map names for infernal planter and harvester
 
 map_trees has Infernal Farm and Infernal Harvester; the Java names are Netherwart Farm and Infernal Combine.

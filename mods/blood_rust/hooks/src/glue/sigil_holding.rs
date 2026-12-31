@@ -287,28 +287,6 @@ impl ItemPart for Holding {
         result
     }
 
-    fn on_item_use_first(
-        &self,
-        host: &mut dyn ServerHost,
-        event: &mut OnItemUseFirstEvent<'_>,
-    ) -> Option<InteractionResult> {
-        if event.click.hand != Hand::Main {
-            return None;
-        }
-        let player = event.click.player;
-        let holder = ready(host, event.stack, player)?;
-        let slot = current(&holder);
-        let (inner, part) = inner_of(host, &hand_of(player), slot)?;
-        set_hand(host, player, &inner);
-        let mut inner_event = OnItemUseFirstEvent {
-            stack: &inner,
-            click: event.click,
-        };
-        let result = part.on_item_use_first(host, &mut inner_event);
-        settle(host, &holder, slot, player);
-        result
-    }
-
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Server(host) = host else {
             return None;

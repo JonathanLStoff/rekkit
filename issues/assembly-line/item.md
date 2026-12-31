@@ -19,4 +19,4 @@ labels:
 
 ## Description
 
-Port Assembly Line (Voltz / Universal Electricity companion to Mekanism & ICBM) as Rusty Assembly Line: conveyor belts, manipulators, robotic arms, and item transport crates.
+Port Assembly Line (Voltz / Universal Electricity companion to Mekanism & RustBM) as Rusty Assembly Line: conveyor belts, manipulators, robotic arms, and item transport crates.

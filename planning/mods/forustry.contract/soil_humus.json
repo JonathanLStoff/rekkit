@@ -1,0 +1,225 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "forustry/textures/blocks/soil/humus.png"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "soil_humus"
+      ],
+      "name": "breaking gives dirt (4)",
+      "level": 4,
+      "covers": [
+        "breaking drops dirt"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "forustry:soil_humus"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "for": [
+        "soil_humus"
+      ],
+      "name": "roots wear it to sand (3)",
+      "level": 3,
+      "covers": [
+        "humus grows one grade per 1-in-140 tick while a log, sapling or growable plant is in the 3x3 above; grade 3 turns to sand"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:soil_humus[grade=2]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 4096"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:sand",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "soil_humus"
+      ],
+      "name": "keeps its grade (5)",
+      "level": 5,
+      "covers": [
+        "type and grade kept in meta"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:soil_humus[grade=2]"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "forustry:soil_humus.*grade[^0-9]+2"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "soil_humus"
+      ],
+      "name": "is a full block (1)",
+      "level": 1,
+      "covers": [
+        "full cube, hardness 0.5, shovel harvest level 0"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:soil_humus"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:torch"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:torch",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "soil_humus"
+      ],
+      "name": "a sapling stands on it (4)",
+      "level": 4,
+      "covers": [
+        "sustains crops and plains plants; bog earth and peat do not"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:soil_humus"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:oak_sapling"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:oak_sapling",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

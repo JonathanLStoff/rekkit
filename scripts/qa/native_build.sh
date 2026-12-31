@@ -39,10 +39,12 @@ done
 for D in "$HORIZON_LAUNCHER_HOME"/rust/*-pc-windows-gnu/mingw64/x86_64-w64-mingw32/lib; do
   [ -d "$D" ] && export LIBRARY_PATH="$(cygpath -m "$D")"
 done
-OUT=$(t "$PY" scripts/checkout.py build -- "$L" native-build "$FOLDER" --version "$TAG" --trust-native-code 2>&1); R=$?
-echo "$OUT"
+# This step takes minutes: its output is shown as it comes, and kept for the line below.
+LOG="tmp/qa/native_build_${SET_KEY}.log"
+echo "## compiling the game with the mods; this is the long step"
+t "$PY" scripts/checkout.py build -- "$L" native-build "$FOLDER" --version "$TAG" --trust-native-code 2>&1 | tee "$LOG"; R=${PIPESTATUS[0]}
 [ $R = 0 ] || exit $R
 # The suite and the probes read which build to run from here.
-BUILT=$(grep -oE '^native-[0-9a-f-]+ built' <<< "$OUT" | cut -d' ' -f1)
+BUILT=$(grep -oE '^native-[0-9a-f-]+ built' "$LOG" | cut -d' ' -f1)
 [ -n "$BUILT" ] || { echo "native_build: the launcher did not say which build it made"; exit 1; }
 echo "$HORIZON_LAUNCHER_HOME/versions/$BUILT" > "tmp/qa/bins_${SET_KEY}.txt"

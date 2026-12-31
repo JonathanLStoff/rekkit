@@ -88,11 +88,12 @@ def plate(tone="light", size=16, seed=7):
 
 
 def save(rel, img):
-    """Write textures/<rel>.png; the size must be that of the file it replaces."""
+    """Write textures/<rel>.png; a file it replaces keeps its size."""
     path = TEX / f"{rel}.png"
-    old = Image.open(path)
-    assert old.size == img.size, f"{rel}: {img.size}, must stay {old.size}"
-    old.close()
+    if path.is_file():
+        with Image.open(path) as old:
+            assert old.size == img.size, f"{rel}: {img.size}, must stay {old.size}"
+    path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path)
     _saved.append(path.relative_to(MOD).as_posix())
 

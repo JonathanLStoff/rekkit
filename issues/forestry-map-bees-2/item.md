@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry map_bees: read BlockCandle meta and ItemMinecartBeehouse meta
+# forustry map_bees: read BlockCandle meta and ItemMinecartBeehouse meta
 
 metas not read

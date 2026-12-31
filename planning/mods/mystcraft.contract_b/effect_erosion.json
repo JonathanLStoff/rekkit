@@ -1,0 +1,46 @@
+{
+  "id": "effect_erosion",
+  "name": "Erosion (instability effect)",
+  "java": "EffectErosion (ProviderErosion)",
+  "version": "0.10.1.00",
+  "attributes": [
+    "L3: at instability 300 or more, erosion (1 or 2 levels) on each loaded chunk tick has a 1 in 100 chance per level to pick a random position",
+    "L3: a solid or empty position next to a fluid is replaced by that fluid, so water or lava spreads into cavities and under overhangs",
+    "L3: a position with no fluid next to it is left alone"
+  ],
+  "custom_data": {
+    "provider": "erosion: stabilization 100, minimum instability 300, max level 2, one effect per level, weight 1",
+    "roll": "per chunk tick per level: 1 in 100 chance; position x and z in the chunk, y from 0 to 127"
+  },
+  "scenarios": [
+    {
+      "name": "erosion: a solid block touching water in an unstable age is replaced by water over many chunk ticks",
+      "level": 3,
+      "for": ["age"],
+      "covers": [
+        "a solid or empty position next to a fluid is replaced by that fluid, so water or lava spreads into cavities and under overhangs"
+      ],
+      "steps": [
+        {"ctl": ["instability", "set", "{x} {y} {z}", "effect", "erosion", "2"], "at": [0, 0, 0]},
+        {"setblock": [0, 60, 0, "minecraft:stone"], "at": [0, 0, 0]},
+        {"setblock": [1, 60, 0, "minecraft:water"], "at": [0, 0, 0]},
+        {"wait": 6000},
+        {"expect_blocks": {"from": [0, 59, -1], "to": [1, 61, 1], "block": "minecraft:water", "min": 1}}
+      ]
+    },
+    {
+      "name": "erosion: a stone field with no fluid nearby is unchanged",
+      "level": 3,
+      "for": ["age"],
+      "covers": [
+        "a position with no fluid next to it is left alone"
+      ],
+      "steps": [
+        {"ctl": ["instability", "set", "{x} {y} {z}", "effect", "erosion", "2"], "at": [0, 0, 0]},
+        {"ctl": ["instability", "fill", "{x} {y} {z}", "minecraft:stone", "0", "0"], "at": [0, 0, 0]},
+        {"wait": 6000},
+        {"expect_blocks": {"from": [0, 0, 0], "to": [15, 127, 15], "block": "minecraft:water", "count": 0}}
+      ]
+    }
+  ]
+}

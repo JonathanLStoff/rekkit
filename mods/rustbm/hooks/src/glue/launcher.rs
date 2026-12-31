@@ -1,12 +1,12 @@
 use std::sync::{Mutex, OnceLock};
 
+use mod_api::*;
+use rekkit_hooks::page::{LABEL, Page};
+use rekkit_hooks::{Game, Stack};
 use rustbm::explosive::Facing;
 use rustbm::launcher::{self, Cruise, CruiseStatus, Panel, Status, Sync, Tier};
 use rustbm::missile::{self, Item, Pad, Payload};
 use rustbm::protection::Carrier;
-use mod_api::*;
-use rekkit_hooks::page::{LABEL, Page};
-use rekkit_hooks::{Game, Stack};
 
 use super::field::{self, Field};
 use super::machine;

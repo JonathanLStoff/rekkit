@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# balkons_weaponmod: assets for item crossbow_bolt
+# ferris_weaponry: assets for item crossbow_bolt
 
 ## Description
 

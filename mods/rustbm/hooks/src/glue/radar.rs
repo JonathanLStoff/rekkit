@@ -1,10 +1,10 @@
 use std::sync::Mutex;
 
-use rustbm::explosive::Facing;
-use rustbm::radar::{Contact, REQUIRED_WATTS, Radar, SCAN_RANGE, Settings};
 use mod_api::*;
 use rekkit_hooks::page::{LABEL, Page};
 use rekkit_hooks::{Entity, Game};
+use rustbm::explosive::Facing;
+use rustbm::radar::{Contact, REQUIRED_WATTS, Radar, SCAN_RANGE, Settings};
 
 use super::field::{self, Field};
 use super::machine::{self, FILLER};

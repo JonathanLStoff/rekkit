@@ -16,6 +16,14 @@ impl mod_api::Hooks for BloodMagic {
         glue::demon_render::register(event);
     }
 
+    fn player_container_open(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerContainerOpenEvent<'_>,
+    ) {
+        rekkit_hooks::clicks::menu_opened(host, event);
+    }
+
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         logging::register();
         glue::register(r);
@@ -65,7 +73,10 @@ impl mod_api::Hooks for BloodMagic {
     }
 
     fn right_click_item(&self, host: HostSide, event: &mut RightClickItemEvent<'_>) -> Flow {
-        glue::tool::right_click_item(host, event);
+        if let HostSide::Server(server) = host {
+            glue::tool::right_click_item(HostSide::Server(&mut *server), event);
+            return rekkit_hooks::clicks::block_goes_first(HostSide::Server(server), event);
+        }
         Flow::Continue
     }
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative diamond_warhammer
+# ferris_weaponry: creative diamond_warhammer
 
 ## Description
 

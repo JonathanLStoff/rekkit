@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature blowgun
+# ferris_weaponry: feature blowgun
 
 ## Description
 

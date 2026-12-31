@@ -68,7 +68,7 @@ Differs from the original (outline), for spec-writer:
 - rustpower_2:canvas: no "attributes" in the outline: what a player must find it doing, each with its test level ([] for a plain block)
 - rustpower_2:canvas_bag: no "attributes" in the outline: what a player must find it doing, each with its test level ([] for a plain block)
 - rustpower_2:cathode: no "attributes" in the outline: what a player must find it doing, each with its test level ([] for a plain block)
-- rustpower_2:charging_bench: no "attributes" in the outline: what a player must find it doing, each with its test level ([] for a plain block)
+- rustpower_2:charging_rustbench: no "attributes" in the outline: what a player must find it doing, each with its test level ([] for a plain block)
 - rustpower_2:copper_coil: no "attributes" in the outline: what a player must find it doing, each with its test level ([] for a plain block)
 - rustpower_2:copper_ingot: no "attributes" in the outline: what a player must find it doing, each with its test level ([] for a plain block)
 - rustpower_2:copper_nugget: no "attributes" in the outline: what a player must find it doing, each with its test level ([] for a plain block)

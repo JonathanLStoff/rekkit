@@ -12,11 +12,11 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# forestry map: core, circuits, fluids, factory, energy
+# forustry map: core, circuits, fluids, factory, energy
 
 ## Description
 
-Map mode for the named modules of Forestry, both versions (1.7.10-4.2.16.64 wins). Writes planning/mods/forestry.parts/map_NAME.md and map_NAME.features.json. NAME=core
+Map mode for the named modules of Forustry, both versions (1.7.10-4.2.16.64 wins). Writes planning/mods/forestry.parts/map_NAME.md and map_NAME.features.json. NAME=core
 
 ## Comments
 
@@ -28,7 +28,7 @@ Counts. Blocks: NEW registry variants 28 (BlockRegistryCore 12: core 2, soil 3, 
 
 ### 2026-12-28T07:10:46Z · @spec-writer
 
-[spec-writer] done: Forestry core, circuits, fluids, factory and energy map: features.json written (34 blocks, 108 items, 35 features), obfuscated names replaced with vanilla ids, mode defaults table added with normal numbers on every mode reference.
+[spec-writer] done: Forustry core, circuits, fluids, factory and energy map: features.json written (34 blocks, 108 items, 35 features), obfuscated names replaced with vanilla ids, mode defaults table added with normal numbers on every mode reference.
 Files: planning/mods/forestry.parts/map_core.features.json, planning/mods/forestry.parts/map_core.md
 Counts: 34 blocks (10 fluid blocks; copper ore and copper block left out as vanilla; the IC2 engines and mail blocks excluded), 108 items (35 core singles, 13 electron tubes, 4 circuit boards, 7 crafting materials, 7 fruits, 3 empty containers, 38 generated fluid containers, vial_catalyst OLD only; copper ingot left out), 35 features (8 circuits incl. OLD fire_dampener_1, 2 layouts, 11 fluids, 11 machine processes, 3 engine processes). Ids are unique across the file: fluid features are liquid_<fluid>. Settled: the three deliverables. Mode defaults: 'easy' column is the GameMode constructor default because no EASY.cfg exists; normal and hard from NORMAL.cfg and HARD.cfg. Obfuscated names: all 12 field_ names in the md are replaced by csv-mapped vanilla ids (ender tube # is ender_pearl; the old md had ender_eye's field); func_77664_n maps to setFull3D in the csv, so the md now says 'method name not confirmed' for the soldering iron. Not found: lang name for LEGACY_HONEY fluid and vial_catalyst (features.json name 'not found'); layout engine.tin Java class (java 'not found'). Still unread: PluginCore.FuelHandler (line 304), process bodies of Bottler, Centrifuge, Worktable and Analyzer, TilePowered and TileMill base constructors, Circuit subclass limits, OLD machine/engine meta. Farm circuits (20 constants) and apiculture-gated items (honeydew, royal jelly, pollen, honey drop, propolis, stained glass) are not in this map.
 
@@ -36,4 +36,4 @@ Counts: 34 blocks (10 fluid blocks; copper ore and copper block left out as vani
 
 ### 2026-12-28T07:10:46Z · @conductor
 
-Forestry core, circuits, fluids, factory and energy map: features.json written (34 blocks, 108 items, 35 features), obfuscated names replaced with vanilla ids, mode defaults table added with normal nu
+Forustry core, circuits, fluids, factory and energy map: features.json written (34 blocks, 108 items, 35 features), obfuscated names replaced with vanilla ids, mode defaults table added with normal nu

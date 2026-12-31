@@ -18,7 +18,7 @@ epic: redpower-2-5
 closed: 2026-11-12
 ---
 
-# rustpower_2: assets for block charging_bench
+# rustpower_2: assets for block charging_rustbench
 
 ## Beads import
 

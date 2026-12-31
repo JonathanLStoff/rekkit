@@ -786,7 +786,7 @@ def capture_in_game_screenshots(
             cols = min(max(4, math.ceil(math.sqrt(n * 1.4))), 12)
             rows = math.ceil(n / cols)
             spacing = 2
-            base_y = 100
+            base_y = 200
             max_x = (cols - 1) * spacing
             max_z = (rows - 1) * spacing
             pad = 2
@@ -795,7 +795,7 @@ def capture_in_game_screenshots(
             center_x = max_x / 2.0 + 0.5
             center_z = max_z / 2.0 + 0.5
             ctl("tp", center_x, base_y + 1, -pad - 2)
-            ctl("wait", 10)
+            ctl("wait", 90)
 
             # Clear sky space and build a clean smooth stone showcase platform
             _fill_chunked(ctl, -pad, base_y, -pad, max_x + pad, base_y + 16, max_z + pad, "minecraft:air")
@@ -873,7 +873,7 @@ def capture_in_game_screenshots(
         if inv_budget > 0:
             if hud_hidden:
                 ctl("key", "f1", "tap")
-                ctl("wait", 3)
+                ctl("wait", 210)
             inv_shots = _capture_creative_inventory_shots(ctl, mod_id, raw_dir, inv_budget)
             if not inv_shots and items:
                 inv_shots = _capture_player_inventory_fallback(ctl, items, raw_dir, inv_budget)

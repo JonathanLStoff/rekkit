@@ -1,0 +1,56 @@
+{
+  "id": "texture_portal_fx",
+  "name": "Link portal texture animation",
+  "java": "TexturePortalFX",
+  "version": "0.10.1.00",
+  "attributes": {
+    "frames": "32 animated frames of 16 x 16 cells, from a fixed table seeded so every run is the same",
+    "tick": "advances with a tick counter",
+    "sheet": "the mod's link portal sheet"
+  },
+  "scenarios": [
+    {
+      "name": "portal texture: a lit link portal block animates over time",
+      "level": 4,
+      "for": [
+        "texture_portal_fx"
+      ],
+      "covers": [
+        "frames",
+        "tick"
+      ],
+      "partial": "the portal needs a linked book and a valid frame; the scenario checks the picture changes, not the frame table",
+      "steps": [
+        {
+          "wait": 10
+        },
+        {
+          "photo": "portal_a"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "portal_b"
+        },
+        {
+          "expect_photo": {
+            "name": "portal_b",
+            "diff_from": "portal_a",
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ],
+            "min_changed": 20
+          }
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "frames": "the 32-frame table is generated from a fixed seed; the harness checks that the picture changes, not each frame",
+    "sheet": "the harness checks the picture, not the sheet name"
+  }
+}

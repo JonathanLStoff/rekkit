@@ -15,9 +15,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Contracts (B): stats, javelin draw, dispensers, settings, sync, fire rod
+# ferris_weaponry: Contracts (B): stats, javelin draw, dispensers, settings, sync, fire rod
 
-Write balkons_weaponmod.contract_b/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. Write the item's fields (sprite, max_stack, durability, use, held) from the spec too. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. Settings with the `settings` step of planning/harness.md. Dispenser: fill it, power it, count the entity and the slot; ball with and without gunpowder. weapon_stats: the push of an iron battleaxe (0.8) against an iron spear (0.2), and a golden spear (0.4). packets: with one client, the smoke and the sound of a shot; two players if the harness can. Done: every outline attribute these ids have as items and features has a scenario at its level.
+Write ferris_weaponry.contract_b/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. Write the item's fields (sprite, max_stack, durability, use, held) from the spec too. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. Settings with the `settings` step of planning/harness.md. Dispenser: fill it, power it, count the entity and the slot; ball with and without gunpowder. weapon_stats: the push of an iron battleaxe (0.8) against an iron spear (0.2), and a golden spear (0.4). packets: with one client, the smoke and the sound of a shot; two players if the harness can. Done: every outline attribute these ids have as items and features has a scenario at its level.
 
 Size: ~150k tokens.
 Covers: fire_rod, weapon_stats, javelins, dispensers, settings, packets

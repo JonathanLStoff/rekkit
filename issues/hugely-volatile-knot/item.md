@@ -14,7 +14,7 @@ labels:
 beads_id: rk-mulq
 ---
 
-# forestry
+# forustry
 
 rk-4ww
 

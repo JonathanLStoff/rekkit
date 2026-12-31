@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: carpenter pulsating mesh row outputs an ender pearl in map_core.md
+# forustry: carpenter pulsating mesh row outputs an ender pearl in map_core.md
 
 the recipe row and the item disagree; check PluginFactory against the Java before core_items: recipes carpenter is built.

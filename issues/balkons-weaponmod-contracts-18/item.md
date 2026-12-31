@@ -15,9 +15,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Contracts (B): flails
+# ferris_weaponry: Contracts (B): flails
 
-Write balkons_weaponmod.contract_b/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. Write the item's fields (sprite, max_stack, durability, use, held) from the spec too. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. 1 durability a throw, none a hit; one balkons_weaponmod:flail entity out; the second throw still leaves one. The ball's damage and tether are in flail.json of the entities part. Done: every outline attribute these ids have as items and features has a scenario at its level.
+Write ferris_weaponry.contract_b/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. Write the item's fields (sprite, max_stack, durability, use, held) from the spec too. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. 1 durability a throw, none a hit; one ferris_weaponry:flail entity out; the second throw still leaves one. The ball's damage and tether are in flail.json of the entities part. Done: every outline attribute these ids have as items and features has a scenario at its level.
 
 Size: ~90k tokens.
 Covers: wooden_flail, stone_flail, iron_flail, diamond_flail, golden_flail, flails

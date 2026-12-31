@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative cannon
+# ferris_weaponry: creative cannon
 
 ## Description
 

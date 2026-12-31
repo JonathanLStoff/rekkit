@@ -1,8 +1,8 @@
+use mod_api::*;
+use rekkit_hooks::Game;
 use rustbm::explosive::Kind;
 use rustbm::grenade::{Grenade, has_grenade};
 use rustbm::protection::Carrier;
-use mod_api::*;
-use rekkit_hooks::Game;
 
 use super::blast;
 use super::fragment::Engine;

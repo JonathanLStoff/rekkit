@@ -1,8 +1,8 @@
 ---
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2026-12-30
 type: epic
-status: open
+status: in-progress
 priority: normal
 labels:
 - mod
@@ -14,7 +14,7 @@ labels:
 beads_id: rk-ru3g
 ---
 
-# iron_chests
+# oxidized_chests
 
 rk-dvv
 

@@ -1,0 +1,224 @@
+{
+  "type": "item",
+  "id": "steeleaf_legs",
+  "durability": 150,
+  "sprite": "twilightforest/items.png#82",
+  "max_stack": 1,
+  "scenarios": [
+    {
+      "name": "steeleaf_legs has durability 150",
+      "level": 2,
+      "covers": [
+        "durability 150"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:steeleaf_legs",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:steeleaf_legs"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "select",
+            "twilight_forust:steeleaf_legs"
+          ],
+          "save": {
+            "name": "max",
+            "path": "held.max_damage"
+          }
+        },
+        {
+          "expect_value": "$max == 150"
+        }
+      ]
+    },
+    {
+      "name": "steeleaf_legs gives 6 armour points",
+      "level": 2,
+      "covers": [
+        "steeleaf numbers"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1a: steeleaf armour uses its own numbers (partM item 9, the ironwood-based partB values are superseded): legs 6 points, durability 150.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "a0"
+        },
+        {
+          "equip": "twilight_forust:steeleaf_legs",
+          "slot": "legs"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "a1"
+        },
+        {
+          "expect_value": "$a1 - $a0 == 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.legs twilight_forust:steeleaf_legs[minecraft:max_damage=150]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "steeleaf legs carries protection 2",
+      "level": 2,
+      "covers": [
+        "enchant level 2"
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "twilight_forust:steeleaf",
+          "count": 7
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100,
+          "right": true
+        },
+        {
+          "click_slot": 101,
+          "right": true
+        },
+        {
+          "click_slot": 102,
+          "right": true
+        },
+        {
+          "click_slot": 103,
+          "right": true
+        },
+        {
+          "click_slot": 104,
+          "right": true
+        },
+        {
+          "click_slot": 106,
+          "right": true
+        },
+        {
+          "click_slot": 107,
+          "right": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "twilight_forust:steeleaf_legs",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "twilight_forust:steeleaf_legs",
+            "==1"
+          ]
+        },
+        {
+          "equip": "twilight_forust:steeleaf_legs"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.legs twilight_forust:steeleaf_legs[minecraft:enchantments={\"minecraft:protection\":2}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

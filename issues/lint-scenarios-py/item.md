@@ -9,4 +9,4 @@ epic: icbm-2-scaffold
 
 # lint_scenarios.py crashes on every invocation
 
-it joins paths wrongly (planning/mods/planning/mods/...), so the scenario linter cannot check icbm.contract files
+it joins paths wrongly (planning/mods/planning/mods/...), so the scenario linter cannot check rustbm.contract files

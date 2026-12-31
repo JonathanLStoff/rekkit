@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Thrown spear, javelin and knife
+# ferris_weaponry: Thrown spear, javelin and knife
 
 The three kinds on projectile.rs's trait, their renderers and `throw_spear`, `throw_knife` (with the stack), `throw_javelin` (draw, critical) for the items pass. Damage is the stack's attack damage as the item gives it. A spear or knife loaded with no stack is discarded. Done: the scenarios of the three pass once the items throw them.
 

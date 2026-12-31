@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: confirm which item carries each electric circuit chip (ChipsetManager lookup, not read)
+# forustry: confirm which item carries each electric circuit chip (ChipsetManager lookup, not read)
 
 Socket items for electric.choke.1 etc. are not mapped in the engines slice.

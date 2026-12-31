@@ -172,7 +172,26 @@ Measure against the same thing without the item, so the test holds whatever the 
   {"damage": 10, "save": "hit_armored"}, {"expect_value": "$hit_armored <= $hit_bare * 0.2"}]}
 ```
 
+### What a player must see: tanks, sides, structures, art
+
+`scripts/look_checks.py` (part of `make contract-check`) holds these in a block's contract file:
+
+- **Tanks.** A block that holds a fluid and has a screen says where each is drawn: `"gui": {"tanks": [[x, y, w, h]], "sheet": "farm"}` (`sheet` only when it is not `textures/gui/<block>.png`). The sheet must show an empty well there, never item slots. No tank on the original's screen: `"tanks": [], "no_tanks": "why"`.
+- **Sides.** A block whose sides differ says which take in and which give out, by model face (`north` is the front; `side`, `all`): `"ports": {"north": "out", "side": "in", "up": "in", "down": "in"}`, and `"active_ports"` for its `_active` model. `python scripts/port_marks.py --mod <id>` draws the marks, the same in every mod: teal ring in, orange diamond out. `"ports": {"none": "why"}` when it shows its sides itself.
+- **Structures.** A block that is part of one is built by a scenario or a `"multiblocks"` entry, or says `"not_multiblock": "why"`.
+- **Clicks.** A mod with a `use_item` calls `rekkit_hooks::clicks` so a block's screen opens before the held item acts; `on_item_use_first` needs its reason in `scripts/qa/use_first.json`.
+- **Lit explosives.** A mod that summons `minecraft:tnt` as its own block draws it with `rekkit_hooks::lit`.
+
+Art: draw a mod's textures with a script in `mods/<id>/art/` (`mods/forustry/art/render.py`, `mods/compact_solrust/art/gen_textures.py` and `mods/inrustrialcraft_2/art/gen_textures.py` are the examples to follow). The local model (`scripts/qa/rd_flow_retexture.py`) never paints over those, over screens, or over entity and armour skins. What it does draw, it draws from `mods/<id>/art/subjects.json`: `{"style": "factory", "drawn": ["block/"], "items": {"wrench": "what it looks like, in one or two plain sentences"}}`. A texture nothing describes is not painted, and it never paints a block: blocks are drawn 16x16 by the mod's script, plain material with one clear feature a machine. `make contract-check` (`[art]`), `make play-completed LIST=1` and `make greenlight` all refuse a 64x64 block or undescribed item that no script draws.
+
+No folder under a mod's `content/` or `art/` is named after the original's creator (`[creator name]` in `make contract-check`; the list is `CREATORS` in `scripts/look_checks.py`): name it for what it holds.
+
 ---
+
+### Combinations and dimensions
+
+- `"rows": {"columns": ["head", "left"], "values": [["iron", 250], ...], "steps": [...]}` plays its steps once for each row, after the scenario's own `steps`, with each `<head>` filled in; `"then"` holds the steps after the last row. A row short of a value, or a `<name>` without a column, is a broken contract.
+- `{"expect_dimension": "minecraft:overworld"}` says where the player is. `{"expect_dimension": "mystcraft:age_*", "save": "second", "other": ["first"]}` keeps the age's number and wants it different from a saved one; `"same": "first"` wants it equal.
 
 ## 4. Phase 1 vs. Phase 2 Execution Flow
 

@@ -1,0 +1,170 @@
+{
+  "id": "mod_rising",
+  "name": "Rising modifier",
+  "java": "ModifierRising, SymbolData",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "mod_rising changes the sun's direction or time against its control age",
+      "level": 4,
+      "covers": [
+        "L4: pushes phase 0.25 with wrap, averaged with the popped phase"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"sun_normal\"]'}]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set 18000"
+        },
+        {
+          "look": [
+            270,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "rising_control"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"mod_rising\", \"sun_normal\"]'}]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set 18000"
+        },
+        {
+          "look": [
+            270,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "rising_mod",
+            "diff_from": "rising_control",
+            "min_changed": 100
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        }
+      ],
+      "proves": [
+        "photo_diff"
+      ],
+      "partial": "at midnight the sun is drawn on the eastern horizon only with the rising modifier; the wrap branch is not isolated"
+    }
+  ],
+  "decisions": [
+    "L4 pushes phase 0.25 averaged with the popped phase: proven by sun_normal.json and moon_normal.json scenarios via mod_phase.json"
+  ],
+  "not_observable": {
+    "L3: registers an age symbol with rarity 1.0": "tried: book round trip in age_saved_data form stores any page string, so registration is not visible; code in mods/mystcraft/src/symbols/modifiers*.rs mod_rising",
+    "L4 add 1 first when the popped phase is at least 0.75; reduce below 1 after": "the wrap branch is not isolated; tried: sun_normal period scenario, which reads only the final phase"
+  }
+}

@@ -16,7 +16,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Dynamite and the mod's explosion
+# ferris_weaponry: Dynamite and the mod's explosion
 
 blast.rs: `blast(level, source, centre, power, breaks_blocks)` on level_explode, for dynamite and the cannon ball. dynamite.rs: fuse, bounce, water, pick-up, saving, renderer, and `throw_dynamite(shooter or place, heading, fuse)` for the items pass. The setting is read through one function that answers on until the settings file is ported (other pass). Done: dynamite's scenarios pass once the item or dispenser throws it.
 

@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry bee_items: name func_74893_a in ComponentVillageBeeHouse and confirm the villager count argument
+# forustry bee_items: name func_74893_a in ComponentVillageBeeHouse and confirm the villager count argument
 
 village villager placement is unverified

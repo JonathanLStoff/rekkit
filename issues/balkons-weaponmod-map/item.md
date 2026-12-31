@@ -14,7 +14,7 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Spec map: overview, systems, registry, recipes, features.json
+# ferris_weaponry: Spec map: overview, systems, registry, recipes, features.json
 
 ## Description
 

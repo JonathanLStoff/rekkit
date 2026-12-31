@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@forestry-3-code', '@forestry-5-extract']
 ---
 
-# forestry: 6 New assets
+# forustry: 6 New assets
 
 ## Description
 

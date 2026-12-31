@@ -316,7 +316,7 @@ priority_name_map = {
     "rustyrails": "rustyrails",
     "railcraft": "rustyrails",
     "thermal expansion": "thermal_rustpansion",
-    "forestry": "forestry",
+    "forustry": "forustry",
     "rustbm (icbm) & voltz/mekanism companions": "icbm",
     "blood rust (blood magic) & agrarian skies 2 suite": "blood_rust",
 }

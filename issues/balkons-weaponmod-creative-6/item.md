@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative wooden_halberd
+# ferris_weaponry: creative wooden_halberd
 
 ## Description
 

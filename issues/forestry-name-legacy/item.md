@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: name for LEGACY_HONEY fluid and vial_catalyst item
+# forustry: name for LEGACY_HONEY fluid and vial_catalyst item
 
 no lang key found in en_US.lang; features.json uses 'not found'

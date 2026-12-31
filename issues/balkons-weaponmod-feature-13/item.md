@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature crossbow
+# ferris_weaponry: feature crossbow
 
 ## Description
 

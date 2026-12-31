@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: name the owner of minecart apiary and bee house items and entities
+# forustry: name the owner of minecart apiary and bee house items and entities
 
 EntityMinecartApiary, EntityMinecartBeehouse and their items are not in any slice list

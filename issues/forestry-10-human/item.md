@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@forestry-9-package']
 ---
 
-# forestry: 10 Human
+# forustry: 10 Human
 
 ## Description
 

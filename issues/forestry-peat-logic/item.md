@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: the peat logic needs the Forestry soil block keys (soil_humus, soil_bog_earth, soil_peat) from the blocks slice
+# forustry: the peat logic needs the Forustry soil block keys (soil_humus, soil_bog_earth, soil_peat) from the blocks slice
 
 FarmLogicPeat and FarmLogicArboreal read BlockSoil types; their tickets must come after the soil blocks.

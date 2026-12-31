@@ -1,10 +1,10 @@
 use super::blast;
+use mod_api::*;
+use rekkit_hooks::{Game, Stack, machine};
 use rustbm::blasts::{Act, Source};
 use rustbm::explosive::Kind;
 use rustbm::fragment::Fate;
 use rustbm::minecart::{Cart, has_cart};
-use mod_api::*;
-use rekkit_hooks::{Game, Stack, machine};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Mutex, OnceLock, PoisonError};
 

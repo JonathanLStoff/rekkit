@@ -2,7 +2,7 @@
 created: 2026-12-30
 updated: 2026-12-30
 type: epic
-status: open
+status: in-progress
 priority: high
 labels:
 - mod
@@ -14,7 +14,7 @@ labels:
 - agrarian
 ---
 
-# thaumcraft_4
+# thaumrust_4
 
 ## Description
 

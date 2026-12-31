@@ -1,12 +1,12 @@
 use std::sync::Mutex;
 
+use mod_api::*;
+use rekkit_hooks::{Entity, Game, Stack};
 use rustbm::sentry::ammo::{GUN_DAMAGE, spend_one};
 use rustbm::sentry::targeting::{
     AIM_TOLERANCE, Body, Kind, SHOT_WATTS, Sentry, Step, Supply, Targeting, detect_range,
 };
 use rustbm::sentry::turret::{MAX_HEALTH, NBT_DIR, NBT_HEALTH, NBT_PITCH, NBT_YAW, Queue, Turret};
-use mod_api::*;
-use rekkit_hooks::{Entity, Game, Stack};
 
 use super::{platform, saved_health};
 use crate::glue::blast::roll;

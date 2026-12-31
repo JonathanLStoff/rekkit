@@ -1,0 +1,626 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "all": "forustry/textures/blocks/moistener_base.png"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Moistener",
+    "slots": [
+      [
+        39,
+        16
+      ],
+      [
+        57,
+        16
+      ],
+      [
+        75,
+        16
+      ],
+      [
+        39,
+        34
+      ],
+      [
+        57,
+        34
+      ],
+      [
+        75,
+        34
+      ],
+      [
+        39,
+        58
+      ],
+      [
+        57,
+        58
+      ],
+      [
+        75,
+        58
+      ],
+      [
+        105,
+        37
+      ],
+      [
+        143,
+        55
+      ],
+      [
+        143,
+        19
+      ]
+    ],
+    "gauges": [
+      {
+        "at": [
+          16,
+          16
+        ],
+        "from": [
+          176,
+          0
+        ],
+        "size": [
+          16,
+          58
+        ],
+        "grow": "up",
+        "shows": "fluid",
+        "full": 10000
+      },
+      {
+        "at": [
+          124,
+          36
+        ],
+        "from": [
+          176,
+          74
+        ],
+        "size": [
+          16,
+          16
+        ],
+        "grow": "right",
+        "shows": "progress",
+        "full": 5000
+      },
+      {
+        "at": [
+          93,
+          18
+        ],
+        "from": [
+          176,
+          92
+        ],
+        "size": [
+          29,
+          54
+        ],
+        "grow": "up",
+        "shows": "fuel",
+        "full": 900
+      }
+    ],
+    "tanks": [
+      [
+        16,
+        16,
+        16,
+        58
+      ]
+    ]
+  },
+  "energy": null,
+  "scenarios": [
+    {
+      "for": [
+        "moistener"
+      ],
+      "name": "is placed by its item (1)",
+      "level": 1,
+      "covers": [
+        "placed as a TESR machine (meta 4); hitbox one block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "forustry:moistener",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            "forustry:moistener",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "moistener"
+      ],
+      "name": "makes mycelium in the dark (2)",
+      "level": 2,
+      "covers": [
+        "wheat, mouldy wheat and decaying wheat go into the stash or reservoir; the resource slot takes wheat for the recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:moistener{Items:[{Slot:6b,id:\"minecraft:wheat\",count:10},{Slot:11b,id:\"minecraft:wheat_seeds\",count:1}],fluids:[{Fluid:\"minecraft:water\",Amount:5000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 1600
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:mycelium",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:wheat_seeds",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:mouldy_wheat",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "moistener"
+      ],
+      "name": "makes mycelium in the dark (3)",
+      "level": 3,
+      "covers": [
+        "each resource ages through stages in the working slot (burnTime from moistenerValue) and the product (time per item from the recipe) goes to the output route",
+        "works only when light at y+1 is 11 or lower; speed 1 to 4 by light (9 or more: 1, 7 or more: 2, 5 or more: 3, else 4); burns 1 mB water per tick of work"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:moistener{Items:[{Slot:6b,id:\"minecraft:wheat\",count:10},{Slot:11b,id:\"minecraft:wheat_seeds\",count:1}],fluids:[{Fluid:\"minecraft:water\",Amount:5000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 1600
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:mycelium",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:wheat_seeds",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:mouldy_wheat",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "moistener"
+      ],
+      "name": "makes mycelium in the dark (4)",
+      "level": 4,
+      "covers": [
+        "mouldy and decaying wheat chain feeds mulch into the squeezer and the fermenter"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:moistener{Items:[{Slot:6b,id:\"minecraft:wheat\",count:10},{Slot:11b,id:\"minecraft:wheat_seeds\",count:1}],fluids:[{Fluid:\"minecraft:water\",Amount:5000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 1600
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:mycelium",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:wheat_seeds",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:mouldy_wheat",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "moistener"
+      ],
+      "name": "waits in the light (3)",
+      "level": 3,
+      "covers": [
+        "works only when light at y+1 is 11 or lower; speed 1 to 4 by light (9 or more: 1, 7 or more: 2, 5 or more: 3, else 4); burns 1 mB water per tick of work"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:glowstone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:moistener{Items:[{Slot:6b,id:\"minecraft:wheat\",count:10},{Slot:11b,id:\"minecraft:wheat_seeds\",count:1}],fluids:[{Fluid:\"minecraft:water\",Amount:5000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(Fluid\\W+minecraft:water\\W+Amount\\W+5000\\b|Amount\\W+5000\\W+Fluid\\W+minecraft:water\\b)"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:wheat",
+            "==10"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "moistener"
+      ],
+      "name": "empties a water bucket (4)",
+      "level": 4,
+      "covers": [
+        "slot 10 empties a water container into the tank every 20 ticks; two gauges and one tank widget"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:moistener{Items:[{Slot:10b,id:\"minecraft:water_bucket\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2100
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(Fluid\\W+minecraft:water\\W+Amount\\W+1000\\b|Amount\\W+1000\\W+Fluid\\W+minecraft:water\\b)"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:bucket",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "moistener"
+      ],
+      "name": "keeps its tank and wheat (5)",
+      "level": 5,
+      "covers": [
+        "saves burnTime, totalTime, productionTime, timePerItem, currentProduct, pendingProduct and the tank"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:moistener{Items:[{Slot:11b,id:\"minecraft:wheat_seeds\",count:1}],fluids:[{Fluid:\"minecraft:water\",Amount:3000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(Fluid\\W+minecraft:water\\W+Amount\\W+3000\\b|Amount\\W+3000\\W+Fluid\\W+minecraft:water\\b)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "wheat_seeds"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(Fluid\\W+minecraft:water\\W+Amount\\W+3000\\b|Amount\\W+3000\\W+Fluid\\W+minecraft:water\\b)"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "wheat_seeds"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "moistener"
+      ],
+      "name": "takes wheat from above (2)",
+      "level": 2,
+      "covers": [
+        "wheat, mouldy wheat and decaying wheat go into the stash or reservoir; the resource slot takes wheat for the recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:moistener"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper{Items:[{Slot:0b,id:\"minecraft:stick\",count:1},{Slot:1b,id:\"minecraft:wheat\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:wheat",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:stick",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "moistener"
+      ],
+      "name": "gives only products below (6)",
+      "level": 6,
+      "covers": [
+        "stash and reservoir products are extract-only; slot 10 is extract-only; the working and resource slots are not extractable"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:moistener{Items:[{Slot:0b,id:\"minecraft:mycelium\",count:1},{Slot:11b,id:\"minecraft:wheat_seeds\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:mycelium",
+            ">=1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:wheat_seeds",
+            ">=1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:wheat_seeds",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

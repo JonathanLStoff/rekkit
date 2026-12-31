@@ -1,0 +1,212 @@
+{
+  "type": "item",
+  "id": "steeleaf_boots",
+  "durability": 130,
+  "sprite": "twilightforest/items.png#98",
+  "max_stack": 1,
+  "scenarios": [
+    {
+      "name": "steeleaf_boots has durability 130",
+      "level": 2,
+      "covers": [
+        "durability 130"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:steeleaf_boots",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:steeleaf_boots"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "select",
+            "twilight_forust:steeleaf_boots"
+          ],
+          "save": {
+            "name": "max",
+            "path": "held.max_damage"
+          }
+        },
+        {
+          "expect_value": "$max == 130"
+        }
+      ]
+    },
+    {
+      "name": "steeleaf_boots gives 3 armour points",
+      "level": 2,
+      "covers": [
+        "steeleaf numbers"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1a: steeleaf armour uses its own numbers (partM item 9, the ironwood-based partB values are superseded): feet 3 points, durability 130.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "a0"
+        },
+        {
+          "equip": "twilight_forust:steeleaf_boots",
+          "slot": "feet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "a1"
+        },
+        {
+          "expect_value": "$a1 - $a0 == 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.feet twilight_forust:steeleaf_boots[minecraft:max_damage=130]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "steeleaf boots carries protection 2",
+      "level": 2,
+      "covers": [
+        "enchant level 2"
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "twilight_forust:steeleaf",
+          "count": 4
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100,
+          "right": true
+        },
+        {
+          "click_slot": 101,
+          "right": true
+        },
+        {
+          "click_slot": 103,
+          "right": true
+        },
+        {
+          "click_slot": 104,
+          "right": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "twilight_forust:steeleaf_boots",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "twilight_forust:steeleaf_boots",
+            "==1"
+          ]
+        },
+        {
+          "equip": "twilight_forust:steeleaf_boots"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.feet twilight_forust:steeleaf_boots[minecraft:enchantments={\"minecraft:protection\":2}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

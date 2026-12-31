@@ -1,0 +1,34 @@
+{
+  "id": "instability_player_effects",
+  "name": "Instability player effects (potions on random entities)",
+  "java": "instability player effect classes (other_a, other_b1, other2_b)",
+  "version": "0.10.1.00",
+  "attributes": {
+    "blindness": {"duration": 200, "amplifier": 0, "target": "any entity, players included"},
+    "confusion": {"duration": 200, "amplifier": 0, "target": "any entity (target test always passes)"},
+    "enemy_regeneration": {"target": "non-player entity exposed to open sky", "amplifier": "level - 1"},
+    "fatigue": {"duration": 200, "amplifier": "level + 1", "target": "any living entity"},
+    "hunger": {"duration": 50, "amplifier": "level + 1", "target": "exposed to open sky"},
+    "poison": {"duration": 200, "amplifier": "level - 1", "target": "exposed to open sky"},
+    "slow": {"duration": 200, "amplifier": "level", "target": "exposed to open sky"},
+    "weakness": {"duration": 200, "amplifier": "level - 1", "target": "exposed to open sky"},
+    "jump_boost": {"duration": 200, "amplifier": 2, "target": "exposed to open sky"}
+  },
+  "custom_data": {
+    "mystcraft_potion_driver": "when the chunk is active, one random entity per tick; the potion replaces the same potion"
+  },
+  "scenarios": [
+    {
+      "name": "instability player effects: an exposed player at a level 3 weakness gets weakness with amplifier 2",
+      "level": 3,
+      "for": ["instability_player_effects"],
+      "covers": ["weakness", "blindness", "fatigue"],
+      "steps": [
+        {"command": "myst-toggleworldinstability true"},
+        {"command": "give @s minecraft:stick"},
+        {"wait": 1200},
+        {"expect_effect": "Weakness"}
+      ]
+    }
+  ]
+}

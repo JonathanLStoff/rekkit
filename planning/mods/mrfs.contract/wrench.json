@@ -1,0 +1,449 @@
+{
+  "max_stack": 1,
+  "not_shared": "MFFS's own FE-powered wrench for MFFS blocks (rotate, pick up, repair a projector for FE), not buildcraft's or buildrust's wrench",
+  "sprite": "chb/mods/mrfs/sprites/items.png#0",
+  "scenarios": [
+    {
+      "name": "wrench: a running projector is neither rotated nor picked up by the wrench",
+      "level": 3,
+      "for": [
+        "module_cube",
+        "wrench"
+      ],
+      "covers": [
+        "a running projector, security station or defence station refuses rotate and pick-up"
+      ],
+      "steps": [
+        {
+          "tp": [
+            6,
+            1,
+            2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:projector[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:infinite_power_card 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:module_cube 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "give @s mrfs:wrench[minecraft:custom_data={mffs_fe:\"5000\"}]"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "hold": "mrfs:wrench"
+        },
+        {
+          "use": "mrfs:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mrfs:projector\\[(active=true,)?facing=north\\]"
+          ]
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "mrfs:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mrfs:projector\\[(active=true,)?facing=north\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            0,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wrench: turning a capacitor costs 1000 FE",
+      "level": 3,
+      "covers": [
+        "rotates an MFFS block for 1000 FE, picks it up for 1000 FE when the clicked side is its facing; repairs a burnt projector for 10,000 FE"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]"
+          ]
+        },
+        {
+          "use": "mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing=up"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:wrench[custom_data~{mffs_fe:\"999000\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "wrench: without FE nothing turns",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "mrfs:wrench[custom_data={mffs_fe:\"999\"}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with mrfs:wrench[custom_data={mffs_fe:\"999\"}]"
+          ]
+        },
+        {
+          "use": "mrfs:wrench[custom_data={mffs_fe:\"999\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing=north"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:wrench[custom_data~{mffs_fe:\"999\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "wrench: repairing a burnt projector costs 10,000 FE",
+      "level": 3,
+      "covers": [
+        "rotates an MFFS block for 1000 FE, picks it up for 1000 FE when the clicked side is its facing; repairs a burnt projector for 10,000 FE"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:projector[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:burnt\":\"true\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]"
+          ]
+        },
+        {
+          "use": "mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:burnt\\D+false"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:wrench[custom_data~{mffs_fe:\"990000\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "wrench: clicking a capacitor's facing side picks it up for 1,000 FE",
+      "level": 3,
+      "covers": [
+        "rotates an MFFS block for 1000 FE, picks it up for 1000 FE when the clicked side is its facing; repairs a burnt projector for 10,000 FE"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]"
+          ]
+        },
+        {
+          "use": "mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:wrench[custom_data~{mffs_fe:\"999000\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    }
+  ]
+}

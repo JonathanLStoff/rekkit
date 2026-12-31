@@ -17,6 +17,8 @@ const CUSTOM_DATA: &str = "minecraft:custom_data";
 const LODESTONE: &str = "minecraft:lodestone_tracker";
 const TRACKING: &str = "trackingEntity";
 const NEEDLE: &str = "needle";
+const NAME: &str = "trackingName";
+const GREY: u32 = 0xFFAA_AAAA;
 
 const NONE: i32 = -1;
 const OUT: &str = "Tracker out of electricity!";
@@ -48,6 +50,29 @@ impl ItemPart for Tracker {
     ) -> Option<InteractionResult> {
         lock(host, event)
     }
+
+    fn should_cause_reequip_animation(
+        &self,
+        _: &dyn ClientHost,
+        event: &mut ShouldCauseReequipAnimationEvent<'_>,
+    ) {
+        let same = event
+            .old
+            .as_ref()
+            .is_some_and(|old| old.item() == event.stack.item());
+        if same && !event.slot_changed {
+            event.reequip = false;
+        }
+    }
+
+    fn tooltip(&self, _: &dyn ClientHost, event: &mut TooltipEvent<'_>) {
+        if let Some(Tag::String(name)) = custom_data(event.stack).get(&NAME.into()) {
+            event.lines.push((
+                Text::literal(format!("Tracking: {}", name.to_string_lossy())),
+                GREY,
+            ));
+        }
+    }
 }
 
 fn track(host: &mut dyn ServerHost, event: &OnLeftClickEntityEvent<'_>) -> Flow {
@@ -69,6 +94,8 @@ fn track(host: &mut dyn ServerHost, event: &OnLeftClickEntityEvent<'_>) -> Flow 
         .unwrap_or_else(|| event.kind.to_string());
     let mut data = custom_data(event.stack);
     data.insert(TRACKING.into(), Tag::Int(event.entity));
+    data.insert(NAME.into(), Tag::String(name.as_str().into()));
+    data.remove(&NEEDLE.into());
     let mut stack = event.stack.clone();
     store(&mut game, &mut stack, data, None);
     game.native_chat(&format!("Now tracking: {name}"));
@@ -141,6 +168,9 @@ pub fn player_tick(host: &mut dyn ServerHost, player: u128) {
     };
     let Some(target) = target else {
         data.insert(TRACKING.into(), Tag::Int(me.id() as i32));
+        if let Some(name) = me.name(&*game.host) {
+            data.insert(NAME.into(), Tag::String(name.as_str().into()));
+        }
         store(&mut game, &mut stack, data, None);
         return;
     };
@@ -148,7 +178,7 @@ pub fn player_tick(host: &mut dyn ServerHost, player: u128) {
         .ok()
         .and_then(|id| game.host.entity(id));
     let Some(entity) = entity else {
-        if owed > 0 || data.contains_key(&NEEDLE.into()) {
+        if owed > 0 || data.contains_key(&NEEDLE.into()) || data.contains_key(&NAME.into()) {
             settle(&mut game, &mut stack, data, left, player);
         }
         return;
@@ -166,7 +196,7 @@ pub fn player_tick(host: &mut dyn ServerHost, player: u128) {
         Some(Tag::IntArray(v)) if v.len() == 3 => Some([v[0], v[1], v[2]]),
         _ => None,
     };
-    let moved = block.filter(|at| Some(*at) != needle);
+    let moved = block.filter(|at| Some(*at) != needle && target != me.id() as i32);
     if moved.is_none() && owed < WRITE_EVERY {
         set_pending(player, owed);
         return;
@@ -184,12 +214,19 @@ pub fn player_tick(host: &mut dyn ServerHost, player: u128) {
 fn settle(game: &mut Game, stack: &mut ItemStack, mut data: Compound, left: f64, player: u128) {
     machine::set_joules(&mut data, left.max(0.0));
     data.remove(&NEEDLE.into());
+    data.remove(&NAME.into());
     set_pending(player, 0);
     store(game, stack, data, Some(Compound::default()));
 }
 
 fn store(game: &mut Game, stack: &mut ItemStack, data: Compound, lodestone: Option<Compound>) {
     let mut patch = Compound::default();
+    if !data.contains_key(&NEEDLE.into()) {
+        patch.insert(
+            format!("!{LODESTONE}").as_str().into(),
+            Tag::Compound(Compound::default()),
+        );
+    }
     patch.insert(CUSTOM_DATA.into(), Tag::Compound(data));
     if let Some(lodestone) = lodestone {
         patch.insert(LODESTONE.into(), Tag::Compound(lodestone));
@@ -208,6 +245,7 @@ fn needle_of(at: [i32; 3], dimension: &str) -> Compound {
     target.insert("dimension".into(), Tag::String(dimension.into()));
     let mut lodestone = Compound::default();
     lodestone.insert("target".into(), Tag::Compound(target));
+    lodestone.insert("tracked".into(), Tag::Byte(0));
     lodestone
 }
 

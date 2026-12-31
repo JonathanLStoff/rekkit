@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature fire_rod
+# ferris_weaponry: feature fire_rod
 
 ## Description
 

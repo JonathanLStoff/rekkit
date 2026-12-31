@@ -11,7 +11,7 @@ labels:
 - story
 ---
 
-# balkons_weaponmod: 1 Spec
+# ferris_weaponry: 1 Spec
 
 ## Description
 

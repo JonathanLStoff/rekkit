@@ -15,7 +15,7 @@ beads_id: rk-finn
 blocked_by: ['@industrialcraft-2-2']
 ---
 
-# compact_solars
+# compact_solrust
 
 rk-5vi
 

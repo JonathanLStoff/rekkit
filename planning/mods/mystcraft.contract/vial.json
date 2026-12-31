@@ -1,0 +1,174 @@
+{
+  "id": "vial",
+  "name": "Ink Vial",
+  "java": "ItemInkVial",
+  "version": "0.10.1.00",
+  "sprite": "myst/items.png#32",
+  "sprite_note": "cell 32 is empty in the sheet (progress mystcraft-assets-2): new art from scratch needed, OPEN",
+  "max_stack": 16,
+  "durability": null,
+  "use": "none; holds ink for display",
+  "tooltip": "none (default item tooltip)",
+  "render": "glass vial with its liquid level drawn from the fluid it holds",
+  "scenarios": [
+    {
+      "name": "vial: the item is held and can be used",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk[facing=south,part=foot]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk[facing=south,part=head]"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "command": "give @s mystcraft:vial"
+        },
+        {
+          "hold": "mystcraft:vial"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with mystcraft:vial"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.2 mystcraft:vial"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data block {x} {y} {z} {fluids:[{Fluid:\"mystcraft:liquid\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ]
+    },
+    {
+      "name": "vial: renders as a glass vial with its liquid level",
+      "level": 2,
+      "covers": [
+        "renders as a glass vial with its liquid level"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "empty_hand"
+        },
+        {
+          "command": "give @s mystcraft:vial"
+        },
+        {
+          "hold": "mystcraft:vial"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "vial_held"
+        },
+        {
+          "expect_photo": {
+            "name": "vial_held",
+            "region": [
+              0.6,
+              0.55,
+              0.95,
+              0.95
+            ],
+            "min_colors": 3
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "vial_held_vs_empty",
+            "diff_from": "empty_hand",
+            "region": [
+              0.6,
+              0.55,
+              0.95,
+              0.95
+            ],
+            "min_changed": 1
+          }
+        }
+      ],
+      "partial": "only that several colours show (glass and liquid); the liquid level is not measured. The region is an untuned guess."
+    }
+  ]
+}

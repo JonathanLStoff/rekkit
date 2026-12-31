@@ -1,6 +1,6 @@
-# Forestry: sources, module outline and spec split
+# Forustry: sources, module outline and spec split
 
-Sources (step 1 to 3). Decompiled Java: `assets/decompiled/forestry_1.7.10-4.2.16.64` (Agrarian Skies 2, Forestry 4.2.16.64, Minecraft 1.7.10, 1359 files, 9.0 MB, primary) and `assets/decompiled/forestry` (Direwolf20 1.4.7 pack, Forestry 2.0.0.11, 916 files, 6.2 MB). Tekkit Classic 1.2.5 has no Forestry jar. Extracted assets: `assets/extracted/forestry/agrarian` (716 files, 2.9 MB) and `assets/extracted/forestry/direwolf20` (298 files, 1.8 MB).
+Sources (step 1 to 3). Decompiled Java: `assets/decompiled/forestry_1.7.10-4.2.16.64` (Agrarian Skies 2, Forustry 4.2.16.64, Minecraft 1.7.10, 1359 files, 9.0 MB, primary) and `assets/decompiled/forestry` (Direwolf20 1.4.7 pack, Forustry 2.0.0.11, 916 files, 6.2 MB). Tekkit Classic 1.2.5 has no Forustry jar. Extracted assets: `assets/extracted/forestry/agrarian` (716 files, 2.9 MB) and `assets/extracted/forestry/direwolf20` (298 files, 1.8 MB).
 
 Counts below are from `java_outline.py outline --classes` (class headers and file line ranges). Block, item, tile and GUI columns match class headers (`extends`), so they are approximate; the spec registry is the real count. Lines are file ranges (blank lines included).
 
@@ -36,7 +36,7 @@ Counts below are from `java_outline.py outline --classes` (class headers and fil
 Notes:
 - Direwolf20 has no lepidopterology; it has cultivation (crops) and the buildcraft, ic2 and pipes plugins. Agrarian has all the modules the conductor listed (core, factory, farming, apiculture, arboriculture, lepidopterology, storage, mail, energy, food) plus plugins.
 - The `api` package is the public API the modules use. Read it on demand (`api/genetics` 41 classes, `api/apiculture` 36, `api/arboriculture` 30, `api/core` 24).
-- `plugins` (5746 lines) and the `cofh` and `invtweaks` copies are the other mods' code, not Forestry's own machines. Decide whether they are in scope before writing tickets for them.
+- `plugins` (5746 lines) and the `cofh` and `invtweaks` copies are the other mods' code, not Forustry's own machines. Decide whether they are in scope before writing tickets for them.
 
 ## Spec: what planning/mods/forestry.md has (188 lines)
 
@@ -96,7 +96,7 @@ Phase B, modules (one part each; a part that is bigger than 3 classes is split i
 | fo-b18-worldgen | Tree and resource world generation | `core` worldgen (locate with `java_outline GREP=WorldGen`, 3) | fo-b5, fo-b1 |
 | fo-b19-scope | Decide plugins (buildcraft, ic2, pipes) in or out of the port; write the decision | `plugins`, `pipes` (outline only) | none |
 
-Phase C: `fo-c1-registry`, merge the parts' registry rows into section 6 and 7 of `planning/mods/forestry.md`, then `make fleet-tickets MOD=forestry CHECK=1`. Runs after every key above.
+Phase C: `fo-c1-registry`, merge the parts' registry rows into section 6 and 7 of `planning/mods/forestry.md`, then `make fleet-tickets MOD=forustry CHECK=1`. Runs after every key above.
 
 ## Check before writing tickets
 

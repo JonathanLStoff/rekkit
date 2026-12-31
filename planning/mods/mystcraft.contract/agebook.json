@@ -1,0 +1,1023 @@
+{
+  "id": "agebook",
+  "name": "Descriptive Book",
+  "java": "ItemAgebook (ItemLinking)",
+  "version": "0.10.1.00",
+  "sprite": "myst/items.png#0",
+  "max_stack": 1,
+  "durability": 10,
+  "use": "right-click opens the link GUI (container 4); travelling with a bound book sends the holder into its age when the link is permitted",
+  "tooltip": "the age's display name from its link options; a new book shows its generated name",
+  "custom_data": {
+    "mystcraft_age": "slot number of the bound age, stored as text, set on the first inventory tick (key name chosen by this contract)",
+    "mystcraft_pages": "text holding a JSON list of symbol ids; an unbound book is bound from these pages"
+  },
+  "scenarios": [
+    {
+      "name": "agebook: a blank book binds a new age on its first update and keeps the binding",
+      "level": 2,
+      "for": [
+        "agebook"
+      ],
+      "covers": [
+        "first update binds a new age dimension to the book and keeps the binding"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mystcraft:agebook[minecraft:custom_data~{mystcraft_age:\"0\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "checks the lowest free slot, which is 0 only when no earlier scenario bound an age"
+    },
+    {
+      "name": "agebook: a book whose age is not in the table is bound again on its first update",
+      "level": 2,
+      "for": [
+        "agebook"
+      ],
+      "covers": [
+        "first update binds a new age dimension to the book and keeps the binding"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_age:\"63\"}]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s weapon.mainhand mystcraft:agebook[minecraft:custom_data~{mystcraft_age:\"63\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "agebook: right-click opens the link GUI",
+      "level": 2,
+      "for": [
+        "agebook"
+      ],
+      "covers": [
+        "right-click opens the link GUI (container 4)"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"screen\":\\s*\"container\""
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mystcraft:agebook"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "agebook: a right-click that opens the GUI leaves the damage as it was",
+      "level": 2,
+      "for": [
+        "agebook"
+      ],
+      "covers": [
+        "a right-click opens the GUI and does not wear the book"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[damage=4]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"screen\":\\s*\"container\""
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mystcraft:agebook[damage=4]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mystcraft:agebook[damage=4]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the GUI is read open, then the damage is read back while it is open and after it closes; a use that wears the book fails both reads"
+    },
+    {
+      "name": "agebook: a bound book moves its holder out of the overworld on use",
+      "level": 4,
+      "covers": [
+        "travelling with it moves the holder into the bound age"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ],
+      "partial": "the first use binds the blank book on its first tick and the Travel click (centre of the panel at 1280x720 with GUI scale 3) moves the holder"
+    },
+    {
+      "name": "agebook: an unlinked book with no pages lands in a new age on a solid block",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned ~ ~-1 ~ unless block ~ ~ ~ minecraft:air"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless block ~ ~ ~ minecraft:lava"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[y=-40,dy=400]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Health:0.0f}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ],
+      "partial": "the first use binds a new age with no pages; the alive check is only that the player is not dead after 5 seconds"
+    },
+    {
+      "name": "agebook: an unlinked book with a void terrain page lands in a void age",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_void\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned ~ ~-1 ~ unless block ~ ~ ~ minecraft:air"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned ~ ~-6 ~ if block ~ ~ ~ minecraft:air"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless block ~ ~ ~ minecraft:lava"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Health:0.0f}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ],
+      "partial": "the void proof is air 6 blocks below the feet, where the platform is not; the platform block under the feet is still solid"
+    },
+    {
+      "name": "agebook: an unlinked book with lava and cave pages lands in an age out of lava",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"lava_lakes\",\"caves\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned ~ ~-1 ~ unless block ~ ~ ~ minecraft:air"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless block ~ ~ ~ minecraft:lava"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[y=-40,dy=400]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Health:0.0f}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ],
+      "partial": "lava_lakes and caves are the symbol ids from age_symbols and symbols; the no-lava check only looks at the feet cell"
+    },
+    {
+      "name": "agebook: a second unlinked book lands in another age, and the first book returns to the first age",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,tag=mystcraft_probe]"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_test:\"first\"}]"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_test:\"second\"}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_test:\"first\"}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "execute at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"mystcraft_probe\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_test:\"second\"}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=minecraft:marker,tag=mystcraft_probe,distance=..300]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_test:\"first\"}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:marker,tag=mystcraft_probe,distance=..300]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ],
+      "partial": "the probe marker is seen only from its own dimension, so the second age proves no marker there and the return proves the first age's marker; the hold selects each book by its test tag"
+    },
+    {
+      "name": "agebook: two ages and the overworld each keep their own blocks, also after a reload",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_test:\"one\"}]"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_test:\"two\"}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_test:\"one\"}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 160
+        },
+        {
+          "expect_dimension": "mystcraft:age_*",
+          "save": "first"
+        },
+        {
+          "command": "execute at @s run tp @s 100.5 201 100.5"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "execute at @s positioned 100 200 100 run setblock ~ ~ ~ minecraft:gold_block"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned 100 200 100 if block ~ ~ ~ minecraft:gold_block"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_test:\"two\"}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 160
+        },
+        {
+          "expect_dimension": "mystcraft:age_*",
+          "save": "second",
+          "other": [
+            "first"
+          ]
+        },
+        {
+          "command": "execute at @s run tp @s 100.5 201 100.5"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned 100 200 100 unless block ~ ~ ~ minecraft:gold_block"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "execute at @s positioned 100 200 100 run setblock ~ ~ ~ minecraft:diamond_block"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned 100 200 100 if block ~ ~ ~ minecraft:diamond_block"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "execute in minecraft:overworld run tp @s 1200 64 1200"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_dimension": "minecraft:overworld"
+        },
+        {
+          "command": "execute at @s run tp @s 100.5 201 100.5"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned 100 200 100 unless block ~ ~ ~ minecraft:gold_block"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned 100 200 100 unless block ~ ~ ~ minecraft:diamond_block"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_test:\"one\"}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 160
+        },
+        {
+          "expect_dimension": "mystcraft:age_*",
+          "save": "again",
+          "same": "first"
+        },
+        {
+          "command": "execute at @s run tp @s 100.5 201 100.5"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned 100 200 100 if block ~ ~ ~ minecraft:gold_block"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_dimension": "mystcraft:age_*",
+          "save": "relogged",
+          "same": "first"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned 100 200 100 if block ~ ~ ~ minecraft:gold_block"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_test:\"two\"}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 160
+        },
+        {
+          "expect_dimension": "mystcraft:age_*",
+          "save": "last",
+          "same": "second"
+        },
+        {
+          "command": "execute at @s run tp @s 100.5 201 100.5"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned 100 200 100 if block ~ ~ ~ minecraft:diamond_block"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "execute in minecraft:overworld run tp @s 1200 64 1200"
+        },
+        {
+          "wait": 40
+        }
+      ]
+    }
+  ]
+}

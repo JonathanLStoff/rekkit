@@ -11,7 +11,7 @@ use rekkit_core::inventory::ItemStack as Held;
 use rekkit_core::side::Direction as Side;
 use rekkit_hooks::conduit::{FLUID_CONDUIT, FluidConduit};
 use rekkit_hooks::page::Page;
-use rekkit_hooks::rf::{RF, RfReceiver, RfStore, receiver as rf_receiver};
+use rekkit_hooks::rf::{RfReceiver, RfStore, receiver as rf_receiver};
 use rekkit_hooks::{Entity, Game, Stack, bridge, game, machine};
 use thermal::machine::Redstone;
 use thermal::tesseract::{
@@ -884,7 +884,7 @@ pub fn register(r: &mut dyn Registrar) {
     if let Err(error) = r.block_entity_part(&entity, TesseractBlock) {
         log::error!("thermal_rustpansion:tesseract: {error:?}");
     }
-    r.block_entity_capability(&RF, &entity, |_, at| Some(Box::new(RfPort { at })));
+    rekkit_hooks::rf::offer(r, &entity, |_, at| Some(Box::new(RfPort { at })));
     // Ahead of the engine's own container, which has no face a hopper could use.
     r.block_entity_capability_before_game(&ITEMS, &entity, |_, at| Some(Box::new(ItemPort { at })));
     r.block_entity_capability(&FLUIDS, &entity, |_, at| Some(Box::new(FluidPort { at })));

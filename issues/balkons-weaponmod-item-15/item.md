@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item golden_battleaxe
+# ferris_weaponry: item golden_battleaxe
 
 ## Description
 

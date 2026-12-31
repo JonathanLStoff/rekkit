@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature musket
+# ferris_weaponry: feature musket
 
 ## Description
 

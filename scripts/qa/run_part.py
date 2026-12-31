@@ -187,7 +187,7 @@ def part(spec, plot_index=0):
     if a.only:
         groups = [g for g in groups if re.search(a.only, json.dumps([g[0].get("scenario"), g[0].get("for"), g[0].get("block")]))]
     if a.headless or a.drawn:
-        pixels = re.compile(r'click[-_](at|slot)|c_click_slot|photo_check|"key", "|"type", "|"cmd": "(ui|screen)"|"ui"|"screen"')
+        pixels = re.compile(r'click[-_](at|slot)|c_click_slot|photo_check|"key", "|"type", "|"cmd": "(ui|screen)"|"ui"|"screen"|"photo')
         kept = [g for g in groups if bool(pixels.search(json.dumps(g))) == a.drawn]
         if a.only and len(kept) < len(groups):
             dropped = [g[0].get("scenario") or g[0].get("block") or "?" for g in groups if g not in kept]
@@ -195,6 +195,8 @@ def part(spec, plot_index=0):
             mode_flag = "--headless" if a.headless else "--drawn"
             print(f"[WARN] {mode_flag} skipped {len(dropped)} --only scenario(s) requiring {need}: {', '.join(str(x) for x in dropped)}")
         groups = kept
+    if a.only and not groups:
+        raise h.HarnessError(f"nothing played: no scenario matches --only {a.only!r} in this mode, so this run proves nothing")
     mine = groups[k - 1::n]
     print(f"{len(mine)} of {len(groups)} groups, {sum(map(len, mine))} steps")
     for g in mine:
@@ -288,7 +290,7 @@ def strict(self, *words, timeout=120):
         words = tuple("--headless" if w == "--offscreen" else w for w in words)
     tick_command(self, words)
     # Escape with no screen open brings up the pause menu, and a paused single-player game stops ticking.
-    if [str(w).lower() for w in words[:2]] == ["key", "escape"] and not getattr(self, "pausing", False) and call(self, "screen", timeout=60)[1].get("screen") == "playing":
+    if [str(w).lower() for w in words[:2]] == ["key", "escape"] and call(self, "screen", timeout=60)[1].get("screen") == "playing":
         return 0, {"ok": True, "skipped": "no screen open"}
     if a.headless and words[0] == "screenshot":
         return 0, {"ok": True, "skipped": "headless"}

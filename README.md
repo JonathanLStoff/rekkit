@@ -23,23 +23,24 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 <!-- MOD-PROGRESS:START -->
 | Mod | Planning | Code Finished | Parity Tested | Assets Created | Done |
 |---|:---:|:---:|:---:|:---:|:---:|
-| RustPower 2 | ✅ | ❌ | ✅ | ❌ | ❌ |
-| BuildRust | ✅ | ❌ | ✅ | ❌ | ❌ |
-| InrustrialCraft 2 | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Equivalent Rust 2 | ✅ | ❌ | ❌ | ❌ | ❌ |
+| RustPower 2 | ✅ | ✅ | ✅ | ❌ | ❌ |
+| BuildRust | ✅ | ✅ | ✅ | ✅ | ✅ |
+| InrustrialCraft 2 | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Equivalent Rust 2 | ✅ | ✅ | ❌ | ✅ | ❌ |
 | RustyRails | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Thermal Rustpansion | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Forustry | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Oxidized Chests | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Compact SolRust | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Extra RustPipes | ✅ | ✅ | ❌ | ✅ | ❌ |
-| Advanced Rustchines | ✅ | ✅ | ❌ | ✅ | ❌ |
-| Power Conrustors | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Rusty Nether Ores | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Wireless Ruststone | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Forustry | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Oxidized Chests | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Compact SolRust | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Extra RustPipes | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Advanced Rustchines | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Power Conrustors | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Rusty Nether Ores | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Wireless Ruststone | ✅ | ✅ | ❌ | ✅ | ❌ |
 | ThaumRust 3 | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Twilight Forust | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Mystic Rust | ❌ | ❌ | ❌ | ❌ | ❌ |
+| ThaumRust 4 | ❌ | ✅ | ✅ | ❌ | ❌ |
+| Twilight Forust | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Mystic Rust | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Portal Rust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | GravRust Gun | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Ferris Carts 2 | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -48,30 +49,30 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 | XyRust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Oxidized Shards | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Ferris Bees | ❌ | ❌ | ❌ | ❌ | ❌ |
-| RustyBiomes XL | ❌ | ❌ | ❌ | ❌ | ❌ |
+| RustyBiomes XL | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Rustitation Suite | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Ferris Weaponry | ✅ | ✅ | ❌ | ❌ | ❌ |
-| ccRustSensors | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Ferris Weaponry | ✅ | ✅ | ✅ | ✅ | ✅ |
+| ccRustSensors | ✅ | ✅ | ✅ | ✅ | ✅ |
 | ChargeRust Pads | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Charging RustBench | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Charging RustBench | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Chickenchunksofrust | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Dimensional RustAnchors | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Inrustrial Nuclear Control | ❌ | ❌ | ❌ | ❌ | ❌ |
-| MRFS (Modular Rust Forcefield) | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Dimensional RustAnchors | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Inrustrial Nuclear Control | ✅ | ✅ | ❌ | ❌ | ❌ |
+| MRFS (Modular Rust Forcefield) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | FerrisPeripherals | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Oxidized Pressure Plates | ✅ | ❌ | ❌ | ❌ | ❌ |
 | OmniRust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | ThaumRust Bees | ❌ | ❌ | ❌ | ❌ | ❌ |
-| RustTubes | ❌ | ❌ | ❌ | ❌ | ❌ |
+| RustTubes | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Oxidized Reliquary | ❌ | ❌ | ❌ | ❌ | ❌ |
-| RustBM | ✅ | ✅ | ❌ | ✅ | ❌ |
+| RustBM | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Atomic Rust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Rusty Assembly Line | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Electric Rustpansion | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Basic Rustponents | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Fluid Rustchanics | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Blood Rust | ✅ | ✅ | ❌ | ✅ | ❌ |
-| Tinkers' Ruststruct | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Blood Rust | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Tinkers' Ruststruct | ✅ | ✅ | ❌ | ❌ | ❌ |
 | ExtraRustTiC | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Iguana Rust Tweaks | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Thermal Rusting | ❌ | ❌ | ❌ | ❌ | ❌ |

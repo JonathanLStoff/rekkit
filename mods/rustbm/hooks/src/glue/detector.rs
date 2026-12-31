@@ -1,7 +1,7 @@
-use rustbm::detector::{DEFAULT_RANGE, Detector, Living, Mode, REQUIRED_WATTS, Who};
 use mod_api::*;
 use rekkit_hooks::page::{LABEL, Page};
 use rekkit_hooks::{Entity, Game};
+use rustbm::detector::{DEFAULT_RANGE, Detector, Living, Mode, REQUIRED_WATTS, Who};
 
 use super::field::{self, Field};
 use super::{disrupter, machine};

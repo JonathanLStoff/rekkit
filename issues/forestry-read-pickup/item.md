@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: read the pickup and resupply handler bodies for the backpack modes
+# forustry: read the pickup and resupply handler bodies for the backpack modes
 
 Backpack pickup and resupply need their behaviour recorded before tickets.

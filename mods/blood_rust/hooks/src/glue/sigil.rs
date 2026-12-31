@@ -53,7 +53,7 @@ const KINDS: [Kind; 7] = [
 ];
 
 impl Kind {
-    fn goes_first(self) -> bool {
+    fn pours(self) -> bool {
         matches!(self, Kind::Water | Kind::Lava | Kind::Void)
     }
 
@@ -133,7 +133,10 @@ impl Sigil {
             return game.answer();
         }
 
-        if self.0.goes_first() && game.is_sneaking() {
+        if self.0.pours()
+            && game.is_sneaking()
+            && !has_tank(&mut game, event.pos, side_of(event.face).map(game::face))
+        {
             return None;
         }
         let bound = bind(&mut game, event.stack, event.player);
@@ -232,8 +235,7 @@ impl ItemPart for Sigil {
         };
         let mut game = Game::new(host)?.with_player(event.player, Some(event.stack));
 
-        if self.0.goes_first() || game.answered() || game.item_id(event.stack.item()) != self.0.id()
-        {
+        if self.0.pours() || game.answered() || game.item_id(event.stack.item()) != self.0.id() {
             return None;
         }
         let (owner, stack) = bind(&mut game, event.stack, event.player)?;
@@ -255,32 +257,10 @@ impl ItemPart for Sigil {
         }
     }
 
-    fn on_item_use_first(
-        &self,
-        host: &mut dyn ServerHost,
-        event: &mut OnItemUseFirstEvent<'_>,
-    ) -> Option<InteractionResult> {
-        if !self.0.goes_first() {
-            return None;
-        }
-        self.click(
-            host,
-            &Click {
-                stack: event.stack,
-                pos: event.click.pos,
-                face: event.click.hit.face,
-                player: event.click.player,
-            },
-        )
-    }
-
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Server(host) = host else {
             return None;
         };
-        if self.0.goes_first() {
-            return None;
-        }
         self.click(
             host,
             &Click {

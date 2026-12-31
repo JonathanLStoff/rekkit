@@ -456,7 +456,7 @@ Shaped 3x3 only: `addRecipe(output, Object[] components)`. Ore-dict shaped recip
 
 ### 3.5 Other crafting (not read yet)
 
-- `ModuleFactory` lines 36-50 (coke recipe context), 56-64 (other machine recipes: `MBM/BPB/MBM` variants), 96-120, 241-300, 362 (Forestry carpenter tie recipe, 40 cycles, 750 mB creosote, `"###"` slab wood: UNSURE).
+- `ModuleFactory` lines 36-50 (coke recipe context), 56-64 (other machine recipes: `MBM/BPB/MBM` variants), 96-120, 241-300, 362 (Forustry carpenter tie recipe, 40 cycles, 750 mB creosote, `"###"` slab wood: UNSURE).
 - `ModuleCore.java`, `ModuleStructures.java`, `ModuleTrack*.java`, `ModuleLocomotives.java`, `ModuleAutomation.java`: not read.
 - Walls (`EnumWall.registerRecipes`): 6 walls from 6 blocks, `"SSS"`, `"SSS"`; Nether Brick Wall 5 from `"S S"`, `"SSS"`. Source per wall is in section 1.2.
 - Cube recipes: Infernal Brick `" B "`, `"BPB"`, `" B "` (B infernal brick item, P `up.bx`, UNSURE); Sandy Brick `" B "`, `" S "`, `" B "` (S cobblestone `amq.H`).
@@ -564,7 +564,7 @@ File: `rustyrails.cfg` in the mod config folder. Categories: `anchors`, `auras`,
 | `minecartTankCapacity` | 16 | field default |
 | `minecartTankFillRate` | 25 | field default |
 
-Not read yet in config: the anchor refuel values (`anchors`), aura categories, `subblocks` defaults, `tweaks.*` values, and the `loadRecipeProperty` lines 288-302 (IC2/Forestry entries past line 288). `RustyRailsConfig.java` lines 52-80 and 124-260 not read.
+Not read yet in config: the anchor refuel values (`anchors`), aura categories, `subblocks` defaults, `tweaks.*` values, and the `loadRecipeProperty` lines 288-302 (IC2/Forustry entries past line 288). `RustyRailsConfig.java` lines 52-80 and 124-260 not read.
 
 ## 2.6 Resolved (session 2)
 
@@ -578,7 +578,7 @@ Not read yet in config: the anchor refuel values (`anchors`), aura categories, `
 | Creosote Oil liquid (`rc.liquid.creosote.liquid`) | not an item stack | - | 0 | 1000 mB per container (`getCreosoteOilLiquid`) |
 | Creosote bucket (`rc.liquid.creosote.bucket`) | 1 | - | 1 | `registerBucket`, 1000 mB, `up.aw` (empty bucket) |
 | Creosote bottle (`rc.liquid.creosote.bottle`) | default | - | 2 | `registerBottle`, 1000 mB; mineshaft loot 4-16 |
-| Creosote can (`rc.liquid.creosote.can`) | default | - | 3 | `registerCan`, 1000 mB; Forestry-registered if installed |
+| Creosote can (`rc.liquid.creosote.can`) | default | - | 3 | `registerCan`, 1000 mB; Forustry-registered if installed |
 | Creosote wax (`rc.liquid.creosote.wax`) | default | - | 4 | `registerWax`, 1000 mB |
 | Creosote refactory (`rc.liquid.creosote.refactory`) | default | - | 5 | `registerRefactory`, 1000 mB |
 | Creosote cell (`rc.liquid.creosote.cell`) | default | - | 6 | `registerCell`, 1000 mB; IC2 cell if installed |

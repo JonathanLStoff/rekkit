@@ -20,7 +20,8 @@ LIGHT, DARK = (255, 255, 255, 255), (85, 85, 85, 255)
 GREY, SLOT, SLOT_EDGE = (198, 198, 198, 255), (139, 139, 139, 255), (55, 55, 55, 255)
 BOARD, BOARD_EDGE = (90, 90, 90, 255), (30, 30, 30, 255)
 COLOURS = {"bar": "#3fa34d", "flame": "#ff7a1a", "arrow": "#f2f2f2", "sun": "#f5d547",
-           "plain": "#a0a0a0", "frame": "#353535", "arrow_left": "#f2f2f2"}
+           "plain": "#a0a0a0", "frame": "#353535", "arrow_left": "#f2f2f2",
+           "ticks": "#8b2020"}
 
 
 def rgba(hex_text):
@@ -62,6 +63,9 @@ def sprite(draw, rect, kind, colour):
             span = max(1, round(w * (row + 1) / h))
             left = u + (w - span) // 2
             draw.line([(left, v + row), (left + span - 1, v + row)], fill=colour)
+    elif kind == "ticks":  # a tank's level marks, drawn over its fluid
+        for row, y in enumerate(range(v + 5, v + h - 2, 6)):
+            draw.line([(u, y), (u + (w // 2 if row % 2 else w // 4) - 1, y)], fill=colour)
     elif kind == "sun":
         draw.ellipse([u, v, u + w - 1, v + h - 1], fill=colour)
     elif kind in ("arrow", "arrow_left"):

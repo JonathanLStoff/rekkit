@@ -12,7 +12,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# forestry spec slice: workbenches
+# forustry spec slice: workbenches
 
 ## Description
 

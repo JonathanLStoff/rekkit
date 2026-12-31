@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: read OLD Allele species constants and OLD farming recipes
+# forustry: read OLD Allele species constants and OLD farming recipes
 
 1.4.7-only species and farm recipes are not mapped; needed to tag version-only entries.

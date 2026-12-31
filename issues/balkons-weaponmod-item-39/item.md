@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# balkons_weaponmod: item poisonous_dart
+# ferris_weaponry: item poisonous_dart
 
 ## Description
 

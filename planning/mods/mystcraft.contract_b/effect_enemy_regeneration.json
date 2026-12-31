@@ -1,0 +1,45 @@
+{
+  "id": "effect_enemy_regeneration",
+  "name": "Enemy regeneration (instability effect)",
+  "java": "EffectEnemyRegeneration (ProviderEnemyRegeneration)",
+  "version": "0.10.1.00",
+  "attributes": [
+    "L3: at instability level 1 to 10, a random hostile mob standing where the sky can see it gets regeneration for 50 + 25 x (level - 1) ticks",
+    "L3: players are never given regeneration by this effect",
+    "L3: the regeneration amplifier is level - 1 (level I at instability level 1)"
+  ],
+  "custom_data": {
+    "provider": "enemy_regeneration: stabilization 75, no minimum (from 0), max level 10, weight 1",
+    "duration": "50 + 25 x (level - 1) ticks; level 1 = 50 ticks"
+  },
+  "scenarios": [
+    {
+      "name": "enemy regeneration: a zombie under open sky at instability level 1 regenerates for 50 ticks",
+      "level": 3,
+      "for": ["age"],
+      "covers": [
+        "at instability level 1 to 10, a random hostile mob standing where the sky can see it gets regeneration for 50 + 25 x (level - 1) ticks"
+      ],
+      "steps": [
+        {"ctl": ["instability", "set", "{x} {y} {z}", "effect", "enemy_regeneration", "1"], "at": [0, 0, 0]},
+        {"summon": "minecraft:zombie", "at": [0, 0, 0]},
+        {"wait": 600},
+        {"expect_effect": {"entity": "minecraft:zombie", "effect": "minecraft:regeneration", "amplifier": 0, "duration_max": 50}}
+      ]
+    },
+    {
+      "name": "enemy regeneration: a player is not given regeneration",
+      "level": 3,
+      "for": ["age"],
+      "covers": [
+        "players are never given regeneration by this effect"
+      ],
+      "steps": [
+        {"command": "effect clear @s"},
+        {"ctl": ["instability", "set", "{x} {y} {z}", "effect", "enemy_regeneration", "10"], "at": [0, 0, 0]},
+        {"wait": 600},
+        {"expect_effect": {"entity": "@s", "effect": "minecraft:regeneration", "present": false}}
+      ]
+    }
+  ]
+}

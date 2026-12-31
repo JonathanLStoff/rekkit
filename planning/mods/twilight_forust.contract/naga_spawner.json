@@ -1,0 +1,390 @@
+{
+  "type": "block",
+  "id": "naga_spawner",
+  "facing": "none",
+  "gui": null,
+  "shape": "full",
+  "faces": {
+    "side": "twilightforest/terrain.png#65"
+  },
+  "not_multiblock": "a boss spawner works alone: its tile entity brings the boss out when a player comes within its range, so no other block must be built around it",
+  "java": "BlockTFBossSpawner ctor: texture 65 on all sides, no bounds method (full cube), tile entity; meta 0 = naga (meta mapping UNVERIFIED)",
+  "scenarios": [
+    {
+      "name": "naga_spawner places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:naga_spawner"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:naga_spawner\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "naga_spawner breaks and drops nothing",
+      "level": 2,
+      "covers": [
+        "drops nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:naga_spawner"
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "naga_spawner: hardness 20, timed dig stands at 360 ticks, gone at 790",
+      "level": 2,
+      "covers": [
+        "hardness 20"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:naga_spawner"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 360
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:naga_spawner\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 790
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "naga: after its chunk is saved and loaded, exactly one remains, with no more health than before",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode creative @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "tp": [
+            0.0,
+            2.0,
+            12.0
+          ]
+        },
+        {
+          "summon": "twilight_forust:naga",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[type=twilight_forust:naga,limit=1] 50"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=twilight_forust:naga,limit=1]",
+            "path": "Health"
+          },
+          "save": "before"
+        },
+        {
+          "expect_value": "$before < 200"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=twilight_forust:naga]"
+          ],
+          "expect": "[Cc]ount: 1\\b"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=twilight_forust:naga]"
+          ],
+          "expect": "[Cc]ount: 1\\b"
+        },
+        {
+          "data": {
+            "entity": "@e[type=twilight_forust:naga,limit=1]",
+            "path": "Health"
+          },
+          "save": "after"
+        },
+        {
+          "expect_value": "$after <= $before + 1"
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:naga_spawner: a player 30 blocks away starts it, a twilight_forust:naga appears",
+      "level": 2,
+      "covers": [
+        "range 50"
+      ],
+      "area": [
+        40,
+        8
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:naga_spawner"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 4"
+        },
+        {
+          "tp": [
+            30,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 820
+        },
+        {
+          "expect_entity": [
+            "twilight_forust:naga",
+            ">=1"
+          ],
+          "radius": 40
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:naga_spawner: a twilight_forust:naga already in the area stops it spawning another",
+      "level": 2,
+      "covers": [
+        "no naga in 100x20x100"
+      ],
+      "area": [
+        24,
+        24
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "twilight_forust:naga",
+          "at": [
+            6,
+            1,
+            6
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:naga_spawner"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 4"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 820
+        },
+        {
+          "expect_entity": [
+            "twilight_forust:naga",
+            "==1"
+          ],
+          "radius": 20
+        }
+      ]
+    }
+  ]
+}

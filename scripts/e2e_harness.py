@@ -832,11 +832,11 @@ def scenario_steps(scenario: dict, ox: int, oy: int, oz: int, depth: int = 6, mo
                 if "check" in step:
                     step.update(tag)
             out += extra
-        # "save" on a ctl or command step keeps a number of its reply ("regex" or "path").
-        if isinstance(st.get("save"), (dict, str)) and ("ctl" in st or "command" in st):
+        # "save" on a ctl, command or break step keeps a number of its reply ("regex" or "path").
+        if isinstance(st.get("save"), (dict, str)) and any(key in st for key in ("ctl", "command", "break")):
             s = st["save"] if isinstance(st["save"], dict) else {"name": st["save"], "regex": probes.NUMBER}
             for step in reversed(out[first:]):
-                if step.get("cmd") in ("raw", "command"):
+                if step["stage"] == "10_scenario_break" or ("break" not in st and step.get("cmd") in ("raw", "command")):
                     step["save"] = s
                     break
     out.append({"stage": "10_scenario_close", "cmd": "close", "args": {}, "allow_kinds": ["state"]})
@@ -1700,31 +1700,15 @@ class OpenWorld:
                 raise StepFailed(f"relog: {after}, no {want} screen in {seconds:.0f} s (last: {reply.get('screen') or reply.get('error')})")
             time.sleep(0.25)
 
-    def relog(self) -> dict:
-        started = time.time()
-        clock = self.said("tick query")  # a world is saved without its /tick settings
-        rate = re.search(r"rate: ([\d.]+)", clock)
-        if not rate:
-            raise StepFailed(f"relog: no tick rate in {clock[:200]!r}")
-        if self.ask("state").get("screen") != "playing":
-            self.ask("close")  # Escape would only close the open menu
-        self.ctl.pausing = True  # run_part.py keeps every other Escape from pausing the game
-        try:
-            self.ask("key", "escape", "tap")
-        finally:
-            self.ctl.pausing = False
-        self.screen("paused", 15, "after Escape")
-        if self.ask("status").get("renderer"):
-            self.ask("click", "save-and-quit-to-title")
-        else:  # headless: nothing is drawn to click (`ui` waits for a frame forever). The lowest button is Save and Quit to Title.
-            for _ in range(12):
-                self.ask("key", "down", "tap")
-            self.ask("key", "enter", "tap")
-        self.screen("title", 120, "after Save and Quit to Title")
-        saves = [w.get("folder") for w in self.ask("worlds").get("worlds") or []]
-        if self.folder not in saves:  # `open` would make a new one
-            raise StepFailed(f"relog: the world {self.folder!r} is not among the saved ones: {saves}")
-        self.ask("open", self.folder)
+    def open_saved(self) -> None:
+        deadline = time.time() + 15
+        while True:
+            _, reply = self.ctl("open", self.folder, timeout=60)
+            if "error" not in reply:
+                break
+            if not re.search(r"Access is denied|os error (5|32)\b|another process", str(reply["error"])) or time.time() > deadline:
+                raise StepFailed(f"open {self.folder!r}: {reply['error']}")
+            time.sleep(0.5)
         deadline = time.time() + 180
         while True:
             _, reply = self.ctl("wait-ready", 45, timeout=60)
@@ -1735,6 +1719,33 @@ class OpenWorld:
             if time.time() > deadline:
                 _, state = self.ctl("state", timeout=60)
                 raise StepFailed(f"relog: {self.folder!r} did not load in 180 s (screen: {state.get('screen')})")
+
+    def relog(self) -> dict:
+        started = time.time()
+        clock = self.said("tick query")  # a world is saved without its /tick settings
+        rate = re.search(r"rate: ([\d.]+)", clock)
+        if not rate:
+            raise StepFailed(f"relog: no tick rate in {clock[:200]!r}")
+        if self.ask("state").get("screen") != "playing":
+            _, reply = self.ctl("close", timeout=60)
+            if "use: respawn" in str(reply.get("error")):
+                self.ask("respawn")
+                self.ctl("wait", 20)
+            elif "error" in reply:
+                raise StepFailed(f"relog: close: {reply['error']}")
+        self.ask("pause")
+        self.screen("paused", 15, "after pause")
+        if self.ask("status").get("renderer"):
+            self.ask("click", "save-and-quit-to-title")
+        else:  # headless: nothing is drawn to click (`ui` waits for a frame forever). The lowest button is Save and Quit to Title.
+            for _ in range(12):
+                self.ask("key", "down", "tap")
+            self.ask("key", "enter", "tap")
+        self.screen("title", 120, "after Save and Quit to Title")
+        saves = [w.get("folder") for w in self.ask("worlds").get("worlds") or []]
+        if self.folder not in saves:  # `open` would make a new one
+            raise StepFailed(f"relog: the world {self.folder!r} is not among the saved ones: {saves}")
+        self.open_saved()
         self.screen("playing", 15, "back in the world")
         if float(rate[1]) != 20:
             self.ask("command", f"tick rate {float(rate[1]):g}")
@@ -2078,6 +2089,9 @@ def photo_problem(shots: Path, cfg: dict) -> str | None:
     optional pixel diff against a `diff_from` baseline photo (catches invisible items/plans/slots),
     and optional `min_colors` non-blank region checks."""
     sys.path.insert(0, str(ROOT / "scripts"))
+    if "tooltip" in cfg:
+        import tooltip_photo
+        return tooltip_photo.problem(shots / f"photo_{cfg['name']}.png", *cfg["tooltip"])
     from art import read_png
     name = cfg["name"]
     try:
@@ -2374,6 +2388,7 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
         scenario_vars = None
         rate = 20
         went_from = None  # where the player stood before `go_round`
+        lost = False  # a step found no world open: the next scenario reopens it, the failed one stays failed
         for i, step in enumerate(plan):
             if "cmd" not in step:
                 results.append({"i": i, "stage": step["stage"], "skipped": step.get("skipped_why", "no horizon-ctl command yet"),
@@ -2382,6 +2397,13 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
             if step.get("scenario") != scenario_vars:  # each scenario starts with no saved values
                 scenario_vars = step.get("scenario")
                 variables = {k: v for k, v in variables.items() if k.startswith("wg_")}
+                if lost:
+                    lost = False
+                    try:
+                        world.open_saved()
+                        rate = 20
+                    except StepFailed as exc:
+                        print(f"  NOTE {step['stage']}: the world did not reopen: {exc}")
             if step.get("unless_has") and (ctl("inventory")[1].get("counts") or {}).get(step["unless_has"]):
                 continue
             if step["cmd"] in probes.COMPOUND:
@@ -2429,6 +2451,8 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                 if step["cmd"] == "close" and "use: respawn" in str(reply.get("error")):
                     ctl("respawn")  # the death fails its own scenario, not every one after it
                     ctl("wait", 20)
+            if "no world open" in str(reply.get("error")):
+                lost = True
             entry = {"i": i, "stage": step["stage"], "cmd": " ".join(map(str, words)), "reply": reply}
             for key in ("block", "item", "entity", "feature", "recipe"):
                 if step.get(key):
@@ -2444,7 +2468,7 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                 pass
             elif "error" in reply and reply.get("kind") not in step.get("allow_kinds", []):
                 problem = reply
-            elif any("<--[HERE]" in str(line) for line in reply.get("chat") or []):
+            elif "Can't find element" not in step.get("expect_json", "") and any("<--[HERE]" in str(line) for line in reply.get("chat") or []):
                 problem = f"the game cannot read this command: {' '.join(reply['chat'])[:300]}"
             elif step.get("check"):
                 try:

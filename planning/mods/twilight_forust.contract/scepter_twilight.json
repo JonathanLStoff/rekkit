@@ -1,0 +1,577 @@
+{
+  "type": "item",
+  "id": "scepter_twilight",
+  "max_stack": 1,
+  "sprite": "twilightforest/items.png#3",
+  "scenarios": [
+    {
+      "name": "scepter_twilight stacks to 1",
+      "level": 1,
+      "covers": [
+        "stack 1"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:scepter_twilight",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "twilight_forust:scepter_twilight",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "twilight_forust:scepter_twilight",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scepter_twilight has 99 durability",
+      "level": 1,
+      "covers": [
+        "99 charges"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1 and tooltip: Scepter of Twilight durability 99 charges.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:scepter_twilight",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:scepter_twilight"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand twilight_forust:scepter_twilight[minecraft:max_damage=99]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "scepter of twilight fires a bolt every 6 ticks and loses charge",
+      "level": 1,
+      "covers": [
+        "fireball every 6 ticks"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1: fireball every 6 ticks, one charge each.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:scepter_twilight",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:scepter_twilight"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "select",
+            "twilight_forust:scepter_twilight"
+          ],
+          "save": {
+            "name": "dmg",
+            "path": "held.damage"
+          }
+        },
+        {
+          "expect_value": "$dmg >= 2"
+        },
+        {
+          "expect_value": "$dmg <= 4"
+        }
+      ]
+    },
+    {
+      "name": "scepter of twilight recharges with an ender pearl",
+      "level": 1,
+      "covers": [
+        "recharge with ender pearl"
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "twilight_forust:scepter_twilight",
+          "count": 1
+        },
+        {
+          "give": "minecraft:ender_pearl",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100,
+          "right": true
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 101,
+          "right": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "twilight_forust:scepter_twilight",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "twilight_forust:scepter_twilight",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lich: a kill into a chest leaves at most one of each scepter",
+      "for": [
+        "twilight_forust:scepter_twilight",
+        "twilight_forust:scepter_life_draining",
+        "twilight_forust:zombie_scepter"
+      ],
+      "level": 2,
+      "covers": [],
+      "area": [
+        10,
+        10
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[distance=..24,type=!minecraft:player]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "summon": "twilight_forust:lich",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "loot insert {x} {y} {z} kill @e[type=twilight_forust:lich,limit=1]"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            2,
+            "twilight_forust:scepter_twilight",
+            "<=1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            2,
+            "twilight_forust:scepter_life_draining",
+            "<=1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            2,
+            "twilight_forust:zombie_scepter",
+            "<=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zombie scepter recharge: a spent scepter, rotten flesh, blaze powder and gold ingot craft a fresh one",
+      "for": [
+        "twilight_forust:zombie_scepter"
+      ],
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[distance=..24,type=!minecraft:player]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "twilight_forust:zombie_scepter",
+          "count": 1
+        },
+        {
+          "give": "minecraft:rotten_flesh",
+          "count": 1
+        },
+        {
+          "give": "minecraft:blaze_powder",
+          "count": 1
+        },
+        {
+          "give": "minecraft:gold_ingot",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 101
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 102
+        },
+        {
+          "click_slot": 3
+        },
+        {
+          "click_slot": 103
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "twilight_forust:zombie_scepter",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "twilight_forust:zombie_scepter",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "twilight scepter recharge: a scepter and an ender pearl craft a fresh one",
+      "for": [
+        "twilight_forust:scepter_twilight"
+      ],
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[distance=..24,type=!minecraft:player]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "twilight_forust:scepter_twilight",
+          "count": 1
+        },
+        {
+          "give": "minecraft:ender_pearl",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 101
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "twilight_forust:scepter_twilight",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "twilight_forust:scepter_twilight",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

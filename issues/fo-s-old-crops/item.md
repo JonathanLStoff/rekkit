@@ -10,7 +10,7 @@ labels:
 - step:1
 ---
 
-# forestry spec slice: old_crops
+# forustry spec slice: old_crops
 
 ## Description
 

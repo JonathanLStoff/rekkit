@@ -168,7 +168,7 @@ The cables are the bare ones. A bench is no part of the next one's recipe. No ma
 
 Two things the shared code does not do as this block needs:
 
-- `eu_machine::joins_asking`: its demand rule sees only the buffer, not the redstone signal. The mod writes its own small `EuTile` (takes: always; demand: 0 with a signal; inject: the buffer's), as `forestry`'s engines and `rustbm`'s intake do.
+- `eu_machine::joins_asking`: its demand rule sees only the buffer, not the redstone signal. The mod writes its own small `EuTile` (takes: always; demand: 0 with a signal; inject: the buffer's), as `forustry`'s engines and `rustbm`'s intake do.
 - No shared way to send a packet: IC2's own is in its hooks crate. Ask `eu::tile` for each neighbour, skip those that do not take, offer the rest of the packet, and count what comes back. A cable passes it on through the network and does not lead it back to the sender. `rustyrails`' turbine sends this way.
 
 `EU_ITEM` gives at most one transfer limit a call, so *operations* is that many calls. It does not say whether an item gives EU (the source slot's rule): a simulated discharge tells it for a charged item, `electric_item::spec` for IC2's own.

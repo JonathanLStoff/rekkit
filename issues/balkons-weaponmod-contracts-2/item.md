@@ -15,9 +15,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Contracts (B): bullet, pellets, bolt, dart
+# ferris_weaponry: Contracts (B): bullet, pellets, bolt, dart
 
-Write balkons_weaponmod.contract_b/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec. Shoot from dispensers first (they need no aim: 2.20 has their speeds), and by hand for pick-up. Aim at an iron golem on stone and compare its health; a bullet hits for 24 or 25 at close range, a bolt for up to 20 from a dispenser (speed 5). Ricochet: a stone wall against a dirt wall, then count the stuck entities. crossbow_bolt.json also has the item of that name: write `for` on the scenarios and leave the item's fields (sprite, max_stack, use) to the items pass. Done: every outline attribute of these ids has a scenario at its level.
+Write ferris_weaponry.contract_b/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec. Shoot from dispensers first (they need no aim: 2.20 has their speeds), and by hand for pick-up. Aim at an iron golem on stone and compare its health; a bullet hits for 24 or 25 at close range, a bolt for up to 20 from a dispenser (speed 5). Ricochet: a stone wall against a dirt wall, then count the stuck entities. crossbow_bolt.json also has the item of that name: write `for` on the scenarios and leave the item's fields (sprite, max_stack, use) to the items pass. Done: every outline attribute of these ids has a scenario at its level.
 
 Size: ~150k tokens.
 Covers: musket_bullet, blunder_shot, crossbow_bolt, blowgun_dart, projectiles

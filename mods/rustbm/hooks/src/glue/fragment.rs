@@ -1,7 +1,7 @@
-use rustbm::blasts::{Act, Body, Class, Pos};
-use rustbm::fragment::{Block, Fate, Fragment, Hit, Scene};
 use mod_api::*;
 use rekkit_hooks::Game;
+use rustbm::blasts::{Act, Body, Class, Pos};
+use rustbm::fragment::{Block, Fate, Fragment, Hit, Scene};
 
 use super::blast;
 use super::movers::{self, Look, Mover, MoverData};

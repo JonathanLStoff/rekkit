@@ -1,0 +1,143 @@
+{
+  "id": "render_rainbow",
+  "name": "render rainbow",
+  "java": "RenderRainbow",
+  "scenarios": [
+    {
+      "name": "render_rainbow: a void age with the rainbow symbol draws a coloured arc in the sky, and nothing else in the picture changes",
+      "level": 3,
+      "covers": [
+        "draws 50 hue strips as an arc, scaled by the sky angle and rain"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\\\"terrain_gen_void\\\"]'}]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "photo": "base"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\\\"rainbow\\\", \\\"terrain_gen_void\\\"]'}]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "tested",
+            "diff_from": "base",
+            "min_changed": 2000,
+            "region": [
+              0.0,
+              0.0,
+              1.0,
+              0.85
+            ]
+          }
+        }
+      ],
+      "proves": [
+        "photo_diff"
+      ],
+      "partial": "pitch -90 looks straight up, so the picture is sky (and clouds, identical in both photos at the same tick) only; every arc's points at elevation 55 to 90 degrees project as radial strips from the screen centre, whatever the sky angle, so the check does not depend on the arc's azimuth. Control is the same void age without the rainbow symbol, same time (noon) and weather. Pixel and threshold values (min_changed 2000 at an assumed 720p photo) are guesses; the arc colours are not checked (the harness has no colour-hue check, only diff and mean). Changed, not seen in game."
+    }
+  ],
+  "not_observable": {}
+}

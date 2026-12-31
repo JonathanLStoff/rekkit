@@ -1,0 +1,31 @@
+{
+  "id": "cmd_time",
+  "name": "Command time: set or add time per dimension",
+  "java": "CommandTime",
+  "attributes": [
+    "L3: sets or adds to the time of a dimension",
+    "L3: tab-completes the verbs"
+  ],
+  "scenarios": [
+    {
+      "for": ["myst-time"],
+      "name": "cmd_time: set and add move the overworld's clock",
+      "level": 3,
+      "covers": ["sets or adds to the time of a dimension"],
+      "steps": [
+        {"command": "gamemode survival"},
+        {"ctl": ["command", "myst-time set 100"], "expect": "Time set 100."},
+        {"ctl": ["command", "time query minecraft:day"], "expect": "Timeline minecraft:day is at 100 tick"},
+        {"ctl": ["command", "myst-time add 50"], "expect": "Time add 50."},
+        {"ctl": ["command", "time query minecraft:day"], "expect": "Timeline minecraft:day is at 150 tick"},
+        {"ctl": ["command", "myst-time set noon"], "expect": "noon is not a time."},
+        {"ctl": ["command", "myst-time set day"], "expect": "Time set day."},
+        {"command": "gamemode creative"},
+        {"command": "execute in minecraft:overworld run tp @s 8 120 8"}
+      ]
+    }
+  ],
+  "not_observable": {
+    "tab-completes the verbs": "no step shows tab completion of set and add"
+  }
+}

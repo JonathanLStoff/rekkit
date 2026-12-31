@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry bee_items: textures for bee gene items, combs, propolis, frames, armour and hives
+# forustry bee_items: textures for bee gene items, combs, propolis, frames, armour and hives
 
 no asset-smith ticket was written for sprites

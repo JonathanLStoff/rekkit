@@ -1,0 +1,135 @@
+{
+  "type": "item",
+  "id": "boar_spawn_egg",
+  "max_stack": 64,
+  "sprite": "minecraft:item/egg",
+  "scenarios": [
+    {
+      "name": "boar_spawn_egg spawns the boar",
+      "level": 2,
+      "covers": [
+        "use on a block spawns the boar"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 4"
+        },
+        {
+          "hold": "twilight_forust:boar_spawn_egg"
+        },
+        {
+          "use": "twilight_forust:boar_spawn_egg",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "twilight_forust:boar",
+            ">=1"
+          ],
+          "radius": 16
+        }
+      ]
+    },
+    {
+      "name": "boar_spawn_egg stacks to 64",
+      "level": 2,
+      "covers": [
+        "stack 64"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:boar_spawn_egg",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "twilight_forust:boar_spawn_egg",
+            "==64"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "twilight_forust:boar_spawn_egg",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "boar: a bone does not tame it",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "summon twilight_forust:boar ~ ~1 ~2 {NoAI:1b}"
+        },
+        {
+          "hold": "minecraft:bone"
+        },
+        {
+          "interact_entity": "twilight_forust:boar"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless data entity @e[type=twilight_forust:boar,limit=1] Owner"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

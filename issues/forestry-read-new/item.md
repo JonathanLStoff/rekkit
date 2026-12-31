@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: read NEW worldgen hive classes and village pieces
+# forustry: read NEW worldgen hive classes and village pieces
 
 Hive generation only has HiveDescription and HiveDrop from the new build; WorldGenHive subclasses are unread.

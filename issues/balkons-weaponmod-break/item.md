@@ -7,6 +7,6 @@ priority: normal
 epic: balkons-weaponmod-5
 ---
 
-# balkons_weaponmod: break only past the maximum wear
+# ferris_weaponry: break only past the maximum wear
 
 The original breaks a weapon when wear passes the maximum, the engine when it reaches it: all 25 spears, halberds, battleaxes, warhammers and knives, and the flails' throw.

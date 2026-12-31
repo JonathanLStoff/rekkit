@@ -1,0 +1,37 @@
+{
+  "id": "glowstone_crystals",
+  "name": "Glowstone crystal formations",
+  "java": "symbol_GlowStoneCrystals",
+  "version": "0.10.1.00",
+  "formation": "same routine as crystals, with minecraft:glowstone as the block",
+  "attributes": [
+    "L4: same formation as crystals, built from glowstone"
+  ],
+  "scenarios": [
+    {
+      "name": "glowstone spokes grow from the ground like crystal spokes",
+      "level": 4,
+      "for": ["glowstone_crystals"],
+      "covers": ["same formation as crystals, built from glowstone"],
+      "steps": [
+        {"command": "tick rate 20"},
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_normal\",\"cry_form_glow\"]'}]"},
+        {"wait": 5},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": 1},
+        {"wait": 10},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"wait": 100},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"], "expect": "Test passed"},
+        {"ctl": ["command", "forceload add -32 -32 31 31"]},
+        {"ctl": ["command", "fill ~-16 ~-16 ~-16 ~15 ~15 ~15 minecraft:glowstone replace minecraft:glowstone"], "expect": "filled [1-9][0-9]* block"},
+        {"ctl": ["command", "execute in minecraft:overworld run tp @s 1200 64 1200"]},
+        {"command": "tick rate 60"}
+      ],
+      "partial": "1 in 8 chunks; the fill covers a 32-block cube around the player, and the plain terrain has no glowstone"
+    }
+  ]
+}

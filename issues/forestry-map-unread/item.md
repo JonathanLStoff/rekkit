@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: map the unread mode-setting defaults and TilePowered constructor arguments
+# forustry: map the unread mode-setting defaults and TilePowered constructor arguments
 
-Recipe output counts and machine energy numbers depend on ForestryAPI.activeMode defaults and on TilePowered arguments not read.
+Recipe output counts and machine energy numbers depend on ForustryAPI.activeMode defaults and on TilePowered arguments not read.

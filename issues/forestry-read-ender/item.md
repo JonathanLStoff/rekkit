@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: read Ender, Cereal and Peat harvest bodies and seed lists
+# forustry: read Ender, Cereal and Peat harvest bodies and seed lists
 
 Farm types table has 'not found' or inherited values for these crops.

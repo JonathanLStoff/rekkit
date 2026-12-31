@@ -1,0 +1,30 @@
+{
+  "id": "cmd_toggle_instability",
+  "name": "Command myst-toggleworldinstability: age instability on or off",
+  "java": "CommandToggleWorldInstability",
+  "attributes": [
+    "L3: toggles the instability flag of a Mystcraft age, or sets it from a true or false argument",
+    "L4: non-players must give a dimension; refuses non-Mystcraft dimensions"
+  ],
+  "scenarios": [
+    {
+      "for": ["myst-toggleworldinstability"],
+      "name": "cmd_toggle_instability: the flag is set per age from true or false and refuses a non-age",
+      "level": 3,
+      "covers": ["toggles the instability flag of a Mystcraft age, or sets it from a true or false argument", "refuses non-Mystcraft dimensions"],
+      "partial": "age 62 is used only by this scenario; the flag's effect on terrain is in the instability scenarios, only the reply is checked here",
+      "steps": [
+        {"command": "gamemode survival"},
+        {"ctl": ["command", "myst-create 62"], "expect": "Created age 62\\."},
+        {"ctl": ["command", "myst-toggleworldinstability false mystcraft:age_62"], "expect": "Age instability in mystcraft:age_62 is now false\\."},
+        {"ctl": ["command", "myst-toggleworldinstability true mystcraft:age_62"], "expect": "Age instability in mystcraft:age_62 is now true\\."},
+        {"ctl": ["command", "myst-toggleworldinstability false minecraft:overworld"], "expect": "minecraft:overworld is not an age\\."},
+        {"command": "gamemode creative"},
+        {"command": "execute in minecraft:overworld run tp @s 8 120 8"}
+      ]
+    }
+  ],
+  "not_observable": {
+    "L4: non-players must give a dimension; refuses non-Mystcraft dimensions": "the harness has one player and no console sender, so the non-player refusal cannot be sent"
+  }
+}

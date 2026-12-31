@@ -1,0 +1,130 @@
+{
+  "id": "glowing_crusted_stone",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "top": "block/glowing_crusted_stone.png",
+    "bottom": "block/glowing_crusted_stone.png",
+    "front": "block/glowing_crusted_stone.png",
+    "back": "block/glowing_crusted_stone.png",
+    "left": "block/glowing_crusted_stone.png",
+    "right": "block/glowing_crusted_stone.png"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "Glowing Crusted Stone: light 12",
+      "for": [
+        "glowing_crusted_stone"
+      ],
+      "level": 1,
+      "covers": [
+        "light 12"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~1 ~2 ~1 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_4:glowing_crusted_stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:12,max:12}}}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "Glowing Crusted Stone: drops itself",
+      "for": [
+        "glowing_crusted_stone"
+      ],
+      "level": 1,
+      "covers": [
+        "drops itself"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~1 ~ ~2 minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_4:glowing_crusted_stone"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_4:glowing_crusted_stone",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ]
+}

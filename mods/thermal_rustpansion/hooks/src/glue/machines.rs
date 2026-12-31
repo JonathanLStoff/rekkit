@@ -8,7 +8,7 @@ use mod_api::*;
 use rekkit_core::inventory::ItemStack as Held;
 use rekkit_core::side::Direction as Side;
 use rekkit_core::util::XorShift64;
-use rekkit_hooks::rf::{RF, RfReceiver, RfStore};
+use rekkit_hooks::rf::{RfReceiver, RfStore};
 use rekkit_hooks::{Entity, Game, bridge, game, machine};
 use std::collections::HashMap;
 use thermal::augment;
@@ -494,7 +494,7 @@ pub fn register(r: &mut dyn Registrar) {
         r.block_entity_capability_before_game(&ITEMS, &entity, move |host, at| {
             sides::provide(kind, host, at)
         });
-        r.block_entity_capability(&RF, &entity, move |_, at| {
+        rekkit_hooks::rf::offer(r, &entity, move |_, at| {
             Some(Box::new(Power { kind, at }))
         });
     }

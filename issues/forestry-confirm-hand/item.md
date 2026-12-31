@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: confirm hand-pick caller of pickFruit
+# forustry: confirm hand-pick caller of pickFruit
 
 pickFruit exists on leaves and pods; the caller that allows picking by hand was not read.

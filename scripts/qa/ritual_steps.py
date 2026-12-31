@@ -1,4 +1,4 @@
-"""Prints the JSON setblock steps for a blood_magic ritual: the master ritual stone at 0,0,0 and its
+"""Prints the JSON setblock steps for a blood_rust ritual: the master ritual stone at 0,0,0 and its
 rune stones, read from the layout tables in mods/blood_magic/src/ritual/*.rs.
 
 Layout forms read: `const NAME: &[Rune] = &[...]`, `const NAME: [Rune; N] = [...]`, `runes![(x, y, z, K), ...]`,
@@ -14,7 +14,7 @@ import re
 import sys
 from pathlib import Path
 
-RITUAL_DIR = Path(__file__).resolve().parents[2] / "mods" / "blood_magic" / "src" / "ritual"
+RITUAL_DIR = Path(__file__).resolve().parents[2] / "mods" / "blood_rust" / "src" / "ritual"
 STATE = {
     "Blank": "blank", "Water": "water", "Fire": "fire", "Earth": "earth",
     "Air": "air", "Dusk": "dusk", "Dawn": "dawn",
@@ -119,9 +119,9 @@ def main():
     ritual_id = sys.argv[1]
     text, name = layout_source(registry_type(ritual_id))
     runes = table_runes(text, name)
-    steps = [{"setblock": [0, 0, 0, "blood_magic:master_ritual_stone"]}]
+    steps = [{"setblock": [0, 0, 0, "blood_rust:master_ritual_stone"]}]
     for x, y, z, kind in runes:
-        steps.append({"setblock": [x, y, z, f"blood_magic:ritual_stone[rune={STATE[kind]}]"]})
+        steps.append({"setblock": [x, y, z, f"blood_rust:ritual_stone[rune={STATE[kind]}]"]})
     print(json.dumps(steps, indent=2))
 
 

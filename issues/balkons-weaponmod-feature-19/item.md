@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature explosions_knockback
+# ferris_weaponry: feature explosions_knockback
 
 ## Description
 

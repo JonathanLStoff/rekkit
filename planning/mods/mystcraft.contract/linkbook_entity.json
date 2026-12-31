@@ -1,0 +1,97 @@
+{
+  "id": "linkbook_entity",
+  "name": "Linkbook",
+  "java": "EntityLinkbook",
+  "type": "mystcraft:linkbook_entity",
+  "scenarios": [
+    {
+      "name": "linkbook_entity: a linked book sent without following lies at the departure point with its link",
+      "level": 4,
+      "for": [
+        "linkbook"
+      ],
+      "covers": [
+        "using a linked book moves the holder to the recorded place and drops a linking entity"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[{x},{y},{z}],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":true,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}] 1"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "setblock": [
+            5,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..3,nbt={Item:{id:\"mystcraft:linkbook\"}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ],
+      "partial": "the book drops where the holder stood; the holder is moved 5 blocks away before the drop could be picked up, so the check reads the item entity only, not its link data"
+    }
+  ],
+  "not_observable": {
+    "drops the book item when its health reaches 0": "the drop is an item entity in this port, so a hit on it does not wear the book; the health-to-item-damage link is not yet built, and no step can hit the entity",
+    "fire damage counts double against it": "the doubling needs a fire-damage reference of the same entity; no harness step reads its damage per source, so the factor cannot be told from the plain damage",
+    "travelling with the book does not wear it": "covered by the agebook and linkbook use scenarios; no separate step is needed"
+  }
+}

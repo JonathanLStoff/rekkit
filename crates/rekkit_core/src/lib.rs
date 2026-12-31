@@ -254,7 +254,7 @@ pub mod energy {
         }
     }
 
-    /// Minecraft Joules (`MJ`) energy buffer for BuildRust, Thermal Rustpansion, Forestry, and RustyRails.
+    /// Minecraft Joules (`MJ`) energy buffer for BuildRust, Thermal Rustpansion, Forustry, and RustyRails.
     #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
     pub struct MjBuffer {
         pub stored_mj: f64,
@@ -424,12 +424,19 @@ pub mod energy {
         }
     }
 
+    pub const RF_PER_MJ: f64 = 10.0;
+    pub const EU_PER_MJ: f64 = 2.5;
+    pub const AE_PER_MJ: f64 = 5.0;
+    pub const AE_PER_EU: f64 = 2.0;
+    pub const WATTS_PER_MJ: f64 = 6.25;
+    pub const JOULES_PER_EU: f64 = 40.0;
+
     /// Energy units supported by Rekkit's cross-mod `Power Converters` / `AE1` bridge.
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
     pub enum EnergyUnit {
         /// InrustrialCraft 2 Energy Unit (`1 MJ = 2.5 EU`).
         EU,
-        /// BuildRust / Thermal Rustpansion / Forestry / RustyRails Minecraft Joule (`1 MJ = 2.5 EU`).
+        /// BuildRust / Thermal Rustpansion / Forustry / RustyRails Minecraft Joule (`1 MJ = 2.5 EU`).
         MJ,
         /// Applied Energistics Unit (`1 EU = 2 AE`, `1 MJ = 5 AE`).
         AE,
@@ -448,17 +455,17 @@ pub mod energy {
         // Normalize to MJ first
         let mj = match from {
             EnergyUnit::MJ => amount,
-            EnergyUnit::EU => amount / 2.5,
-            EnergyUnit::AE => amount / 5.0,
-            EnergyUnit::RF => amount / 10.0,
-            EnergyUnit::BlutricityWatt => amount / 6.25,
+            EnergyUnit::EU => amount / EU_PER_MJ,
+            EnergyUnit::AE => amount / AE_PER_MJ,
+            EnergyUnit::RF => amount / RF_PER_MJ,
+            EnergyUnit::BlutricityWatt => amount / WATTS_PER_MJ,
         };
         match to {
             EnergyUnit::MJ => mj,
-            EnergyUnit::EU => mj * 2.5,
-            EnergyUnit::AE => mj * 5.0,
-            EnergyUnit::RF => mj * 10.0,
-            EnergyUnit::BlutricityWatt => mj * 6.25,
+            EnergyUnit::EU => mj * EU_PER_MJ,
+            EnergyUnit::AE => mj * AE_PER_MJ,
+            EnergyUnit::RF => mj * RF_PER_MJ,
+            EnergyUnit::BlutricityWatt => mj * WATTS_PER_MJ,
         }
     }
 }
@@ -1689,7 +1696,7 @@ pub mod multiblock {
     #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
     pub enum MultiblockShape {
         /// Every block in `[0..width, 0..height, 0..depth]` must equal `block_id`
-        /// (e.g. RustyRails 3x3x3 Coke Oven, Forestry 3x3x3 Alveary).
+        /// (e.g. RustyRails 3x3x3 Coke Oven, Forustry 3x3x3 Alveary).
         SolidCuboid {
             width: i32,
             height: i32,
@@ -1975,7 +1982,7 @@ pub mod util {
     }
 
     /// Fast, deterministic, seedable 64-bit PRNG for Recycler scrap rolls, Pulverizer byproducts,
-    /// and Forestry bee Mendelian allele inheritance.
+    /// and Forustry bee Mendelian allele inheritance.
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
     pub struct XorShift64 {
         state: u64,

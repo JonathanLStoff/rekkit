@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: read PluginCore.FuelHandler (line 304)
+# forustry: read PluginCore.FuelHandler (line 304)
 
 burn-time hook source is unread

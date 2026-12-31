@@ -1,0 +1,74 @@
+{
+  "id": "golden_head_plain",
+  "name": "Golden head (plain)",
+  "type": "item",
+  "shape": "item",
+  "sprite": "items/golden_head_plain.png",
+  "max_stack": 64,
+  "durability": null,
+  "attributes": [
+    "L3: eating feeds (nutrition 4, saturation 1.2) and gives no effect"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:golden_head_plain: eating raises hunger and gives no effect",
+      "level": 3,
+      "covers": [
+        "eating feeds (nutrition 4, saturation 1.2) and gives no effect"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:golden_head_plain 2"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "effect give @s minecraft:hunger 7 255"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "state": "food",
+          "save": "a"
+        },
+        {
+          "use_item": 2.5
+        },
+        {
+          "state": "food",
+          "save": "b"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "expect_value": "$b > $a"
+        },
+        {
+          "command": "data get entity @s active_effects"
+        },
+        {
+          "expect_item": [
+            "tconstruct:golden_head_plain",
+            "==1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    }
+  ],
+  "creative_only": "creative_only: no survival recipe, drop or worldgen source was found for it in the spec, so it is given by the creative tab only"
+}

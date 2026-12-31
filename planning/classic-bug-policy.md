@@ -67,7 +67,7 @@ User-approved decisions on whether classic Minecraft 1.2.5 / 1.4.7 mod bugs, exp
 - **XyCraft Soil vertical stacking (mega-speed crops) & XyCraft Water infinite adjacent machine water source:** **LEAVE BOTH LIKE ORIGINAL** (iconic XyCraft quirks).
 - **Multiblock Tank restart liquid loss & client render bugs:** **FIX**.
 
-### 14. IC2 Addons (`advanced_rustchines`, `compact_solars`, `ic2_nuclear_control`, `charge_pads`, `charging_rustbench`, `gravitation_suite`)
+### 14. IC2 Addons (`advanced_rustchines`, `compact_solrust`, `ic2_nuclear_control`, `charge_pads`, `charging_rustbench`, `gravitation_suite`)
 - **Advanced Machines rotary heat/speed reset on chunk unload & output slot dupe:** **FIX**.
 - **Compact Solars generating EU at night under transparent blocks:** **FIX** (enforce true sky/daylight check).
 - **IC2 Nuclear Control Industrial Alarm sound sticking after breaking:** **FIX** (stop audio immediately on block break/unload).
@@ -97,6 +97,9 @@ User-approved decisions on whether classic Minecraft 1.2.5 / 1.4.7 mod bugs, exp
 
 ### 19. Twilight Forest (`twilight_forest` -> Twilight Forust) & Equivalent Exchange 3 (`equivalent_exchange_3` -> Equivalent Rust 3)
 - **Twilight Forest boss-progression bypass via Portal Gun / teleporters:** **LEAVE LIKE ORIGINAL** (allow Portal Gun / teleporter bypasses).
+- **Twilight Forest built tower walls:** a wall the tower builder placed stays until the builder stops, then goes after 60 ticks. The timer that turns a see-through wall back into a reappearing block belongs to `reappearing_block` (its `vanished` state), not to built walls.
+- **Twilight Forest transwood log and unloaded chunks:** the original's biome change does not check that the column's chunk is loaded. Decision: a column in an unloaded chunk is skipped, so a log never loads chunks. No player can see the difference, so it is not a tested attribute.
+- **Twilight Forest sorting tree:** groups stacks by item, as the port has no creative-tab lookup.
 - **EE3 Minium Stone transmutation recipe desync:** **FIX** (transmutations stay synced across sessions without client/server restarts).
 
 ---
@@ -115,16 +118,16 @@ User-approved decisions on whether classic Minecraft 1.2.5 / 1.4.7 mod bugs, exp
 - **Multi-hour real-time Cart Assembler build times & cart power:** **LEAVE LIKE ORIGINAL**.
 - **Cart Assembler dupes & unchecked drill/tree-farm ground-item floods:** **FIX** (fix dupes and add safe ground-item backpressure/cap).
 
-### 23. MFFS (`mffs` -> MRFS / Modular Rust Forcefield)
+### 23. MFFS (`mrfs` -> MRFS / Modular Rust Forcefield)
 - **Force Manipulator tile-entity dupes:** **FIX**.
 - **Force Fields overwriting/destroying blocks:** **FIX** — prevent Force Fields from destroying unbreakable or protected blocks (still blocks players/mobs/projectiles normally).
 
 ### 24. Chunk Loaders, Logistics & Remaining Utility Mods
-Applies to: `enderstorage`, `chickenchunks`, `dimensional_anchors`, `extra_rustpipes`, `tubestuff`, `wireless_redstone_cbe`, `iron_chests`, `balkons_weaponmod`, `misc_peripherals`, `ccrustsensors`, `omnitools`, `oxidized_pressure_plates`, `extrabiomes_xl`.
+Applies to: `enderstorage`, `chickenchunks`, `dimensional_anchors`, `extra_rustpipes`, `tubestuff`, `wireless_redstone_cbe`, `oxidized_chests`, `ferris_weaponry`, `misc_peripherals`, `ccrustsensors`, `omnitools`, `oxidized_pressure_plates`, `rustybiomes_xl`.
 - **Bugs, dupes & leaks to FIX:** Tubestuff auto-crafting tool-preservation glitch, EnderStorage cross-dimension concurrent-access crashes, ChickenChunks memory leaks & region corruption, Iron Chests/OmniTools/MiscPeripherals/ccSensors dupes & crashes.
 - **Authentic mechanics to LEAVE LIKE ORIGINAL:** EnderStorage public-until-diamond-locked color frequencies, free ChickenChunks chunk loaders (and Dimensional Anchors default config), classic Wireless Redstone / Balkon's WeaponMod / Obsidian Pressure Plates / ExtraBiomesXL behavior.
 
-### 24a. Balkon's WeaponMod (`balkons_weaponmod`) Decisions
+### 24a. Balkon's WeaponMod (`ferris_weaponry`) Decisions
 - **Config table name:** `weaponmod`.
 - **Dynamite in creative:** Does not consume a stick in creative; in survival, consumes from the held stack first (falling back to the first matching stack).
 - **Second dynamite stack while one is lit:** Light the second stack (keep per-stack fuse state).
@@ -213,7 +216,72 @@ The other lane's one report (additional-pipes-b4-fix.json) held no policy decisi
 - **New bench:** Until its first tick a bench asks for no energy and hands packets back, so it cannot blow up before its limits are set. With a redstone signal every packet is handed back.
 - **Pistons:** Benches cannot be pushed.
 
-### 30. Forestry (`forestry`) and CC Sensors (`ccrustsensors`) Decisions
-- **Bronze tools in an anvil (forestry):** Iron does not repair the bronze pickaxe and shovel; the original names no repair item, so they are repaired only by combining two of them.
-- **Loose multiblock parts (forestry):** A click on a farm block or alveary part that is not part of a formed structure places the held block; only a formed structure opens its screen. A sneaking click with an empty hand opens no screen.
+### 30. Forestry (`forustry`) and CC Sensors (`ccrustsensors`) Decisions
+- **Bronze tools in an anvil (forustry):** Iron does not repair the bronze pickaxe and shovel; the original names no repair item, so they are repaired only by combining two of them.
+- **Loose multiblock parts (forustry):** A click on a farm block or alveary part that is not part of a formed structure places the held block; only a formed structure opens its screen. A sneaking click with an empty hand opens no screen.
 - **Channels (ccrustsensors):** A sensor or controller removed without its block being broken by a player (`/fill`, an explosion) frees its channel at the next tick.
+
+### 31. RustyBiomes XL (`rustybiomes_xl`) Decisions
+- **Art:** The RD-Flow retexture (`scripts/qa/rd_flow_retexture.py`) was tried and not kept: its built-in captions describe industrial metal, so planks became riveted panels, log ends glowing portals and leaves single see-through icons. The mod keeps its own pictures, drawn from scratch by `art/paint.py`. A retexture of a nature mod needs captions for leaves, bark, planks, soil and plants first.
+
+### 32. Twilight Forest dark tower devices (tf-devices-4) Decisions
+- **Vanishing block neighbours:** When a vanishing block removes itself, neighbour vanishing blocks are activated (timer 2 to 6 ticks) and neighbour translucent walls are set `active=true`; they are not removed and do not chain. Spec 3.2 names no chain, and removing walls would delete a player's built tower.
+- **Anti-built wall:** Pops to air on a neighbour redstone signal and activates neighbour vanishing blocks. No flood fill to other walls, and no right-click pop (spec 3.2 names neither).
+- **Reverter replacement:** Still writes `anti_built_block`. The spec's `tower_translucent_replaced` has no registered block yet; a new block id is needed before this line can close.
+
+### mrfs: reactor field water cooling default
+- The spec (planning/mods/mffs.md, section 12, water cooling) gives the water cool flag (mrfs:waterCool) but no default. The port keeps water on: the field waters unless the flag is saved as false, and the screen button (projector layout, id 1) toggles it. Decided in the reactor field screen (mods/mffs/hooks/src/reactor_field.rs).
+
+### 33. Twilight Forest critters and torchberry in the dark (tf-plants-6) Decisions
+- **Dark behaviour (firefly, moonworm, torchberry):** Low light does not remove them. The original's dark tick reschedules itself every 50 ticks, and its light read may include the plant's own glow, so it is a refresh rather than a death. In the Twilight Forest's constant dusk a light-based death would remove every one. They still go when their support goes: firefly and moonworm lose the block under them, torchberry the block above.
+- **Unverified:** The original's exact call (light layer, whether the read includes the block's own glow, what the removal does) is not confirmed from the Java. The reworded attributes and scenarios follow this decision, not a verified reading.
+- **Loyal zombie egg:** The original has no spawn egg for the loyal zombie; death tome keeps its egg.
+
+- **Ore meter (twilight_forust):** The original calls it a work in progress. Decision: it is a finished tool here, and right-click in the air meters the 49 chunks around the player (the centre included, each once, loaded chunks only), in slices of eight sections per tick so the server never stalls. Its chat lines are the original's "Ore Meter!", "Metering chunk [cx, cz]" and the eight counted names; the percent is over all eleven types including stone, dirt and gravel. Deepslate ore counts with its ore. Roots = twilight_forust:root_block and Ore Roots = twilight_forust:liveroot_block are unverified.
+
+- **Personal ID card rights in its tooltip (mrfs, 2026-12-30):** The original shows the rights only while Shift is held. Decision: the tooltip always lists them (`Rights: <names>`, or `Rights: none`), because the engine tooltip event has no Shift state. Owner line unchanged.
+
+### 34. Twilight Forest reverter keeps the full state (tf-translucent-2) Decisions
+- **Full state:** The reverter stores each changed cell's full block state as text (`minecraft:oak_stairs[facing=east,half=top]`) and the replacement wall restores exactly that state, so a stair comes back as the same stair, also after a chunk reload.
+- **Block entities:** Cells with a block entity (chests, machines, containers) are never snapshotted, replaced or restored, so their items and data stay in place.
+- **Never restored:** Bedrock, portals, device blocks and walls are not restored; a broken cell (now air) is not restored, so a player's break is not undone.
+- **Owner gone:** The old state returns when the owner's chunk is loaded and the anti-builder is gone; while that chunk is unloaded it waits.
+- **Unverified gap:** A player breaking a replacement wall drops nothing: the block drop listener that would give the old block's item lives on the mod-level hook (`hooks/src/lib.rs`), which this slice may not edit.
+- **Towerwood tint (twilight_forust):** cracked and mossy towerwood are drawn in their own colours with no tint; the outline gives no tint value, so the port draws them as they are.
+
+### mrfs: recipes for items the original does not craft (mrfs-fix-1)
+- The 1.4.7 original registers no recipe for the ID card writer, power link card, power card, switch, field transporter, manual or debugger. Survival needs them, so the port adds: writer (iron, redstone around a blank card), power link card (redstone cross on a blank card), power card (forcicium ring on a blank card), switch (iron, redstone, lever), field transporter (forcicium, ender pearl, redstone around the multitool), manual (book and forcicium).
+- The debugger stays creative only, as the original's gate suggests.
+- Personal ID, security link and data link cards stay written from a blank card, not crafted.
+- **Rainbow leaves sapling (twilight_forust):** the 1 in 40 sapling roll is checked by item id (`twilight_forust:rainbow_oak_sapling`); the sapling's meta 9 is not read, since the harness reads item ids only. The liveroot_block scenario expects one liveroot per break from the outline; the port's loot table drops liveroot_block itself, so that scenario is expected to fail until the table is fixed.
+
+## twilight_forust gap decisions (tf-gaps-3)
+
+- roots (meta 0): the outline gives 3 or 4 of a vanilla item with the name open. Decision: sticks, 3 to 4 per break, no silk touch rule. Loot table written in mods/twilight_forest/gen_loot.py.
+- liveroot_block (meta 1): drops one liveroot (item), not itself. Loot table written in gen_loot.py.
+- tower_translucent_replaced (meta 4, reverter replacement): the outline is silent on drops and the replaced block is not known. Decision: drops nothing. Mines at speed 0.3 (anti.rs). Contract entry added in contract_blocks.py.
+- Sun-fire marks (creature/sun.rs): marks for mobs outside the sun-burn list are cleared on their tick, and marks are cleared when the mob is not found. Marks of a sun-burn mob that dies while burning are not cleared (no death hook).
+- borer_essence, carminite, meef_stroganoff (stack open), mushgloom (behaviour name open): the outline states no testable fact for these, so the lines are left unchanged.
+
+## twilight_forust recipe and worldgen decisions (tf-recipes-3)
+
+- Stick from plant: the original's shapeless recipe takes one plant block at meta 14 (the root strand) to one stick. Port: stick_from_plant from twilight_forust:root_strands.
+- Planks from log meta 3: the original gives spruce planks (meta 1), the same as log meta 1. The port keeps this quirk (spruce_planks), so the four logs give oak, spruce, birch, spruce.
+- Zombie scepter recharge: the original takes rotten flesh plus one of seven potion metadata values. Three decode to Strength I, Strength II and extended Strength (values 8201, 8233, 8265; bit 0x2000 flag, 0x20 level II, 0x40 extended, id 9 strength). Port: one recipe per potion via neoforge:components on minecraft:potion_contents (strength, strong_strength, long_strength), so water bottles no longer work.
+- Zombie scepter recharge: the values 16281, 16313, 16345 and 16377 are Strength too (low four bits 9, bit 5 the second level, bit 6 the longer time), so they need no recipes of their own: Strength, Strength II and long Strength cover all seven rows. The second level with the longer time has no potion in this version.
+- Huge canopy: in the original canopy loop, each canopy attempt takes the huge canopy with chance 1/24 instead of a canopy tree. Port: twilight_forust biome uses tf_canopy_select (random_selector, chance 1/24 huge, default canopy) in place of tf_canopy, not an extra placement on top.
+
+## mrfs converter outputs (mrfs-converter-2)
+
+- Universal Electricity is not an energy in Rekkit (only EU, RF and MJ exist in crates/rekkit_core/src/energy). Decision: the converter's UE output is not ported; no UE acceptor, no UE voltage or amp settings, and no UE group in the converter GUI. The Rust Converter fields for UE stay unused by the converter block.
+- MJ output from the converter: the spec outline lists MJ, but the MFFS 2.3.0.3 converter code only emits IC (EU) packets and UE power; no MJ rate or cost exists in that version. Decision: no MJ output is added, because it would need invented numbers. Revisit if another MFFS source shows an MJ path.
+
+### mrfs: projector access admin rule (mrfs-access-1)
+- The port has no admin name list. Access type 0 (admin) passes only a creative-mode player. Decision: the list is not built in this slice; admin = creative until a station admin list is ported.
+
+### mystcraft: admin commands (mystcraft-second-5)
+- The age time and rain commands are `/myst-time` and `/myst-toggledownfall`: `/time` belongs to the game itself. Decision: keep the prefixed names.
+- `/myst-toggledownfall` switches rain on or off. The original always started rain, which made its name wrong. Decision: toggle.
+- The instability command takes the value first and the dimension second. Decision: keep, so the dimension may be left out by a player standing in the age.
+- Sending another player with the tpx command needs an operator. Decision: keep, so a player cannot move others on a server.
+- Fixed numeric item, block and entity ids of the old config do not exist in this game version. Decision: not read.

@@ -37,7 +37,7 @@ TEST: cargo clippy --all-targets -D warnings pass; make contract-check MOD=ccrus
 HOOKS MUST CALL: implement reading::World {has_mod, blocks, entities, slots, values, surroundings} and pass &mut Reader{world:&mut W, max_range:i32} as the modules argument of calls::call. calls::Member has a NEW field dimension:String: build Member{dimension,place,sensor}. Members go in the order of Network::members, first joined first; write changed sensors back after a call. One Network and one Aims for the server; clear both when the world closes.
 CHANGED: of two sensors with one name the FIRST joined is meant (was the later) and getAllReadings skips the hidden one. Aims::default takes ranges from the module table, so the World card's SensorRange is 0 (was 2), as in the original. sensor::SENSOR_ID added.
 CHOICES: a chosen place with nothing there says No Available Targets. (spec 2.4.1); an empty search says no results, or nothing for the Inventory card, which always looks 2 far. A chosen creature is looked up by name and whole place, so one that walked on is no longer found. Animals gives type and name, and a double chest is listed once as LargeChest: both are Q10's proposal, not yet decided by a person. A chosen target may be any distance away if loaded, as in the original.
-DEFERRED: the Magic card (Q8) and Forestry card (Q6) are Needs::Never until decided. Q4 stays shared per module, in Sensor::aim alone.
+DEFERRED: the Magic card (Q8) and Forustry card (Q6) are Needs::Never until decided. Q4 stays shared per module, in Sensor::aim alone.
 CORE-NEEDS: none
 
 ## Resolution

@@ -1,0 +1,90 @@
+{
+  "id": "book_display_family",
+  "name": "Book display family (lectern, bookstand, book receptacle)",
+  "block": "mystcraft:lectern, mystcraft:bookstand, mystcraft:receptacle",
+  "version": "0.10.1.00",
+  "gui": null,
+  "gauges": [],
+  "energy": null,
+  "rotation": {"lectern": "turns to the placing player", "bookstand": "turns in 4 and 8 steps", "receptacle": "yaw and pitch from the book's dimension"},
+  "custom_data": {
+    "book": "the one book held by the display",
+    "rotation": "0-3 steps, synced on tile update"
+  },
+  "attributes": [
+    "L3: a lectern holds one book, only books go in, and a timer runs while it holds one",
+    "L3: a bookstand shows the book and turns in 4 and 8 steps",
+    "L3: right-clicking a display with a book links the player to the book's age",
+    "L3: a receptacle holds one linking book and a redstone pulse fires it",
+    "L5: the held book and rotation are kept when the chunk reloads"
+  ],
+  "scenarios": [
+    {
+      "name": "lectern: a book placed on it is held and only books go in",
+      "level": 3,
+      "for": ["lectern", "bookstand"],
+      "covers": ["a lectern holds one book, only books go in, and a timer runs while it holds one"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook 1"},
+        {"command": "give @s minecraft:stone 1"},
+        {"setblock": [0, 0, 0, "mystcraft:lectern"]},
+        {"interact": [0, 0, 0]},
+        {"insert": [0, 0, 0, "mystcraft:agebook", 1]},
+        {"wait": 5},
+        {"expect_container": [0, 0, 0, "mystcraft:agebook", "==1"]},
+        {"insert": [0, 0, 0, "minecraft:stone", 1]},
+        {"expect_container": [0, 0, 0, "minecraft:stone", "==0"]}
+      ]
+    },
+    {
+      "name": "bookstand: turns in 4 steps per right-click cycle",
+      "level": 3,
+      "for": ["bookstand"],
+      "covers": ["a bookstand shows the book and turns in 4 and 8 steps"],
+      "steps": [
+        {"setblock": [0, 0, 0, "mystcraft:bookstand"]},
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook 1"},
+        {"interact": [0, 0, 0]},
+        {"insert": [0, 0, 0, "mystcraft:agebook", 1]},
+        {"save": "r1", "data": [0, 0, 0, "Rotation"]},
+        {"interact": [0, 0, 0]},
+        {"save": "r2", "data": [0, 0, 0, "Rotation"]},
+        {"expect_value": "$r2 != $r1"}
+      ]
+    },
+    {
+      "name": "receptacle: a redstone pulse fires the linked book",
+      "level": 3,
+      "for": ["receptacle"],
+      "covers": ["a receptacle holds one linking book and a redstone pulse fires it"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:linkbook 1"},
+        {"setblock": [0, 0, 0, "mystcraft:receptacle"]},
+        {"interact": [0, 0, 0]},
+        {"insert": [0, 0, 0, "mystcraft:linkbook", 1]},
+        {"setblock": [1, 0, 0, "minecraft:redstone_block"]},
+        {"wait": 10},
+        {"expect_effect": "Portal|portal"}
+      ]
+    },
+    {
+      "name": "lectern: a held book survives a chunk reload",
+      "level": 5,
+      "for": ["lectern"],
+      "covers": ["the held book and rotation are kept when the chunk reloads"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook 1"},
+        {"setblock": [0, 0, 0, "mystcraft:lectern"]},
+        {"interact": [0, 0, 0]},
+        {"insert": [0, 0, 0, "mystcraft:agebook", 1]},
+        {"wait": 5},
+        {"reload_chunk": true},
+        {"expect_container": [0, 0, 0, "mystcraft:agebook", "==1"]}
+      ]
+    }
+  ]
+}

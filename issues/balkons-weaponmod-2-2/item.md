@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@balkons-weaponmod-1']
 ---
 
-# balkons_weaponmod: 2 Scaffold
+# ferris_weaponry: 2 Scaffold
 
 ## Description
 

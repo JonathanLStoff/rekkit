@@ -15,9 +15,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Contracts (A): knives
+# ferris_weaponry: Contracts (A): knives
 
-Write balkons_weaponmod.contract/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. The file has the item's fields (sprite, stack, durability, use, held) from the Java already: keep them and add the scenarios. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. Cobweb: string drops, and faster than another block. The flying knife is in knife.json of the entities part. Done: every outline attribute these ids have as items and features has a scenario at its level.
+Write ferris_weaponry.contract/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. The file has the item's fields (sprite, stack, durability, use, held) from the Java already: keep them and add the scenarios. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. Cobweb: string drops, and faster than another block. The flying knife is in knife.json of the entities part. Done: every outline attribute these ids have as items and features has a scenario at its level.
 
 Size: ~90k tokens.
 Covers: wooden_knife, stone_knife, iron_knife, diamond_knife, golden_knife, knives

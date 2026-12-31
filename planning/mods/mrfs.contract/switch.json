@@ -1,0 +1,89 @@
+{
+  "max_stack": 1,
+  "sprite": "chb/mods/mrfs/sprites/items.png#1",
+  "scenarios": [
+    {
+      "name": "switch: turning an extractor on costs 1000 FE",
+      "level": 3,
+      "covers": [
+        "toggles a switchable MFFS block for 1000 FE when the player has Edit MFFS Block"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:extractor[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "mrfs:switch[custom_data={mffs_fe:\"1000000\"}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with mrfs:switch[custom_data={mffs_fe:\"1000000\"}]"
+          ]
+        },
+        {
+          "use": "mrfs:switch[custom_data={mffs_fe:\"1000000\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:switch[custom_data~{mffs_fe:\"999000\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "use": "mrfs:switch[custom_data={mffs_fe:\"999000\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:switch[custom_data~{mffs_fe:\"998000\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    }
+  ]
+}

@@ -28,7 +28,7 @@ A host function is called on its handle: `level_set_block` is `level.set_block(h
 | set a block or one property | `level_set_block`, `set_block_property` | `rustpower_2/glue/frames.rs:133` |  |
 | react to a neighbour's change | `neighbor_changed`, `neighbor_changed_v2` | `buildrust/glue/ground_gen.rs:197` | only `_v2` writes blocks |
 | give or read redstone power | `is_signal_source`, `block_signal`, `level_signal`, `level_best_neighbor_signal` | `applied_energistics/glue/blocks.rs:282` |  |
-| answer a comparator | `has_analog_output`, `analog_output` | `blood_magic/glue/altar.rs:418` |  |
+| answer a comparator | `has_analog_output`, `analog_output` | `blood_rust/glue/altar.rs:418` |  |
 | run a block later | `schedule_block_tick`, `tick_block`, `random_tick`, `schedule_task`, `scheduled_task` | `rustpower_2/lib.rs:460` | `schedule_task` for work not tied to a block |
 | give a block thin or changing boxes | `block_entity_set_shapes` | `buildrust/glue/pipe_kit.rs:153` | a fixed shape is content json |
 | check a multiblock | `Pattern.new` | `crates/rekkit_core/src/lib.rs:1569` | `mod_api::Pattern` for layers and rotations, `rekkit_core::multiblock` for boxes |
@@ -38,7 +38,7 @@ A host function is called on its handle: `level_set_block` is `level.set_block(h
 
 | Can a mod... | API | Example | Notes |
 |---|---|---|---|
-| tick a block and keep its data | `block_entity_ticks`, `block_entity_tick` | `blood_magic/glue/altar.rs:441` | saved with the chunk |
+| tick a block and keep its data | `block_entity_ticks`, `block_entity_tick` | `blood_rust/glue/altar.rs:441` | saved with the chunk |
 | read or write another block's saved data | `block_entity_data`, `block_entity_merge_data` | `computercraft/glue/turtle_acts.rs:748` | `rekkit_hooks::machine::load` and `store` keep a struct in it |
 | send its data to clients | `block_entity_update_tag`, `block_entity_sync` | `applied_energistics/glue/blocks.rs:303` | clients get only what `tag` is set to |
 | declare slots and the sides automation reaches | `block_container`, `block_container_facing`, `can_place_item` | `buildrust/glue/hopper.rs:22` | `ModContainer { slots, menu, inputs, outputs, faces }`; hoppers and pipes obey it |
@@ -69,13 +69,13 @@ A host function is called on its handle: `level_set_block` is `level.set_block(h
 | lower or cancel the damage a wearer takes | `living_incoming_damage`, `living_damage_pre` | `inrustrialcraft_2/lib.rs:109` | `living_damage_pre` runs after armour and enchantments |
 | read and write worn armour | `living_equipment`, `living_set_equipment` | `inrustrialcraft_2/glue/armour.rs:80` | write the new stack first; keep the old one on an error |
 | raise a player's max health | `living_set_attribute_base`, `living_add_attribute_modifier` | none yet | attribute `minecraft:max_health` |
-| list players and creatures near a point | `level_entities_in` | `blood_magic/glue/acts.rs:123` | works from a block entity's tick |
+| list players and creatures near a point | `level_entities_in` | `blood_rust/glue/acts.rs:123` | works from a block entity's tick |
 | keep its own data on a player | `player_persistent_data`, `player_set_persistent_data` | `equivalent_rust_2/glue/bags.rs:144` | saved with the player |
 | tell a player something | `player_tell` | `inrustrialcraft_2/glue/armour.rs:245` | also from a hook, for the acting player |
 | hear login, respawn, death | `player_logged_in`, `player_respawned`, `living_death` | `not_enough_items/lib.rs:173` |  |
 | tick every entity of a kind | `entity_tick_listened`, `entity_tick_pre`, `player_tick_post` | `equivalent_rust_2/lib.rs:77` |  |
-| spawn an entity | `level_spawn_entity` | `icbm/glue/movers.rs:578` |  |
-| show a floating block, item or text | `level_spawn_entity`, `display` | `icbm/glue/movers.rs:26` | spawn the display entity, narrow it with `display` |
+| spawn an entity | `level_spawn_entity` | `rustbm/glue/movers.rs:578` |  |
+| show a floating block, item or text | `level_spawn_entity`, `display` | `rustbm/glue/movers.rs:26` | spawn the display entity, narrow it with `display` |
 | throw a projectile, hear its hit | `spawn_projectile_from_rotation`, `projectile_impact`, `hears_projectile_impacts` | `equivalent_rust_2/glue/projectile.rs:85` |  |
 | allow, refuse or change a spawn | `mob_spawn_placement_check`, `finalize_spawn`, `entity_join_level` | `rustyrails/lib.rs:42` |  |
 | teleport, also between dimensions | `entity_teleport_to`, `entity_teleport_to_level` | `equivalent_rust_2/glue/density.rs:282` |  |
@@ -96,7 +96,7 @@ A host function is called on its handle: `level_set_block` is `level.set_block(h
 | read or change a biome, generate ores and trees | `level_biome_at`, `level_set_biome`, `level_place_feature`, `add_feature_type`, `declare_biome_modifier` | `equivalent_rust_2/glue/harvest.rs:495` | ores and trees are content json; `add_feature_type` for one made in code |
 | keep chunks loaded | `chunk_set_mod_forced`, `level_request_chunk` | `buildrust/glue/quarry.rs:82` |  |
 | keep data for the whole world | `world_dir`, `world_data_files` | `buildrust/glue/blueprints.rs:36` |  |
-| add a command | `register_commands`, `run_mod_command` | `icbm/lib.rs:84` |  |
+| add a command | `register_commands`, `run_mod_command` | `rustbm/lib.rs:84` |  |
 | strike lightning, set off an explosion | `level_strike_lightning`, `level_explode` | `equivalent_rust_2/glue/arcana.rs:261` |  |
 | set a fuse | `entity_set_fuse`, `entity_detonate` | `rustyrails/glue/tracks.rs:612` | `entity_set_fuse` is for primed TNT only |
 | tell the kind of a vanilla skull | (data only) | `mods/blood_magic/src/spell/table.rs:48` | each kind is its own block id |
@@ -112,7 +112,7 @@ A host function is called on its handle: `level_set_block` is `level.set_block(h
 
 - Every hook hears every mod's blocks and items: check for your `<id>:` first. `AGENTS.md:16`
 - In `block_entity_tick` the block entity is out of the level: use `event.entity` (`nbt`, `items`, `data`), never its position. `vocab/hooks/block_entity_tick.rs:31`
-- `use_item_on` and `use_without_item` both run for one click when both are defined: act in one only. `blood_magic/glue/forge.rs:57`
+- `use_item_on` and `use_without_item` both run for one click when both are defined: act in one only. `blood_rust/glue/forge.rs:57`
 - `use_on`, `use_item` and `player_break_speed` run on the client and the server: change the world on the server only. `vocab/hooks/use_item.rs:33`
 - `neighbor_changed` reads and schedules a tick; to write blocks implement `neighbor_changed_v2`. `vocab/hooks/neighbor_changed.rs:22`
 - `living_fall` and `can_place_item` get no host: keep what they need from an earlier tick. `vocab/hooks/living_fall.rs:16`
@@ -120,7 +120,7 @@ A host function is called on its handle: `level_set_block` is `level.set_block(h
 - A hook with a switch is silent without it: `block_entity_ticks`, `entity_tick_listened`, `hears_projectile_impacts`. `vocab/hooks/entity_tick_listened.rs:17`
 - A declared (general) entity keeps no tags, `add_tag` does nothing: know it by its type. `planning/horizon-gaps.md:91`
 - `entity_on_ground` is the server's; a client asks `local_is_on_ground`. `inrustrialcraft_2/glue/motion.rs:192`
-- Never hold a lock over a host call. `blood_magic/glue/network.rs:169`
+- Never hold a lock over a host call. `blood_rust/glue/network.rs:169`
 - `find` misses a few generic helpers (`play_to_client_typed`): open the nearest row's example before you call a gap. `computercraft/glue/net.rs:56`
 - Tests: `{"use_item": true}` is one click; a number is seconds held, a use every 4 ticks (`1` is about 5 uses): only for eating, drinking and bows. `scripts/e2e_probes.py:729`
 - Tests: set a mod block's slots, tanks and links with `data merge block` (the glue has the key names); `/item replace block` does not reach them. `planning/horizon-gaps.md:21`

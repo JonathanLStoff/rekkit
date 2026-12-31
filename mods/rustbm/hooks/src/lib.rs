@@ -13,6 +13,18 @@ impl mod_api::Hooks for Icbm {
         glue::register(r);
     }
 
+    fn player_container_open(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerContainerOpenEvent<'_>,
+    ) {
+        rekkit_hooks::clicks::menu_opened(host, event);
+    }
+
+    fn right_click_item(&self, host: HostSide, event: &mut RightClickItemEvent<'_>) -> Flow {
+        rekkit_hooks::clicks::block_goes_first(host, event)
+    }
+
     fn server_tick(&self, host: &mut dyn ServerHost, _: &mut ServerTickEvent<'_>) {
         logging::write_down(host);
     }
@@ -138,6 +150,25 @@ impl mod_api::Hooks for Icbm {
             true => Flow::Cancel,
             false => Flow::Continue,
         }
+    }
+
+    fn render_non_living_pre(
+        &self,
+        _: &dyn ClientHost,
+        event: &mut RenderNonLivingPreEvent<'_>,
+    ) -> Flow {
+        match rekkit_hooks::lit::draw(event) {
+            true => Flow::Cancel,
+            false => Flow::Continue,
+        }
+    }
+
+    fn client_player_logging_out(
+        &self,
+        _: &mut dyn ClientHost,
+        _: &mut ClientPlayerLoggingOutEvent,
+    ) {
+        rekkit_hooks::lit::forget();
     }
 
     fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {

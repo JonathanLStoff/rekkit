@@ -1,0 +1,285 @@
+{
+  "id": "wood_rail",
+  "name": "Wood Rail",
+  "type": "block",
+  "java": "WoodRail",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    2,
+    16
+  ],
+  "facing": "none",
+  "faces": {
+    "straight": "blocks/woodrail.png",
+    "turn": "blocks/woodrail_turn.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": null,
+  "sound": "minecraft:oak_planks",
+  "attributes": [
+    "L1: places as an unpowered rail in the rail layouts",
+    "L3: carts reach at most 0.3 on it",
+    "L2: breaks off when its support is removed and drops the rail item"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:wood_rail: places as an unpowered rail in the rail layouts",
+      "level": 1,
+      "covers": [
+        "places as an unpowered rail in the rail layouts"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:wood_rail"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:wood_rail\\b.*"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:wood_rail: carts reach at most 0.3 on it",
+      "level": 3,
+      "covers": [
+        "carts reach at most 0.3 on it"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:stone"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:stone"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:stone"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:wood_rail"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:wood_rail"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:wood_rail"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:wood_rail"
+          ],
+          "at": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run summon minecart ~0.5 ~1.5 ~0.5 {Motion:[0.5d,0d,0d]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecart,limit=1] Pos"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Pos.*\\[(2|3)\\.\\d+d?,"
+        }
+      ],
+      "partial": "speed cap not read directly; the check is that a cart pushed along the rail stays on it"
+    },
+    {
+      "name": "tconstruct:wood_rail: breaks off when its support is removed and drops the rail item",
+      "level": 2,
+      "covers": [
+        "breaks off when its support is removed and drops the rail item"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:wood_rail"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,limit=1] Item"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "tconstruct:wood_rail"
+        }
+      ]
+    }
+  ]
+}

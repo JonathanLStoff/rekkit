@@ -23,7 +23,7 @@ Outline from the map pass: class outline, the registry classes, and the methods 
 - 2.4 Reading engine: targets, probes, range (`BaseSensor`, `SensorTarget`, `Util`)
 - 2.5 World, Inventory and Proximity modules (`WorldSensor`, `SensorModule_INV`, `SensorModule_Proximity`)
 - 2.6 Modules for ported mods (`SensorModule_BC`, `SensorModule_IC2`, `SensorModule_RP2`, `SensorModule_EE`)
-- 2.7 Modules for mods the pack lacks (`SensorModule_Forestry`, `SensorModule_APS`, `SensorModule_Thaumcraft`)
+- 2.7 Modules for mods the pack lacks (`SensorModule_Forustry`, `SensorModule_APS`, `SensorModule_Thaumcraft`)
 - 2.8 Card registry and the add-on API (`SensorCardMgr`, `sensorCardData`, `ISensorCardModule`, `CardAPI`)
 - 2.9 Block screens (`GuiSensorsBase`, `GUISensorCtrl`)
 - 2.10 Lua programs, APIs and help (loose files, `TileEntitySensorController#attach`)
@@ -315,11 +315,11 @@ On every container block but remote sensors.
 `player` is the watching player as an object text: leave it out. `scaledEnergy` is given once in the port. The other keys have no value in our port today.
 
 ### 2.7 Modules for mods the pack lacks
-Forestry (7 machine probes), APS (Advanced Power Systems, 9) and TC2 (Thaumcraft 2, 16). In Tekkit their mods are missing, so the cards exist, have names and recipes, but are **disabled**: the slot refuses them and a right-click on the sensor does not put them in either (3.2). One that got in another way reads "Card is disabled.". That is what the port does (Q6 for Forestry).
+Forustry (7 machine probes), APS (Advanced Power Systems, 9) and TC2 (Thaumcraft 2, 16). In Tekkit their mods are missing, so the cards exist, have names and recipes, but are **disabled**: the slot refuses them and a right-click on the sensor does not put them in either (3.2). One that got in another way reads "Card is disabled.". That is what the port does (Q6 for Forustry).
 
 Not ported, listed for the record: **APS** (`aps.*`: fusion generator, powered furnace, solar collector and reflector, energy store and director, extractor, magmafier, grinder) and **TC2** (`thaumcraft.*`: filter, conduit valve, crucible, purifier, generator, arcane furnace, crystalizer, bore, two infusers, researcher, enchanter, darkness generator, condenser, duplicator, repairer). Their blocks exist in no port of ours, so there is nothing to read. The never registered ComputerCraft module (monitor, modem, disk drive, turtle) stays dead.
 
-**Forestry**, should Q6 enable it (range 2, `mods/forestry`):
+**Forustry**, should Q6 enable it (range 2, `mods/forestry`):
 
 | Probe | Machine | Keys |
 |---|---|---|
@@ -345,7 +345,7 @@ At most 15 module types, numbered from the settings file. `CardAPI#addSensorCard
 | 2 | `Inventory SensorModule` | `INV` | |
 | 3 | `BuildCraft SensorModule` | `BC` | BuildCraft |
 | 4 | `IndustrialCraft2 SensorModule` | `IC2` | IndustrialCraft 2 |
-| 5 | `Forestry SensorModule` | `Forestry` | Forestry |
+| 5 | `Forustry SensorModule` | `Forustry` | Forustry |
 | 6 | `RedPower2 SensorModule` | `RP2` | RedPower 2 machines |
 | 7 | `EquivalentExchange SensorModule` | `EE` | Equivalent Exchange 2 |
 | 8 | `Advanced Power Systems SensorModule` | `APS` | APS |
@@ -457,10 +457,10 @@ Screen size from `term.getSize()`.
 
 #### 2.10.3 The sensorsData API
 
-Static tables that say, for a probe's field, its label, its key and the key of its maximum: `getProbe(module, probe)` for `bc`, `ic2`, `rp2`, `forestry`, `ee` (missing in the original though its table is there), `bc(probe, reading)`, and `get(module)` (only `bc` there; give all).
+Static tables that say, for a probe's field, its label, its key and the key of its maximum: `getProbe(module, probe)` for `bc`, `ic2`, `rp2`, `forustry`, `ee` (missing in the original though its table is there), `bc(probe, reading)`, and `get(module)` (only `bc` there; give all).
 - **bc**: `CombustionEngine` active, startdelay, stage (`Blue`, `Green`, `Yellow`, `Red`), energy, heat, fuel, coolant, burn; `SteamEngine` active, stage, energy, burn; `RedstoneEngine` active, stage, energy.
 - **ic2**: `reactor` heat, energy (`output`), connected, size (of 6); `eustorage` storage, energy (`redstoneMode`), connected.
-- **rp2**: `batterybox` energy, isPowered; `furnace` burn, active. **forestry**: `engine` energy, heat, progress; `engineCopper` fuel, ash; `engineTin` isConnected, EUenergy; `engineBronze` burn, isShutdown, fuel, heating. **ee**: all four have owner; `collector` woft, sun, accumulate, power, progress, klein; `furnace` woft, power, burn; `relay` woft, power, klein, energy, accumulate, burn; `condenser` energy, power, progress, eternalDensity, condenseOn, initialized, attractionOn.
+- **rp2**: `batterybox` energy, isPowered; `furnace` burn, active. **forustry**: `engine` energy, heat, progress; `engineCopper` fuel, ash; `engineTin` isConnected, EUenergy; `engineBronze` burn, isShutdown, fuel, heating. **ee**: all four have owner; `collector` woft, sun, accumulate, power, progress, klein; `furnace` woft, power, burn; `relay` woft, power, klein, energy, accumulate, burn; `condenser` energy, power, progress, eternalDensity, condenseOn, initialized, attractionOn.
 
 Keys and maxima are those of 2.6 and 2.7; labels are free, except where 2.10.5 names them. An entry's own names are part of the API: `label`, `val`, `maxval`, `info` (the stage's four names, or the key of a related field) and `val2` (the battery box's energy: `Charge` and `Storage`; the relay's burn). In **ee**, power has `using`, `pulling` or `sending` instead of `val`, klein also `progress`, the condenser's energy also `display`. A key our readings lack (`player`, a tank's parts) stays in the table and is simply not in the answer.
 
@@ -618,7 +618,7 @@ All 30 are plain flat icons, one id each where the original used damage values: 
 ### 4.3 Sensor cards
 
 `ItemComputerSensorCard`, blank, ten modules and Magic. Blank stacks to 32, the others to 16. No tooltip. Clicks: 3.2.
-- **Module numbers**: 1 World, 2 Inventory, 3 Buildcraft, 4 IndustrialCraft2, 5 Forestry, 6 RedPower2, 7 EquivalentExchange, 8 APS, 9 TC2, 10 Proximity, 11 Magic. The number picks the item sprite and the sensor's tip.
+- **Module numbers**: 1 World, 2 Inventory, 3 Buildcraft, 4 IndustrialCraft2, 5 Forustry, 6 RedPower2, 7 EquivalentExchange, 8 APS, 9 TC2, 10 Proximity, 11 Magic. The number picks the item sprite and the sensor's tip.
 - **Used in the air**: only Proximity and Magic do anything. Proximity reads around the player's feet and drops the answer; Magic logs. Neither shows a player anything, so the port does nothing.
 - Module cards craft whether or not their mod is loaded; whether one works is 2.6 and 2.7.
 
@@ -659,7 +659,7 @@ Sheet `ccSensors/textures/items.png`, sprite number = the column. Stack: chips 6
 | `inventory_sensor_card` | Inventory SensorModule | 1236:2 | 2 |
 | `buildcraft_sensor_card` | Buildcraft SensorModule | 1236:3 | 3 |
 | `industrialcraft_sensor_card` | IndustrialCraft2 SensorModule | 1236:4 | 4 |
-| `forestry_sensor_card` | Forestry SensorModule | 1236:5 | 5 |
+| `forestry_sensor_card` | Forustry SensorModule | 1236:5 | 5 |
 | `redpower_sensor_card` | RedPower2 SensorModule | 1236:6 | 6 |
 | `equivalent_exchange_sensor_card` | EquivalentExchange SensorModule | 1236:7 | 7 |
 | `aps_sensor_card` | APS SensorModule | 1236:8 | 8 |
@@ -703,7 +703,7 @@ None.
 | Inventory card | 1 | `PPP/P#P/PPP` | P planks |
 | Buildcraft card | 1 | `PPP/G#G/CRC` | P planks, G glass, C cobblestone, R redstone |
 | IndustrialCraft2 card | 1 | `IGI/G#G/IGI` | I iron ingot, G glass |
-| Forestry card | 1 | `SGS/G#G/SGS` | S sapling, G glass |
+| Forustry card | 1 | `SGS/G#G/SGS` | S sapling, G glass |
 | RedPower2 card | 1 | `RGR/G#G/RGR` | R redstone, G glass |
 | EquivalentExchange card | 1 | `RGI/G#G/IGR` | R redstone, I iron ingot, G glass |
 | APS card | 1 | `SGS/G#G/SGS` | S stone, G glass |
@@ -775,12 +775,12 @@ Queued `misc_peripherals` needs the same capability.
 | the game's fluid capability | fluid and amount | BuildCraft tanks, engines, pump, refinery |
 | `rekkit_hooks::power::MJ` (`store`) | stored, capacity, least and most in | `MAX_ENERGY` of quarry and well |
 | `rekkit_hooks::eu::EU`, `rf::RF`, `conduit` | what a machine takes, not what it is doing | nothing here: `EuTile` has demand only, no stored amount |
-| `rekkit_hooks::machine::load` on that data, read as plain JSON | everything a port saves in `state` | BuildCraft, IndustrialCraft 2, Equivalent Exchange 2, Forestry |
+| `rekkit_hooks::machine::load` on that data, read as plain JSON | everything a port saves in `state` | BuildCraft, IndustrialCraft 2, Equivalent Exchange 2, Forustry |
 | the data's own texts | RedPower 2, which has no `state` | battery, furnaces, drive, display, processor, expander |
 
 The two last ways lean on another mod's private names: a rename there silently empties a reading. **Wanted** (follow_up for the lead): `rekkit_hooks::readings`, in the shape of `peripheral`: an extension trait `Readings` with one method, `values(&self, host) -> Vec<(String, peripheral::Value)>`, under the key `rekkit:readings`, asked without a side. Each port answers for its own machine with the keys of 2.6. The modules then ask it first and fall back on the table's ways. Values only it can give: engine speed limits and redstone state, builder robot and blueprint, frame motor, wire mask, reactor's last output, the EE machines' display values.
 
-Per module: Buildcraft `mods/buildrust`; IndustrialCraft2 `mods/inrustrialcraft_2`; RedPower2 `mods/rustpower_2`; EquivalentExchange `mods/equivalent_rust_2`; Forestry `mods/forestry` (Q6). `mods/rustyrails` and `mods/applied_energistics` have no card. Everything is found by block id at run time: the crate depends on none of them.
+Per module: Buildcraft `mods/buildrust`; IndustrialCraft2 `mods/inrustrialcraft_2`; RedPower2 `mods/rustpower_2`; EquivalentExchange `mods/equivalent_rust_2`; Forustry `mods/forestry` (Q6). `mods/rustyrails` and `mods/applied_energistics` have no card. Everything is found by block id at run time: the crate depends on none of them.
 
 ## 10. Uses from rekkit_core
 
@@ -796,7 +796,7 @@ Per module: Buildcraft `mods/buildrust`; IndustrialCraft2 `mods/inrustrialcraft_
 - **Q3**: how many channels? Proposed: 10, one per coloured card, as a setting. The original gives 14 or 1 by accident.
 - **Q4**: range and target are shared by all sensors with the same card, so two reactor sensors fight. Proposed: keep them per sensor, saved.
 - **Q5**: `BiomeProbe` reads the wrong column. Proposed: read the sensor's own.
-- **Q6**: Forestry is ported (`mods/forestry`), Thaumcraft 3 may be. Proposed: enable the Forestry card when that port is loaded, keep APS and TC2 disabled always (Thaumcraft 2 and 3 share no machines by these names).
+- **Q6**: Forustry is ported (`mods/forestry`), Thaumcraft 3 may be. Proposed: enable the Forustry card when that port is loaded, keep APS and TC2 disabled always (Thaumcraft 2 and 3 share no machines by these names).
 - **Q7**: smelting blocks into 4 iron ingots makes iron from a remote sensor that costs none (cobblestone, sticks, redstone). It is the original's recipe, but an iron source from nothing; does the dupe rule cover it? It also limits an EMC value. What the Java does: one furnace recipe on the block id with any damage, so both blocks, 4 ingots each, no experience. Decided: an iron source from nothing is a dupe, so no recipe is written.
 - **Q9**: a module card right-clicked on a sensor does nothing, but for Proximity (3.2), though the block has the code to take any. The contracts follow the original. Keep it, or let every enabled module card go in by a click? The second changes `world_sensor_card`'s scenario and one line of `src/cards.rs`.
 - **Q8**: the Magic card: port it behind `reflect`, or drop a card that only prints to the log? The outline lists it. Decided: the item exists, uncraftable and out of the creative tab, stops the click on a block entity and logs nothing; no `reflect` setting.

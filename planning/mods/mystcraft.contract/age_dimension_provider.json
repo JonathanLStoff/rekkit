@@ -1,0 +1,183 @@
+{
+  "id": "age_dimension_provider",
+  "name": "age dimension provider",
+  "java": "see planning/mods/mystcraft.features.json",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "age_dimension_provider: two ages and the overworld are separate dimensions",
+      "level": 4,
+      "for": [
+        "age_dimension_provider"
+      ],
+      "covers": [
+        "each age is its own dimension and time"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "myst-create 60"
+          ],
+          "expect": "Created age 60\\."
+        },
+        {
+          "ctl": [
+            "command",
+            "myst-create 61"
+          ],
+          "expect": "Created age 61\\."
+        },
+        {
+          "ctl": [
+            "command",
+            "tpx mystcraft:age_60"
+          ],
+          "expect": "Teleported to mystcraft:age_60\\."
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={Dimension:\"mystcraft:age_60\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock ~ 250 ~ minecraft:gold_block"
+          ],
+          "expect": "Changed the block"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block ~ 250 ~ minecraft:gold_block"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s in mystcraft:age_61 run forceload add ~ ~"
+          ],
+          "expect": "Marked"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s in mystcraft:age_61 if block ~ 250 ~ minecraft:air"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s in mystcraft:age_61 run forceload remove ~ ~"
+          ],
+          "expect": "Unmarked|unmarked"
+        },
+        {
+          "ctl": [
+            "command",
+            "tpx minecraft:overworld"
+          ],
+          "expect": "Teleported to minecraft:overworld\\."
+        }
+      ],
+      "partial": "Changed, not seen in game. The overworld clock is the control: it must stay near 18000 while the age reads near 6000."
+    },
+    {
+      "name": "age_dimension_provider: the age's spawn is the same after a relog",
+      "level": 5,
+      "for": [
+        "age_dimension_provider"
+      ],
+      "covers": [
+        "each age is its own dimension after a relog"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "myst-create 61"
+          ],
+          "expect": "Created age 61\\."
+        },
+        {
+          "ctl": [
+            "command",
+            "tpx mystcraft:age_61"
+          ],
+          "expect": "Teleported to mystcraft:age_61\\."
+        },
+        {
+          "wait": 60
+        },
+        {
+          "state": "position.0",
+          "save": "x0"
+        },
+        {
+          "state": "position.2",
+          "save": "z0"
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "tpx mystcraft:age_61"
+          ],
+          "expect": "Teleported to mystcraft:age_61\\."
+        },
+        {
+          "wait": 60
+        },
+        {
+          "state": "position.0",
+          "save": "x1",
+          "expect_value": "$x1 == $x0"
+        },
+        {
+          "state": "position.2",
+          "save": "z1",
+          "expect_value": "$z1 == $z0"
+        },
+        {
+          "ctl": [
+            "command",
+            "tpx minecraft:overworld"
+          ],
+          "expect": "Teleported to minecraft:overworld\\."
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "Changed, not seen in game. The search for a spawn is seeded by the age, so a lost record re-derives the same spot and this check cannot tell a saved spawn from a recomputed one; the sunrise skip has no step and no code in hooks (ages.rs:48 sets hide_sunrise only), so it is not claimed here."
+    }
+  ],
+  "not_observable": {
+    "the age skips sunrise when all players sleep": "engine gap (planning/horizon-gaps.md): a sleep moves the overworld's clock, and an age has no clock of its own"
+  }
+}

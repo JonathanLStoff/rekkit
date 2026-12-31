@@ -15,7 +15,7 @@ beads_id: rk-5vi
 blocked_by: ['@industrialcraft-2-3']
 ---
 
-# compact_solars
+# compact_solrust
 
 ## Beads import
 

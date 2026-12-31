@@ -9,7 +9,7 @@ use ::serde::{Deserialize, Serialize};
 use mod_api::*;
 use rekkit_core::side::Direction as Side;
 use rekkit_hooks::page::Page;
-use rekkit_hooks::rf::{RF, RfReceiver, RfStore};
+use rekkit_hooks::rf::{RfReceiver, RfStore};
 use rekkit_hooks::{Entity, Game, Stack, bridge, game, machine};
 use thermal::machine::Redstone;
 use thermal::plate::{self, AIMS, POWERED};
@@ -1338,7 +1338,7 @@ pub fn register(r: &mut dyn Registrar) {
         let item = r.item_key(&id);
         game::remember(&id, item);
         if kind.buffer().0 > 0 {
-            r.block_entity_capability(&RF, &entity, move |_, at| {
+            rekkit_hooks::rf::offer(r, &entity, move |_, at| {
                 Some(Box::new(RfPort { at, kind }))
             });
         }

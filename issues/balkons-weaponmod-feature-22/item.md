@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# balkons_weaponmod: feature packets
+# ferris_weaponry: feature packets
 
 ## Description
 

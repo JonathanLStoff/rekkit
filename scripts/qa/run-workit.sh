@@ -250,10 +250,15 @@ print(old)
 PY
 )"
 
-  echo "=== [$TAG] Stage 3: Custom texturing (permission mods only; auto-downloads rd-flow-64 if GPU capable) & spec cleanup for $new_mod ==="
-  "$PYTHON" "$ROOT/scripts/qa/rd_flow_retexture.py" --mod "$new_mod" --size 64 --auto-install --skip-if-incapable || echo "[$TAG] WARNING: rd_flow_retexture.py returned non-zero for $new_mod; continuing." >&2
+  echo "=== [$TAG] Stage 3: Queue custom texturing (permission mods only; runs in the background) & spec cleanup for $new_mod ==="
   "$PYTHON" "$ROOT/scripts/qa/clean_spec.py" --mod "$new_mod" || true
-  echo "[$TAG] $new_mod is ready for human playtest (run: make playtest)."
+  if ! bash "$ROOT/scripts/qa/native_build.sh" "$new_mod"; then
+    echo "[$TAG] WARNING: $new_mod does not compile: not marked complete, and it stays claimed so make playtest skips it." >&2
+    "$PYTHON" "$ROOT/scripts/mod_claim.py" claim "$done_mod" || true
+    return 1
+  fi
+  "$PYTHON" "$ROOT/scripts/qa/item_assets.py" --mark "$new_mod" || true
+  echo "[$TAG] $new_mod is ported; make playtest picks it up once its textures are ready."
   echo "[$TAG] After playtesting, greenlight it with: make greenlight MOD=$new_mod"
   echo "[$TAG]   - Open-source mods keep upstream textures & skip permission emails."
   echo "[$TAG]   - Permission-required mods already got custom rd-flow-64 textures; greenlight takes new screenshots -> clean standalone repo -> permission email."
@@ -298,6 +303,23 @@ fi
 
 FINISHED_FLAG="$QA_DIR/.workit-finished-mod"
 PENDING_FINISH_FILE="$QA_DIR/workmax-pending-finish.txt"
+
+# Item textures are drawn beside the agents; pending mods (also ones queued on another machine) are picked up here.
+rm -f "$QA_DIR/item-assets.stop"
+"$PYTHON" "$ROOT/scripts/qa/item_assets.py" --watch &
+ASSET_PID=$!
+finish_assets() {
+  local rc=$?
+  if [ "$rc" -eq 130 ]; then
+    kill "$ASSET_PID" 2>/dev/null
+  else
+    touch "$QA_DIR/item-assets.stop"
+    echo "[$TAG] Waiting for item textures to finish..."
+    wait "$ASSET_PID"
+  fi
+}
+trap finish_assets EXIT
+trap 'exit 130' INT TERM
 
 while true; do
   rm -f "$FINISHED_FLAG"

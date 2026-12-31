@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# balkons_weaponmod: creative diamond_spear
+# ferris_weaponry: creative diamond_spear
 
 ## Description
 

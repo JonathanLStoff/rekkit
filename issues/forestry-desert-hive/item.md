@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: DESERT hive genChance and HiveDescription lines 24-26
+# forustry: DESERT hive genChance and HiveDescription lines 24-26
 
 Folded in the outline; need one show for the number.

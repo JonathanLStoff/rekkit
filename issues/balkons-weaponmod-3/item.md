@@ -14,7 +14,7 @@ labels:
 beads_id: rk-vwt
 ---
 
-# balkons_weaponmod
+# ferris_weaponry
 
 ## Beads import
 

@@ -1,0 +1,264 @@
+{
+  "id": "book_inventory",
+  "name": "Book holder (one-book inventory)",
+  "block": "shared holder inside mystcraft:writing_desk, mystcraft:bookbinder and mystcraft:linkmodder; scenarios use mystcraft:linkmodder",
+  "version": "0.10.1.00",
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Book",
+    "slots": [
+      [
+        80,
+        35
+      ]
+    ],
+    "slot_order": "one book slot (index 0): at (80, 35) while no book is held, moves to (21, 21) on the book page once a book is held",
+    "player_inventory": {
+      "origin": [
+        8,
+        84
+      ],
+      "rows": 3,
+      "cols": 9,
+      "hotbar_y": 142
+    }
+  },
+  "gauges": [],
+  "custom_data": {
+    "book": "the held book stack and its title"
+  },
+  "sides": {
+    "insert": "all faces (pipes)",
+    "extract": "all faces (pipes)",
+    "side_slots": 1
+  },
+  "attributes": [
+    "L3: a book placed in the slot is held and the page surface shows it",
+    "L3: the slot refuses anything that is not a book",
+    "L6: a pipe inserts a book into the holder and extracts it again",
+    "L5: the held book is kept when the chunk reloads"
+  ],
+  "scenarios": [
+    {
+      "name": "book holder: a book placed in the slot is held",
+      "level": 3,
+      "for": [
+        "book_inventory"
+      ],
+      "covers": [
+        "a book placed in the slot is held and the page surface shows it"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook 1"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:linkmodder"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "mystcraft:agebook",
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "mystcraft:agebook",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "book holder: a stone block is refused by the slot",
+      "level": 3,
+      "for": [
+        "book_inventory"
+      ],
+      "covers": [
+        "the slot refuses anything that is not a book"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s minecraft:stone 1"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:linkmodder"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:stone",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "book holder: a hopper pushes a book in and takes it out again",
+      "level": 6,
+      "for": [
+        "book_inventory"
+      ],
+      "covers": [
+        "a pipe inserts a book into the holder and extracts it again"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:linkmodder"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Items:[{Slot:0b,id:\"mystcraft:agebook\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "mystcraft:agebook",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "book holder: a held book survives a chunk reload",
+      "level": 5,
+      "for": [
+        "book_inventory"
+      ],
+      "covers": [
+        "the held book is kept when the chunk reloads"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook 1"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:linkmodder"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "mystcraft:agebook",
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "mystcraft:agebook",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

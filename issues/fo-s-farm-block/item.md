@@ -12,7 +12,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# forestry spec slice: farm_block
+# forustry spec slice: farm_block
 
 ## Description
 

@@ -1,0 +1,31 @@
+{
+  "id": "terrain_gen_flat",
+  "name": "Flat Terrain",
+  "version": "0.10.1.00",
+  "symbol": "terrain_gen_flat",
+  "display": "Flat Terrain",
+  "rarity": 0.64,
+  "poem_words": ["Terrain", "Form", "Inhibit", "Motion"],
+  "use": "age terrain: flat layers from bedrock up to the ground, then sea, then air",
+  "attributes": {
+    "layers": "0 bedrock; 1 up to average ground level minus 1 the TERRAIN block; average ground level up to and including sea level the SEA block; above that air",
+    "terrain_block": "TERRAIN block from the modifiers before it (optional); default fill is OPEN (block table)",
+    "sea_block": "SEA block from the modifiers before it (optional); default water when absent",
+    "ground_and_sea_levels": "from the age controller (not read in the spec)",
+    "instability_cost": "100 per block taken, times the block's instability factor"
+  },
+  "scenarios": [
+    {
+      "name": "terrain_gen_flat: an age with this symbol has bedrock at layer 0 and air high above the ground",
+      "level": 3,
+      "for": ["terrain_gen_flat"],
+      "covers": ["layer 0 is bedrock", "everything above sea level is air"],
+      "steps": [
+        {"command": "tp @s 0 200 0"},
+        {"wait": 40},
+        {"expect_block": [0, 0, 0, "minecraft:bedrock"]},
+        {"expect_block": [0, 200, 0, "minecraft:air"]}
+      ]
+    }
+  ]
+}

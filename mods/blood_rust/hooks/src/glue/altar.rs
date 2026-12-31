@@ -13,6 +13,7 @@ use mod_api::*;
 use rekkit_core::fluid::{FluidStack, FluidTank};
 use rekkit_core::inventory::ItemStack as CoreStack;
 use rekkit_hooks::Game;
+use rekkit_hooks::energies::{LIFE_ESSENCE, LifeTank};
 use rekkit_hooks::game::{Stack, seen};
 use rekkit_hooks::{bridge, machine};
 
@@ -342,6 +343,15 @@ pub fn register(r: &mut dyn Registrar) {
     own.filters = vec![vec![LIFE.to_string()]; 2];
     own.faces = std::array::from_fn(|_| vec![0, 1]);
     r.block_fluids(&block, own);
+    r.block_entity_capability(&LIFE_ESSENCE, &entity, |_, at| Some(Box::new(Basin(at))));
+}
+
+struct Basin(BlockSide);
+
+impl LifeTank for Basin {
+    fn fill(&self, host: &mut dyn ServerHost, lp: i32) -> i32 {
+        fill_main(&mut Game::at(host, self.0.level), self.0.pos, lp).unwrap_or(0)
+    }
 }
 
 const INFUSED: [&str; 4] = [

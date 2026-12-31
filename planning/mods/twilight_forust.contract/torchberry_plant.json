@@ -1,0 +1,431 @@
+{
+  "type": "block",
+  "id": "torchberry_plant",
+  "facing": "none",
+  "gui": null,
+  "shape": "cross",
+  "java": "BlockTFPlant meta 13, hangs from the block above (texture 16 + meta)",
+  "faces": {},
+  "scenarios": [
+    {
+      "name": "torchberry_plant places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:torchberry_plant"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:torchberry_plant\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "torchberry_plant emits light 8",
+      "level": 2,
+      "covers": [
+        "light 8"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:torchberry_plant"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:8,max:8}}}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "torchberry plant drops torchberries",
+      "level": 2,
+      "covers": [
+        "drops torchberries"
+      ],
+      "text": "planning/mods/twilight_forust.partA.md drops: meta 13 drops one torchberry item.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "twilight_forust:torchberry_plant"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "twilight_forust:torchberries",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "torchberry stays in a closed dark box after a long wait at night",
+      "level": 2,
+      "covers": [
+        "stays in the dark"
+      ],
+      "area": [
+        12,
+        12
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 4096"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "setblock": [
+            4,
+            2,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "twilight_forust:torchberry_plant"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_blocks": [
+            4,
+            1,
+            0,
+            4,
+            1,
+            0,
+            "twilight_forust:torchberry_plant",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "torchberry goes when the block above is removed",
+      "level": 2,
+      "covers": [
+        "breaks when the block above goes"
+      ],
+      "area": [
+        12,
+        12
+      ],
+      "steps": [
+        {
+          "setblock": [
+            6,
+            2,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            0,
+            "twilight_forust:torchberry_plant"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            6,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            6,
+            1,
+            0,
+            6,
+            1,
+            0,
+            "twilight_forust:torchberry_plant",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "torchberry plant: stays on roots or grass, breaks on stone",
+      "level": 2,
+      "covers": [
+        "needs roots, root strand, grass or dirt above"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:roots"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "twilight_forust:torchberry_plant"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "twilight_forust:roots"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "twilight_forust:torchberry_plant"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "twilight_forust:roots"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "twilight_forust:torchberry_plant"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "twilight_forust:roots"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "twilight_forust:torchberry_plant(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            0,
+            "twilight_forust:torchberry_plant(\\[.*\\])?"
+          ]
+        }
+      ]
+    }
+  ]
+}

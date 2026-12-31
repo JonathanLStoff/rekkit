@@ -18,7 +18,7 @@ epic: redpower-2-3-2
 closed: 2026-11-12
 ---
 
-# rustpower_2: block charging_bench
+# rustpower_2: block charging_rustbench
 
 Differs from the original (attribute, facing, level, texture), for content-author:
 

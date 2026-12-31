@@ -15,9 +15,9 @@ closed: 2026-12-29
 closed_by: conductor
 ---
 
-# balkons_weaponmod: Contracts (B): halberds
+# ferris_weaponry: Contracts (B): halberds
 
-Write balkons_weaponmod.contract_b/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. Write the item's fields (sprite, max_stack, durability, use, held) from the spec too. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. Stab damage from the table (gold as wood). Read it with the attribute or an attack before and after one right-click. Two halberds of one material: switch one, check the other. Done: every outline attribute these ids have as items and features has a scenario at its level.
+Write ferris_weaponry.contract_b/<name>.json for each covered id: every outline attribute with a scenario at its level, expectations from the numbers in the spec, never from a port. Write the item's fields (sprite, max_stack, durability, use, held) from the spec too. Write only the attributes of the outline entry you cover; one scenario may be `for` several of these ids. Stab damage from the table (gold as wood). Read it with the attribute or an attack before and after one right-click. Two halberds of one material: switch one, check the other. Done: every outline attribute these ids have as items and features has a scenario at its level.
 
 Size: ~100k tokens.
 Covers: wooden_halberd, stone_halberd, iron_halberd, diamond_halberd, golden_halberd, halberds

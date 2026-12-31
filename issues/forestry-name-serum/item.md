@@ -7,6 +7,6 @@ priority: normal
 epic: downright-abject-wax
 ---
 
-# forestry: name serum and caterpillar items
+# forustry: name serum and caterpillar items
 
 lang has no item key for SERUM or CATERPILLAR ItemButterflyGE; names are not found.

@@ -1,0 +1,254 @@
+{
+  "id": "rod_pattern",
+  "name": "Rod Pattern",
+  "type": "item",
+  "shape": "item",
+  "sprite": "materials/pattern_rod.png",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "name": "tconstruct:rod_pattern: pattern type rod, material cost 1",
+      "level": 3,
+      "covers": [
+        "pattern type rod, material cost 1"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:part_builder"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with tconstruct:rod_pattern 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:flint 16"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 304
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "tconstruct:rod",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:flint",
+            "==15"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:rod_pattern: outputs rod of the material and takes its cost",
+      "level": 3,
+      "covers": [
+        "each pattern type outputs its part for the material set",
+        "costs per part from the cost table"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:part_builder"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with tconstruct:rod_pattern 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:flint 16"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 304
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_item": [
+            "tconstruct:rod",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:flint",
+            "==15"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* tconstruct:rod[minecraft:custom_data~{tconstruct_material:\"flint\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:rod_pattern: no flint gives no rod",
+      "level": 3,
+      "covers": [
+        "costs per part from the cost table"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:part_builder"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with tconstruct:rod_pattern 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:flint 0"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 304
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* tconstruct:rod"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}
