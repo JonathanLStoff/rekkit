@@ -6,15 +6,15 @@ status: open
 priority: low
 labels:
 - mod
-- mod:thaumcraft_3
+- mod:thaumrust_3
 - needs:rekkit_core
-- path:mods/thaumcraft_3
+- path:mods/thaumrust_3
 - tier:Hard
 - wave:3
 beads_id: rk-umou
 ---
 
-# thaumcraft_3
+# thaumrust_3
 
 rk-hic
 

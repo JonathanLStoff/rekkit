@@ -171,18 +171,49 @@ def discover(content_dir: Path, mod_id: str, namespaces: list[str], block_ids: s
     return out
 
 
-def sure_drops(loot: dict) -> list[str]:
-    """The items a loot table always drops: plain item entries in pools with no conditions."""
+def sure_drops(loot: dict, plain_tool: bool = False) -> list[str]:
+    """The items a loot table always drops: the only entry of a pool that always rolls, with no chance and no count of
+    none. `plain_tool`: a block broken by a tool with no enchantment, so lines for Silk Touch or shears do not count."""
+    def least(n) -> float:
+        if isinstance(n, dict):
+            n = n.get("min", n.get("value", 0))
+        return n if isinstance(n, (int, float)) else 0
+
+    def some(x: dict, one: str, many: str) -> list:
+        """The conditions or modifiers of a table's part, in the old spelling (a list) or the new (one, or a list)."""
+        found = [*x.get(many, [])]
+        new = x.get(one, [])
+        return found + (new if isinstance(new, list) else [new])
+
+    def always(x: dict) -> bool:
+        for c in some(x, "condition", "conditions"):
+            kind = c if isinstance(c, str) else c.get("type", c.get("condition", ""))
+            if kind.endswith("all_of") and all(always({"condition": t}) for t in c.get("terms", [])):
+                continue
+            if not kind.endswith("survives_explosion"):
+                return False
+        return True
+
+    def for_a_tool(x: dict) -> bool:
+        text = json.dumps(some(x, "condition", "conditions"))
+        return "match_tool" in text or "minecraft:tool/" in text
+
     drops = []
     for pool in loot.get("pools", []):
-        if pool.get("conditions") or pool.get("condition"):
+        entries = pool.get("entries", [])
+        if not always(pool) or least(pool.get("rolls", 1)) < 1 or len(entries) != 1:
             continue
-        for entry in pool.get("entries", []):
-            if entry.get("type") == "minecraft:item" and "name" in entry and not (entry.get("conditions") or entry.get("condition")):
-                changes = entry.get("functions") or entry.get("modifier") or []  # the name since 26.1
-                changes = json.dumps(changes)
-                if not re.search(r'random_chance|looting|"min": (0|-)', changes):
-                    drops.append(entry["name"])
+        entry = entries[0]
+        if entry.get("type") == "minecraft:alternatives" and plain_tool and always(entry):
+            entry = next((c for c in entry.get("children", []) if not for_a_tool(c)), {})
+        if entry.get("type") != "minecraft:item" or "name" not in entry or not always(entry):
+            continue
+        functions = [f for f in some(entry, "modifier", "functions") if isinstance(f, dict)]
+        if any("random_chance" in json.dumps(f) for f in functions):
+            continue
+        if any("set_count" in f.get("function", f.get("type", "")) and least(f.get("count", 1)) < 1 for f in functions):
+            continue
+        drops.append(entry["name"])
     return drops
 
 
@@ -319,6 +350,8 @@ def entity_steps(spec: dict, plot_index: int) -> list[dict]:
         for st in part:
             st.update(tag)
         steps += part
+    if steps:  # hostile mobs vanish at once in Peaceful, which the rest of the run keeps
+        steps = [command("11_entity_difficulty", "difficulty easy"), *steps, command("11_entity_difficulty", "difficulty peaceful")]
     return steps
 
 
@@ -911,6 +944,39 @@ def scenario_step(st: dict, at, stand, ctx: dict | None = None) -> list[dict] | 
     return None
 
 
+# Keys whose position a block or the player takes: the patch reaches them (what is only looked at may lie outside).
+REACH_KEYS = ("setblock", "break", "remove", "tp", "interact", "on", "insert")
+
+
+def scenario_reach(sc: dict) -> list[tuple[float, float, float]]:
+    """Every position (relative to the origin) a scenario's steps put a block or the player at, within 64 blocks."""
+    out = []
+    for st in sc.get("steps", []):
+        for key in REACH_KEYS:
+            pos = st.get(key)
+            if isinstance(pos, list) and len(pos) >= 3 and all(isinstance(v, (int, float)) and abs(v) <= 64 for v in pos[:3]):
+                out.append(tuple(pos[:3]))
+        stood = st.get("at") if "summon" in st else None  # what it summons needs a floor
+        if isinstance(stood, list) and len(stood) >= 3 and all(isinstance(v, (int, float)) and abs(v) <= 64 for v in stood[:3]):
+            out.append(tuple(stood[:3]))
+        box = st.get("expect_blocks") or st.get("blocks")
+        if isinstance(box, list) and len(box) >= 6 and all(isinstance(v, (int, float)) and abs(v) <= 64 for v in box[:6]):
+            out += [tuple(box[:3]), tuple(box[3:6])]
+        # A box it fills by command, from a place of its own: `execute positioned {x} {y} {z} run fill ~ ~ ~ ~7 ~ ~7 stone`.
+        words = st.get("ctl")
+        filled = re.search(r"positioned \{x\} \{y\} \{z\} run fill((?: ~-?\d*){6}) ", str(words[-1]) + " ") if words else None
+        if filled:
+            at, far = st.get("at") or [0, 0, 0], [int(v[1:] or 0) for v in filled[1].split()]
+            out += [c for c in (tuple(at[i] + far[i + k] for i in range(3)) for k in (0, 3)) if all(abs(v) <= 64 for v in c)]
+    return out
+
+
+def scenario_low(sc: dict) -> tuple[int, int]:
+    """How far west and north of its origin a scenario's patch begins: 2 blocks, or a block past its furthest step."""
+    reach = scenario_reach(sc)
+    return tuple(max([2] + [1 - math.floor(pos[i]) for pos in reach]) for i in (0, 2))
+
+
 def scenario_area(sc: dict) -> tuple[int, int, int]:
     """The patch a scenario needs, [width, depth, height] (a runway for walk_speed, room for a structure
     or a build)."""
@@ -924,6 +990,8 @@ def scenario_area(sc: dict) -> tuple[int, int, int]:
             ax, ay, az = build.get("at", [0, 0, 0])
             side = max(bw + ax, bd + az) + 7
             w, d, h = max(w, side), max(d, side), max(h, bh + ay + 4)
+    for x, y, z in scenario_reach(sc):  # the floor ends 3 short of the width: a block past the furthest step
+        w, d, h = max(w, math.floor(x) + 4), max(d, math.floor(z) + 4), max(h, math.floor(y) + 3)
     if any("walk_speed" in st for st in sc.get("steps", [])):
         d = max(d, 48)
     if any(st.get("place") == "structure" for st in sc.get("steps", [])):
@@ -958,7 +1026,8 @@ def evaluate(expr, variables: dict):
     if isinstance(expr, (int, float)):
         return expr
     names = {}
-    text = re.sub(r"\$(\w+)", lambda m: names.setdefault(m.group(1), m.group(1)), str(expr)).replace("&&", " and ").replace("||", " or ")
+    # Prefixed, so a value may be saved under a word of Python's ("with").
+    text = re.sub(r"\$(\w+)", lambda m: "v_" + names.setdefault(m.group(1), m.group(1)), str(expr)).replace("&&", " and ").replace("||", " or ")
     for n in names:
         if n not in variables:
             raise KeyError(f"${n} was never saved (an earlier step failed, or no step saves it)")
@@ -970,8 +1039,9 @@ def evaluate(expr, variables: dict):
         if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
             return node.value
         if isinstance(node, ast.Name):
-            if node.id in variables:
-                return variables[node.id]
+            for name in (node.id.removeprefix("v_"), node.id):
+                if name in variables:
+                    return variables[name]
             raise KeyError(f"unknown name {node.id}")
         if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
             return _OPS[type(node.op)](ev(node.left), ev(node.right))
@@ -1040,6 +1110,11 @@ def count_of(reply: dict, item: str) -> float:
         want = set(item[len(base) + 1:-1].split(","))
         shown = [b[3] for b in reply["blocks"] if isinstance(b, list) and len(b) > 3]
         return sum(b.split("[")[0] == base and want <= set(b[len(base) + 1:-1].split(",")) for b in shown)
+    if base == "minecraft:air" and isinstance(reply.get("counts"), dict) and "from" in reply and "to" in reply:
+        box = 1  # `blocks` leaves the air out of its counts
+        for low, high in zip(reply["from"], reply["to"]):
+            box *= abs(high - low) + 1
+        return box - sum(reply["counts"].values())
     maps = [d[base] for d in walk(reply) if isinstance(d, dict) and isinstance(d.get(base), (int, float))]
     if maps:
         return max(maps)
@@ -1281,6 +1356,34 @@ def _click_slot_real(ctl, slot: int, right: bool = False, shift: bool = False) -
     return code, reply
 
 
+def _aims_at(ctl, entity: int) -> bool:
+    ctl("wait", 2)
+    ctl("look-at-entity", entity)
+    ctl("wait", 1)
+    seen = (ctl("state")[1].get("looking_at") or {}).get("entity") or {}
+    return seen.get("id") == entity
+
+
+def _walk_up_to(ctl, entity: int) -> bool:
+    """Puts the player a step and a half from the creature, on their own side first, aiming at it."""
+    me = (ctl("state")[1].get("player") or {}).get("position")
+    for turn in (0, 45, -45, 90, -90, 135, -135, 180):
+        there = next((e for e in walk(ctl("entities", 32)[1]) if isinstance(e, dict) and e.get("id") == entity), {})
+        spot = there.get("position") or there.get("pos")
+        if not spot or not me:
+            return False
+        way = math.atan2(me[2] - spot[2], me[0] - spot[0]) + math.radians(turn)
+        x, y, z = spot[0] + 1.5 * math.cos(way), spot[1], spot[2] + 1.5 * math.sin(way)
+        cells = [ctl("block", math.floor(x), math.floor(y + 0.01) + up, math.floor(z))[1].get("block") for up in (0, 1)]
+        if any(cell not in ("minecraft:air", "minecraft:cave_air", "minecraft:light") for cell in cells):
+            continue
+        ctl("command", f"tp @s {x:.2f} {y:.2f} {z:.2f}")
+        ctl("wait", 4)
+        if _aims_at(ctl, entity):
+            return True
+    return False
+
+
 def run_compound(ctl, step: dict) -> tuple[int, dict]:
     """Run a compound step (several horizon-ctl calls) and reply with {"ok", "value", ...}."""
     cmd, a = step["cmd"], step.get("args", {})
@@ -1390,16 +1493,21 @@ def run_compound(ctl, step: dict) -> tuple[int, dict]:
         if not ent or "id" not in ent:
             return 1, {"error": f"no {a['type']} within {a.get('radius', 8)} blocks", "kind": "unknown"}
         ctl("look-at-entity", ent["id"])
-        ctl("wait", 20)  # the attack cooldown
         if cmd == "c_interact_entity":
+            # The click goes where the player looks: at the creature, not where it stood, nor short of it.
+            if not _aims_at(ctl, ent["id"]) and not _walk_up_to(ctl, ent["id"]):
+                return 1, {"error": f"the player cannot reach the {a['type']} to click it", "kind": "state"}
             # Not ctl's own interact-entity: it clicks, then never answers (vanilla shears on a sheep too).
             code, reply = ctl("mouse", "right", "click")
             ctl("wait", 2)
             return code, reply
+        ctl("wait", 20)  # the attack cooldown
         code, reply = ctl("attack", ent["id"])
+        if "out of reach or hidden" in str(reply.get("error")) and _walk_up_to(ctl, ent["id"]):
+            code, reply = ctl("attack", ent["id"])
         before, after = _number_near(reply, "before"), _number_near(reply, "after")
-        if after is None:
-            after = reply.get("health")  # {"health": 4.0, "health_before": 10.0}
+        if after is None and isinstance(reply.get("health"), (int, float)):  # the reply's own words: health_before, health
+            after = float(reply["health"])
         if before is not None and after is not None:
             reply = {**reply, "value": before - after}
         return code, reply

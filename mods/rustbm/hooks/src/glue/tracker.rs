@@ -177,7 +177,11 @@ pub fn player_tick(host: &mut dyn ServerHost, player: u128) {
         .ok()
         .and_then(|id| game.host.entity(id));
     let Some(entity) = entity else {
+<<<<<<< HEAD
         if owed > 0 || data.contains_key(&NEEDLE.into()) || data.contains_key(&NAME.into()) {
+=======
+        if owed > 0 || data.contains_key(&NEEDLE.into()) {
+>>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
             settle(&mut game, &mut stack, data, left, player);
         }
         return;
@@ -213,9 +217,12 @@ pub fn player_tick(host: &mut dyn ServerHost, player: u128) {
 fn settle(game: &mut Game, stack: &mut ItemStack, mut data: Compound, left: f64, player: u128) {
     machine::set_joules(&mut data, left.max(0.0));
     data.remove(&NEEDLE.into());
+<<<<<<< HEAD
     data.remove(&NAME.into());
+=======
+>>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
     set_pending(player, 0);
-    store(game, stack, data, None);
+    store(game, stack, data, Some(Compound::default()));
 }
 
 fn store(game: &mut Game, stack: &mut ItemStack, data: Compound, lodestone: Option<Compound>) {

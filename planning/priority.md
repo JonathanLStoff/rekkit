@@ -6,9 +6,15 @@ Goal: finish every mod that affects **chunk/world generation, structures, and du
 
 | Priority | Mod | Why it matters |
 |---|---|---|
+<<<<<<< HEAD
 | 1 | rustybiomes_xl | Overworld biomes, custom trees, and terrain generation |
 | 2 | thaumrust_4 | Magical Forest/Eerie/Tainted biomes, 6 crystal shard ores, amber/cinnabar ores, Greatwood/Silverwood trees, aura nodes, obsidian totems, eldritch obelisks, dungeon loot (also required by 6 TC4 add-ons) |
 | 3 | twilight_forust | Full dimension, biomes, structures, towers, and bosses |
+=======
+| 1 | extrabiomes_xl | Overworld biomes, custom trees, and terrain generation |
+| 2 | thaumcraft_4 | Magical Forest/Eerie/Tainted biomes, 6 crystal shard ores, amber/cinnabar ores, Greatwood/Silverwood trees, aura nodes, obsidian totems, eldritch obelisks, dungeon loot (also required by 6 TC4 add-ons) |
+| 3 | twilight_forest | Full dimension, biomes, structures, towers, and bosses |
+>>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 | 3 | mystcraft | Age dimensions, villagers, library structures, and dungeon pages |
 | 4 | tconstruct | Overworld/Nether/gravel ores, slime islands, village smelteries, oreberry bushes, dungeon loot |
 | 5 | thermal_foundation | Core worldgen ores (copper, tin, silver, lead, nickel, platinum) and elemental mobs |
@@ -22,7 +28,11 @@ Goal: finish every mod that affects **chunk/world generation, structures, and du
 | 13 | atomic_science | Uranium ore and radioactive worldgen |
 | 14 | basic_components | Shared Universal Electricity Copper & Tin worldgen ores |
 | 15 | electric_expansion | Silver/Lead/Copper UE ore generation |
+<<<<<<< HEAD
 | 16 | mrfs | Monazit / Forcicium ore generation |
+=======
+| 16 | mffs | Monazit / Forcicium ore generation |
+>>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 | 17 | forbidden_magic | Nether shard worldgen and dungeon loot |
 | 18 | thaumic_horizons | Worldgen pocket/eldritch structures and infused nodes/mobs |
 

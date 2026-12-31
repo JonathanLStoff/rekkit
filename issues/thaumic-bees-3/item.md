@@ -8,7 +8,7 @@ labels:
 - mod
 - mod:thaumic_bees
 - needs:forestry
-- needs:thaumcraft_3
+- needs:thaumrust_3
 - path:mods/thaumic_bees
 - tier:Std
 - wave:3

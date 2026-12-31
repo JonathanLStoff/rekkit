@@ -1,0 +1,1333 @@
+{
+  "id": "arcane_levitator",
+  "java": "BlockLifter (TileLifter)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "top": "thaumcraft/resources/ss_core.png#80",
+    "bottom": "thaumcraft/resources/ss_core.png#80",
+    "side": "thaumcraft/resources/ss_core.png#81"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "a levitator lifts a pig ten blocks and holds it there",
+      "level": 3,
+      "covers": [
+        "lifts creatures above it, at least 10 blocks"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "java": "TileLifter#g: max = 10; e.x += 0.1 while e.x < 0.35, in the box from y+1 to y+1+rangeAbove",
+      "steps": [
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcup\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            4,
+            0,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcground\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcup,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "up"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcground,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "ground"
+        },
+        {
+          "expect_value": "$up - $floor >= 9.5"
+        },
+        {
+          "expect_value": "$up - $floor <= 13"
+        },
+        {
+          "expect_value": "$ground - $floor < 0.5"
+        },
+        {
+          "command": "kill @e[tag=tclev]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "a levitator lifts the player",
+      "level": 3,
+      "covers": [
+        "lifts creatures above it, at least 10 blocks"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "java": "TileLifter#g acts on every lq (Entity) with e.M() (canBePushed), players too",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "on"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "state": "position.1",
+          "save": "up"
+        },
+        {
+          "expect_value": "$up - $on >= 8.5"
+        },
+        {
+          "expect_value": "$up - $on <= 12"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "a levitator lifts a minecart, which can be pushed",
+      "level": 3,
+      "covers": [
+        "lifts creatures above it, at least 10 blocks"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "java": "TileLifter#g: e.M() (canBePushed) is true for carts and boats",
+      "steps": [
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "summon": "minecraft:minecart",
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tccart\"]}"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tccart,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "up"
+        },
+        {
+          "expect_value": "$up - $floor >= 6"
+        },
+        {
+          "command": "kill @e[tag=tclev]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "the first solid cube ends a levitator's column, glass does not",
+      "level": 3,
+      "covers": [
+        "lifts creatures above it, at least 10 blocks"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "java": "TileLifter#g: rangeAbove grows while !world.s(...) (isBlockNormalCube)",
+      "steps": [
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            5,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            5,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcunder\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            6,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcstone\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            5,
+            6,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcglass\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcunder,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "under"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcstone,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "stone"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcglass,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "glass"
+        },
+        {
+          "expect_value": "$under - $floor > 2"
+        },
+        {
+          "expect_value": "$under - $floor < 4.5"
+        },
+        {
+          "expect_value": "abs($stone - $floor - 6) < 0.3"
+        },
+        {
+          "expect_value": "$glass - $floor >= 9.5"
+        },
+        {
+          "command": "kill @e[tag=tclev]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "a creature falling below a levitator is slowed, not held",
+      "level": 3,
+      "covers": [
+        "slows creatures falling below it"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "java": "TileLifter#g: e.x *= 0.9 while e.x < 0. At gravity 0.01 a free pig falls 8 blocks in about 47 ticks, a slowed one in about 104",
+      "steps": [
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            10,
+            0,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            8,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcslow\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0},{id:\"minecraft:gravity\",base:0.01}]}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            4,
+            8,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcfree\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0},{id:\"minecraft:gravity\",base:0.01}]}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcfree,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "free"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcslow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "slow"
+        },
+        {
+          "expect_value": "$free - $floor < 0.5"
+        },
+        {
+          "expect_value": "$slow - $floor > 1"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcslow,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "landed"
+        },
+        {
+          "expect_value": "$landed - $floor < 0.5"
+        },
+        {
+          "command": "kill @e[tag=tclev]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "no fall damage above a levitator",
+      "level": 3,
+      "covers": [
+        "creatures take no fall damage in its column"
+      ],
+      "area": [
+        8,
+        6,
+        30
+      ],
+      "java": "TileLifter#g: e.S (fallDistance) = 0 in the upper box",
+      "steps": [
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            20,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcsafe\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            4,
+            20,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tchurt\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcsafe,limit=1]",
+            "path": "Health"
+          },
+          "save": "safe"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tchurt,limit=1]",
+            "path": "Health"
+          },
+          "save": "hurt"
+        },
+        {
+          "expect_value": "$safe == 100"
+        },
+        {
+          "expect_value": "$hurt <= 90"
+        },
+        {
+          "command": "kill @e[tag=tclev]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "no fall damage below a levitator, unless it is powered",
+      "level": 3,
+      "covers": [
+        "creatures take no fall damage in its column",
+        "redstone turns it off"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "java": "TileLifter#g: e.S = 0 in the lower box, only when !gettingPower()",
+      "steps": [
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            10,
+            0,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            10,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            10,
+            0,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            8,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcsafe\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            8,
+            3
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tchurt\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            5,
+            8,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcoff\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcsafe,limit=1]",
+            "path": "Health"
+          },
+          "save": "safe"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tchurt,limit=1]",
+            "path": "Health"
+          },
+          "save": "hurt"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcoff,limit=1]",
+            "path": "Health"
+          },
+          "save": "off"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcsafe,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y"
+        },
+        {
+          "expect_value": "$y - $floor < 0.5"
+        },
+        {
+          "expect_value": "$safe == 100"
+        },
+        {
+          "expect_value": "$hurt <= 97"
+        },
+        {
+          "expect_value": "$off <= 97"
+        },
+        {
+          "command": "kill @e[tag=tclev]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "each levitator stacked below adds ten blocks upward, a powered one none",
+      "level": 4,
+      "covers": [
+        "stacked levitators reach 10 blocks further each",
+        "redstone turns it off"
+      ],
+      "area": [
+        8,
+        6,
+        30
+      ],
+      "java": "TileLifter#g: max += 10 per unpowered levitator below; BlockLifter#a -> updateLifterStack when the power changes",
+      "steps": [
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            2,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcup\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcup,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "two"
+        },
+        {
+          "expect_value": "$two - $floor >= 20.5"
+        },
+        {
+          "expect_value": "$two - $floor <= 25"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcup,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "one"
+        },
+        {
+          "expect_value": "$one - $floor >= 10.5"
+        },
+        {
+          "expect_value": "$one - $floor <= 14.5"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcup,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "again"
+        },
+        {
+          "expect_value": "$again - $floor >= 20.5"
+        },
+        {
+          "command": "kill @e[tag=tclev]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "each levitator stacked above adds ten blocks downward",
+      "level": 4,
+      "covers": [
+        "stacked levitators reach 10 blocks further each"
+      ],
+      "area": [
+        8,
+        6,
+        30
+      ],
+      "java": "TileLifter#g: var4 += 10 per unpowered levitator above; one alone reaches 10, which leaves a fall of about 10",
+      "steps": [
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            20,
+            0,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            21,
+            0,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            20,
+            0,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            18,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tctwo\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            5,
+            18,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcone\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tctwo,limit=1]",
+            "path": "Health"
+          },
+          "save": "two"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcone,limit=1]",
+            "path": "Health"
+          },
+          "save": "one"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tctwo,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y"
+        },
+        {
+          "expect_value": "$y - $floor < 0.5"
+        },
+        {
+          "expect_value": "$two == 100"
+        },
+        {
+          "expect_value": "$one <= 97"
+        },
+        {
+          "command": "kill @e[tag=tclev]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "redstone turns a levitator off and on again, also after a reload",
+      "level": 4,
+      "covers": [
+        "redstone turns it off"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "java": "TileLifter#g: !gettingPower() (world.B, any neighbour's power); nothing is saved, so a reload works the ranges out again",
+      "steps": [
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcup\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcup,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "on"
+        },
+        {
+          "expect_value": "$on - $floor >= 9.5"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcup,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "off"
+        },
+        {
+          "expect_value": "abs($off - $floor - 1) < 0.3"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcup,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "back"
+        },
+        {
+          "expect_value": "$back - $floor >= 9.5"
+        },
+        {
+          "command": "kill @e[tag=tclev]"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcnew\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcnew,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "kept"
+        },
+        {
+          "expect_value": "$kept - $floor >= 9.5"
+        },
+        {
+          "command": "kill @e[tag=tclev]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "a levitator lifts a pig but not a dropped item",
+      "level": 3,
+      "covers": [
+        "does not lift dropped items"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "java": "TileLifter#g: if (e.M()), false for an item",
+      "steps": [
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            5,
+            1,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcup\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcitem\"],Item:{id:\"minecraft:stone\",count:1},PickupDelay:32767s,Motion:[0.0,0.0,0.0]}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcup,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "up"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcitem,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "item"
+        },
+        {
+          "expect_value": "$up - $floor >= 9.5"
+        },
+        {
+          "expect_value": "abs($item - $floor - 1) < 0.3"
+        },
+        {
+          "command": "kill @e[tag=tclev]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "five pigs held in the column cost one vis every 21 ticks",
+      "level": 4,
+      "covers": [
+        "spends the node's vis as it lifts"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "java": "TileLifter#g: cost++ per creature and tick, cost > 100 takes 1 from the closest node; the answer is not read, so it lifts without vis",
+      "steps": [
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            2,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~2 ~4"
+        },
+        {
+          "command": "thaumrust_3 node add ~ ~2 ~4 100 100 normal"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~2 ~4",
+          "save": "idle"
+        },
+        {
+          "expect_value": "$idle == 100"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            1,
+            2
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcpig0\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            1,
+            2
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcpig1\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            1,
+            2
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcpig2\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            1,
+            2
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcpig3\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            1,
+            2
+          ],
+          "nbt": "{Tags:[\"tclev\",\"tcpig4\"],Health:100.0f,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:100.0}]}"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~2 ~4",
+          "save": "start"
+        },
+        {
+          "wait": 420
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~2 ~4",
+          "save": "end"
+        },
+        {
+          "expect_value": "$start - $end >= 15"
+        },
+        {
+          "expect_value": "$start - $end <= 28"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~2 ~4",
+          "save": "off"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~2 ~4",
+          "save": "still"
+        },
+        {
+          "expect_value": "$still == $off"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~2 ~4"
+        },
+        {
+          "command": "kill @e[tag=tcpig1]"
+        },
+        {
+          "command": "kill @e[tag=tcpig2]"
+        },
+        {
+          "command": "kill @e[tag=tcpig3]"
+        },
+        {
+          "command": "kill @e[tag=tcpig4]"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 250
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcpig0,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "up"
+        },
+        {
+          "expect_value": "$up - $floor >= 9.5"
+        },
+        {
+          "command": "kill @e[tag=tclev]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    }
+  ]
+}

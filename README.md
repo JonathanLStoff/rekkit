@@ -37,17 +37,17 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 | Power Conrustors | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Rusty Nether Ores | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Wireless Ruststone | ✅ | ✅ | ❌ | ✅ | ❌ |
-| ThaumRust 3 | ❌ | ❌ | ❌ | ❌ | ❌ |
+| ThaumRust 3 | ✅ | ✅ | ❌ | ❌ | ❌ |
 | ThaumRust 4 | ❌ | ✅ | ✅ | ❌ | ❌ |
 | Twilight Forust | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Mystic Rust | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Portal Rust | ❌ | ❌ | ❌ | ❌ | ❌ |
-| GravRust Gun | ✅ | ✅ | ❌ | ✅ | ❌ |
+| GravRust Gun | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Ferris Carts 2 | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Modular RustSuits | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Rustorization | ❌ | ❌ | ❌ | ❌ | ❌ |
 | XyRust | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Oxidized Shards | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Oxidized Shards | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Ferris Bees | ❌ | ❌ | ❌ | ❌ | ❌ |
 | RustyBiomes XL | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Rustitation Suite | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -60,7 +60,7 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 | Inrustrial Nuclear Control | ✅ | ✅ | ❌ | ❌ | ❌ |
 | MRFS (Modular Rust Forcefield) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | FerrisPeripherals | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Oxidized Pressure Plates | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Oxidized Pressure Plates | ✅ | ❌ | ❌ | ❌ | ❌ |
 | OmniRust | ❌ | ❌ | ❌ | ❌ | ❌ |
 | ThaumRust Bees | ❌ | ❌ | ❌ | ❌ | ❌ |
 | RustTubes | ✅ | ✅ | ❌ | ✅ | ❌ |

@@ -83,6 +83,8 @@ Each of these let a fault past a mod whose checks all passed. `scripts/contract_
 | a screen drawn from a picture nobody made | the alchemical furnace opened as a plain grey box | `no picture` |
 | a check that is true before anything happens | "redstone adds the redstone modifier" looked for "redstone", the item its own setblock had put in | `already true` |
 | a button nobody pressed | every pattern button of the stencil table was drawn and none could be clicked; the test never opened the screen | `never pressed` |
+| a look the block can never have | 50 blocks had models for turned, open or lit, and no such state: they never turned, and the code setting it failed in silence | `no such state` |
+| a drop file the game skips | nine ore and crate drop files had a number range the game cannot read, so those blocks dropped nothing | `no drops` |
 | a run that played nothing | a drawn run of scenarios that need no screen skipped them all with a warning | `run_part.py` fails: "nothing played" |
 | contents never saved and loaded | a machine empty after the world is reopened | `never reloaded`: a block with a screen, energy or a tank needs a `reload_chunk` scenario |
 | no way to get it | items only the creative tab gives | `no way to get it`, or `"creative_only": why` in the contract. An item the mod's code names is not reported |

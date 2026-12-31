@@ -494,8 +494,8 @@ make qa-suite MOD=<id> BINS=<dir> [PREFIX=suite] [JOBS=3]
                       Run the full 12-part headless scenario suite once per batch (logs in tmp/qa/)
 make rename-mod MOD=<id>
                       Suggest a Rust-themed name (e.g. RustPower 2) and perform full mod/folder/namespace rename
-make greenlight MOD=<id> [SEND=1]
-                      Post-human-test flow: greenlight -> art check (permission mods only) -> new screenshots -> clean repo & release -> permission email (permission mods only)
+make greenlight MOD=<id> [SEND=1] [THEME=auto|oxidized|arcane|grove|clockwork|aperture|hellforge|parchment|cyber]
+                      Post-human-test flow: greenlight -> rd-flow-64 (permission mods only) -> new screenshots -> clean repo & release -> permission email (permission mods only)
 make assets-inf [MOD=<id>] [ASSETS_PASSES=0] [DRY_RUN=1]
                       Continuous Claude loop replacing copied original textures/sounds with procedural mods/<id>/art/ assets
 make assets-agy-inf [MOD=<id>] [ASSETS_PASSES=0] [DRY_RUN=1]
@@ -625,8 +625,9 @@ rename-mod:
 	@$(PYTHON) scripts/rename_mod.py "$(MOD)" $(ARGS)
 
 greenlight:
-	$(if $(MOD),,$(error Usage: make greenlight MOD=<id> [SEND=1]))
+	$(if $(MOD),,$(error Usage: make greenlight MOD=<id> [SEND=1] [THEME=auto|oxidized|arcane|grove|clockwork|aperture|hellforge|parchment|cyber]))
 	@$(PYTHON) scripts/greenlight_mod.py "$(MOD)" \
+		$(if $(THEME),--theme "$(THEME)",) \
 		$(if $(filter 1 true yes,$(SEND)),--send-permission,) \
 		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,) $(ARGS)
 

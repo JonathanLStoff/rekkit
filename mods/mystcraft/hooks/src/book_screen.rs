@@ -165,7 +165,9 @@ pub fn client_tick(host: &mut dyn ClientHost) {
         && let Some(to_server) = TO_SERVER.get()
         && to_server.send(host, &Travel { asked: true }).is_err()
     {
-        log::warn!("mystcraft: book travel refused: the travel request could not be sent to the server");
+        log::warn!(
+            "mystcraft: book travel refused: the travel request could not be sent to the server"
+        );
     }
     let rows = WHEEL.swap(0, Ordering::Relaxed);
     if rows != 0

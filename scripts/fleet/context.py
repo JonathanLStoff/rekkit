@@ -27,10 +27,17 @@ ALIASES = {
     "inrustrialcraft_2": ["^ic2(?!nuclear)", "industrialcraft"], "ic2_nuclear_control": ["nuclearcontrol"],
     "equivalent_rust_2": ["^ee2"], "equivalent_exchange_3": ["^ee3"], "gravitation_suite": ["gravisuite"],
     "wireless_redstone_cbe": ["wrcbe", "wirelessredstone"], "oxidized_pressure_plates": ["obsidiplates"],
+<<<<<<< HEAD
     "xenos_reliquary": ["xreliquary"], "applied_energistics": ["appeng"], "ferris_weaponry": ["weaponmod"],
     "dimensional_anchors": ["dimanchor", "dimensionalanchor"], "oxidized_chests": ["ironchest"],
     "compact_solrust": ["compactsolar"], "mrfs": ["mrfs", "modularforcefield"], "steves_carts_2": ["stevescarts"],
     "thaumcraft_3": ["thaumcraft"], "rustybiomes_xl": ["extrabiomes"], "charge_pads": ["chargepad"],
+=======
+    "xenos_reliquary": ["xreliquary"], "applied_energistics": ["appeng"], "balkons_weaponmod": ["weaponmod"],
+    "dimensional_anchors": ["dimanchor", "dimensionalanchor"], "iron_chests": ["ironchest"],
+    "compact_solars": ["compactsolar"], "mffs": ["mffs", "modularforcefield"], "steves_carts_2": ["stevescarts"],
+    "thaumrust_3": ["thaumcraft"], "extrabiomes_xl": ["extrabiomes"], "charge_pads": ["chargepad"],
+>>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
     "rusty_nether_ores": ["netherores"], "oxidized_shards": ["soulshards"], "misc_peripherals": ["miscperipherals"],
     "icbm": ["^icbm", "ueicbm"], "rustbm": ["^icbm", "ueicbm"],
     "atomic_science": ["atomicscience", "atomic"], "atomic_rust": ["atomicscience", "atomic"],

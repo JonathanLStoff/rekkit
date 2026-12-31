@@ -23,6 +23,7 @@ pub struct Flight {
     pub critical: bool,
     pub burning: bool,
     pub stuck: Option<u32>,
+    pub prev: Option<[f64; 3]>,
 }
 
 impl Flight {
@@ -49,6 +50,12 @@ impl Flight {
             "stuck".into(),
             Tag::Int(self.stuck.map_or(-1, |t| t as i32)),
         );
+        if let Some(prev) = self.prev {
+            saved.insert(
+                "prev".into(),
+                Tag::List(prev.iter().map(|v| Tag::Double(v.to_bits())).collect()),
+            );
+        }
         saved
     }
 
@@ -66,6 +73,19 @@ impl Flight {
             _ => None,
         };
         let stuck = int("stuck")?;
+        let prev = match saved.get(&"prev".into()) {
+            Some(Tag::List(values)) => {
+                let bits: Vec<u64> = values
+                    .iter()
+                    .filter_map(|tag| match tag {
+                        Tag::Double(bits) => Some(*bits),
+                        _ => None,
+                    })
+                    .collect();
+                <[u64; 3]>::try_from(bits).ok().map(|b| b.map(f64::from_bits))
+            }
+            _ => None,
+        };
         Some(Self {
             ammo,
             shooter,
@@ -75,6 +95,7 @@ impl Flight {
             critical: int("critical").is_some_and(|value| value != 0),
             burning: int("burning").is_some_and(|value| value != 0),
             stuck: u32::try_from(stuck).ok(),
+            prev,
         })
     }
 }
@@ -84,8 +105,9 @@ pub fn launch(
     level: LevelRef,
     pos: [f64; 3],
     vel: [f64; 3],
-    flight: Flight,
+    mut flight: Flight,
 ) -> Option<EntityRef> {
+    flight.prev = Some(pos);
     let mut spawn = EntitySpawn::new(SpawnBody::General);
     spawn.velocity = vel;
     let Some(entity) = level.spawn_entity(host, ENTITY, pos, &spawn) else {
@@ -289,8 +311,9 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
     let Some(vel) = entity.velocity(host) else {
         return;
     };
-    let next = [0, 1, 2].map(|axis| pos[axis] + vel[axis]);
-    if let Some(target) = hit_target(&*host, level, entity, flight.shooter, pos, next) {
+    let from = flight.prev.unwrap_or(pos);
+    flight.prev = Some(pos);
+    if let Some(target) = hit_target(&*host, level, entity, flight.shooter, from, pos) {
         let cause = if flight.thrown {
             "minecraft:thrown"
         } else {
@@ -421,6 +444,7 @@ impl ItemPart for Thrown {
             critical: false,
             burning: false,
             stuck: None,
+            prev: None,
         };
         if launch(game.host, game.level, sight[0], vel, flight).is_none() {
             return;
@@ -486,5 +510,6 @@ pub fn arrow_flight(ammo: &Compound, shooter: Option<u128>, damage: f32) -> Flig
         critical: false,
         burning: false,
         stuck: None,
+        prev: None,
     }
 }

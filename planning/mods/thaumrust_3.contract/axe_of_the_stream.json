@@ -1,0 +1,1922 @@
+{
+  "id": "axe_of_the_stream",
+  "name": "Axe of the Stream",
+  "java": "ItemElementalAxe",
+  "sprite": "thaumcraft/resources/ss_core.png#195",
+  "max_stack": 1,
+  "durability": 1500,
+  "held": {
+    "minecraft:attack_damage": 6
+  },
+  "use": "right-click a log (not sneaking): the farthest connected log breaks instead and flies to the player, for 2 and 1 wear in turn; the log is not stripped",
+  "notes": "toolMatElemental: harvest level 3, 1500 uses, speed 10, damage +3, enchantability 18 (ThaumcraftApi:23); rare. The left-click scenario holds the button about one log's time; if a slow machine breaks a second log the counts still have to agree.",
+  "scenarios": [
+    {
+      "name": "axe_of_the_stream: chopping the foot of a trunk takes its far, diagonal end first",
+      "level": 2,
+      "covers": [
+        "breaks the farthest connected log instead of the one struck"
+      ],
+      "java": "ItemElementalAxe#onBlockStartBreak:70-84 (1 wear), #breakFurthestBlock:86-129, #findBlocks:131-147 (26 ways)",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            3,
+            1,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:axe_of_the_stream[damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 9
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "oak_log"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            3,
+            1,
+            "air"
+          ]
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            0,
+            1,
+            3,
+            1,
+            "minecraft:oak_log"
+          ],
+          "save": "left"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$left >= 1"
+        },
+        {
+          "expect_value": "$left <= 3"
+        },
+        {
+          "expect_value": "$d - 100 == 4 - $left"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ],
+      "for": [
+        "axe_of_the_stream"
+      ]
+    },
+    {
+      "name": "axe_of_the_stream: two right-clicks pull off the two farthest logs for 3 wear",
+      "level": 2,
+      "covers": [
+        "right-click pulls a log off the tree"
+      ],
+      "java": "ItemElementalAxe#a:52-68 (2 or 1 wear in turn: 3 for any two)",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            3,
+            1,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:axe_of_the_stream[damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:axe_of_the_stream[damage=100]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            3,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            3,
+            1,
+            "minecraft:oak_log",
+            "==3"
+          ]
+        },
+        {
+          "use": "thaumrust_3:axe_of_the_stream[damage=100]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "air"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            3,
+            1,
+            "minecraft:oak_log",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d == 103"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ],
+      "for": [
+        "axe_of_the_stream"
+      ]
+    },
+    {
+      "name": "axe_of_the_stream: the log broken 8 blocks away comes to the player, who stands still",
+      "level": 2,
+      "area": [
+        3,
+        10
+      ],
+      "covers": [
+        "its drops fly to the player"
+      ],
+      "java": "ItemElementalAxe#breakFurthestBlock:122-127 (EntityFollowingItem to the player)",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            5,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            6,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            7,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:axe_of_the_stream[damage=100]"
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_log",
+            "==0"
+          ]
+        },
+        {
+          "use": "thaumrust_3:axe_of_the_stream[damage=100]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            7,
+            "air"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_log",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            7,
+            "minecraft:oak_log",
+            "==7"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ],
+      "for": [
+        "axe_of_the_stream"
+      ]
+    },
+    {
+      "name": "axe_of_the_stream: sneaking it breaks the log struck and no other",
+      "level": 2,
+      "covers": [
+        "chops normally while sneaking"
+      ],
+      "java": "ItemElementalAxe#onBlockStartBreak:73, 81-82",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            3,
+            1,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:axe_of_the_stream[damage=100]"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            3,
+            1,
+            "oak_log"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            3,
+            1,
+            "minecraft:oak_log",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d == 101"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ],
+      "for": [
+        "axe_of_the_stream"
+      ]
+    },
+    {
+      "name": "axe_of_the_stream: one thaumium ingot mends 375 of 1500 on an anvil, an iron ingot nothing",
+      "for": [
+        "axe_of_the_stream",
+        "thaumium_ingot"
+      ],
+      "level": 2,
+      "covers": [
+        "is repaired with thaumium ingots on an anvil"
+      ],
+      "java": "ItemElementalAxe#a(ur,ur) (getIsRepairable: itemResource meta 2); a quarter of the 1500 uses an ingot: 1000 - 375 = 625",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "give": "thaumrust_3:axe_of_the_stream[damage=1000]"
+        },
+        {
+          "give": "minecraft:iron_ingot"
+        },
+        {
+          "give": "thaumrust_3:thaumium_ingot"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            650,
+            "thaumrust_3:axe_of_the_stream",
+            "==0"
+          ]
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 2,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            650,
+            "thaumrust_3:axe_of_the_stream",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 650,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:axe_of_the_stream",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_ingot",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "damage\\D+625\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "axe_of_the_stream: Repair I mends 1 for 1 vis every 40 ticks, Repair II every 20, without it or without vis nothing",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "java": "EventHandler#doRepair:194-211 (every 60 - 20 x level ticks), ItemElementalAxe#doRepair (decreaseClosestAura 1, then 1 wear back; nothing in creative, so survival)",
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "hold": "thaumrust_3:axe_of_the_stream[damage=100,enchantments={\"thaumrust_3:repair\":1}]"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "dry",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$dry == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 160 160 normal"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "a0",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ],
+          "save": "v0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "a1",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ],
+          "save": "v1"
+        },
+        {
+          "expect_value": "$a0 - $a1 >= 4"
+        },
+        {
+          "expect_value": "$a0 - $a1 <= 7"
+        },
+        {
+          "expect_value": "abs(($a0 - $a1) - ($v0 - $v1)) <= 2"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:axe_of_the_stream[damage=100,enchantments={\"thaumrust_3:repair\":2}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ],
+          "save": "w0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ],
+          "save": "w1"
+        },
+        {
+          "expect_value": "$b0 - $b1 >= 9"
+        },
+        {
+          "expect_value": "$b0 - $b1 <= 13"
+        },
+        {
+          "expect_value": "abs(($b0 - $b1) - ($w0 - $w1)) <= 2"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:axe_of_the_stream[damage=100]"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "plain",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$plain == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "axe_of_the_stream: mining the foot of a tower takes logs from its top, 1 wear and 1 log to the player each [b]",
+      "level": 2,
+      "covers": [
+        "breaks the farthest connected log instead of the one struck",
+        "its drops fly to the player"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:axe_of_the_stream[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "break": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "blocks": [
+            -3,
+            0,
+            0,
+            3,
+            8,
+            5,
+            "minecraft:oak_log"
+          ],
+          "save": "left"
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2,
+            "minecraft:oak_log"
+          ],
+          "save": "struck"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            4,
+            2
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_value": "max($struck, 1 - $left) >= 1"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w - 100 == 5 - $left"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"minecraft:oak_log\"}].count"
+          },
+          "save": "got"
+        },
+        {
+          "expect_value": "$got == 5 - $left"
+        }
+      ]
+    },
+    {
+      "name": "axe_of_the_stream: two right-clicks pull the two farthest logs, 3 wear together, the clicked log stays [b]",
+      "level": 2,
+      "covers": [
+        "right-click pulls a log off the tree",
+        "its drops fly to the player"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:axe_of_the_stream[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use": "thaumrust_3:axe_of_the_stream",
+          "on": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "blocks": [
+            -3,
+            0,
+            0,
+            3,
+            8,
+            5,
+            "minecraft:oak_log"
+          ],
+          "save": "one"
+        },
+        {
+          "expect_value": "$one == 4"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            4,
+            2
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_log",
+            "==1"
+          ]
+        },
+        {
+          "use": "thaumrust_3:axe_of_the_stream",
+          "on": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "blocks": [
+            -3,
+            0,
+            0,
+            3,
+            8,
+            5,
+            "minecraft:oak_log"
+          ],
+          "save": "two"
+        },
+        {
+          "expect_value": "$two == 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:oak_log"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            2
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_log",
+            "==2"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 103"
+        }
+      ]
+    },
+    {
+      "name": "axe_of_the_stream: follows logs corner to corner, not another kind of log nor one beyond a gap [b]",
+      "level": 2,
+      "covers": [
+        "right-click pulls a log off the tree"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            4,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            3,
+            4,
+            "thaumrust_3:greatwood_log"
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            0,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:axe_of_the_stream[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use": "thaumrust_3:axe_of_the_stream",
+          "on": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            2,
+            2,
+            4
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:oak_log"
+          ],
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thaumrust_3:greatwood_log"
+          ],
+          "at": [
+            2,
+            3,
+            4
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:oak_log"
+          ],
+          "at": [
+            -3,
+            0,
+            2
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:oak_log"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "axe_of_the_stream: sneaking breaks the struck log alone, and its drop stays where it fell [b]",
+      "level": 2,
+      "covers": [
+        "chops normally while sneaking"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:axe_of_the_stream[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -4
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "blocks": [
+            -3,
+            0,
+            0,
+            3,
+            8,
+            5,
+            "minecraft:oak_log"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$left == 4"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 101"
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_log",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "axe_of_the_stream: a thaumium ingot on an anvil gives back a quarter of 1500 uses, an iron ingot nothing [b]",
+      "level": 2,
+      "covers": [
+        "is repaired with thaumium ingots on an anvil"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "experience add @s 30 levels"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with thaumrust_3:axe_of_the_stream[damage=1000]"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:iron_ingot 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 650,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:axe_of_the_stream\"}].components.\"minecraft:damage\""
+          },
+          "save": "iron"
+        },
+        {
+          "expect_value": "$iron == 1000"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with thaumrust_3:axe_of_the_stream[damage=1000]"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with thaumrust_3:thaumium_ingot 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 650,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:axe_of_the_stream\"}].components.\"minecraft:damage\""
+          },
+          "save": "thaumium"
+        },
+        {
+          "expect_value": "$thaumium == 625"
+        }
+      ]
+    },
+    {
+      "name": "axe_of_the_stream: Repair II mends 1 wear every 20 ticks and Repair I every 40, beside a node [b]",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:axe_of_the_stream[enchantments={\"thaumrust_3:repair\":2},damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "a2"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "b2"
+        },
+        {
+          "expect_value": "$a2 - $b2 >= 9"
+        },
+        {
+          "expect_value": "$a2 - $b2 <= 13"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:axe_of_the_stream[enchantments={\"thaumrust_3:repair\":1},damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "a1"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "b1"
+        },
+        {
+          "expect_value": "$a1 - $b1 >= 4"
+        },
+        {
+          "expect_value": "$a1 - $b1 <= 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "axe_of_the_stream: Repair does nothing without a node and stops when a node's 2 vis are spent; without Repair a node mends nothing [b]",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:axe_of_the_stream[enchantments={\"thaumrust_3:repair\":2},damage=100]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "none"
+        },
+        {
+          "expect_value": "$none == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 2 16"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "two"
+        },
+        {
+          "expect_value": "$two <= 98"
+        },
+        {
+          "expect_value": "$two >= 95"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:axe_of_the_stream[damage=100]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "plain"
+        },
+        {
+          "expect_value": "$plain == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "right-click a log, not sneaking: the farthest connected log of its kind comes off and flies to the player, for 2 then 1 wear in turn"
+    }
+  }
+}

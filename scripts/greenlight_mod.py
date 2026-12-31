@@ -4,7 +4,7 @@
 Exact sequence after you finish human playtesting a mod:
   Permission-required (non-open) mods:
     1. Greenlight (rename if needed + stamp human_approved=true)
-    2. Refuse art no script of the mod drew (look_checks.art) + clean spec
+    2. Retexture with 3-theme rd-flow-64 (tech=oxidized, magic=arcane, nature=grove) + clean spec
     3. Capture fresh screenshots with the updated assets and new Rust name
     4. Create/update clean standalone GitHub repository and playable .hmod release
     5. Draft (or --send-permission to send) the permission email to the original author
@@ -33,7 +33,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import look_checks  # noqa: E402
 import mod_license  # noqa: E402
 
 
@@ -89,6 +88,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("mod_id", help="Mod folder/ID under mods/ (original or renamed)")
     ap.add_argument("--owner", default="JonathanLStoff", help="GitHub owner for standalone repo")
+    ap.add_argument("--theme", default="auto", choices=("auto", "oxidized", "arcane", "grove", "clockwork", "aperture", "hellforge", "parchment", "cyber"), help="Override rd-flow-64 theme (permission-required mods only)")
+    ap.add_argument("--skip-retexture", action="store_true", help="Skip rd-flow-64 even on permission-required mods (e.g. if already retextured)")
     ap.add_argument("--skip-screenshots", action="store_true", help="Skip capturing new screenshots (reuse existing mods/<id>/screenshots/)")
     ap.add_argument("--send-permission", action="store_true", help="Send the permission email immediately (permission-required mods only; default drafts only)")
     ap.add_argument("--dry-run", action="store_true", help="Preview greenlight plan without writing, pushing, or emailing")
@@ -113,7 +114,7 @@ def main() -> int:
             rel = json.loads(rel_path.read_text(encoding="utf-8")) if rel_path.is_file() else {}
 
     oss = mod_license.is_open_source(mod_id)
-    track = "OPEN-SOURCE (upstream textures, no permission email)" if oss else "PERMISSION-REQUIRED (own drawn art -> new screenshots -> clean repo -> permission email)"
+    track = "OPEN-SOURCE (upstream textures, no permission email)" if oss else "PERMISSION-REQUIRED (rd-flow-64 art -> new screenshots -> clean repo -> permission email)"
     print(f"=== [greenlight] {mod_id} :: {track} ===", flush=True)
 
     # Stamp human_approved = true (Greenlight)
@@ -126,17 +127,19 @@ def main() -> int:
         rel_path.write_text(json.dumps(rel, indent=2) + "\n", encoding="utf-8")
         print(f"[greenlight] Stamped human_approved=true on mods/{mod_id}/rekkit-release.json", flush=True)
 
-    # 2. Assets: permission-required mods must carry art drawn by their own script; open-source mods keep the upstream textures
+    # 2. Assets: ONLY retexture permission-required mods; NEVER retexture open-source mods
     if oss:
         print(f"[greenlight] Open-source mod ({mod_license.upstream_info(mod_id)['license']}): keeping upstream textures untouched.", flush=True)
+    elif args.skip_retexture:
+        print(f"[greenlight] Skipping rd-flow-64 retexture (--skip-retexture).", flush=True)
     else:
-        faults = [why for _, _, _, why in look_checks.art(mod_id)]
-        if faults:
-            print("[greenlight] STOP, the art is not ready:\n  " + "\n  ".join(faults), flush=True)
-            return 1
         if args.dry_run:
-            print(f"[DRY RUN] Art is the mod's own. Would run clean_spec.py --mod {mod_id}")
+            print(f"[DRY RUN] Would run rd_flow_retexture.py --mod {mod_id} --size 64 --theme {args.theme} and clean_spec.py")
         else:
+            run_step(
+                [sys.executable, str(ROOT / "scripts" / "qa" / "rd_flow_retexture.py"), "--mod", mod_id, "--size", "64", "--theme", args.theme],
+                f"Generate original 64x64 textures ({args.theme}) for {mod_id}",
+            )
             run_step(
                 [sys.executable, str(ROOT / "scripts" / "qa" / "clean_spec.py"), "--mod", mod_id],
                 f"Strip Java/jar mentions from planning/mods/{mod_id}*.md",

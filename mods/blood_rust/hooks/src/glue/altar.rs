@@ -2,7 +2,10 @@ use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 
 use blood_rust::altar::comparator;
+<<<<<<< HEAD
 use rekkit_hooks::energies::{LIFE_ESSENCE, LifeTank};
+=======
+>>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 use blood_rust::altar::cycle::{CYCLE_TICKS, Cycle, CycleEnv, Recipe, fill_capacity};
 use blood_rust::altar::recipes;
 use blood_rust::altar::tank::AltarTank;

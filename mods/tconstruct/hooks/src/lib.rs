@@ -213,6 +213,7 @@ impl mod_api::Hooks for TconstructHooks {
 
     fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
         accessories::client_tick(host);
+        tools::launcher::flush(host);
         tables::flush(host);
         smeltery::client_tick(host);
     }

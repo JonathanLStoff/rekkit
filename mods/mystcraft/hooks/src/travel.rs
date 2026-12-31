@@ -5,12 +5,26 @@ use ex::commands::Gate;
 use ex::linking::teleport;
 use mod_api::*;
 use rekkit_hooks::game::Game;
+use std::sync::Mutex;
 
 const HALF_WIDTH: f64 = 0.3;
 const HEIGHT: f64 = 1.8;
 const SEARCH_TRIES: usize = 1000;
 const SEARCH_RANGE: u32 = 64;
+const SETTLE_TICKS: u32 = 100;
+const PARK_HEIGHT: f64 = 200.0;
 pub const PORTAL_SOUND: &str = "myst.sound.link-portal";
+
+struct Pending {
+    uuid: u128,
+    link: Link,
+    mount: Option<EntityRef>,
+    motion: [f64; 3],
+    sound: &'static str,
+    ticks: u32,
+}
+
+static PENDING: Mutex<Vec<Pending>> = Mutex::new(Vec::new());
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Flags {
@@ -58,9 +72,12 @@ pub fn move_with(
         log::warn!("mystcraft: travel refused: the traveller is not alive");
         return false;
     }
-    if host.level(&link.dimension).is_none() {
+    if host.level(&link.dimension).is_none()
+        && link.dimension.starts_with("mystcraft:age_")
+        && ages::slot_of(&link.dimension).is_none()
+    {
         log::warn!(
-            "mystcraft: travel refused: target dimension {} is not registered or loaded",
+            "mystcraft: travel refused: age {} is not bound",
             link.dimension
         );
         return false;
@@ -99,7 +116,15 @@ pub fn move_with(
     if vehicle.is_some() {
         entity.stop_riding(host);
     }
-    let pos = arrival(host, link);
+    let closed = host.level(&link.dimension).is_none();
+    let pos = if closed {
+        parked(link)
+    } else {
+        arrival(host, link)
+    };
+    if closed {
+        entity.set_velocity(host, [0.0; 3]);
+    }
     if !entity.teleport_to_level(host, &link.dimension, pos, Some([link.yaw, 0.0])) {
         log::warn!(
             "mystcraft: travel refused: the engine did not move the entity to {}",
@@ -107,17 +132,104 @@ pub fn move_with(
         );
         return false;
     }
-    if let Some(mount) = vehicle
+    let motion = teleport::momentum(velocity, link.maintain_momentum, link.yaw);
+    if let (true, Some(uuid)) = (closed, player) {
+        if let Ok(mut queue) = PENDING.lock() {
+            queue.push(Pending {
+                uuid,
+                link: link.clone(),
+                mount: vehicle,
+                motion,
+                sound,
+                ticks: SETTLE_TICKS,
+            });
+        }
+    } else {
+        finish(host, entity, vehicle, link, pos, motion, sound);
+    }
+    true
+}
+
+fn parked(link: &Link) -> [f64; 3] {
+    let age = ages::slot_of(&link.dimension).filter(|_| link.to_spawn);
+    if let Some(spot) = age.and_then(ages::spawn) {
+        return spot;
+    }
+    if age.is_some() {
+        let [x, _, z] = link.pos;
+        return [x, PARK_HEIGHT, z];
+    }
+    link.pos
+}
+
+fn finish(
+    host: &mut dyn ServerHost,
+    entity: EntityRef,
+    mount: Option<EntityRef>,
+    link: &Link,
+    pos: [f64; 3],
+    motion: [f64; 3],
+    sound: &'static str,
+) {
+    if let Some(mount) = mount
         && mount.teleport_to_level(host, &link.dimension, pos, None)
     {
         entity.start_riding(host, mount, true);
     }
-    let motion = teleport::momentum(velocity, link.maintain_momentum, link.yaw);
     entity.set_velocity(host, motion);
     let arrived = entity.position(&*host);
     let arrived_level = entity.level(&*host);
     effects_at(host, arrived_level, arrived, sound);
-    true
+}
+
+pub fn settle(host: &mut dyn ServerHost) {
+    let Ok(mut queue) = PENDING.lock() else {
+        return;
+    };
+    let waiting = std::mem::take(&mut *queue);
+    for mut pending in waiting {
+        let Some(entity) = host.player(pending.uuid).map(|player| player.entity()) else {
+            log::warn!(
+                "mystcraft: a traveller left before reaching {}; the arrival was dropped",
+                pending.link.dimension
+            );
+            continue;
+        };
+        let here = entity
+            .level(&*host)
+            .map(|level| level.dimension_id().to_owned());
+        let ready = host.level(&pending.link.dimension).is_some()
+            && here.as_deref() == Some(pending.link.dimension.as_str());
+        if ready {
+            let pos = arrival(host, &pending.link);
+            finish(
+                host,
+                entity,
+                pending.mount,
+                &pending.link,
+                pos,
+                pending.motion,
+                pending.sound,
+            );
+            continue;
+        }
+        pending.ticks = pending.ticks.saturating_sub(1);
+        if pending.ticks == 0 {
+            log::warn!(
+                "mystcraft: travel to {} timed out before the age opened; the arrival was dropped",
+                pending.link.dimension
+            );
+            continue;
+        }
+        entity.set_velocity(host, [0.0; 3]);
+        queue.push(pending);
+    }
+}
+
+pub fn stopped() {
+    if let Ok(mut queue) = PENDING.lock() {
+        queue.clear();
+    }
 }
 
 fn effects_at(

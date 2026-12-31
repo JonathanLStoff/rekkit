@@ -1,0 +1,461 @@
+{
+  "id": "thaumometer",
+  "sprite": "thaumcraft/resources/ss_core.png#209",
+  "max_stack": 1,
+  "use": "nothing; held, its needle turns to the closest aura node",
+  "notes": "Two layers: the base #209 (sprite) and the needle #210 over it, which alone turns in the hand (ItemThaumometer:20-31). Uncommon, not repairable: unit tests. The turn of 1/33 of the way a frame, the angles and the rest position without a node: unit tests on the renderer's maths.",
+  "scenarios": [
+    {
+      "name": "right-clicking with the thaumometer, on a block or in the air, changes and spends nothing",
+      "level": 2,
+      "covers": [],
+      "java": "ItemThaumometer:7-37 (no use method of its own)",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:thaumometer"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:thaumometer",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumometer",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "the needle points at the nearer of two nodes, swings to the far one when that is gone and back when it returns",
+      "level": 4,
+      "covers": [
+        "its needle in the hand turns to the closest aura node"
+      ],
+      "java": "HandheldItemRenderer#renderThaumometer:249-346 (closest by squared distance: 11 blocks against 16)",
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "guiScale",
+            "3"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "particles",
+            "0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -8,
+            1,
+            -9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            -9
+          ]
+        },
+        {
+          "look": [
+            0,
+            60
+          ]
+        },
+        {
+          "hold": "minecraft:paper"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "thaumo_paper"
+        },
+        {
+          "hold": "thaumrust_3:thaumometer"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "thaumo_dial",
+            "diff_from": "thaumo_paper",
+            "region": [
+              0.3279,
+              0.375,
+              0.6721,
+              0.9792
+            ],
+            "min_changed": 2000
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 20 20"
+          ],
+          "at": [
+            -8,
+            1,
+            -9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 20 20"
+          ],
+          "at": [
+            14,
+            1,
+            -9
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "photo": "thaumo_near"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -8,
+            1,
+            -9
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_photo": {
+            "name": "thaumo_far",
+            "diff_from": "thaumo_near",
+            "region": [
+              0.3279,
+              0.375,
+              0.6721,
+              0.9792
+            ],
+            "min_changed": 400
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 20 20"
+          ],
+          "at": [
+            -8,
+            1,
+            -9
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_photo": {
+            "name": "thaumo_back",
+            "diff_from": "thaumo_far",
+            "region": [
+              0.3279,
+              0.375,
+              0.6721,
+              0.9792
+            ],
+            "min_changed": 400
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -8,
+            1,
+            -9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            -9
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "needle turns when a closer node appears on the other side [b]",
+      "level": 4,
+      "covers": [
+        "its needle in the hand turns to the closest aura node"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "hold": "thaumrust_3:thaumometer"
+        },
+        {
+          "look": [
+            0,
+            60
+          ]
+        },
+        {
+          "command": "thaumrust_3 node add ~-20 ~ ~ 100 100 normal"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "photo": "node_right"
+        },
+        {
+          "command": "thaumrust_3 node add ~10 ~ ~ 100 100 normal"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_photo": {
+            "name": "node_left",
+            "diff_from": "node_right",
+            "region": [
+              0.3,
+              0.3,
+              0.6,
+              0.6
+            ],
+            "no_magenta": true
+          }
+        },
+        {
+          "command": "thaumrust_3 node clear ~10 ~ ~"
+        },
+        {
+          "command": "thaumrust_3 node clear ~-20 ~ ~"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "needle leaves its rest when a node appears [b]",
+      "level": 4,
+      "covers": [
+        "its needle in the hand turns to the closest aura node"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "hold": "thaumrust_3:thaumometer"
+        },
+        {
+          "look": [
+            0,
+            60
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "photo": "at_rest"
+        },
+        {
+          "command": "thaumrust_3 node add ~10 ~ ~ 100 100 normal"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_photo": {
+            "name": "pointing",
+            "diff_from": "at_rest",
+            "region": [
+              0.3,
+              0.3,
+              0.6,
+              0.6
+            ],
+            "no_magenta": true
+          }
+        },
+        {
+          "command": "thaumrust_3 node clear ~10 ~ ~"
+        },
+        {
+          "command": "thaumrust_3 node clear ~-20 ~ ~"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "nothing"
+    }
+  },
+  "name": "Thaumometer",
+  "java": "ItemThaumometer (Config:561)"
+}

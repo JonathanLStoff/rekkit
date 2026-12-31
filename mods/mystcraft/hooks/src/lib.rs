@@ -113,7 +113,7 @@ impl mod_api::Hooks for MystcraftHooks {
         event: &mut ScreenMouseButtonPressedPreEvent<'_>,
     ) -> Flow {
         if book_screen::click(host, event)
-            || machines::press(host, on_window(&event.screen), event.button)
+            || machines::press(host, on_window(event.screen), event.button)
         {
             return Flow::Cancel;
         }
@@ -282,6 +282,7 @@ impl mod_api::Hooks for MystcraftHooks {
         blocks::sample_flowing(host);
         volcano::drain(host);
         items::notebook_menu::tick(host);
+        travel::settle(host);
     }
 
     fn server_stopping(&self, host: &mut dyn ServerHost, _: &mut ServerStoppingEvent) {
@@ -290,6 +291,7 @@ impl mod_api::Hooks for MystcraftHooks {
 
     fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
         ages::stopped();
+        travel::stopped();
         instability::stopped();
         volcano::stopped();
     }

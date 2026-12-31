@@ -1,6 +1,10 @@
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, PoisonError};
 
+<<<<<<< HEAD
+=======
+use rustbm::camouflage::{Faces, toggle_face};
+>>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 use mod_api::*;
 use rekkit_hooks::Game;
 use rustbm::camouflage::{Faces, toggle_face};

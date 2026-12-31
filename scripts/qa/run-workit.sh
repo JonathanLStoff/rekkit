@@ -250,6 +250,7 @@ print(old)
 PY
 )"
 
+<<<<<<< HEAD
   echo "=== [$TAG] Stage 3: Queue custom texturing (permission mods only; runs in the background) & spec cleanup for $new_mod ==="
   "$PYTHON" "$ROOT/scripts/qa/clean_spec.py" --mod "$new_mod" || true
   if ! bash "$ROOT/scripts/qa/native_build.sh" "$new_mod"; then
@@ -259,6 +260,12 @@ PY
   fi
   "$PYTHON" "$ROOT/scripts/qa/item_assets.py" --mark "$new_mod" || true
   echo "[$TAG] $new_mod is ported; make playtest picks it up once its textures are ready."
+=======
+  echo "=== [$TAG] Stage 3: Custom texturing (permission mods only; auto-downloads rd-flow-64 if GPU capable) & spec cleanup for $new_mod ==="
+  "$PYTHON" "$ROOT/scripts/qa/rd_flow_retexture.py" --mod "$new_mod" --size 64 --auto-install --skip-if-incapable || echo "[$TAG] WARNING: rd_flow_retexture.py returned non-zero for $new_mod; continuing." >&2
+  "$PYTHON" "$ROOT/scripts/qa/clean_spec.py" --mod "$new_mod" || true
+  echo "[$TAG] $new_mod is ready for human playtest (run: make playtest)."
+>>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
   echo "[$TAG] After playtesting, greenlight it with: make greenlight MOD=$new_mod"
   echo "[$TAG]   - Open-source mods keep upstream textures & skip permission emails."
   echo "[$TAG]   - Permission-required mods already got custom rd-flow-64 textures; greenlight takes new screenshots -> clean standalone repo -> permission email."

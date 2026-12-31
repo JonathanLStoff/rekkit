@@ -198,7 +198,11 @@ def compose_email(
         f"the classics with friends and let other fans enjoy them too. Before distributing it broadly or "
         f"listing it on Horizon's mod registry, I want to ask for your permission directly:\n\n"
         f"- 100% free and non-commercial (no monetization, paywalls, or ads).\n"
+<<<<<<< HEAD
         f"- Textures are either drawn new or redrawn from your originals by a local image model; no Mojang assets.\n"
+=======
+        f"- All textures and art are newly drawn from scratch (no copied original art or Mojang assets).\n"
+>>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
         f"- Full, prominent credit goes to you as the original creator with links to your official pages.\n\n"
         f"{shot_note}\n"
         f"{links_block}\n\n"

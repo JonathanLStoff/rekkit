@@ -1,0 +1,2860 @@
+{
+  "id": "giant_angry_zombie",
+  "notes": "EntityGiantBrainyZombie: an angry zombie (armour 5) with 60 health and 15 experience. Its box is (1.2 + anger) x a zombie's; anger starts at 1, +0.1 a hit to 2, -0.002 a tick. Damage is int(8 + (anger - 1) x 5). Anger is not saved.",
+  "attributes_values": {
+    "minecraft:max_health": 60,
+    "minecraft:attack_damage": 8,
+    "minecraft:armor": 5
+  },
+  "scenarios": [
+    {
+      "name": "a calm giant angry zombie has 60 health and takes 8 a hit from a player",
+      "level": 3,
+      "covers": [
+        "has 60 health and hits for 8 or more"
+      ],
+      "java": "EntityGiantBrainyZombie#aT:51-53, #c:40-48",
+      "area": [
+        6,
+        10
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 300"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 10"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "before"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            0,
+            0,
+            4
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "hp"
+        },
+        {
+          "expect_value": "$hp == 60"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "after"
+        },
+        {
+          "expect_value": "$before - $after > 0"
+        },
+        {
+          "expect_value": "abs((($before - $after) - 8) * (($before - $after) - 16) * (($before - $after) - 24) * (($before - $after) - 32) * (($before - $after) - 40) * (($before - $after) - 48) * (($before - $after) - 56) * (($before - $after) - 64)) < 0.01"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        }
+      ]
+    },
+    {
+      "name": "a giant angry zombie grows when it is hurt and shrinks again in 500 ticks",
+      "level": 4,
+      "covers": [
+        "grows and hits harder as it is hurt"
+      ],
+      "java": "EntityGiantBrainyZombie#c:17-23, #a:25-32",
+      "area": [
+        8,
+        9
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            4,
+            0,
+            5
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:repeating_command_block{auto:1b,Command:\"execute at @e[type=thaumrust_3:giant_angry_zombie,distance=..30] positioned ~-0.5 ~4.6 ~-0.5 if entity @e[type=thaumrust_3:giant_angry_zombie,dx=0,dy=0,dz=0] run setblock {x} {y} {z} minecraft:gold_block\"}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            "minecraft:gold_block"
+          ],
+          "save": "calm"
+        },
+        {
+          "expect_value": "$calm == 0"
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            "minecraft:gold_block"
+          ],
+          "save": "grown"
+        },
+        {
+          "expect_value": "$grown == 1"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:repeating_command_block{auto:1b,Command:\"execute at @e[type=thaumrust_3:giant_angry_zombie,distance=..30] positioned ~-0.5 ~4.6 ~-0.5 if entity @e[type=thaumrust_3:giant_angry_zombie,dx=0,dy=0,dz=0] run setblock {x} {y} {z} minecraft:gold_block\"}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            "minecraft:gold_block"
+          ],
+          "save": "shrunk"
+        },
+        {
+          "expect_value": "$shrunk == 0"
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        }
+      ]
+    },
+    {
+      "name": "a giant angry zombie that is being hurt hits a villager harder than a calm one",
+      "level": 4,
+      "covers": [
+        "grows and hits harder as it is hurt"
+      ],
+      "java": "EntityGiantBrainyZombie#c:40-48 (8 a hit calm, 12 at full anger; one hit a second for 12 seconds)",
+      "area": [
+        8,
+        12
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:villager,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            3,
+            0,
+            5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:1000f,attributes:[{id:'minecraft:max_health',base:1000.0},{id:'minecraft:knockback_resistance',base:1.0}]}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            3,
+            0,
+            8
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data merge entity @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] {NoAI:0b}"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:villager,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "calm"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:villager,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            3,
+            0,
+            5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:1000f,attributes:[{id:'minecraft:max_health',base:1000.0},{id:'minecraft:knockback_resistance',base:1.0}]}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            3,
+            0,
+            8
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "data merge entity @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] {NoAI:0b}"
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:villager,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "angry"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:villager,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "expect_value": "$calm < 1000"
+        },
+        {
+          "expect_value": "abs(((1000 - $calm) - 8) * ((1000 - $calm) - 16) * ((1000 - $calm) - 24) * ((1000 - $calm) - 32) * ((1000 - $calm) - 40) * ((1000 - $calm) - 48) * ((1000 - $calm) - 56) * ((1000 - $calm) - 64) * ((1000 - $calm) - 72) * ((1000 - $calm) - 80) * ((1000 - $calm) - 88) * ((1000 - $calm) - 96) * ((1000 - $calm) - 104) * ((1000 - $calm) - 112)) < 0.01"
+        },
+        {
+          "expect_value": "(1000 - $angry) > (1000 - $calm) * 1.15"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:villager,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        }
+      ]
+    },
+    {
+      "name": "a giant angry zombie leaps when it closes in on a villager",
+      "level": 4,
+      "covers": [
+        "leaps at its target"
+      ],
+      "java": "EntityGiantBrainyZombie#<init>:14 (leap 0.4 at 2 to 4 blocks, one chance in 5); six approaches",
+      "area": [
+        8,
+        16
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:villager,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            3,
+            0,
+            4
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:1000f,attributes:[{id:'minecraft:max_health',base:1000.0},{id:'minecraft:knockback_resistance',base:1.0}]}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            3,
+            0,
+            12
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:repeating_command_block{auto:1b,Command:\"execute at @e[type=thaumrust_3:giant_angry_zombie,distance=..30] if block ~ ~-0.3 ~ minecraft:air run setblock {x} {y} {z} minecraft:gold_block\"}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            "minecraft:gold_block"
+          ],
+          "save": "standing"
+        },
+        {
+          "expect_value": "$standing == 0"
+        },
+        {
+          "command": "data merge entity @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] {NoAI:0b}"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            0,
+            12
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            0,
+            12
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            0,
+            12
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            0,
+            12
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            0,
+            12
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            "minecraft:gold_block"
+          ],
+          "save": "leapt"
+        },
+        {
+          "expect_value": "$leapt == 1"
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:villager,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        }
+      ]
+    },
+    {
+      "name": "16 giant angry zombies drop about 192 rotten flesh, where 16 angry zombies give 48 at most",
+      "level": 4,
+      "covers": [
+        "drops more flesh than an angry zombie"
+      ],
+      "java": "EntityGiantBrainyZombie#a:56-72 (12 x 1/2 of 2 flesh, brain 5 in 10)",
+      "area": [
+        9,
+        12
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            0,
+            0,
+            5
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            0,
+            0,
+            7
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            0,
+            0,
+            9
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            2,
+            0,
+            3
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            2,
+            0,
+            5
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            2,
+            0,
+            7
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            2,
+            0,
+            9
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            4,
+            0,
+            3
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            4,
+            0,
+            5
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            4,
+            0,
+            7
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            4,
+            0,
+            9
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            6,
+            0,
+            3
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            6,
+            0,
+            5
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            6,
+            0,
+            7
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            6,
+            0,
+            9
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:giant_angry_zombie",
+            "==16"
+          ],
+          "radius": 40
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..60] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:rotten_flesh",
+            ">=130"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:rotten_flesh",
+            "<=254"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:zombie_brain",
+            ">=1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:zombie_brain",
+            "<=15"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "giant_angry_zombie"
+      ],
+      "name": "giant_angry_zombie: 60 health, 5 armour, hits a villager for 8 when unhurt [b]",
+      "level": 3,
+      "covers": [
+        "has 60 health and hits for 8 or more"
+      ],
+      "area": [
+        10,
+        12
+      ],
+      "java": "EntityGiantBrainyZombie.java:40-53",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            0,
+            0,
+            5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 60"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+          "save": "m"
+        },
+        {
+          "expect_value": "$m == 60"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            0,
+            0,
+            4
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            0,
+            0,
+            6
+          ],
+          "nbt": "{PersistenceRequired:1b}"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:villager,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "v"
+        },
+        {
+          "expect_value": "$v < 200"
+        },
+        {
+          "expect_value": "min(abs((200 - $v) - 24), min(abs((200 - $v) - 16), abs((200 - $v) - 8))) < 0.01"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:iron_sword"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "attack": "thaumrust_3:giant_angry_zombie",
+          "save": "hit"
+        },
+        {
+          "expect_value": "abs($hit - 5.52) < 0.02"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "giant_angry_zombie"
+      ],
+      "name": "giant_angry_zombie: is 3.96 blocks tall unhurt, over 4.6 after 14 hits, and shrinks back as it calms down [b]",
+      "level": 4,
+      "covers": [
+        "grows and hits harder as it is hurt"
+      ],
+      "area": [
+        10,
+        12
+      ],
+      "java": "EntityGiantBrainyZombie.java:17-32: height 1.8 x (1.2 + anger), anger 1.0 to 2.0, down 0.002 a tick",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            0,
+            0,
+            5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] positioned ~ ~3.5 ~ if entity @e[type=thaumrust_3:giant_angry_zombie,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] positioned ~ ~4.6 ~ unless entity @e[type=thaumrust_3:giant_angry_zombie,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] positioned ~ ~4.6 ~ if entity @e[type=thaumrust_3:giant_angry_zombie,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] positioned ~ ~6.0 ~ unless entity @e[type=thaumrust_3:giant_angry_zombie,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "wait": 620
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] positioned ~ ~4.6 ~ unless entity @e[type=thaumrust_3:giant_angry_zombie,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] positioned ~ ~3.5 ~ if entity @e[type=thaumrust_3:giant_angry_zombie,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "giant_angry_zombie"
+      ],
+      "name": "giant_angry_zombie: hits a villager for 12 or 13 once it has been hurt 14 times [b]",
+      "level": 4,
+      "covers": [
+        "grows and hits harder as it is hurt"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "java": "EntityGiantBrainyZombie.java:42: int(8 + (anger - 1) x 5)",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            0,
+            0,
+            5
+          ],
+          "nbt": "{PersistenceRequired:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] run summon minecraft:villager ~ ~ ~1.5 {NoAI:1b,PersistenceRequired:1b,Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:villager,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "v"
+        },
+        {
+          "expect_value": "$v < 200"
+        },
+        {
+          "expect_value": "min(abs((200 - $v) - 12.5), abs((200 - $v) - 25)) <= 1.01"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "giant_angry_zombie"
+      ],
+      "name": "giant_angry_zombie: jumps at a villager it can see but not reach [b]",
+      "level": 4,
+      "covers": [
+        "leaps at its target"
+      ],
+      "area": [
+        10,
+        14
+      ],
+      "java": "EntityGiantBrainyZombie.java:14: leaps (0.4) at a target 2 to 4 blocks away; the wall is two high, so it cannot step on it",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "#####",
+                "#   #",
+                "#   #",
+                "#   #",
+                "#####"
+              ],
+              [
+                "#####",
+                "#   #",
+                "#   #",
+                "#   #",
+                "#####"
+              ]
+            ],
+            "key": {
+              "#": "minecraft:stone"
+            },
+            "at": [
+              -2,
+              0,
+              4
+            ]
+          }
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            0,
+            0,
+            6
+          ],
+          "nbt": "{PersistenceRequired:1b}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "g0"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "g1"
+        },
+        {
+          "expect_value": "abs($g1 - $g0) < 0.01"
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            0,
+            0,
+            10
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y0"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y1"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y2"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y3"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y4"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y5"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y6"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y7"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y8"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y9"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y10"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y11"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y12"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y13"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y14"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y15"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_value": "max($y15, max($y14, max($y13, max($y12, max($y11, max($y10, max($y9, max($y8, max($y7, max($y6, max($y5, max($y4, max($y3, max($y2, max($y1, $y0))))))))))))))) - $g0 > 0.2"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "giant_angry_zombie"
+      ],
+      "name": "giant_angry_zombie: 32 of them drop about 12 flesh each and a brain half the time [b]",
+      "level": 4,
+      "covers": [
+        "drops more flesh than an angry zombie"
+      ],
+      "area": [
+        10,
+        12
+      ],
+      "java": "EntityGiantBrainyZombie.java:56-72: mean 384 flesh; 32 angry zombies cannot give more than 96",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            0,
+            0,
+            6
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:giant_angry_zombie,distance=..40] run summon thaumrust_3:giant_angry_zombie ~ ~ ~ {NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:giant_angry_zombie,distance=..40] run summon thaumrust_3:giant_angry_zombie ~ ~ ~ {NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:giant_angry_zombie,distance=..40] run summon thaumrust_3:giant_angry_zombie ~ ~ ~ {NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:giant_angry_zombie,distance=..40] run summon thaumrust_3:giant_angry_zombie ~ ~ ~ {NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:giant_angry_zombie,distance=..40] run summon thaumrust_3:giant_angry_zombie ~ ~ ~ {NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..40]"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..40] @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "minecraft:rotten_flesh",
+            ">=300"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:rotten_flesh",
+            "<=468"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:zombie_brain",
+            ">=4"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:zombie_brain",
+            "<=28"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        }
+      ]
+    },
+    {
+      "name": "a loaded giant angry zombie is calm and at its smallest",
+      "level": 4,
+      "covers": [
+        "grows and hits harder as it is hurt"
+      ],
+      "java": "EntityGiantBrainyZombie: anger is in no NBT method, so a loaded giant starts at 1",
+      "area": [
+        8,
+        9
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            4,
+            0,
+            5
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,NoAI:1b}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:repeating_command_block{auto:1b,Command:\"execute at @e[type=thaumrust_3:giant_angry_zombie,distance=..30] positioned ~-0.5 ~4.6 ~-0.5 if entity @e[type=thaumrust_3:giant_angry_zombie,dx=0,dy=0,dz=0] run setblock {x} {y} {z} minecraft:gold_block\"}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            "minecraft:gold_block"
+          ],
+          "save": "calm"
+        },
+        {
+          "expect_value": "$calm == 0"
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:giant_angry_zombie,limit=1,sort=nearest] 1 minecraft:generic"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            "minecraft:gold_block"
+          ],
+          "save": "grown"
+        },
+        {
+          "expect_value": "$grown == 1"
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:repeating_command_block{auto:1b,Command:\"execute at @e[type=thaumrust_3:giant_angry_zombie,distance=..30] positioned ~-0.5 ~4.6 ~-0.5 if entity @e[type=thaumrust_3:giant_angry_zombie,dx=0,dy=0,dz=0] run setblock {x} {y} {z} minecraft:gold_block\"}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            "minecraft:gold_block"
+          ],
+          "save": "loaded"
+        },
+        {
+          "expect_value": "$loaded == 0"
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        }
+      ]
+    },
+    {
+      "name": "giant_angry_zombie: 40 of them on Hard all have 60 health and none calls for help",
+      "level": 4,
+      "area": [
+        5,
+        6
+      ],
+      "java": "EntityBrainyZombie#aT:34 (25), EntityGiantBrainyZombie#aT:51 (60); 1.4.7 has no zombie leaders or reinforcements",
+      "steps": [
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty hard"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "command": "scoreboard objectives add hardz dummy"
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            1,
+            0,
+            4
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            2,
+            0,
+            4
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            2,
+            0,
+            3
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            3,
+            0,
+            4
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            1,
+            0,
+            4
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            2,
+            0,
+            4
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            2,
+            0,
+            3
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            3,
+            0,
+            4
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            1,
+            0,
+            4
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            2,
+            0,
+            4
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            2,
+            0,
+            3
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            3,
+            0,
+            4
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "summon": "thaumrust_3:giant_angry_zombie",
+          "at": [
+            1,
+            0,
+            4
+          ]
+        },
+        {
+          "command": "scoreboard players set #all hardz 0"
+        },
+        {
+          "command": "scoreboard players set #plain hardz 0"
+        },
+        {
+          "command": "scoreboard players set #calls hardz 0"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:giant_angry_zombie,distance=..40] run scoreboard players add #all hardz 1"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:giant_angry_zombie,distance=..40] store result score @s hardz run attribute @s minecraft:max_health get"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:giant_angry_zombie,distance=..40] if score @s hardz matches 60 run scoreboard players add #plain hardz 1"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:giant_angry_zombie,distance=..40] store result score @s hardz run attribute @s minecraft:spawn_reinforcements get 1000"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:giant_angry_zombie,distance=..40] if score @s hardz matches 1.. run scoreboard players add #calls hardz 1"
+        },
+        {
+          "command": "scoreboard players get #all hardz",
+          "save": {
+            "name": "all",
+            "regex": "has (\\d+)"
+          }
+        },
+        {
+          "command": "scoreboard players get #plain hardz",
+          "save": {
+            "name": "plain",
+            "regex": "has (\\d+)"
+          }
+        },
+        {
+          "command": "scoreboard players get #calls hardz",
+          "save": {
+            "name": "calls",
+            "regex": "has (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$all == 40"
+        },
+        {
+          "expect_value": "$plain == 40"
+        },
+        {
+          "expect_value": "$calls == 0"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..40]"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    }
+  ],
+  "name": "Giant Angry Zombie",
+  "java": "EntityGiantBrainyZombie"
+}

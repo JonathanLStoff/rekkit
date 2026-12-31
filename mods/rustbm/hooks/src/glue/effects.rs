@@ -1,3 +1,8 @@
+<<<<<<< HEAD
+=======
+use rustbm::blasts::contagious::CONTAGIOUS;
+use rustbm::effects::{self, Potion};
+>>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 use mod_api::{
     ActiveEffect, Compound, EffectKey, EntityRef, EntityTickPreEvent, LivingRef, Registrar,
     ServerHost, Tag,

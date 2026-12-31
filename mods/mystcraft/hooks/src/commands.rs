@@ -1,6 +1,7 @@
 use crate::ages;
 use crate::entities::meteor;
 use crate::items::{agebook, linking};
+use crate::travel::{self, Flags, Link};
 use ex::commands::{Gate, OPERATOR_LEVEL, Rules, gate, permit, toggle};
 use ex::linking::options::LinkOptions;
 use mod_api::*;
@@ -305,6 +306,7 @@ fn tpx(host: &mut dyn ServerHost, command: &CommandInvocation) -> bool {
         say(host, "tpx needs a player to move.");
         return true;
     };
+    let mut to_spawn = false;
     let (dimension, pos) = match command
         .argument("target")
         .or_else(|| command.argument("dimension"))
@@ -324,10 +326,7 @@ fn tpx(host: &mut dyn ServerHost, command: &CommandInvocation) -> bool {
         }
         Some(CommandArgumentValue::String(id)) => {
             let id = qualify(id);
-            if host.level(&id).is_none() {
-                say(host, format!("{id} is not loaded."));
-                return true;
-            }
+            to_spawn = number(command, "x").is_none();
             let pos = match (
                 number(command, "x"),
                 number(command, "y"),
@@ -358,7 +357,15 @@ fn tpx(host: &mut dyn ServerHost, command: &CommandInvocation) -> bool {
             return true;
         }
     }
-    if entity.teleport_to_level(host, &dimension, pos, None) {
+    let link = Link {
+        dimension: dimension.clone(),
+        pos,
+        yaw: 0.0,
+        maintain_momentum: false,
+        generate_platform: false,
+        to_spawn,
+    };
+    if travel::move_with(host, entity, &link, Flags::default(), None) {
         say(host, format!("Teleported to {dimension}."));
     } else {
         say(host, format!("The teleport to {dimension} was refused."));

@@ -1,0 +1,4708 @@
+{
+  "id": "aura_nodes",
+  "notes": "The port must offer: `node level` answers with the level as the first number in its reply; `node clear` from a position removes exactly the nodes whose base / 4 reaches it; `node add` puts the node at the exact integer position. No command reads a node's base, type or flux, nor draws more than 1 vis at once: base is tested by reach, type and flux by the events they cause. Not tested for want of a command: a draw of more than 1 that the nodes can only pay in part; pure and unstable types after a reload. The flux scenarios expect no natural spawning.",
+  "scenarios": [
+    {
+      "name": "a drained node regains 1 vis per 1200 ticks from 0, stops at its base and is never lowered",
+      "level": 3,
+      "covers": [
+        "a drained node regains 1 vis per 1200 ticks up to its base level, also from 0"
+      ],
+      "java": "deliberate change, spec 'Aura regeneration' (the Java has none). The nodes are 14 blocks apart and reach at most 10, so none feeds another (AuraManager#generateNodeNeighbours:108-113)",
+      "area": [
+        5,
+        33
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            16
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            30
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 0 40"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 8 10"
+          ],
+          "at": [
+            2,
+            1,
+            16
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 20 10"
+          ],
+          "at": [
+            2,
+            1,
+            30
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "a0"
+        },
+        {
+          "expect_value": "$a0 == 0"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t0",
+            "regex": "(?i)time[^\\d\"]*(\\d+)"
+          }
+        },
+        {
+          "wait": 6000
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t1",
+            "regex": "(?i)time[^\\d\"]*(\\d+)"
+          }
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "expect_value": "$t1 - $t0 >= 5400"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "a1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            16
+          ],
+          "save": "b1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            30
+          ],
+          "save": "c1"
+        },
+        {
+          "expect_value": "abs($a1 - ($t1 - $t0) / 1200) <= 1.1"
+        },
+        {
+          "expect_value": "$b1 == 10"
+        },
+        {
+          "expect_value": "$c1 == 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            16
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            30
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "a wand drinks the nearest node dry before it touches the next, and never one out of reach",
+      "level": 3,
+      "covers": [
+        "vis is drawn from the nearest node first, all or nothing"
+      ],
+      "java": "AuraManager#decreaseClosestAura:259-333; ItemWandCasting#recharge:61-85 (1 vis per interval, 10 ticks for the apprentice's). A node serves within base / 4 blocks. Both nodes reach 10 and are 11 apart, so they do not exchange. The third (base 4) reaches 1 block",
+      "area": [
+        5,
+        18
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            10
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 5 40"
+          ],
+          "at": [
+            2,
+            1,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 40 40"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 4 4"
+          ],
+          "at": [
+            2,
+            4,
+            10
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            13
+          ],
+          "save": "n0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "f0"
+        },
+        {
+          "expect_value": "$n0 == 5"
+        },
+        {
+          "expect_value": "$f0 == 40"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            13
+          ],
+          "save": "n1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "f1"
+        },
+        {
+          "expect_value": "$n1 < 5"
+        },
+        {
+          "expect_value": "$n1 >= 1"
+        },
+        {
+          "expect_value": "$f1 == 40"
+        },
+        {
+          "wait": 125
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            13
+          ],
+          "save": "n2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "f2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            4,
+            10
+          ],
+          "save": "o2"
+        },
+        {
+          "expect_value": "$n2 <= 1"
+        },
+        {
+          "expect_value": "$f2 < 40"
+        },
+        {
+          "expect_value": "$f2 >= 25"
+        },
+        {
+          "expect_value": "$o2 >= 1"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            4,
+            10
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "with no node in reach nothing is drawn",
+      "level": 3,
+      "covers": [
+        "vis is drawn from the nearest node first, all or nothing"
+      ],
+      "java": "AuraManager#decreaseClosestAura:278, :298-300: the node of base 16 reaches 4 blocks and is 8 away. A node in reach then pays, so the wand does draw",
+      "area": [
+        5,
+        18
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            10
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 30 16"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "f0"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "f1"
+        },
+        {
+          "expect_value": "$f0 == 30"
+        },
+        {
+          "expect_value": "$f1 == 30"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 30 40"
+          ],
+          "at": [
+            2,
+            1,
+            13
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            13
+          ],
+          "save": "n1"
+        },
+        {
+          "expect_value": "$n1 < 30"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            13
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "a drained node takes vis from a fuller neighbour until they are level",
+      "level": 4,
+      "covers": [
+        "a node below its base takes vis from a fuller neighbour"
+      ],
+      "java": "AuraCalculationThread#updateNode:91-98: level < base and level < neighbour's, chance 1 - level / neighbour level, 1 vis per update (20 ticks). 6 apart: squared 36 is over half the levels (20), so they do not move (:104). The slack over 40 is regeneration",
+      "area": [
+        5,
+        11
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 0 40"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 40 40"
+          ],
+          "at": [
+            2,
+            1,
+            8
+          ]
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t0",
+            "regex": "(?i)time[^\\d\"]*(\\d+)"
+          }
+        },
+        {
+          "wait": 300
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t1",
+            "regex": "(?i)time[^\\d\"]*(\\d+)"
+          }
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "expect_value": "$t1 - $t0 >= 270"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "p1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            8
+          ],
+          "save": "q1"
+        },
+        {
+          "expect_value": "$p1 >= 4"
+        },
+        {
+          "expect_value": "$p1 <= 17"
+        },
+        {
+          "expect_value": "$q1 < 40"
+        },
+        {
+          "expect_value": "$p1 + $q1 >= 40"
+        },
+        {
+          "expect_value": "$p1 + $q1 <= 42"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t0b",
+            "regex": "(?i)time[^\\d\"]*(\\d+)"
+          }
+        },
+        {
+          "wait": 3600
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t1b",
+            "regex": "(?i)time[^\\d\"]*(\\d+)"
+          }
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "expect_value": "$t1b - $t0b >= 3240"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "p2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            8
+          ],
+          "save": "q2"
+        },
+        {
+          "expect_value": "$p2 >= 17"
+        },
+        {
+          "expect_value": "abs($p2 - $q2) <= 3"
+        },
+        {
+          "expect_value": "$p2 + $q2 >= 40"
+        },
+        {
+          "expect_value": "$p2 + $q2 <= 48"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            8
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "a node at its base takes nothing, and one below its base takes nothing from an emptier neighbour",
+      "level": 4,
+      "covers": [
+        "a node below its base takes vis from a fuller neighbour"
+      ],
+      "java": "AuraCalculationThread#updateNode:91",
+      "area": [
+        5,
+        11
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 10 10"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 30 60"
+          ],
+          "at": [
+            2,
+            1,
+            8
+          ]
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t0",
+            "regex": "(?i)time[^\\d\"]*(\\d+)"
+          }
+        },
+        {
+          "wait": 800
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t1",
+            "regex": "(?i)time[^\\d\"]*(\\d+)"
+          }
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "expect_value": "$t1 - $t0 >= 720"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "p1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            8
+          ],
+          "save": "q1"
+        },
+        {
+          "expect_value": "$p1 == 10"
+        },
+        {
+          "expect_value": "$q1 >= 30"
+        },
+        {
+          "expect_value": "$q1 <= 31"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            8
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "two nodes a block apart merge into the higher base, higher base added first",
+      "level": 4,
+      "covers": [
+        "two nodes that meet merge into the one with the higher base"
+      ],
+      "java": "AuraCalculationThread#updateNode:104-136 (pull), :137-198 (merge): level 60 + 75% of 20 = 75, base 60 + 33% of 20 = 66, at the midpoint. The base is read by its reach (66 / 4 = 16.5): `node clear` from 17.75 blocks misses it, from 15.75 hits it, which a base of 60 (15) would not. The marker then reads 7 only if both nodes are gone",
+      "area": [
+        5,
+        22
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 60 60"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 20 20"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "m1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ],
+          "save": "m2"
+        },
+        {
+          "expect_value": "$m1 == 75"
+        },
+        {
+          "expect_value": "$m2 == 75"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "m3"
+        },
+        {
+          "expect_value": "$m3 == 75"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            20
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "m4"
+        },
+        {
+          "expect_value": "$m4 == 75"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            18
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 7 4"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "m5"
+        },
+        {
+          "expect_value": "$m5 == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "two nodes a block apart merge into the higher base, lower base added first",
+      "level": 4,
+      "covers": [
+        "two nodes that meet merge into the one with the higher base"
+      ],
+      "java": "AuraCalculationThread#updateNode:104-136 (pull), :137-198 (merge): level 60 + 75% of 20 = 75, base 60 + 33% of 20 = 66, at the midpoint. The base is read by its reach (66 / 4 = 16.5): `node clear` from 17.75 blocks misses it, from 15.75 hits it, which a base of 60 (15) would not. The marker then reads 7 only if both nodes are gone",
+      "area": [
+        5,
+        22
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 20 20"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 60 60"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "m1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ],
+          "save": "m2"
+        },
+        {
+          "expect_value": "$m1 == 75"
+        },
+        {
+          "expect_value": "$m2 == 75"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "m3"
+        },
+        {
+          "expect_value": "$m3 == 75"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            20
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "m4"
+        },
+        {
+          "expect_value": "$m4 == 75"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            18
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 7 4"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "save": "m5"
+        },
+        {
+          "expect_value": "$m5 == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "a node keeps its level and base when its chunk reloads",
+      "level": 5,
+      "covers": [
+        "nodes keep their level, base, type and flux when the world reloads"
+      ],
+      "java": "SaveManager, NodeIdStorage. Level 50 over base 40 never regenerates; the base is read by its reach of 10: `node clear` from 11 blocks misses, from 9 hits",
+      "area": [
+        3,
+        14
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 50 40"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "l1"
+        },
+        {
+          "expect_value": "$l1 == 50"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            12
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "l2"
+        },
+        {
+          "expect_value": "$l2 == 50"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            10
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 7 4"
+          ],
+          "at": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "l3"
+        },
+        {
+          "expect_value": "$l3 == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "nodes keep their flux when their chunk reloads",
+      "level": 5,
+      "covers": [
+        "nodes keep their level, base, type and flux when the world reloads"
+      ],
+      "java": "AuraCalculationThread#checkFlux:209-240: 12 nodes of 100 Evil give a witch or a wisp every 420 ticks on average. Full, lone, normal nodes gain no flux, so nodes that lost their flux give none. Dark tower: the spawn checks need darkness",
+      "area": [
+        5,
+        5
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "scoreboard objectives add tcflux dummy"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wisp,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:witch,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:angry_zombie,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~48 ~4 minecraft:stone hollow"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            5,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            9,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            13,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            17,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            21,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            25,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            29,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            33,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            37,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            41,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            45,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12"
+          ],
+          "at": [
+            2,
+            5,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12"
+          ],
+          "at": [
+            2,
+            9,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12"
+          ],
+          "at": [
+            2,
+            13,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12"
+          ],
+          "at": [
+            2,
+            17,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12"
+          ],
+          "at": [
+            2,
+            21,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12"
+          ],
+          "at": [
+            2,
+            25,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12"
+          ],
+          "at": [
+            2,
+            29,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12"
+          ],
+          "at": [
+            2,
+            33,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12"
+          ],
+          "at": [
+            2,
+            37,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12"
+          ],
+          "at": [
+            2,
+            41,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12"
+          ],
+          "at": [
+            2,
+            45,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} evil 100"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} evil 100"
+          ],
+          "at": [
+            2,
+            5,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} evil 100"
+          ],
+          "at": [
+            2,
+            9,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} evil 100"
+          ],
+          "at": [
+            2,
+            13,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} evil 100"
+          ],
+          "at": [
+            2,
+            17,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} evil 100"
+          ],
+          "at": [
+            2,
+            21,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} evil 100"
+          ],
+          "at": [
+            2,
+            25,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} evil 100"
+          ],
+          "at": [
+            2,
+            29,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} evil 100"
+          ],
+          "at": [
+            2,
+            33,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} evil 100"
+          ],
+          "at": [
+            2,
+            37,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} evil 100"
+          ],
+          "at": [
+            2,
+            41,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} evil 100"
+          ],
+          "at": [
+            2,
+            45,
+            2
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "tick rate 400"
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t0",
+            "regex": "(?i)time[^\\d\"]*(\\d+)"
+          }
+        },
+        {
+          "wait": 5000
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t1",
+            "regex": "(?i)time[^\\d\"]*(\\d+)"
+          }
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "expect_value": "$t1 - $t0 >= 4500"
+        },
+        {
+          "command": "execute store result score wi tcflux if entity @e[type=thaumrust_3:wisp,distance=..60]"
+        },
+        {
+          "command": "scoreboard players get wi tcflux",
+          "save": {
+            "name": "wi",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "command": "execute store result score wt tcflux if entity @e[type=minecraft:witch,distance=..60]"
+        },
+        {
+          "command": "scoreboard players get wt tcflux",
+          "save": {
+            "name": "wt",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "command": "execute store result score az tcflux if entity @e[type=thaumrust_3:angry_zombie,distance=..60]"
+        },
+        {
+          "command": "scoreboard players get az tcflux",
+          "save": {
+            "name": "az",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$wi + $wt + $az >= 1"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            5,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            9,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            13,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            17,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            21,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            25,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            29,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            33,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            37,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            41,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            45,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~48 ~4 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wisp,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:witch,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:angry_zombie,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "dark nodes are still dark when their chunk reloads",
+      "level": 5,
+      "covers": [
+        "nodes keep their level, base, type and flux when the world reloads"
+      ],
+      "java": "AuraCalculationThread#updateNode:62-70: only a dark node gains Evil and Death by itself (1 in 5 + average flux per update), about 10 of one in 2,000 to 4,000 ticks; then its events spawn witches, angry zombies and wisps. A node that came back normal never does",
+      "area": [
+        5,
+        5
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "scoreboard objectives add tcflux dummy"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wisp,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:witch,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:angry_zombie,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~48 ~4 minecraft:stone hollow"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            5,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            9,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            13,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            17,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            21,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            25,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            29,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            33,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            37,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            41,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            45,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12 dark"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12 dark"
+          ],
+          "at": [
+            2,
+            5,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12 dark"
+          ],
+          "at": [
+            2,
+            9,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12 dark"
+          ],
+          "at": [
+            2,
+            13,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12 dark"
+          ],
+          "at": [
+            2,
+            17,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12 dark"
+          ],
+          "at": [
+            2,
+            21,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12 dark"
+          ],
+          "at": [
+            2,
+            25,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12 dark"
+          ],
+          "at": [
+            2,
+            29,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12 dark"
+          ],
+          "at": [
+            2,
+            33,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12 dark"
+          ],
+          "at": [
+            2,
+            37,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12 dark"
+          ],
+          "at": [
+            2,
+            41,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 12 12 dark"
+          ],
+          "at": [
+            2,
+            45,
+            2
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "tick rate 400"
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t0",
+            "regex": "(?i)time[^\\d\"]*(\\d+)"
+          }
+        },
+        {
+          "wait": 16000
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t1",
+            "regex": "(?i)time[^\\d\"]*(\\d+)"
+          }
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "expect_value": "$t1 - $t0 >= 14400"
+        },
+        {
+          "command": "execute store result score wi tcflux if entity @e[type=thaumrust_3:wisp,distance=..60]"
+        },
+        {
+          "command": "scoreboard players get wi tcflux",
+          "save": {
+            "name": "wi",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "command": "execute store result score wt tcflux if entity @e[type=minecraft:witch,distance=..60]"
+        },
+        {
+          "command": "scoreboard players get wt tcflux",
+          "save": {
+            "name": "wt",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "command": "execute store result score az tcflux if entity @e[type=thaumrust_3:angry_zombie,distance=..60]"
+        },
+        {
+          "command": "scoreboard players get az tcflux",
+          "save": {
+            "name": "az",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$wi + $wt + $az >= 1"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            5,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            9,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            13,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            17,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            21,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            25,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            29,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            33,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            37,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            41,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            45,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~48 ~4 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wisp,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:witch,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:angry_zombie,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:giant_angry_zombie,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:firebat,distance=..60]"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "a drained node gains 1 vis per 1200 ticks, also from 0, and stops at its base; a full or overfull one stays [b]",
+      "level": 3,
+      "covers": [
+        "a drained node regains 1 vis per 1200 ticks up to its base level, also from 0"
+      ],
+      "area": [
+        36,
+        6
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            33,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 0 20"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 0 2"
+          ],
+          "at": [
+            11,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 10 10"
+          ],
+          "at": [
+            22,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 5 2"
+          ],
+          "at": [
+            33,
+            1,
+            2
+          ]
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ],
+          "save": "a0"
+        },
+        {
+          "expect_value": "$a0 <= 1"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a >= 3"
+        },
+        {
+          "expect_value": "$a <= 4"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            1,
+            2
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$b == 2"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ],
+          "save": "a2"
+        },
+        {
+          "expect_value": "$a2 > $a"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            1,
+            2
+          ],
+          "save": "b2"
+        },
+        {
+          "expect_value": "$b2 == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            22,
+            1,
+            2
+          ],
+          "save": "c"
+        },
+        {
+          "expect_value": "$c == 10"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            33,
+            1,
+            2
+          ],
+          "save": "d"
+        },
+        {
+          "expect_value": "$d == 5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            22,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            33,
+            1,
+            2
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "an empty Apprentice wand takes its 50 vis from the nearer node until that is empty, then from the farther, never from one out of range [b]",
+      "level": 3,
+      "covers": [
+        "vis is drawn from the nearest node first, all or nothing"
+      ],
+      "area": [
+        8,
+        18
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            14
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 20 40"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 40 40"
+          ],
+          "at": [
+            -8,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 40 40"
+          ],
+          "at": [
+            0,
+            0,
+            14
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            -8,
+            0,
+            0
+          ],
+          "save": "f1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ],
+          "save": "n1"
+        },
+        {
+          "expect_value": "$n1 < 20"
+        },
+        {
+          "expect_value": "$n1 > 0"
+        },
+        {
+          "expect_value": "$f1 == 40"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ],
+          "save": "n2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            -8,
+            0,
+            0
+          ],
+          "save": "f2"
+        },
+        {
+          "expect_value": "$n2 <= 1"
+        },
+        {
+          "expect_value": "$n2 + $f2 >= 10"
+        },
+        {
+          "expect_value": "$n2 + $f2 <= 13"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ],
+          "save": "n3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            -8,
+            0,
+            0
+          ],
+          "save": "f3"
+        },
+        {
+          "expect_value": "$n3 + $f3 >= $n2 + $f2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            14
+          ],
+          "save": "o"
+        },
+        {
+          "expect_value": "$o == 40"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -8,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            14
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "64 items through a hand mirror cost 8 vis: nodes of 4 and 3 give nothing at all, nodes of 5 and 9 give 5 and 3 [b]",
+      "level": 3,
+      "covers": [
+        "vis is drawn from the nearest node first, all or nothing"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:magic_mirror"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:magic_hand_mirror"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_message": "Link established\\."
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:cobblestone 64"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 4 40"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 3 40"
+          ],
+          "at": [
+            -8,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ],
+          "save": "n1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            -8,
+            0,
+            0
+          ],
+          "save": "f1"
+        },
+        {
+          "expect_value": "$n1 >= 4"
+        },
+        {
+          "expect_value": "$n1 <= 5"
+        },
+        {
+          "expect_value": "$f1 >= 3"
+        },
+        {
+          "expect_value": "$f1 <= 4"
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -8,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 5 40"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 9 40"
+          ],
+          "at": [
+            -8,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ],
+          "save": "n2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            -8,
+            0,
+            0
+          ],
+          "save": "f2"
+        },
+        {
+          "expect_value": "$n2 <= 1"
+        },
+        {
+          "expect_value": "$f2 >= 6"
+        },
+        {
+          "expect_value": "$f2 <= 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -8,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "an empty node takes up to 1 vis per 20 ticks from a fuller neighbour until they are about even; a node at its base takes none [b]",
+      "level": 4,
+      "covers": [
+        "a node below its base takes vis from a fuller neighbour"
+      ],
+      "area": [
+        10,
+        20
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            7,
+            1,
+            16
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 0 40"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 40 40"
+          ],
+          "at": [
+            7,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 10 10"
+          ],
+          "at": [
+            0,
+            1,
+            16
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 40 40"
+          ],
+          "at": [
+            7,
+            1,
+            16
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "a1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            7,
+            1,
+            3
+          ],
+          "save": "b1"
+        },
+        {
+          "expect_value": "$a1 >= 4"
+        },
+        {
+          "expect_value": "$a1 <= 13"
+        },
+        {
+          "expect_value": "$b1 < 40"
+        },
+        {
+          "expect_value": "abs($a1 + $b1 - 41) <= 2"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "a2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            7,
+            1,
+            3
+          ],
+          "save": "b2"
+        },
+        {
+          "expect_value": "$a2 >= 15"
+        },
+        {
+          "expect_value": "$a2 <= 24"
+        },
+        {
+          "expect_value": "$b2 <= 27"
+        },
+        {
+          "expect_value": "$a2 + $b2 >= 40"
+        },
+        {
+          "expect_value": "$a2 + $b2 <= 45"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            16
+          ],
+          "save": "c"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            7,
+            1,
+            16
+          ],
+          "save": "d"
+        },
+        {
+          "expect_value": "$c == 10"
+        },
+        {
+          "expect_value": "$d == 40"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            7,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            16
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            7,
+            1,
+            16
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "on one spot 40/40 and 80/100 become 110/113 with the other's flux; the base shows where its slow regeneration stops [b]",
+      "level": 4,
+      "covers": [
+        "two nodes that meet merge into the one with the higher base"
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 40 40"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} metal 20"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 80 100"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "l1"
+        },
+        {
+          "expect_value": "$l1 >= 110"
+        },
+        {
+          "expect_value": "$l1 <= 111"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} metal 0"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "m"
+        },
+        {
+          "expect_value": "$m == 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} exchange 0"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "x"
+        },
+        {
+          "expect_value": "$x >= 4"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "l2"
+        },
+        {
+          "expect_value": "$l2 == 113"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "l3"
+        },
+        {
+          "expect_value": "$l3 == 113"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "nodes of 36/36 and 40/40 three blocks apart pull together and become one of level 67 [b]",
+      "level": 4,
+      "covers": [
+        "two nodes that meet merge into the one with the higher base"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 36 36"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 40 40"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "s"
+        },
+        {
+          "expect_value": "$s == 36"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "l"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "save": "r"
+        },
+        {
+          "expect_value": "$l == 67"
+        },
+        {
+          "expect_value": "$r == 67"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "after a chunk reload: the level and flux are the same, a dark node still makes Evil and Death, and level 7 still rises to its base 9 and stops [b]",
+      "level": 5,
+      "covers": [
+        "nodes keep their level, base, type and flux when the world reloads"
+      ],
+      "area": [
+        20,
+        6
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            16,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 7 9"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} metal 30"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 5 5 dark"
+          ],
+          "at": [
+            8,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 5 5"
+          ],
+          "at": [
+            16,
+            1,
+            2
+          ]
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} evil 0"
+          ],
+          "at": [
+            8,
+            1,
+            2
+          ],
+          "save": "e1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} death 0"
+          ],
+          "at": [
+            8,
+            1,
+            2
+          ],
+          "save": "d1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ],
+          "save": "l1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} metal 0"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ],
+          "save": "m1"
+        },
+        {
+          "expect_value": "$m1 == 30"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ],
+          "save": "l2"
+        },
+        {
+          "expect_value": "$l2 >= $l1"
+        },
+        {
+          "expect_value": "$l2 <= $l1 + 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} metal 0"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ],
+          "save": "m2"
+        },
+        {
+          "expect_value": "$m2 == 30"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            2
+          ],
+          "save": "k"
+        },
+        {
+          "expect_value": "$k == 5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} evil 0"
+          ],
+          "at": [
+            8,
+            1,
+            2
+          ],
+          "save": "e2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} death 0"
+          ],
+          "at": [
+            8,
+            1,
+            2
+          ],
+          "save": "d2"
+        },
+        {
+          "expect_value": "$e2 + $d2 >= $e1 + $d1"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} evil 0"
+          ],
+          "at": [
+            8,
+            1,
+            2
+          ],
+          "save": "e3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} death 0"
+          ],
+          "at": [
+            8,
+            1,
+            2
+          ],
+          "save": "d3"
+        },
+        {
+          "expect_value": "$e3 + $d3 > $e2 + $d2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} evil 0"
+          ],
+          "at": [
+            16,
+            1,
+            2
+          ],
+          "save": "e4"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} death 0"
+          ],
+          "at": [
+            16,
+            1,
+            2
+          ],
+          "save": "d4"
+        },
+        {
+          "expect_value": "$e4 + $d4 == 0"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ],
+          "save": "l3"
+        },
+        {
+          "expect_value": "$l3 == 9"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ],
+          "save": "l4"
+        },
+        {
+          "expect_value": "$l4 == 9"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            16,
+            1,
+            2
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    }
+  ],
+  "name": "Aura nodes and vis",
+  "java": "AuraManager:259-333 (decreaseClosestAura), AuraCalculationThread:45-207 (updateNode), AuraUpdateThread:10-125, AuraWorldTicker:20-92, ItemWandCasting:61-85, ItemHandMirror:104-145; regeneration: spec 'Aura regeneration', not in the Java"
+}

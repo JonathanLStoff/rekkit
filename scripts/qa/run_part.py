@@ -187,7 +187,11 @@ def part(spec, plot_index=0):
     if a.only:
         groups = [g for g in groups if re.search(a.only, json.dumps([g[0].get("scenario"), g[0].get("for"), g[0].get("block")]))]
     if a.headless or a.drawn:
+<<<<<<< HEAD
         pixels = re.compile(r'click[-_](at|slot)|c_click_slot|photo_check|"key", "|"type", "|"cmd": "ui"|"ui"|"photo')
+=======
+        pixels = re.compile(r'click[-_](at|slot)|c_click_slot|photo_check|"key", "|"type", "|"cmd": "ui"|"ui"')
+>>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
         kept = [g for g in groups if bool(pixels.search(json.dumps(g))) == a.drawn]
         if a.only and len(kept) < len(groups):
             dropped = [g[0].get("scenario") or g[0].get("block") or "?" for g in groups if g not in kept]
@@ -195,14 +199,17 @@ def part(spec, plot_index=0):
             mode_flag = "--headless" if a.headless else "--drawn"
             print(f"[WARN] {mode_flag} skipped {len(dropped)} --only scenario(s) requiring {need}: {', '.join(str(x) for x in dropped)}")
         groups = kept
+<<<<<<< HEAD
     if a.only and not groups:
         raise h.HarnessError(f"nothing played: no scenario matches --only {a.only!r} in this mode, so this run proves nothing")
+=======
+>>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
     mine = groups[k - 1::n]
     print(f"{len(mine)} of {len(groups)} groups, {sum(map(len, mine))} steps")
     for g in mine:
         for s in g:
             if s["stage"] == "10_scenario_loads":
-                s["args"]["ticks"] = 100  # far chunks can take longer than 40
+                s["args"]["ticks"] = 10  # the teleport before it has waited until the ground is there
     # The player waits for far chunks as a spectator: anyone else falls out of a world that is not there yet,
     # dies, and stays dead for every later scenario. Survival in between ends the spectator's flight.
     out = []
@@ -220,6 +227,9 @@ def part(spec, plot_index=0):
                 mode = text.split()[1]
             if st in ("10_scenario_go", "10_scenario_away"):
                 out.append(say("10_scenario_float", "gamemode spectator"))
+            if st == "10_scenario_stand":
+                # Its floor is there: down from the spectator's flight, to the game mode it goes on in.
+                out += [say("10_scenario_land", "gamemode survival"), say("10_scenario_land", f"gamemode {mode}")]
             if st == "10_scenario_back":
                 back = step
             out.append(step)
@@ -243,26 +253,26 @@ def clock(self):
     return int(m[1]) if m else None
 
 
-# What the running scenario set with /tick: a rate of its own (one that races a fuse, at 20: a `break` alone
-# can take a second or two), or a frozen world, whose ticks nothing can count.
-own = {"scenario": None, "rate": None, "frozen": False}
+h.NORMAL_RATE, h.WAITS_MEASURED = a.rate, True
+speed = [20]  # the last /tick rate
+late = [0]  # ticks the waits so far ran over: a busy machine's few ticks each add up over a scenario
+# After /tick freeze the server's clock stands still, so a wait counts the client's ticks.
+own = {"scenario": None, "frozen": False}
 
 
 def rate_now():
-    return own["rate"] or (a.rate if len(seen) > 2 else 20)
+    return max(20, speed[0])
 
 
 def tick_command(self, words):
-    """Keep track of /tick, and undo a scenario's once the next one starts."""
+    """Keep track of /tick, and thaw a world its scenario left frozen once the next one starts (which sets its own rate)."""
     if own["scenario"] != seen[0]:
         if own["frozen"]:
             call(self, "command", "tick unfreeze", timeout=60)
-        if own["rate"]:
-            call(self, "command", f"tick rate {a.rate}", timeout=60)
-        own.update(scenario=seen[0], rate=None, frozen=False)
-    if words[0] == "command" and (m := re.match(r"tick (freeze|unfreeze|rate (\d+))$", str(words[1]))):
+        own.update(scenario=seen[0], frozen=False)
+    if words[0] == "command" and (m := re.match(r"tick (freeze|unfreeze|rate (\d+))", str(words[1]))):
         if m[2]:
-            own["rate"] = int(m[2])
+            speed[0] = int(m[2])
         else:
             own["frozen"] = m[1] == "freeze"
 
@@ -280,9 +290,6 @@ def strict(self, *words, timeout=120):
     began = time.time()
     if a.headless and words[0] == "launch":
         words = tuple("--headless" if w == "--offscreen" else w for w in words)
-    if words[0] == "command" and a.rate != 20 and not seen[2:]:
-        seen.append(call(self, "command", f"tick rate {a.rate}", timeout=60))
-        print(seen[2][1])
     tick_command(self, words)
     # Escape with no screen open brings up the pause menu, and a paused single-player game stops ticking.
     if [str(w).lower() for w in words[:2]] == ["key", "escape"] and call(self, "screen", timeout=60)[1].get("screen") == "playing":
@@ -300,8 +307,12 @@ def strict(self, *words, timeout=120):
     # The harness's wait counts the client's ticks; a busy machine's server falls behind them.
     if words[0] == "wait" and int(words[1]) >= 4 and not own["frozen"] and (t0 := clock(self)) is not None:
         now, moved = t0, time.time()
+<<<<<<< HEAD
+=======
+        want = int(words[1]) - min(late[0], int(words[1]) // 10)
+>>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
         for _ in range(200):
-            left = int(words[1]) - (now - t0)
+            left = want - (now - t0)
             if left <= 0:
                 break
             # A paused game (an Escape with no screen open) answers but never ticks: 200 waits of 60 s held a slot for hours.
@@ -316,6 +327,10 @@ def strict(self, *words, timeout=120):
                 hung(words)
             if now != was:
                 moved = time.time()
+<<<<<<< HEAD
+=======
+        late[0] = min(20, max(0, late[0] + now - t0 - int(words[1])))
+>>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
         with open(QA_OUT / f"trace_{a.name or k}.jsonl", "a", encoding="utf-8") as t:
             t.write(json.dumps([seen[0], [str(w) for w in words], {"ok": True, "server_ticks": now - t0}, round(time.time() - began, 2)]) + "\n")
         return 0, {"ok": True, "server_ticks": now - t0}

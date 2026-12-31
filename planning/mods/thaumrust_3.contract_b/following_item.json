@@ -1,0 +1,343 @@
+{
+  "java": "EntityFollowingItem",
+  "attributes_values": {},
+  "scenarios": [
+    {
+      "name": "following_item from the Axe of the Stream comes through a wall to the player",
+      "level": 4,
+      "covers": [
+        "flies to its target and can then be picked up"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSS"
+              ],
+              [
+                "SSS"
+              ],
+              [
+                "SSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              -1,
+              0,
+              3
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            5,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:axe_of_the_stream"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:axe_of_the_stream",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            5,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            5,
+            "minecraft:oak_log",
+            "==4"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_log",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:following_item",
+            "==0"
+          ],
+          "radius": 16
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    },
+    {
+      "name": "following_item from the Shovel of the Earthmover: the eight dirt around the dug one come to the player",
+      "level": 4,
+      "covers": [
+        "flies to its target and can then be picked up"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "DDD",
+                "DDD",
+                "DDD"
+              ]
+            ],
+            "key": {
+              "D": "minecraft:dirt"
+            },
+            "at": [
+              -1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "hold": "thaumrust_3:shovel_of_the_earthmover"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            1,
+            1,
+            0,
+            3,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:dirt",
+            ">=8"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:following_item",
+            "==0"
+          ],
+          "radius": 16
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    },
+    {
+      "name": "following_item without a target falls and is picked up where it lands",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "summon": "thaumrust_3:following_item",
+          "at": [
+            0,
+            4,
+            3
+          ],
+          "nbt": "{Item:{id:\"minecraft:diamond\",count:3},Health:5s,Age:0s,Lifespan:6000,gravity:0.04d,type:3s}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "tp": [
+            0,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==3"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:following_item",
+            "==0"
+          ],
+          "radius": 16
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    },
+    {
+      "name": "following_item keeps its worn sword through a chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its item when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "summon": "thaumrust_3:following_item",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{Item:{id:\"minecraft:diamond_sword\",count:1,components:{\"minecraft:damage\":7}},Health:5s,Age:0s,Lifespan:6000,gravity:0.04d,type:3s}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:following_item",
+            "==1"
+          ],
+          "radius": 16
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:following_item",
+            "==1"
+          ],
+          "radius": 16
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond_sword",
+            "==0"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* minecraft:diamond_sword[minecraft:damage=7]"
+          ],
+          "expect": "passed"
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:following_item",
+            "==0"
+          ],
+          "radius": 16
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    }
+  ],
+  "id": "following_item"
+}

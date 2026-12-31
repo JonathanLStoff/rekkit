@@ -1,0 +1,763 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "top": "thaumcraft/resources/ss_world.png#41",
+    "bottom": "thaumcraft/resources/ss_world.png#41",
+    "side": "thaumcraft/resources/ss_world.png#47"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "obsidian_totem: mined with a pickaxe it drops one of itself",
+      "level": 3,
+      "covers": [
+        "drops itself"
+      ],
+      "java": "BlockCosmeticSolid (no drop override)",
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "minecraft:netherite_pickaxe[enchantments={\"minecraft:efficiency\":5}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..10] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:obsidian_totem",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ],
+      "for": [
+        "obsidian_totem"
+      ]
+    },
+    {
+      "name": "obsidian_totem: stands through a TNT blast that destroys the stone on the other side of it",
+      "level": 3,
+      "area": [
+        6,
+        6
+      ],
+      "covers": [
+        "withstands a TNT explosion"
+      ],
+      "java": "BlockCosmeticSolid#getExplosionResistance:31-34 (999). In an obsidian box, to spare the patches around",
+      "steps": [
+        {
+          "command": "fill ~ ~ ~2 ~4 ~4 ~6 minecraft:obsidian hollow"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "summon": "minecraft:tnt",
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "nbt": "{fuse:1}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            2,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            3,
+            1,
+            2
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "for": [
+        "obsidian_totem"
+      ]
+    },
+    {
+      "name": "obsidian_totem: a lone one is plain, one on top of another is carved, one with a totem above is neither",
+      "level": 4,
+      "covers": [
+        "shows a carving only on the top block of a stack"
+      ],
+      "java": "BlockCosmeticSolid#d:40-51 (alone 47, top of a stack 42-45, below another 46)",
+      "steps": [
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "alone",
+            "no_magenta": true
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "carved",
+            "diff_from": "alone",
+            "region": [
+              0.42,
+              0.35,
+              0.58,
+              0.65
+            ],
+            "no_magenta": true
+          }
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "capped",
+            "diff_from": "carved",
+            "region": [
+              0.42,
+              0.35,
+              0.58,
+              0.65
+            ],
+            "no_magenta": true
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "capped_not_alone",
+            "diff_from": "alone",
+            "region": [
+              0.42,
+              0.35,
+              0.58,
+              0.65
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ],
+      "for": [
+        "obsidian_totem"
+      ]
+    },
+    {
+      "name": "obsidian_totem B: mined with a pickaxe it gives exactly one of itself [b]",
+      "level": 3,
+      "covers": [
+        "drops itself"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "hold": "minecraft:diamond_pickaxe[enchantments={\"minecraft:efficiency\":5}]"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:obsidian_totem",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "obsidian_totem B: TNT between it and stone destroys only the stone [b]",
+      "level": 3,
+      "covers": [
+        "withstands a TNT explosion"
+      ],
+      "area": [
+        4,
+        3
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "summon": "minecraft:tnt",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "nbt": "{fuse:1}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:obsidian_totem"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "obsidian_totem B: plain alone and under an obsidian tile, another side under a totem, carved on top of one, plain again without it [b]",
+      "level": 4,
+      "covers": [
+        "shows a carving only on the top block of a stack"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "ot_lone"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "thaumrust_3:obsidian_tile"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "ot_tile",
+            "diff_from": "ot_lone",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.63
+            ],
+            "max_changed": 20
+          }
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "ot_under",
+            "diff_from": "ot_lone",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.63
+            ]
+          }
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "ot_middle",
+            "diff_from": "ot_under",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.63
+            ],
+            "max_changed": 20
+          }
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "ot_top",
+            "diff_from": "ot_under",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.63
+            ]
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "ot_top2",
+            "diff_from": "ot_lone",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.63
+            ]
+          }
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "ot_alone_again",
+            "diff_from": "ot_lone",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.63
+            ],
+            "max_changed": 20
+          }
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "obsidian_totem B: the tops of two stacks side by side have different carvings [b]",
+      "level": 4,
+      "covers": [
+        "shows a carving only on the top block of a stack"
+      ],
+      "area": [
+        5,
+        4
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "ot_first"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "ot_second",
+            "diff_from": "ot_first",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.63
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ]
+    }
+  ],
+  "id": "obsidian_totem",
+  "name": "Obsidian Totem",
+  "java": "BlockCosmeticSolid meta 0"
+}

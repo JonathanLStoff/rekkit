@@ -27,12 +27,26 @@ def _json(path: Path) -> dict:
         return {}
 
 
+def _states(look: dict) -> set[str]:
+    """The states a blockstate file picks its model by."""
+    names = {part.split("=")[0] for key in look.get("variants", {}) for part in key.split(",") if "=" in part}
+    todo = [part["when"] for part in look.get("multipart", []) if "when" in part]
+    while todo:
+        for key, value in todo.pop().items():
+            if key in ("OR", "AND"):
+                todo += value
+            else:
+                names.add(key)
+    return names
+
+
 @lru_cache(maxsize=1)
 def _vanilla() -> dict:
     import contract_check
     reg = contract_check.vanilla_registry()
     assets = Path(reg["root"]) / "assets" / "minecraft" if reg else ROOT / "none"
-    return {"sounds": set(_json(assets / "sounds.json")), "lang": set(_json(assets / "lang" / "en_us.json"))}
+    looks = {p.stem: _states(_json(p)) for p in (assets / "blockstates").glob("*.json")}
+    return {"states": looks, "sounds": set(_json(assets / "sounds.json")), "lang": set(_json(assets / "lang" / "en_us.json"))}
 
 
 def _ids(base: Path, kinds: tuple) -> set[str]:
@@ -187,6 +201,37 @@ def unpressed(mod_id: str, sources: list, scenarios: list[dict]) -> list[tuple]:
     return [("*", "never pressed", "test-smith", f"{at} answers clicks on the mod's own buttons, and no scenario presses one with click_at")]
 
 
+def stateless(mod_id: str) -> list[tuple]:
+    """Looks a block can never have: its blockstate file picks by a state neither the block nor its template has."""
+    vanilla = _vanilla().get("states")
+    if not vanilla:
+        return []
+    out = []
+    for p in sorted((ROOT / "mods" / mod_id / "content").glob("data/*/horizon/block/*.json")):
+        block, look = _json(p), p.parents[4] / "assets" / p.parents[2].name / "blockstates" / p.name
+        template = str(block.get("template", "")).split(":")[-1]
+        if template not in vanilla or not look.is_file():
+            continue
+        extra = {"level"} if template in ("water", "lava") else set()
+        missing = _states(_json(look)) - vanilla[template] - set(block.get("state_properties") or {}) - extra
+        if missing:
+            out.append((p.stem, "no such state", "content-author", f"its look is picked by {', '.join(sorted(missing))}, which the block does not have, so it "
+                        "never turns, opens or lights: declare it in state_properties and set it when the block is placed"))
+    return out
+
+
+def dropless(mod_id: str) -> list[tuple]:
+    """Drop files the game skips whole: a number range without its "type"."""
+    def bare(node) -> bool:
+        if isinstance(node, list):
+            return any(map(bare, node))
+        return isinstance(node, dict) and (any(isinstance(node.get(k), dict) and "min" in node[k] and "type" not in node[k] for k in ("rolls", "count"))
+                                           or any(map(bare, node.values())))
+    return [(p.stem, "no drops", "content-author", f'{p.relative_to(ROOT).as_posix()} gives a range without "type": "minecraft:uniform"; the game skips the '
+             "whole file, so it drops nothing")
+            for p in sorted((ROOT / "mods" / mod_id / "content").glob("data/*/loot_table/**/*.json")) if bare(_json(p))]
+
+
 def forgets(mod_id: str, blocks: dict, scenarios: list[dict]) -> list[tuple]:
     """Blocks that hold something (a screen, energy, a tank) and no scenario saves, drops and loads again with it inside."""
     kept = {str(b).split(":")[-1] for sc in scenarios if any("reload_chunk" in st for st in sc.get("steps", [])) for b in sc.get("for") or []}
@@ -225,7 +270,7 @@ def ungettable(mod_id: str, sources: list, contract_items: dict) -> list[tuple]:
 
 def problems(mod_id: str, blocks: dict, items: dict, scenarios: list[dict]) -> list[tuple[str, str, str, str]]:
     sources = _sources(mod_id)
-    return (looks(mod_id, scenarios) + hollow(mod_id, scenarios) + unpressed(mod_id, sources, scenarios) + words(mod_id, sources) + sounds(mod_id, sources) + nothing(mod_id, sources) + closed(mod_id, sources) + blank(mod_id, sources)
+    return (looks(mod_id, scenarios) + hollow(mod_id, scenarios) + unpressed(mod_id, sources, scenarios) + stateless(mod_id) + dropless(mod_id) + words(mod_id, sources) + sounds(mod_id, sources) + nothing(mod_id, sources) + closed(mod_id, sources) + blank(mod_id, sources)
             + forgets(mod_id, blocks, scenarios) + ungettable(mod_id, sources, {**blocks, **items}))
 
 

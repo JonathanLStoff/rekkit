@@ -21,7 +21,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--mod", help="Refresh this mod's entry only; the others stay as they are")
     only = ap.parse_args().mod
-    old = json.loads(LEDGER_PATH.read_text(encoding="utf-8")).get("mods", {}) if only and LEDGER_PATH.is_file() else {}
+    old = json.loads(LEDGER_PATH.read_text(encoding="utf-8")).get("mods", {}) if LEDGER_PATH.is_file() else {}
     names = {}
     if NAMES_PATH.is_file():
         try:
@@ -36,9 +36,8 @@ def main() -> int:
 
     for mod_dir in sorted(p for p in MODS_ROOT.iterdir() if p.is_dir() and p.name != "example_mod"):
         assets_dir = mod_dir / "content" / "assets"
-        if not assets_dir.is_dir():
-            continue
-        if only and mod_dir.name != only:
+        # A mod whose submodule is not checked out has no files here: its entry stays as it is.
+        if not assets_dir.is_dir() or (only and mod_dir.name != only):
             if entry := old.get(mod_dir.name):
                 mods_out[mod_dir.name] = entry
                 total_all += entry["total"]

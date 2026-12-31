@@ -1,0 +1,231 @@
+{
+  "id": "tin_nugget",
+  "name": "Tin Nugget",
+  "java": "ItemNugget meta 2",
+  "shared_with": "rustpower_2",
+  "sprite": "thaumcraft/resources/ss_world.png#146",
+  "max_stack": 64,
+  "facts": {
+    "a": {},
+    "b": {
+      "crucible": {
+        "research": "TRANSTIN",
+        "aspects": {
+          "metal": 3,
+          "crystal": 1
+        },
+        "vis": 5,
+        "makes": 3,
+        "only_when": "an ingotTin exists"
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "name": "tin nugget: with tin in the game the crucible turns 3 metal and 1 crystal into 3 tin nuggets",
+      "level": 4,
+      "covers": [
+        "comes out of the crucible when tin exists"
+      ],
+      "with": [
+        "rustpower_2"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "thaumrust_3 research @s give TRANSTIN"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 3"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} crystal 1"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice[custom_data={vis:50}]",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:magic_item,distance=..8] @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "rustpower_2:tin_nugget",
+            "==3"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_nugget",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tin nugget: without tin in the game the same aspects only make 2 iron nuggets",
+      "level": 4,
+      "covers": [
+        "comes out of the crucible when tin exists"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "thaumrust_3 research @s give TRANSIRON"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 3"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} crystal 1"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice[custom_data={vis:50}]",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:magic_item,distance=..8] @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_nugget",
+            "==2"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:tin_nugget",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Config:1828-1830, foundTin set at Config:2903. Among matching recipes the one with the most aspects wins (ThaumcraftCraftingManager#getCrucibleOutput), so without TRANSTIN the 3 metal fall to TRANSIRON (Config:1840): 2 iron nuggets, 1 metal left. The second scenario is only true in a session where no mod has a tin ingot (the mod alone)."
+}

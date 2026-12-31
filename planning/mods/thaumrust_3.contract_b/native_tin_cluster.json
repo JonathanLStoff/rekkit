@@ -1,0 +1,148 @@
+{
+  "id": "native_tin_cluster",
+  "sprite": "thaumcraft/resources/ss_world.png#162",
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "name": "one tin cluster smelts into exactly two ingots",
+      "level": 2,
+      "covers": [
+        "smelts into 2 ingots when the metal exists"
+      ],
+      "with": [
+        "rustpower_2"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data merge block ~2 ~ ~ {Items:[{Slot:0b,id:\"thaumrust_3:native_tin_cluster\",count:1},{Slot:1b,id:\"minecraft:coal\",count:1}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            1,
+            "thaumrust_3:native_tin_cluster",
+            "==1"
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            1,
+            "\\{(?=[^{}]*\\bcount: ?2\\b)(?=[^{}]*\"[a-z0-9_]+:tin_ingot\")[^{}]*\\}"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            1,
+            "thaumrust_3:native_tin_cluster",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "taking the ingots of one tin cluster gives 1 experience",
+      "level": 2,
+      "covers": [
+        "smelts into 2 ingots when the metal exists"
+      ],
+      "with": [
+        "rustpower_2"
+      ],
+      "steps": [
+        {
+          "command": "experience set @s 0 levels"
+        },
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data merge block ~2 ~ ~ {Items:[{Slot:0b,id:\"thaumrust_3:native_tin_cluster\",count:1},{Slot:1b,id:\"minecraft:coal\",count:1}]}"
+        },
+        {
+          "wait": 235
+        },
+        {
+          "interact": [
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 302,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "experience query @s points"
+        },
+        {
+          "expect_message": "has 1 experience points"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "ItemNugget meta 18: sprite 144 + 18 (ItemNugget#b), stack 64 (ItemNugget:12). Config:2908: smelts to 2 of the first registered ingotTin, whichever mod owns it, experience 1.0F; no ingotTin, no recipe."
+  ]
+}

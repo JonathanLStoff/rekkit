@@ -18,6 +18,7 @@ mod knowledge;
 mod node;
 mod node_gen;
 mod paving;
+mod placing;
 mod plants;
 mod recipes;
 mod research_screen;
@@ -67,6 +68,7 @@ impl mod_api::Hooks for ThaumcraftHooks {
         grow::register(r);
         plants::register(r);
         ground::register(r);
+        placing::register(r);
         node::register(r);
         focus::register(r);
         crucible::register(r);

@@ -33,8 +33,8 @@ pub(super) fn data(entity: &Entity) -> Vec<i32> {
 }
 
 pub(super) fn draw(page: &mut Page, values: &[i64]) {
-    let disarmed = values.first().copied().unwrap_or(0) != 0
-        && values.get(4).copied().unwrap_or(0) == 1;
+    let disarmed =
+        values.first().copied().unwrap_or(0) != 0 && values.get(4).copied().unwrap_or(0) == 1;
     crate::book_screen::DISARM.store(disarmed, std::sync::atomic::Ordering::Relaxed);
     if values.first().copied().unwrap_or(0) == 0 {
         page.text("insert a link book", [8.0, 40.0], LABEL);

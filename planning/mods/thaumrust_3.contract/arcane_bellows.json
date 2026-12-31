@@ -1,0 +1,2551 @@
+{
+  "id": "arcane_bellows",
+  "shape": [
+    1.6,
+    0,
+    1.6,
+    14.4,
+    16,
+    14.4
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "thaumcraft/resources/bellows.png"
+  },
+  "gui": null,
+  "energy": null,
+  "notes": [
+    "Drawn by TileBellowsRenderer from bellows.png (planks and a bag that swells); its block icon, used for break particles, is ss_core.png #68 (BlockWoodenDevice#a:43-50).",
+    "facing none: it never looks at the player. On placing it turns to what it serves, trying north, south, west, east in that order; for each: an infernal furnace two blocks away, then a vanilla furnace, then a crucible beside it (BlockWoodenDevice#g:311-355). The scenarios read this as the state property 'facing'.",
+    "A player can only place it by clicking the side of a furnace or crucible (or two blocks from an infernal furnace's core); it pops off as an item when that is gone (BlockWoodenDeviceItem:25-44, :97-120; BlockWoodenDevice:213-224). A click on a furnace places it and does not open the furnace.",
+    "Furnace: every 3rd tick one more tick of progress while progress is 1 to 198 (TileBellows:42-55), so 4 for 3, 150 ticks an item instead of 200. One coal burns 1600 ticks: 10 items with one bellows, 13 with two (5 for 3, 120 ticks), 8 with none. These counts do not depend on when the test looks.",
+    "Crucible: heat rises 1 + 2 a bellows each tick and it melts above 150 (TileCrucible:105-106): 51 ticks with one, 151 without.",
+    "The pump is client only (TileBellows:19-41): from 1.0 down to 0.35 by 0.075, up by 0.025 a tick, with the ghast fireball sound at 0.033 at the top: unit test. The infernal furnace two blocks away has no outlined attribute here and no scenario in this file."
+  ],
+  "scenarios": [
+    {
+      "name": "arcane bellows: one coal smelts 10 items with bellows, 8 without, 13 with two",
+      "level": 4,
+      "covers": [
+        "speeds up a vanilla furnace by a third"
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "java": "TileBellows#g:42-55; with bellows each count is 1 more than the name says, for the item the driver's `insert` finishes at once (without bellows that takes the ticks the eighth would need)",
+      "area": [
+        9,
+        4
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_bellows",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "tp": [
+            6,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_bellows",
+          "on": [
+            6,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            6,
+            0,
+            0,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "tp": [
+            8,
+            0,
+            1
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_bellows",
+          "on": [
+            6,
+            0,
+            1
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            7,
+            0,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            1,
+            "minecraft:raw_iron",
+            16
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            1,
+            "minecraft:coal",
+            1
+          ]
+        },
+        {
+          "insert": [
+            3,
+            0,
+            1,
+            "minecraft:raw_iron",
+            16
+          ]
+        },
+        {
+          "insert": [
+            3,
+            0,
+            1,
+            "minecraft:coal",
+            1
+          ]
+        },
+        {
+          "insert": [
+            6,
+            0,
+            1,
+            "minecraft:raw_iron",
+            16
+          ]
+        },
+        {
+          "insert": [
+            6,
+            0,
+            1,
+            "minecraft:coal",
+            1
+          ]
+        },
+        {
+          "wait": 1750
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            1,
+            "minecraft:iron_ingot",
+            "==11"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            1,
+            "minecraft:iron_ingot",
+            "==8"
+          ]
+        },
+        {
+          "expect_container": [
+            6,
+            0,
+            1,
+            "minecraft:iron_ingot",
+            "==14"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane bellows: a furnace without fuel stays idle",
+      "level": 4,
+      "covers": [
+        "speeds up a vanilla furnace by a third"
+      ],
+      "java": "TileBellows#g:50 (progress must be above 0)",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_bellows",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            1,
+            "minecraft:raw_iron",
+            2
+          ]
+        },
+        {
+          "wait": 450
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            1,
+            "minecraft:iron_ingot",
+            "==0"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            1,
+            "minecraft:coal",
+            1
+          ]
+        },
+        {
+          "wait": 350
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            1,
+            "minecraft:iron_ingot",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane bellows: the crucible with bellows boils long before the one without",
+      "level": 4,
+      "covers": [
+        "heats the crucible beside it faster"
+      ],
+      "java": "TileCrucible:94-110, #getBellows:382-395",
+      "area": [
+        5,
+        4
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            1
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_bellows",
+          "on": [
+            0,
+            2,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "arcane_bellows.*facing[^a-z]+south"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            3,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1},PickupDelay:32767}"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            3,
+            3,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "with"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            3,
+            2,
+            1
+          ],
+          "save": "without"
+        },
+        {
+          "expect_value": "$with == 1"
+        },
+        {
+          "expect_value": "$without == 0"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            3,
+            2,
+            1
+          ],
+          "save": "later"
+        },
+        {
+          "expect_value": "$later == 1"
+        }
+      ]
+    },
+    {
+      "name": "arcane bellows: turns toward the furnace from each of its four sides",
+      "level": 3,
+      "covers": [
+        "turns toward the block it serves"
+      ],
+      "proves": [
+        "sides"
+      ],
+      "java": "BlockWoodenDevice#g:311-344",
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_bellows",
+          "on": [
+            2,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            1,
+            "arcane_bellows.*facing[^a-z]+south"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            4
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_bellows",
+          "on": [
+            2,
+            0,
+            2
+          ],
+          "face": "south"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            3,
+            "arcane_bellows.*facing[^a-z]+north"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_bellows",
+          "on": [
+            2,
+            0,
+            2
+          ],
+          "face": "west"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            2,
+            "arcane_bellows.*facing[^a-z]+east"
+          ]
+        },
+        {
+          "tp": [
+            4,
+            0,
+            2
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_bellows",
+          "on": [
+            2,
+            0,
+            2
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            2,
+            "arcane_bellows.*facing[^a-z]+west"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane bellows: between two furnaces it takes the west one, whichever was clicked",
+      "level": 3,
+      "covers": [
+        "turns toward the block it serves"
+      ],
+      "java": "BlockWoodenDevice#g:315-344 (sides in the order north, south, west, east)",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_bellows",
+          "on": [
+            2,
+            0,
+            1
+          ],
+          "face": "west"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "arcane_bellows.*facing[^a-z]+west"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane bellows: goes only on the side of something it serves, and falls off without it",
+      "level": 3,
+      "covers": [
+        "turns toward the block it serves"
+      ],
+      "java": "BlockWoodenDeviceItem#canPlaceBlockOnSide:97-120, BlockWoodenDevice#a:213-224",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_bellows",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_bellows",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_bellows",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_bellows.*facing[^a-z]+south"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -4
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane bellows: still speeds its furnace after a chunk reload in mid-smelt",
+      "level": 5,
+      "covers": [
+        "keeps working on its furnace when its chunk reloads"
+      ],
+      "java": "TileBellows:58-68: 150 ticks an ingot instead of 200, so 10 from the 1600 ticks of one coal (8 without the bellows), and the one the driver's `insert` finishes at once",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_bellows",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_bellows.*facing[^a-z]+south"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            1,
+            "minecraft:raw_iron",
+            16
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            1,
+            "minecraft:coal",
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_bellows.*facing[^a-z]+south"
+          ]
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            1,
+            "minecraft:iron_ingot",
+            "==11"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane bellows: a furnace with one makes 2 while a plain one makes 1; with two it makes 2 before one bellows does [b]",
+      "level": 4,
+      "covers": [
+        "speeds up a vanilla furnace by a third"
+      ],
+      "area": [
+        11,
+        7
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -3,
+            0,
+            0,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 8"
+          ],
+          "at": [
+            -3,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:coal 1"
+          ],
+          "at": [
+            -3,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:coal 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 8"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:coal 1"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 265
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            -3,
+            0,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            0,
+            "minecraft:stone",
+            "==2"
+          ]
+        },
+        {
+          "wait": 65
+        },
+        {
+          "expect_container": [
+            -3,
+            0,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane bellows: one coal smelts 10 with it and 8 without [b]",
+      "level": 4,
+      "covers": [
+        "speeds up a vanilla furnace by a third"
+      ],
+      "area": [
+        9,
+        7
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 12"
+          ],
+          "at": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:coal 1"
+          ],
+          "at": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 12"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:coal 1"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 1750
+        },
+        {
+          "expect_container": [
+            -2,
+            0,
+            0,
+            "minecraft:stone",
+            "==8"
+          ]
+        },
+        {
+          "expect_container": [
+            -2,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==4"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            0,
+            "minecraft:stone",
+            "==10"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane bellows: a furnace without fuel does not cook for them [b]",
+      "level": 4,
+      "covers": [
+        "speeds up a vanilla furnace by a third"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 4"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==4"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane bellows: one on any side of a crucible boils it before 151 ticks; without fire it stays cold [b]",
+      "level": 4,
+      "covers": [
+        "heats the crucible beside it faster"
+      ],
+      "area": [
+        17,
+        13
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "setblock": [
+            -6,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            -6,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            -6,
+            3,
+            0
+          ]
+        },
+        {
+          "tp": [
+            -6,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            -6,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            -3,
+            3,
+            0
+          ]
+        },
+        {
+          "tp": [
+            -3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            -3,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            3,
+            3,
+            0
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            3,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            6,
+            3,
+            0
+          ]
+        },
+        {
+          "tp": [
+            6,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            6,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            5,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            5,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            5
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            3.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            5
+          ]
+        },
+        {
+          "setblock": [
+            -6,
+            2,
+            -1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            2,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            2,
+            0,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            2,
+            0,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            5,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            -6,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            6,
+            2,
+            0
+          ],
+          "save": "plain"
+        },
+        {
+          "expect_value": "$plain == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            -6,
+            2,
+            0
+          ],
+          "save": "north"
+        },
+        {
+          "expect_value": "$north == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            -3,
+            2,
+            0
+          ],
+          "save": "south"
+        },
+        {
+          "expect_value": "$south == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "west"
+        },
+        {
+          "expect_value": "$west == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            3,
+            2,
+            0
+          ],
+          "save": "east"
+        },
+        {
+          "expect_value": "$east == 1"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            6,
+            2,
+            0
+          ],
+          "save": "later"
+        },
+        {
+          "expect_value": "$later == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            5
+          ],
+          "save": "cold"
+        },
+        {
+          "expect_value": "$cold == 0"
+        }
+      ]
+    },
+    {
+      "name": "arcane bellows: four boil a crucible after 17 ticks, one after 51 [b]",
+      "level": 4,
+      "covers": [
+        "heats the crucible beside it faster"
+      ],
+      "area": [
+        11,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "setblock": [
+            -3,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            -3,
+            3,
+            0
+          ]
+        },
+        {
+          "tp": [
+            -3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            -3,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            3,
+            3,
+            0
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            3,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            2,
+            -1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            2,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            -4,
+            2,
+            0,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            2,
+            0,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            2,
+            0,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "wait": 32
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            3,
+            2,
+            0
+          ],
+          "save": "one"
+        },
+        {
+          "expect_value": "$one == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            -3,
+            2,
+            0
+          ],
+          "save": "four"
+        },
+        {
+          "expect_value": "$four == 1"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            3,
+            2,
+            0
+          ],
+          "save": "one_later"
+        },
+        {
+          "expect_value": "$one_later == 1"
+        }
+      ]
+    },
+    {
+      "name": "arcane bellows: they look at the furnace or crucible on each side; of two, north comes before east [b]",
+      "level": 3,
+      "covers": [
+        "turns toward the block it serves"
+      ],
+      "area": [
+        17,
+        13
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -6,
+            0,
+            -1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            -6,
+            0,
+            0,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            0,
+            0,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            5,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            5,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            -6,
+            0,
+            0,
+            "arcane_bellows\\[.*facing=north"
+          ]
+        },
+        {
+          "expect_block": [
+            -3,
+            0,
+            0,
+            "arcane_bellows\\[.*facing=south"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_bellows\\[.*facing=west"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "arcane_bellows\\[.*facing=east"
+          ]
+        },
+        {
+          "expect_block": [
+            6,
+            0,
+            0,
+            "arcane_bellows\\[.*facing=south"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            5,
+            "arcane_bellows\\[.*facing=north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane bellows: placed by hand on a furnace's side they turn to it; on stone they do not go [b]",
+      "level": 3,
+      "covers": [
+        "turns toward the block it serves"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_bellows",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            0,
+            1,
+            1,
+            2,
+            "thaumrust_3:arcane_bellows",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:arcane_bellows",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_bellows",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_bellows\\[.*facing=south"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:arcane_bellows",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane bellows: they drop when the block they serve goes, not when another does [b]",
+      "level": 3,
+      "covers": [
+        "turns toward the block it serves"
+      ],
+      "area": [
+        11,
+        9
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            0,
+            2,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            -4,
+            0,
+            3,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            0,
+            3,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            3,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "remove": [
+            -3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            -3,
+            0,
+            3,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "remove": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            3,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==2"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        }
+      ]
+    },
+    {
+      "name": "arcane bellows: after a reload its furnace still makes 2 while a plain one makes 1 [b]",
+      "level": 5,
+      "covers": [
+        "keeps working on its furnace when its chunk reloads"
+      ],
+      "area": [
+        9,
+        7
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            1,
+            "arcane_bellows\\[.*facing=north"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 8"
+          ],
+          "at": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:coal 1"
+          ],
+          "at": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 8"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:coal 1"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 330
+        },
+        {
+          "expect_container": [
+            -2,
+            0,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            0,
+            "minecraft:stone",
+            "==2"
+          ]
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "furnace": {
+        "extra_cook_ticks": 1,
+        "every_ticks": 3,
+        "while_progress": [
+          1,
+          198
+        ],
+        "ticks_per_smelt": 150
+      },
+      "crucible_heat_per_tick": {
+        "base": 1,
+        "each_bellows": 2
+      },
+      "ticks_to_boil_by_bellows": {
+        "0": 151,
+        "1": 51,
+        "2": 31,
+        "3": 22,
+        "4": 17
+      },
+      "serves_first_of": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "in_each_direction": [
+        "infernal furnace core two blocks away",
+        "furnace beside it",
+        "crucible beside it"
+      ],
+      "pump": {
+        "high": 1.0,
+        "low": 0.35,
+        "down_per_tick": 0.075,
+        "up_per_tick": 0.025
+      },
+      "hardness": 2.5,
+      "drops": "itself",
+      "redstone": false
+    }
+  },
+  "name": "Arcane Bellows",
+  "java": "BlockWoodenDevice (TileBellows) meta 0"
+}
