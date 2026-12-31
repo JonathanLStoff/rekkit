@@ -258,8 +258,8 @@ PY
   echo "[$TAG]   - Open-source mods keep upstream textures & skip permission emails."
   echo "[$TAG]   - Permission-required mods already got custom rd-flow-64 textures; greenlight takes new screenshots -> clean standalone repo -> permission email."
 
-  "$PYTHON" "$ROOT/scripts/mod_claim.py" release "$mod" 2>/dev/null || true
-  [ "$new_mod" != "$mod" ] && "$PYTHON" "$ROOT/scripts/mod_claim.py" release "$new_mod" 2>/dev/null || true
+  "$PYTHON" "$ROOT/scripts/mod_claim.py" release "$done_mod" 2>/dev/null || true
+  [ "$new_mod" != "$done_mod" ] && "$PYTHON" "$ROOT/scripts/mod_claim.py" release "$new_mod" 2>/dev/null || true
 
   touch "$QA_DIR/swarm-completed.txt"
   for done_id in "$new_mod" "$done_mod"; do

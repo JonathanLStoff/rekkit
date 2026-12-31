@@ -115,37 +115,6 @@ def mod_needs_retexture(mod_id: str) -> bool:
     return bool(all_rels - done)
 
 
-def ensure_playtest_textures(playtest_ids: list[str]) -> None:
-    """Best-effort theme-locked rd-flow-64 texturing before playtesting.
-
-    Never blocks playtesting if rd-flow-64 is not installed, the machine cannot
-    handle the model (no capable GPU), or generation fails — prints a warning
-    and continues straight into compiling and launching Horizon.
-    """
-    pending = [m for m in playtest_ids if mod_needs_retexture(m)]
-    if not pending:
-        return
-    script = h.ROOT / "scripts" / "qa" / "rd_flow_retexture.py"
-    if not script.is_file():
-        return
-    sys.path.insert(0, str(h.ROOT / "scripts" / "qa"))
-    import rd_flow_retexture as rdf  # noqa: E402
-    capable, reason = rdf.can_run_rdflow()
-    if not capable:
-        print(f"[playtest] Skipping custom texturing ({reason}); continuing straight to playtest.", flush=True)
-        return
-    if not (rdf.RDFLOW_PY.is_file() and (rdf.RDFLOW_DIR / "rdflow").is_dir()):
-        print(f"[playtest] rd-flow-64 not installed locally at {rdf.RDFLOW_DIR}; skipping texturing and continuing straight to playtest.", flush=True)
-        return
-    print(f"[playtest] Generating custom theme textures before playtesting for: {', '.join(pending)}", flush=True)
-    cmd = [sys.executable, str(script), "--size", "64", "--skip-if-incapable"]
-    for mid in pending:
-        cmd.extend(["--mod", mid])
-    r = subprocess.run(cmd, cwd=h.ROOT)
-    if r.returncode != 0:
-        print(f"[playtest] WARNING: rd_flow_retexture.py returned {r.returncode}; continuing to playtest with current textures.", flush=True)
-
-
 def run_native_build(hooked_ids: list[str]) -> None:
     bash = find_bash()
     joined = "+".join(hooked_ids)
@@ -169,7 +138,6 @@ def main() -> int:
     parser.add_argument("--list", action="store_true", help="Print selected playtest mods and exit without building or launching")
     parser.add_argument("--build", action="store_true", help="Automatically compile a combined native build via scripts/qa/native_build.sh if missing/stale")
     parser.add_argument("--no-deps", action="store_true", help="With --playtest, do not auto-include companion base mods (e.g. buildrust, inrustrialcraft_2)")
-    parser.add_argument("--skip-retexture", action="store_true", help="With --playtest, skip running rd-flow-64 custom texturing before compiling")
     parser.add_argument("--exclude", action="append", default=[], help="Mod id(s) to exclude, comma-separated")
     parser.add_argument("--fresh", action="store_true", help="Start over with a new game folder and world")
     parser.add_argument("--offscreen", action="store_true", help="No window (for checking this command itself)")
@@ -208,14 +176,12 @@ def main() -> int:
                     status = "open-source (upstream art)"
                 else:
                     theme = rdf.theme_for_mod(mid)
-                    tex_state = "needs rd-flow-64 before playtest" if mod_needs_retexture(mid) else "custom art ready"
+                    tex_state = "pending workit rd-flow-64" if mod_needs_retexture(mid) else "custom art ready"
                     status = f"permission-required · theme={theme} · {tex_state}"
                 print(f"  - {mid:26s} [{status}]")
             if companion_ids:
                 print(f"Auto-loaded companion deps ({len(companion_ids)}): {', '.join(companion_ids)}")
             return 0
-        if not args.skip_retexture:
-            ensure_playtest_textures(playtest_ids)
         args.mod = [",".join(selected_ids)]
     elif args.list:
         dirs_preview = [d for d in h.selected_mods(args.mod, all_dirs) if d.name not in excludes]
