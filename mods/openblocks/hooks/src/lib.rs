@@ -311,6 +311,7 @@ impl mod_api::Hooks for OpenBlocks {
         gadgets::devnull::stopped();
         glider::entity::server_stopped();
         guide::builder::server_stopped();
+        machines::sprinkler::server_stopped();
         world::acts::stopped();
         world::cannon::server_stopped();
         world::projectile_look::server_stopped();
@@ -337,7 +338,12 @@ impl mod_api::Hooks for OpenBlocks {
             paint::canvas::level_tick(host, event.level);
             death::drops::level_tick(host, event.level);
             luggage::screen::level_tick(host, event.level);
+            machines::sprinkler::level_tick(host, event.level);
         }
+    }
+
+    fn block_spread(&self, level: &dyn LevelHost, event: &mut BlockSpreadEvent<'_>) -> Flow {
+        machines::sprinkler::block_spread(level, event)
     }
 
     fn block_drops(&self, level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) -> Flow {

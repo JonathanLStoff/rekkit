@@ -145,9 +145,10 @@ macro_rules! settings {
     };
 }
 
-// The lower limits of the sprinkler's keys and of `xpToLiquidRatio` stop a crash of the original: a
-// division by 0 (TileEntitySprinkler lines 155 and 159, LiquidXpUtils line 10) and a random number
-// below nothing (TileEntitySprinkler line 68, which also overflows for a huge range).
+// The limits of the sprinkler's range and of `xpToLiquidRatio` stop a crash of the original: a random
+// number below nothing (TileEntitySprinkler line 68, which also overflows for a huge range) and a
+// division by 0 (LiquidXpUtils line 10). A rate of 0, which crashes it too (lines 155 and 159), means
+// never here.
 // The two grave heights are 6 and 249 in the original, as far from the bottom and top of its world
 // as these are from today's.
 settings! {
@@ -196,9 +197,9 @@ settings! {
             "The range in each cardinal direction that crops will be affected.";
         Restart internal_tank_capacity "internalTankCapacity": i32 = 50,
             "Capacity (in mB) of internal tank.";
-        Live bonemeal_consume_rate "bonemealConsumeRate": i32 = 600, within 1..=i32::MAX,
+        Live bonemeal_consume_rate "bonemealConsumeRate": i32 = 600,
             "Consume rate of bonemeal (ticks/item).";
-        Live water_consume_rate "waterConsumeRate": i32 = 20, within 1..=i32::MAX,
+        Live water_consume_rate "waterConsumeRate": i32 = 20,
             "Consume rate of sprinkler (ticks/mB).";
     }
     glasses: Glasses {
@@ -814,12 +815,12 @@ xpToLiquidRatio = 0
 maxHalfAxis = 129
 ",
         );
-        assert_eq!(problems.len(), 7, "{problems:?}");
+        assert_eq!(problems.len(), 5, "{problems:?}");
         assert_eq!(settings.cursor.cursor_max_distance, 128);
         assert_eq!(settings.projector.light_level, 15);
         assert_eq!(settings.sprinkler.effective_range, 0);
-        assert_eq!(settings.sprinkler.bonemeal_consume_rate, 1);
-        assert_eq!(settings.sprinkler.water_consume_rate, 1);
+        assert_eq!(settings.sprinkler.bonemeal_consume_rate, 0);
+        assert_eq!(settings.sprinkler.water_consume_rate, 0);
         assert_eq!(settings.features.xp_to_liquid_ratio, 1);
         assert_eq!(settings.guide.max_half_axis, 128);
         assert_eq!(

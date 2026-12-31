@@ -13,7 +13,7 @@
   ],
   "facing": "horizontal",
   "faces": {
-    "all": "openblocks/textures/models/sprinkler.png"
+    "all": "drawn by the original's code"
   },
   "gui": {
     "size": [
@@ -476,6 +476,9 @@
       ],
       "steps": [
         {
+          "command": "tick freeze"
+        },
+        {
           "setblock": [
             0,
             -1,
@@ -495,22 +498,25 @@
           ]
         },
         {
-          "setblock": [
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} openblocks:sprinkler[axis=x]"
+          ],
+          "at": [
             0,
             0,
-            0,
-            "openblocks:sprinkler[axis=x]"
+            0
           ]
         },
         {
-          "wait": 5
+          "command": "tick step 1"
         },
         {
           "expect_data": [
             0,
             0,
             0,
-            "[Tt]ank.*Amount\\W+(49|50)(?![0-9])"
+            "[Tt]ank.*Amount\\W+49(?![0-9])"
           ]
         },
         {
@@ -520,6 +526,17 @@
             0,
             "[Tt]ank.*FluidName\\W+water"
           ]
+        },
+        {
+          "expect_data": [
+            0,
+            -1,
+            0,
+            "[Tt]ank.*Amount\\W+950(?![0-9])"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
         }
       ]
     },
@@ -530,6 +547,9 @@
         "fills its 50 mB tank from the block below (water or xpJuice) when empty"
       ],
       "steps": [
+        {
+          "command": "tick freeze"
+        },
         {
           "setblock": [
             0,
@@ -550,22 +570,25 @@
           ]
         },
         {
-          "setblock": [
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} openblocks:sprinkler[axis=x]"
+          ],
+          "at": [
             0,
             0,
-            0,
-            "openblocks:sprinkler[axis=x]"
+            0
           ]
         },
         {
-          "wait": 5
+          "command": "tick step 1"
         },
         {
           "expect_data": [
             0,
             0,
             0,
-            "[Tt]ank.*Amount\\W+(49|50)(?![0-9])"
+            "[Tt]ank.*Amount\\W+49(?![0-9])"
           ]
         },
         {
@@ -575,6 +598,17 @@
             0,
             "[Tt]ank.*FluidName\\W+xpjuice"
           ]
+        },
+        {
+          "expect_data": [
+            0,
+            -1,
+            0,
+            "[Tt]ank.*Amount\\W+950(?![0-9])"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
         }
       ]
     },
@@ -586,26 +620,7 @@
       ],
       "steps": [
         {
-          "setblock": [
-            0,
-            0,
-            0,
-            "openblocks:sprinkler[axis=x]"
-          ]
-        },
-        {
-          "wait": 2
-        },
-        {
-          "ctl": [
-            "command",
-            "data merge block {x} {y} {z} {tank:{FluidName:\"water\",Amount:10}}"
-          ],
-          "at": [
-            0,
-            0,
-            0
-          ]
+          "command": "tick freeze"
         },
         {
           "setblock": [
@@ -627,15 +642,48 @@
           ]
         },
         {
-          "wait": 10
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} openblocks:sprinkler[axis=x]{tank:{FluidName:\"water\",Amount:10}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "tick step 1"
         },
         {
           "expect_data": [
             0,
             0,
             0,
-            "[Tt]ank.*Amount\\W+(9|10)(?![0-9])"
+            "[Tt]ank.*Amount\\W+9(?![0-9])"
           ]
+        },
+        {
+          "command": "tick step 15"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Tt]ank.*Amount\\W+9(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            -1,
+            0,
+            "[Tt]ank.*Amount\\W+1000(?![0-9])"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
         }
       ]
     },
@@ -696,6 +744,11 @@
           ]
         },
         {
+          "settings": {
+            "sprinkler.waterConsumeRate": 0
+          }
+        },
+        {
           "setblock": [
             2,
             0,
@@ -749,8 +802,13 @@
             2,
             0,
             2,
-            "[Tt]ank.*Amount\\W+(28|29|30)(?![0-9])"
+            "[Tt]ank.*Amount\\W+30(?![0-9])"
           ]
+        },
+        {
+          "settings": {
+            "sprinkler.waterConsumeRate": 20
+          }
         }
       ]
     },
@@ -952,6 +1010,2954 @@
         },
         {
           "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "the first cell from below that takes bone meal has it: the block under it, then the one over it, and nothing two above",
+      "level": 4,
+      "covers": [
+        "every 600 ticks takes one bonemeal from the inventory; fertilises a random cell in a 9 x 9 square with chance 1/500 (1/200 with bonemeal), y -1 to +1"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:jungle_log"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:jungle_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:rooted_dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:cocoa[facing=east,age=0]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:cocoa[facing=east,age=0]"
+          ]
+        },
+        {
+          "settings": {
+            "sprinkler.fertilizeChance": 1,
+            "sprinkler.effectiveRange": 0
+          }
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} openblocks:sprinkler[axis=x]{tank:{FluidName:\"water\",Amount:50}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "expect_block": [
+            0,
+            -2,
+            0,
+            "hanging_roots"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "age\\W+0"
+          ]
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "age\\W+1"
+          ]
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "age\\W+2"
+          ]
+        },
+        {
+          "command": "tick step 10"
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "age\\W+0"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            -1,
+            0,
+            "rooted_dirt"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "settings": {
+            "sprinkler.fertilizeChance": 500,
+            "sprinkler.effectiveRange": 4
+          }
+        },
+        {
+          "setblock": [
+            0,
+            -2,
+            0,
+            "minecraft:stone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "with bone meal it feeds by the other chance: never without (chance 0), each tick with one",
+      "level": 4,
+      "covers": [
+        "every 600 ticks takes one bonemeal from the inventory; fertilises a random cell in a 9 x 9 square with chance 1/500 (1/200 with bonemeal), y -1 to +1"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:jungle_log"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:jungle_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:rooted_dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:cocoa[facing=east,age=0]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:cocoa[facing=east,age=0]"
+          ]
+        },
+        {
+          "settings": {
+            "sprinkler.fertilizeChance": 0,
+            "sprinkler.bonemealFertilizeChance": 1,
+            "sprinkler.effectiveRange": 0
+          }
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} openblocks:sprinkler[axis=x]{tank:{FluidName:\"water\",Amount:50}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "tick step 30"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "age\\W+0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "hasBonemeal\\W+0b"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} openblocks:sprinkler[axis=x]{tank:{FluidName:\"water\",Amount:50},Items:[{Slot:4b,id:\"minecraft:bone_meal\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "tick step 3"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "age\\W+2"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "hasBonemeal\\W+1b"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:bone_meal",
+            "==0"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "settings": {
+            "sprinkler.fertilizeChance": 500,
+            "sprinkler.bonemealFertilizeChance": 200,
+            "sprinkler.effectiveRange": 4
+          }
+        },
+        {
+          "setblock": [
+            0,
+            -2,
+            0,
+            "minecraft:stone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "feeds every cell of 9 x 9 and none outside",
+      "level": 4,
+      "covers": [
+        "every 600 ticks takes one bonemeal from the inventory; fertilises a random cell in a 9 x 9 square with chance 1/500 (1/200 with bonemeal), y -1 to +1"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "tp": [
+            4,
+            3,
+            -1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-6 ~-1 ~-6 ~6 ~-1 ~6 minecraft:farmland[moisture=7]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-6 ~ ~-6 ~6 ~ ~6 minecraft:wheat[age=0]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            -1,
+            4,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"water\",Amount:16000}}"
+          ],
+          "at": [
+            4,
+            -1,
+            4
+          ]
+        },
+        {
+          "settings": {
+            "sprinkler.fertilizeChance": 1
+          }
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            4,
+            "openblocks:sprinkler[axis=z]"
+          ]
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "settings": {
+            "sprinkler.fertilizeChance": 500
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~ ~-4 ~4 ~ ~4 minecraft:air replace minecraft:wheat[age=7]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "\\b80\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-6 ~ ~-6 ~6 ~ ~6 minecraft:air replace minecraft:wheat[age=0]"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ],
+          "expect": "\\b88\\b"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a last bone meal is taken once and counts for 600 ticks",
+      "level": 4,
+      "covers": [
+        "every 600 ticks takes one bonemeal from the inventory; fertilises a random cell in a 9 x 9 square with chance 1/500 (1/200 with bonemeal), y -1 to +1"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} openblocks:sprinkler[axis=x]{tank:{FluidName:\"water\",Amount:50},Items:[{Slot:8b,id:\"minecraft:bone_meal\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:bone_meal",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "hasBonemeal\\W+1b"
+          ]
+        },
+        {
+          "command": "tick step 599"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "hasBonemeal\\W+1b"
+          ]
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "hasBonemeal\\W+0b"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "nine stacks lose one bone meal in 600 ticks, from the first slot that has any",
+      "level": 4,
+      "covers": [
+        "every 600 ticks takes one bonemeal from the inventory; fertilises a random cell in a 9 x 9 square with chance 1/500 (1/200 with bonemeal), y -1 to +1",
+        "9-slot bonemeal inventory (3 x 3 grid), stock GUI with no tank bar"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} openblocks:sprinkler[axis=x]{Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:1},{Slot:1b,id:\"minecraft:bone_meal\",count:64},{Slot:2b,id:\"minecraft:bone_meal\",count:64},{Slot:3b,id:\"minecraft:bone_meal\",count:64},{Slot:4b,id:\"minecraft:bone_meal\",count:64},{Slot:5b,id:\"minecraft:bone_meal\",count:64},{Slot:6b,id:\"minecraft:bone_meal\",count:64},{Slot:7b,id:\"minecraft:bone_meal\",count:64},{Slot:8b,id:\"minecraft:bone_meal\",count:64}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:bone_meal",
+            "==512"
+          ]
+        },
+        {
+          "command": "tick step 599"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:bone_meal",
+            "==512"
+          ]
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:bone_meal",
+            "==511"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?s)^(?!.*Slot\\W+0b)"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "dry, it stops within 20 ticks after its last drop",
+      "level": 4,
+      "covers": [
+        "drains 1 mB every 20 ticks while watered; the spray runs while enabled and the nozzle swings by sin(ticks x 0.02) x 30 degrees"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} openblocks:sprinkler[axis=x]{tank:{FluidName:\"water\",Amount:1}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "enabled\\W+1b"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Empty"
+          ]
+        },
+        {
+          "command": "tick step 19"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "enabled\\W+1b"
+          ]
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "enabled\\W+0b"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "rates of 0 in the settings mean never: no bone meal and no water is taken",
+      "level": 4,
+      "covers": [
+        "every 600 ticks takes one bonemeal from the inventory; fertilises a random cell in a 9 x 9 square with chance 1/500 (1/200 with bonemeal), y -1 to +1",
+        "drains 1 mB every 20 ticks while watered; the spray runs while enabled and the nozzle swings by sin(ticks x 0.02) x 30 degrees"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "sprinkler.bonemealConsumeRate": 0,
+            "sprinkler.waterConsumeRate": 0
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} openblocks:sprinkler[axis=x]{tank:{FluidName:\"water\",Amount:30},Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:5}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:bone_meal",
+            "==5"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Tt]ank.*Amount\\W+30(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "enabled\\W+0b"
+          ]
+        },
+        {
+          "settings": {
+            "sprinkler.bonemealConsumeRate": 600,
+            "sprinkler.waterConsumeRate": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "a reload in the middle keeps what it has and takes no second bone meal",
+      "level": 5,
+      "covers": [
+        "saves the 9-slot inventory; tank, enabled flag and counter must be saved too"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} openblocks:sprinkler[axis=x]{tank:{FluidName:\"water\",Amount:50},Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:4}]}"
+          ],
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            2,
+            "minecraft:bone_meal",
+            "==3"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            2,
+            "hasBonemeal\\W+1b"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            2,
+            "minecraft:bone_meal",
+            "==3"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            2,
+            "hasBonemeal\\W+1b"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            2,
+            "enabled\\W+1b"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            2,
+            "ticks\\W+[1-9][0-9]"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            2,
+            "FluidName\\W+water"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "broken by hand while full it drops itself and every bone meal once",
+      "level": 3,
+      "covers": [
+        "9-slot bonemeal inventory (3 x 3 grid), stock GUI with no tank bar",
+        "registered (OpenBlocks.java 479), two-direction rotation, on top of a solid block, TESR-only render, water material"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:sprinkler[axis=x]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:bone_meal 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:bone_meal 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:bone_meal 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:bone_meal",
+            "==129"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @e[type=item,distance=..8] @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:bone_meal",
+            "==129"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:sprinkler",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "it stands on a stone and an upper slab, not on a lower slab or glass, and not against a side",
+      "level": 3,
+      "covers": [
+        "registered (OpenBlocks.java 479), two-direction rotation, on top of a solid block, TESR-only render, water material"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "use": "openblocks:sprinkler",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_slab[type=bottom]"
+          ]
+        },
+        {
+          "use": "openblocks:sprinkler",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_slab[type=top]"
+          ]
+        },
+        {
+          "use": "openblocks:sprinkler",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "sprinkler"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "openblocks:sprinkler",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "air"
+          ]
+        },
+        {
+          "use": "openblocks:sprinkler",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "sprinkler"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "placed by a player looking east it lies along the x axis",
+      "level": 1,
+      "covers": [
+        "registered (OpenBlocks.java 479), two-direction rotation, on top of a solid block, TESR-only render, water material"
+      ],
+      "steps": [
+        {
+          "tp": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            -90,
+            40
+          ]
+        },
+        {
+          "hold": "openblocks:sprinkler"
+        },
+        {
+          "use": "openblocks:sprinkler",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "axis[^a-z]+x"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "it falls with what it holds when the block under it turns to glass",
+      "level": 3,
+      "covers": [
+        "registered (OpenBlocks.java 479), two-direction rotation, on top of a solid block, TESR-only render, water material"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:sprinkler[axis=x]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:bone_meal 7"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..5,nbt={Item:{id:\"minecraft:bone_meal\",count:7}}] run say meal-fell"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "meal-fell"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..5,nbt={Item:{id:\"openblocks:sprinkler\",count:1}}] run say block-fell"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "block-fell"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a piston breaks it and it drops with what it holds",
+      "level": 3,
+      "covers": [
+        "registered (OpenBlocks.java 479), two-direction rotation, on top of a solid block, TESR-only render, water material"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:sprinkler[axis=x]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:piston[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:bone_meal 9"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "piston_head"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @e[type=item,distance=..8] @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:bone_meal",
+            "==9"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:sprinkler",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "water flows round it and does not wash it away",
+      "level": 3,
+      "covers": [
+        "registered (OpenBlocks.java 479), two-direction rotation, on top of a solid block, TESR-only render, water material"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:sprinkler[axis=x]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:bone_meal 9"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "sprinkler"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:bone_meal",
+            "==9"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lava beside it hardens to obsidian, lava from above makes it stone",
+      "level": 3,
+      "covers": [
+        "registered (OpenBlocks.java 479), two-direction rotation, on top of a solid block, TESR-only render, water material"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:sprinkler[axis=x]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "obsidian"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "sprinkler"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "farmland up to four blocks away stays wet beside it, though it is dry, and dries when it is gone",
+      "level": 3,
+      "covers": [
+        "registered (OpenBlocks.java 479), two-direction rotation, on top of a solid block, TESR-only render, water material"
+      ],
+      "area": [
+        10,
+        6
+      ],
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "openblocks:sprinkler[axis=x]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            -1,
+            2,
+            "minecraft:farmland[moisture=0]"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            -1,
+            2,
+            "minecraft:farmland[moisture=0]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamerule random_tick_speed 300"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_block": [
+            4,
+            -1,
+            2,
+            "moisture\\W+7"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            -1,
+            2,
+            "dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "expect_block": [
+            4,
+            -1,
+            2,
+            "dirt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a hopper puts in bone meal and no stick",
+      "level": 3,
+      "covers": [
+        "9-slot bonemeal inventory (3 x 3 grid), stock GUI with no tank bar"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:sprinkler[axis=x]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:hopper[facing=west]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stick 2"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:bone_meal 5"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:bone_meal",
+            "==5"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stick",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:stick",
+            "==2"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:bone_meal",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a hopper under it takes all its bone meal out",
+      "level": 3,
+      "covers": [
+        "9-slot bonemeal inventory (3 x 3 grid), stock GUI with no tank bar"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:sprinkler[axis=x]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:bone_meal 3"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:bone_meal 3"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:bone_meal",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:bone_meal",
+            "==6"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "sprinkler"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lava below is refused, and XP juice does not go to water: each tank keeps its own",
+      "level": 4,
+      "covers": [
+        "fills its 50 mB tank from the block below (water or xpJuice) when empty"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"lava\",Amount:1000}}"
+          ],
+          "at": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:sprinkler[axis=x]"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Empty"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            -1,
+            0,
+            "[Tt]ank.*Amount\\W+1000(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"water\",Amount:3}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:1000}}"
+          ],
+          "at": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "FluidName\\W+water"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            -1,
+            0,
+            "[Tt]ank.*Amount\\W+1000(?![0-9])"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "FluidName\\W+xpjuice"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            -1,
+            0,
+            "[Tt]ank.*Amount\\W+950(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "filling loses nothing: 950 mB stay below, 50 mB are in it",
+      "level": 4,
+      "covers": [
+        "fills its 50 mB tank from the block below (water or xpJuice) when empty"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "sprinkler.waterConsumeRate": 0
+          }
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"water\",Amount:1000}}"
+          ],
+          "at": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:sprinkler[axis=x]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Tt]ank.*Amount\\W+50(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            -1,
+            0,
+            "[Tt]ank.*Amount\\W+950(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"water\",Amount:20}}"
+          ],
+          "at": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"water\",Amount:0}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Tt]ank.*Amount\\W+20(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            -1,
+            0,
+            "Empty"
+          ]
+        },
+        {
+          "settings": {
+            "sprinkler.waterConsumeRate": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "a machine at its side fills it with XP juice, tops it up, and gives nothing to one with water",
+      "level": 4,
+      "covers": [
+        "fills its 50 mB tank from the block below (water or xpJuice) when empty"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "sprinkler.waterConsumeRate": 0
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:sprinkler[axis=x]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:10}}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {vacuumDisabled:0b,xpOutputs:16b,tank:{FluidName:\"xpjuice\",Amount:500}}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            1,
+            "[Tt]ank.*Amount\\W+50(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "[Tt]ank.*Amount\\W+460(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"water\",Amount:10}}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            1,
+            "[Tt]ank.*Amount\\W+10(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            1,
+            "FluidName\\W+water"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "[Tt]ank.*Amount\\W+460(?![0-9])"
+          ]
+        },
+        {
+          "settings": {
+            "sprinkler.waterConsumeRate": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "no machine draws anything out of it",
+      "level": 4,
+      "covers": [
+        "fills its 50 mB tank from the block below (water or xpJuice) when empty"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "sprinkler.waterConsumeRate": 0
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:sprinkler[axis=x]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "openblocks:xpbottler"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:50}}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {xpSides:63b,automaticSlots:7b}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            1,
+            "[Tt]ank.*Amount\\W+50(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "Empty"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:50}}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "[Tt]ank.*Amount\\W+50(?![0-9])"
+          ]
+        },
+        {
+          "settings": {
+            "sprinkler.waterConsumeRate": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "shift clicks move bone meal in and back out and leave a stick alone",
+      "level": 3,
+      "covers": [
+        "9-slot bonemeal inventory (3 x 3 grid), stock GUI with no tank bar"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "openblocks:sprinkler[axis=x]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:bone_meal 40"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:stick 3"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:bone_meal",
+            "==40"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            2,
+            "minecraft:stick",
+            "==0"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "spr_screen"
+          }
+        },
+        {
+          "click_slot": 300,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            2,
+            "minecraft:bone_meal",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "minecraft:bone_meal",
+            "==40"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stick",
+            "==3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "broken while its screen is open it closes the screen and loses nothing",
+      "level": 3,
+      "covers": [
+        "9-slot bonemeal inventory (3 x 3 grid), stock GUI with no tank bar"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "openblocks:sprinkler[axis=x]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:bone_meal 64"
+          ],
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:bone_meal 5"
+          ],
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "expect_photo": {
+            "name": "spr_screen_full"
+          }
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @e[type=item,distance=..8] @s"
+          ],
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:bone_meal",
+            "==69"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:sprinkler",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the spray: none while dry, blue drops with water, green ones with XP juice, along both axes",
+      "level": 3,
+      "covers": [
+        "client spray particles FXLiquidSpray, spacing and fill by particle setting 0 to 2"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:sprinkler[axis=x]"
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "spr_dry_x"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"water\",Amount:50}}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "spr_water_x",
+            "diff_from": "spr_dry_x",
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.75
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:50}}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_photo": {
+            "name": "spr_xp_x",
+            "diff_from": "spr_dry_x",
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.75
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:sprinkler[axis=z]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "spr_dry_z"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"water\",Amount:50}}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "spr_water_z",
+            "diff_from": "spr_dry_z",
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.75
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 80
+        }
+      ]
+    },
+    {
+      "name": "the block close by, its pipe upright while dry and leaning while it works, and in a slot",
+      "level": 3,
+      "covers": [
+        "drains 1 mB every 20 ticks while watered; the spray runs while enabled and the nozzle swings by sin(ticks x 0.02) x 30 degrees"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:sprinkler[axis=z]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "look": [
+            0,
+            55
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "spr_close_z"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1
+          ]
+        },
+        {
+          "look": [
+            45,
+            45
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "spr_close_side"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "look": [
+            0,
+            55
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} openblocks:sprinkler[axis=x]{}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} openblocks:sprinkler[axis=z]{tank:{FluidName:\"water\",Amount:50}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "tick step 79"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "spr_lean_1",
+            "diff_from": "spr_close_z",
+            "region": [
+              0.35,
+              0.3,
+              0.65,
+              0.8
+            ]
+          }
+        },
+        {
+          "command": "tick step 157"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "spr_lean_2",
+            "diff_from": "spr_lean_1",
+            "region": [
+              0.35,
+              0.3,
+              0.65,
+              0.8
+            ]
+          }
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "hold": "openblocks:sprinkler"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "photo": "spr_hand"
+        }
+      ]
+    },
+    {
+      "name": "the spray is over and its drops are gone soon after the last of the water",
+      "level": 4,
+      "covers": [
+        "drains 1 mB every 20 ticks while watered; the spray runs while enabled and the nozzle swings by sin(ticks x 0.02) x 30 degrees",
+        "client spray particles FXLiquidSpray, spacing and fill by particle setting 0 to 2"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:sprinkler[axis=x]"
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "spr_end_dry"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"water\",Amount:3}}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_photo": {
+            "name": "spr_end_wet",
+            "diff_from": "spr_end_dry",
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.75
+            ]
+          }
+        },
+        {
+          "wait": 150
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            1,
+            "enabled\\W+0b"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "spr_end_after",
+            "same_as": "spr_end_dry",
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.75
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "held, it is seen in the hand from outside",
+      "level": 3,
+      "covers": [
+        "registered (OpenBlocks.java 479), two-direction rotation, on top of a solid block, TESR-only render, water material"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "spr_f5_none"
+        },
+        {
+          "hold": "openblocks:sprinkler"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "spr_f5_held",
+            "diff_from": "spr_f5_none",
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.8
+            ]
+          }
+        },
+        {
+          "key": "f5"
         }
       ]
     }

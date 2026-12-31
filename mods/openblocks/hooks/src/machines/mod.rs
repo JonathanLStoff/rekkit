@@ -8,6 +8,8 @@ pub mod autoenchantmenttable_draw;
 pub mod autoenchantmenttable_screen;
 pub mod sides;
 pub mod sprinkler;
+pub mod sprinkler_draw;
+pub mod sprinkler_screen;
 pub mod tabs;
 pub mod vacuumhopper;
 pub mod vacuumhopper_draw;
