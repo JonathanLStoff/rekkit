@@ -7,9 +7,8 @@ use std::hash::Hash;
 /// It shoots at every full twenty ticks of the world's time.
 pub const PERIOD: i64 = 20;
 pub const PICKUP_DELAY: i32 = 20;
-/// Farther targets are refused. The original asks nothing.
-const FARTHEST: f64 = 128.0;
-/// The most the aim ever asks for: a target `FARTHEST` straight below.
+/// The most it shoots with, for the server's sake: enough for a target some 430 blocks away. The
+/// original knows no limit.
 const FASTEST: f64 = 6.0;
 
 const PITCH: f64 = 45.0;
@@ -52,13 +51,10 @@ impl Aim {
     }
 
     /// `setTarget`: how to hit the top of the block at `target` from the cannon at `from`, in an
-    /// arc that is higher for a farther or higher one. None when it is too far.
-    pub fn at(from: [i32; 3], target: [i32; 3]) -> Option<Self> {
+    /// arc that is higher for a farther or higher one.
+    pub fn at(from: [i32; 3], target: [i32; 3]) -> Self {
         let [x, y, z]: [f64; 3] =
             std::array::from_fn(|i| f64::from(target[i]) - f64::from(from[i]));
-        if (x * x + y * y + z * z).sqrt() > FARTHEST {
-            return None;
-        }
         let up = y + 1.0;
         let across = x.hypot(z);
         let lob = (5.0 + across + (up * 4.0).max(0.0)).clamp(20.0, 75.0);
@@ -67,11 +63,11 @@ impl Aim {
         let fallen = 1.0e-4 * (0.5 * steps * steps + steps);
         let [vx, vy, vz] = [x, up + fallen, z].map(|way| way * 20.0 / steps);
         let speed = (vx * vx + vy * vy + vz * vz).sqrt();
-        Some(Self::read(
+        Self::read(
             Some((vy / speed).asin().to_degrees()),
             Some(vz.atan2(vx).to_degrees() - 90.0),
             Some(speed),
-        ))
+        )
     }
 
     /// One tick nearer to what it is `told`.
@@ -276,50 +272,66 @@ mod tests {
         assert!(near(y, z) && y > 0.98);
     }
 
-    /// Where a shot is before it falls below the top of its target.
+    /// Where a shot falls through the height of its target's top.
     fn comes_down(from: [i32; 3], target: [i32; 3]) -> [f64; 3] {
-        let mut speed = Aim::at(from, target).unwrap().motion();
+        let mut speed = Aim::at(from, target).motion();
         let mut at = from.map(f64::from);
         loop {
             speed = falls(speed);
             let next: [f64; 3] = std::array::from_fn(|i| at[i] + speed[i]);
-            if speed[1] < 0.0 && next[1] < f64::from(target[1]) + 1.0 {
-                return at;
+            let top = f64::from(target[1]) + 1.0;
+            if speed[1] < 0.0 && next[1] < top {
+                let part = (at[1] - top) / (at[1] - next[1]);
+                return std::array::from_fn(|i| at[i] + part * speed[i]);
             }
             at = next;
         }
     }
 
+    /// `calculateTrajectory` reckons a fall of 0.02 s^2 + 0.002 s in s ticks, but an item falls
+    /// 0.02 s^2 + 0.02 s. So every shot of the original comes down about a tick too early, and that
+    /// much short of its target.
     #[test]
     fn a_shot_comes_down_on_its_target() {
         let from = [10, 64, -5];
-        for target in [
-            [10, 64, 3],
-            [-40, 60, 20],
-            [30, 90, -5],
-            [10, 64, -45],
-            [90, 64, -5],
+        for (target, short) in [
+            ([10, 64, 3], 0.42),
+            ([-40, 60, 20], 0.79),
+            ([30, 90, -5], 0.32),
+            ([10, 64, -45], 0.75),
+            ([90, 64, -5], 0.97),
+            ([10, 64, 395], 4.85),
+            ([-250, 80, -205], 4.65),
         ] {
             let at = comes_down(from, target);
-            for i in [0, 2] {
-                let off = (at[i] - f64::from(target[i])).abs();
-                assert!(off < 2.0, "{target:?}: {at:?}");
-            }
+            let far = |to: [f64; 3]| (to[0] - f64::from(from[0])).hypot(to[2] - f64::from(from[2]));
+            let whole = target.map(f64::from);
+            let left = far(whole) - far(at);
+            assert!(
+                (left - short).abs() < 0.01,
+                "{target:?}: {at:?}, {left} short"
+            );
+            // And it flies straight there.
+            let beside = (at[0] - whole[0]).hypot(at[2] - whole[2]) - left;
+            assert!(near(beside, 0.0), "{target:?}: {at:?}");
         }
     }
 
     #[test]
-    fn refuses_what_is_too_far_and_never_shoots_faster_than_it_may() {
-        assert!(Aim::at([0; 3], [0, 0, 128]).is_some());
-        assert!(Aim::at([0; 3], [0, 0, 129]).is_none());
-        assert!(Aim::at([0; 3], [i32::MAX, i32::MIN, 0]).is_none());
-        let below = Aim::at([0, 128, 0], [0, 0, 0]).unwrap();
+    fn aims_at_any_distance_and_never_shoots_faster_than_it_may() {
+        assert!(Aim::at([0; 3], [0, 0, 430]).speed < FASTEST);
+        for far in [[0, 0, 500], [i32::MAX, i32::MIN, 0]] {
+            let aim = Aim::at([0; 3], far);
+            assert_eq!(aim.speed, FASTEST);
+            assert!(aim.pitch.is_finite() && aim.yaw.is_finite());
+        }
+        let below = Aim::at([0, 128, 0], [0, 0, 0]);
         assert!(
             below.speed <= FASTEST && near(below.pitch, -90.0),
             "{below:?}"
         );
         // The cannon's own block: straight up.
-        let own = Aim::at([0; 3], [0; 3]).unwrap();
+        let own = Aim::at([0; 3], [0; 3]);
         assert!(near(own.pitch, 90.0) && own.speed.is_finite());
     }
 
@@ -349,7 +361,7 @@ mod tests {
     #[test]
     fn a_loaded_cannon_stands_like_a_new_one() {
         let mut cannons = Cannons::default();
-        let told = Aim::at([0; 3], [8, 0, 0]).unwrap();
+        let told = Aim::at([0; 3], [8, 0, 0]);
         cannons.turn(&1, told, 5);
         assert_eq!(cannons.at(&1).aim.yaw, told.yaw);
         assert_eq!(cannons.at(&1).aim.speed, 1.4);

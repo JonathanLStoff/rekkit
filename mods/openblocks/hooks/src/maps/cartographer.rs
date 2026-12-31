@@ -492,7 +492,12 @@ fn give_map(host: &mut dyn ServerHost, entity: EntityRef, player: PlayerRef) -> 
         return None;
     }
     kept.done = Bits::new(data::scale(id)?);
-    let left = held.count().checked_sub(1).filter(|left| *left > 0);
+    // The game gives a creative player's stack its size back, as long as something is left of it.
+    let left = match held.count() {
+        0 | 1 => None,
+        all if player.is_creative(&*host) == Some(true) => Some(all),
+        all => Some(all - 1),
+    };
     let left = left.and_then(|left| resource.to_stack(left));
     change(host, entity, player, left, kept)
 }

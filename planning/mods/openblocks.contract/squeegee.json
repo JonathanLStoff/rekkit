@@ -486,6 +486,96 @@
           ]
         }
       ]
+    },
+    {
+      "name": "a squeegee cleans the side and no torch of the off hand is placed",
+      "level": 2,
+      "covers": [
+        "use on a canvas removes the paint from the clicked side, or from all six sides when sneaking; plays openblocks:squeegee.use"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {baseColors:[I;16711680,65280,255,16776960,65535,16711935]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with openblocks:squeegee"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "baseColors[\\s\\S]*16711680\\W+65280\\W+16777215\\W+16776960"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
     }
   ]
 }

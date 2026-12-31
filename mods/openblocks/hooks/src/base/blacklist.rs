@@ -1,8 +1,9 @@
 //! `additional/disableMobNames`: entities the server never lets in.
 //!
-//! An entry is a name of today (`minecraft:zombie`, `zombie`, `openblocks:luggage`), or a mob's name
-//! or class in the original's game (`PigZombie`, `net.minecraft.entity.monster.EntityPigZombie`), so
-//! that a list copied from an old server still works.
+//! An entry is a name of today (`minecraft:zombie`, `zombie`, `openblocks:luggage_mob`), or an
+//! entity's name or class in the original's game (`PigZombie`, `OpenBlocks.Luggage`,
+//! `net.minecraft.entity.monster.EntityPigZombie`), so that a list copied from an old server still
+//! works.
 
 use std::collections::{BTreeSet, HashSet};
 use std::sync::{Mutex, PoisonError};
@@ -10,8 +11,9 @@ use std::sync::{Mutex, PoisonError};
 use mod_api::*;
 use ox::base::config::settings;
 
-/// The mobs of the original's game: name, class below `net.minecraft.entity`, and what they are
-/// today. Kinds that were one class then (a wither skeleton was a skeleton) are all named.
+/// The entities of the original's game (`EntityList`): name, class below `net.minecraft.entity`, and
+/// what they are today. Kinds that were one class then (a wither skeleton was a skeleton) are all
+/// named.
 const OLD_NAMES: &[(&str, &str, &[&str])] = &[
     ("Bat", "passive.EntityBat", &["bat"]),
     ("Blaze", "monster.EntityBlaze", &["blaze"]),
@@ -58,6 +60,119 @@ const OLD_NAMES: &[(&str, &str, &[&str])] = &[
         "monster.EntityZombie",
         &["zombie", "zombie_villager"],
     ),
+    // What is no mob.
+    ("Arrow", "projectile.EntityArrow", &["arrow"]),
+    ("Boat", "item.EntityBoat", BOATS),
+    ("EnderCrystal", "item.EntityEnderCrystal", &["end_crystal"]),
+    ("EyeOfEnderSignal", "item.EntityEnderEye", &["eye_of_ender"]),
+    ("FallingSand", "item.EntityFallingBlock", &["falling_block"]),
+    ("Fireball", "projectile.EntityLargeFireball", &["fireball"]),
+    (
+        "FireworksRocketEntity",
+        "item.EntityFireworkRocket",
+        &["firework_rocket"],
+    ),
+    ("Item", "item.EntityItem", &["item"]),
+    ("ItemFrame", "item.EntityItemFrame", &["item_frame"]),
+    ("LeashKnot", "EntityLeashKnot", &["leash_knot"]),
+    (
+        "MinecartChest",
+        "item.EntityMinecartChest",
+        &["chest_minecart"],
+    ),
+    (
+        "MinecartCommandBlock",
+        "EntityMinecartCommandBlock",
+        &["command_block_minecart"],
+    ),
+    (
+        "MinecartFurnace",
+        "item.EntityMinecartFurnace",
+        &["furnace_minecart"],
+    ),
+    (
+        "MinecartHopper",
+        "item.EntityMinecartHopper",
+        &["hopper_minecart"],
+    ),
+    (
+        "MinecartRideable",
+        "item.EntityMinecartEmpty",
+        &["minecart"],
+    ),
+    (
+        "MinecartSpawner",
+        "ai.EntityMinecartMobSpawner",
+        &["spawner_minecart"],
+    ),
+    ("MinecartTNT", "item.EntityMinecartTNT", &["tnt_minecart"]),
+    ("Painting", "item.EntityPainting", &["painting"]),
+    ("PrimedTnt", "item.EntityTNTPrimed", &["tnt"]),
+    (
+        "SmallFireball",
+        "projectile.EntitySmallFireball",
+        &["small_fireball"],
+    ),
+    ("Snowball", "projectile.EntitySnowball", &["snowball"]),
+    (
+        "ThrownEnderpearl",
+        "item.EntityEnderPearl",
+        &["ender_pearl"],
+    ),
+    (
+        "ThrownExpBottle",
+        "item.EntityExpBottle",
+        &["experience_bottle"],
+    ),
+    (
+        "ThrownPotion",
+        "projectile.EntityPotion",
+        &["splash_potion", "lingering_potion"],
+    ),
+    (
+        "WitherSkull",
+        "projectile.EntityWitherSkull",
+        &["wither_skull"],
+    ),
+    ("XPOrb", "item.EntityXPOrb", &["experience_orb"]),
+];
+
+/// One entity then, whatever its wood.
+const BOATS: &[&str] = &[
+    "oak_boat",
+    "spruce_boat",
+    "birch_boat",
+    "jungle_boat",
+    "acacia_boat",
+    "dark_oak_boat",
+    "mangrove_boat",
+    "cherry_boat",
+    "pale_oak_boat",
+    "bamboo_raft",
+];
+
+/// The original's own (`OpenBlocks#preInit`): name below `OpenBlocks.`, class below
+/// `openblocks.common.entity`, and what it is here. The magnet without a player hung on another
+/// mod's turtles and does not exist here.
+const OWN_NAMES: &[(&str, &str, &[&str])] = &[
+    ("Cartographer", "EntityCartographer", &["cartographer"]),
+    (
+        "EntityItemProjectile",
+        "EntityItemProjectile",
+        &["entity_item_projectile"],
+    ),
+    ("GoldenEye", "EntityGoldenEye", &["golden_eye"]),
+    ("Hang Glider", "EntityHangGlider", &["hang_glider"]),
+    ("Luggage", "EntityLuggage", &["luggage_mob"]),
+    ("Magnet", "EntityMagnet", &[]),
+    ("MiniMe", "EntityMiniMe", &["mini_me"]),
+    ("MountedBlock", "EntityMountedBlock", &["mounted_block"]),
+    (
+        "Player-Magnet",
+        "EntityMagnet$PlayerBound",
+        &["player_magnet"],
+    ),
+    ("XPOrbNoFly", "EntityXPOrbNoFly", &["xp_orb_no_fly"]),
 ];
 
 /// The kinds made from the setting, kept while the setting stays the same.
@@ -79,30 +194,49 @@ impl Blacklist {
             ..Self::default()
         };
         for name in names {
-            let kinds = kinds(name, &exists);
-            if kinds.is_empty() {
-                list.unknown.insert(name.clone());
+            match kinds(name, &exists) {
+                Some(kinds) => list.kinds.extend(kinds),
+                None => {
+                    list.unknown.insert(name.clone());
+                }
             }
-            list.kinds.extend(kinds);
         }
         list
     }
 }
 
-fn kinds(name: &str, exists: impl Fn(&str) -> bool) -> Vec<String> {
+/// The ids of what had this name or class in the original's game.
+fn old(name: &str) -> Option<Vec<String>> {
+    let find = |names: &[(&str, &str, &[&str])], space: &str, name: Option<&str>, class| {
+        let mut names = names.iter();
+        let (.., today) =
+            names.find(|(old, path, _)| name == Some(*old) || class == Some(*path))?;
+        Some(today.iter().map(|id| format!("{space}:{id}")).collect())
+    };
     let class = name.strip_prefix("net.minecraft.entity.");
-    let old = OLD_NAMES
-        .iter()
-        .find(|(old, path, _)| *old == name || class == Some(path));
-    let ids = match old {
-        Some((.., today)) => today.iter().map(|id| format!("minecraft:{id}")).collect(),
-        None if name.contains(':') => vec![name.to_owned()],
-        None => vec![format!("minecraft:{name}")],
+    find(OLD_NAMES, "minecraft", Some(name), class).or_else(|| {
+        let class = name.strip_prefix("openblocks.common.entity.");
+        find(
+            OWN_NAMES,
+            "openblocks",
+            name.strip_prefix("OpenBlocks."),
+            class,
+        )
+    })
+}
+
+/// None for a name nobody knows.
+fn kinds(name: &str, exists: impl Fn(&str) -> bool) -> Option<Vec<String>> {
+    if let Some(ids) = old(name) {
+        return Some(ids.into_iter().filter(|id| exists(id)).collect());
+    }
+    let id = if name.contains(':') {
+        name.to_owned()
+    } else {
+        format!("minecraft:{name}")
     };
     // The original's list of names has no player, who could not be kept out by it.
-    ids.into_iter()
-        .filter(|id| id != "minecraft:player" && exists(id))
-        .collect()
+    (id != "minecraft:player" && exists(&id)).then(|| vec![id])
 }
 
 pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
@@ -156,7 +290,9 @@ mod tests {
             "minecraft:zombified_piglin",
             "minecraft:cow",
             "minecraft:player",
-            "openblocks:luggage",
+            "minecraft:tnt",
+            "openblocks:luggage_mob",
+            "openblocks:player_magnet",
         ]
         .contains(&id)
     }
@@ -182,8 +318,8 @@ mod tests {
             assert!(!kept_out(&[name], "minecraft:cow"));
         }
         assert!(kept_out(
-            &["cow", "openblocks:luggage"],
-            "openblocks:luggage"
+            &["cow", "openblocks:luggage_mob"],
+            "openblocks:luggage_mob"
         ));
     }
 
@@ -194,6 +330,24 @@ mod tests {
             assert!(!kept_out(&[name], "minecraft:zombie"));
         }
         assert!(kept_out(&["Zombie"], "minecraft:zombie_villager"));
+    }
+
+    #[test]
+    fn the_mods_own_and_what_is_no_mob_match_too() {
+        for name in [
+            "OpenBlocks.Luggage",
+            "openblocks.common.entity.EntityLuggage",
+        ] {
+            assert!(kept_out(&[name], "openblocks:luggage_mob"));
+            assert!(!kept_out(&[name], "openblocks:player_magnet"));
+        }
+        let bound = "openblocks.common.entity.EntityMagnet$PlayerBound";
+        assert!(kept_out(&[bound], "openblocks:player_magnet"));
+        assert!(kept_out(&["PrimedTnt"], "minecraft:tnt"));
+        // Known, though there is none here.
+        let list = Blacklist::new(&names(&["OpenBlocks.Magnet", "Luggage"]), exists);
+        assert_eq!(list.unknown, BTreeSet::from(["Luggage".to_owned()]));
+        assert!(list.kinds.is_empty());
     }
 
     #[test]

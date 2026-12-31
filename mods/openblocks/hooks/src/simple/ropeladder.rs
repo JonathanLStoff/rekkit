@@ -12,7 +12,7 @@ use rekkit_hooks::game::Game;
 use super::later::{self, Job};
 use crate::imaginary::walk;
 
-const ROPE: &str = "openblocks:ropeladder";
+pub const ROPE: &str = "openblocks:ropeladder";
 const FACINGS: [&str; 4] = ["north", "south", "west", "east"];
 const AIR: [&str; 3] = ["minecraft:air", "minecraft:cave_air", "minecraft:void_air"];
 
@@ -48,26 +48,15 @@ impl BlockPart for RopeLadder {
         let Some(player) = placer.uuid(host).and_then(|player| host.player(player)) else {
             return;
         };
-        let count = stack.count();
-        let infinite = settings().ladder.infinite_mode;
-        let game = Game::at(host, event.level);
-        let [x, y, z] = event.pos;
-        let (lowest, _) = game.native_world_height();
-        let mut used = 0;
-        for y in column(y, lowest, count, infinite) {
-            let at = [x, y, z];
-            if !is_air(&game.native_block(at)) || player.may_interact(&*game.host, at) != Some(true)
-            {
-                break;
-            }
-            let flags = BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS;
-            let placed = game.level.set_block(game.host, at, event.state, flags);
-            if placed != Ok(true) {
-                break;
-            }
-            used += 1;
-        }
-        if used > 0 && !infinite && player.is_creative(&*game.host) != Some(true) {
+        let mut game = Game::at(host, event.level);
+        let used = hang(
+            &mut game,
+            event.pos,
+            event.state,
+            stack.count(),
+            Some(player),
+        );
+        if used > 0 && player.is_creative(&*game.host) != Some(true) {
             pay(game.host, placer, used);
         }
     }
@@ -116,6 +105,34 @@ impl BlockPart for RopeLadder {
             later::note(&event.dimension, below, Job::Rope);
         }
     }
+}
+
+/// Hangs the rest of a stack of `count` below its first one, which hangs at `pos` already, and
+/// says how many of them that took. For a block placer and a `/dev/null` too, which place without
+/// a player the block would hear of.
+pub fn hang(
+    game: &mut Game,
+    [x, y, z]: [i32; 3],
+    state: BlockState,
+    count: u32,
+    player: Option<PlayerRef>,
+) -> u32 {
+    let infinite = settings().ladder.infinite_mode;
+    let (lowest, _) = game.native_world_height();
+    let mut used = 0;
+    for y in column(y, lowest, count, infinite) {
+        let at = [x, y, z];
+        let may = player.is_none_or(|player| player.may_interact(&*game.host, at) == Some(true));
+        if !is_air(&game.native_block(at)) || !may {
+            break;
+        }
+        let flags = BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS;
+        if game.level.set_block(game.host, at, state, flags) != Ok(true) {
+            break;
+        }
+        used += 1;
+    }
+    if infinite { 0 } else { used }
 }
 
 /// `Hooks::block_drops`: what a rope ladder's loot table cannot know.

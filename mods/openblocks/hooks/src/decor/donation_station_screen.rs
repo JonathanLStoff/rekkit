@@ -52,6 +52,15 @@ impl BlockEntityPart for StationScreen {
         })
     }
 
+    fn screen_tooltip(&self, host: &dyn ClientHost, event: &mut ScreenTooltipEvent<'_>) {
+        let Some((_, authors)) = found(host) else {
+            return;
+        };
+        let width = |text: &str| host.text_width(&Text::literal(text)).unwrap_or(0) as f32;
+        let lines = AUTHORS.tooltip(&authors, event.at, width);
+        event.lines.extend(lines.into_iter().flatten());
+    }
+
     fn screen_draw_v2(&self, host: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
         let origin = event.origin;
         let draw = &mut *event.draw;

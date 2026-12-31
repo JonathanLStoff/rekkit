@@ -41,6 +41,11 @@ pub fn set(host: &mut dyn ServerHost, player: PlayerRef, bricks: i32) {
 
 pub fn living_drops(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Option<()> {
     let player = host.player(event.player?)?;
+    // 1.7.10 asks for a player's drops only without this rule. The bricks are gone all the same:
+    // who comes back is a new player.
+    if keeps_inventory(&*host) {
+        return None;
+    }
     let bricks = dropped(count(&*host, player));
     if bricks == 0 {
         return None;
@@ -51,6 +56,11 @@ pub fn living_drops(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>)
     let brick = ItemDrop::new(ItemStack::of(brick), at, speed, 0);
     event.drops.extend(std::iter::repeat_n(brick, bricks));
     None
+}
+
+fn keeps_inventory(host: &dyn ServerHost) -> bool {
+    let rule = host.game_rule("minecraft:keep_inventory");
+    matches!(rule, Ok(GameRuleValue::Bool(true)))
 }
 
 /// Where a brick starts from and how fast.

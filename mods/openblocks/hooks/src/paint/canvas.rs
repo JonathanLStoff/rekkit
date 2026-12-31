@@ -40,6 +40,10 @@ const ROTATION: &str = "rotation";
 const PATTERN: &str = "stencil";
 const COVER: &str = "hasStencilCover";
 
+pub fn is_tool(item: &str) -> bool {
+    TOOLS.contains(&item)
+}
+
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     let entity = r
         .block_entity_type("canvas")
@@ -66,7 +70,7 @@ fn text(data: &Compound, name: &str) -> Option<String> {
     }
 }
 
-fn read(data: &Compound) -> Canvas {
+pub fn read(data: &Compound) -> Canvas {
     let colours = match data.get(&COLOURS.into()) {
         Some(Tag::IntArray(colours)) => colours.clone(),
         _ => Vec::new(),
@@ -329,7 +333,7 @@ impl BlockPart for Block {
         let click = event.click;
         let mut game = Game::new(host)?.with_player(click.player, None);
         let held = click.stack.map(|stack| game.item_id(stack.item()));
-        if held.is_some_and(|held| TOOLS.contains(&held.as_str())) {
+        if held.is_some_and(|held| is_tool(&held)) {
             return None;
         }
         let side = side_of(click.hit.face)?;

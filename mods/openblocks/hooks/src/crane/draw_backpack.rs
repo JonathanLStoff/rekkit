@@ -13,7 +13,7 @@ use rekkit_hooks::model_box::{ModelBox, Quad};
 
 const PLAYER: &str = "minecraft:player";
 /// Those besides players that wear what they are given or find.
-const OTHERS: [&str; 12] = [
+pub const OTHERS: [&str; 12] = [
     "minecraft:armor_stand",
     "minecraft:zombie",
     "minecraft:zombie_villager",

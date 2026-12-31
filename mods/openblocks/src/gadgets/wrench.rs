@@ -2,11 +2,15 @@
 
 pub use rekkit_core::side::Direction;
 
+use crate::guide::block_model::Orientation;
+
 /// What to do with the clicked block.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Turn {
     /// Give a property of its state this value.
     Set(&'static str, &'static str),
+    /// Make the guide stand so.
+    Stand(Orientation),
     /// Turn it a quarter about the vertical, clockwise as seen from above or the other way.
     Quarter { clockwise: bool },
     /// Take the click and leave the block as it is.
@@ -14,7 +18,7 @@ pub enum Turn {
 }
 
 /// Our own blocks that a tool turns (`BlockRotationMode`). The flag, the grave and the rope ladder
-/// have a direction too, but refuse tools. The guide's twelve ways are not here yet.
+/// have a direction too, but refuse tools.
 const TWO_WAYS: [&str; 3] = ["autoanvil", "bear_trap", "sprinkler"];
 const FOUR_WAYS: [&str; 12] = [
     "bigbutton",
@@ -31,6 +35,7 @@ const FOUR_WAYS: [&str; 12] = [
     "xpshower",
 ];
 const SIX_WAYS: [&str; 2] = ["blockbreaker", "block_placer"];
+const TWELVE_WAYS: [&str; 2] = ["guide", "builder_guide"];
 
 /// Whether the block keeps a plain click for itself (`sneakOnly`: every lever, button and chest).
 pub fn needs_sneaking(block: &str) -> bool {
@@ -50,6 +55,9 @@ pub fn turn(block: &str, face: Direction, state: impl Fn(&str) -> Option<String>
     if let Some(ours) = block.strip_prefix("openblocks:") {
         let to = if SIX_WAYS.contains(&ours) {
             Turn::Set("facing", name(face))
+        } else if TWELVE_WAYS.contains(&ours) {
+            let stands = Orientation::of(&state("facing")?, &state("turn")?);
+            Turn::Stand(stands.clicked(face.offset())?)
         } else if FOUR_WAYS.contains(&ours) {
             // Not a quarter turn by the game, which knows our blocks only as their templates.
             let to = match quarter {
@@ -229,6 +237,30 @@ mod tests {
         assert_eq!(click(Direction::North), Some(Turn::Set("axis", "z")));
         assert_eq!(click(Direction::East), None);
         assert_eq!(click(Direction::Up), Some(Turn::Set("axis", "z")));
+    }
+
+    #[test]
+    fn a_guide_turns_about_its_top_or_gets_another() {
+        let click = |block, face, facing, turn| match turned(
+            block,
+            face,
+            &[("facing", facing), ("turn", turn)],
+        ) {
+            Some(Turn::Stand(stands)) => stands.names(),
+            _ => None,
+        };
+        for block in ["openblocks:guide", "openblocks:builder_guide"] {
+            let up = |face| click(block, face, "up", "0");
+            assert_eq!(up(Direction::Up), Some(("up", "2")));
+            assert_eq!(up(Direction::Down), Some(("up", "3")));
+            assert_eq!(up(Direction::East), Some(("west", "0")));
+            assert_eq!(up(Direction::West), Some(("west", "0")));
+            assert_eq!(up(Direction::North), Some(("north", "0")));
+            assert_eq!(up(Direction::South), Some(("north", "0")));
+            let wall = |face| click(block, face, "north", "0");
+            assert_eq!(wall(Direction::Up), Some(("up", "0")));
+            assert_ne!(wall(Direction::North), wall(Direction::South));
+        }
     }
 
     #[test]

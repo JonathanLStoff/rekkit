@@ -4,6 +4,9 @@ use mod_api::*;
 use ox::gadgets::wrench::{Direction as Way, Turn, needs_sneaking, turn};
 use rekkit_hooks::game::Game;
 
+use crate::base::carries::carries_to;
+use crate::guide::block_entity;
+
 const WRENCH: &str = "openblocks:wrench";
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -52,6 +55,10 @@ fn clicked(host: &mut dyn ServerHost, click: &BlockClick<'_>) -> Option<Interact
             game.native_block_property(pos, key).as_deref() == Some(value)
                 || game.native_set_block_property(pos, key, value)
         }
+        Turn::Stand(stands) => {
+            block_entity::turn(&mut game, pos, stands);
+            true
+        }
         Turn::Quarter { clockwise } => quarter(&mut game, pos, clockwise)?,
     };
     if !turned {
@@ -84,10 +91,7 @@ fn falls_off(game: &mut Game, pos: [i32; 3]) -> Option<()> {
     let facing = Way::ALL.into_iter().find(looks)?;
     let [x, y, z] = facing.opposite().offset();
     let wall = [pos[0] + x, pos[1] + y, pos[2] + z];
-    let held =
-        game.level
-            .block_face_sturdy(&*game.host, wall, FACES[facing as usize], SupportType::Full);
-    if held == Some(false) {
+    if game.is_loaded(wall) && !carries_to(game, wall, FACES[facing as usize]) {
         let _ = game.level.destroy_block(game.host, pos, true, None, false);
     }
     None

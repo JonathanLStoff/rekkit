@@ -97,9 +97,13 @@ impl Maps {
         self.index(files);
     }
 
-    /// `createNewMap`: a new number with an empty record. None if all numbers are used up.
+    /// `createNewMap`: a new number with an empty record. None if all numbers are used up. The
+    /// numbers of a file that cannot be read are left out: any of them may be a map's.
     pub fn create(&mut self, files: &dyn Files, scale: u8) -> Option<u32> {
-        let id = self.index(files).len() as u32;
+        let mut id = self.index(files).len() as u32;
+        while id < NUMBERS && self.group(files, id).unreadable {
+            id = (id / PER_FILE + 1) * PER_FILE;
+        }
         if id >= NUMBERS || !self.put(files, id, Record::new(scale)) {
             return None;
         }
@@ -480,6 +484,21 @@ mod tests {
     }
 
     #[test]
+    fn a_damaged_file_stops_no_new_map() {
+        let disk = Disk::default();
+        disk.write("maps/0", b"no maps").unwrap();
+        disk.write("maps/1", b"none here").unwrap();
+        let mut maps = Maps::default();
+        assert_eq!(maps.create(&disk, 1), Some(2 * PER_FILE));
+        assert_eq!(maps.create(&disk, 2), Some(2 * PER_FILE + 1));
+        maps.save(&disk);
+        assert_eq!(disk.read("maps/0").unwrap().unwrap(), b"no maps");
+        let mut again = Maps::default();
+        assert_eq!(again.create(&disk, 0), Some(2 * PER_FILE + 2));
+        assert_eq!(again.scale(2 * PER_FILE + 1), Some(2));
+    }
+
+    #[test]
     fn a_missing_record_is_made_and_its_number_not_given_again() {
         let (mut maps, disk) = (Maps::default(), Disk::default());
         assert!(maps.edit(&disk, 70, |record| record.reset("x", 16, 0)));
@@ -558,7 +577,7 @@ mod tests {
         let mut maps = Maps::default();
         assert_eq!(maps.get(&disk, Some(0)), State::Empty);
         assert!(!maps.edit(&disk, 0, |_| {}));
-        assert_eq!(maps.create(&disk, 0), None);
+        assert_eq!(maps.create(&disk, 0), Some(PER_FILE));
         maps.save(&disk);
         assert_eq!(disk.files.borrow()["maps/0"], [1, 0, 0]);
     }

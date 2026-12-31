@@ -8,7 +8,7 @@ use mod_api::*;
 use ox::egg::mini_me::{Profile, rest};
 
 use super::golden_egg::{read_owner, write_owner};
-use super::{mini_me_ai, mini_me_skin};
+use super::{mini_me_ai, mini_me_skin, mini_me_steps};
 use crate::paint::paint_brush::number;
 
 pub const KIND: &str = "openblocks:mini_me";
@@ -85,6 +85,7 @@ struct Mind {
     age: i32,
     was_ridden: bool,
     will: mini_me_ai::Will,
+    walk: mini_me_steps::Walk,
 }
 
 static MIND: AttachmentType<Mind> = AttachmentType {
@@ -219,6 +220,7 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     let kept = KEPT.get(host.attachments(), holder(entity)).ok()?;
     mini_me_skin::tell(host, entity, &kept);
     if living.alive(&*host) != Some(false) {
+        mini_me_steps::tick(host, entity, &mut mind.walk);
         mini_me_ai::tick(host, entity, mob, mind.age, &kept, &mut mind.will);
     }
     let _ = MIND.set(host.attachments(), holder(entity), mind);
@@ -295,5 +297,9 @@ mod tests {
         assert_eq!(own["minecraft:max_health"].as_f64(), Some(HEALTH));
         assert_eq!(own["minecraft:movement_speed"].as_f64(), Some(SPEED));
         assert_eq!(file["template"].as_str(), Some(WOLF));
+        // `getSoundPitch` of a child, and `getSoundVolume`, which only a wolf has lower.
+        let sounds = &file["sounds"];
+        assert_eq!(sounds["voice_pitch"].as_f64(), Some(1.5));
+        assert_eq!(sounds["volume"].as_f64(), Some(1.0));
     }
 }

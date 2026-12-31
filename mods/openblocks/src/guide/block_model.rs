@@ -83,6 +83,18 @@ impl Orientation {
         turned.names().map(|_| turned)
     }
 
+    /// How it stands after a tool was used on this side of it (`calculateToolRotation`): a quarter
+    /// further when its top is there, a quarter back when its bottom is, else as if placed there.
+    pub fn clicked(&self, side: Axis) -> Option<Self> {
+        if side == self.y {
+            self.turned(true)
+        } else if side == self.y.map(|v| -v) {
+            self.turned(false)
+        } else {
+            Some(Self::placed_on(side))
+        }
+    }
+
     /// How a guide stands in a structure that is turned or mirrored: `change` leads each way of
     /// the old place to its new one. A guide cannot stand in every way and none is its own mirror
     /// image, so of those along the same lines it is the one with the most ways right: first the
@@ -156,6 +168,29 @@ mod tests {
         }
         assert_eq!(Orientation::of("up", "0"), Orientation::default());
         assert_eq!(Orientation::of("south", "9"), Orientation::default());
+    }
+
+    #[test]
+    fn a_tool_reaches_all_twelve() {
+        let mut found = vec![Orientation::default()];
+        let mut next = 0;
+        while next < found.len() {
+            for side in [PX, NX, PY, NY, PZ, NZ] {
+                let to = found[next].clicked(side).expect("a guide can stand so");
+                if !found.contains(&to) {
+                    found.push(to);
+                }
+            }
+            next += 1;
+        }
+        assert_eq!(found.len(), 12);
+        for (facing, turn) in all() {
+            let stands = Orientation::of(facing, turn);
+            let top = (0..4).try_fold(stands, |stands, _| stands.clicked(stands.y));
+            assert_eq!(top, Some(stands));
+            let there = stands.clicked(stands.y).expect("a quarter");
+            assert_eq!(there.clicked(there.y.map(|v| -v)), Some(stands));
+        }
     }
 
     #[test]

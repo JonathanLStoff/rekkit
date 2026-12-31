@@ -2,7 +2,7 @@
   "id": "paintmixer",
   "name": "Paint Mixer",
   "original": "paintmixer",
-  "java": "BlockPaintMixer: material rock, FOUR_DIRECTIONS, bounds x and z 0.125..0.875, y 0..1, not opaque, render mode TESR_ONLY (the block is not drawn; TileEntityPaintMixerRenderer draws ModelPaintMixer, texture models/paintmixer.png, seven boxes and a paint can). The constructor sets no hardness, so it is OpenBlock's own: 1.0 (OpenModsLib OpenBlock.java line 78). TileEntityPaintMixer: 6 slots (paintmixer): 0 paint (a paint can with damage 0, or a milk bucket), 1 reserved (no GUI slot, accepts nothing), 2 dyeCyan, 3 dyeMagenta, 4 dyeYellow, 5 dyeBlack (ore dictionary). Saved: color (default 16711680), lvlCyan, lvlMagenta, lvlYellow, lvlBlack (floats), progress (0..300), canColor (default 16777215), flags (hasPaint); color and the four levels are kept on the drop (StoreOnDrop). GuiPaintMixer (176 x 200, title lang openblocks.gui.paintmixer): five slots (paint, cyan, magenta, yellow, black).",
+  "java": "BlockPaintMixer: material rock, FOUR_DIRECTIONS, bounds x and z 0.125..0.875, y 0..1, not opaque, render mode TESR_ONLY (the block is not drawn; TileEntityPaintMixerRenderer draws ModelPaintMixer, texture models/paintmixer.png, seven boxes and a paint can). The constructor sets no hardness, so it is OpenBlock's own: 1.0 (OpenModsLib OpenBlock.java line 78). TileEntityPaintMixer: 6 slots (paintmixer): 0 paint (a paint can, full or used: the slot's test asks the damage of a new stack, or a milk bucket), 1 reserved (no GUI slot, accepts nothing), 2 dyeCyan, 3 dyeMagenta, 4 dyeYellow, 5 dyeBlack (ore dictionary). Saved: color (default 16711680), lvlCyan, lvlMagenta, lvlYellow, lvlBlack (floats), progress (0..300), canColor (default 16777215), flags (hasPaint); color and the four levels are kept on the drop (StoreOnDrop). GuiPaintMixer (176 x 200, title lang openblocks.gui.paintmixer): five slots (paint, cyan, magenta, yellow, black).",
   "shape": [
     2,
     0,
@@ -334,14 +334,14 @@
       ]
     },
     {
-      "name": "paint slot takes a full paint can, refuses a half can, and takes milk",
+      "name": "paint slot takes a full and a used paint can, and takes milk",
       "for": [
         "paintmixer",
         "paintcan"
       ],
       "level": 3,
       "covers": [
-        "six inventory slots: paint (a paint can with damage 0 or a milk bucket), reserved (nothing), and cyan, magenta, yellow, black dye slots"
+        "six inventory slots: paint (a paint can, full or used, or a milk bucket), reserved (nothing), and cyan, magenta, yellow, black dye slots"
       ],
       "steps": [
         {
@@ -403,10 +403,7 @@
           ]
         },
         {
-          "wait": 30
-        },
-        {
-          "wait": 3
+          "wait": 33
         },
         {
           "expect_container": [
@@ -414,7 +411,7 @@
             0,
             0,
             "openblocks:paintcan",
-            "==0"
+            "==1"
           ]
         },
         {
@@ -423,7 +420,15 @@
             1,
             0,
             "openblocks:paintcan",
-            "==1"
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "canColor\\W+255(?![0-9])"
           ]
         },
         {
@@ -1156,7 +1161,7 @@
       ],
       "level": 3,
       "covers": [
-        "six inventory slots: paint (a paint can with damage 0 or a milk bucket), reserved (nothing), and cyan, magenta, yellow, black dye slots",
+        "six inventory slots: paint (a paint can, full or used, or a milk bucket), reserved (nothing), and cyan, magenta, yellow, black dye slots",
         "each dye is worth 1.0 of its ink level; a level at or below 1.0 takes one dye from its slot per tick on the server"
       ],
       "steps": [
@@ -1292,7 +1297,7 @@
       ],
       "level": 3,
       "covers": [
-        "six inventory slots: paint (a paint can with damage 0 or a milk bucket), reserved (nothing), and cyan, magenta, yellow, black dye slots"
+        "six inventory slots: paint (a paint can, full or used, or a milk bucket), reserved (nothing), and cyan, magenta, yellow, black dye slots"
       ],
       "steps": [
         {
@@ -2368,6 +2373,223 @@
               0.64
             ]
           }
+        }
+      ]
+    },
+    {
+      "name": "a click on the block paintmixer places no torch from the off hand",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            36
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "a used can goes into the mixer by shift-click and comes out full in the new colour",
+      "for": [
+        "paintmixer",
+        "paintcan"
+      ],
+      "level": 3,
+      "covers": [
+        "six inventory slots: paint (a paint can, full or used, or a milk bucket), reserved (nothing), and cyan, magenta, yellow, black dye slots",
+        "on finish, the four CYMK parts of the colour are taken from the levels and the paint slot is overwritten with a full can of that colour (the original's behaviour, kept)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:16711680,lvlCyan:0.0f,lvlMagenta:1.0f,lvlYellow:1.0f,lvlBlack:0.0f}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with openblocks:paintcan[custom_data={color:255,amount:11}] 1"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "fy9mixer0"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "click_at": [
+            16,
+            184
+          ],
+          "size": [
+            176,
+            200
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan",
+            "==1"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "fy9mixer1",
+            "diff_from": "fy9mixer0",
+            "min_changed": 60,
+            "region": [
+              0.588,
+              0.2,
+              0.632,
+              0.28
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:16711680}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            140,
+            63
+          ],
+          "size": [
+            176,
+            200
+          ]
+        },
+        {
+          "wait": 330
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items[0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "^(?=[\\s\\S]*amount[^0-9]+30(?![0-9]))(?=[\\s\\S]*color[^0-9]+16711680(?![0-9]))(?![\\s\\S]*minecraft:damage[^0-9]+[1-9])"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @s"
         }
       ]
     }

@@ -158,18 +158,6 @@ impl Guide {
         [x, y, z, a, b, c]
     }
 
-    /// All six sides at once, as the original lets a computer do. Each one is checked by itself,
-    /// where the original looked at the low side in place of the high one for y and z.
-    pub fn set_size(&mut self, neg: [i32; 3], pos: [i32; 3], cap: i32) -> Result<(), &'static str> {
-        for (values, names) in [(neg, NEG), (pos, POS)] {
-            if let Some(i) = values.iter().position(|v| !(0..=cap).contains(v)) {
-                return Err(names[i]);
-            }
-        }
-        (self.neg, self.pos) = (neg, pos);
-        Ok(())
-    }
-
     fn side(&mut self, axis: HalfAxis) -> &mut i32 {
         let sides = if axis.positive {
             &mut self.pos
@@ -284,7 +272,7 @@ mod tests {
     #[test]
     fn what_is_saved_comes_back() {
         let mut guide = Guide::default();
-        guide.set_size([1, 2, 3], [4, 5, 6], CAP).unwrap();
+        (guide.neg, guide.pos) = ([1, 2, 3], [4, 5, 6]);
         guide.mode = Shape::Octagon;
         guide.colour = 0x00B3_312C;
         let saved = guide.written();
@@ -323,7 +311,7 @@ mod tests {
     #[test]
     fn a_copy_goes_to_the_other_side() {
         let mut guide = Guide::default();
-        guide.set_size([1, 2, 3], [4, 5, 6], CAP).unwrap();
+        (guide.neg, guide.pos) = ([1, 2, 3], [4, 5, 6]);
         assert_eq!(
             guide.press(Act::Copy(axis(1, true)), CAP),
             Some(Changed::Size)
@@ -333,15 +321,6 @@ mod tests {
             Some(Changed::Size)
         );
         assert_eq!(guide.corners(), [-1, -5, -3, 4, 5, 3]);
-    }
-
-    #[test]
-    fn each_side_is_checked_by_itself() {
-        let mut guide = Guide::default();
-        assert_eq!(guide.set_size([0; 3], [0, 65, 0], CAP), Err("PosY"));
-        assert_eq!(guide.set_size([0; 3], [0, 0, -1], CAP), Err("PosZ"));
-        assert_eq!(guide.set_size([0, -1, 0], [0; 3], CAP), Err("NegY"));
-        assert_eq!(guide, Guide::default());
     }
 
     #[test]

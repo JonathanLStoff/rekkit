@@ -5,10 +5,9 @@ use std::sync::OnceLock;
 use mod_api::*;
 use ox::simple::ladder::{falls, placed};
 
-const LADDER: &str = "openblocks:ladder";
+use crate::base::carries::{carries, holds_trapdoor};
 
-/// Blocks that hold a trapdoor on every side, whole or not, as `BlockTrapDoor` has it.
-const HOLDERS: [&str; 2] = ["minecraft:slabs", "minecraft:stairs"];
+const LADDER: &str = "openblocks:ladder";
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     let ladder = r.block_key(LADDER);
@@ -65,9 +64,12 @@ impl BlockPart for Ladder {
     ) -> Option<Option<BlockState>> {
         let context = &event.context;
         let clicked = context.face;
-        // A click that replaces grass or snow has no block behind it to hang from.
+        // A click into grass hangs it on what stands behind the grass; one on a single layer of
+        // snow counts as a click on its top.
+        let BlockPos { x, y, z } = context.pos;
+        let flat = context.replace_clicked && is_flat_snow(level, [x, y, z]);
         let state = placed(name(clicked), context.hit[1].rem_euclid(1.0))
-            .filter(|_| !context.replace_clicked)
+            .filter(|_| !flat)
             .filter(|_| {
                 let BlockPos { x, y, z } = context.pos;
                 let back = match clicked {
@@ -76,7 +78,7 @@ impl BlockPart for Ladder {
                     Direction::West => [x + 1, y, z],
                     _ => [x - 1, y, z],
                 };
-                holds(level, back, clicked)
+                holds_trapdoor(level, back) == Some(true)
             });
         let Some(state) = state else {
             return Some(None);
@@ -105,7 +107,9 @@ impl BlockPart for Ladder {
             return None;
         }
         let BlockPos { x, y, z } = event.neighbour_pos;
-        let held = holds(level, [x, y, z], side.opposite());
+        let at = [x, y, z];
+        let held = holds_trapdoor(level, at) != Some(false)
+            || carries(level, at, face_of(side.opposite()));
         if !falls(facing, name(side), held) {
             return None;
         }
@@ -113,14 +117,11 @@ impl BlockPart for Ladder {
     }
 }
 
-fn holds(level: &dyn LevelHost, at: [i32; 3], face: Direction) -> bool {
-    let Some(state) = level.block_state(at) else {
-        return true;
-    };
-    HOLDERS
-        .iter()
-        .any(|tag| level.block_in_tag(state.block(), tag) == Some(true))
-        || level.face_sturdy(at, face_of(face), SupportType::Full) == Some(true)
+fn is_flat_snow(level: &dyn LevelHost, at: [i32; 3]) -> bool {
+    level.block_state(at).is_some_and(|state| {
+        level.state_block(state) == Some("minecraft:snow")
+            && level.state_property(state, "layers") == Some("1")
+    })
 }
 
 fn name(side: Direction) -> &'static str {

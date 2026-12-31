@@ -3446,6 +3446,220 @@
           ]
         }
       ]
+    },
+    {
+      "name": "who clicks a chicken or a skeleton trophy hears the hen, but not the egg nor the bow",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a0",
+            "regex": "(?:minecraft:entity\\.chicken\\.ambient\\W+|(?![\\s\\S]*minecraft:entity\\.chicken\\.ambient)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "(?:minecraft:entity\\.chicken\\.egg\\W+|(?![\\s\\S]*minecraft:entity\\.chicken\\.egg)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "(?:minecraft:entity\\.arrow\\.shoot\\W+|(?![\\s\\S]*minecraft:entity\\.arrow\\.shoot)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:1}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:egg",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:4}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a1",
+            "regex": "(?:minecraft:entity\\.chicken\\.ambient\\W+|(?![\\s\\S]*minecraft:entity\\.chicken\\.ambient)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "(?:minecraft:entity\\.chicken\\.egg\\W+|(?![\\s\\S]*minecraft:entity\\.chicken\\.egg)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "(?:minecraft:entity\\.arrow\\.shoot\\W+|(?![\\s\\S]*minecraft:entity\\.arrow\\.shoot)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$a1 - $a0 >= 1"
+        },
+        {
+          "expect_value": "$b1 == $b0"
+        },
+        {
+          "expect_value": "$c1 == $c0"
+        }
+      ]
+    },
+    {
+      "name": "a click on the block trophy places no torch from the off hand",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            36
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
     }
   ]
 }

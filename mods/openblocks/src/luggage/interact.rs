@@ -20,11 +20,21 @@ pub enum Click {
     PickUp,
 }
 
-/// `tied` tells whether it is on a lead, `mine` whether on this player's.
-pub fn click(held: Held, sneaks: bool, tied: bool, mine: bool) -> Click {
+/// The lead it is on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Leash {
+    None,
+    /// This player's.
+    Mine,
+    Other,
+}
+
+/// `owner` tells whether the player owns it: the game ties a tamed animal for nobody else
+/// (`EntityLiving.interactFirst`).
+pub fn click(held: Held, sneaks: bool, leash: Leash, owner: bool) -> Click {
     match held {
-        _ if mine => Click::Game,
-        Held::Lead if !tied => Click::Game,
+        _ if leash == Leash::Mine => Click::Game,
+        Held::Lead if leash == Leash::None && owner => Click::Game,
         Held::Name => Click::Game,
         Held::BlankTag => Click::Nothing,
         _ if sneaks => Click::PickUp,
@@ -52,22 +62,31 @@ mod tests {
 
     #[test]
     fn a_name_tag_opens_nothing() {
-        assert_eq!(click(Held::Name, false, false, false), Click::Game);
-        assert_eq!(click(Held::Name, true, false, false), Click::Game);
-        assert_eq!(click(Held::BlankTag, true, false, false), Click::Nothing);
+        assert_eq!(click(Held::Name, false, Leash::None, true), Click::Game);
+        assert_eq!(click(Held::Name, true, Leash::None, false), Click::Game);
+        assert_eq!(
+            click(Held::BlankTag, true, Leash::None, true),
+            Click::Nothing
+        );
     }
 
     #[test]
     fn sneaking_picks_up() {
-        assert_eq!(click(Held::Other, false, false, false), Click::Open);
-        assert_eq!(click(Held::Other, true, false, false), Click::PickUp);
+        assert_eq!(click(Held::Other, false, Leash::None, true), Click::Open);
+        assert_eq!(click(Held::Other, true, Leash::None, true), Click::PickUp);
     }
 
     #[test]
     fn a_lead_goes_on_and_comes_off() {
-        assert_eq!(click(Held::Lead, false, false, false), Click::Game);
-        assert_eq!(click(Held::Lead, false, true, false), Click::Open);
-        assert_eq!(click(Held::Other, false, true, true), Click::Game);
+        assert_eq!(click(Held::Lead, false, Leash::None, true), Click::Game);
+        assert_eq!(click(Held::Lead, false, Leash::Other, true), Click::Open);
+        assert_eq!(click(Held::Other, false, Leash::Mine, true), Click::Game);
+    }
+
+    #[test]
+    fn a_stranger_with_a_lead_ties_nothing() {
+        assert_eq!(click(Held::Lead, false, Leash::None, false), Click::Open);
+        assert_eq!(click(Held::Lead, true, Leash::None, false), Click::PickUp);
     }
 
     #[test]

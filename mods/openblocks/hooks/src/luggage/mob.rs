@@ -11,6 +11,7 @@ use ox::luggage::render::Steps;
 
 use super::drop::is_picture;
 use super::footstep::{self, roll};
+use super::item::ints;
 use super::screen;
 
 pub const KIND: &str = "openblocks:luggage_mob";
@@ -85,6 +86,28 @@ impl Contents {
         found.map(|(_, item)| item)
     }
 
+    /// Whether no slot is empty.
+    fn is_full(&self) -> bool {
+        self.items.len() >= self.size()
+    }
+
+    /// The stacks in it that are of one of the items `ids`.
+    fn of(&self, ids: &[String]) -> Vec<Compound> {
+        let is_one = |item: &&Compound| {
+            let Some(Tag::String(id)) = item.get(&"id".into()) else {
+                return false;
+            };
+            let Ok(id) = id.to_string() else {
+                return false;
+            };
+            // A command may leave out whose item it is.
+            let plain = |full: &String| full.strip_prefix("minecraft:") == Some(&*id);
+            ids.iter().any(|full| *full == *id || plain(full))
+        };
+        let items = self.items.iter().map(|(_, item)| item);
+        items.filter(is_one).cloned().collect()
+    }
+
     fn put(&mut self, slot: usize, item: Option<Compound>) {
         self.items.retain(|(at, _)| usize::from(*at) != slot);
         if let Some(item) = item {
@@ -137,6 +160,15 @@ fn compound(data: &Compound, key: &str) -> Compound {
     }
 }
 
+/// Four ints as [`ints`] makes them.
+fn uuid(ints: &[i32]) -> Option<u128> {
+    let ints = <[i32; 4]>::try_from(ints).ok()?;
+    Some(
+        ints.into_iter()
+            .fold(0, |uuid, int| uuid << 32 | u128::from(int as u32)),
+    )
+}
+
 static CONTENTS: AttachmentType<Contents> = AttachmentType {
     namespace: "openblocks",
     name: "luggage",
@@ -166,7 +198,7 @@ static CONTENTS: AttachmentType<Contents> = AttachmentType {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Wire)]
 pub struct Look {
     pub special: bool,
-    pub owned: bool,
+    pub owner: Option<u128>,
 }
 
 pub static LOOK: AttachmentType<Look> = AttachmentType {
@@ -177,14 +209,18 @@ pub static LOOK: AttachmentType<Look> = AttachmentType {
         encode: |look| {
             let mut told = Compound::new();
             told.insert("special".into(), Tag::Byte(look.special.into()));
-            told.insert("owned".into(), Tag::Byte(look.owned.into()));
+            if let Some(owner) = look.owner {
+                told.insert("owner".into(), Tag::IntArray(ints(owner).to_vec()));
+            }
             Ok(told)
         },
         decode: |told| {
-            let is = |key: &str| number(told.get(&key.into())) != 0;
             Ok(Look {
-                special: is("special"),
-                owned: is("owned"),
+                special: number(told.get(&"special".into())) != 0,
+                owner: match told.get(&"owner".into()) {
+                    Some(Tag::IntArray(owner)) => uuid(owner),
+                    _ => None,
+                },
             })
         },
     }),
@@ -234,6 +270,20 @@ pub fn read(host: &mut dyn ServerHost, mob: EntityRef) -> Option<Contents> {
     }
 }
 
+/// What `look` finds in the contents, without a copy of them: a full luggage is large, and its tick
+/// asks often. None as from [`read`].
+fn seen<R>(host: &mut dyn ServerHost, mob: EntityRef, look: impl Fn(&Contents) -> R) -> Option<R> {
+    if mob.is_alive(&*host) != Some(true) {
+        return None;
+    }
+    let lent = CONTENTS.with_decoded(host.attachments(), holder(mob), |known| known.map(&look));
+    match lent {
+        Ok(Some(answer)) => Some(answer),
+        // Not read since it was loaded: the engine keeps it from now on.
+        _ => read(host, mob).as_ref().map(look),
+    }
+}
+
 /// None when nothing was changed.
 pub fn edit<R>(
     host: &mut dyn ServerHost,
@@ -257,13 +307,13 @@ struct Items(EntityRef);
 
 impl Items {
     fn stack(&self, host: &mut dyn ServerHost, slot: usize) -> Option<ItemStack> {
-        let contents = read(host, self.0)?;
-        ItemStack::from_nbt(&*host, contents.item(slot)?)
+        let item = seen(host, self.0, |contents| contents.item(slot).cloned())??;
+        ItemStack::from_nbt(&*host, &item)
     }
 
     /// Whether the slot holds something, be it of an item the game no longer has.
     fn taken(&self, host: &mut dyn ServerHost, slot: usize) -> bool {
-        read(host, self.0).is_none_or(|contents| contents.item(slot).is_some())
+        seen(host, self.0, |contents| contents.item(slot).is_some()) != Some(false)
     }
 
     fn set(&self, host: &mut dyn ServerHost, slot: usize, stack: Option<ItemStack>) -> bool {
@@ -291,7 +341,7 @@ fn most(host: &dyn Host, resource: &ItemResource) -> u32 {
 
 impl ResourceHandler<ItemResource> for Items {
     fn size(&self, host: &mut dyn ServerHost) -> usize {
-        read(host, self.0).map_or(0, |contents| contents.size())
+        seen(host, self.0, Contents::size).unwrap_or(0)
     }
 
     fn resource(&self, host: &mut dyn ServerHost, index: usize) -> Option<ItemResource> {
@@ -425,6 +475,22 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     None
 }
 
+/// Water is no way for it (`setAvoidsWater` in the constructor), unless it follows its owner or is in
+/// the water already.
+fn avoid_water(host: &mut dyn ServerHost, entity: EntityRef, mob: MobRef, follows: bool) {
+    const NO_WAY: f32 = -1.0;
+    let cost = if follows {
+        0.0
+    } else if entity.is_in_water(&*host) == Some(true) {
+        PathType::Water.malus()
+    } else {
+        NO_WAY
+    };
+    if mob.pathfinding_malus(&*host, PathType::Water) != Some(cost) {
+        mob.set_pathfinding_malus(host, PathType::Water, cost);
+    }
+}
+
 /// One the item did not make has what `/summon` was told in the original's own words (`shiny`,
 /// `Items`, `ItemTag`), or nothing.
 fn first_contents(host: &mut dyn ServerHost, entity: EntityRef) {
@@ -450,12 +516,12 @@ fn only_floats(host: &mut dyn ServerHost, mob: MobRef) {
 }
 
 fn tell(host: &mut dyn ServerHost, entity: EntityRef, living: LivingRef) {
-    let Some(contents) = read(host, entity) else {
+    let Some(special) = seen(host, entity, |contents| contents.special) else {
         return;
     };
     let look = Look {
-        special: contents.special,
-        owned: living.owner(&*host).is_some(),
+        special,
+        owner: living.owner(&*host),
     };
     let told = LOOK.get_existing(host.attachments(), holder(entity));
     if !matches!(told, Ok(Some(told)) if told == look)
@@ -464,6 +530,9 @@ fn tell(host: &mut dyn ServerHost, entity: EntityRef, living: LivingRef) {
         log::warn!("{KIND}: its look is not told: {error:?}");
     }
 }
+
+/// An item that lies there, where, and what it is.
+type Lying = (EntityRef, [f64; 3], ItemStack);
 
 struct Walker {
     entity: EntityRef,
@@ -490,7 +559,10 @@ impl Walker {
         let owner = self.owner(&*host);
         let far = owner.map(|to| ox::luggage::container::distance_squared(self.at, to));
         let may_start = mind.age % TASKS == 0;
-        match mind.follow.tick(far, self.idle(&*host), may_start) {
+        let step = mind.follow.tick(far, self.idle(&*host), may_start);
+        // Before any search of this tick, be it for the owner or for an item.
+        avoid_water(host, self.entity, self.mob, mind.follow.follows());
+        match step {
             follow::Step::Nothing => {}
             follow::Step::Stop => {
                 self.mob.stop(host);
@@ -573,25 +645,51 @@ impl Walker {
                 && entity.is_in_water(&*host) != Some(true);
             if let (true, Some(at), Some(stack)) =
                 (lies, entity.position(&*host), item.stack(&*host))
-                && self.has_room(host, &stack)
             {
-                items.push((entity, at));
+                items.push((entity, at, stack));
             }
         }
+        self.keep_with_room(host, &mut items);
+        let items = items.into_iter().map(|(item, at, _)| (item, at));
         let item = collect::nearest(self.at, items)?;
         let to = item.position(&*host)?;
         let begun = self.mob.move_to(host, to, collect::SPEED);
         (begun || collect::reaches(self.at, to)).then_some(item)
     }
 
-    fn has_room(&self, host: &mut dyn ServerHost, stack: &ItemStack) -> bool {
-        let (items, resource) = (Items(self.entity), ItemResource::of(stack));
-        let most = most(&*host, &resource);
-        let size = items.size(host);
-        (0..size).any(|slot| match items.stack(host, slot) {
-            Some(held) => ItemResource::of(&held) == resource && held.count() < most,
-            None => !items.taken(host, slot),
-        })
+    /// Leaves only what it has room for. One look at the contents answers for all of them, and only
+    /// its stacks of the same items are copied: a full luggage asks every third tick.
+    fn keep_with_room(&self, host: &mut dyn ServerHost, lie: &mut Vec<Lying>) {
+        if lie.is_empty() {
+            return;
+        }
+        let ids = lie.iter().map(|(.., stack)| stack.item().id(&*host));
+        let mut ids: Vec<String> = ids.map(|id| id.to_string()).collect();
+        ids.sort();
+        ids.dedup();
+        let like = seen(host, self.entity, |contents| {
+            contents.is_full().then(|| contents.of(&ids))
+        });
+        let like = match like {
+            // It is gone.
+            None => return lie.clear(),
+            // An empty slot takes anything.
+            Some(None) => return,
+            Some(Some(like)) => like,
+        };
+        let like = like
+            .iter()
+            .filter_map(|item| ItemStack::from_nbt(&*host, item));
+        let like: Vec<_> = like
+            .map(|held| (ItemResource::of(&held), held.count()))
+            .collect();
+        lie.retain(|(.., stack)| {
+            let resource = ItemResource::of(stack);
+            let mut same = like.iter().filter(|(held, _)| *held == resource);
+            let least = same.next().map(|(_, count)| *count);
+            let least = same.fold(least, |least, (_, count)| least.min(Some(*count)));
+            least.is_some_and(|least| least < most(&*host, &resource))
+        });
     }
 
     /// Takes what fits of the item; the rest stays where it lies.
@@ -660,6 +758,44 @@ mod tests {
         assert_eq!((codec.decode)(&saved).unwrap(), contents);
         let (data, components) = contents.to_stack();
         assert_eq!(Contents::from_stack(data, components), contents);
+    }
+
+    #[test]
+    fn only_stacks_of_the_same_item_are_looked_at() {
+        let mut contents = Contents::default();
+        contents.put(4, Some(apple(3)));
+        let mut short = apple(5);
+        short.insert("id".into(), Tag::String("apple".into()));
+        contents.put(9, Some(short.clone()));
+        let of = |id: &str| contents.of(&[id.to_owned()]);
+        assert_eq!(of("minecraft:apple"), [apple(3), short]);
+        assert!(of("minecraft:stone").is_empty() && of("openblocks:apple").is_empty());
+    }
+
+    #[test]
+    fn a_full_one_has_no_empty_slot() {
+        let mut contents = Contents::default();
+        for slot in 0..27 {
+            assert!(!contents.is_full());
+            contents.put(slot, Some(apple(1)));
+        }
+        assert!(contents.is_full());
+        contents.special = true;
+        assert!(!contents.is_full());
+    }
+
+    #[test]
+    fn the_owner_comes_back_as_told() {
+        let codec = LOOK.codec.as_ref().unwrap();
+        let owner = Some(0x8000_0001_ffff_ffff_0000_0002_8000_0000);
+        for owner in [owner, None] {
+            let look = Look {
+                special: true,
+                owner,
+            };
+            let told = (codec.encode)(&look).unwrap();
+            assert_eq!((codec.decode)(&told).unwrap(), look);
+        }
     }
 
     #[test]

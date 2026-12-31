@@ -324,6 +324,10 @@ impl mod_api::Hooks for OpenBlocks {
         }
     }
 
+    fn player_died(&self, host: &mut dyn ServerHost, event: &mut PlayerDiedEvent<'_>) {
+        death::drops::player_died(host, event);
+    }
+
     fn player_death_message(
         &self,
         _: &mut dyn ServerHost,
@@ -600,12 +604,14 @@ impl mod_api::Hooks for OpenBlocks {
     }
 
     fn use_item_on_block(&self, host: HostSide, event: &mut UseItemOnBlockEvent<'_>) -> Flow {
+        if let Flow::Cancel = base::click::use_item_on_block(&host, event) {
+            return Flow::Cancel;
+        }
         decor::flag::use_item_on_block(&host, event)
     }
 
     fn right_click_item(&self, host: HostSide, event: &mut RightClickItemEvent<'_>) -> Flow {
         decor::flag::right_click_item(&host, event);
-        guide::controls::right_click_item(&host, event);
         Flow::Continue
     }
 

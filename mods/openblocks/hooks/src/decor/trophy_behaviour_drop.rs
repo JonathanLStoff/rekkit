@@ -17,7 +17,8 @@ pub fn act(game: &mut Game, kind: Trophy, player: PlayerRef) {
         let rolls = level.with_random(game.host, |random| {
             [random.next_float(), random.next_float()]
         });
-        game.play_sound(sound, [x, y, z], 1.0, kind.pitch(rolls.unwrap_or_default()));
+        let pitch = kind.pitch(rolls.unwrap_or_default());
+        super::play_to_others(game, player, sound, [x, y, z], pitch);
     }
     let Some(item) = game.key(gift.item) else {
         return;

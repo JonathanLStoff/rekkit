@@ -9,7 +9,7 @@ use rekkit_hooks::model_box::ModelBox;
 
 use super::mirrored;
 use super::trophy::TROPHY;
-use crate::base::kind;
+use crate::base::{carries, kind};
 
 pub const FLAG: &str = "openblocks:flag";
 
@@ -62,7 +62,8 @@ pub fn right_click_item(host: &HostSide, event: &mut RightClickItemEvent<'_>) {
     }
 }
 
-/// Who sneaks places none: the click goes on and changes the colour.
+/// Who sneaks places none, nor does a click where no flag can stay: it goes on and changes the
+/// colour.
 pub fn use_item_on_block(host: &HostSide, event: &mut UseItemOnBlockEvent<'_>) -> Flow {
     if event.phase != UsePhase::ItemAfterBlock {
         return Flow::Continue;
@@ -76,7 +77,10 @@ pub fn use_item_on_block(host: &HostSide, event: &mut UseItemOnBlockEvent<'_>) -
         let player = host.player(event.click.player)?;
         player.entity().is_shift_key_down(host)
     };
-    if held.is_none_or(|held| held != FLAG) || sneaks() != Some(true) {
+    if held.is_none_or(|held| held != FLAG) {
+        return Flow::Continue;
+    }
+    if sneaks() != Some(true) && has_place(host, event.click) != Some(false) {
         return Flow::Continue;
     }
     *event.cancellation_result = InteractionResult::Pass;
@@ -99,10 +103,57 @@ fn behind(facing: &str) -> ([i32; 3], BlockFace) {
     }
 }
 
+/// Whether a flag stays where this click puts it.
+fn has_place(host: &dyn Host, click: &BlockClick<'_>) -> Option<bool> {
+    let level = host.player(click.player)?.level(host)?;
+    let states = host.block_states();
+    let free = |at| Some(states.replaceable(level.block_state(host, at)?) == Some(true));
+    let step = click.hit.face;
+    let beside = |at: [i32; 3], step: [i32; 3]| std::array::from_fn(|i| at[i] + step[i]);
+    let mut at = click.pos;
+    if !free(at)? {
+        at = beside(at, step);
+        if !free(at)? {
+            return Some(false);
+        }
+    }
+    let facing = match step {
+        [0, 1, 0] => "up",
+        [0, 0, -1] => "north",
+        [0, 0, 1] => "south",
+        [-1, 0, 0] => "west",
+        [1, 0, 0] => "east",
+        _ => return Some(false),
+    };
+    let (step, face) = behind(facing);
+    let at = beside(at, step);
+    if carries::carries_in(host, level, at, face) {
+        return Some(holds(facing, Hold::Solid));
+    }
+    let state = level.block_state(host, at)?;
+    let block = state.block();
+    let tags = host.tags();
+    let in_tags = tags.block_tags(block).unwrap_or_default();
+    let fence = in_tags
+        .into_iter()
+        .filter_map(|tag| tags.name(tag))
+        .any(|tag| tag.to_string() == FENCES);
+    let on = if fence {
+        Hold::Fence
+    } else if block.id(host) == FLAG {
+        Hold::Flag {
+            standing: state.property(&states, FACING) == Ok(Some("up")),
+        }
+    } else {
+        Hold::Nothing
+    };
+    Some(holds(facing, on))
+}
+
 fn stays(level: &dyn LevelHost, BlockPos { x, y, z }: BlockPos, facing: &str) -> bool {
     let ([dx, dy, dz], face) = behind(facing);
     let at = [x + dx, y + dy, z + dz];
-    let on = if level.face_sturdy(at, face, SupportType::Full) == Some(true) {
+    let on = if carries::carries(level, at, face) {
         Hold::Solid
     } else {
         level.block_state(at).map_or(Hold::Nothing, |state| {

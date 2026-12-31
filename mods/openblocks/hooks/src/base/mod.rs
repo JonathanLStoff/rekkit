@@ -1,6 +1,8 @@
 //! Group `base` (OpenBlocks groups.md, Wave 0 row `base`).
 
 pub mod blacklist;
+pub mod carries;
+pub mod click;
 pub mod game_rules;
 pub mod kind;
 pub mod panel;

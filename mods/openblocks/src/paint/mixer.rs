@@ -58,7 +58,8 @@ impl Ink {
 /// What is in the paint slot and can be mixed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Held {
-    /// A full can of this colour. One that was used does not count.
+    /// A can with this colour, also a used one: the original tells a can by its raw damage, which
+    /// is always 0, and a mix fills it again.
     Can(u32),
     Milk,
 }

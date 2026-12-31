@@ -22,8 +22,12 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 - Target: reads its power in its own tick (may move one tick late); strength is a block state cleared after a load; one in an unloaded chunk is left alone.
 - Village highlighter: 15 while in a village, sections in one colour, powers itself on a solid block in a village.
 
+- What fan, target, bear trap, cannon, path, flag, big button and jaded ladder stand on or hang from is 1.7.10's rule; blocks made since follow the rule of the solid cube (a sea lantern or an observer carries nothing). One falls when the block that carries it changes, not at any neighbour's change.
+
 ## XP and machines
 - XP orbs are drawn through a following display entity. The XP shower checks its redstone all the time and takes only liquid XP. The tank's light is a block state. `tanks.displayAllFluids` decides about filled tanks in the search only.
+- Tanks that balance never hold more than fits: the few mB that do not divide go back to the tanks beside (the original's own tank is then a little over full).
+- Tanks never hold more than fits: what the original puts in too much stays with the neighbours.
 - A water bottle fills no tank (Forge for 1.7.10 counted it as a whole bucket; from memory).
 - Vacuum hopper: XP that does not fit stays as an orb. XP bottler and hopper: only whole points; sides and checkboxes switch on press; pressing a tab does not throw the cursor's stack.
 - Breaker: the slot that refuses everything is no container; the recipe takes a worn diamond pickaxe; several updates in a tick count once. The placer leaves a filled bucket full.
@@ -36,6 +40,10 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 - Sonic glasses: icons last about a second each; player and creeper heads are our drawings; the mapping sound to icon is ours.
 - Sky block: the item has the colour of the fog, as `ItemSkyBlock#func_82790_a` asks. Unsure: 1.7.10 may have painted over it, so that players saw a grey block; a look at a real 1.7.10 game settles it (to undo: `tints` in `items/sky.json`).
 - Donation station: the button is always disabled. `/ob_inventory` and `/luck` show the engine's usage texts.
+- Cannon: shots at more than about 430 blocks fall short (speed limit).
+- `/dev/null` refuses what was no block item in 1.7.10 and what came later of the same kinds (signs, banners, berries); bamboo and kelp are placed.
+- Sky block: a field with thousands of holes can still show the world behind its far faces (3072 rectangles at most).
+- Trophies: the player who clicks hears the chicken's plop and the skeleton's bow too.
 - Trophies are drawn with the game's own mob models; the enderman's pearl starts 0.9 above the floor; the mooshroom's grows nothing on lit stone.
 - Flying item: onEntityItemUpdate and the expire event are left out.
 - Info book: the folder button opens the mod's data folder (`horizon-clientfolder-has`); pages only for registered things; no changelog.
@@ -47,6 +55,7 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 - Guide: half axes capped by the setting. Builder guide: at most 256 free cells a click; a stand-in player places the block at the end of the tick.
 
 ## Glider, luggage, sleeping bag
+- Variometer: its three keys stand in the controls also with `hangglider.enableThermal` off, and do nothing then (the game lists its keys before it reads a mod's settings).
 - Glider: who holds one that is not out within 1.5 blocks of a gliding player is drawn without it (`horizon-items-drawing`); the thermals' day is UTC; a respawned glider has a new identity.
 - Luggage: a creative player with a full inventory leaves it where it stands; `/kill` removes it; built on the engine's wolf.
 - Sleeping bag: the sleeper lies the way they look; Leave Bed shows; the night is skipped after about 100 ticks asleep; a dropped bag does not teleport its next wearer; the sleeper wakes when the ground under the bag is removed; it cannot replace a chest piece with Curse of Binding except in creative.
@@ -60,7 +69,10 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 - Deaths in the End and the Nether get graves near the bottom; height band -58..313; lava gives way to a grave (as in 1.7.10); equal stacks are not merged; a creative placer's copy includes the off hand; bats count towards the 5 guards; with `requiresGraveInInv` on and no grave carried the items drop as in vanilla (the original deletes them).
 - Store files: times in UTC, off hand saved too; `/ob_inventory restore` moves what lay in a slot instead of overwriting it; a dead player is refused.
 
+- With `show_death_messages` off the grave's text is simpler: a fall is always "from a high place", a bed's explosion an explosion, no team colours.
+
 ## Maps
+- Maps whose file is damaged stay unreadable; new ones go on.
 - Heights in 16 bits; numbers at most 128000, a missing record is made new; copying needs exactly the two items; if a pipe puts several maps into a projector one stays and the rest pop out.
 - Cartographer: arrows pass through it; explosions hit it anywhere in its box; its owner in another dimension: it stays; coordinates in our own letter shapes.
 - Projector: with ground below height 32 the cone is drawn before the world's water; a map nobody saw for about 10 s is freed and made again.
@@ -68,5 +80,7 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 ## Crane, golden eye, golden egg
 - Crane: line clamped to 0.25..10.0 (Java 10.05); the collision check runs on the player's own client; a carried block that breaks drops its contents too; `/kill` of a magnet drops the block, a new magnet appears; carried blocks are always placed or dropped when the magnet ends; the carried block is shown by an unsaved `minecraft:block_display`.
 - A command block is never lifted.
+- What the magnet and the golden egg lift is 1.7.10's list; newer full cubes, pillars too, are lifted.
+- A carried block with no free cell around it, let go in lava or fire, takes the place of the lava or fire (the original drops it to burn). A button or plate lifted while pressed comes up again. Double slabs, snow layers and candle cakes drop as all their parts.
 - Golden eye: rests 20 ticks between learn and throw; a structure more than 16 chunks away can be passed over for a farther one; two eyes with a pearl craft nothing (the original swallows one); `/give` refuses damage 100.
 - Golden egg and Mini Me: a lifted block that falls out of the world returns to its place; protected land is not lifted; only the base skin layer is drawn; skins only from players in the player list; built on the engine's wolf.

@@ -9,6 +9,7 @@ use ox::world::cannon::{Aim, Cannons, PERIOD, PICKUP_DELAY, Standing};
 use rekkit_hooks::game::Game;
 
 use super::projectile;
+use crate::base::carries::carries;
 use crate::base::pointer::takes_pointer;
 
 pub const CANNON: &str = "openblocks:cannon";
@@ -66,7 +67,7 @@ struct Cannon {
 
 /// Whether the block under `pos` carries it (`isOnTopOfSolidBlock`).
 fn stands(level: &dyn LevelHost, BlockPos { x, y, z }: BlockPos) -> bool {
-    level.face_sturdy([x, y - 1, z], BlockFace::Up, SupportType::Full) == Some(true)
+    carries(level, [x, y - 1, z], BlockFace::Up)
 }
 
 #[mod_api::horizon_part]
@@ -228,11 +229,12 @@ impl Pointable<Game<'_>> for Target {
     }
 
     fn on_pointing_end(&self, game: &mut Game<'_>, at: [i32; 3], hit: [i32; 3]) {
-        tell(game, "openblocks.misc.pointed_cannon", &hit);
-        let Some(told) = Aim::at(at, hit) else {
+        let told = Aim::at(at, hit);
+        let taken = game.native_with_mod_block_entity(at, |entity| write(&mut entity.nbt, told));
+        if taken.is_none() {
             return;
-        };
-        game.native_with_mod_block_entity(at, |entity| write(&mut entity.nbt, told));
+        }
+        tell(game, "openblocks.misc.pointed_cannon", &hit);
         let now = game.game_time();
         lock(&SERVERS).turn(&place(game.level, at), told, now);
         game.sync(at);

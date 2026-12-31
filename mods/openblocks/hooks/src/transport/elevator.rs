@@ -88,21 +88,24 @@ pub fn recolour(game: &mut Game, pos: [i32; 3], colour: Colour) -> bool {
         && game.native_set_block_property(pos, COLOR, colour.name())
 }
 
+/// The colours `item` gives as a dye.
+pub fn colours(host: &dyn Host, item: ItemKey) -> Vec<Colour> {
+    let tags = host.tags();
+    let gives = |colour: &Colour| {
+        let key = Identifier::parse(&colour.dyes()).ok();
+        let key = key.and_then(|id| tags.key(&id));
+        key.and_then(|key| tags.is_in_tag(item, key)) == Some(true)
+    };
+    Colour::all().filter(gives).collect()
+}
+
 /// The colour a click with a dye asks for; None for any other item. The dye is kept, as in the
 /// original.
 pub fn clicked<'a>(
     host: &'a mut dyn ServerHost,
     click: &BlockClick<'_>,
 ) -> Option<(Game<'a>, Colour)> {
-    let item = click.stack?.item();
-    let tags = host.tags();
-    let colours: Vec<_> = Colour::all()
-        .filter(|colour| {
-            let key = Identifier::parse(&colour.dyes()).ok();
-            let key = key.and_then(|id| tags.key(&id));
-            key.and_then(|key| tags.is_in_tag(item, key)) == Some(true)
-        })
-        .collect();
+    let colours = colours(&*host, click.stack?.item());
     let level = host.player(click.player)?.level(host)?;
     let colour = dyed(&colours, |count| {
         let bound = i32::try_from(count).unwrap_or(1);

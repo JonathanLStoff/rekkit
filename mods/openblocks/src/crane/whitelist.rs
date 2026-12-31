@@ -1,4 +1,8 @@
 //! What a magnet lifts (`MagnetWhitelists`).
+//!
+//! The original asks which way a block is drawn: everything with the ordinary one (render type 0)
+//! goes along, that is every plain cube and a good many blocks that are none. Today's game has no
+//! such number, so those are listed here.
 
 /// Kinds of block entity the original lists, and the blocks added since that are such ones in
 /// today's game. Its command block is refused by its hardness.
@@ -21,16 +25,49 @@ const CONTAINERS: [&str; 14] = [
 /// Copper chests, of every age and waxed or not.
 const COPPER_CHEST: &str = "copper_chest";
 
-/// Tags of blocks that go along though they are no full cubes. The original asks for its classes
-/// of sand, stairs, fences and gates.
-pub const TAGS: [&str; 5] = [
+/// Tags of blocks that go along though they are no full cubes: those the original asks for by
+/// their class, and those it draws like a cube.
+pub const LIFTED: [&str; 11] = [
     "minecraft:leaves",
     "minecraft:sand",
     "minecraft:stairs",
     "minecraft:fences",
     "minecraft:fence_gates",
+    "minecraft:slabs",
+    "minecraft:wool_carpets",
+    "minecraft:trapdoors",
+    "minecraft:pressure_plates",
+    "minecraft:buttons",
+    "minecraft:candle_cakes",
 ];
-const SINGLE: [&str; 2] = ["minecraft:gravel", "minecraft:cactus"];
+const LIFTED_SINGLE: [&str; 12] = [
+    "minecraft:gravel",
+    "minecraft:cactus",
+    "minecraft:snow",
+    "minecraft:farmland",
+    "minecraft:dirt_path",
+    "minecraft:soul_sand",
+    "minecraft:mud",
+    "minecraft:honey_block",
+    "minecraft:cake",
+    "minecraft:moss_carpet",
+    "minecraft:pale_moss_carpet",
+    // A trapdoor, and the only block of the mod itself that is drawn the ordinary way.
+    "openblocks:ladder",
+];
+
+/// Tags of blocks that stay though they are full cubes: they have a way of their own to be drawn.
+pub const LEFT: [&str; 1] = ["minecraft:logs"];
+const LEFT_SINGLE: [&str; 6] = [
+    "minecraft:hay_block",
+    "minecraft:quartz_block",
+    "minecraft:chiseled_quartz_block",
+    "minecraft:quartz_pillar",
+    "minecraft:piston",
+    "minecraft:sticky_piston",
+];
+/// The mod draws its own blocks itself.
+const OWN: &str = "openblocks:";
 
 const CUBE: [f64; 6] = [0.0, 0.0, 0.0, 1.0, 1.0, 1.0];
 
@@ -42,8 +79,10 @@ pub struct Block<'a> {
     pub hardness: f32,
     /// What one runs into, in the block's own cell.
     pub collision: &'a [[f64; 6]],
-    /// It is in one of `TAGS`.
-    pub is_tagged: bool,
+    /// It is in one of `LIFTED`.
+    pub is_lifted: bool,
+    /// It is in one of `LEFT`.
+    pub is_left: bool,
     pub has_block_entity: bool,
 }
 
@@ -54,8 +93,13 @@ pub fn lifts_block(block: &Block) -> bool {
     if block.has_block_entity {
         return is_container(block.id);
     }
-    // An ordinary cube has the render type 0 in the original.
-    block.collision == [CUBE] || block.is_tagged || SINGLE.contains(&block.id)
+    if LIFTED_SINGLE.contains(&block.id) {
+        return true;
+    }
+    if block.is_left || LEFT_SINGLE.contains(&block.id) || block.id.starts_with(OWN) {
+        return false;
+    }
+    block.is_lifted || block.collision == [CUBE]
 }
 
 fn is_container(id: &str) -> bool {
@@ -81,111 +125,106 @@ mod tests {
     const SLAB: [f64; 6] = [0.0, 0.0, 0.0, 1.0, 0.5, 1.0];
     const POST: [f64; 6] = [0.375, 0.0, 0.375, 0.625, 1.5, 0.625];
 
-    /// id, hardness, collision, tagged, block entity.
-    type Row = (
-        &'static str,
-        f32,
-        &'static [[f64; 6]],
-        bool,
-        bool,
-        &'static str,
-    );
+    fn block<'a>(id: &'a str, collision: &'a [[f64; 6]]) -> Block<'a> {
+        Block {
+            id,
+            is_air: false,
+            hardness: 1.0,
+            collision,
+            is_lifted: false,
+            is_left: false,
+            has_block_entity: false,
+        }
+    }
 
     #[test]
-    fn each_kind_of_block() {
-        let yes: [Row; 14] = [
-            ("minecraft:stone", 1.5, &[CUBE], false, false, "a cube"),
-            ("minecraft:iron_ore", 3.0, &[CUBE], false, false, "an ore"),
-            ("minecraft:glass", 0.3, &[CUBE], false, false, "glass"),
-            ("minecraft:oak_leaves", 0.2, &[CUBE], true, false, "leaves"),
-            ("minecraft:sand", 0.5, &[CUBE], true, false, "sand"),
-            ("minecraft:oak_stairs", 2.0, &[SLAB], true, false, "stairs"),
-            ("minecraft:oak_fence", 2.0, &[POST], true, false, "a fence"),
-            (
-                "minecraft:oak_fence_gate",
-                2.0,
-                &[],
-                true,
-                false,
-                "an open gate",
-            ),
-            ("minecraft:cactus", 0.4, &[POST], false, false, "a cactus"),
-            ("minecraft:chest", 2.5, &[SLAB], false, true, "a chest"),
-            ("minecraft:furnace", 3.5, &[CUBE], false, true, "a furnace"),
-            ("minecraft:jukebox", 2.0, &[CUBE], false, true, "a jukebox"),
-            (
-                "minecraft:waxed_oxidized_copper_chest",
-                3.0,
-                &[SLAB],
-                false,
-                true,
-                "a copper chest",
-            ),
-            (
-                "minecraft:note_block",
-                0.8,
-                &[CUBE],
-                false,
-                false,
-                "a note block",
-            ),
-        ];
-        let no: [Row; 11] = [
-            ("minecraft:bedrock", -1.0, &[CUBE], false, false, "bedrock"),
-            (
-                "minecraft:command_block",
-                -1.0,
-                &[CUBE],
-                false,
-                true,
-                "a command block",
-            ),
-            ("minecraft:spawner", 5.0, &[CUBE], false, true, "a spawner"),
-            (
-                "minecraft:shulker_box",
-                2.0,
-                &[CUBE],
-                false,
-                true,
-                "a shulker box",
-            ),
-            ("minecraft:barrel", 2.5, &[CUBE], false, true, "a barrel"),
-            ("openblocks:tank", 1.0, &[CUBE], false, true, "our tank"),
-            ("other:chest", 1.0, &[CUBE], false, true, "another's chest"),
-            ("minecraft:oak_door", 3.0, &[SLAB], false, false, "a door"),
-            ("minecraft:red_bed", 0.2, &[SLAB], false, false, "a bed"),
-            (
-                "minecraft:piston",
-                1.5,
-                &[SLAB],
-                false,
-                false,
-                "a piston that is out",
-            ),
-            ("minecraft:torch", 0.0, &[], false, false, "a torch"),
-        ];
-        for (rows, lifts) in [(&yes[..], true), (&no[..], false)] {
-            for &(id, hardness, collision, is_tagged, has_block_entity, what) in rows {
-                let block = Block {
-                    id,
-                    is_air: false,
-                    hardness,
-                    collision,
-                    is_tagged,
-                    has_block_entity,
-                };
-                assert_eq!(lifts_block(&block), lifts, "{what}");
-            }
+    fn full_cubes_go_along_but_for_those_drawn_in_their_own_way() {
+        for id in [
+            "stone",
+            "iron_ore",
+            "glass",
+            "ice",
+            "note_block",
+            "basalt",
+            "bone_block",
+            "smooth_quartz",
+        ] {
+            let id = format!("minecraft:{id}");
+            assert!(lifts_block(&block(&id, &[CUBE])), "{id}");
         }
+        for id in [
+            "minecraft:hay_block",
+            "minecraft:quartz_block",
+            "minecraft:chiseled_quartz_block",
+            "minecraft:quartz_pillar",
+            "minecraft:piston",
+            "minecraft:sticky_piston",
+            "openblocks:sponge",
+            "openblocks:elevator",
+        ] {
+            assert!(!lifts_block(&block(id, &[CUBE])), "{id}");
+        }
+        let log = Block {
+            is_left: true,
+            ..block("other:birch_log", &[CUBE])
+        };
+        assert!(!lifts_block(&log));
+    }
+
+    #[test]
+    fn what_is_no_cube_goes_along_by_its_tag_or_its_name() {
+        for shape in [&[SLAB][..], &[POST], &[]] {
+            let tagged = Block {
+                is_lifted: true,
+                ..block("other:thing", shape)
+            };
+            assert!(lifts_block(&tagged));
+            assert!(!lifts_block(&block("other:thing", shape)));
+        }
+        for id in ["cactus", "snow", "farmland", "soul_sand", "cake"] {
+            let id = format!("minecraft:{id}");
+            assert!(lifts_block(&block(&id, &[SLAB])), "{id}");
+        }
+        assert!(lifts_block(&block("openblocks:ladder", &[SLAB])));
+        for id in ["oak_door", "red_bed", "torch", "rail", "anvil", "cauldron"] {
+            let id = format!("minecraft:{id}");
+            assert!(!lifts_block(&block(&id, &[SLAB])), "{id}");
+        }
+    }
+
+    #[test]
+    fn of_those_that_hold_something_only_the_listed_ones() {
+        fn holds(id: &str) -> bool {
+            lifts_block(&Block {
+                has_block_entity: true,
+                ..block(id, &[CUBE])
+            })
+        }
+        for id in ["chest", "furnace", "jukebox", "waxed_oxidized_copper_chest"] {
+            assert!(holds(&format!("minecraft:{id}")), "{id}");
+        }
+        for id in ["spawner", "shulker_box", "barrel"] {
+            assert!(!holds(&format!("minecraft:{id}")), "{id}");
+        }
+        assert!(!holds("openblocks:tank") && !holds("other:chest"));
+    }
+
+    #[test]
+    fn neither_air_nor_what_cannot_be_broken() {
         let air = Block {
-            id: "minecraft:air",
             is_air: true,
-            hardness: 0.0,
-            collision: &[],
-            is_tagged: false,
-            has_block_entity: false,
+            ..block("minecraft:air", &[])
         };
         assert!(!lifts_block(&air));
+        for has_block_entity in [false, true] {
+            let hard = Block {
+                hardness: -1.0,
+                is_lifted: true,
+                has_block_entity,
+                ..block("minecraft:chest", &[CUBE])
+            };
+            assert!(!lifts_block(&hard));
+        }
     }
 
     #[test]

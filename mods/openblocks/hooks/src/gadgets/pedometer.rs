@@ -2,7 +2,7 @@
 
 use mod_api::*;
 use ox::gadgets::pedometer::{RESET, SLOTS, STARTED, lines, moves};
-use ox::gadgets::pedometer_tracker::Walk;
+use ox::gadgets::pedometer_tracker::{Walk, place};
 
 use super::pedometer_tracker::walk;
 
@@ -37,7 +37,7 @@ fn used(host: &mut dyn ServerHost, player: u128) -> Option<()> {
 
 fn clicked(host: &mut dyn ClientHost) -> Option<()> {
     let player = host.local_player()?.entity();
-    let at = player.position(&*host)?;
+    let at = place(player.position(&*host)?);
     let time = host.clock()?.game_time;
     let mut walk = walk();
     if player.is_shift_key_down(&*host)? {
@@ -76,7 +76,7 @@ pub fn player_tick_pre(host: &HostSide, player: PlayerRef) -> Option<()> {
     let pedometer = host.item_key(&Identifier::parse(PEDOMETER).ok()?)?;
     let hotbar = host.local_inventory();
     let hotbar = hotbar.iter().take(SLOTS).flatten().flatten();
-    let at = player.entity().position(&**host)?;
+    let at = place(player.entity().position(&**host)?);
     let time = host.clock()?.game_time;
     for _ in hotbar.filter(|stack| stack.item() == pedometer) {
         walk.update(at, time);

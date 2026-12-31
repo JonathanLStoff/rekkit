@@ -487,10 +487,12 @@
           ]
         },
         {
-          "break": [
+          "hold": "minecraft:wooden_pickaxe"
+        },
+        {
+          "look": [
             0,
-            0,
-            0
+            36
           ]
         },
         {
@@ -498,8 +500,36 @@
         },
         {
           "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
             "command",
-            "data get entity @e[type=item,limit=1,distance=..3] Item"
+            "data get entity @s Inventory"
           ],
           "expect": "^(?=[\\s\\S]*openblocks:paintcan(?![a-z_]))(?=[\\s\\S]*color[^0-9]+255(?![0-9]))(?=[\\s\\S]*amount[^0-9]+20(?![0-9]))"
         },
@@ -674,6 +704,190 @@
             "min_changed": 2000,
             "no_magenta": false
           }
+        }
+      ]
+    },
+    {
+      "name": "an empty paint can goes at a click and no torch of the off hand is placed",
+      "level": 3,
+      "covers": [
+        "right click with an empty can (amount 0) removes it at the next click, no GUI"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:255,amount:0}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            36
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "a paint can broken with a bare hand is gone at once and drops nothing",
+      "for": [
+        "paintcan"
+      ],
+      "level": 1,
+      "covers": [
+        "registered, not opaque, hardness 0.0, rock material, placeable with entity angle in four directions"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:255,amount:20}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            36
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "openblocks:paintcan",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=item,distance=..5,nbt={Item:{id:\"openblocks:paintcan\"}}] run say none"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "none"
+        },
+        {
+          "command": "gamemode creative"
         }
       ]
     }

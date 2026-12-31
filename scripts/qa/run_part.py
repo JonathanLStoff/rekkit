@@ -187,7 +187,7 @@ def part(spec, plot_index=0):
         groups = [g for g in groups if re.search(a.only, json.dumps([g[0].get("scenario"), g[0].get("for"), g[0].get("block")]))]
     matched["all"] = len(groups)
     if a.headless or a.drawn:
-        pixels = re.compile(r'click[-_](at|slot)|c_click_slot|photo_check|"key", "|"type", "|"cmd": "ui"|"ui"')
+        pixels = re.compile(r'click[-_](at|slot)|c_click_slot|photo_check|"key", "|"type", "|"cmd": "(ui|screen)"|"ui"|"screen"')
         groups = [g for g in groups if bool(pixels.search(json.dumps(g))) == a.drawn]
     mine = groups[k - 1::n]
     told_already = matched["mode"] or matched["mine"]

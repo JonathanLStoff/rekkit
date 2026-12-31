@@ -29,7 +29,7 @@ No entities, no multiblocks in this group. Kinds of thing: 5 blocks, 3 items and
 
 - Block `BlockPaintMixer` (`OpenBlock`): material rock, FOUR_DIRECTIONS, bounds 0.125, 0.0, 0.125 to 0.875, 1.0, 0.875, not opaque, render mode `TESR_ONLY` (the block itself is drawn by the TE renderer).
 - Block entity `TileEntityPaintMixer` (`DroppableTileEntity`, implements `IInventoryProvider`, `IHasGui`, `IInventoryCallback`, `IColorChanger`). Inventory of 6 slots (`TileEntityInventory`, name `paintmixer`, 6):
-  - 0 `paint`: accepts a paint can with damage 0 (`PAINT_CAN.func_77969_a`), or a milk bucket (`MILK_BUCKET` = `field_151117_aB`, `milk_bucket`).
+  - 0 `paint`: accepts any paint can, also a used one (`PAINT_CAN.func_77969_a` compares the raw damage, which is always 0: `ItemPaintCan` only overrides `getDamage`), or a milk bucket (`MILK_BUCKET` = `field_151117_aB`, `milk_bucket`).
   - 1 `reserved`: accepts nothing (no entry in `ALLOWED_COLORS`).
   - 2 `dyeCyan`, 3 `dyeMagenta`, 4 `dyeYellow`, 5 `dyeBlack`: accept an item in the ore dictionary `dyeCyan` / `dyeMagenta` / `dyeYellow` / `dyeBlack` (`c:dyes/cyan` and so on, see Colours).
 - Sync fields: `color` (default 0xFF0000, `SyncableInt`), `canColor` (default 0xFFFFFF), `progress` (0 to 300), `flags` (`hasPaint`), `lvlCyan`, `lvlMagenta`, `lvlYellow`, `lvlBlack` (`SyncableFloat`, `@StoreOnDrop` on the four levels and on `color`).

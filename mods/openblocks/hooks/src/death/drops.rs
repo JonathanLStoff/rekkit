@@ -15,6 +15,7 @@ use ox::death::search::{Area, Cell, Ground, find};
 use ox::death::store::Kind;
 use rekkit_hooks::game::Game;
 
+use super::cause;
 use super::grave::{GRAVE, inscribe};
 use super::message;
 use super::store::{self, Dump, place};
@@ -36,7 +37,7 @@ struct Dead {
 }
 
 static DEAD: Mutex<Vec<Dead>> = Mutex::new(Vec::new());
-/// What the chat says of those who are dying.
+/// What the game itself says of those who are dying.
 static CAUSES: Mutex<Option<HashMap<u128, Text>>> = Mutex::new(None);
 
 fn dead() -> MutexGuard<'static, Vec<Dead>> {
@@ -46,6 +47,20 @@ fn dead() -> MutexGuard<'static, Vec<Dead>> {
 fn with_causes<T>(act: impl FnOnce(&mut HashMap<u128, Text>) -> T) -> T {
     let mut causes = CAUSES.lock().unwrap_or_else(PoisonError::into_inner);
     act(causes.get_or_insert_default())
+}
+
+/// Asked of every death, before the message: only of `/kill` does the game name the cause here, and
+/// the last blow would be another one then.
+pub fn player_died(host: &dyn ServerHost, event: &PlayerDiedEvent<'_>) {
+    let name = host.player(event.player).and_then(|it| it.name(host));
+    let named = event.cause.zip(name);
+    with_causes(|causes| match named {
+        Some((cause, name)) => {
+            let words = Text::translate(cause, vec![Text::literal(name)]);
+            causes.insert(event.player, words)
+        }
+        None => causes.remove(&event.player),
+    });
 }
 
 pub fn player_death_message(event: &PlayerDeathMessageEvent<'_>) {
@@ -80,9 +95,10 @@ pub fn living_drops(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>)
         }
     };
     let name = player.name(&*host).unwrap_or_default();
-    // The chat may have been told to say nothing; then there is no other word for it.
+    // The game has no words while the chat is to say nothing of deaths.
     let cause = cause.unwrap_or_else(|| {
-        Text::translate("death.attack.generic", vec![Text::literal(name.clone())])
+        let name = Text::literal(name.clone());
+        cause::words(&*host, player.entity(), name, event.source)
     });
     let ticks = level.game_time(&*host).unwrap_or(0);
     let mut when = Text::literal(day(ticks));

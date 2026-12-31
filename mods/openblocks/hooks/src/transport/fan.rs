@@ -8,6 +8,7 @@ use ox::transport::fan_push::{Wind, reach};
 use rekkit_hooks::game::Game;
 
 use super::fan_render;
+use crate::base::carries::carries;
 
 pub const FAN: &str = "openblocks:fan";
 
@@ -36,8 +37,8 @@ impl BlockPart for FanPart {
         event: &mut StateForPlacementEvent<'_>,
     ) -> Option<Option<BlockState>> {
         let BlockPos { x, y, z } = event.context.pos;
-        let below = level.face_sturdy([x, y - 1, z], BlockFace::Up, SupportType::Full);
-        if event.context.face == Direction::Up && below == Some(true) {
+        let stands = carries(level, [x, y - 1, z], BlockFace::Up);
+        if event.context.face == Direction::Up && stands {
             None
         } else {
             Some(None)

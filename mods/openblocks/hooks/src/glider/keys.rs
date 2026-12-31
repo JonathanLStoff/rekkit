@@ -1,4 +1,6 @@
-//! The variometer's three keys. They are there only when the thermals are on as the game starts.
+//! The variometer's three keys. The original has them only when the thermals are on as the game
+//! starts. The game lists its keys before it reads any mod's settings, so here they are always in
+//! the list, and do nothing while the thermals are off.
 
 use std::sync::{Mutex, PoisonError};
 
@@ -23,9 +25,6 @@ const KEYS: [(&str, &str, Does); 3] = [
 static PRESSED: Mutex<[Key; 3]> = Mutex::new([Key::new(), Key::new(), Key::new()]);
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
-    if !settings().hangglider.enable_thermal {
-        return;
-    }
     for (id, key, _) in KEYS {
         r.register_key_mapping(
             KeyRegistration::new(id, key)
@@ -37,6 +36,7 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
 
 /// Each press counts once, however long the key is held.
 pub fn client_tick_post(host: &mut dyn ClientHost) {
+    let works = settings().hangglider.enable_thermal;
     let mut pressed = PRESSED.lock().unwrap_or_else(PoisonError::into_inner);
     for ((id, _, does), key) in KEYS.into_iter().zip(pressed.iter_mut()) {
         let mut down = host.is_down(MOD_ID, id);
@@ -44,7 +44,7 @@ pub fn client_tick_post(host: &mut dyn ClientHost) {
         while host.consume_click(MOD_ID, id) {
             down = true;
         }
-        if key.pressed(down) {
+        if key.pressed(down) && works {
             let (on, volume) = with_vario(|vario| {
                 does(vario);
                 (vario.is_on(), vario.volume())

@@ -893,13 +893,10 @@
       ]
     },
     {
-      "name": "a target more than 128 blocks away is refused: the next shot keeps the level default aim and lands 5 to 12 blocks away [b]",
-      "for": [
-        "cannon"
-      ],
+      "name": "a target 130 blocks away is taken, and the shot lands on it",
       "level": 3,
       "covers": [
-        "targets more than 128 blocks from the cannon are refused (the target stays as it was)"
+        "a target at any distance is taken, as in the original; beyond about 430 blocks the port's speed limit makes the shot fall short"
       ],
       "area": [
         6,
@@ -984,13 +981,13 @@
             0,
             0
           ],
-          "expect": "^(?=[\\s\\S]*targetPitch: 0\\.0d)(?=[\\s\\S]*targetSpeed: 1\\.4d)"
+          "expect": "^(?=[\\s\\S]*targetPitch: 41\\.)(?=[\\s\\S]*targetSpeed: 2\\.3)"
         },
         {
           "tp": [
             0,
             0,
-            -2
+            60
           ]
         },
         {
@@ -1024,14 +1021,19 @@
           ]
         },
         {
-          "wait": 40
+          "wait": 140
         },
         {
-          "expect_entity": [
-            "minecraft:item",
-            "==1"
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
           ],
-          "radius": 14
+          "at": [
+            0,
+            1,
+            130
+          ],
+          "expect": "passed"
         }
       ]
     },
@@ -1151,7 +1153,7 @@
       "name": "a cannon with wild numbers shoots straight up at no more than 6 blocks a tick",
       "level": 3,
       "covers": [
-        "the port's own guard on input, not in the Java: the speed is clamped to 0..6.0 blocks a tick (the largest the aim asks for: floor scale 20, target 128 blocks straight below); pitch to -90..90, yaw to -360..360; NaN resets as the tick does"
+        "the port's own guard on input, not in the Java: the speed is clamped to 0..6.0 blocks a tick (enough for a target some 430 blocks away); pitch to -90..90, yaw to -360..360; NaN resets as the tick does"
       ],
       "steps": [
         {
@@ -1329,6 +1331,585 @@
             "command",
             "tick unfreeze"
           ]
+        }
+      ]
+    },
+    {
+      "name": "cannon stands on a whole opaque block, an upper slab, stairs upside down and redstone, not on glass, ice, glowstone, leaves or a lower slab",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "hold": "openblocks:cannon"
+        },
+        {
+          "use": "openblocks:cannon",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "hold": "openblocks:cannon"
+        },
+        {
+          "use": "openblocks:cannon",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:glowstone"
+          ]
+        },
+        {
+          "hold": "openblocks:cannon"
+        },
+        {
+          "use": "openblocks:cannon",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_leaves[persistent=true]"
+          ]
+        },
+        {
+          "hold": "openblocks:cannon"
+        },
+        {
+          "use": "openblocks:cannon",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_slab[type=bottom]"
+          ]
+        },
+        {
+          "hold": "openblocks:cannon"
+        },
+        {
+          "use": "openblocks:cannon",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_slab[type=top]"
+          ]
+        },
+        {
+          "hold": "openblocks:cannon"
+        },
+        {
+          "use": "openblocks:cannon",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:cannon(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_stairs[facing=north,half=top]"
+          ]
+        },
+        {
+          "hold": "openblocks:cannon"
+        },
+        {
+          "use": "openblocks:cannon",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:cannon(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "hold": "openblocks:cannon"
+        },
+        {
+          "use": "openblocks:cannon",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:cannon(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:cannon"
+        },
+        {
+          "use": "openblocks:cannon",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:cannon(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "hold": "openblocks:cannon"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "openblocks:cannon",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:cannon(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a cannon and a flag fall when the stone under them turns to glass",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "openblocks:flag[facing=up]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "what a cannon shot can be picked up in the tick it lies down",
+      "level": 4,
+      "covers": [
+        "fires an EntityItemProjectile (entity_item_projectile) at block centre (+0.5, +0.5, +0.5) with pickup delay 20 and the motion from pitch, yaw and speed"
+      ],
+      "area": [
+        6,
+        30
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:repeating_command_block{auto:1b,Command:\"execute as @e[type=item,distance=..30] unless entity @s[nbt={PickupDelay:0s}] run setblock ~ ~1 ~ minecraft:gold_block\"}"
+          ],
+          "at": [
+            2,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stone 1"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..20]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "passed"
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            -2,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "command": "kill @e[type=item,distance=..30]"
         }
       ]
     }

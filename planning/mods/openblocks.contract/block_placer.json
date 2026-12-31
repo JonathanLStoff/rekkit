@@ -1969,6 +1969,399 @@
           ]
         }
       ]
+    },
+    {
+      "name": "a block placer puts a block in the place of three layers of snow, and more snow onto them",
+      "level": 3,
+      "covers": [
+        "target is the cell `getOrientation().up()` points to; the placement does nothing when that cell holds a block that is not air and not replaceable"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:snow[layers=3]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:block_placer[facing=down]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:dirt 2"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:snow[layers=3]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:block_placer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:snow 2"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "layers[^0-9]+4"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            1,
+            "minecraft:snow",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:snow[layers=8]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:dirt 2"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "layers[^0-9]+8"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            1,
+            "minecraft:dirt",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "eight rope ladders out of a block placer hang down a high wall and leave it empty",
+      "level": 4,
+      "covers": [],
+      "area": [
+        6,
+        6,
+        14
+      ],
+      "steps": [
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              3,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              4,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              5,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              6,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              7,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              8,
+              0,
+              "minecraft:stone"
+            ]
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            9,
+            0,
+            "openblocks:block_placer[facing=south]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:ropeladder 8"
+          ],
+          "at": [
+            0,
+            9,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            9,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            1,
+            0,
+            9,
+            1,
+            "openblocks:ropeladder",
+            "==8"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            9,
+            0,
+            "openblocks:ropeladder",
+            "==0"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "air(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a click on the block block_placer places no torch from the off hand",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:block_placer"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            36
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
     }
   ]
 }

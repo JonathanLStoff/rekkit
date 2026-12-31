@@ -1,6 +1,7 @@
 //! The squeegee in a player's hand.
 
 use mod_api::*;
+use ox::paint::canvas::is_canvas;
 use ox::paint::squeegee::SOUND;
 use rekkit_hooks::game::Game;
 
@@ -18,8 +19,14 @@ struct Squeegee;
 #[mod_api::horizon_part]
 impl ItemPart for Squeegee {
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
-        let HostSide::Server(host) = host else {
-            return None;
+        let host = match host {
+            HostSide::Server(host) => host,
+            // Else the off hand would act as well.
+            HostSide::Client(host) => {
+                let level = host.client_session().client_level()?;
+                let block = level.block(&*host, event.pos)?.id(&*host);
+                return is_canvas(&block).then_some(InteractionResult::Success);
+            }
         };
         let mut game = Game::new(host)?.with_player(event.player, Some(event.stack));
         let side = canvas::side_of(event.face)?;

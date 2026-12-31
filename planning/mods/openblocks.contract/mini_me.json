@@ -1963,6 +1963,167 @@
           "expect": "."
         }
       ]
+    },
+    {
+      "name": "on its way to its owner one hears it walk on wool",
+      "level": 3,
+      "covers": [
+        "no click action; no sounds or particles of its own"
+      ],
+      "area": [
+        6,
+        12
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:mini_me",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "openblocks:goldenegg",
+          "on": [
+            2,
+            -1,
+            0
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "Name"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest{Items:[{Slot:0b,id:\"minecraft:name_tag\",count:1}]}"
+          ],
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "expect": "Changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run data modify block ~ ~ ~2 Items[0].components.\"minecraft:custom_name\" set from block ~ ~ ~ Owner.Name"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "expect": "Modified"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:name_tag"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand from block {x} {y} {z} container.0"
+          ],
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "expect": "."
+        },
+        {
+          "interact_entity": "openblocks:mini_me",
+          "keep": true
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz run fill ~ ~ ~ ~5 ~0 ~7 minecraft:red_wool"
+          ],
+          "at": [
+            -2,
+            -1,
+            2
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @e[type=openblocks:mini_me,limit=1,sort=nearest] ~ ~ ~"
+          ],
+          "at": [
+            0,
+            0,
+            8
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "h0",
+            "regex": "(?:block\\.wool\\.step\\W+|(?![\\s\\S]*block\\.wool\\.step)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "command": "data merge entity @e[type=openblocks:mini_me,limit=1,sort=nearest] {NoAI:0b}"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "h1",
+            "regex": "(?:block\\.wool\\.step\\W+|(?![\\s\\S]*block\\.wool\\.step)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$h1 - $h0 >= 2"
+        },
+        {
+          "command": "kill @e[type=openblocks:mini_me]"
+        }
+      ]
     }
   ]
 }

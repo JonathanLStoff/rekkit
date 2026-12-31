@@ -12,7 +12,7 @@ use rekkit_hooks::game::Game;
 use rekkit_hooks::model_box::ModelBox;
 
 use super::paint_brush::{COLOUR, colour_of, item_data, number};
-use super::paintcan::{AMOUNT, CAN, read as read_paint, stack_of};
+use super::paintcan::{CAN, stack_of};
 use crate::decor::mirrored;
 use crate::world::acts::no_screen_when_sneaking;
 
@@ -89,18 +89,10 @@ fn write(data: &mut Compound, mixer: &Mixer) {
     data.insert(TOLD.into(), Tag::Int(mixer.told));
 }
 
-/// Only a can nothing was taken from counts, as only that one had no damage.
-fn is_full(can: &ItemStack) -> bool {
-    match item_data(can).filter(|data| data.contains_key(&AMOUNT.into())) {
-        Some(data) => read_paint(&data).damage() == 0,
-        None => can.damage() == 0,
-    }
-}
-
 fn held(host: &dyn Host, stack: Option<&ItemStack>) -> Option<Held> {
     let stack = stack?;
     match stack.item().id(host).as_ref() {
-        CAN if is_full(stack) => Some(Held::Can(colour_of(stack).unwrap_or(0))),
+        CAN => Some(Held::Can(colour_of(stack).unwrap_or(0))),
         MILK => Some(Held::Milk),
         _ => None,
     }
@@ -205,7 +197,7 @@ impl BlockEntityPart for Block {
         let [can, milk] = self.paint;
         Some(match Ink::of_slot(slot) {
             Some(ink) => dyes()[ink as usize].contains(&item),
-            None => slot == PAINT_SLOT && (item == milk || item == can && is_full(event.stack)),
+            None => slot == PAINT_SLOT && (item == milk || item == can),
         })
     }
 

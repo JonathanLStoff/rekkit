@@ -79,12 +79,13 @@ pub fn fall(own: &mut FluidTank, below: &mut FluidTank) -> bool {
 }
 
 /// Brings `own` and those beside it that take its fluid to one height. A tank within 1 mB of it
-/// stays as it is, and `own` keeps what does not divide.
+/// stays as it is, and `own` keeps what does not divide. The original's may then hold a few mB more
+/// than fit; here they go back to those beside it, so that no reader meets an overfull tank.
 pub fn balance(own: &mut FluidTank, beside: &mut [&mut FluidTank], threshold: i32) {
     let Some(contents) = own.contents.clone() else {
         return;
     };
-    let beside: Vec<_> = beside
+    let mut beside: Vec<_> = beside
         .iter_mut()
         .filter(|tank| accepts(tank, &contents.fluid_id))
         .collect();
@@ -99,13 +100,21 @@ pub fn balance(own: &mut FluidTank, beside: &mut [&mut FluidTank], threshold: i3
     if share.abs_diff(contents.amount_mb) < threshold {
         return;
     }
-    for tank in beside {
+    for tank in &mut beside {
         if tank.amount_mb().abs_diff(share) > 1 {
-            **tank = stored(&contents.fluid_id, share.into(), tank.capacity_mb);
+            ***tank = stored(&contents.fluid_id, share.into(), tank.capacity_mb);
         }
         sum -= u64::from(tank.amount_mb());
     }
-    *own = stored(&contents.fluid_id, sum as i64, own.capacity_mb);
+    let over = sum.saturating_sub(u64::from(own.capacity_mb));
+    *own = stored(&contents.fluid_id, (sum - over) as i64, own.capacity_mb);
+    let mut over = u32::try_from(over).unwrap_or(u32::MAX);
+    for tank in &mut beside {
+        if over == 0 {
+            break;
+        }
+        over -= tank.fill(FluidStack::new(contents.fluid_id.clone(), over), true);
+    }
 }
 
 /// What a comparator reads: 1 at least for a tank with anything in it.
@@ -301,6 +310,70 @@ mod tests {
         let mbs = amounts(&tanks);
         assert_eq!(mbs.iter().sum::<u32>(), 29_125);
         assert!(mbs.iter().all(|mb| mb.abs_diff(5825) < 60), "{mbs:?}");
+    }
+
+    #[test]
+    fn what_a_full_tank_has_no_room_for_goes_back() {
+        // The share is 15 998 and 4 mB do not divide, so 16 002 would be left.
+        let mut own = tank(XP, 16_000);
+        let mut beside = [15_998, 15_998, 15_998, 16_000].map(|mb| tank(XP, mb));
+        balance(&mut own, &mut beside.iter_mut().collect::<Vec<_>>(), 0);
+        assert_eq!(own.amount_mb(), 16_000);
+        assert_eq!(amounts(&beside), [16_000, 15_998, 15_998, 15_998]);
+    }
+
+    /// Groups of tanks filled to the brim bucket by bucket, each at a drawn place, while they run
+    /// as in the world.
+    #[test]
+    fn a_group_filled_to_the_brim_loses_nothing() {
+        let block = |[a, b, c]: [i32; 3]| -> Vec<[i32; 3]> {
+            let plane = move |x| (0..b).flat_map(move |y| (0..c).map(move |z| [x, y, z]));
+            (0..a).flat_map(plane).collect()
+        };
+        let plus = vec![[0; 3], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]];
+        let shapes = [
+            plus,
+            block([3, 1, 3]),
+            block([3, 1, 1]),
+            block([2, 2, 2]),
+            block([3, 2, 3]),
+        ];
+        let mut seed = 1_u32;
+        let mut draw = |of: usize| {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (seed >> 16) as usize % of
+        };
+        for (places, threshold) in shapes.iter().flat_map(|s| [(s, 0), (s, 10)]) {
+            let at = |[x, y, z]: [i32; 3]| places.iter().position(|place| *place == [x, y, z]);
+            let mut tanks: Vec<_> = places.iter().map(|_| tank("", 0)).collect();
+            let mut poured = 0;
+            for _ in 0..places.len() * 16 + 4 {
+                let [x, y, z] = places[draw(places.len())];
+                let up: Vec<_> = (y..).map_while(|y| at([x, y, z])).collect();
+                let mut column: Vec<_> = up.iter().map(|&i| tanks[i].clone()).collect();
+                poured += fill_column(&mut column, XP, BUCKET);
+                for (i, tank) in up.into_iter().zip(column) {
+                    tanks[i] = tank;
+                }
+                for _ in 0..20 {
+                    for (i, &[x, y, z]) in places.iter().enumerate() {
+                        let mut own = tanks[i].clone();
+                        if let Some(below) = at([x, y - 1, z]) {
+                            fall(&mut own, &mut tanks[below]);
+                        }
+                        let sides = [[x, y, z - 1], [x, y, z + 1], [x + 1, y, z], [x - 1, y, z]];
+                        let sides: Vec<_> = sides.into_iter().filter_map(at).collect();
+                        let beside = tanks.iter_mut().enumerate();
+                        let beside = beside.filter(|(i, _)| sides.contains(i));
+                        let mut beside: Vec<_> = beside.map(|(_, tank)| tank).collect();
+                        balance(&mut own, &mut beside, threshold);
+                        tanks[i] = own;
+                    }
+                    assert_eq!(amounts(&tanks).iter().sum::<u32>(), poured);
+                }
+            }
+            assert!(tanks.iter().all(|tank| tank.amount_mb() <= 16_000));
+        }
     }
 
     #[test]

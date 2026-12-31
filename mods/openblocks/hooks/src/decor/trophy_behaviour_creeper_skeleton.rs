@@ -52,6 +52,6 @@ fn shoot(game: &mut Game, [x, y, z]: [i32; 3], player: PlayerRef) {
         log::error!("a skeleton trophy shot no arrow");
     }
     if let Some(at) = player.entity().position(&*game.host) {
-        game.play_sound("minecraft:entity.arrow.shoot", at, 1.0, pitch);
+        super::play_to_others(game, player, "minecraft:entity.arrow.shoot", at, pitch);
     }
 }

@@ -6,8 +6,12 @@ use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
 use ox::base::config::settings;
-use ox::gadgets::devnull::{Clicked, cell, depth, fits, overflows};
+use ox::gadgets::devnull::{
+    Clicked, cell, depth, fits, is_placed, joins_beside, joins_clicked, overflows,
+};
 use rekkit_hooks::game::Game;
+
+use crate::simple::ropeladder::{ROPE, hang};
 
 pub const DEVNULL: &str = "openblocks:devnull";
 const CONTAINER: &str = "minecraft:container";
@@ -49,11 +53,12 @@ fn contents(host: &dyn Host, stack: &ItemStack) -> Option<ItemStack> {
     }
 }
 
-/// The block that is in a `/dev/null`, and its stack.
+/// The block that is in a `/dev/null`, and its stack. None for a door and other things that place
+/// a block without being one.
 pub fn block_inside(host: &dyn Host, stack: &ItemStack) -> Option<(BlockKey, ItemStack)> {
     let held = inside(host, stack)??;
     let block = host.item_block(held.item())?;
-    Some((block, held))
+    is_placed(block.id(host).as_ref()).then_some((block, held))
 }
 
 pub fn may_hold(host: &dyn Host, stack: &ItemStack) -> bool {
@@ -173,13 +178,18 @@ fn placement(
     let player = game.host.player(aim.player)?;
     let states = game.host.block_states();
     let old = level.block_state(&*game.host, aim.pos)?;
-    // Eight layers of snow are a block like any other.
+    if let Some(joined) = joined(game, aim, block) {
+        let (pos, state) = joined;
+        let (_, block_face) = faces(aim.face)?;
+        return may_go(game, player, pos, state, block_face, held).then_some(joined);
+    }
+    // Eight layers of snow are a block like any other, and one makes any click one on its top.
     let layers = game.native_block_property(aim.pos, "layers");
     let clicked = match layers.as_deref() {
         Some("8") => Clicked::Other,
-        Some(_) => Clicked::Snow,
-        None if states.replaceable(old) == Some(true) => Clicked::Replaceable,
-        None => Clicked::Other,
+        Some("1") => Clicked::Snow,
+        _ if states.replaceable(old) == Some(true) => Clicked::Replaceable,
+        _ => Clicked::Other,
     };
     let (pos, face) = cell(aim.pos, aim.face, clicked);
     let there = level.block_state(&*game.host, pos)?;
@@ -203,11 +213,45 @@ fn placement(
     let state = level
         .state_for_placement(game.host, block, &context)
         .ok()??;
-    let free = level.can_survive(&*game.host, pos, state) == Ok(true)
-        && level.is_unobstructed(&*game.host, pos, state) == Ok(true)
-        && player.may_interact(&*game.host, pos) == Some(true)
-        && player.may_use_item_at(&*game.host, pos, block_face, held) == Some(true);
-    free.then_some((pos, state))
+    may_go(game, player, pos, state, block_face, held).then_some((pos, state))
+}
+
+fn may_go(
+    game: &Game,
+    player: PlayerRef,
+    pos: [i32; 3],
+    state: BlockState,
+    face: BlockFace,
+    held: &ItemStack,
+) -> bool {
+    let host = &*game.host;
+    game.level.can_survive(host, pos, state) == Ok(true)
+        && game.level.is_unobstructed(host, pos, state) == Ok(true)
+        && player.may_interact(host, pos) == Some(true)
+        && player.may_use_item_at(host, pos, face, held) == Some(true)
+}
+
+/// The double slab that a slab makes with an equal one, and where; None when there is none to join
+/// (`ItemSlab#onItemUse`).
+fn joined(game: &Game, aim: &Aim, block: BlockKey) -> Option<([i32; 3], BlockState)> {
+    let host = &*game.host;
+    let states = host.block_states();
+    let half = |pos| {
+        let state = game.level.block_state(host, pos)?;
+        let half = state.property(&states, "type").ok()??;
+        (state.block() == block).then_some((state, half))
+    };
+    let clicked = half(aim.pos).filter(|(_, half)| joins_clicked(aim.face, half));
+    let (pos, state) = if let Some((state, _)) = clicked {
+        (aim.pos, state)
+    } else {
+        let beside = std::array::from_fn(|i| aim.pos[i] + aim.face[i]);
+        let (state, _) = half(beside).filter(|(_, half)| joins_beside(half))?;
+        (beside, state)
+    };
+    let double = state.with(&states, "type", "double").ok()?;
+    let dry = double.with(&states, "waterlogged", "false");
+    Some((pos, dry.unwrap_or(double)))
 }
 
 fn faces(face: [i32; 3]) -> Option<(Direction, BlockFace)> {
@@ -250,7 +294,13 @@ fn place(host: &mut dyn ServerHost, aim: &Aim, hand: Hand, stack: &ItemStack) ->
     if !placed {
         return None;
     }
-    take_out(&mut game, aim.player, hand);
+    // The rest of a stack of rope ladders hangs below the first.
+    let below = if block.id(&*game.host) == ROPE {
+        hang(&mut game, pos, state, held.count(), Some(player))
+    } else {
+        0
+    };
+    take_out(&mut game, aim.player, hand, 1 + below);
     if let Some(sound) = game.host.block_states().sound(state) {
         let middle = pos.map(|at| f64::from(at) + 0.5);
         let (volume, pitch) = ((sound.volume + 1.0) / 2.0, sound.pitch * 0.8);
@@ -322,7 +372,7 @@ fn place_carrying(game: &mut Game, click: &Waiting) -> Option<()> {
         );
         return None;
     }
-    take_out(game, aim.player, click.hand);
+    take_out(game, aim.player, click.hand, 1);
     // The stand-in sneaked, which turns some blocks another way.
     if level.block_state(&*game.host, pos) != Some(state) {
         let flags = BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS;
@@ -356,11 +406,11 @@ fn use_as_player(
     Some(done.map(|done| done.outcome))
 }
 
-fn take_out(game: &mut Game, player: u128, hand: Hand) {
+fn take_out(game: &mut Game, player: u128, hand: Hand, used: u32) {
     let null = ItemPlace::PlayerHand { player, hand };
     // Not an extraction from inside it: a creative player's hand would lose nothing by that.
     let taken = game.host.transaction(|host, tx| {
-        let done = null.edit(host, tx, take_one);
+        let done = null.edit(host, tx, |null| take_some(null, used));
         if done { Ok(()) } else { Err(()) }
     });
     if taken.is_err() {
@@ -368,8 +418,8 @@ fn take_out(game: &mut Game, player: u128, hand: Hand) {
     }
 }
 
-/// One less in the container; the last one leaves it empty.
-fn take_one(null: &mut ItemStack) {
+/// So many less in the container; the last one leaves it empty.
+fn take_some(null: &mut ItemStack, used: u32) {
     let mut slots = match null
         .components()
         .map(|patch| patch.as_nbt().get(&CONTAINER.into()))
@@ -387,8 +437,9 @@ fn take_one(null: &mut ItemStack) {
         Some(&Tag::Int(count)) => count,
         _ => 1,
     };
-    if count > 1 {
-        item.insert("count".into(), Tag::Int(count - 1));
+    let left = count.saturating_sub_unsigned(used);
+    if left > 0 {
+        item.insert("count".into(), Tag::Int(left));
     } else {
         slots.clear();
     }

@@ -290,6 +290,7 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
 }
 
 /// The ordinary item it becomes: with its stack, its age, its fire and what is left of its speed.
+/// It can be picked up at once: the original hands its delay on to none.
 fn lie_down(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -299,8 +300,7 @@ fn lie_down(
     motion: [f64; 3],
 ) {
     let [x, y, z] = feet;
-    let delay = flight.pickup_delay.max(0).unsigned_abs();
-    let lying = level.spawn_item_with_motion(host, x, y, z, stack.clone(), motion, delay);
+    let lying = level.spawn_item_with_motion(host, x, y, z, stack.clone(), motion, 0);
     let Ok(Some(lying)) = lying else {
         log::warn!("{KIND} did not lie down at {feet:?}: {lying:?}");
         let _ = level.pop_resource(host, cell(feet), stack);

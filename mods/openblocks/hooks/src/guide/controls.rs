@@ -171,24 +171,3 @@ pub fn draw_outline(host: &dyn ClientHost, event: &mut RenderLevelStageEvent<'_>
         log::debug!("a guide's button has no outline: {error:?}");
     }
 }
-
-/// A click on a guide never uses the item in the air as well: the original's client takes every
-/// such click for done.
-pub fn right_click_item(host: &HostSide, event: &mut RightClickItemEvent<'_>) {
-    let HostSide::Client(host) = host else {
-        return;
-    };
-    let on_guide = match host.crosshair_target() {
-        Some(CrosshairTarget::Block { state, .. }) => host
-            .block_state_string(state)
-            .is_some_and(|state| guide_of(&state).is_some()),
-        _ => false,
-    };
-    let sneaks = host
-        .local_player()
-        .and_then(|player| player.entity().is_shift_key_down(&**host));
-    if on_guide && sneaks != Some(true) {
-        event.cancelled = true;
-        *event.cancellation_result = InteractionResult::Consume;
-    }
-}

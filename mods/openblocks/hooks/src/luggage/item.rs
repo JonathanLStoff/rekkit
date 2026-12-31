@@ -72,7 +72,7 @@ fn put_down(host: &mut dyn ServerHost, uuid: u128, hand: Hand) -> Option<()> {
 }
 
 /// A UUID as the game saves one.
-fn ints(uuid: u128) -> [i32; 4] {
+pub fn ints(uuid: u128) -> [i32; 4] {
     [96, 64, 32, 0].map(|shift| (uuid >> shift) as u32 as i32)
 }
 

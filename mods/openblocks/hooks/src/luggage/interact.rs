@@ -2,12 +2,12 @@
 
 use mod_api::*;
 use ox::luggage::container::usable;
-use ox::luggage::interact::{Click, Held, SPARKS, click, pitch, spark};
+use ox::luggage::interact::{Click, Held, Leash, SPARKS, click, pitch, spark};
 use std::sync::{Arc, OnceLock};
 
 use super::footstep::roll;
 use super::item::pack;
-use super::mob::KIND;
+use super::mob::{KIND, LOOK};
 use super::screen;
 
 const POP: &str = "minecraft:entity.item.pickup";
@@ -45,10 +45,12 @@ pub fn entity_interact(
     }
     let held = held(reads, event.stack);
     let sneaks = player.entity().is_shift_key_down(reads) == Some(true);
-    let leash = entity.leash_holder(reads);
-    let tied = leash.is_some_and(|leash| leash != LeashHolder::Unleashed);
-    let mine = matches!(leash, Some(LeashHolder::Entity(by)) if by == player.entity());
-    match click(held, sneaks, tied, mine) {
+    let leash = match entity.leash_holder(reads) {
+        None | Some(LeashHolder::Unleashed) => Leash::None,
+        Some(LeashHolder::Entity(by)) if by == player.entity() => Leash::Mine,
+        Some(_) => Leash::Other,
+    };
+    match click(held, sneaks, leash, owns(reads, player, entity)) {
         Click::Game => return None,
         Click::Nothing => return Some(InteractionResult::Consume),
         what => match host {
@@ -63,6 +65,13 @@ pub fn entity_interact(
         },
     }
     Some(InteractionResult::Success)
+}
+
+/// Both sides go by what the clients are told: only the server knows the owner itself.
+fn owns(host: &dyn Host, player: PlayerRef, luggage: EntityRef) -> bool {
+    let told = host.query(&LOOK).ok();
+    let look = told.and_then(|told| told.get(AttachmentHolder::Entity(luggage)).ok().flatten());
+    look.is_some_and(|look| look.owner == Some(player.uuid()))
 }
 
 fn held(host: &dyn Host, stack: Option<&ItemStack>) -> Held {

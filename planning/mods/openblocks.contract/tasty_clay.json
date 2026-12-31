@@ -40,6 +40,9 @@
       "covers": [],
       "steps": [
         {
+          "command": "gamerule openblocks:spawn_graves false"
+        },
+        {
           "setblock": [
             0,
             0,
@@ -115,6 +118,9 @@
         },
         {
           "wait": 10
+        },
+        {
+          "command": "gamerule openblocks:spawn_graves true"
         }
       ]
     },
@@ -943,6 +949,176 @@
           "settings": {
             "tomfoolery.weAreSeriousPeople": true
           }
+        }
+      ]
+    },
+    {
+      "name": "with keep_inventory a death drops no brick, and who comes back has none, as in the original",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamerule keep_inventory true"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "expect": "Bricks\\W+[1-9]"
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless entity @e[type=item,distance=..12,nbt={Item:{id:\"minecraft:brick\"}}]"
+          ],
+          "expect": "passed"
+        },
+        {
+          "ctl": [
+            "respawn"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "expect": "^(?![\\s\\S]*Bricks\\W+[1-9])[\\s\\S]*Health"
+        },
+        {
+          "command": "gamerule keep_inventory false"
+        }
+      ]
+    },
+    {
+      "name": "the grave of who ate two tasty clay holds the two bricks",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "settings": {
+            "graves.spawnRange": 0
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:tasty_clay",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..8]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:brick",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "respawn"
+          ]
+        },
+        {
+          "wait": 10
         }
       ]
     }

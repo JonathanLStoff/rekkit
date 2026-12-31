@@ -7,7 +7,7 @@ use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
 use ox::crane::carried::*;
-use ox::crane::whitelist::{Block, TAGS, lifts_block};
+use ox::crane::whitelist::{Block, LEFT, LIFTED, lifts_block};
 
 use super::{control, draw_carried};
 
@@ -19,12 +19,13 @@ pub const TRACKING_CHUNKS: i32 = 4;
 const STAND_IN: u128 = 0x6f70_656e_626c_4f63_8b73_6372_616e_6521;
 /// So many ticks a dropped item waits for a hand.
 const PICKUP_DELAY: u32 = 10;
-const BURNS: [&str; 4] = [
-    "minecraft:fire",
-    "minecraft:soul_fire",
-    "minecraft:lava",
-    "minecraft:cactus",
-];
+/// The only block that hurts it: the original puts itself out in each tick, and the harm of fire
+/// and lava never reaches it (`EntityBlock.onUpdate`, `dealFireDamage`).
+const CACTUS: &str = "minecraft:cactus";
+/// What it would drop into these is lost.
+const BURNS: [&str; 3] = ["minecraft:lava", "minecraft:fire", "minecraft:soul_fire"];
+/// The game's tags of what comes up again after it was pressed.
+const PRESSED: [&str; 2] = ["minecraft:buttons", "minecraft:pressure_plates"];
 
 const STATE: &str = "BlockState";
 const DATA: &str = "TileEntity";
@@ -171,12 +172,16 @@ fn look_at(host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<bool
         is_air: states.is_air(state)?,
         hardness: states.destroy_speed(state)?,
         collision: &collision,
-        is_tagged: TAGS
-            .iter()
-            .any(|tag| host.block_in_tag(key, tag) == Some(true)),
+        is_lifted: is_in(host, key, &LIFTED),
+        is_left: is_in(host, key, &LEFT),
         has_block_entity: states.has_block_entity(state) == Some(true)
             || host.block_entity(level, pos).is_some(),
     }))
+}
+
+fn is_in(host: &dyn ServerHost, block: BlockKey, tags: &[&str]) -> bool {
+    let mut tags = tags.iter();
+    tags.any(|tag| host.block_in_tag(block, tag) == Some(true))
 }
 
 /// Takes the block at `pos` out of the world, if it may be lifted: the entity it is now, with its
@@ -249,9 +254,11 @@ fn update() -> BlockUpdateFlags {
 /// The state of a block that has no neighbours.
 fn alone_state(host: &dyn ServerHost, state: BlockState) -> BlockState {
     let states = host.block_states();
+    let is_pressed = is_in(host, state.block(), &PRESSED);
     let mut changes = Vec::new();
     let read = state.visit_properties(&states, |name, value| {
-        if let Some(new) = alone(name, value) {
+        let up = is_pressed.then(|| released(name, value)).flatten();
+        if let Some(new) = alone(name, value).or(up) {
             changes.push((name.to_owned(), new));
         }
     });
@@ -299,12 +306,7 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     }
     draw_carried::seen(entity, level, &cargo.state);
     let state = host.block_state_from_nbt(&cargo.state);
-    let height = state
-        .and_then(|state| host.block_states().collision(state))
-        .map_or(1.0, |collision| match collision {
-            StateCollision::Fixed(parts) | StateCollision::Contextual(parts) => height(&parts),
-            _ => 1.0,
-        });
+    let height = state.map_or(1.0, |state| height(&shape(&*host, state)));
     if entity
         .dimensions(&*host)
         .is_some_and(|[_, has]| (has - height).abs() > 0.001)
@@ -313,7 +315,7 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     }
     let hurts = touches(at, height).any(|cell| {
         let block = level.block(&*host, cell);
-        block.is_some_and(|block| BURNS.contains(&&*block.id(&*host)))
+        block.is_some_and(|block| block.id(&*host) == CACTUS)
     });
     let is_blown = blown().remove(&entity);
     if hurts || is_blown {
@@ -327,6 +329,19 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
         put_down(host, entity);
     }
     Some(())
+}
+
+/// What one runs into, or what one sees of a block nobody runs into (a button, a plate).
+fn shape(host: &dyn ServerHost, state: BlockState) -> Vec<[f64; 6]> {
+    let solid = match host.block_states().collision(state) {
+        Some(StateCollision::Fixed(parts) | StateCollision::Contextual(parts)) => parts,
+        _ => Vec::new(),
+    };
+    if solid.is_empty() {
+        host.state_outline(state).unwrap_or_default()
+    } else {
+        solid
+    }
 }
 
 /// Moves it to `at`, through everything. The game teleports no entity of a mod: from too far away
@@ -364,7 +379,8 @@ pub fn move_to(host: &mut dyn ServerHost, entity: EntityRef, at: [f64; 3]) -> Op
 // ---- back into the world ---------------------------------------------------
 
 /// Puts it down in the first free cell, or drops it and all it holds. Once: whoever takes the
-/// entity out of the world has what is in it.
+/// entity out of the world has what is in it. In the midst of lava or fire, where the original
+/// drops it to burn, it takes the place of those.
 pub fn put_down(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     let level = entity.level(&*host)?;
     let at = entity.position(&*host)?;
@@ -373,9 +389,14 @@ pub fn put_down(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
         return None;
     }
     let_go(entity);
-    let is_down = cells(at)
-        .into_iter()
-        .any(|cell| is_free(host, level, cell) && place(host, level, cell, &cargo));
+    let is_down = [is_air, burns].iter().any(|is_open| {
+        let mut cells = cells(at).into_iter();
+        cells.any(|cell| {
+            is_open(&*host, level, cell)
+                && may_build(host, level, cell)
+                && place(host, level, cell, &cargo)
+        })
+    });
     if !is_down {
         spill(host, level, at, &cargo);
     }
@@ -404,10 +425,14 @@ pub fn is_air(host: &dyn ServerHost, level: LevelRef, cell: [i32; 3]) -> bool {
             .is_some_and(|state| host.block_states().is_air(state) == Some(true))
 }
 
-fn is_free(host: &mut dyn ServerHost, level: LevelRef, cell: [i32; 3]) -> bool {
-    if !is_air(&*host, level, cell) {
-        return false;
-    }
+fn burns(host: &dyn ServerHost, level: LevelRef, cell: [i32; 3]) -> bool {
+    level.is_loaded(host, cell)
+        && level
+            .block(host, cell)
+            .is_some_and(|block| BURNS.contains(&&*block.id(host)))
+}
+
+fn may_build(host: &mut dyn ServerHost, level: LevelRef, cell: [i32; 3]) -> bool {
     let Some(stand_in) = host.fake_player(level, STAND_IN, "[OpenBlocks]") else {
         return true;
     };
@@ -421,8 +446,7 @@ fn place(host: &mut dyn ServerHost, level: LevelRef, cell: [i32; 3], cargo: &Car
     let Some(state) = host.block_state_from_nbt(&cargo.state) else {
         return false;
     };
-    let fitted = level.update_from_neighbour_shapes_typed(host, cell, state);
-    let state = fitted.unwrap_or(state);
+    let state = fitted(host, level, cell, state);
     if host.block_states().is_air(state) != Some(false)
         || level.set_block(host, cell, state, update()) != Ok(true)
     {
@@ -435,6 +459,26 @@ fn place(host: &mut dyn ServerHost, level: LevelRef, cell: [i32; 3], cargo: &Car
         spill_contents(host, level, middle, data);
     }
     true
+}
+
+/// `state` as its new neighbours make it. One that needs a ground and has none stays as it is, as
+/// in the original: it falls off when one of its neighbours changes, and drops itself then.
+fn fitted(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    cell: [i32; 3],
+    state: BlockState,
+) -> BlockState {
+    // Merely asked, a cactus begins to fall.
+    if state.block().id(&*host) == CACTUS {
+        return state;
+    }
+    let fitted = level.update_from_neighbour_shapes_typed(host, cell, state);
+    let states = host.block_states();
+    fitted
+        .ok()
+        .filter(|&fitted| states.is_air(fitted) == Some(false))
+        .unwrap_or(state)
 }
 
 /// Gives the block just put down its data. False when it takes none.
@@ -455,15 +499,41 @@ fn give_back(host: &mut dyn ServerHost, level: LevelRef, cell: [i32; 3], data: &
 }
 
 fn spill(host: &mut dyn ServerHost, level: LevelRef, at: [f64; 3], cargo: &Cargo) {
-    let state = host.block_state_from_nbt(&cargo.state);
-    let item = state.and_then(|state| host.block_item(state.block()));
-    // A block without an item drops only what it holds.
-    if let Some(stack) = item.and_then(|item| ItemStack::new(item, 1)) {
+    for stack in stacks(&*host, cargo) {
         drop_stack(host, level, at, stack);
     }
     if let Some(data) = &cargo.data {
         spill_contents(host, level, at, data);
     }
+}
+
+/// The block itself. One without an item drops only what it holds.
+fn stacks(host: &dyn ServerHost, cargo: &Cargo) -> Vec<ItemStack> {
+    let Some(state) = host.block_state_from_nbt(&cargo.state) else {
+        return Vec::new();
+    };
+    let states = host.block_states();
+    let id = state.block().id(host);
+    let pieces = pieces(&id, |name| state.property(&states, name).ok().flatten());
+    let stack = |piece: Piece| {
+        let item = match &piece.item {
+            Some(id) => host.item_key(&Identifier::parse(id).ok()?)?,
+            None => host.block_item(state.block())?,
+        };
+        let stack = ItemStack::new(item, piece.count)?;
+        let Some(bites) = piece.bites else {
+            return Some(stack);
+        };
+        // As the block's number on the original's item: it is put down with what was eaten.
+        let mut saved = stack.to_saved_nbt(host)?;
+        let mut eaten = Compound::new();
+        eaten.insert("bites".into(), Tag::String(bites.as_str().into()));
+        let mut components = Compound::new();
+        components.insert("minecraft:block_state".into(), Tag::Compound(eaten));
+        saved.insert("components".into(), Tag::Compound(components));
+        ItemStack::from_saved_nbt(host, &saved)
+    };
+    pieces.into_iter().filter_map(stack).collect()
 }
 
 fn spill_contents(host: &mut dyn ServerHost, level: LevelRef, at: [f64; 3], data: &Compound) {

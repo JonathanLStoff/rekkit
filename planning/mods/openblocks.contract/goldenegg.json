@@ -4804,6 +4804,344 @@
           "key": "esc"
         }
       ]
+    },
+    {
+      "name": "chests a golden egg lifts rise through lava and come back with what is in them (none lifted in 200 ticks: 1 in 500)",
+      "level": 4,
+      "covers": [
+        "during the float, about one try in six lifts a whitelisted block in a 20 by 2 by 20 area around the egg, rising 0.1 a tick without gravity",
+        "breaking drops one goldenegg item; a floating egg also drops its lifted blocks back into the world"
+      ],
+      "area": [
+        20,
+        20,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "attribute @s minecraft:gravity base set 0"
+          ]
+        },
+        {
+          "tp": [
+            8,
+            3,
+            -6
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz run fill ~ ~ ~ ~19 ~3 ~19 minecraft:dirt"
+          ],
+          "at": [
+            -2,
+            -5,
+            -2
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz run fill ~ ~ ~ ~19 ~0 ~19 minecraft:bedrock"
+          ],
+          "at": [
+            -2,
+            -1,
+            -2
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz run fill ~ ~ ~ ~19 ~1 ~19 minecraft:bedrock"
+          ],
+          "at": [
+            -2,
+            0,
+            -2
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz run fill ~ ~ ~ ~17 ~0 ~17 minecraft:chest{Items:[{Slot:0b,id:\"minecraft:diamond\",count:1}]}"
+          ],
+          "at": [
+            -1,
+            0,
+            -1
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz run fill ~ ~ ~ ~17 ~0 ~17 minecraft:lava"
+          ],
+          "at": [
+            -1,
+            1,
+            -1
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz run fill ~ ~ ~ ~11 ~1 ~11 minecraft:bedrock"
+          ],
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz run fill ~ ~ ~ ~9 ~1 ~9 minecraft:air"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard objectives add obegg dummy"
+          ],
+          "expect": "objective"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players set #float obegg 0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players set #up obegg 0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players set #in obegg 0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:repeating_command_block{auto:1b,Command:\"execute if data block ~-1 ~ ~ {stage:4} run scoreboard players add #float obegg 1\"}"
+          ],
+          "at": [
+            9,
+            0,
+            8
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:repeating_command_block{auto:1b,Command:\"execute if score #float obegg matches 199 store result score #up obegg if entity @e[type=openblocks:mounted_block,distance=..45]\"}"
+          ],
+          "at": [
+            10,
+            0,
+            8
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:repeating_command_block{auto:1b,Command:\"execute if score #float obegg matches 200 run setblock ~-3 ~ ~ minecraft:air destroy\"}"
+          ],
+          "at": [
+            11,
+            0,
+            8
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:repeating_command_block{auto:1b,Command:\"execute as @e[type=openblocks:mounted_block,distance=..45] at @s if block ~ ~0.5 ~ minecraft:lava run scoreboard players add #in obegg 1\"}"
+          ],
+          "at": [
+            8,
+            0,
+            10
+          ],
+          "expect": "."
+        },
+        {
+          "setblock": [
+            8,
+            0,
+            8,
+            "openblocks:goldenegg"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {stage:3}"
+          ],
+          "at": [
+            8,
+            0,
+            8
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 950
+        },
+        {
+          "command": "scoreboard players get #up obegg",
+          "save": {
+            "name": "up",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "command": "scoreboard players get #in obegg",
+          "save": {
+            "name": "wet",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$up >= 1"
+        },
+        {
+          "expect_value": "$wet >= 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=openblocks:mounted_block,distance=..60]"
+          ],
+          "at": [
+            8,
+            0,
+            8
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz run fill ~ ~ ~ ~19 ~8 ~19 minecraft:air replace minecraft:lava"
+          ],
+          "at": [
+            -2,
+            0,
+            -2
+          ],
+          "expect": "."
+        },
+        {
+          "command": "kill @e[type=openblocks:mini_me]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz run fill ~ ~ ~ ~19 ~8 ~19 minecraft:air destroy"
+          ],
+          "at": [
+            -2,
+            0,
+            -2
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @e[type=item,distance=..40] @s"
+          ],
+          "at": [
+            8,
+            0,
+            8
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==180"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:chest",
+            "==180"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz run fill ~ ~ ~ ~19 ~3 ~19 minecraft:air"
+          ],
+          "at": [
+            -2,
+            -5,
+            -2
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz run fill ~ ~ ~ ~19 ~0 ~19 minecraft:stone"
+          ],
+          "at": [
+            -2,
+            -1,
+            -2
+          ],
+          "expect": "."
+        },
+        {
+          "command": "scoreboard objectives remove obegg"
+        },
+        {
+          "ctl": [
+            "command",
+            "attribute @s minecraft:gravity base set 0.08"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
     }
   ]
 }

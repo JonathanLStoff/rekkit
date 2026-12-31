@@ -123,18 +123,17 @@ struct Use;
 
 #[mod_api::horizon_part]
 impl ItemPart for Use {
-    /// Never an answer of its own: the original hands the stack back unchanged, so no arm swings.
+    /// No arm swings: the original hands the stack back unchanged.
     fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
-        let HostSide::Server(host) = host else {
-            return None;
-        };
         // The original has no off hand.
         if event.hand != Hand::Main {
             return None;
         }
-        let mut game = Game::new(host)?.with_player(event.player, Some(event.stack));
-        use_pointer(&mut game, event.player, event.stack);
-        None
+        if let HostSide::Server(host) = host {
+            let mut game = Game::new(host)?.with_player(event.player, Some(event.stack));
+            use_pointer(&mut game, event.player, event.stack);
+        }
+        Some(InteractionResult::Consume)
     }
 }
 

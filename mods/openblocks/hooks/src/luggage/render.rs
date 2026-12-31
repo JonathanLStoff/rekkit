@@ -49,7 +49,7 @@ impl EntityRenderStateModifier for Told {
         let look = told.get(AttachmentHolder::Entity(entity));
         let look = look.ok().flatten().unwrap_or_default();
         values.set(IS_SPECIAL, Tag::Byte(look.special.into()));
-        values.set(IS_OWNED, Tag::Byte(look.owned.into()));
+        values.set(IS_OWNED, Tag::Byte(look.owner.is_some().into()));
         Ok(())
     }
 }

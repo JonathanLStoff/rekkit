@@ -13,6 +13,7 @@ use rekkit_hooks::game::Game;
 
 const CURSOR: &str = "openblocks:cursor";
 const CUSTOM_DATA: &str = "minecraft:custom_data";
+const AIR: [&str; 3] = ["minecraft:air", "minecraft:cave_air", "minecraft:void_air"];
 /// The reach the engine adds for a screen that is open already.
 const OPEN_SCREEN: f64 = 4.0;
 
@@ -153,7 +154,7 @@ fn allow(host: &mut dyn ServerHost, event: &UseItemEvent<'_>) -> Option<()> {
     let (link, far) = aimed(&*host, player, event.stack)?;
     let level = player.level(&*host)?;
     let game = Game::at(host, level);
-    if !game.is_loaded(link.pos) || game.native_block(link.pos).ends_with("air") {
+    if !game.is_loaded(link.pos) || AIR.contains(&game.native_block(link.pos).as_str()) {
         return None;
     }
     price(&*game.host, player, far)?;

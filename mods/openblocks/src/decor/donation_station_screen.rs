@@ -34,14 +34,41 @@ pub const AUTHORS: Label = Label {
 impl Label {
     /// The lines of `text` that fit, each with its place. `width` measures a text at full size.
     pub fn lines(&self, text: &str, width: impl Fn(&str) -> f32) -> Vec<(String, [f32; 2])> {
-        let most = (self.size[1] / self.scale / LINE).floor() as usize;
         let [x, y] = self.at;
-        wrap(text, (self.size[0] / self.scale).floor(), width)
+        self.all_lines(text, width)
             .into_iter()
-            .take(most)
+            .take(self.most())
             .zip(0u8..)
             .map(|(line, i)| (line, [x, y + f32::from(i) * LINE * self.scale]))
             .collect()
+    }
+
+    /// The tooltip under the mouse at `mouse`: every line, when not all of them fit.
+    pub fn tooltip(
+        &self,
+        text: &str,
+        mouse: [f32; 2],
+        width: impl Fn(&str) -> f32,
+    ) -> Option<Vec<String>> {
+        let lines = self.all_lines(text, &width);
+        if lines.len() <= self.most() {
+            return None;
+        }
+        let widest = lines.iter().map(|line| width(line)).fold(0.0, f32::max);
+        let size = [
+            (widest * self.scale).min(self.size[0]).round(),
+            (self.most() as f32 * LINE * self.scale).round(),
+        ];
+        let over = (0..2).all(|i| (self.at[i]..self.at[i] + size[i]).contains(&mouse[i]));
+        over.then_some(lines)
+    }
+
+    fn all_lines(&self, text: &str, width: impl Fn(&str) -> f32) -> Vec<String> {
+        wrap(text, (self.size[0] / self.scale).floor(), width)
+    }
+
+    fn most(&self) -> usize {
+        (self.size[1] / self.scale / LINE).floor() as usize
     }
 }
 
@@ -104,6 +131,18 @@ mod tests {
         assert_eq!(lines.len(), 4);
         assert!(lines.iter().all(|(line, _)| width(line) <= 400.0));
         assert_eq!(lines[1].1, [55.0, 46.5]);
+    }
+
+    #[test]
+    fn too_many_authors_are_all_in_a_tooltip() {
+        let many = |count| vec!["Somebody".to_owned(); count].join(",");
+        let over = [60.0, 45.0];
+        let tip = AUTHORS.tooltip(&many(60), over, width).expect("a tooltip");
+        assert!(tip.len() > 4);
+        assert_eq!(tip.concat(), many(60));
+        assert_eq!(AUTHORS.tooltip(&many(60), [60.0, 41.0], width), None);
+        assert_eq!(AUTHORS.tooltip(&many(60), [60.0, 60.0], width), None);
+        assert_eq!(AUTHORS.tooltip(&many(9), over, width), None);
     }
 
     #[test]

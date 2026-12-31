@@ -6,3 +6,4 @@ pub mod golden_egg_lift;
 pub mod mini_me;
 pub mod mini_me_ai;
 pub mod mini_me_skin;
+mod mini_me_steps;

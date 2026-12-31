@@ -3,6 +3,8 @@
 use mod_api::*;
 use ox::simple::path::{lies, may_lie};
 
+use crate::base::carries::carries;
+
 const PATH: &str = "openblocks:path";
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -34,5 +36,7 @@ impl BlockPart for Path {
 }
 
 fn ground(level: &dyn LevelHost, BlockPos { x, y, z }: BlockPos) -> Option<bool> {
-    level.face_sturdy([x, y - 1, z], BlockFace::Up, SupportType::Full)
+    let below = [x, y - 1, z];
+    level.block_state(below)?;
+    Some(carries(level, below, BlockFace::Up))
 }

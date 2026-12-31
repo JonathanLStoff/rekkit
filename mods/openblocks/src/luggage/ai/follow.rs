@@ -26,6 +26,12 @@ pub enum Step {
 }
 
 impl Follow {
+    /// Whether it follows now. As long as it does, water is a way like any other: the original's
+    /// task switches `setAvoidsWater` off when it starts and back when it stops.
+    pub fn follows(self) -> bool {
+        self.next.is_some()
+    }
+
     /// One tick. `owner` is the squared distance to the owner, none without one; `idle` tells that
     /// it has no path; tasks start only on a tick that `may_start`.
     pub fn tick(&mut self, owner: Option<f64>, idle: bool, may_start: bool) -> Step {
@@ -84,6 +90,19 @@ mod tests {
         assert_eq!(task.tick(Some(50.0), false, true), Step::Nothing);
         assert_eq!(task.tick(Some(4.0), false, true), Step::Stop);
         assert_eq!(task.tick(Some(50.0), true, true), Step::Nothing);
+    }
+
+    #[test]
+    fn swims_from_the_tick_it_starts_to_the_one_it_stops() {
+        let mut task = Follow::default();
+        task.tick(Some(99.0), true, true);
+        assert!(!task.follows());
+        assert_eq!(task.tick(Some(100.0), true, true), Step::Search);
+        assert!(task.follows());
+        task.tick(Some(50.0), false, true);
+        assert!(task.follows());
+        assert_eq!(task.tick(Some(4.0), false, true), Step::Stop);
+        assert!(!task.follows());
     }
 
     #[test]

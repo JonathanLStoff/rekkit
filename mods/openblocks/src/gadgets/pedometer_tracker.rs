@@ -25,6 +25,12 @@ pub struct Data {
     pub speed: f64,
 }
 
+/// Where the original's client says its own player is: at their eyes, not at the feet.
+pub fn place([x, y, z]: [f64; 3]) -> [f64; 3] {
+    const EYES: f64 = 1.62;
+    [x, y + EYES, z]
+}
+
 impl Walk {
     pub fn start(at: [f64; 3], time: i64) -> Self {
         Self {

@@ -62,6 +62,54 @@ pub fn alone(name: &str, value: &str) -> Option<&'static str> {
     }
 }
 
+/// A pressed button or plate comes up: nothing would let it go where it is put down.
+pub fn released(name: &str, value: &str) -> Option<&'static str> {
+    match (name, value) {
+        ("powered", "true") => Some("false"),
+        ("power", power) if power != "0" => Some("0"),
+        _ => None,
+    }
+}
+
+/// A stack a block is when it cannot be put down.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Piece {
+    /// None for the block's own item.
+    pub item: Option<String>,
+    pub count: u32,
+    /// So much of a cake is eaten.
+    pub bites: Option<String>,
+}
+
+/// What the block `id` drops as: all that was put together to make it, and no more.
+pub fn pieces<'a>(id: &str, property: impl Fn(&str) -> Option<&'a str>) -> Vec<Piece> {
+    let own = Piece {
+        item: None,
+        count: 1,
+        bites: None,
+    };
+    let other = |item: String| Piece {
+        item: Some(item),
+        ..own.clone()
+    };
+    if let Some(candle) = id.strip_suffix("_cake").filter(|id| id.ends_with("candle")) {
+        // It has no item of its own.
+        return vec![other("minecraft:cake".into()), other(candle.into())];
+    }
+    let count = if property("type") == Some("double") {
+        2
+    } else {
+        let layers = property("layers").and_then(|layers| layers.parse().ok());
+        layers.unwrap_or(1)
+    };
+    let bites = property("bites").filter(|&bites| bites != "0");
+    vec![Piece {
+        count,
+        bites: bites.map(str::to_owned),
+        ..own
+    }]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -99,5 +147,35 @@ mod tests {
         assert_eq!(alone("type", "top"), None);
         assert_eq!(alone("waterlogged", "true"), Some("false"));
         assert_eq!(alone("facing", "north"), None);
+    }
+
+    #[test]
+    fn a_pressed_button_comes_up() {
+        assert_eq!(released("powered", "true"), Some("false"));
+        assert_eq!(released("power", "7"), Some("0"));
+        assert_eq!(released("power", "0"), None);
+        assert_eq!(released("facing", "north"), None);
+    }
+
+    #[test]
+    fn drops_as_all_it_was_made_of() {
+        let made = |id, name: &'static str, value: &'static str| {
+            pieces(id, |asked| (asked == name).then_some(value))
+        };
+        let one = Piece {
+            item: None,
+            count: 1,
+            bites: None,
+        };
+        assert_eq!(made("minecraft:stone", "", ""), [one.clone()]);
+        assert_eq!(made("minecraft:oak_slab", "type", "top"), [one.clone()]);
+        assert_eq!(made("other:slab", "type", "double")[0].count, 2);
+        assert_eq!(made("minecraft:snow", "layers", "8")[0].count, 8);
+        assert_eq!(made("minecraft:cake", "bites", "0"), [one.clone()]);
+        let cut = made("minecraft:cake", "bites", "3");
+        assert_eq!(cut[0].bites.as_deref(), Some("3"));
+        let items = made("minecraft:red_candle_cake", "lit", "false");
+        let items: Vec<_> = items.iter().filter_map(|it| it.item.as_deref()).collect();
+        assert_eq!(items, ["minecraft:cake", "minecraft:red_candle"]);
     }
 }
