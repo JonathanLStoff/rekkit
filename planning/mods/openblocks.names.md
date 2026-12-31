@@ -79,3 +79,7 @@ func_70903_f setTamed, func_70904_g setSitting, func_70909_n isTamed, func_70902
 - A block entity removed in any way: `pre_remove_side_effects`; the block: `affect_neighbors_after_removal`. A player's skin on a client: `client_player_skins`; any texture on an entity: a renderer of the mod's own (`register_entity_renderers`).
 - Is a state a full cube to walk on: `block_state_collision` (fixed shape, empty context), not `block_state_solid_render` (that is opacity).
 - A stack's damage: `ItemStack::damage`, `ItemStack::set_damage`.
+- `on_use_tick` (item part) names no entity for the player whose turn it is: `host.acting_player()` does.
+- An entity a mod declares (`declare_general_entity`): nothing rides it when it is not saved, the game does not move it while it is ridden, `teleport_to` and `/tp` do not move it (`/tp` says it did), `/kill` is told only as the game event `minecraft:entity_die` with its place. Move it with `displace`; for a far jump make a new one. `summon` needs its full record: Motion, Fire, Invulnerable, Payload, PayloadVersion, Rotation, UUID, `horizon:attachments`.
+- A mob on a player's head: `start_riding` refuses a player as vehicle (`horizon-mob-cannot`). Move it there at the end of each level tick and send `minecraft:set_passengers` to who sees it (`player_send_packet`, `player_start_tracking`).
+- A tooltip's own lines: `item_tooltip` (client hook), a key held there: `host.is_key_down("key.keyboard.left.alt")`.
