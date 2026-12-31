@@ -730,12 +730,18 @@ def asset_gaps(mod_dir: Path) -> list[dict]:
         entries = load(outline)
         in_tabs |= {f"{mod_id}:{e['id']}" for kind in ("blocks", "items") for e in entries.get(kind, [])
                     if str(e.get("vanilla_tab", "")).startswith("minecraft:")}
+    # The original hides a few from every list: the outline entry names the Java method that does ("no_tab").
+    hidden = {f"{mod_id}:{e['id']}" for kind in ("blocks", "items") for e in (load(outline) if outline.is_file() else {}).get(kind, [])
+              if "#" in str(e.get("no_tab", ""))}
     tab_file = f"data/{mod_id}/horizon/creative_tab/{mod_id}.json"
     for kind in ("block", "item"):
         for f in sorted((data / kind).glob("*.json")) if (data / kind).is_dir() else []:
             if kind == "block" and not load(f).get("item", True):
                 continue
-            if f"{mod_id}:{f.stem}" not in in_tabs:
+            if f"{mod_id}:{f.stem}" in hidden:
+                if f"{mod_id}:{f.stem}" in in_tabs:
+                    gap(f"{tab_file}#{mod_id}:{f.stem}", f"{mod_id}:{f.stem}", "in a creative tab, though the original hides it")
+            elif f"{mod_id}:{f.stem}" not in in_tabs:
                 gap(f"{tab_file}#{mod_id}:{f.stem}", f"{mod_id}:{f.stem}", "not in any creative tab of the mod")
     for effect in sorted((data / "mob_effect").glob("*.json")) if (data / "mob_effect").is_dir() else []:
         name, owner = effect.stem, f"{mod_id}:{effect.stem}"
