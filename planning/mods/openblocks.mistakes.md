@@ -405,3 +405,4 @@ Outline and grouping: Opus. Simple items: one Haiku writer. Ordinary blocks: two
 ### Found by the user while playing, 2026-12-31
 - The info book's page of the fan has no picture (also auto anvil, sprinkler, vacuum hopper): the page draws the placed block's model, which is empty where a renderer draws the block. Made by the info book's coding agent (Opus). Neither its trials nor six reviews saw it: nobody had looked at every page.
 - The showcase world held the golden egg, which wrecked it (tooling, `scripts/play.py`; the egg itself does what the original does).
+- The guide's shape flickers with glass placed in it. The slabs that carry the drawing lie on the faces of the blocks (assumed; being checked). Made by the guide's coding agent (Opus); its scenarios had no glass.
