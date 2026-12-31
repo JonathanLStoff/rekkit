@@ -1,19 +1,4 @@
-//! The donation station (`BlockDonationStation`): the piggy that is drawn of it (`ModelPiggy`), and
-//! the chests it may lie in.
-
-/// Its weight in a chest; it is always one.
-pub const WEIGHT: u32 = 2;
-
-/// The original's `dungeonChest` and `mineshaftCorridor`.
-const CHESTS: [&str; 2] = [
-    "minecraft:chests/simple_dungeon",
-    "minecraft:chests/abandoned_mineshaft",
-];
-
-/// Whether one is in the chest whose loot table is `table`.
-pub fn is_loot(table: &str, enabled: bool) -> bool {
-    enabled && CHESTS.contains(&table)
-}
+//! The donation station (`BlockDonationStation`): the piggy that is drawn of it (`ModelPiggy`).
 
 /// The degrees the piggy is turned by about y, in its upside-down world.
 pub fn turn(facing: &str) -> f32 {
@@ -77,13 +62,6 @@ pub const PIGGY: [Part; 10] = [
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn lies_in_dungeons_and_mineshafts_when_switched_on() {
-        assert!(CHESTS.iter().all(|table| is_loot(table, true)));
-        assert!(!is_loot(CHESTS[0], false));
-        assert!(!is_loot("minecraft:chests/desert_pyramid", true));
-    }
 
     #[test]
     fn stands_on_the_ground() {

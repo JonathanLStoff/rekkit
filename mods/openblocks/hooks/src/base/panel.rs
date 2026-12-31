@@ -15,6 +15,11 @@ pub struct Panel<'a> {
     pub inventory: [f32; 2],
 }
 
+/// Where a title begins: half the screen and half the text are whole numbers, each for itself.
+pub fn title_left(screen: f32, title: f32) -> f32 {
+    (screen / 2.0).floor() - (title / 2.0).floor()
+}
+
 impl Panel<'_> {
     pub fn draw(&self, host: &dyn ClientHost, draw: &mut dyn DrawContext, origin: [f32; 2]) {
         let players = player_slots(self.inventory).map(slot_frame);
@@ -25,7 +30,7 @@ impl Panel<'_> {
         }
         let say = |key: &str| host.translate(key).unwrap_or_default();
         let title = say(self.title);
-        let left = ((self.size[0] - draw.text_width(&title)) / 2.0).floor();
+        let left = title_left(self.size[0], draw.text_width(&title));
         let mut text = |text: &str, [x, y]: [f32; 2]| {
             let at = [origin[0] + x, origin[1] + y];
             draw.text(text, at, 0xFF00_0000 | LABEL, false);
@@ -33,5 +38,16 @@ impl Panel<'_> {
         text(&title, [left, 6.0]);
         // "Inventory" stands 94 above the foot of every screen of the library.
         text(&say("container.inventory"), [8.0, self.size[1] - 94.0]);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_title_of_odd_width_stands_half_a_pixel_right_of_the_middle() {
+        assert_eq!(title_left(176.0, 54.0), 61.0);
+        assert_eq!(title_left(176.0, 49.0), 64.0);
     }
 }

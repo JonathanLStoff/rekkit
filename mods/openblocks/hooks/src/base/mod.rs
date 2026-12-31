@@ -5,6 +5,7 @@ pub mod carries;
 pub mod click;
 pub mod game_rules;
 pub mod kind;
+pub mod loot;
 pub mod panel;
 pub mod pointer;
 pub mod radio_villager;

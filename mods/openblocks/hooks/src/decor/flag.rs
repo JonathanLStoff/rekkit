@@ -7,7 +7,6 @@ use ox::decor::flag::{
 use rekkit_hooks::game::Game;
 use rekkit_hooks::model_box::ModelBox;
 
-use super::mirrored;
 use super::trophy::TROPHY;
 use crate::base::{carries, kind};
 
@@ -282,7 +281,7 @@ impl BlockEntityPart for Flag {
             texture: [texture; 2],
             ..ModelBox::new(at, size, [0.0; 2])
         };
-        for (corners, uv) in mirrored(pole) {
+        for (corners, uv) in pole.quads() {
             draw.quad(POLE_SPRITE, corners, uv, WHITE);
         }
         for (corners, uv) in CLOTH {

@@ -13,7 +13,6 @@ use rekkit_hooks::model_box::ModelBox;
 
 use super::paint_brush::{COLOUR, colour_of, item_data, number};
 use super::paintcan::{CAN, stack_of};
-use crate::decor::mirrored;
 use crate::world::acts::no_screen_when_sneaking;
 
 pub const MIXER: &str = "openblocks:paintmixer";
@@ -277,7 +276,7 @@ impl BlockEntityPart for Block {
                 texture: [TEXTURE; 2],
                 ..ModelBox::new(part.at, part.size, part.offset)
             };
-            for (corners, uv) in mirrored(shape) {
+            for (corners, uv) in shape.quads() {
                 draw.quad(SPRITE, corners, uv, 0x00FF_FFFF);
             }
             draw.pop();

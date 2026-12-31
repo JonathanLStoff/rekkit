@@ -1,13 +1,12 @@
 //! The paint brush in a player's hand, and the paint of an item: how it is kept, shown and drawn.
 
-use mod_api::serde_json::json;
+use mod_api::serde_json::{Value, json};
 use mod_api::*;
-use ox::base::config::settings;
 use ox::paint::Side;
 use ox::paint::canvas::is_canvas;
 use ox::paint::colours::{Colour, hex};
 use ox::paint::layers::WHITE;
-use ox::paint::paint_brush::{LOOT, MOST_DAMAGE, WEIGHT, is_loot, worn};
+use ox::paint::paint_brush::{LOOT, MOST_DAMAGE, worn};
 use ox::transport::elevator::Colour as ElevatorColour;
 use rekkit_hooks::game::Game;
 
@@ -94,37 +93,19 @@ pub fn colour_line(event: &mut TooltipEvent<'_>, colour: u32) {
     event.lines.push((Text::literal(hex(colour)), GREY));
 }
 
-/// Asked when the tables load: a change of the setting counts from the next `/reload` on.
-pub fn loot_table_load(event: &mut LootTableLoadEvent<'_>) {
-    if !is_loot(event.id, settings().loot.paint_brush) {
-        return;
-    }
-    let pool = event
-        .table
-        .get_mut("pools")
-        .and_then(|pools| pools.get_mut(0));
-    let entries = pool.and_then(|pool| pool.get_mut("entries"));
-    let Some(entries) = entries.and_then(|entries| entries.as_array_mut()) else {
-        log::warn!("{} has no pool for {BRUSH}", event.id);
-        return;
-    };
-    entries.extend(LOOT.map(|colour| {
+/// The brushes in chests, as a loot table names them.
+pub fn in_chests() -> Vec<Value> {
+    let brush = |colour: u32| {
         json!({
             "type": "minecraft:item",
             "name": BRUSH,
-            "weight": WEIGHT,
-            "modifier": [
-                {
-                    "type": "minecraft:set_components",
-                    "components": { CUSTOM_DATA: { COLOUR: colour } },
-                },
-                {
-                    "type": "minecraft:set_count",
-                    "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 },
-                },
-            ],
+            "modifier": {
+                "type": "minecraft:set_components",
+                "components": { CUSTOM_DATA: { COLOUR: colour } },
+            },
         })
-    }));
+    };
+    LOOT.map(brush).into()
 }
 
 struct Brush;

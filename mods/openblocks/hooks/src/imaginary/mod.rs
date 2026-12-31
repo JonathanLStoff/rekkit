@@ -5,7 +5,6 @@ pub mod draw;
 pub mod eraser;
 pub mod glasses;
 pub mod item;
-pub mod loot;
 pub mod recipes;
 pub mod targeting;
 pub mod walk;

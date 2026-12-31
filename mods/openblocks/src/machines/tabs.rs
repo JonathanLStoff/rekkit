@@ -67,6 +67,10 @@ const TOP: f32 = 4.0;
 pub const ICON: [f32; 2] = [3.0, 3.0];
 /// The square the cube turns in.
 pub const CUBE: [f32; 4] = [15.0, 15.0, 70.0, 70.0];
+const CUBE_MIDDLE: [f32; 2] = [50.0, 50.0];
+/// The ball the mouse turns lies beside the cube: `GuiComponentSideSelector#render` takes the
+/// cube's whole size from the mouse in the tab, not where the cube is and half of that.
+const BALL_MIDDLE: [f32; 2] = [70.0, 70.0];
 pub const CHECKBOX: [f32; 4] = [10.0, 82.0, 8.0, 8.0];
 /// On the sheet: the box empty and ticked.
 pub const CHECKBOX_SHEET: [[f32; 2]; 2] = [[0.0, 62.0], [16.0, 62.0]];
@@ -193,7 +197,7 @@ impl Tabs {
     /// The side of the open tab's cube under the mouse.
     pub fn side_at(&self, at: [f32; 2]) -> Option<Direction> {
         let (_, _, corner, ball) = self.open()?;
-        ball.side_at(from_middle(corner, at))
+        ball.side_at(from(corner, CUBE_MIDDLE, at))
     }
 
     /// A press of a button: None where no tab is, else the number to send. Only the left one
@@ -246,18 +250,15 @@ impl Tabs {
 
     fn with_ball(&mut self, at: [f32; 2], act: impl FnOnce(&mut Trackball, [f64; 2])) {
         if let Some((i, _, corner, _)) = self.open() {
-            let at = from_middle(corner, at);
+            let at = from(corner, BALL_MIDDLE, at);
             act(&mut self.balls[i], at);
         }
     }
 }
 
-fn from_middle(corner: [f32; 2], at: [f32; 2]) -> [f64; 2] {
-    let [x, y, w, h] = CUBE;
-    [
-        f64::from(at[0] - corner[0] - x - w / 2.0),
-        f64::from(at[1] - corner[1] - y - h / 2.0),
-    ]
+/// `at` from a point of the tab whose corner is given.
+fn from(corner: [f32; 2], point: [f32; 2], at: [f32; 2]) -> [f64; 2] {
+    std::array::from_fn(|i| f64::from(at[i] - corner[i] - point[i]))
 }
 
 #[cfg(test)]
@@ -328,8 +329,9 @@ mod tests {
     fn the_cube_turns_with_the_mouse_and_back() {
         let mut tabs = unfolded([180.0, 10.0]);
         let middle = [221.0, 54.0];
-        tabs.grab(middle);
-        tabs.drag([221.0 + 28.28, 54.0]);
+        let ball = [241.0, 74.0];
+        tabs.grab(ball);
+        tabs.drag([ball[0] + 28.28, ball[1]]);
         assert_eq!(tabs.side_at(middle), Some(Direction::East));
         tabs.turn_back();
         assert_eq!(tabs.side_at(middle), Some(Direction::North));

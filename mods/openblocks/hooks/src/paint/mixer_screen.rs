@@ -8,8 +8,8 @@ use ox::paint::buttons::Button;
 use ox::paint::mixer::{Ink, Mixer};
 use ox::paint::mixer_screen::{
     ARROW, ARROW_EMPTY, ARROW_FULL, Choice, FIELD, INVENTORY, LEVEL_EMPTY, MIX, PICKER,
-    PICKER_SHEET, PREVIEW, Press, SIZE, SLIDER, SLOTS, arrow_width, ink, level_height, swatch,
-    swatches,
+    PICKER_SHEET, PREVIEW, Press, SIZE, SLIDER, SLOTS, arrow_width, clicked, ink, level_height,
+    scrolled, seen, swatch, swatches,
 };
 use ox::redstone::bigbutton_screen::slot_frame;
 
@@ -36,6 +36,9 @@ struct Open {
     menu: MenuRef,
     choice: Choice,
     field: TextEdit,
+    /// So many letters of a text too long for the field are left of it.
+    hidden: usize,
+    /// Once the field was clicked every key is its own, also after a click elsewhere.
     typing: bool,
     /// The mixer's colour it last followed, and how often that had been set.
     followed: (u32, i32),
@@ -47,6 +50,7 @@ impl Open {
             menu,
             choice: Choice::of(mixer.colour),
             field: TextEdit::new(LONGEST),
+            hidden: 0,
             typing: false,
             followed: (mixer.colour, mixer.told),
         };
@@ -89,6 +93,10 @@ fn mixer_at(host: &dyn ClientHost, pos: Option<[i32; 3]>) -> Option<Mixer> {
     Some(read(&data))
 }
 
+fn width(host: &dyn ClientHost, text: &str) -> f32 {
+    host.text_width(&Text::literal(text)).unwrap_or(0) as f32
+}
+
 struct MixerScreen;
 
 #[mod_api::horizon_part]
@@ -110,12 +118,20 @@ impl BlockEntityPart for MixerScreen {
     }
 
     fn screen_click(&self, host: &dyn ClientHost, event: &mut ScreenClickEvent<'_>) -> Option<i32> {
+        let width = |text: &str| width(host, text);
         with_open(host, |open| {
-            let press = open.choice.press(event.at);
-            open.typing = press == Press::Type;
-            match press {
+            match open.choice.press(event.at) {
                 Press::Mix => return Some(open.choice.colour() as i32),
-                Press::Type => open.field.move_cursor_to_end(false),
+                Press::Type => {
+                    open.typing = true;
+                    // Only the left button sets the cursor.
+                    if !event.right {
+                        let field = &mut open.field;
+                        let to = clicked(&field.value, open.hidden, event.at, &width);
+                        field.set_cursor(to, false);
+                        open.hidden = scrolled(&field.value, open.hidden, to, &width);
+                    }
+                }
                 Press::Picked => open.write_number(),
                 Press::Nothing => {}
             }
@@ -176,6 +192,15 @@ impl BlockEntityPart for MixerScreen {
             other => other.insert(Open::new(menu, &mixer)),
         };
         open.follow(&mixer);
+        // The cursor may have gone out of sight since the last picture.
+        let cursor = open.field.cursor;
+        let shown = seen(&open.field.value, open.hidden, &|text| width(host, text));
+        let first = if open.hidden > 0 { open.hidden + 1 } else { 0 };
+        if !(first..=open.hidden + shown.chars().count()).contains(&cursor) {
+            open.hidden = scrolled(&open.field.value, open.hidden, cursor, &|text| {
+                width(host, text)
+            });
+        }
         draw_choice(draw, &open.choice, at);
         let now = host.clock().map_or(0, |clock| clock.game_time);
         draw_field(draw, open, at(FIELD), now / 6 % 2 == 0);
@@ -219,27 +244,22 @@ fn draw_field(draw: &mut dyn DrawContext, open: &Open, [x, y, w, h]: [f32; 4], b
     draw.fill([x - 1.0, y - 1.0, w + 2.0, h + 2.0], FRAME);
     draw.fill([x, y, w, h], 0xFF00_0000);
     let field = &open.field;
-    // A text too long for the field shows its end.
-    let mut shown = field.value.as_str();
-    let mut hidden = 0;
-    while draw.text_width(shown) > w - 8.0 {
-        let mut rest = shown.chars();
-        rest.next();
-        shown = rest.as_str();
-        hidden += 1;
-    }
+    let shown = seen(&field.value, open.hidden, &|text| draw.text_width(text));
     let [left, top] = [x + 4.0, y + (h - 8.0) / 2.0];
-    draw.text(shown, [left, top], TEXT, true);
+    draw.text(&shown, [left, top], TEXT, true);
     if !(open.typing && blink) {
         return;
     }
     let before: String = shown
         .chars()
-        .take(field.cursor.saturating_sub(hidden))
+        .take(field.cursor.saturating_sub(open.hidden))
         .collect();
     let cursor = left + draw.text_width(&before);
-    if before.len() == shown.len() {
-        draw.text("_", [cursor, top], TEXT, true);
+    let full = field.value.chars().count() >= LONGEST;
+    if field.cursor >= field.value.chars().count() && !full {
+        // A text with a shadow ends a pixel later.
+        let after = if shown.is_empty() { 0.0 } else { 1.0 };
+        draw.text("_", [cursor + after, top], TEXT, true);
     } else {
         draw.fill([cursor, top - 1.0, 1.0, 10.0], 0xFFD0_D0D0);
     }
@@ -270,13 +290,10 @@ pub fn screen_char_typed_pre(host: &dyn ClientHost, event: &ScreenCharTypedPreEv
     flow(typed)
 }
 
-/// While something is typed the keys are the field's, or an E would close the screen. Escape still
-/// does.
+/// The keys that edit go to the field alone. Every other one is the game's too, as in the original:
+/// an E closes the screen though something is typed.
 pub fn screen_key_pressed_pre(host: &dyn ClientHost, event: &ScreenKeyPressedPreEvent<'_>) -> Flow {
     let key = event.key.trim_start_matches("key.keyboard.");
-    if key == "escape" {
-        return Flow::Continue;
-    }
     let (ctrl, shift) = (event.modifiers & CONTROL != 0, event.modifiers & SHIFT != 0);
     let typed = with_open(host, |open| {
         if !open.typing {
@@ -305,7 +322,7 @@ pub fn screen_key_pressed_pre(host: &dyn ClientHost, event: &ScreenKeyPressedPre
                 field.insert_text("");
             }
             "v" if ctrl => field.insert_text(&host.clipboard_text().unwrap_or_default()),
-            _ => return true,
+            _ => return false,
         }
         open.choice.typed(&open.field.value);
         true

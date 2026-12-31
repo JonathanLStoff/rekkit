@@ -9,7 +9,6 @@ use ox::decor::donation_station::turn;
 use rekkit_hooks::model_box::ModelBox;
 
 use super::grave::{GRAVE, is_on_soil, name_of};
-use crate::decor::mirrored;
 
 const SPRITE: &str = "openblocks:models/grave";
 const TEXTURE: [f32; 2] = [128.0, 32.0];
@@ -71,7 +70,7 @@ fn slab(draw: &mut dyn BlockEntityDrawContext, slab: Slab, at: [f32; 3], lean: [
         texture: TEXTURE,
         ..ModelBox::new(slab.at, slab.size, slab.texture)
     };
-    for (corners, uv) in mirrored(shape) {
+    for (corners, uv) in shape.quads() {
         draw.quad(SPRITE, corners, uv, 0x00FF_FFFF);
     }
     draw.pop();

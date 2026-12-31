@@ -24,6 +24,12 @@ pub fn depth<T>(stack: T, inside: impl Fn(&T) -> Option<Option<T>>) -> usize {
     depth
 }
 
+/// The pitch of the game's pickup sound, by two numbers from 0 to 1 (1.7.10's
+/// `EntityItem#onCollideWithPlayer`, which plays it for what a `/dev/null` took too).
+pub fn pickup_pitch([a, b]: [f32; 2]) -> f32 {
+    ((a - b) * 0.7 + 1.0) * 2.0
+}
+
 pub fn fits(depth: usize) -> bool {
     depth <= DEEPEST
 }

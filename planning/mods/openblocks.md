@@ -3500,7 +3500,7 @@ No entities, no multiblocks in this group. Kinds of thing: 5 blocks, 3 items and
 - Creative: 1 plain brush plus one per colour (`createStackWithColor(rgb)`).
 - Tooltip `#RRGGBB` when coloured.
 - Crafting (`Config.java` 725-732): shaped `w  ` / ` s ` / `  s`, `w` wool (`field_150325_L`, any colour) and `s` `c:rods/wooden`; then 16 shapeless recipes: a brush of any damage (`template`, meta 32767) plus one dye (`dyeX` oredict, `c:dyes/x`) gives a brush of that colour.
-- Settings: `paintBrushLoot` (default false, `Config.java` 323-324, 734-742): adds brushes of colour `0xFF0000`, `0x00FF00`, `0x0000FF` (weight 1, 1 to 2) to `dungeonChest`, `villageBlacksmith`, `bonusChest`, `mineshaftCorridor`.
+- Settings: `paintBrushLoot` (default false, `Config.java` 323-324, 734-742): adds brushes of colour `0xFF0000`, `0x00FF00`, `0x0000FF` (weight 2, one) to `dungeonChest`, `villageBlacksmith`, `bonusChest`, `mineshaftCorridor`.
 
 ### squeegee
 
@@ -3535,7 +3535,7 @@ No entities, no multiblocks in this group. Kinds of thing: 5 blocks, 3 items and
 - Item `ItemStencil`: `hasSubtypes` (`func_77627_a(true)`), creative tab `tabOpenBlocks`, one entry per pattern (15, damage = ordinal). Icon = the pattern's cover icon (`stencilcover_<name>`), falling back to the default icon when none (`firstNonNull`). Sub-type 0 is `creeperface` like any other; `stencilcover_full` (the registry texture name) is only the default for a damage outside the 15.
 - Use on a block: if `isAllowedToReplace`, `BlockCanvas.replaceBlock`; then on a canvas: the pattern from damage (`Stencil.VALUES[damage]`, out of range returns false), `useStencil(side, stencil)`; if that returns true, the stack's count -1. Returns true when the block is a canvas (even when nothing changed), false otherwise.
 - Crafting: none. The drawing table makes it, the canvas drops it, the loot below gives it.
-- Settings: `stencilLoot` (default false, `Config.java` 320-321, 746-752): each of the 15 patterns, weight 1, 1 to 2, into `dungeonChest` and `mineshaftCorridor`.
+- Settings: `stencilLoot` (default false, `Config.java` 320-321, 746-752): each of the 15 patterns, weight 2, one, into `dungeonChest` and `mineshaftCorridor`.
 
 ### drawingtable
 

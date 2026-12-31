@@ -107,7 +107,8 @@ pub fn fluid<T: AsRef<FluidTank>>(
             }
         }
         let at = place[0] + place[1] + place[2] + f64::from(x + z) / 2.0;
-        shown(sum / count + wave(time, at))
+        // A tenth or full first, and the wave on that: next to nothing still waves.
+        shown(shown(sum / count) + wave(time, at))
     };
     let (ne, nw) = (corner(1, -1), corner(-1, -1));
     let (se, sw) = (corner(1, 1), corner(-1, 1));
@@ -235,6 +236,20 @@ mod tests {
     fn little_and_nearly_all_are_drawn_as_a_tenth_and_as_full() {
         let top = |mb| fluid(&tank(XP, mb), [0; 3], nothing, 0.0)[4].0[0][1];
         assert_eq!((top(1), top(15_000)), (0.1, 1.0));
+    }
+
+    #[test]
+    fn the_corners_wave_near_empty_and_stand_still_near_full() {
+        let corners = |mb, time| {
+            let faces = fluid(&tank(XP, mb), [0; 3], nothing, f64::from(time));
+            [faces[4].0[0][1], faces[4].0[2][1]]
+        };
+        let highest = (0..100).map(|time| corners(100, time)[0]);
+        assert!(highest.fold(0.0, f32::max) > 0.109);
+        // The middle has what is in the tank under its wave: far below a tenth.
+        assert!((0..100).all(|time| corners(100, time)[1] == 0.1));
+        // Nine tenths, which a wave alone would draw down.
+        assert!((0..100).all(|time| corners(14_400, time)[0] == 1.0));
     }
 
     #[test]

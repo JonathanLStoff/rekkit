@@ -1,15 +1,11 @@
-//! The donation station in the world: the piggy it is drawn as, and the chests it lies in. Its slot
-//! and its screen are `donation_station_screen`.
+//! The donation station in the world: the piggy it is drawn as. Its slot and its screen are
+//! `donation_station_screen`.
 
-use mod_api::serde_json::json;
 use mod_api::*;
-use ox::base::config::settings;
 use ox::base::facing::towards_player;
-use ox::decor::donation_station::{PIGGY, TEXTURE, WEIGHT, is_loot, turn};
+use ox::decor::donation_station::{PIGGY, TEXTURE, turn};
 use rekkit_hooks::game::Game;
 use rekkit_hooks::model_box::ModelBox;
-
-use super::mirrored;
 
 pub const STATION: &str = "openblocks:donation_station";
 
@@ -24,23 +20,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
         .build();
     if let Err(error) = r.block_entity_part(&entity, Station) {
         log::error!("{STATION}: {error:?}");
-    }
-}
-
-/// Asked when the tables load: a change of the setting counts from the next `/reload` on.
-pub fn loot_table_load(event: &mut LootTableLoadEvent<'_>) {
-    if !is_loot(event.id, settings().loot.donation_station) {
-        return;
-    }
-    let entry = json!({ "type": "minecraft:item", "name": STATION, "weight": WEIGHT });
-    let pool = event
-        .table
-        .get_mut("pools")
-        .and_then(|pools| pools.get_mut(0));
-    let entries = pool.and_then(|pool| pool.get_mut("entries"));
-    match entries.and_then(|entries| entries.as_array_mut()) {
-        Some(entries) => entries.push(entry),
-        None => log::warn!("{} has no pool for {STATION}", event.id),
     }
 }
 
@@ -115,7 +94,7 @@ impl BlockEntityPart for Station {
                 texture: [TEXTURE; 2],
                 ..ModelBox::new(part.at, part.size, part.offset)
             };
-            for (corners, uv) in mirrored(shape) {
+            for (corners, uv) in shape.quads() {
                 draw.quad(SPRITE, corners, uv, 0x00FF_FFFF);
             }
             draw.pop();

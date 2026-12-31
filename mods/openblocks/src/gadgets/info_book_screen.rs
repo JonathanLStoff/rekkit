@@ -361,12 +361,16 @@ impl Page {
             }
             Page::Section(title) => {
                 let block = Block {
-                    at: [None, Some((PAGE[1] - LINE) / 2.0)],
+                    at: [None, None],
                     size: [PAGE[0], 40.0],
                     scale: 2.0,
                     gap: 0.0,
                 };
-                block.lines(&(font.say)(title), font)
+                let mut lines = block.lines(&(font.say)(title), font);
+                // Its height is taken for that of the text before it is scaled.
+                let top = ((PAGE[1] - LINE * lines.len() as f32) / 2.0).trunc();
+                lines.iter_mut().for_each(|line| line.at[1] += top);
+                lines
             }
             Page::Thing(one) => {
                 let mut lines = vec![middle(&(font.say)(&one.title()), 2.0, font)];
@@ -459,7 +463,10 @@ impl Block {
         let text = text.replace("\\n", "\n");
         let mut lines = wrap(&text, (self.size[0] / self.scale).floor(), font.width);
         let widest = lines.iter().map(|line| measure(line, font.width));
+        // `GuiComponentLabel#getWidth`: a large text counts as no wider than it may be unscaled.
+        let most_wide = (self.size[0] / self.scale).floor();
         let widest = (widest.fold(0.0, f32::max) * self.scale).floor();
+        let widest = widest.min(most_wide);
         let [x, y] = self.at;
         let x = x.unwrap_or(((PAGE[0] - widest) / 2.0).trunc());
         let y = y.unwrap_or_default();
@@ -725,5 +732,21 @@ mod tests {
         assert_eq!(seen.len(), 3);
         assert_eq!(shown(0, 0, 0), 0);
         assert_eq!(shown(5, 1, 4), shown(SHOWN - 1, 1, 4));
+    }
+
+    #[test]
+    fn a_heading_wider_than_half_the_page_begins_as_if_it_were_not() {
+        let at = |wide: f32| {
+            let font = Font {
+                say: &|key| key.to_owned(),
+                width: &|text| if text.is_empty() { 0.0 } else { wide },
+            };
+            let lines = Page::Section("Miscellanea").lines(&font);
+            assert_eq!(lines.len(), 1);
+            lines[0].at
+        };
+        // 112 on the page, which counts as 90.
+        assert_eq!(at(56.0), [45.0, 65.0]);
+        assert_eq!(at(33.0), [57.0, 65.0]);
     }
 }

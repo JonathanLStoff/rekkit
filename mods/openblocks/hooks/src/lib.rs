@@ -87,7 +87,6 @@ impl mod_api::Hooks for OpenBlocks {
         gadgets::pedometer::register(r, ctx);
         gadgets::pedometer_tracker::register(r, ctx);
         gadgets::slimalyzer::register(r, ctx);
-        gadgets::sonicglasses::register(r, ctx);
         gadgets::sound_events::register(r, ctx);
         gadgets::tasty_clay::register(r, ctx);
         gadgets::wrench::register(r, ctx);
@@ -110,7 +109,6 @@ impl mod_api::Hooks for OpenBlocks {
         imaginary::eraser::register(r, ctx);
         imaginary::glasses::register(r, ctx);
         imaginary::item::register(r, ctx);
-        imaginary::loot::register(r, ctx);
         imaginary::recipes::register(r, ctx);
         imaginary::targeting::register(r, ctx);
         imaginary::walk::register(r, ctx);
@@ -911,11 +909,7 @@ impl mod_api::Hooks for OpenBlocks {
     }
 
     fn loot_table_load(&self, _: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>) {
-        gadgets::sonicglasses::loot_table_load(event);
-        decor::donation_station::loot_table_load(event);
-        imaginary::loot::loot_table_load(event);
-        paint::paint_brush::loot_table_load(event);
-        paint::stencil::loot_table_load(event);
+        base::loot::loot_table_load(event);
     }
 
     fn client_player_clone(&self, _: &mut dyn ClientHost, _: &mut ClientPlayerCloneEvent) {

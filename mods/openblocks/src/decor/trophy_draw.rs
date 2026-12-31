@@ -135,6 +135,47 @@ const TENTACLES: &[Pose] = &[
     turned("tentacle8", [0.597_872, 0.0, 0.0]),
 ];
 
+const fn segment(part: &'static str, x: f32, turn: f32) -> Pose {
+    Pose {
+        part,
+        moved: [x, 0.0, 0.0],
+        turned: [0.0, turn, 0.0],
+    }
+}
+
+/// `SilverfishModel.setupAnim` at the start: segment `i`, `d` from the third one, is turned by
+/// cos(0.15 pi i) 0.05 pi (1 + d) and moved by sin(0.15 pi i) 0.2 pi d. A layer goes with the
+/// segment it is on, and only the first one is not moved.
+const WRIGGLING: &[Pose] = &[
+    segment("segment0", 0.0, 0.471_239),
+    segment("segment1", 0.285_25, 0.279_918),
+    segment("segment2", 0.0, 0.092_329),
+    segment("segment3", 0.620_583, 0.049_145),
+    segment("segment4", 1.195_133, -0.145_62),
+    segment("segment5", 1.332_865, -0.444_288),
+    segment("segment6", 0.776_645, -0.746_958),
+    segment("layer0", 0.0, 0.092_329),
+    segment("layer1", 1.195_133, -0.145_62),
+    segment("layer2", 0.285_25, 0.279_918),
+];
+
+/// The end of an ocelot's tail while it stands (`ModelOcelot`).
+const TAIL: &[Pose] = &[turned("tail2", [1.727_876_1, 0.0, 0.0])];
+
+/// `SnowGolemModel.setupAnim`: the arms are in the body's middle, not a pixel beside it.
+const TWIGS: &[Pose] = &[
+    Pose {
+        part: "left_arm",
+        moved: [0.0, 0.0, -1.0],
+        turned: [0.0, 0.0, 1.0],
+    },
+    Pose {
+        part: "right_arm",
+        moved: [0.0, 0.0, 1.0],
+        turned: [0.0, PI, -1.0],
+    },
+];
+
 const RED_MUSHROOM: &str = "minecraft:red_mushroom";
 
 /// Two on the back and one on the head (`MushroomCowMushroomLayer`).
@@ -200,6 +241,7 @@ pub fn mob(kind: Trophy) -> Mob {
         // A tamed one, which its renderer makes smaller.
         Trophy::Ozelot => Mob {
             size: 0.8,
+            poses: TAIL,
             ..plain(const { &[layer("minecraft:ocelot#main", "openblocks:mob/ocelot")] })
         },
         Trophy::Sheep => plain(const { &[
@@ -207,7 +249,10 @@ pub fn mob(kind: Trophy) -> Mob {
             layer("minecraft:sheep#wool", "openblocks:mob/sheep_wool"),
         ] }),
         Trophy::Blaze => plain(const { &[layer("minecraft:blaze#main", "openblocks:mob/blaze")] }),
-        Trophy::Silverfish => plain(const { &[layer("minecraft:silverfish#main", "openblocks:mob/silverfish")] }),
+        Trophy::Silverfish => Mob {
+            poses: WRIGGLING,
+            ..plain(const { &[layer("minecraft:silverfish#main", "openblocks:mob/silverfish")] })
+        },
         Trophy::Spider => plain(const { &[
             layer("minecraft:spider#main", "openblocks:mob/spider"),
             eyes("minecraft:spider#main", "entity/spider/spider_eyes"),
@@ -244,6 +289,7 @@ pub fn mob(kind: Trophy) -> Mob {
         Trophy::VillagerGolem => plain(const { &[layer("minecraft:iron_golem#main", "openblocks:mob/iron_golem")] }),
         Trophy::SnowMan => Mob {
             worn: PUMPKIN,
+            poses: TWIGS,
             ..plain(const { &[layer("minecraft:snow_golem#main", "openblocks:mob/snow_golem")] })
         },
         Trophy::Pig => plain(const { &[layer("minecraft:pig#main", "openblocks:mob/pig_temperate")] }),
@@ -289,6 +335,26 @@ mod tests {
             let turn = 0.2 * (i as f32).sin() + 0.4;
             assert_eq!(tentacle.part, format!("tentacle{i}"));
             assert!((tentacle.turned[0] - turn).abs() < 1e-4);
+        }
+    }
+
+    #[test]
+    fn a_silverfish_is_bent_as_at_its_first_moment() {
+        let bent = |i: usize| {
+            let away = (i as f32 - 2.0).abs();
+            let (sin, cos) = (0.15 * PI * i as f32).sin_cos();
+            [sin * PI * 0.2 * away, cos * PI * 0.05 * (1.0 + away)]
+        };
+        let segments = (0..7).map(|i| (format!("segment{i}"), i));
+        let layers = [2, 4, 1].into_iter().zip(0..);
+        let layers = layers.map(|(on, i)| (format!("layer{i}"), on));
+        let all: Vec<_> = segments.chain(layers).collect();
+        assert_eq!(all.len(), WRIGGLING.len());
+        for (pose, (part, i)) in WRIGGLING.iter().zip(all) {
+            let [moved, turned] = bent(i);
+            assert_eq!(pose.part, part);
+            assert!((pose.moved[0] - moved).abs() < 1e-4, "{part} {moved}");
+            assert!((pose.turned[1] - turned).abs() < 1e-4, "{part} {turned}");
         }
     }
 

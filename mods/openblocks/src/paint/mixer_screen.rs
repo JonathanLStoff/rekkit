@@ -77,6 +77,49 @@ pub fn swatches() -> impl Iterator<Item = (Colour, [f32; 4])> {
     })
 }
 
+/// How much of a text the field has room for, and where the text begins in it.
+const ROOM: f32 = FIELD[2] - 8.0;
+const TEXT_LEFT: f32 = 4.0;
+
+/// How many of these letters fit into `room`.
+fn fitting(letters: impl Iterator<Item = char>, room: f32, width: &dyn Fn(&str) -> f32) -> usize {
+    let mut text = String::new();
+    letters
+        .take_while(|&letter| {
+            text.push(letter);
+            width(&text) <= room
+        })
+        .count()
+}
+
+/// The part of the field's text that is seen when its first `hidden` letters are not.
+pub fn seen(text: &str, hidden: usize, width: &dyn Fn(&str) -> f32) -> String {
+    let letters = || text.chars().skip(hidden);
+    let count = fitting(letters(), ROOM, width);
+    letters().take(count).collect()
+}
+
+/// Before which letter a click at `at` puts the cursor (`GuiTextField#mouseClicked`).
+pub fn clicked(text: &str, hidden: usize, at: [f32; 2], width: &dyn Fn(&str) -> f32) -> usize {
+    let room = at[0].floor() - FIELD[0] - TEXT_LEFT;
+    hidden + fitting(seen(text, hidden, width).chars(), room, width)
+}
+
+/// How many letters are hidden once the cursor is at `cursor` (`GuiTextField#setSelectionPos`).
+pub fn scrolled(text: &str, hidden: usize, cursor: usize, width: &dyn Fn(&str) -> f32) -> usize {
+    let long = text.chars().count();
+    let mut hidden = hidden.min(long);
+    let last = hidden + seen(text, hidden, width).chars().count();
+    if cursor == hidden {
+        let letters: Vec<_> = text.chars().rev().collect();
+        hidden = hidden.saturating_sub(fitting(letters.into_iter(), ROOM, width));
+    }
+    if cursor > last {
+        hidden += cursor - last;
+    }
+    hidden.min(cursor)
+}
+
 /// What a press does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Press {
@@ -381,5 +424,34 @@ mod tests {
         assert_eq!(last, Some([117.0, 60.0, 5.0, 5.0]));
         assert_eq!(swatch([121.9, 64.9]).map(Colour::dye_number), Some(15));
         assert!(swatch([122.0, 30.0]).is_none());
+    }
+
+    /// Every letter 6 wide: six are seen.
+    fn six(text: &str) -> f32 {
+        text.chars().count() as f32 * 6.0
+    }
+
+    #[test]
+    fn a_click_puts_the_cursor_before_the_letter_it_is_on() {
+        let at = |x: f32| clicked("ABCDEF", 0, [x, 95.0], &six);
+        assert_eq!(
+            [65.0, 69.0, 74.9, 75.0, 86.0, 108.0].map(at),
+            [0, 0, 0, 1, 2, 6]
+        );
+        assert_eq!(clicked("ABCDEFGH", 2, [75.0, 95.0], &six), 3);
+        assert_eq!(clicked("AB", 0, [108.0, 95.0], &six), 2);
+        assert_eq!(clicked("", 0, [80.0, 95.0], &six), 0);
+    }
+
+    #[test]
+    fn a_long_text_goes_along_with_the_cursor() {
+        let text = "0123456789";
+        assert_eq!(seen(text, 4, &six), "456789");
+        assert_eq!(scrolled(text, 0, 10, &six), 4);
+        assert_eq!(scrolled(text, 4, 7, &six), 4);
+        // At the first letter seen, the field shows the ones before it.
+        assert_eq!(scrolled(text, 4, 4, &six), 0);
+        assert_eq!(scrolled(text, 4, 0, &six), 0);
+        assert_eq!(scrolled("01", 4, 2, &six), 0);
     }
 }

@@ -28,6 +28,7 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 - XP orbs are drawn through a following display entity. The XP shower checks its redstone all the time and takes only liquid XP. The tank's light is a block state. `tanks.displayAllFluids` decides about filled tanks in the search only.
 - Tanks that balance never hold more than fits: the few mB that do not divide go back to the tanks beside (the original's own tank is then a little over full).
 - Tanks never hold more than fits: what the original puts in too much stays with the neighbours.
+- A tank in the hand shows XP juice, water and lava with their pictures, any other fluid as a flat colour.
 - A water bottle fills no tank (Forge for 1.7.10 counted it as a whole bucket; from memory).
 - Vacuum hopper: XP that does not fit stays as an orb. XP bottler and hopper: only whole points; sides and checkboxes switch on press; pressing a tab does not throw the cursor's stack.
 - Breaker: the slot that refuses everything is no container; the recipe takes a worn diamond pickaxe; several updates in a tick count once. The placer leaves a filled bucket full.
@@ -41,6 +42,7 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 - Sky block: the item has the colour of the fog, as `ItemSkyBlock#func_82790_a` asks. Unsure: 1.7.10 may have painted over it, so that players saw a grey block; a look at a real 1.7.10 game settles it (to undo: `tints` in `items/sky.json`).
 - Donation station: the button is always disabled. `/ob_inventory` and `/luck` show the engine's usage texts.
 - Cannon: shots at more than about 430 blocks fall short (speed limit).
+- `/dev/null`: an item it takes in does not fly to the player.
 - `/dev/null` refuses what was no block item in 1.7.10 and what came later of the same kinds (signs, banners, berries); bamboo and kelp are placed.
 - Sky block: a field with thousands of holes can still show the world behind its far faces (3072 rectangles at most).
 - Trophies are drawn with the game's own mob models; the enderman's pearl starts 0.9 above the floor; the mooshroom's grows nothing on lit stone.
@@ -49,6 +51,8 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 - Radio villager ("Music Merchant"): the jukebox is its job block, so unemployed villagers claim jukeboxes.
 
 ## Paint, imaginary, guide
+- Loot (technicolor glasses, brush, stencil, sonic glasses, donation station): the original's chance per chest reckoned from the 1.7.10 tables (from memory), at most one of a kind in a chest.
+- Paint mixer: selected text in the hex field is not drawn as selected.
 - Canvas: at most 127 layers a side, unknown stencils skipped; a stencil layer has one light per side; `/setblock` without `destroy` drops no stencil. Extra paintable blocks of other mods left out. The mixer saves whether it works.
 - Imaginary blocks: one rule on both sides, asked with the player's helmet; for up to 3 ticks a client may hold the wrong state; worn crayon glasses use the dye component (`horizon-iclientitemextensions-default`); `imaginary.numberOfUses` reaches only pick block (`openblocks-imaginary-numberofuses`).
 - Guide: half axes capped by the setting. Builder guide: at most 256 free cells a click; a stand-in player places the block at the end of the tick.

@@ -11,7 +11,6 @@ pub mod info_book_screen;
 pub mod pedometer;
 pub mod pedometer_tracker;
 pub mod slimalyzer;
-pub mod sonicglasses;
 pub mod sound_events;
 pub mod tasty_clay;
 pub mod wrench;

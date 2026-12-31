@@ -1,10 +1,9 @@
 //! The stencil in a player's hand and in chests. Its kind (`base::kind`) is its pattern.
 
-use mod_api::serde_json::json;
+use mod_api::serde_json::{Value, json};
 use mod_api::*;
-use ox::base::config::settings;
 use ox::paint::layers::Stencil;
-use ox::paint::stencil::{WEIGHT, is_loot, takes};
+use ox::paint::stencil::takes;
 use rekkit_hooks::game::Game;
 
 use super::canvas::{self, STENCIL};
@@ -22,41 +21,23 @@ pub fn modify_default_components(event: &mut ModifyDefaultComponentsEvent<'_>) {
     }
 }
 
-/// Asked when the tables load: a change of the setting counts from the next `/reload` on.
-pub fn loot_table_load(event: &mut LootTableLoadEvent<'_>) {
-    if !is_loot(event.id, settings().loot.stencil) {
-        return;
-    }
-    let pool = event
-        .table
-        .get_mut("pools")
-        .and_then(|pools| pools.get_mut(0));
-    let entries = pool.and_then(|pool| pool.get_mut("entries"));
-    let Some(entries) = entries.and_then(|entries| entries.as_array_mut()) else {
-        log::warn!("{} has no pool for {STENCIL}", event.id);
-        return;
-    };
-    entries.extend(Stencil::ALL.map(|stencil| {
+/// One of each pattern for chests, as a loot table names them.
+pub fn in_chests() -> Vec<Value> {
+    let stencil = |stencil: Stencil| {
         json!({
             "type": "minecraft:item",
             "name": STENCIL,
-            "weight": WEIGHT,
-            "modifier": [
-                {
-                    "type": "minecraft:set_components",
-                    "components": {
-                        "minecraft:custom_model_data": {
-                            "floats": [ox::base::kind::write(stencil.number())],
-                        },
+            "modifier": {
+                "type": "minecraft:set_components",
+                "components": {
+                    "minecraft:custom_model_data": {
+                        "floats": [ox::base::kind::write(stencil.number())],
                     },
                 },
-                {
-                    "type": "minecraft:set_count",
-                    "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 },
-                },
-            ],
+            },
         })
-    }));
+    };
+    Stencil::ALL.map(stencil).into()
 }
 
 struct Held;

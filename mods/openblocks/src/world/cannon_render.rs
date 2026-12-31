@@ -2,7 +2,8 @@
 
 use std::f32::consts::{FRAC_PI_6, PI};
 
-/// A box of the model, turned about `pivot`; pixels and radians, y down. Its texture is mirrored.
+/// A box of the model, turned about `pivot`; pixels and radians, y down. The
+/// original sets its `mirror` only after the box is made, which mirrors nothing.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Part {
     pub at: [f32; 3],

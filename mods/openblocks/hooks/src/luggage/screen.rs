@@ -12,7 +12,7 @@ use rekkit_hooks::page::LABEL;
 
 use super::item::LUGGAGE;
 use super::mob::read;
-use crate::base::panel::Panel;
+use crate::base::panel::{Panel, title_left};
 
 const SPECIAL: &str = "openblocks:luggage_special";
 const TITLE: &str = "openblocks.gui.luggage";
@@ -164,7 +164,7 @@ impl MenuPart for Menu {
         };
         panel.draw(host, &mut *event.draw, event.origin);
         if !name.is_empty() {
-            let left = ((size(special)[0] - event.draw.text_width(&name)) / 2.0).floor();
+            let left = title_left(size(special)[0], event.draw.text_width(&name));
             let at = [event.origin[0] + left, event.origin[1] + 6.0];
             event.draw.text(&name, at, 0xFF00_0000 | LABEL, false);
         }

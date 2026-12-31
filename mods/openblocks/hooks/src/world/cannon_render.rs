@@ -4,7 +4,7 @@ use std::sync::{Mutex, PoisonError};
 
 use mod_api::*;
 use ox::world::cannon_render::{line, parts};
-use rekkit_hooks::model_box::{ModelBox, Quad};
+use rekkit_hooks::model_box::ModelBox;
 
 use super::cannon::{CANNON, standing};
 
@@ -57,7 +57,7 @@ impl BlockEntityPart for Drawn {
             draw.translate(part.pivot.map(|v| v / 16.0));
             draw.rotate_about([0.0, 0.0, 1.0], part.flip.to_degrees(), [0.0; 3]);
             draw.rotate_about([1.0, 0.0, 0.0], part.turn.to_degrees(), [0.0; 3]);
-            for (corners, uv) in mirrored(ModelBox::new(part.at, part.size, part.offset)) {
+            for (corners, uv) in ModelBox::new(part.at, part.size, part.offset).quads() {
                 draw.quad(SPRITE, corners, uv, 0x00FF_FFFF);
             }
             draw.pop();
@@ -85,19 +85,4 @@ impl BlockEntityPart for Drawn {
         let (low, high) = (-REACH, 1.0 + REACH);
         *event.bounds = [low, low, low, high, high, high];
     }
-}
-
-/// The sides of a box of a model part with `mirror`: its texture is laid on from the other side in x.
-fn mirrored(shape: ModelBox) -> [Quad; 6] {
-    let [x, y, z] = shape.at;
-    let other = ModelBox {
-        at: [-x - shape.size[0], y, z],
-        ..shape
-    };
-    other
-        .quads()
-        .map(|([a, b, c, d], [left, top, right, bottom])| {
-            let corners = [d, c, b, a].map(|[x, y, z]| [-x, y, z]);
-            (corners, [right, top, left, bottom])
-        })
 }

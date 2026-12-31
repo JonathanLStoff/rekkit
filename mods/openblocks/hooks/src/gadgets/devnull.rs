@@ -7,7 +7,7 @@ use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 use mod_api::*;
 use ox::base::config::settings;
 use ox::gadgets::devnull::{
-    Clicked, cell, depth, fits, is_placed, joins_beside, joins_clicked, overflows,
+    Clicked, cell, depth, fits, is_placed, joins_beside, joins_clicked, overflows, pickup_pitch,
 };
 use rekkit_hooks::game::Game;
 
@@ -248,14 +248,18 @@ fn placement(
     let player = game.host.player(aim.player)?;
     let states = game.host.block_states();
     let old = level.block_state(&*game.host, aim.pos)?;
+    // Snow keeps the click in its own cell, however high it lies, and eight layers give way to
+    // nothing (`onItemUseFirst`).
+    let layers = game.native_block_property(aim.pos, "layers");
+    if layers.as_deref() == Some("8") {
+        return None;
+    }
     if let Some(joined) = joined(game, aim, block) {
         let (pos, state) = joined;
         return has_room(game, pos, state).then_some(joined);
     }
-    // Eight layers of snow are a block like any other, and one makes any click one on its top.
-    let layers = game.native_block_property(aim.pos, "layers");
+    // One layer of snow makes any click one on its top.
     let clicked = match layers.as_deref() {
-        Some("8") => Clicked::Other,
         Some("1") => Clicked::Snow,
         _ if states.replaceable(old) == Some(true) => Clicked::Replaceable,
         _ => Clicked::Other,
@@ -577,6 +581,8 @@ pub fn item_picked_up(host: &mut dyn ServerHost, event: &mut ItemPickedUpEvent<'
     let at = player.entity().position(&*host)?;
     let level = host.level(host.dimension())?;
     let pop = "minecraft:entity.item.pickup";
-    level.play_sound(host, pop, at, SoundSource::Players, 0.2, 2.0);
+    let drawn = level.with_random(host, |random| [random.next_float(), random.next_float()]);
+    let pitch = pickup_pitch(drawn?);
+    level.play_sound(host, pop, at, SoundSource::Players, 0.2, pitch);
     None
 }

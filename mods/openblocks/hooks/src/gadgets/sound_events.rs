@@ -8,7 +8,8 @@ use mod_api::*;
 use ox::base::config::settings;
 use ox::gadgets::sound_events::{Dim, Heard, MOST, ahead, dim, facing, icon, sprites};
 
-use super::sonicglasses::SONIC_GLASSES;
+/// Worn as a helmet; how they look then is data: the item's file and its model for the head.
+pub const SONIC_GLASSES: &str = "openblocks:sonicglasses";
 
 const OBSIDIAN: &str = "openblocks:item/glasses_obsidian";
 const SPRITE_SHADER: &str = "openblocks:sprite";
