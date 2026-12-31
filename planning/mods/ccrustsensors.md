@@ -460,11 +460,7 @@ Screen size from `term.getSize()`.
 Static tables that say, for a probe's field, its label, its key and the key of its maximum: `getProbe(module, probe)` for `bc`, `ic2`, `rp2`, `forustry`, `ee` (missing in the original though its table is there), `bc(probe, reading)`, and `get(module)` (only `bc` there; give all).
 - **bc**: `CombustionEngine` active, startdelay, stage (`Blue`, `Green`, `Yellow`, `Red`), energy, heat, fuel, coolant, burn; `SteamEngine` active, stage, energy, burn; `RedstoneEngine` active, stage, energy.
 - **ic2**: `reactor` heat, energy (`output`), connected, size (of 6); `eustorage` storage, energy (`redstoneMode`), connected.
-<<<<<<< HEAD
 - **rp2**: `batterybox` energy, isPowered; `furnace` burn, active. **forustry**: `engine` energy, heat, progress; `engineCopper` fuel, ash; `engineTin` isConnected, EUenergy; `engineBronze` burn, isShutdown, fuel, heating. **ee**: all four have owner; `collector` woft, sun, accumulate, power, progress, klein; `furnace` woft, power, burn; `relay` woft, power, klein, energy, accumulate, burn; `condenser` energy, power, progress, eternalDensity, condenseOn, initialized, attractionOn.
-=======
-- **rp2**: `batterybox` energy, isPowered; `furnace` burn, active. **forestry**: `engine` energy, heat, progress; `engineCopper` fuel, ash; `engineTin` isConnected, EUenergy; `engineBronze` burn, isShutdown, fuel, heating. **ee**: all four have owner; `collector` woft, sun, accumulate, power, progress, klein; `furnace` woft, power, burn; `relay` woft, power, klein, energy, accumulate, burn; `condenser` energy, power, progress, eternalDensity, condenseOn, initialized, attractionOn.
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 
 Keys and maxima are those of 2.6 and 2.7; labels are free, except where 2.10.5 names them. An entry's own names are part of the API: `label`, `val`, `maxval`, `info` (the stage's four names, or the key of a related field) and `val2` (the battery box's energy: `Charge` and `Storage`; the relay's burn). In **ee**, power has `using`, `pulling` or `sending` instead of `val`, klein also `progress`, the condenser's energy also `display`. A key our readings lack (`player`, a tank's parts) stays in the table and is simply not in the answer.
 
@@ -800,11 +796,7 @@ Per module: Buildcraft `mods/buildrust`; IndustrialCraft2 `mods/inrustrialcraft_
 - **Q3**: how many channels? Proposed: 10, one per coloured card, as a setting. The original gives 14 or 1 by accident.
 - **Q4**: range and target are shared by all sensors with the same card, so two reactor sensors fight. Proposed: keep them per sensor, saved.
 - **Q5**: `BiomeProbe` reads the wrong column. Proposed: read the sensor's own.
-<<<<<<< HEAD
 - **Q6**: Forustry is ported (`mods/forestry`), Thaumcraft 3 may be. Proposed: enable the Forustry card when that port is loaded, keep APS and TC2 disabled always (Thaumcraft 2 and 3 share no machines by these names).
-=======
-- **Q6**: Forestry is ported (`mods/forestry`), Thaumcraft 3 may be. Proposed: enable the Forestry card when that port is loaded, keep APS and TC2 disabled always (Thaumcraft 2 and 3 share no machines by these names).
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 - **Q7**: smelting blocks into 4 iron ingots makes iron from a remote sensor that costs none (cobblestone, sticks, redstone). It is the original's recipe, but an iron source from nothing; does the dupe rule cover it? It also limits an EMC value. What the Java does: one furnace recipe on the block id with any damage, so both blocks, 4 ingots each, no experience. Decided: an iron source from nothing is a dupe, so no recipe is written.
 - **Q9**: a module card right-clicked on a sensor does nothing, but for Proximity (3.2), though the block has the code to take any. The contracts follow the original. Keep it, or let every enabled module card go in by a click? The second changes `world_sensor_card`'s scenario and one line of `src/cards.rs`.
 - **Q8**: the Magic card: port it behind `reflect`, or drop a card that only prints to the log? The outline lists it. Decided: the item exists, uncraftable and out of the creative tab, stops the click on a block entity and logs nothing; no `reflect` setting.

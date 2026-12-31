@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-=======
-use rustbm::explosive::Kind;
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 use mod_api::*;
 use rekkit_hooks::Game;
 use rustbm::explosive::Kind;

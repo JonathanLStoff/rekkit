@@ -1,11 +1,6 @@
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
-<<<<<<< HEAD
-=======
-use rustbm::sentry::access::{AccessLevel, NBT_ID, NBT_USERNAME, UserAccess, UserList};
-use rustbm::sentry::terminal::{Action, Platform, Terminal};
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 use mod_api::*;
 use rekkit_hooks::{Game, Stack};
 use rustbm::sentry::access::{AccessLevel, NBT_ID, NBT_USERNAME, UserAccess, UserList};

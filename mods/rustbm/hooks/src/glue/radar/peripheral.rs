@@ -1,14 +1,7 @@
-<<<<<<< HEAD
 use mod_api::*;
 use rekkit_hooks::Game;
 use rekkit_hooks::peripheral::{Caller, Mount, PERIPHERAL, Peripheral, Reply, Value};
 use rustbm::radar::Contact;
-=======
-use rustbm::radar::Contact;
-use mod_api::*;
-use rekkit_hooks::Game;
-use rekkit_hooks::peripheral::{Caller, Mount, PERIPHERAL, Peripheral, Reply, Value};
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 
 use super::{EMP_TOWER, STATIONS, TYPE, missiles};
 

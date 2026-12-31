@@ -67,11 +67,7 @@ User-approved decisions on whether classic Minecraft 1.2.5 / 1.4.7 mod bugs, exp
 - **XyCraft Soil vertical stacking (mega-speed crops) & XyCraft Water infinite adjacent machine water source:** **LEAVE BOTH LIKE ORIGINAL** (iconic XyCraft quirks).
 - **Multiblock Tank restart liquid loss & client render bugs:** **FIX**.
 
-<<<<<<< HEAD
 ### 14. IC2 Addons (`advanced_rustchines`, `compact_solrust`, `ic2_nuclear_control`, `charge_pads`, `charging_rustbench`, `gravitation_suite`)
-=======
-### 14. IC2 Addons (`advanced_rustchines`, `compact_solars`, `ic2_nuclear_control`, `charge_pads`, `charging_rustbench`, `gravitation_suite`)
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 - **Advanced Machines rotary heat/speed reset on chunk unload & output slot dupe:** **FIX**.
 - **Compact Solars generating EU at night under transparent blocks:** **FIX** (enforce true sky/daylight check).
 - **IC2 Nuclear Control Industrial Alarm sound sticking after breaking:** **FIX** (stop audio immediately on block break/unload).
@@ -85,10 +81,7 @@ User-approved decisions on whether classic Minecraft 1.2.5 / 1.4.7 mod bugs, exp
 - **Aura Node Vis depletion:** **FIX (slow regen)** — depleted Aura Nodes regenerate back toward their base cap **very slowly** so areas are never permanently dead.
 - **Flux storms, Wisps & failed-research item loss:** **LEAVE LIKE ORIGINAL** (authentic TC3 risk/reward).
 - **Golem pathfinding / stuck-entity bugs & XP dupes:** **FIX**.
-<<<<<<< HEAD
-=======
 - **ThaumRust golem look (decided by the user, 2026-12-30):** our own model instead of the original's: Minecraft's copper golem without its stalk and nose, slimmed towards the iron golem, 64x64 sheets, empty eyes. The core shows as a coloured crystal on the chest (no other heads, arms or legs), the marker colour as a cloth tab, an advanced golem has a caged crystal (no brain in a jar), the wood golem is greatwood. The golem items draw this model, not a sprite.
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 
 ### 16. Mystcraft (`mystcraft` -> Mystic Rust)
 - **Age Instability (decay blocks, meteors, explosions, poison) & rich Dense-Ore worlds:** **LEAVE LIKE ORIGINAL**.
@@ -104,12 +97,9 @@ User-approved decisions on whether classic Minecraft 1.2.5 / 1.4.7 mod bugs, exp
 
 ### 19. Twilight Forest (`twilight_forest` -> Twilight Forust) & Equivalent Exchange 3 (`equivalent_exchange_3` -> Equivalent Rust 3)
 - **Twilight Forest boss-progression bypass via Portal Gun / teleporters:** **LEAVE LIKE ORIGINAL** (allow Portal Gun / teleporter bypasses).
-<<<<<<< HEAD
 - **Twilight Forest built tower walls:** a wall the tower builder placed stays until the builder stops, then goes after 60 ticks. The timer that turns a see-through wall back into a reappearing block belongs to `reappearing_block` (its `vanished` state), not to built walls.
 - **Twilight Forest transwood log and unloaded chunks:** the original's biome change does not check that the column's chunk is loaded. Decision: a column in an unloaded chunk is skipped, so a log never loads chunks. No player can see the difference, so it is not a tested attribute.
 - **Twilight Forest sorting tree:** groups stacks by item, as the port has no creative-tab lookup.
-=======
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 - **EE3 Minium Stone transmutation recipe desync:** **FIX** (transmutations stay synced across sessions without client/server restarts).
 
 ---
@@ -128,28 +118,16 @@ User-approved decisions on whether classic Minecraft 1.2.5 / 1.4.7 mod bugs, exp
 - **Multi-hour real-time Cart Assembler build times & cart power:** **LEAVE LIKE ORIGINAL**.
 - **Cart Assembler dupes & unchecked drill/tree-farm ground-item floods:** **FIX** (fix dupes and add safe ground-item backpressure/cap).
 
-<<<<<<< HEAD
 ### 23. MFFS (`mrfs` -> MRFS / Modular Rust Forcefield)
-=======
-### 23. MFFS (`mffs` -> MRFS / Modular Rust Forcefield)
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 - **Force Manipulator tile-entity dupes:** **FIX**.
 - **Force Fields overwriting/destroying blocks:** **FIX** — prevent Force Fields from destroying unbreakable or protected blocks (still blocks players/mobs/projectiles normally).
 
 ### 24. Chunk Loaders, Logistics & Remaining Utility Mods
-<<<<<<< HEAD
 Applies to: `enderstorage`, `chickenchunks`, `dimensional_anchors`, `extra_rustpipes`, `tubestuff`, `wireless_redstone_cbe`, `oxidized_chests`, `ferris_weaponry`, `misc_peripherals`, `ccrustsensors`, `omnitools`, `oxidized_pressure_plates`, `rustybiomes_xl`.
 - **Bugs, dupes & leaks to FIX:** Tubestuff auto-crafting tool-preservation glitch, EnderStorage cross-dimension concurrent-access crashes, ChickenChunks memory leaks & region corruption, Iron Chests/OmniTools/MiscPeripherals/ccSensors dupes & crashes.
 - **Authentic mechanics to LEAVE LIKE ORIGINAL:** EnderStorage public-until-diamond-locked color frequencies, free ChickenChunks chunk loaders (and Dimensional Anchors default config), classic Wireless Redstone / Balkon's WeaponMod / Obsidian Pressure Plates / ExtraBiomesXL behavior.
 
 ### 24a. Balkon's WeaponMod (`ferris_weaponry`) Decisions
-=======
-Applies to: `enderstorage`, `chickenchunks`, `dimensional_anchors`, `extra_rustpipes`, `tubestuff`, `wireless_redstone_cbe`, `iron_chests`, `balkons_weaponmod`, `misc_peripherals`, `ccrustsensors`, `omnitools`, `oxidized_pressure_plates`, `extrabiomes_xl`.
-- **Bugs, dupes & leaks to FIX:** Tubestuff auto-crafting tool-preservation glitch, EnderStorage cross-dimension concurrent-access crashes, ChickenChunks memory leaks & region corruption, Iron Chests/OmniTools/MiscPeripherals/ccSensors dupes & crashes.
-- **Authentic mechanics to LEAVE LIKE ORIGINAL:** EnderStorage public-until-diamond-locked color frequencies, free ChickenChunks chunk loaders (and Dimensional Anchors default config), classic Wireless Redstone / Balkon's WeaponMod / Obsidian Pressure Plates / ExtraBiomesXL behavior.
-
-### 24a. Balkon's WeaponMod (`balkons_weaponmod`) Decisions
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 - **Config table name:** `weaponmod`.
 - **Dynamite in creative:** Does not consume a stick in creative; in survival, consumes from the held stack first (falling back to the first matching stack).
 - **Second dynamite stack while one is lit:** Light the second stack (keep per-stack fuse state).
@@ -238,7 +216,6 @@ The other lane's one report (additional-pipes-b4-fix.json) held no policy decisi
 - **New bench:** Until its first tick a bench asks for no energy and hands packets back, so it cannot blow up before its limits are set. With a redstone signal every packet is handed back.
 - **Pistons:** Benches cannot be pushed.
 
-<<<<<<< HEAD
 ### 30. Forestry (`forustry`) and CC Sensors (`ccrustsensors`) Decisions
 - **Bronze tools in an anvil (forustry):** Iron does not repair the bronze pickaxe and shovel; the original names no repair item, so they are repaired only by combining two of them.
 - **Loose multiblock parts (forustry):** A click on a farm block or alveary part that is not part of a formed structure places the held block; only a formed structure opens its screen. A sneaking click with an empty hand opens no screen.
@@ -308,9 +285,3 @@ The other lane's one report (additional-pipes-b4-fix.json) held no policy decisi
 - The instability command takes the value first and the dimension second. Decision: keep, so the dimension may be left out by a player standing in the age.
 - Sending another player with the tpx command needs an operator. Decision: keep, so a player cannot move others on a server.
 - Fixed numeric item, block and entity ids of the old config do not exist in this game version. Decision: not read.
-=======
-### 30. Forestry (`forestry`) and CC Sensors (`ccrustsensors`) Decisions
-- **Bronze tools in an anvil (forestry):** Iron does not repair the bronze pickaxe and shovel; the original names no repair item, so they are repaired only by combining two of them.
-- **Loose multiblock parts (forestry):** A click on a farm block or alveary part that is not part of a formed structure places the held block; only a formed structure opens its screen. A sneaking click with an empty hand opens no screen.
-- **Channels (ccrustsensors):** A sensor or controller removed without its block being broken by a player (`/fill`, an explosion) frees its channel at the next tick.
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819

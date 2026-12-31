@@ -3,13 +3,6 @@ use std::sync::Mutex;
 use rustbm::blasts::flying_block::{FlyingBlock, Landing};
 use std::f32::consts::FRAC_1_SQRT_2;
 
-<<<<<<< HEAD
-=======
-use rustbm::blasts::{Act, Class, Name};
-use rustbm::fragment::{Fate, Fragment};
-use rustbm::grenade::Grenade;
-use rustbm::missile::Missile;
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 use mod_api::*;
 use rekkit_hooks::{Game, machine};
 use rustbm::blasts::{Act, Class, Name};

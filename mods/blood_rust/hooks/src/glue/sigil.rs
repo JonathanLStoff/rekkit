@@ -53,11 +53,7 @@ const KINDS: [Kind; 7] = [
 ];
 
 impl Kind {
-<<<<<<< HEAD
     fn pours(self) -> bool {
-=======
-    fn goes_first(self) -> bool {
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
         matches!(self, Kind::Water | Kind::Lava | Kind::Void)
     }
 
