@@ -435,6 +435,28 @@ def misplayed_steps(sc: dict) -> list[str]:
     return out
 
 
+def _block_changes(sc: dict) -> bool:
+    """Whether a scenario sees a block become another one: a place expected to hold two different things in turn
+    (nothing where it may not stand, then the block), or, in a place the scenario filled itself, something that
+    is neither what it put there nor nothing (lava that became obsidian)."""
+    put: dict[tuple, str] = {}
+    seen: dict[tuple, str] = {}
+    for st in sc.get("steps", []):
+        for kind in ("setblock", "expect_block"):
+            at = st.get(kind)
+            if not isinstance(at, list) or len(at) < 4:
+                continue
+            place, block = tuple(at[:3]), str(at[3])
+            if kind == "setblock":
+                put[place] = block
+                continue
+            name = re.split(r"[\[{]", block)[0].split(":")[-1]
+            if seen.get(place, name) != name or (place in put and name != "air" and name not in put[place]):
+                return True
+            seen[place] = name
+    return False
+
+
 def vacuous_scenario(sc: dict) -> str:
     """Why a scenario above level 1 proves nothing, or "". Level 1 is placement and may only place.
 
@@ -450,7 +472,7 @@ def vacuous_scenario(sc: dict) -> str:
         return "no step acts on the block (only setblock and expect_block)"
     state_check = any(isinstance(st.get("expect_block"), list) and len(st["expect_block"]) > 4
                       or (isinstance(st.get("expect_block"), list) and len(st["expect_block"]) == 4
-                          and "[" in str(st["expect_block"][3])) for st in steps)
+                          and re.search(r"\[|\\W", str(st["expect_block"][3]))) for st in steps) or _block_changes(sc)
     if not (kinds & set(OBSERVING)) and not state_check:
         return "nothing it reads (expect_message, expect_data, ctl expect or a block-state expect_block) can change when the block works"
     for st in steps:
