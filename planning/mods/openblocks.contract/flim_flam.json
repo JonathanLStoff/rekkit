@@ -3047,6 +3047,7320 @@
           "command": "luck @s -2147483647"
         }
       ]
+    },
+    {
+      "name": "a named squid sits on the player's head and goes along; no second one while it lives",
+      "level": 3,
+      "covers": [
+        "a squid is spawned at the player's feet, named from six names, and rides the player; refused while the player's rider lives",
+        "false when the player already rides a living entity"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s squid"
+          ],
+          "expect": "successfully flim-flammed with squid"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~ ~1.8 ~ if entity @e[type=minecraft:squid,distance=..0.4]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:squid,limit=1] CustomName"
+          ],
+          "expect": "(Fancy Hat|Hello there!|Look at my hat!|My hat is amazing!|Ceci n'est pas une pipe|\\?\\?\\?)"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s squid"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:squid]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.0",
+          "save": "px"
+        },
+        {
+          "state": "position.2",
+          "save": "pz"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "state": "position.0",
+          "save": "qx"
+        },
+        {
+          "state": "position.2",
+          "save": "qz"
+        },
+        {
+          "expect_value": "abs($qx - $px) + abs($qz - $pz) < 0.001"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~ ~1.8 ~ if entity @e[type=minecraft:squid,distance=..0.4]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "tp": [
+            2,
+            3,
+            -1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~ ~1.8 ~ if entity @e[type=minecraft:squid,distance=..0.4]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "command": "kill @e[type=minecraft:squid]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s squid"
+          ],
+          "expect": "successfully flim-flammed with squid"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~ ~1.8 ~ if entity @e[type=minecraft:squid,distance=..0.4]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "command": "kill @e[type=minecraft:squid]"
+        },
+        {
+          "wait": 25
+        }
+      ]
+    },
+    {
+      "name": "one squid a time, and it dies on dry land as squids do",
+      "level": 4,
+      "covers": [
+        "one squid per trigger; it stays until the game removes it (not checked)"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s squid"
+          ],
+          "expect": "successfully flim-flammed with squid"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:squid]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "wait": 700
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:squid]"
+          ],
+          "expect": "Test failed|\"chat\": \\[\\]"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s squid"
+          ],
+          "expect": "successfully flim-flammed with squid"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:squid]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "command": "kill @e[type=minecraft:squid]"
+        },
+        {
+          "wait": 25
+        }
+      ]
+    },
+    {
+      "name": "a squid comes off the head of a player who dies",
+      "level": 3,
+      "covers": [
+        "false when the player already rides a living entity"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s squid"
+          ],
+          "expect": "successfully flim-flammed with squid"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~ ~1.8 ~ if entity @e[type=minecraft:squid,distance=..0.4]"
+          ],
+          "expect": "Test failed|\"chat\": \\[\\]"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s squid"
+          ],
+          "expect": "successfully flim-flammed with squid"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~ ~1.8 ~ if entity @e[type=minecraft:squid,distance=..0.4]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "command": "kill @e[type=minecraft:squid]"
+        },
+        {
+          "wait": 25
+        }
+      ]
+    },
+    {
+      "name": "the player rides the only cow around, not a creeper, a squid or a slime, and none 43 blocks away",
+      "level": 3,
+      "covers": [
+        "within 40 blocks on each side, creatures (EntityCreature) except creepers and squids; one at random; the player rides it",
+        "false when none is near"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "summon": "minecraft:creeper",
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b}"
+        },
+        {
+          "summon": "minecraft:squid",
+          "at": [
+            2,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b}"
+        },
+        {
+          "summon": "minecraft:slime",
+          "at": [
+            -2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            45,
+            0
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @s RootVehicle"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            2,
+            40,
+            0
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "successfully flim-flammed with mount"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @s on vehicle if entity @s[type=minecraft:cow]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @s on vehicle at @s if entity @s[tag=bb_none]"
+          ],
+          "expect": "Test failed|\"chat\": \\[\\]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    },
+    {
+      "name": "of a cow and a pig each is ridden at some time, also straight from the other (one alone in 14: 1 in 8192)",
+      "level": 4,
+      "covers": [
+        "within 40 blocks on each side, creatures (EntityCreature) except creepers and squids; one at random; the player rides it",
+        "a player already riding is not checked by the Java (vanilla's mount rule)"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "nbt": "{attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            -1,
+            0,
+            2
+          ],
+          "nbt": "{attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "successfully flim-flammed with mount"
+        },
+        {
+          "command": "execute as @s on vehicle run tag @s add bb_ridden"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "successfully flim-flammed with mount"
+        },
+        {
+          "command": "execute as @s on vehicle run tag @s add bb_ridden"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "successfully flim-flammed with mount"
+        },
+        {
+          "command": "execute as @s on vehicle run tag @s add bb_ridden"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "successfully flim-flammed with mount"
+        },
+        {
+          "command": "execute as @s on vehicle run tag @s add bb_ridden"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "successfully flim-flammed with mount"
+        },
+        {
+          "command": "execute as @s on vehicle run tag @s add bb_ridden"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "successfully flim-flammed with mount"
+        },
+        {
+          "command": "execute as @s on vehicle run tag @s add bb_ridden"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "successfully flim-flammed with mount"
+        },
+        {
+          "command": "execute as @s on vehicle run tag @s add bb_ridden"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "successfully flim-flammed with mount"
+        },
+        {
+          "command": "execute as @s on vehicle run tag @s add bb_ridden"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "successfully flim-flammed with mount"
+        },
+        {
+          "command": "execute as @s on vehicle run tag @s add bb_ridden"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "successfully flim-flammed with mount"
+        },
+        {
+          "command": "execute as @s on vehicle run tag @s add bb_ridden"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "successfully flim-flammed with mount"
+        },
+        {
+          "command": "execute as @s on vehicle run tag @s add bb_ridden"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "successfully flim-flammed with mount"
+        },
+        {
+          "command": "execute as @s on vehicle run tag @s add bb_ridden"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "successfully flim-flammed with mount"
+        },
+        {
+          "command": "execute as @s on vehicle run tag @s add bb_ridden"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "successfully flim-flammed with mount"
+        },
+        {
+          "command": "execute as @s on vehicle run tag @s add bb_ridden"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=bb_ridden]"
+          ],
+          "expect": "Count: 2(?![0-9])"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        }
+      ]
+    },
+    {
+      "name": "15 charged creepers without a blast, 5 to 10 blocks up and at most 10 to each side, hurt neither player nor floor",
+      "level": 5,
+      "covers": [
+        "15 creepers with explosion radius 0 and the powered flag; each at x +-10, z +-10 and 5 to 10 blocks above the feet",
+        "always true",
+        "spawned with summon, NBT powered 1b and ExplosionRadius 0b (no gap); radius 0 blast effect is vanilla's (not checked)"
+      ],
+      "area": [
+        24,
+        24
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "tp": [
+            9,
+            0,
+            9
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s creepers"
+          ],
+          "expect": "successfully flim-flammed with creepers"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:creeper]"
+          ],
+          "expect": "Count: 15(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:creeper,nbt={powered:1b,ExplosionRadius:0b}]"
+          ],
+          "expect": "Count: 15(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~-10.5 ~5 ~-10.5 if entity @e[type=minecraft:creeper,dx=20,dy=5,dz=20]"
+          ],
+          "expect": "Count: 15(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~-10.5 ~ ~-10.5 if entity @e[type=minecraft:creeper,dx=20,dy=3.9,dz=20]"
+          ],
+          "expect": "Test failed|\"chat\": \\[\\]"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "command": "execute as @e[type=minecraft:creeper] run data merge entity @s {ignited:1b}"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:creeper]"
+          ],
+          "expect": "Test failed|\"chat\": \\[\\]"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 == 20"
+        },
+        {
+          "expect_blocks": [
+            -2,
+            -1,
+            -2,
+            21,
+            -1,
+            21,
+            "minecraft:stone",
+            "==576"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    },
+    {
+      "name": "the held item gets a history in lines of 30 letters at most, and nothing else does",
+      "level": 3,
+      "covers": [
+        "slots shuffled over the four armour pieces and the held item; the first one holding a stack gets a SillyLore list in its display tag, text from LoreGenerator (gadgets-lore)",
+        "returns false when all five slots are empty"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s inventory.4 with minecraft:stone 3"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:stone 3"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "^(?![\\s\\S]*SillyLore)"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:diamond_pickaxe"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "SillyLore\\W*\\[\\s*(?:\\\\\"[^\\\\]{1,30}\\\\\"|\\'(?:[^'\\\\]|\\\\\"){1,30}')(?:,\\s*(?:\\\\\"[^\\\\]{1,30}\\\\\"|\\'(?:[^'\\\\]|\\\\\"){1,30}'))*\\s*\\]"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "^(?=[\\s\\S]*SillyLore)(?![\\s\\S]*SillyLore[\\s\\S]*SillyLore)"
+        }
+      ]
+    },
+    {
+      "name": "a worn piece gets a history as well, each of the four",
+      "level": 3,
+      "covers": [
+        "slots shuffled over the four armour pieces and the held item; the first one holding a stack gets a SillyLore list in its display tag, text from LoreGenerator (gadgets-lore)"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:iron_helmet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @s equipment.head.components.\"minecraft:custom_data\".SillyLore"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "item replace entity @s armor.chest with minecraft:iron_chestplate"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @s equipment.chest.components.\"minecraft:custom_data\".SillyLore"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "item replace entity @s armor.legs with minecraft:iron_leggings"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @s equipment.legs.components.\"minecraft:custom_data\".SillyLore"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "item replace entity @s armor.feet with minecraft:iron_boots"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @s equipment.feet.components.\"minecraft:custom_data\".SillyLore"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "name": "of four worn pieces and the held item each gets one in 30 goes (one left out: 1 in 160), and none is lost",
+      "level": 3,
+      "covers": [
+        "slots shuffled over the four armour pieces and the held item; the first one holding a stack gets a SillyLore list in its display tag, text from LoreGenerator (gadgets-lore)"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:iron_helmet"
+        },
+        {
+          "command": "item replace entity @s armor.chest with minecraft:iron_chestplate"
+        },
+        {
+          "command": "item replace entity @s armor.legs with minecraft:iron_leggings"
+        },
+        {
+          "command": "item replace entity @s armor.feet with minecraft:iron_boots"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:stick 5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @s equipment.head.components.\"minecraft:custom_data\".SillyLore"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @s equipment.chest.components.\"minecraft:custom_data\".SillyLore"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @s equipment.legs.components.\"minecraft:custom_data\".SillyLore"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @s equipment.feet.components.\"minecraft:custom_data\".SillyLore"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "minecraft:stick",
+            "==5"
+          ]
+        },
+        {
+          "command": "clear @s"
+        }
+      ]
+    },
+    {
+      "name": "a new history takes the place of the last one, keeps the item's other data, starts with a large letter and names the item",
+      "level": 3,
+      "covers": [
+        "lines wrapped at 30 characters; a rerun replaces the lore; a stack with a real Lore is shown without it",
+        "generateLore fills player and item into the lore grammar",
+        "output runs of whitespace cut to one space and first letter capitalised"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:diamond_pickaxe[custom_data={keep:7,SillyLore:[\"zz old line\"]}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*keep\\W+7)(?=[\\s\\S]*SillyLore)(?![\\s\\S]*zz old line)"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore set value []"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "command": "data modify storage openblocks:pranks lore append from entity @s SelectedItem.components.\"minecraft:custom_data\".SillyLore"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get storage openblocks:pranks lore"
+          ],
+          "expect": "^(?=[\\s\\S]*Pickaxe)(?![\\s\\S]*  \\w)"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get storage openblocks:pranks lore"
+          ],
+          "expect": "contents: \\[\\s*(?:\\[\\s*(?:\\\\\"(?:[A-Z]|\\$)[^\\\\]{0,29}\\\\\"|\\'(?:[A-Z]|\\$)(?:[^'\\\\]|\\\\\"){0,29}')(?:,\\s*(?:\\\\\"[^\\\\]{1,30}\\\\\"|\\'(?:[^'\\\\]|\\\\\"){1,30}'))*\\s*\\](?:,\\s*)?){30}\\s*\\]\\\""
+        },
+        {
+          "command": "data remove storage openblocks:pranks lore"
+        }
+      ]
+    },
+    {
+      "name": "a history survives a new login and a chest",
+      "level": 5,
+      "covers": [
+        "slots shuffled over the four armour pieces and the held item; the first one holding a stack gets a SillyLore list in its display tag, text from LoreGenerator (gadgets-lore)"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:diamond_pickaxe"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "SillyLore\\W*\\[\\s*(?:\\\\\"[^\\\\]{1,30}\\\\\"|\\'(?:[^'\\\\]|\\\\\"){1,30}')(?:,\\s*(?:\\\\\"[^\\\\]{1,30}\\\\\"|\\'(?:[^'\\\\]|\\\\\"){1,30}'))*\\s*\\]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items[0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "SillyLore\\W*\\[\\s*(?:\\\\\"[^\\\\]{1,30}\\\\\"|\\'(?:[^'\\\\]|\\\\\"){1,30}')(?:,\\s*(?:\\\\\"[^\\\\]{1,30}\\\\\"|\\'(?:[^'\\\\]|\\\\\"){1,30}'))*\\s*\\]"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand from block {x} {y} {z} container.0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "SillyLore\\W*\\[\\s*(?:\\\\\"[^\\\\]{1,30}\\\\\"|\\'(?:[^'\\\\]|\\\\\"){1,30}')(?:,\\s*(?:\\\\\"[^\\\\]{1,30}\\\\\"|\\'(?:[^'\\\\]|\\\\\"){1,30}'))*\\s*\\]"
+        }
+      ]
+    },
+    {
+      "name": "the epic eraser wipes a history the prank wrote and leaves the rest",
+      "level": 3,
+      "covers": [
+        "slots shuffled over the four armour pieces and the held item; the first one holding a stack gets a SillyLore list in its display tag, text from LoreGenerator (gadgets-lore)"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:stick[custom_data={keep:1}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s epic-lore"
+          ],
+          "expect": "successfully flim-flammed with epic-lore"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "SillyLore\\W*\\[\\s*(?:\\\\\"[^\\\\]{1,30}\\\\\"|\\'(?:[^'\\\\]|\\\\\"){1,30}')(?:,\\s*(?:\\\\\"[^\\\\]{1,30}\\\\\"|\\'(?:[^'\\\\]|\\\\\"){1,30}'))*\\s*\\]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:epic_eraser 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stick",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "^(?=[\\s\\S]*keep\\W+1)(?![\\s\\S]*SillyLore)"
+        }
+      ]
+    },
+    {
+      "name": "only the mob without a name gets one, and when all have one nothing happens",
+      "level": 4,
+      "covers": [
+        "living non-player mobs within 20 blocks on each side, shuffled; the first without a custom name gets LoreGenerator.generateName() cut to 64 characters",
+        "returns true on the first rename; false when every mob is named or none is near",
+        "only the custom name changes; visibility of the name is not set by the Java"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,CustomName:\"Berta\"}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            24,
+            0
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            -1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "successfully flim-flammed with living-rename"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:sheep,limit=1] CustomName"
+          ],
+          "expect": "data: \\{text: (?:\\\\\"[A-Z][^\\\\]{0,63}\\\\\"|\\'[A-Z](?:[^'\\\\]|\\\\\"){0,63}')\\}"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:sheep,nbt={CustomNameVisible:1b}]"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:cow,limit=1] CustomName"
+          ],
+          "expect": "Berta"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:pig] if data entity @s CustomName"
+          ],
+          "expect": "Test failed|\"chat\": \\[\\]"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        }
+      ]
+    },
+    {
+      "name": "fifteen chickens get fifteen names with a large first letter and 64 letters at most",
+      "level": 4,
+      "covers": [
+        "generateName gives a capitalised hero-style name with no parameters",
+        "used by LoreFlimFlam (SillyLore, 30-character lines) and RenameFlimFlam (64 characters)"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -2,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -2,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -1,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -1,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            1,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            2,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            2,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "successfully flim-flammed with living-rename"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "successfully flim-flammed with living-rename"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "successfully flim-flammed with living-rename"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "successfully flim-flammed with living-rename"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "successfully flim-flammed with living-rename"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "successfully flim-flammed with living-rename"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "successfully flim-flammed with living-rename"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "successfully flim-flammed with living-rename"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "successfully flim-flammed with living-rename"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "successfully flim-flammed with living-rename"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "successfully flim-flammed with living-rename"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "successfully flim-flammed with living-rename"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "successfully flim-flammed with living-rename"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "successfully flim-flammed with living-rename"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "successfully flim-flammed with living-rename"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s living-rename"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "command": "data modify storage openblocks:pranks names set value []"
+        },
+        {
+          "command": "execute as @e[type=minecraft:chicken] run data modify storage openblocks:pranks names append from entity @s CustomName"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get storage openblocks:pranks names"
+          ],
+          "expect": "contents: \\[\\s*(?:\\{text: (?:\\\\\"[A-Z][^\\\\]{0,63}\\\\\"|\\'[A-Z](?:[^'\\\\]|\\\\\"){0,63}')\\}(?:,\\s*)?){15}\\s*\\]\\\""
+        },
+        {
+          "command": "data remove storage openblocks:pranks names"
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        }
+      ]
+    },
+    {
+      "name": "a sheep of colour 15 gets 15 or 0 to 13, never 14, in 20 goes; no cow and no sheep 22 blocks up",
+      "level": 5,
+      "covers": [
+        "returns false when no sheep is near",
+        "one random sheep within 20 blocks on each side gets fleece colour = (its colour + random 0 to 14) mod 16 (conductor's answer)",
+        "set with entity_merge_nbt (the Color byte); no gap"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            0,
+            24,
+            0
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,Color:15b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:sheep,nbt={Color:15b}]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "command": "kill @e[type=minecraft:sheep]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            -1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,Color:15b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool set value []"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:sheep,limit=1] {Color:15b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "command": "data modify storage openblocks:pranks wool append from entity @e[type=minecraft:sheep,limit=1] Color"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get storage openblocks:pranks wool"
+          ],
+          "expect": "^(?=[\\s\\S]*contents: \\[(?:B;)?\\s*(?:(?:[0-9]|1[0-35])[bB](?:,\\s*)?){20}\\])(?=[\\s\\S]*[^0-9][0-9][bB])"
+        },
+        {
+          "command": "data remove storage openblocks:pranks wool"
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        }
+      ]
+    },
+    {
+      "name": "of three sheep one at most changes",
+      "level": 3,
+      "covers": [
+        "one random sheep within 20 blocks on each side gets fleece colour = (its colour + random 0 to 14) mod 16 (conductor's answer)"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            -1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,Color:15b}"
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,Color:15b}"
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,Color:15b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s sheep-dye"
+          ],
+          "expect": "successfully flim-flammed with sheep-dye"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:sheep,nbt={Color:15b}]"
+          ],
+          "expect": "Count: [23](?![0-9])"
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        }
+      ]
+    },
+    {
+      "name": "200 snowballs start 4 blocks over the player's feet, straight up and a little aside, nobody's; the player lives",
+      "level": 4,
+      "covers": [
+        "200 snowballs at the player's x, feet y + 4, z; horizontal velocity Gaussian x 0.05 each; vertical 1.0 upwards",
+        "always true",
+        "200 entities per trigger, at most one trigger per check (about 15 s while luck is at or below 30)"
+      ],
+      "area": [
+        14,
+        14
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "tp": [
+            4,
+            0,
+            4
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s snowballs"
+          ],
+          "expect": "successfully flim-flammed with snowballs"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:snowball]"
+          ],
+          "expect": "Count: 200(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~ ~4 ~ if entity @e[type=minecraft:snowball,distance=..0.01]"
+          ],
+          "expect": "Count: 200(?![0-9])"
+        },
+        {
+          "command": "data modify storage openblocks:pranks snow set value []"
+        },
+        {
+          "command": "execute as @e[type=minecraft:snowball] run data modify storage openblocks:pranks snow append from entity @s Motion"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get storage openblocks:pranks snow"
+          ],
+          "expect": "contents: \\[\\s*(?:\\[\\s*-?(?:0\\.[0-2]\\d*|\\d\\.\\d+E-\\d+)d,\\s*1\\.0d,\\s*-?(?:0\\.[0-2]\\d*|\\d\\.\\d+E-\\d+)d\\s*\\](?:,\\s*)?){200}\\s*\\]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:snowball] if data entity @s Owner"
+          ],
+          "expect": "Test failed|\"chat\": \\[\\]"
+        },
+        {
+          "command": "data remove storage openblocks:pranks snow"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 1"
+        },
+        {
+          "wait": 250
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:snowball]"
+          ],
+          "expect": "Test failed|\"chat\": \\[\\]"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 20"
+        },
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 0"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a pearl of the player's own starts a block over the feet and takes them to where it lands",
+      "level": 4,
+      "covers": [
+        "an ender pearl owned by the player at the player's x, feet y + 1, z; velocity Gaussian x and z (sd 1.0), vertical 0.5",
+        "always true; the teleport happens where the pearl lands (landing is vanilla's, not checked)",
+        "one pearl per trigger"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.0",
+          "save": "x0"
+        },
+        {
+          "state": "position.2",
+          "save": "z0"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s teleport"
+          ],
+          "expect": "successfully flim-flammed with teleport"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:ender_pearl]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~ ~1 ~ if entity @e[type=minecraft:ender_pearl,distance=..0.01]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:ender_pearl,limit=1] Motion"
+          ],
+          "expect": "\\[\\s*-?\\d[\\d.E-]*d,\\s*0\\.5d,\\s*-?\\d[\\d.E-]*d\\s*\\]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:ender_pearl] on origin if entity @s[type=minecraft:player]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 250
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:ender_pearl]"
+          ],
+          "expect": "Test failed|\"chat\": \\[\\]"
+        },
+        {
+          "state": "position.0",
+          "save": "x1"
+        },
+        {
+          "state": "position.2",
+          "save": "z1"
+        },
+        {
+          "expect_value": "abs($x1 - $x0) + abs($z1 - $z0) > 1"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h > 0"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "25 dirt around a player on the floor, a torch at the head, and what stood there stays",
+      "level": 3,
+      "covers": [
+        "dirt placed only in air cells: 3x3 at the block under the feet and the two layers above (centre column left open), and the 9-cell roof above the head; at most 33 dirt",
+        "a torch in the head-level centre cell when that cell is air and a torch can stand there",
+        "always true, even when nothing is placed"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s encase"
+          ],
+          "expect": "successfully flim-flammed with encase"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            -1,
+            -1,
+            1,
+            2,
+            1,
+            "minecraft:dirt",
+            "==23"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            -1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:wall_torch(?=[\\s\\S]*facing\\W+east)"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s encase"
+          ],
+          "expect": "successfully flim-flammed with encase"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            -1,
+            -1,
+            1,
+            2,
+            1,
+            "minecraft:dirt",
+            "==23"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a player on a lone pillar gets 33 dirt and the torch, and lives",
+      "level": 4,
+      "covers": [
+        "changes at most 34 blocks in a 3 by 3 by 4 box; breaks nothing",
+        "dirt placed only in air cells: 3x3 at the block under the feet and the two layers above (centre column left open), and the 9-cell roof above the head; at most 33 dirt"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            3,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "remove": [
+            -1,
+            -1,
+            -1
+          ]
+        },
+        {
+          "remove": [
+            -1,
+            -1,
+            0
+          ]
+        },
+        {
+          "remove": [
+            -1,
+            -1,
+            1
+          ]
+        },
+        {
+          "remove": [
+            0,
+            -1,
+            -1
+          ]
+        },
+        {
+          "remove": [
+            0,
+            -1,
+            1
+          ]
+        },
+        {
+          "remove": [
+            1,
+            -1,
+            -1
+          ]
+        },
+        {
+          "remove": [
+            1,
+            -1,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            -1,
+            1
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s encase"
+          ],
+          "expect": "successfully flim-flammed with encase"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            -1,
+            -1,
+            -1,
+            1,
+            2,
+            1,
+            "minecraft:dirt",
+            "==33"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            3,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:wall_torch"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 20"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "no torch where the head has a cobweb, and none between leaves",
+      "level": 3,
+      "covers": [
+        "a torch in the head-level centre cell when that cell is air and a torch can stand there"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:cobweb"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s encase"
+          ],
+          "expect": "successfully flim-flammed with encase"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            -1,
+            -1,
+            1,
+            2,
+            1,
+            "minecraft:dirt",
+            "==25"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:cobweb"
+          ]
+        },
+        {
+          "remove": [
+            -1,
+            0,
+            -1
+          ]
+        },
+        {
+          "remove": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            -1,
+            0,
+            1
+          ]
+        },
+        {
+          "remove": [
+            -1,
+            1,
+            -1
+          ]
+        },
+        {
+          "remove": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "remove": [
+            -1,
+            1,
+            1
+          ]
+        },
+        {
+          "remove": [
+            -1,
+            2,
+            -1
+          ]
+        },
+        {
+          "remove": [
+            -1,
+            2,
+            0
+          ]
+        },
+        {
+          "remove": [
+            -1,
+            2,
+            1
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "remove": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "remove": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "remove": [
+            0,
+            2,
+            -1
+          ]
+        },
+        {
+          "remove": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            2,
+            1
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            -1
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            -1
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "remove": [
+            1,
+            2,
+            -1
+          ]
+        },
+        {
+          "remove": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:oak_leaves[persistent=true]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:oak_leaves[persistent=true]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:oak_leaves[persistent=true]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:oak_leaves[persistent=true]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s encase"
+          ],
+          "expect": "successfully flim-flammed with encase"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            -1,
+            -1,
+            1,
+            2,
+            1,
+            "minecraft:dirt",
+            "==21"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "150 blocks up the player lands on a bowl of ice, from there under the build limit, and no third time",
+      "level": 4,
+      "covers": [
+        "the player is set to (x + 0.5, H + 1, z + 0.5); the centre cell stays air, so the player drops one block onto the ice",
+        "platform height H = min(block y of the feet + 150, build top - 6), build top from level_height: five ice blocks at (x, H-1, z), (x+1, H, z), (x-1, H, z), (x, H, z+1), (x, H, z-1); all five must be air or false",
+        "a player above build top - 6 is moved down to build top - 5; 5 blocks changed per trigger"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.1",
+          "save": "y0"
+        },
+        {
+          "state": "position.0",
+          "save": "x0"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s skyblock"
+          ],
+          "expect": "successfully flim-flammed with skyblock"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
+        },
+        {
+          "state": "position.0",
+          "save": "x1"
+        },
+        {
+          "expect_value": "$y1 - $y0 == 150"
+        },
+        {
+          "expect_value": "abs($x1 - $x0) < 0.01"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 20"
+        },
+        {
+          "expect_block": [
+            0,
+            149,
+            0,
+            "minecraft:ice(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            150,
+            0,
+            "minecraft:ice(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            150,
+            0,
+            "minecraft:ice(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            150,
+            1,
+            "minecraft:ice(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            150,
+            -1,
+            "minecraft:ice(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            150,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s skyblock"
+          ],
+          "expect": "successfully flim-flammed with skyblock"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "state": "position.1",
+          "save": "y2"
+        },
+        {
+          "expect_value": "$y2 == 314"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s skyblock"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run fill ~-1 ~-1 ~-1 ~1 ~ ~1 minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            149,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            150,
+            0
+          ]
+        },
+        {
+          "remove": [
+            -1,
+            150,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            150,
+            1
+          ]
+        },
+        {
+          "remove": [
+            0,
+            150,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a player over the limit is moved down to it",
+      "level": 4,
+      "covers": [
+        "a player above build top - 6 is moved down to build top - 5; 5 blocks changed per trigger"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "execute at @s run tp @s ~ 319 ~"
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s skyblock"
+          ],
+          "expect": "successfully flim-flammed with skyblock"
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "state": "position.1",
+          "save": "y"
+        },
+        {
+          "expect_value": "$y == 314"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run fill ~-1 ~-1 ~-1 ~1 ~ ~1 minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "one block in the way and nothing happens",
+      "level": 3,
+      "covers": [
+        "platform height H = min(block y of the feet + 150, build top - 6), build top from level_height: five ice blocks at (x, H-1, z), (x+1, H, z), (x-1, H, z), (x, H, z+1), (x, H, z-1); all five must be air or false"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            149,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s skyblock"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "remove": [
+            0,
+            149,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            150,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s skyblock"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "remove": [
+            1,
+            150,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            150,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s skyblock"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "remove": [
+            0,
+            150,
+            -1
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            149,
+            0,
+            "minecraft:air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            150,
+            0,
+            "minecraft:air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            150,
+            0,
+            "minecraft:air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            150,
+            1,
+            "minecraft:air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            150,
+            -1,
+            "minecraft:air(?![a-z_])"
+          ]
+        },
+        {
+          "state": "position.1",
+          "save": "y"
+        },
+        {
+          "expect_value": "$y == 100"
+        }
+      ]
+    },
+    {
+      "name": "no ice in the Nether nor in the End",
+      "level": 3,
+      "covers": [
+        "skipped (false) in the Nether and the End, the dimensions with no sky or hell-like (conductor's answer)"
+      ],
+      "steps": [
+        {
+          "command": "execute in minecraft:the_nether run tp @s 0 200 0"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s skyblock"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if dimension minecraft:the_nether"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "execute in minecraft:the_end run tp @s 0 150 0"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s skyblock"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if dimension minecraft:the_end"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "execute in minecraft:overworld run tp @s 0 200 0"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "128 times a sound is played, each of the twelve is heard, and none outside of them (one missing: 1 in 5700)",
+      "level": 4,
+      "covers": [
+        "one of 12 sounds, uniformly, sent to the player only at the player's position, volume 1.0, pitch 1.0: openblocks annoying.mosquito, annoying.alarmclock, annoying.vibrate, best.feature.ever.fart; game.tnt.primed, random.explode, random.break, mob.blaze.breathe, mob.endermen.stare, mob.ghast.charge, mob.zombiepig.zpigangry, mob.creeper.say",
+        "always true",
+        "sent to that one player's connection only (player sound hook player_play_sound)"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:marker",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker] at @s run summon minecraft:marker"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker] at @s run summon minecraft:marker"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker] at @s run summon minecraft:marker"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker] at @s run summon minecraft:marker"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker] at @s run summon minecraft:marker"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker] at @s run summon minecraft:marker"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker] at @s run summon minecraft:marker"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:marker]"
+          ],
+          "expect": "Count: 128(?![0-9])"
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a0",
+            "regex": "(?:openblocks:annoying\\.mosquito\\W+|(?![\\s\\S]*openblocks:annoying\\.mosquito\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a1",
+            "regex": "(?:openblocks:annoying\\.alarmclock\\W+|(?![\\s\\S]*openblocks:annoying\\.alarmclock\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a2",
+            "regex": "(?:openblocks:annoying\\.vibrate\\W+|(?![\\s\\S]*openblocks:annoying\\.vibrate\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a3",
+            "regex": "(?:openblocks:best\\.feature\\.ever\\.fart\\W+|(?![\\s\\S]*openblocks:best\\.feature\\.ever\\.fart\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a4",
+            "regex": "(?:minecraft:entity\\.tnt\\.primed\\W+|(?![\\s\\S]*minecraft:entity\\.tnt\\.primed\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a5",
+            "regex": "(?:minecraft:entity\\.generic\\.explode\\W+|(?![\\s\\S]*minecraft:entity\\.generic\\.explode\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a6",
+            "regex": "(?:minecraft:entity\\.item\\.break\\W+|(?![\\s\\S]*minecraft:entity\\.item\\.break\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a7",
+            "regex": "(?:minecraft:entity\\.blaze\\.ambient\\W+|(?![\\s\\S]*minecraft:entity\\.blaze\\.ambient\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a8",
+            "regex": "(?:minecraft:entity\\.enderman\\.stare\\W+|(?![\\s\\S]*minecraft:entity\\.enderman\\.stare\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a9",
+            "regex": "(?:minecraft:entity\\.ghast\\.warn\\W+|(?![\\s\\S]*minecraft:entity\\.ghast\\.warn\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a10",
+            "regex": "(?:minecraft:entity\\.zombified_piglin\\.angry\\W+|(?![\\s\\S]*minecraft:entity\\.zombified_piglin\\.angry\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a11",
+            "regex": "(?:minecraft:entity\\.creeper\\.hurt\\W+|(?![\\s\\S]*minecraft:entity\\.creeper\\.hurt\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker] run flimflam @p sound"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "(?:openblocks:annoying\\.mosquito\\W+|(?![\\s\\S]*openblocks:annoying\\.mosquito\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "(?:openblocks:annoying\\.alarmclock\\W+|(?![\\s\\S]*openblocks:annoying\\.alarmclock\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b2",
+            "regex": "(?:openblocks:annoying\\.vibrate\\W+|(?![\\s\\S]*openblocks:annoying\\.vibrate\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b3",
+            "regex": "(?:openblocks:best\\.feature\\.ever\\.fart\\W+|(?![\\s\\S]*openblocks:best\\.feature\\.ever\\.fart\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b4",
+            "regex": "(?:minecraft:entity\\.tnt\\.primed\\W+|(?![\\s\\S]*minecraft:entity\\.tnt\\.primed\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b5",
+            "regex": "(?:minecraft:entity\\.generic\\.explode\\W+|(?![\\s\\S]*minecraft:entity\\.generic\\.explode\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b6",
+            "regex": "(?:minecraft:entity\\.item\\.break\\W+|(?![\\s\\S]*minecraft:entity\\.item\\.break\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b7",
+            "regex": "(?:minecraft:entity\\.blaze\\.ambient\\W+|(?![\\s\\S]*minecraft:entity\\.blaze\\.ambient\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b8",
+            "regex": "(?:minecraft:entity\\.enderman\\.stare\\W+|(?![\\s\\S]*minecraft:entity\\.enderman\\.stare\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b9",
+            "regex": "(?:minecraft:entity\\.ghast\\.warn\\W+|(?![\\s\\S]*minecraft:entity\\.ghast\\.warn\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b10",
+            "regex": "(?:minecraft:entity\\.zombified_piglin\\.angry\\W+|(?![\\s\\S]*minecraft:entity\\.zombified_piglin\\.angry\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b11",
+            "regex": "(?:minecraft:entity\\.creeper\\.hurt\\W+|(?![\\s\\S]*minecraft:entity\\.creeper\\.hurt\\W)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$b0 - $a0 >= 1"
+        },
+        {
+          "expect_value": "$b1 - $a1 >= 1"
+        },
+        {
+          "expect_value": "$b2 - $a2 >= 1"
+        },
+        {
+          "expect_value": "$b3 - $a3 >= 1"
+        },
+        {
+          "expect_value": "$b4 - $a4 >= 1"
+        },
+        {
+          "expect_value": "$b5 - $a5 >= 1"
+        },
+        {
+          "expect_value": "$b6 - $a6 >= 1"
+        },
+        {
+          "expect_value": "$b7 - $a7 >= 1"
+        },
+        {
+          "expect_value": "$b8 - $a8 >= 1"
+        },
+        {
+          "expect_value": "$b9 - $a9 >= 1"
+        },
+        {
+          "expect_value": "$b10 - $a10 >= 1"
+        },
+        {
+          "expect_value": "$b11 - $a11 >= 1"
+        },
+        {
+          "expect_value": "$b0 - $a0 + $b1 - $a1 + $b2 - $a2 + $b3 - $a3 + $b4 - $a4 + $b5 - $a5 + $b6 - $a6 + $b7 - $a7 + $b8 - $a8 + $b9 - $a9 + $b10 - $a10 + $b11 - $a11 == 128"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker]"
+        }
+      ]
+    },
+    {
+      "name": "two different effects of six, each in its range of strength and time, in 20 goes all six (one missing: 1 in 550)",
+      "level": 3,
+      "covers": [
+        "two distinct effects from six: blindness (amplifier 1, 300-1200 ticks), nausea (amplifier 1, 300-1200), mining fatigue (amplifier 50-100, 300-1200), jump boost (amplifier 30-50, 100-300), speed (amplifier 50-100, 100-300), slowness (amplifier 4-7, 100-300)",
+        "each duration and amplifier chosen uniformly in its range; always true"
+      ],
+      "steps": [
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e set value []"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "command": "data modify storage openblocks:pranks e append from entity @s active_effects"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get storage openblocks:pranks e"
+          ],
+          "expect": "contents: \\[\\s*(?:\\[\\s*\\{(?:(?=[^{}]*minecraft:blindness\\W)(?=[^{}]*amplifier\\W+1b)(?=[^{}]*duration\\W+(?:29[4-9]|[3-9][0-9][0-9]|1[01][0-9][0-9]|1200)(?![0-9]))|(?=[^{}]*minecraft:nausea\\W)(?=[^{}]*amplifier\\W+1b)(?=[^{}]*duration\\W+(?:29[4-9]|[3-9][0-9][0-9]|1[01][0-9][0-9]|1200)(?![0-9]))|(?=[^{}]*minecraft:mining_fatigue\\W)(?=[^{}]*amplifier\\W+(?:[5-9][0-9]|100)b)(?=[^{}]*duration\\W+(?:29[4-9]|[3-9][0-9][0-9]|1[01][0-9][0-9]|1200)(?![0-9]))|(?=[^{}]*minecraft:jump_boost\\W)(?=[^{}]*amplifier\\W+(?:[34][0-9]|50)b)(?=[^{}]*duration\\W+(?:9[4-9]|[12][0-9][0-9]|300)(?![0-9]))|(?=[^{}]*minecraft:speed\\W)(?=[^{}]*amplifier\\W+(?:[5-9][0-9]|100)b)(?=[^{}]*duration\\W+(?:9[4-9]|[12][0-9][0-9]|300)(?![0-9]))|(?=[^{}]*minecraft:slowness\\W)(?=[^{}]*amplifier\\W+[4-7]b)(?=[^{}]*duration\\W+(?:9[4-9]|[12][0-9][0-9]|300)(?![0-9])))[^{}]*\\},\\s*\\{(?:(?=[^{}]*minecraft:blindness\\W)(?=[^{}]*amplifier\\W+1b)(?=[^{}]*duration\\W+(?:29[4-9]|[3-9][0-9][0-9]|1[01][0-9][0-9]|1200)(?![0-9]))|(?=[^{}]*minecraft:nausea\\W)(?=[^{}]*amplifier\\W+1b)(?=[^{}]*duration\\W+(?:29[4-9]|[3-9][0-9][0-9]|1[01][0-9][0-9]|1200)(?![0-9]))|(?=[^{}]*minecraft:mining_fatigue\\W)(?=[^{}]*amplifier\\W+(?:[5-9][0-9]|100)b)(?=[^{}]*duration\\W+(?:29[4-9]|[3-9][0-9][0-9]|1[01][0-9][0-9]|1200)(?![0-9]))|(?=[^{}]*minecraft:jump_boost\\W)(?=[^{}]*amplifier\\W+(?:[34][0-9]|50)b)(?=[^{}]*duration\\W+(?:9[4-9]|[12][0-9][0-9]|300)(?![0-9]))|(?=[^{}]*minecraft:speed\\W)(?=[^{}]*amplifier\\W+(?:[5-9][0-9]|100)b)(?=[^{}]*duration\\W+(?:9[4-9]|[12][0-9][0-9]|300)(?![0-9]))|(?=[^{}]*minecraft:slowness\\W)(?=[^{}]*amplifier\\W+[4-7]b)(?=[^{}]*duration\\W+(?:9[4-9]|[12][0-9][0-9]|300)(?![0-9])))[^{}]*\\}\\s*\\](?:,\\s*)?){20}\\s*\\]"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get storage openblocks:pranks e"
+          ],
+          "expect": "^(?=[\\s\\S]*minecraft:blindness\\W)(?=[\\s\\S]*minecraft:nausea\\W)(?=[\\s\\S]*minecraft:mining_fatigue\\W)(?=[\\s\\S]*minecraft:jump_boost\\W)(?=[\\s\\S]*minecraft:speed\\W)(?=[\\s\\S]*minecraft:slowness\\W)"
+        },
+        {
+          "command": "data remove storage openblocks:pranks e"
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "the effects come on top of the player's own",
+      "level": 4,
+      "covers": [
+        "effects are added on top of the player's own (the stacking rule is vanilla's, not checked)"
+      ],
+      "steps": [
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:luck 1000 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s effect"
+          ],
+          "expect": "successfully flim-flammed with effect"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "^(?=[\\s\\S]*minecraft:luck)(?:[\\s\\S]*?duration){3}(?![\\s\\S]*duration)"
+        },
+        {
+          "command": "effect clear @s"
+        }
+      ]
+    },
+    {
+      "name": "of 40 chickens some 12 vanish for ten minutes (3 to 23: outside 1 in 1500), one 22 blocks up does not",
+      "level": 3,
+      "covers": [
+        "every non-player mob within 20 blocks on each side: 30% chance of invisibility for 12000 ticks (10 minutes) at amplifier 1"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s invisible-mobs"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -2,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -2,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -1,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -1,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -1,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            1,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            2,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            2,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -2,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -2,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -1,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -1,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -1,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            1,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            2,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            2,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            0,
+            24,
+            0
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s invisible-mobs"
+          ],
+          "expect": "successfully flim-flammed with invisible-mobs"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:chicken,nbt={active_effects:[{id:\"minecraft:invisibility\",amplifier:1b}]}]"
+          ],
+          "expect": "Count: ([3-9]|1[0-9]|2[0-3])(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:chicken,limit=1,nbt={active_effects:[{id:\"minecraft:invisibility\",amplifier:1b}]}] active_effects[0].duration"
+          ],
+          "expect": "12000(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~ ~24 ~ if entity @e[type=minecraft:chicken,distance=..2,nbt={active_effects:[{id:\"minecraft:invisibility\",amplifier:1b}]}]"
+          ],
+          "expect": "Test failed|\"chat\": \\[\\]"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        }
+      ]
+    },
+    {
+      "name": "one mob near is enough, whether it vanishes or not (always it did: 1 in 22000; never: 1 in 20)",
+      "level": 3,
+      "covers": [
+        "returns true when any mob is near, even when none rolled the effect; false when none is near"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s invisible-mobs"
+          ],
+          "expect": "Flim-flamming failed!"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data modify storage openblocks:pranks v set value []"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s invisible-mobs"
+          ],
+          "expect": "successfully flim-flammed with invisible-mobs"
+        },
+        {
+          "command": "execute as @e[type=minecraft:chicken] if data entity @s active_effects[0] run data modify storage openblocks:pranks v append value 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:chicken] run effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s invisible-mobs"
+          ],
+          "expect": "successfully flim-flammed with invisible-mobs"
+        },
+        {
+          "command": "execute as @e[type=minecraft:chicken] if data entity @s active_effects[0] run data modify storage openblocks:pranks v append value 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:chicken] run effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s invisible-mobs"
+          ],
+          "expect": "successfully flim-flammed with invisible-mobs"
+        },
+        {
+          "command": "execute as @e[type=minecraft:chicken] if data entity @s active_effects[0] run data modify storage openblocks:pranks v append value 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:chicken] run effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s invisible-mobs"
+          ],
+          "expect": "successfully flim-flammed with invisible-mobs"
+        },
+        {
+          "command": "execute as @e[type=minecraft:chicken] if data entity @s active_effects[0] run data modify storage openblocks:pranks v append value 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:chicken] run effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s invisible-mobs"
+          ],
+          "expect": "successfully flim-flammed with invisible-mobs"
+        },
+        {
+          "command": "execute as @e[type=minecraft:chicken] if data entity @s active_effects[0] run data modify storage openblocks:pranks v append value 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:chicken] run effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s invisible-mobs"
+          ],
+          "expect": "successfully flim-flammed with invisible-mobs"
+        },
+        {
+          "command": "execute as @e[type=minecraft:chicken] if data entity @s active_effects[0] run data modify storage openblocks:pranks v append value 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:chicken] run effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s invisible-mobs"
+          ],
+          "expect": "successfully flim-flammed with invisible-mobs"
+        },
+        {
+          "command": "execute as @e[type=minecraft:chicken] if data entity @s active_effects[0] run data modify storage openblocks:pranks v append value 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:chicken] run effect clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s invisible-mobs"
+          ],
+          "expect": "successfully flim-flammed with invisible-mobs"
+        },
+        {
+          "command": "execute as @e[type=minecraft:chicken] if data entity @s active_effects[0] run data modify storage openblocks:pranks v append value 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get storage openblocks:pranks v"
+          ],
+          "expect": "^(?!(?:[^1]*1){8})"
+        },
+        {
+          "command": "data remove storage openblocks:pranks v"
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        }
+      ]
+    },
+    {
+      "name": "very bad luck plays epic-lore by itself and gets 10 back for each (none in 1900 ticks: 1 in 4000)",
+      "level": 1,
+      "covers": [
+        "cost -10 (luck +10), weight 100, applies at luck <= -10, safe"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "epic-lore"
+            ],
+            "tomfoolery.reverseBlacklist": true
+          }
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "command": "luck @s -1000000"
+        },
+        {
+          "wait": 1900
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "save": {
+            "name": "l",
+            "regex": "luck: (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$l + 1000000 >= 10"
+        },
+        {
+          "expect_value": "$l + 1000000 <= 70"
+        },
+        {
+          "expect_value": "($l + 1000000) % 10 == 0"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "settings": null
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect clear @s"
+        }
+      ]
+    },
+    {
+      "name": "very bad luck plays living-rename by itself and gets 10 back for each (none in 1900 ticks: 1 in 4000)",
+      "level": 1,
+      "covers": [
+        "cost -10 (luck +10), weight 100, applies at luck <= -10, safe"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "living-rename"
+            ],
+            "tomfoolery.reverseBlacklist": true
+          }
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "command": "luck @s -1000000"
+        },
+        {
+          "wait": 1900
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "save": {
+            "name": "l",
+            "regex": "luck: (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$l + 1000000 >= 10"
+        },
+        {
+          "expect_value": "$l + 1000000 <= 70"
+        },
+        {
+          "expect_value": "($l + 1000000) % 10 == 0"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "settings": null
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "kill @e[type=!player]"
+        }
+      ]
+    },
+    {
+      "name": "very bad luck plays squid by itself and gets 75 back for each (none in 1900 ticks: 1 in 4000)",
+      "level": 1,
+      "covers": [
+        "cost -75 (luck +75), weight 50, applies at luck <= -75, safe"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "squid"
+            ],
+            "tomfoolery.reverseBlacklist": true
+          }
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "command": "luck @s -1000000"
+        },
+        {
+          "wait": 1900
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "save": {
+            "name": "l",
+            "regex": "luck: (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$l + 1000000 >= 75"
+        },
+        {
+          "expect_value": "$l + 1000000 <= 525"
+        },
+        {
+          "expect_value": "($l + 1000000) % 75 == 0"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "settings": null
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect clear @s"
+        }
+      ]
+    },
+    {
+      "name": "very bad luck plays sheep-dye by itself and gets 5 back for each (none in 1900 ticks: 1 in 4000)",
+      "level": 1,
+      "covers": [
+        "cost -5 (luck +5), weight 50, applies at luck <= -5, safe"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "sheep-dye"
+            ],
+            "tomfoolery.reverseBlacklist": true
+          }
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "command": "luck @s -1000000"
+        },
+        {
+          "wait": 1900
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "save": {
+            "name": "l",
+            "regex": "luck: (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$l + 1000000 >= 5"
+        },
+        {
+          "expect_value": "$l + 1000000 <= 35"
+        },
+        {
+          "expect_value": "($l + 1000000) % 5 == 0"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "settings": null
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "kill @e[type=!player]"
+        }
+      ]
+    },
+    {
+      "name": "very bad luck plays invisible-mobs by itself and gets 25 back for each (none in 1900 ticks: 1 in 4000)",
+      "level": 1,
+      "covers": [
+        "cost -25 (luck +25), weight 10, applies at luck <= -25, safe"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "invisible-mobs"
+            ],
+            "tomfoolery.reverseBlacklist": true
+          }
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "command": "luck @s -1000000"
+        },
+        {
+          "wait": 1900
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "save": {
+            "name": "l",
+            "regex": "luck: (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$l + 1000000 >= 25"
+        },
+        {
+          "expect_value": "$l + 1000000 <= 175"
+        },
+        {
+          "expect_value": "($l + 1000000) % 25 == 0"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "settings": null
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "kill @e[type=!player]"
+        }
+      ]
+    },
+    {
+      "name": "very bad luck plays sound by itself and gets 5 back for each (none in 1900 ticks: 1 in 4000)",
+      "level": 1,
+      "covers": [
+        "cost -5 (luck +5), weight 150, applies at luck <= -5, safe, silent (no chat line)"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "sound"
+            ],
+            "tomfoolery.reverseBlacklist": true
+          }
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "command": "luck @s -1000000"
+        },
+        {
+          "wait": 1900
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "save": {
+            "name": "l",
+            "regex": "luck: (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$l + 1000000 >= 5"
+        },
+        {
+          "expect_value": "$l + 1000000 <= 35"
+        },
+        {
+          "expect_value": "($l + 1000000) % 5 == 0"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "settings": null
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect clear @s"
+        }
+      ]
+    },
+    {
+      "name": "very bad luck plays snowballs by itself and gets 50 back for each (none in 1900 ticks: 1 in 4000)",
+      "level": 1,
+      "covers": [
+        "cost -50 (luck +50), weight 50, applies at luck <= -50, not safe"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "snowballs"
+            ],
+            "tomfoolery.reverseBlacklist": true
+          }
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "command": "luck @s -1000000"
+        },
+        {
+          "wait": 1900
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "save": {
+            "name": "l",
+            "regex": "luck: (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$l + 1000000 >= 50"
+        },
+        {
+          "expect_value": "$l + 1000000 <= 350"
+        },
+        {
+          "expect_value": "($l + 1000000) % 50 == 0"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "settings": null
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect clear @s"
+        }
+      ]
+    },
+    {
+      "name": "very bad luck plays teleport by itself and gets 100 back for each (none in 1900 ticks: 1 in 4000)",
+      "level": 1,
+      "covers": [
+        "cost -100 (luck +100), weight 30, applies at luck <= -100, not safe"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "teleport"
+            ],
+            "tomfoolery.reverseBlacklist": true
+          }
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "command": "luck @s -1000000"
+        },
+        {
+          "wait": 1900
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "save": {
+            "name": "l",
+            "regex": "luck: (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$l + 1000000 >= 100"
+        },
+        {
+          "expect_value": "$l + 1000000 <= 700"
+        },
+        {
+          "expect_value": "($l + 1000000) % 100 == 0"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "settings": null
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect clear @s"
+        }
+      ]
+    },
+    {
+      "name": "very bad luck plays mount by itself and gets 150 back for each (none in 1900 ticks: 1 in 4000)",
+      "level": 1,
+      "covers": [
+        "cost -150 (luck +150), weight 25, applies at luck <= -150, not safe"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "mount"
+            ],
+            "tomfoolery.reverseBlacklist": true
+          }
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            1,
+            0,
+            2
+          ],
+          "nbt": "{attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
+        },
+        {
+          "command": "luck @s -1000000"
+        },
+        {
+          "wait": 1900
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "save": {
+            "name": "l",
+            "regex": "luck: (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$l + 1000000 >= 150"
+        },
+        {
+          "expect_value": "$l + 1000000 <= 1050"
+        },
+        {
+          "expect_value": "($l + 1000000) % 150 == 0"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "settings": null
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "kill @e[type=!player]"
+        }
+      ]
+    },
+    {
+      "name": "very bad luck plays encase by itself and gets 50 back for each (none in 1900 ticks: 1 in 4000)",
+      "level": 1,
+      "covers": [
+        "cost -50 (luck +50), weight 50, applies only at luck <= -300, not safe"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "encase"
+            ],
+            "tomfoolery.reverseBlacklist": true
+          }
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "command": "luck @s -1000000"
+        },
+        {
+          "wait": 1900
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "save": {
+            "name": "l",
+            "regex": "luck: (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$l + 1000000 >= 50"
+        },
+        {
+          "expect_value": "$l + 1000000 <= 350"
+        },
+        {
+          "expect_value": "($l + 1000000) % 50 == 0"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "settings": null
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect clear @s"
+        }
+      ]
+    },
+    {
+      "name": "very bad luck plays creepers by itself and gets 60 back for each (none in 1900 ticks: 1 in 4000)",
+      "level": 1,
+      "covers": [
+        "cost -60 (luck +60), weight 50, applies at luck <= -60, not safe"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "creepers"
+            ],
+            "tomfoolery.reverseBlacklist": true
+          }
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "command": "luck @s -1000000"
+        },
+        {
+          "wait": 1900
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "save": {
+            "name": "l",
+            "regex": "luck: (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$l + 1000000 >= 60"
+        },
+        {
+          "expect_value": "$l + 1000000 <= 420"
+        },
+        {
+          "expect_value": "($l + 1000000) % 60 == 0"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "settings": null
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect clear @s"
+        }
+      ]
+    },
+    {
+      "name": "very bad luck plays effect by itself and gets 75 back for each (none in 1900 ticks: 1 in 4000)",
+      "level": 1,
+      "covers": [
+        "cost -75 (luck +75), weight 75, applies at luck <= -75, not safe"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "effect"
+            ],
+            "tomfoolery.reverseBlacklist": true
+          }
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "command": "luck @s -1000000"
+        },
+        {
+          "wait": 1900
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "save": {
+            "name": "l",
+            "regex": "luck: (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$l + 1000000 >= 75"
+        },
+        {
+          "expect_value": "$l + 1000000 <= 525"
+        },
+        {
+          "expect_value": "($l + 1000000) % 75 == 0"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "settings": null
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect clear @s"
+        }
+      ]
+    },
+    {
+      "name": "very bad luck plays skyblock by itself and gets 100 back for each (none in 1900 ticks: 1 in 4000)",
+      "level": 1,
+      "covers": [
+        "cost -100 (luck +100), weight 150, applies only at luck <= -400, not safe"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "settings": {
+            "tomfoolery.flimFlamBlacklist": [
+              "skyblock"
+            ],
+            "tomfoolery.reverseBlacklist": true
+          }
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "command": "luck @s -1000000"
+        },
+        {
+          "wait": 1900
+        },
+        {
+          "ctl": [
+            "command",
+            "luck @s"
+          ],
+          "save": {
+            "name": "l",
+            "regex": "luck: (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$l + 1000000 >= 100"
+        },
+        {
+          "expect_value": "$l + 1000000 <= 700"
+        },
+        {
+          "expect_value": "($l + 1000000) % 100 == 0"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s 2147483647"
+        },
+        {
+          "command": "luck @s -2147483647"
+        },
+        {
+          "settings": null
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect clear @s"
+        }
+      ]
+    },
+    {
+      "name": "drawn: the squid is seen on the head from behind, goes along at a walk, and is over the eyes",
+      "level": 3,
+      "covers": [
+        "a squid is spawned at the player's feet, named from six names, and rides the player; refused while the player's rider lives"
+      ],
+      "area": [
+        6,
+        12
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "photo": "pr_sq0"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s squid"
+          ],
+          "expect": "successfully flim-flammed with squid"
+        },
+        {
+          "command": "data merge entity @e[type=minecraft:squid,limit=1] {Invulnerable:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "pr_sq1",
+            "diff_from": "pr_sq0",
+            "region": [
+              0.35,
+              0.1,
+              0.65,
+              0.6
+            ],
+            "min_changed": 200
+          }
+        },
+        {
+          "key": "w",
+          "action": "down"
+        },
+        {
+          "wait": 6
+        },
+        {
+          "photo": "pr_sq_walk"
+        },
+        {
+          "key": "w",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~ ~1.8 ~ if entity @e[type=minecraft:squid,distance=..0.4]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "photo": "pr_sq_after"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "pr_sq_front"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "pr_sq_up"
+        },
+        {
+          "command": "kill @e[type=minecraft:squid]"
+        },
+        {
+          "wait": 25
+        }
+      ]
+    },
+    {
+      "name": "drawn: the player rides a cow, sees it, and gets off with sneak",
+      "level": 3,
+      "covers": [
+        "within 40 blocks on each side, creatures (EntityCreature) except creepers and squids; one at random; the player rides it"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "look": [
+            0,
+            40
+          ]
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "pr_mo0"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s mount"
+          ],
+          "expect": "successfully flim-flammed with mount"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "pr_mo1",
+            "diff_from": "pr_mo0",
+            "region": [
+              0.2,
+              0.3,
+              0.8,
+              0.8
+            ],
+            "min_changed": 200
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @s on vehicle if entity @s[type=minecraft:cow]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "photo": "pr_mo_back"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @s RootVehicle"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "kill @e[type=!player]"
+        },
+        {
+          "wait": 25
+        }
+      ]
+    },
+    {
+      "name": "drawn: the tooltip tells of a history, shows it with Alt, always at 2, never at 0, and not beside a real lore",
+      "level": 4,
+      "covers": [
+        "tooltip: sillyLoreDisplay 0 hidden, 1 shown while Alt is held (key codes 56 or 184), 2 always; a hidden line otherwise"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "item replace entity @s inventory.4 with minecraft:diamond_pickaxe"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "photo": "pr_t_none"
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s inventory.4 with minecraft:diamond_pickaxe[custom_data={SillyLore:[\"Cursed Pickaxe Of Bleeding,\",\"forged from two spoons.\"]}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_photo": {
+            "name": "pr_t_hint",
+            "diff_from": "pr_t_none",
+            "region": [
+              0.3,
+              0.3,
+              0.95,
+              0.75
+            ],
+            "min_changed": 200
+          }
+        },
+        {
+          "key": "key.keyboard.left.alt",
+          "action": "down"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "pr_t_alt",
+            "diff_from": "pr_t_hint",
+            "region": [
+              0.3,
+              0.3,
+              0.95,
+              0.75
+            ],
+            "min_changed": 200
+          }
+        },
+        {
+          "key": "key.keyboard.left.alt",
+          "action": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "pr_t_hint2",
+            "same_as": "pr_t_hint",
+            "region": [
+              0.3,
+              0.3,
+              0.95,
+              0.75
+            ]
+          }
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "settings": {
+            "tomfoolery.sillyLoreDisplay": 2
+          }
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_photo": {
+            "name": "pr_t_two",
+            "diff_from": "pr_t_hint",
+            "region": [
+              0.3,
+              0.3,
+              0.95,
+              0.75
+            ],
+            "min_changed": 200
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "pr_t_two2",
+            "same_as": "pr_t_alt",
+            "region": [
+              0.3,
+              0.3,
+              0.95,
+              0.75
+            ]
+          }
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "settings": {
+            "tomfoolery.sillyLoreDisplay": 0
+          }
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_photo": {
+            "name": "pr_t_zero",
+            "same_as": "pr_t_none",
+            "region": [
+              0.3,
+              0.3,
+              0.95,
+              0.75
+            ]
+          }
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "settings": {
+            "tomfoolery.sillyLoreDisplay": 2
+          }
+        },
+        {
+          "command": "item replace entity @s inventory.4 with minecraft:diamond_pickaxe[custom_data={SillyLore:[\"Cursed Pickaxe Of Bleeding,\",\"forged from two spoons.\"]},lore=[\"A real one\"]]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_photo": {
+            "name": "pr_t_real",
+            "diff_from": "pr_t_two",
+            "region": [
+              0.3,
+              0.3,
+              0.95,
+              0.75
+            ],
+            "min_changed": 200
+          }
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "settings": null
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        }
+      ]
+    },
+    {
+      "name": "drawn: the dirt box from inside with its torch, and from outside",
+      "level": 3,
+      "covers": [
+        "dirt placed only in air cells: 3x3 at the block under the feet and the two layers above (centre column left open), and the 9-cell roof above the head; at most 33 dirt",
+        "a torch in the head-level centre cell when that cell is air and a torch can stand there"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            20
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "pr_en0"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s encase"
+          ],
+          "expect": "successfully flim-flammed with encase"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "pr_en1",
+            "diff_from": "pr_en0",
+            "region": [
+              0.1,
+              0.1,
+              0.9,
+              0.7
+            ],
+            "min_changed": 200
+          }
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "pr_en_torch"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "tp @s ~ ~2 ~-3"
+        },
+        {
+          "look": [
+            0,
+            25
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "pr_en_out"
+        }
+      ]
+    },
+    {
+      "name": "drawn: the bowl of ice high up",
+      "level": 3,
+      "covers": [
+        "platform height H = min(block y of the feet + 150, build top - 6), build top from level_height: five ice blocks at (x, H-1, z), (x+1, H, z), (x-1, H, z), (x, H, z+1), (x, H, z-1); all five must be air or false"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            40
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "pr_ice0"
+        },
+        {
+          "ctl": [
+            "command",
+            "flimflam @s skyblock"
+          ],
+          "expect": "successfully flim-flammed with skyblock"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "pr_ice1",
+            "diff_from": "pr_ice0",
+            "region": [
+              0.1,
+              0.3,
+              0.9,
+              0.8
+            ],
+            "min_changed": 200
+          }
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "photo": "pr_ice_back"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            149,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            150,
+            0
+          ]
+        },
+        {
+          "remove": [
+            -1,
+            150,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            150,
+            1
+          ]
+        },
+        {
+          "remove": [
+            0,
+            150,
+            -1
+          ]
+        }
+      ]
     }
   ]
 }

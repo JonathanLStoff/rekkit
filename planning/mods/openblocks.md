@@ -1648,7 +1648,7 @@ Prank table (key, class, cost, weight, applies at luck at or below, safe, silent
 
 ### Prank: squid (SquidFilmFlam)
 - Returns false when the player is riding a living entity.
-- Otherwise a squid is spawned at the player's x, feet y, z, given one name at random from six: "Fancy Hat", "Hello there!", "Look at my hat!", "My hat is amazing!", "Ceci n'est pas une pipe", "???", and the player is made to ride it.
+- Otherwise a squid is spawned at the player's x, feet y, z, given one name at random from six: "Fancy Hat", "Hello there!", "Look at my hat!", "My hat is amazing!", "Ceci n'est pas une pipe", "???", and it is made to ride the player (`squid.func_70078_a(target)`). Refused while the player has a living rider.
 - One squid per trigger. Whether it is removed later is not checked.
 
 ### Prank: sheep-dye (SheepDyeFlimFlam)

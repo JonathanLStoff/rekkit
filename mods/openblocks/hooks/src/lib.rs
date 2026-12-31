@@ -344,6 +344,7 @@ impl mod_api::Hooks for OpenBlocks {
         enchant::last_stand::server_stopped();
         enchant::luck::server_stopped();
         enchant::pranks::items::server_stopped();
+        enchant::pranks::mobs::server_stopped();
         simple::later::stopped();
         gadgets::cursor::stopped();
         imaginary::targeting::server_stopped();
@@ -379,7 +380,20 @@ impl mod_api::Hooks for OpenBlocks {
             luggage::screen::level_tick(host, event.level);
             machines::sprinkler::level_tick(host, event.level);
             crane::magnet::level_tick(host, event.level);
+            enchant::pranks::mobs::level_tick(host, event.level);
         }
+    }
+
+    fn player_start_tracking(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerStartTrackingEvent<'_>,
+    ) {
+        enchant::pranks::mobs::player_start_tracking(host, event);
+    }
+
+    fn item_tooltip(&self, host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>) {
+        enchant::pranks::names::item_tooltip(host, event);
     }
 
     fn player_tick_post(&self, host: HostSide, event: &mut PlayerTickPostEvent) {
