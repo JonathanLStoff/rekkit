@@ -1,6 +1,3 @@
-//! The enderman's pearl (`EndermanBehavior`).
-
-/// How the pearl flies, for two random numbers from a normal distribution.
 pub fn pearl([x, z]: [f64; 2]) -> [f64; 3] {
     [x, 1.0, z]
 }

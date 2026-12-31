@@ -1,7 +1,3 @@
-//! The cursor in the world. A click in the air reaches the stored block as the player's own click
-//! on it: the server allows one ([`ALLOWED`]), and the client then sends it. So the block's use has
-//! a real player, whom it can show its screen.
-
 use std::collections::{HashMap, HashSet};
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -14,10 +10,8 @@ use rekkit_hooks::game::Game;
 const CURSOR: &str = "openblocks:cursor";
 const CUSTOM_DATA: &str = "minecraft:custom_data";
 const AIR: [&str; 3] = ["minecraft:air", "minecraft:cave_air", "minecraft:void_air"];
-/// The reach the engine adds for a screen that is open already.
 const OPEN_SCREEN: f64 = 4.0;
 
-/// The block a cursor stores.
 #[derive(Clone, Debug, PartialEq)]
 struct Link {
     dimension: String,
@@ -30,11 +24,8 @@ struct Click {
     offhand: bool,
 }
 
-/// Server: the one click from afar each player may make now.
 static ALLOWED: LazyLock<Mutex<HashMap<u128, [i32; 3]>>> = LazyLock::new(Mutex::default);
-/// Server: who holds a cursor, whose screens stay open at any distance.
 static HOLDERS: LazyLock<Mutex<HashSet<u128>>> = LazyLock::new(Mutex::default);
-/// Client: the clicks to send once the server has heard of the one in the air.
 static CLICKS: Mutex<Vec<Click>> = Mutex::new(Vec::new());
 
 fn lock<T>(of: &'static Mutex<T>) -> MutexGuard<'static, T> {
@@ -72,7 +63,6 @@ impl ItemPart for Cursor {
                 }
             }
         }
-        // The original's click moves no hand.
         Some(InteractionResult::Consume)
     }
 }
@@ -111,7 +101,6 @@ fn custom_data(stack: &ItemStack) -> Option<Compound> {
     }
 }
 
-/// None without a stored block, also when the data is not a cursor's.
 fn link(stack: &ItemStack) -> Option<Link> {
     let data = custom_data(stack)?;
     let int = |key: &str| match data.get(&key.into()) {
@@ -128,7 +117,6 @@ fn link(stack: &ItemStack) -> Option<Link> {
     })
 }
 
-/// The stored block and how far it is, when the player is in its dimension and near enough.
 fn aimed(host: &dyn Host, player: PlayerRef, stack: &ItemStack) -> Option<(Link, f64)> {
     let link = link(stack)?;
     if player.level(host)?.dimension().id(host)? != link.dimension {
@@ -138,7 +126,6 @@ fn aimed(host: &dyn Host, player: PlayerRef, stack: &ItemStack) -> Option<(Link,
     in_reach(far, settings().cursor.cursor_max_distance).then_some((link, far))
 }
 
-/// What the click costs this player: None when they cannot pay it.
 fn price(host: &dyn Host, player: PlayerRef, far: f64) -> Option<i32> {
     if player.is_creative(host)? {
         return Some(0);
@@ -179,8 +166,6 @@ pub fn block_interaction_range(event: &mut BlockInteractionRangeEvent) {
     }
 }
 
-/// The click from afar has come. The block is used whether or not the player sneaks, and the
-/// cursor stores nothing.
 pub fn right_click_block(host: HostSide, event: &mut RightClickBlockEvent<'_>) {
     let HostSide::Server(host) = host else {
         return;
@@ -231,7 +216,6 @@ pub fn player_tick_pre(host: &HostSide, player: PlayerRef) {
     }
 }
 
-/// Nothing carries over into the next world.
 pub fn stopped() {
     lock(&ALLOWED).clear();
     lock(&HOLDERS).clear();

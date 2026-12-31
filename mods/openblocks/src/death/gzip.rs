@@ -1,16 +1,11 @@
-//! The gzip wrapping of the files of the store: NBT editors expect it, and one that saved a file
-//! again has compressed it. What is written here is wrapped only, not made smaller.
-
 const MAGIC: [u8; 3] = [0x1F, 0x8B, 8];
 const CHECKSUM: u8 = 2;
 const EXTRA: u8 = 4;
 const NAME: u8 = 8;
 const COMMENT: u8 = 16;
 
-/// The most a block that is not compressed holds.
 const BLOCK: usize = 0xFFFF;
 
-/// The order in which a block gives the lengths of the codes of its lengths.
 const ORDER: [usize; 19] = [
     16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15,
 ];
@@ -18,7 +13,6 @@ const ORDER: [usize; 19] = [
 pub fn pack(data: &[u8]) -> Vec<u8> {
     let mut packed = Vec::with_capacity(data.len() + 32);
     packed.extend(MAGIC);
-    // No flags, no time, no system.
     packed.extend([0, 0, 0, 0, 0, 0, 255]);
     let mut left = data;
     loop {
@@ -38,7 +32,6 @@ pub fn pack(data: &[u8]) -> Vec<u8> {
     packed
 }
 
-/// None if it is damaged or holds more than `most` bytes.
 pub fn unpack(packed: &[u8], most: usize) -> Option<Vec<u8>> {
     let mut bits = Bits::new(body(packed)?);
     let mut data = Vec::new();
@@ -63,7 +56,6 @@ pub fn unpack(packed: &[u8], most: usize) -> Option<Vec<u8>> {
     whole.then_some(data)
 }
 
-/// What follows the header.
 fn body(packed: &[u8]) -> Option<&[u8]> {
     let rest = packed.strip_prefix(&MAGIC)?;
     let flags = *rest.first()?;
@@ -94,7 +86,6 @@ fn checksum(data: &[u8]) -> u32 {
 
 struct Bits<'a> {
     data: &'a [u8],
-    /// In bits, the lowest of each byte first.
     at: usize,
 }
 
@@ -113,12 +104,10 @@ impl<'a> Bits<'a> {
         Some(value)
     }
 
-    /// From the next whole byte on.
     fn rest(&self) -> &'a [u8] {
         self.data.get(self.at.div_ceil(8)..).unwrap_or_default()
     }
 
-    /// A block that is not compressed.
     fn copy(&mut self, data: &mut Vec<u8>, most: usize) -> Option<()> {
         let rest = self.rest();
         let length = u16::from_le_bytes([*rest.first()?, *rest.get(1)?]);
@@ -133,7 +122,6 @@ impl<'a> Bits<'a> {
     }
 }
 
-/// A Huffman code: how many symbols have a code of each length, and the symbols by their codes.
 struct Code {
     counts: [usize; 16],
     symbols: Vec<usize>,
@@ -155,7 +143,6 @@ impl Code {
         Some(Self { counts, symbols })
     }
 
-    /// The codes of lengths and distances that need not be sent.
     fn plain() -> [Self; 2] {
         let mut lengths = [8; 288];
         lengths[144..256].fill(9);
@@ -184,7 +171,6 @@ impl Code {
     }
 }
 
-/// The codes a block brings with it.
 fn codes(bits: &mut Bits) -> Option<[Code; 2]> {
     let literals = bits.take(5)? + 257;
     let distances = bits.take(5)? + 1;
@@ -241,7 +227,6 @@ fn inflate(bits: &mut Bits, codes: &[Code; 2], data: &mut Vec<u8>, most: usize) 
         if data.len() + length > most {
             return None;
         }
-        // It may reach into what it writes.
         for index in from..from + length {
             data.push(data[index]);
         }
@@ -267,7 +252,6 @@ mod tests {
         assert_eq!(checksum(b"123456789"), 0xCBF4_3926);
     }
 
-    /// `gzip.compress(b"grave grave grave grave", mtime=0)` of Python.
     #[test]
     fn a_short_file_of_another_program_is_read() {
         let packed = [
@@ -278,7 +262,6 @@ mod tests {
         assert_eq!(data.as_deref(), Some(&b"grave grave grave grave"[..]));
     }
 
-    /// `gzip.compress(text, 9, mtime=0)` of Python: a block that brings its own codes.
     #[test]
     fn a_long_file_of_another_program_is_read() {
         let packed = [

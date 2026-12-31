@@ -1,14 +1,9 @@
-//! `LastStandEnchantmentsHandler`: a hit that would leave less than one health costs experience
-//! instead.
-
 use crate::base::config::last_stand_cost;
 
 pub const ID: &str = "openblocks:last_stand";
 
-/// The health a saved player has.
 pub const SAVED: f32 = 1.0;
 
-/// A hit on its way to a player: armour and magic have had their part of it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Hit {
     pub damage: f32,
@@ -18,15 +13,10 @@ pub struct Hit {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Save {
-    /// The experience points it costs.
     pub points: i32,
-    /// What is left of the damage. The absorption takes its part of a hit first, saved or not, and
-    /// the health above 1 goes too.
     pub damage: f32,
 }
 
-/// None when the hit goes through: `levels` is the sum over the armour, `points` all the
-/// experience of the player.
 pub fn save(hit: Hit, levels: u32, points: i32) -> Option<Save> {
     if levels == 0 {
         return None;
@@ -37,7 +27,6 @@ pub fn save(hit: Hit, levels: u32, points: i32) -> Option<Save> {
         return None;
     }
     let cost = last_stand_cost(hit.health.into(), damage.into(), levels.into()) as f32;
-    // A cost that is no number saves nobody.
     (points as f32 >= cost).then(|| Save {
         points: cost as i32,
         damage: absorbed + (hit.health - SAVED).max(0.0),

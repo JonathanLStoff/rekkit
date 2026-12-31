@@ -1,5 +1,3 @@
-//! The sponge in the world.
-
 use std::sync::OnceLock;
 
 use mod_api::*;
@@ -30,7 +28,6 @@ struct Sponge {
 
 #[mod_api::horizon_part]
 impl BlockPart for Sponge {
-    /// Only a placed sponge starts at once; one from a command waits for a change or a random tick.
     fn set_placed_by(&self, host: &mut dyn ServerHost, event: &mut SetPlacedByEvent<'_>) {
         if event.placer.is_some() {
             event.level.block_tick(host, event.pos);
@@ -80,7 +77,6 @@ impl Sponge {
             if level.state_fluid_state(state)?.is_empty() {
                 return None;
             }
-            // A block of today that only holds water stays, dry.
             if level.state_property(state, WATERLOGGED).is_some() {
                 level.set_block_property(at, WATERLOGGED, "false", 3);
                 return Some(Liquid::Other);
@@ -103,7 +99,6 @@ fn liquid(block: &str) -> Liquid {
     }
 }
 
-/// Empties a cell where the whole game is at hand, for the sponge on a stick.
 pub fn take(game: &mut Game, at: [i32; 3]) -> Option<Liquid> {
     if game.level.fluid_state(&*game.host, at)?.is_empty() {
         return None;
@@ -116,7 +111,6 @@ pub fn take(game: &mut Game, at: [i32; 3]) -> Option<Liquid> {
     game.set_block(at, AIR).then_some(liquid)
 }
 
-/// The sponge at `pos` took lava in.
 pub fn burn(game: &mut Game, pos: [i32; 3]) {
     if game.native_block(pos) != SPONGE {
         return;
@@ -129,7 +123,6 @@ pub fn burn(game: &mut Game, pos: [i32; 3]) {
     for _ in 0..SMOKE {
         let rolls = level.with_random(game.host, |random| [(); 3].map(|()| random.next_double()));
         let at = puff(pos, rolls.unwrap_or_default());
-        // A count of 0 is one puff that stands still.
         level.send_particles(game.host, &smoke, None, at, [0.0; 3], 0.0, 0);
     }
 }

@@ -1,6 +1,3 @@
-//! The sleeping bag on whoever wears it, standing or asleep. The game does not ask a worn item for
-//! a model of its own, so the bag is a layer over its wearer.
-
 use std::sync::Arc;
 
 use mod_api::*;
@@ -11,7 +8,6 @@ use super::sleeping_bag::{is_bag, worn};
 use crate::crane::draw_backpack::OTHERS;
 
 const PLAYER: &str = "minecraft:player";
-/// On the picture of one who wears it: 1 with a bag, 2 with an enchanted one.
 const WORN: &str = "openblocks:sleeping_bag";
 
 pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
@@ -25,14 +21,12 @@ pub fn register_entity_render_state_modifiers(
     }
 }
 
-/// The bag this window sees on `body`.
 fn seen(host: &dyn ClientHost, body: EntityRef) -> Option<ItemStack> {
     let equipment = host.client_living_snapshot(body)?.equipment?;
     let chest = equipment[EquipmentSlot::Chest as usize].as_ref()?;
     is_bag(host, chest).then(|| chest.clone())
 }
 
-/// Tells the layer who wears a bag: a layer sees nothing of the world.
 struct Told;
 
 impl EntityRenderStateModifier for Told {
@@ -94,7 +88,6 @@ impl EntityRenderLayer for Bag {
     }
 }
 
-/// Lifts a sleeper onto the ground they lie on.
 pub fn set_player_pose(host: &dyn ClientHost, event: &mut SetPlayerPoseEvent<'_>) {
     let body = event.player_ref.entity();
     let sleeps = host.living(body).and_then(|it| it.is_sleeping(host));

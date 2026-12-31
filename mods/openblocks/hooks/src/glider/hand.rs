@@ -1,5 +1,3 @@
-//! The item in the hand: not drawn while its player's glider is out.
-
 use mod_api::*;
 use ox::glider::item::ITEM;
 
@@ -11,7 +9,6 @@ pub fn register_item_models(event: &mut RegisterItemModelsEvent<'_>) {
     event.models.push(ITEM.into());
 }
 
-/// The original holds its flat item where a block goes, half a block aside; the model's `display` has that place.
 pub fn item_model_update(event: &mut ItemModelUpdateEvent<'_>) {
     if event.kind != ITEM {
         return;

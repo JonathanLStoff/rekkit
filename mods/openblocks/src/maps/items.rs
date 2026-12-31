@@ -1,14 +1,9 @@
-//! The empty map and the height map as items (`ItemEmptyMap`, `ItemHeightMap`).
-
 use super::record::{blocks_per_pixel, Record};
 
 pub const EMPTY_MAP: &str = "openblocks:empty_map";
 pub const HEIGHT_MAP: &str = "openblocks:height_map";
-/// Where an empty map keeps its scale, in its data.
 pub const SCALE: &str = "Scale";
 
-/// The number of a height map, from the floats that tell the kinds of an item apart. One without
-/// any is map 0, as the original's without damage. None for what no map can have.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -26,7 +21,6 @@ pub fn scale_line(scale: u8) -> String {
     format!("Scale: 1:{}", blocks_per_pixel(scale))
 }
 
-/// What a height map tells of itself.
 pub fn map_lines(record: &Record) -> [String; 3] {
     let [x, z] = record.centre;
     [

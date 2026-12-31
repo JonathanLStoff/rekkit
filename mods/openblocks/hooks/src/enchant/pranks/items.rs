@@ -1,6 +1,3 @@
-//! The pranks with what a player carries: all of it in another order, a broken tool at his feet,
-//! his things thrown away, and the bane of arthropods on something it is no use on.
-
 use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -19,13 +16,10 @@ pub const PRANKS: Actions = &[
     ("bane", bane),
 ];
 
-/// What the game's own table gives.
 const OFFERED: &str = "minecraft:in_enchanting_table";
 const ENCHANTMENTS: &str = "minecraft:enchantments";
-/// The ticks before the broken tool can be picked up.
 const PICKUP_DELAY: u32 = 10;
 
-/// How many menus each player has open: a new one may be told of before the last one is closed.
 static MENUS: Mutex<BTreeMap<u128, u32>> = Mutex::new(BTreeMap::new());
 
 fn menus() -> MutexGuard<'static, BTreeMap<u128, u32>> {
@@ -52,7 +46,6 @@ pub fn server_stopped() {
     menus().clear();
 }
 
-/// Not while another menu than his own inventory is open.
 fn shuffle_inventory(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
     if menus().contains_key(&player.uuid()) {
         return false;
@@ -128,7 +121,6 @@ fn drop_useless_tool(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()>
     }
 }
 
-/// What an enchanting table of the original could give the item, each with its highest level.
 fn enchantments(host: &dyn ServerHost, item: ItemKey) -> Vec<(String, i32)> {
     let known = host.enchantments().into_iter().map(|known| known.id);
     let level = |id: &str| {
@@ -153,7 +145,6 @@ fn costs(file: &[u8]) -> Option<Costs> {
     Costs::read(|path| file.pointer(path)?.as_i64())
 }
 
-/// The stack had no enchantments.
 fn enchant(stack: &mut ItemStack, enchantment: &str, level: i32) -> Option<()> {
     let mut levels = Compound::default();
     levels.insert(enchantment.into(), Tag::Int(level));
@@ -164,7 +155,6 @@ fn enchant(stack: &mut ItemStack, enchantment: &str, level: i32) -> Option<()> {
         .ok()
 }
 
-/// A number the stack or its item has.
 fn component(host: &dyn Host, stack: &ItemStack, name: &str) -> Option<i32> {
     let value = ItemResource::of(stack).value(host, &ComponentId::new(name)?)?;
     let mut read = Compound::default();
@@ -181,7 +171,6 @@ fn disarm(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
     any
 }
 
-/// One of the items in the slot, half of the time.
 fn throw_one(host: &mut dyn ServerHost, player: PlayerRef, slot: u32) -> Option<()> {
     let slots = player.inventory_slots(&*host)?;
     let (_, stack) = slots.into_iter().find(|(at, _)| *at == slot)?;

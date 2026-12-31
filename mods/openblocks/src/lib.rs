@@ -1,5 +1,3 @@
-//! OpenBlocks on the Horizon engine: one module per group of openblocks.groups.md.
-
 pub mod base;
 pub mod crane;
 pub mod death;

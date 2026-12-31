@@ -1,6 +1,3 @@
-//! The village highlighter in the world: it looks for villages around it every ten ticks, and
-//! gives redstone while it stands in one itself. The lines are `village_highlighter_draw`'s.
-
 use mod_api::*;
 use ox::redstone::village_highlighter::{
     EVERY, Redstone, corner, is_powered, pack, scanned, signal,
@@ -12,15 +9,11 @@ use super::{Side, truth};
 pub const HIGHLIGHTER: &str = "openblocks:village_highlighter";
 
 const FACING: &str = "facing";
-/// Whether it is powered: the clients draw the lines then.
 pub const POWERED: &str = "powered";
 const IN_VILLAGE: &str = "in_village";
-/// The marked sections, as offsets from the block's own.
 pub const SECTIONS: &str = "sections";
 
-/// How far off it is drawn, in blocks: its lines reach far.
 const VIEW: f64 = 256.0;
-/// What its lines may reach past the block.
 const REACH: f32 = 200.0;
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -78,8 +71,6 @@ impl BlockEntityPart for VillageHighlighter {
             let in_village = is_village(&game, pos);
             turn(&mut game, pos, IN_VILLAGE, in_village);
         }
-        // What it gives comes back from the block it stands on, so the game's own answer to whether
-        // it is powered is no use.
         let gives = game.native_block_property(pos, IN_VILLAGE).as_deref() == Some(truth(true));
         let powered = is_powered(&Around(&game), pos, gives);
         turn(&mut game, pos, POWERED, powered);
@@ -173,14 +164,12 @@ impl Redstone for Around<'_, '_> {
     }
 }
 
-/// Sets a flag of the block, which tells its neighbours.
 fn turn(game: &mut Game, pos: [i32; 3], flag: &str, on: bool) {
     if game.native_block_property(pos, flag).as_deref() != Some(truth(on)) {
         game.native_set_block_property(pos, flag, truth(on));
     }
 }
 
-/// A section that is not loaded, or outside the world, is no village.
 fn is_village(game: &Game, pos: [i32; 3]) -> bool {
     game.level.is_village(&*game.host, pos).unwrap_or(false)
 }

@@ -1,16 +1,9 @@
-//! How a builder guide builds (`TileEntityBuilderGuide`): which cells a click fills, and the trail
-//! of sparks to the block it placed.
-
-/// What a click with a block in the hand does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Build {
-    /// Every cell of the shape becomes the block, whatever is there, and costs nothing.
     Fill,
-    /// The first empty cell gets the block as if the player had placed it.
     One,
 }
 
-/// None while it has no power: it only builds with it, whatever `guide.redstoneSensitivity` is.
 pub fn build(active: bool, creative: bool, obsidian_above: bool) -> Option<Build> {
     active.then_some(if creative && obsidian_above {
         Build::Fill
@@ -19,21 +12,16 @@ pub fn build(active: bool, creative: bool, obsidian_above: bool) -> Option<Build
     })
 }
 
-/// How many sparks of each kind a cell of the trail gets.
 pub const SPARKS: usize = 5;
-/// How far from the middle of its cell a spark is, at most and only upwards on each axis.
 const SCATTER: f64 = 0.3;
 
-/// Where a spark appears in a cell, with three rolls from 0 to 1.
 pub fn spark(cell: [i32; 3], rolls: [f64; 3]) -> [f64; 3] {
     std::array::from_fn(|i| f64::from(cell[i]) + 0.5 + SCATTER * rolls[i])
 }
 
-/// The cells of the straight line between two cells, both included (`GeometryUtils.line3D`).
 pub fn line(from: [i32; 3], to: [i32; 3]) -> Vec<[i32; 3]> {
     let way: [i32; 3] = std::array::from_fn(|i| to[i] - from[i]);
     let twice = way.map(|v| v.abs() * 2);
-    // The longest axis goes on at each step; of equal ones the first.
     let lead = (0..3).rev().max_by_key(|i| twice[*i]).unwrap_or(0);
     let mut owed = twice.map(|v| v - twice[lead] / 2);
     let mut at = from;

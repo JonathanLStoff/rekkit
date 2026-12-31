@@ -1,6 +1,3 @@
-//! The crane on a player's back (`ItemCraneBackpack`): it has a magnet, and its arm may stop at
-//! blocks.
-
 use std::sync::{Mutex, PoisonError};
 
 use mod_api::*;
@@ -24,8 +21,6 @@ pub fn player_tick_post(host: HostSide, player: PlayerRef) {
     }
 }
 
-/// Where this window's player stood with a free arm. A client moves its player itself, so it is
-/// the client that holds him.
 static FREE: Mutex<Free> = Mutex::new(Free { last: None });
 
 pub fn left_the_world() {
@@ -38,7 +33,6 @@ pub fn local_player_moved(host: &mut dyn ClientHost, player: PlayerRef) {
     }
 }
 
-/// None without a crane.
 fn back_from_a_wall(host: &mut dyn ClientHost, player: PlayerRef) -> Option<()> {
     let worn = host.local_equipment(EquipmentSlot::Chest)?;
     if worn.item().id(&*host) != ITEM {

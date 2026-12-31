@@ -1,11 +1,5 @@
-//! Which side of a block something can stand on or hang from, as the original's game answers it
-//! (`Block#isSideSolid` in Forge for 1.7.10). Today's word for it, a sturdy face, also says yes to
-//! glass and ice and no to a hopper's top.
-
 use rekkit_core::side::Direction;
 
-/// Whether `side` of the block `id` carries something. `full` says whether it is an opaque cube
-/// that passes on a signal, today's words for a normal cube; `property` reads one of its state.
 pub fn carries<S: AsRef<str>>(
     id: &str,
     full: bool,
@@ -29,7 +23,6 @@ pub fn carries<S: AsRef<str>>(
     }
 }
 
-/// Whether a trapdoor of 1.7.10 can be hung on the block (`BlockTrapDoor`), whichever its side.
 pub fn holds_trapdoor<S: AsRef<str>>(
     id: &str,
     full: bool,
@@ -47,7 +40,6 @@ enum Shape {
     Other,
 }
 
-/// By the names of its state, which slabs and stairs of every mod share.
 fn shape<S: AsRef<str>>(property: impl Fn(&str) -> Option<S>) -> Shape {
     let kind = property("type");
     if kind.is_some_and(|kind| ["top", "bottom", "double"].contains(&kind.as_ref())) {
@@ -80,7 +72,6 @@ fn name(side: Direction) -> &'static str {
 mod tests {
     use super::*;
 
-    /// The sides that carry, by their first letters.
     fn sides(id: &str, full: bool, state: &[(&str, &str)]) -> String {
         let read = |key: &str| state.iter().find(|(name, _)| *name == key).map(|(_, v)| *v);
         let carrying = Direction::ALL
@@ -108,7 +99,6 @@ mod tests {
             [slab("bottom"), slab("top"), slab("double")],
             ["", "u", "dunswe"]
         );
-        // A chest has a `type` too.
         assert_eq!(sides("minecraft:chest", false, &[("type", "left")]), "");
     }
 
@@ -119,7 +109,6 @@ mod tests {
             sides("minecraft:stone_stairs", false, &state)
         };
         assert_eq!([stairs("bottom"), stairs("top")], ["w", "uw"]);
-        // A rail has a `shape` too.
         assert_eq!(
             sides("minecraft:rail", false, &[("shape", "north_south")]),
             ""

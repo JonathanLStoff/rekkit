@@ -1,11 +1,7 @@
-//! A trophy block's state (`TileEntityTrophy`).
-
 use super::trophy_kinds::Trophy;
 
-/// The names it is saved under, in a block.
 pub const KIND: &str = "trophyIndex";
 pub const COOLDOWN: &str = "cooldown";
-/// Where an item keeps the name of its kind.
 pub const ENTITY: &str = "entity";
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -15,7 +11,6 @@ pub struct State {
 }
 
 impl State {
-    /// From saved numbers; one that is not there leaves the default.
     pub fn read(kind: Option<i32>, cooldown: Option<i32>) -> Self {
         Self {
             kind: kind.map_or_else(Trophy::default, Trophy::of),
@@ -23,7 +18,6 @@ impl State {
         }
     }
 
-    /// Of a block placed from an item: one of no known kind is the default one.
     pub fn placed(entity: Option<&str>, cooldown: Option<i32>) -> Self {
         Self {
             kind: entity.and_then(Trophy::named).unwrap_or_default(),
@@ -31,7 +25,6 @@ impl State {
         }
     }
 
-    /// One tick later; None when nothing changes.
     pub fn ticked(self) -> Option<Self> {
         (self.cooldown > 0).then(|| Self {
             cooldown: self.cooldown - 1,
@@ -39,7 +32,6 @@ impl State {
         })
     }
 
-    /// Whether a click does what the kind does.
     pub fn ready(self) -> bool {
         self.cooldown <= 0
     }

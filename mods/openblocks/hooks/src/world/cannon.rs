@@ -1,6 +1,3 @@
-//! The item cannon in the world: it takes a stack from an inventory beside it and shoots it, and
-//! takes its target from the pointer.
-
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock, PoisonError};
 
 use mod_api::*;
@@ -16,10 +13,8 @@ pub const CANNON: &str = "openblocks:cannon";
 const PITCH: &str = "targetPitch";
 const YAW: &str = "targetYaw";
 const SPEED: &str = "targetSpeed";
-/// The game time of the last shot, for the recoil and the smoke on the clients.
 const FIRED: &str = "fired";
 
-/// The sides in the order the original asks them.
 const SIDES: [[i32; 3]; 6] = [
     [0, -1, 0],
     [0, 1, 0],
@@ -33,7 +28,6 @@ static SMOKE: OnceLock<[ParticleKey; 2]> = OnceLock::new();
 
 type Place = (String, [i32; 3]);
 
-/// In single player both sides are in one process, and each turns its own.
 static SERVERS: LazyLock<Mutex<Cannons<Place>>> = LazyLock::new(Mutex::default);
 static CLIENTS: LazyLock<Mutex<Cannons<[i32; 3]>>> = LazyLock::new(Mutex::default);
 
@@ -56,7 +50,6 @@ pub fn server_stopped() {
     lock(&SERVERS).clear();
 }
 
-/// How the client's cannon at `pos` stands.
 pub fn standing(pos: [i32; 3]) -> Standing {
     lock(&CLIENTS).at(&pos)
 }
@@ -65,14 +58,12 @@ struct Cannon {
     air: BlockKey,
 }
 
-/// Whether the block under `pos` carries it (`isOnTopOfSolidBlock`).
 fn stands(level: &dyn LevelHost, BlockPos { x, y, z }: BlockPos) -> bool {
     carries(level, [x, y - 1, z], BlockFace::Up)
 }
 
 #[mod_api::horizon_part]
 impl BlockPart for Cannon {
-    /// Only on top of a solid block, clicked from above.
     fn state_for_placement(
         &self,
         level: &dyn LevelHost,
@@ -85,7 +76,6 @@ impl BlockPart for Cannon {
         }
     }
 
-    /// It drops when that block goes.
     fn update_shape(
         &self,
         level: &mut dyn LevelTicksHost,
@@ -187,7 +177,6 @@ fn place(level: LevelRef, pos: [i32; 3]) -> Place {
     (level.dimension_id().to_string(), pos)
 }
 
-/// Shoots the first stack beside it; None when there is none.
 fn shoot(game: &mut Game, pos: [i32; 3], aim: Aim) -> Option<()> {
     let stack = take(game, pos)?;
     let middle = pos.map(|v| f64::from(v) + 0.5);
@@ -200,7 +189,6 @@ fn shoot(game: &mut Game, pos: [i32; 3], aim: Aim) -> Option<()> {
     Some(())
 }
 
-/// Takes the whole first stack out of the first inventory that has one.
 fn take(game: &mut Game, pos: [i32; 3]) -> Option<ItemStack> {
     for side in SIDES {
         let beside = std::array::from_fn(|i| pos[i] + side[i]);
@@ -220,7 +208,6 @@ fn take(game: &mut Game, pos: [i32; 3]) -> Option<ItemStack> {
     None
 }
 
-/// What the pointer tells it.
 struct Target;
 
 impl Pointable<Game<'_>> for Target {

@@ -1,8 +1,5 @@
-//! The glass canvas (`BlockCanvasGlass`): a canvas over glass, made only by painting glass.
-
 use super::canvas::GLASS;
 
-/// `shouldSideBeRendered`: whether a glass canvas shows its side to a neighbour of that name.
 pub fn shows_side_to(neighbour: &str) -> bool {
     neighbour != GLASS && neighbour != "minecraft:glass"
 }

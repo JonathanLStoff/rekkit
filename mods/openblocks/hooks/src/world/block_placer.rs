@@ -1,6 +1,3 @@
-//! The block placer in the world: when a signal comes, a stand-in uses its first item on the cell
-//! before it.
-
 use mod_api::*;
 use ox::world::block_placer::use_of;
 use rekkit_hooks::game::Game;
@@ -67,7 +64,6 @@ pub fn act(game: &mut Game, pos: [i32; 3]) -> Option<()> {
         return None;
     }
     let used = use_of(pos, acts::facing(game, pos)?);
-    // The original goes on where the target is not loaded, and loads it.
     if !game.is_loaded(used.target) {
         return None;
     }
@@ -75,7 +71,6 @@ pub fn act(game: &mut Game, pos: [i32; 3]) -> Option<()> {
     if game.host.block_states().replaceable(state) != Some(true) {
         return None;
     }
-    // Eight layers are a whole block, which nothing replaced.
     if snow_layers(game, used.target).as_deref() == Some("8") {
         return None;
     }
@@ -85,7 +80,6 @@ pub fn act(game: &mut Game, pos: [i32; 3]) -> Option<()> {
     let action = PlayerAction::UseOn {
         hand: Hand::Main,
         pos: used.target,
-        // More snow goes onto snow by a click on its top only; the original asks for no side.
         hit: BlockHit::new(
             used.point,
             if layers.is_some() && is_snow {
@@ -96,12 +90,9 @@ pub fn act(game: &mut Game, pos: [i32; 3]) -> Option<()> {
             false,
         ),
     };
-    // Out of the slot while it is used: whatever the use does to the placer, no item is there
-    // twice.
     if !game.set_item_slot(pos, slot, None) {
         return None;
     }
-    // Today only a single layer of snow gives way to a block, then every one below eight did.
     let deep = layers.filter(|layers| layers != "1" && !is_snow);
     if deep.is_some() {
         game.native_set_block_property(used.target, LAYERS, "1");
@@ -122,7 +113,6 @@ pub fn act(game: &mut Game, pos: [i32; 3]) -> Option<()> {
     {
         let used = hang(game, used.target, state, rest.count() + 1, None);
         let left = rest.count().saturating_sub(used);
-        // A stack takes no count of 0.
         held = (left > 0 && rest.set_count(left).is_ok()).then_some(rest);
     }
     let lost = match held {
@@ -135,7 +125,6 @@ pub fn act(game: &mut Game, pos: [i32; 3]) -> Option<()> {
     None
 }
 
-/// How many layers of snow lie at `pos`; None where there is no snow.
 fn snow_layers(game: &Game, pos: [i32; 3]) -> Option<String> {
     (game.native_block(pos) == SNOW)
         .then(|| game.native_block_property(pos, LAYERS))

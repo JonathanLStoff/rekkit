@@ -1,12 +1,8 @@
-//! What `/flimflam` and `/luck` make of their words (`CommandFlimFlam`, `CommandLuck`).
-
 use super::choice::{named, Prank};
 
 pub const INVALID: &str = "openblocks.misc.command.invalid";
 pub const NO_PRANK: &str = "openblocks.misc.command.no_flim_flam";
 
-/// The prank `/flimflam` runs: the one of that name, or any, whatever its weight and the
-/// settings. There are none while the enchantment is off; an error is a line of the language file.
 pub fn prank(
     name: Option<&str>,
     pranks: &'static [Prank],
@@ -20,7 +16,6 @@ pub fn prank(
     prank.ok_or(NO_PRANK)
 }
 
-/// The names that complete `prefix`.
 pub fn completions<'a>(
     prefix: &'a str,
     pranks: &'static [Prank],
@@ -29,7 +24,6 @@ pub fn completions<'a>(
     names.filter(move |name| name.starts_with(prefix))
 }
 
-/// The luck after `/luck` with that amount. The original's number ran over.
 pub fn added(luck: i32, amount: &str) -> Result<i32, &'static str> {
     let amount: i32 = amount.parse().map_err(|_| INVALID)?;
     Ok(luck.saturating_add(amount))

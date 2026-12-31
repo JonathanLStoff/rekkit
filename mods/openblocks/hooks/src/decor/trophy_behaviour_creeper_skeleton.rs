@@ -1,5 +1,3 @@
-//! The creeper explodes and the skeleton shoots.
-
 use mod_api::*;
 use ox::decor::trophy_behaviour_creeper_skeleton::{DAMAGE, LEANS, POWER, arrow, pitch};
 use ox::decor::trophy_kinds::Trophy;
@@ -15,7 +13,6 @@ pub fn act(game: &mut Game, kind: Trophy, pos: [i32; 3], player: PlayerRef) {
     }
 }
 
-/// From the block's corner, as in the original. The player is its source, whom it spares.
 fn explode(game: &mut Game, pos: [i32; 3], player: PlayerRef) {
     let level = game.level;
     let blast = level.explode(

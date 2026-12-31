@@ -1,19 +1,11 @@
-//! The words for a death when the game itself says none (`CombatTracker.getDeathMessage`): with
-//! the death messages switched off it builds no text, but the grave names the cause all the same.
-
-/// Who had a hand in it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum By {
     Nobody,
-    /// The harm is nobody's, but someone hurt the dead one shortly before.
     Hunter,
     Killer,
-    /// A killer whose thing in hand has a name.
     Armed,
 }
 
-/// The middle of the text's name for a kind of harm of the game (`message_id` of its damage
-/// type). None for another mod's, whose names cannot be asked for.
 fn message_id(harm: &str) -> Option<&'static str> {
     Some(match harm.strip_prefix("minecraft:")? {
         "arrow" => "arrow",
@@ -64,15 +56,12 @@ fn message_id(harm: &str) -> Option<&'static str> {
     })
 }
 
-/// The name of the text. After the dead one it takes the killer or hunter, and the thing in hand.
 pub fn text(harm: &str, by: By) -> String {
     let id = message_id(harm);
     match (id, by) {
         (Some("fall"), By::Nobody) => "death.fell.accident.generic".into(),
         (Some("fall"), By::Hunter) => "death.fell.assist".into(),
-        // A bed in the nether: the game's own words end in a link.
         (Some("badRespawnPoint"), _) => "death.attack.explosion".into(),
-        // Of a kind nobody knows, but it was someone's.
         (None, By::Killer) => "death.attack.mob".into(),
         (None, By::Armed) => "death.attack.mob.item".into(),
         (id, by) => {

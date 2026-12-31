@@ -1,6 +1,3 @@
-//! The pranks with the place a player is in: snow, a pearl that takes them along, a box of dirt,
-//! and ice high over the ground. They only fill air.
-
 use mod_api::*;
 use ox::enchant::pranks::places::{
     PEARL_OVER, SNOW_OVER, SNOWBALLS, TORCH_FACES, encased, ice, over, pearl, platform, snowball,
@@ -18,7 +15,6 @@ pub const PRANKS: Actions = &[
 
 pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
 
-/// Something thrown from so far over the player's feet.
 fn throw(
     host: &mut dyn ServerHost,
     player: PlayerRef,
@@ -38,7 +34,6 @@ fn throw(
     host.entity(id)
 }
 
-/// They are nobody's.
 fn snowballs(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
     let mut thrown = 0;
     for _ in 0..SNOWBALLS {
@@ -51,7 +46,6 @@ fn snowballs(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
     true
 }
 
-/// The pearl is the player's: it takes them to where it lands.
 fn teleport(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
     let Some(thrown) = throw(host, player, "minecraft:ender_pearl", PEARL_OVER, pearl) else {
         return false;
@@ -66,7 +60,6 @@ fn teleport(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
     owned
 }
 
-/// The cell the player's feet are in.
 fn feet(host: &dyn ServerHost, player: PlayerRef) -> Option<[i32; 3]> {
     let at = player.entity().position(host)?;
     Some(at.map(|c| c.floor() as i32))
@@ -108,7 +101,6 @@ fn build_box(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     Some(())
 }
 
-/// The torch as it can be in the cell: on a wall, else on the ground.
 fn light(host: &dyn ServerHost, level: LevelRef, cell: [i32; 3]) -> Option<BlockState> {
     let on_wall = block(host, "minecraft:wall_torch")?;
     let states = host.block_states();
@@ -126,7 +118,6 @@ fn skyblock(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
 fn lift(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     let level = player.level(&*host)?;
     let kind = level.dimension_type(&*host)?;
-    // The End of today has light from its sky, the original's has none.
     if !kind.has_skylight || kind.has_ceiling || kind.skybox == "end" {
         return None;
     }

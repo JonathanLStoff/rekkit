@@ -1,8 +1,3 @@
-//! The magnets this window knows, and the lines they hang on.
-//!
-//! The game asks no renderer for an entity a mod declares, so all of it is drawn as a part of the
-//! world.
-
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -16,28 +11,23 @@ use super::magnet::SEEN;
 use crate::glider::render::light;
 
 const PIPELINE: &str = "openblocks:crane_magnet";
-/// How wide a player is.
 const PLAYER: f64 = 0.6;
 
-/// A magnet in this window.
 #[derive(Clone, Copy, Debug)]
 struct Known {
     owner: u32,
     shown: Shown,
 }
 
-/// The end of the arm on a player's back, in the picture that is being made.
 struct Arm {
     player: u32,
     tip: [f64; 3],
     light: f32,
 }
 
-/// By the number of the magnet's entity.
 static KNOWN: LazyLock<Mutex<HashMap<u32, Known>>> = LazyLock::new(Mutex::default);
 static ARMS: Mutex<Vec<Arm>> = Mutex::new(Vec::new());
 static LOADED: Mutex<Option<RenderPipelineRef>> = Mutex::new(None);
-/// The plates never change.
 static MODEL: LazyLock<Vec<Quad>> = LazyLock::new(|| {
     let plates = PLATES.into_iter().flat_map(|(at, size, offset)| {
         let shape = ModelBox {
@@ -100,11 +90,9 @@ pub fn client_tick_post(host: &dyn ClientHost) {
     *known = now.collect();
 }
 
-/// Where the line of a player this picture shows from outside begins.
 pub fn render_player_pre(host: &dyn ClientHost, event: &RenderPlayerPreEvent<'_>) {
     let player = event.player;
     if event.who.local && host.camera_type() == CameraType::FirstPerson {
-        // In his inventory.
         return;
     }
     if !lock(&KNOWN).values().any(|known| known.owner == player.id) {
@@ -129,7 +117,6 @@ pub fn render_player_pre(host: &dyn ClientHost, event: &RenderPlayerPreEvent<'_>
 }
 
 pub fn render_level_stage(host: &dyn ClientHost, event: &mut RenderLevelStageEvent<'_>) {
-    // Before water and glass, so that they tint what is behind them.
     if event.stage != RenderLevelStage::AfterOpaqueBlocks {
         return;
     }
@@ -171,7 +158,6 @@ pub fn render_level_stage(host: &dyn ClientHost, event: &mut RenderLevelStageEve
     let mut lines = Vec::new();
     for (owner, [x, y, z]) in magnets {
         let (from, to, light) = if own == Some(owner) {
-            // His own is as bright at night as his arm.
             let tip = own_tip(eye.at, camera.yaw);
             ([x, y - UNDER_TOP_OWN, z], tip, 1.0)
         } else if let Some(arm) = arms.iter().find(|arm| arm.player == owner) {

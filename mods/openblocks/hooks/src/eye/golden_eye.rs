@@ -1,6 +1,3 @@
-//! The golden eye in a player's hand (`ItemGoldenEye`). Sneaking it learns the nearest structure,
-//! otherwise it flies ahead to the one it knows.
-
 use mod_api::*;
 use ox::base::config::settings;
 use ox::eye::golden_eye::*;
@@ -34,7 +31,6 @@ impl ItemPart for GoldenEye {
         };
         let sneaks = sneaks == Some(true);
         if !sneaks && !may_fly(event.stack.damage(), &structure(event.stack)) {
-            // The other hand may do something.
             return None;
         }
         if let HostSide::Server(host) = host {
@@ -44,7 +40,6 @@ impl ItemPart for GoldenEye {
                 fly(host, uuid, hand);
             }
         }
-        // The original's click moves no hand.
         Some(InteractionResult::Consume)
     }
 
@@ -56,7 +51,6 @@ impl ItemPart for GoldenEye {
     }
 }
 
-/// The entry of the list an eye has learned, or nothing.
 fn structure(stack: &ItemStack) -> String {
     match data_of(stack).get(&STRUCTURE.into()) {
         Some(Tag::String(name)) => name.to_string_lossy(),
@@ -64,7 +58,6 @@ fn structure(stack: &ItemStack) -> String {
     }
 }
 
-/// Who clicked with the eye in `hand`, and from now on it rests; None while it still does.
 fn begin(host: &mut dyn ServerHost, uuid: u128, hand: Hand) -> Option<(PlayerRef, ItemStack)> {
     let player = host.player(uuid)?;
     let stack = host.living(player.entity())?.hand_item(&*host, hand)?;
@@ -75,7 +68,6 @@ fn begin(host: &mut dyn ServerHost, uuid: u128, hand: Hand) -> Option<(PlayerRef
     Some((player, stack))
 }
 
-/// The nearest of the structures `entry` names. The game may need long for this.
 fn search(host: &dyn ServerHost, player: PlayerRef, entry: &str) -> Option<[i32; 3]> {
     let body = player.entity();
     let feet = body.position(host)?;
@@ -88,7 +80,6 @@ fn search(host: &dyn ServerHost, player: PlayerRef, entry: &str) -> Option<[i32;
     Some(found[nearest(feet, &found)?])
 }
 
-/// The debug line of a structure that was found, if the setting asks for it.
 fn tell(host: &mut dyn ServerHost, player: PlayerRef, entry: &str, at: [i32; 3]) {
     if !settings().debug.golden_eye_debug {
         return;
@@ -99,7 +90,6 @@ fn tell(host: &mut dyn ServerHost, player: PlayerRef, entry: &str, at: [i32; 3])
     let _ = player.tell(host, line);
 }
 
-/// It learns the nearest structure of the list (`tryLearnStructure`).
 fn learn(host: &mut dyn ServerHost, uuid: u128, hand: Hand) -> Option<()> {
     let (player, stack) = begin(host, uuid, hand)?;
     let mut entries = settings().golden_eye.structures.clone();
@@ -125,7 +115,6 @@ fn learn(host: &mut dyn ServerHost, uuid: u128, hand: Hand) -> Option<()> {
     Some(())
 }
 
-/// It flies off, if its structure is still found (`trySpawnEntity`).
 fn fly(host: &mut dyn ServerHost, uuid: u128, hand: Hand) -> Option<()> {
     let (player, stack) = begin(host, uuid, hand)?;
     let entry = structure(&stack);
@@ -139,8 +128,6 @@ fn fly(host: &mut dyn ServerHost, uuid: u128, hand: Hand) -> Option<()> {
     thrown.set_damage(stack.damage() + 1);
     let creative = player.is_creative(&*host) == Some(true);
     let place = ItemPlace::PlayerHand { player: uuid, hand };
-    // Both or neither: it flies, and the hand is empty. In creative the hand keeps it, as the
-    // game does with all that is used up.
     let done = host.transaction(|host, tx| {
         let all = stack.count();
         if !creative && place.extract(host, tx, &ItemResource::of(&stack), all) != all {

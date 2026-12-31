@@ -1,16 +1,10 @@
-//! The mini me's steps: the original has no sound of its own for them, so one hears what it walks
-//! on. The type's file mutes them, for the engine would take the wolf's.
-
 use mod_api::*;
 use ox::luggage::render::Steps;
 
-/// `Entity.playStepSound`: so loud, times the block's own.
 const VOLUME: f32 = 0.15;
-/// So far below the feet the ground is looked for.
 const UNDER: f64 = 0.2;
 const SNOW: &str = "minecraft:snow";
 
-/// Where it was, and what it has walked.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Walk {
     was: Option<[f64; 3]>,
@@ -20,7 +14,6 @@ pub struct Walk {
 pub fn tick(host: &mut dyn ServerHost, mob: EntityRef, walk: &mut Walk) -> Option<()> {
     let at = mob.position(&*host)?;
     let was = walk.was.replace(at).unwrap_or(at);
-    // One that rides makes no steps.
     if mob.is_passenger(&*host) == Some(true) || mob.is_silent(&*host) == Some(true) {
         return None;
     }

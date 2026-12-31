@@ -1,28 +1,18 @@
-//! The paint can (`TileEntityPaintCan`, `ItemPaintCan`): a colour and how often a brush can still be
-//! dipped in it.
-
 use super::layers::WHITE;
 
-/// A full can.
 pub const FULL: i32 = 30;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Paint {
-    /// 0xRRGGBB. A can nobody filled is black.
     pub colour: u32,
     pub amount: i32,
 }
 
-/// What a click does to a standing can.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Dip {
     Nothing,
-    /// The brush takes the colour, and this is left.
     Painted(Paint),
-    /// It is empty: a bucket drops and the can is gone. The brush that took the last paint has it.
-    Empty {
-        painted: bool,
-    },
+    Empty { painted: bool },
 }
 
 impl Paint {
@@ -37,12 +27,10 @@ impl Paint {
         Self::new(colour, FULL)
     }
 
-    /// `ItemPaintCan.getDamage`, between none and all of its durability.
     pub fn damage(self) -> u32 {
         (FULL - self.amount).clamp(0, FULL).unsigned_abs()
     }
 
-    /// `onBlockActivated`: the check for an empty can comes after the dip, in the same click.
     pub fn clicked(self, with_brush: bool) -> Dip {
         let painted = with_brush && self.amount > 0;
         let left = Self {

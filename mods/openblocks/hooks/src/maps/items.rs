@@ -1,5 +1,3 @@
-//! The empty map and the height map as items: their numbers, their scale, and what they tell.
-
 use mod_api::*;
 use ox::base::config::settings;
 use ox::maps::items::{EMPTY_MAP, HEIGHT_MAP, SCALE, map_id, map_lines, scale_line};
@@ -9,7 +7,6 @@ use super::data;
 use crate::base::kind;
 
 const DATA: &str = "minecraft:custom_data";
-/// The grey of the lines under an item's name.
 const GREY: u32 = 0xFFAA_AAAA;
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -25,12 +22,10 @@ pub fn modify_default_components(event: &mut ModifyDefaultComponentsEvent<'_>) {
     }
 }
 
-/// The number of a height map's stack.
 pub fn id_of(stack: &ItemStack) -> Option<u32> {
     map_id(&stack.custom_model_data_floats())
 }
 
-/// What the mod keeps on a stack.
 pub fn data_of(stack: &ItemStack) -> Compound {
     match stack
         .components()
@@ -41,7 +36,6 @@ pub fn data_of(stack: &ItemStack) -> Compound {
     }
 }
 
-/// None if the game does not take it.
 pub fn with_data(mut stack: ItemStack, data: Compound) -> Option<ItemStack> {
     let mut patch = Compound::new();
     patch.insert(DATA.into(), Tag::Compound(data));
@@ -54,7 +48,6 @@ pub fn with_data(mut stack: ItemStack, data: Compound) -> Option<ItemStack> {
     }
 }
 
-/// The scale of an empty map's stack.
 pub fn scale_of(stack: &ItemStack) -> u8 {
     record::scale(match data_of(stack).get(&SCALE.into()) {
         Some(Tag::Byte(scale)) => (*scale).into(),
@@ -64,9 +57,6 @@ pub fn scale_of(stack: &ItemStack) -> u8 {
     })
 }
 
-/// `MapDataBuilder.upgradeToMap`, for what takes maps in: an empty map becomes a height map with a
-/// new record, a height map stays itself. None for another item, for a height map no record can
-/// belong to, and if there can be no more maps.
 pub fn upgrade(host: &dyn ServerHost, stack: &ItemStack) -> Option<ItemStack> {
     match stack.item().id(host).as_str() {
         HEIGHT_MAP => {

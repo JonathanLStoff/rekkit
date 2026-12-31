@@ -1,5 +1,3 @@
-//! The paint brush in a player's hand, and the paint of an item: how it is kept, shown and drawn.
-
 use mod_api::serde_json::{Value, json};
 use mod_api::*;
 use ox::paint::Side;
@@ -15,10 +13,8 @@ use crate::transport::elevator;
 
 pub const BRUSH: &str = "openblocks:paint_brush";
 
-/// Where the original keeps the colour of a brush and of a can.
 pub const COLOUR: &str = "color";
 const CUSTOM_DATA: &str = "minecraft:custom_data";
-/// The tint of a brush's bristles and a can's lid.
 const TINT: &str = "openblocks:paint";
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -33,7 +29,6 @@ pub fn item_data(stack: &ItemStack) -> Option<Compound> {
     }
 }
 
-/// Writes what an item keeps; nothing at all leaves no trace of it.
 pub fn set_item_data(stack: &mut ItemStack, data: Compound) {
     let mut patch = Compound::default();
     if data.is_empty() {
@@ -56,12 +51,10 @@ pub fn number(data: &Compound, name: &str) -> Option<i32> {
     }
 }
 
-/// The colour of a brush or a can; None for a plain one.
 pub fn colour_of(stack: &ItemStack) -> Option<u32> {
     number(&item_data(stack)?, COLOUR).map(|colour| colour as u32 & WHITE)
 }
 
-/// Gives a brush this colour, or none.
 pub fn set_colour(stack: &mut ItemStack, colour: Option<u32>) {
     let mut data = item_data(stack).unwrap_or_default();
     match colour {
@@ -75,7 +68,6 @@ pub fn register_item_tint_sources(event: &mut RegisterItemTintSourcesEvent<'_>) 
     event.sources.push(TINT.into());
 }
 
-/// `default` is the tint of one without a colour.
 pub fn item_tint_source(event: &mut ItemTintSourceEvent<'_>) {
     if event.source != TINT {
         return;
@@ -87,13 +79,11 @@ pub fn item_tint_source(event: &mut ItemTintSourceEvent<'_>) {
     event.color = 0xFF00_0000 | colour_of(event.stack).unwrap_or_else(plain) & WHITE;
 }
 
-/// The colour's own number under an item's name.
 pub fn colour_line(event: &mut TooltipEvent<'_>, colour: u32) {
     const GREY: u32 = 0xFFAA_AAAA;
     event.lines.push((Text::literal(hex(colour)), GREY));
 }
 
-/// The brushes in chests, as a loot table names them.
 pub fn in_chests() -> Vec<Value> {
     let brush = |colour: u32| {
         json!({
@@ -112,7 +102,6 @@ struct Brush;
 
 #[mod_api::horizon_part]
 impl ItemPart for Brush {
-    /// Every click on a block is taken, also with a plain brush.
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         if let HostSide::Server(host) = host {
             used(host, event);
@@ -126,7 +115,6 @@ impl ItemPart for Brush {
         }
     }
 
-    // `setNoRepair`: two half used brushes do not make a whole one.
     fn is_combine_repairable(&self, _: &dyn LoopContext, event: &mut IsCombineRepairableEvent<'_>) {
         event.repairable = false;
     }
@@ -150,8 +138,6 @@ fn used(host: &mut dyn ServerHost, event: &UseOnEvent<'_>) -> Option<()> {
         return None;
     }
     let player = game.host.player(event.player)?;
-    // Whether this use counts is the game's to say (Unbreaking), when the paint is used up ours:
-    // the original's brush goes on with its last point of damage.
     let mut whole = event.stack.clone();
     whole.set_damage(0);
     let hurt = whole.hurt_and_break(game.host, game.level, 1, Some(player));
@@ -170,7 +156,6 @@ fn used(host: &mut dyn ServerHost, event: &UseOnEvent<'_>) -> Option<()> {
     None
 }
 
-/// `tryRecolorBlock`: a canvas takes any colour, another block only the dye colour near to it.
 fn recolour(game: &mut Game, pos: [i32; 3], side: Side, sneaks: bool, colour: u32) -> bool {
     let block = game.native_block(pos);
     if is_canvas(&block) {
@@ -183,7 +168,6 @@ fn recolour(game: &mut Game, pos: [i32; 3], side: Side, sneaks: bool, colour: u3
         let colour = ElevatorColour::of_kind(near.block_number().into());
         return elevator::recolour(game, pos, colour);
     }
-    // `Block.recolourBlock`: of the game's own blocks only wool.
     let wool = |colour: Colour| format!("minecraft:{}_wool", colour.name());
     let now = Colour::all().find(|&colour| wool(colour) == block);
     now.is_some_and(|now| now != near) && game.set_block(pos, &wool(near))

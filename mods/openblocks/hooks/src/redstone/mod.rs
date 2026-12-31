@@ -1,5 +1,3 @@
-//! Group `redstone` (OpenBlocks groups.md, Wave 1 row `redstone`).
-
 pub mod bear_trap;
 pub mod bigbutton;
 pub mod bigbutton_screen;
@@ -12,7 +10,6 @@ use ox::base::facing::towards_player;
 
 use crate::base::carries::carries;
 
-/// A horizontal side: its name in a block state, the side itself and the step towards it.
 #[derive(Clone, Copy)]
 struct Side {
     name: &'static str,
@@ -57,7 +54,6 @@ impl Side {
         SIDES.into_iter().find(|side| side.side == direction)
     }
 
-    /// The side that looks at a player who looks along `yaw`.
     fn towards_player(yaw: f32) -> Self {
         Self::named(towards_player(yaw)).unwrap_or(SIDES[0])
     }
@@ -73,18 +69,15 @@ impl Side {
     }
 }
 
-/// Whether the block under `pos` carries one that stands on it (`isOnTopOfSolidBlock`).
 fn on_solid(level: &dyn LevelHost, BlockPos { x, y, z }: BlockPos) -> bool {
     carries(level, [x, y - 1, z], BlockFace::Up)
 }
 
-/// Whether the wall behind a block that looks to `facing` carries it.
 fn on_wall(level: &dyn LevelHost, BlockPos { x, y, z }: BlockPos, facing: Side) -> bool {
     let wall = facing.opposite().next([x, y, z]);
     carries(level, wall, facing.face)
 }
 
-/// What a block turns into that lost its hold: air, which drops it (`breakBlockIfSideNotSolid`).
 fn fallen(level: &dyn LevelHost, air: BlockKey) -> Option<BlockState> {
     BlockState::of(&level.block_states(), air, &[]).ok()
 }

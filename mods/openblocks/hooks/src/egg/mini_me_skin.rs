@@ -1,6 +1,3 @@
-//! Whose face a mini me has (`EntityMiniMe.getLocationSkin`, `EntityMiniMeRenderer`), and the name
-//! tag that gives it another owner (`EntityMiniMe.setCustomNameTag`).
-
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -20,10 +17,7 @@ const IS_SLIM: &str = "openblocks:slim";
 const IS_RIDDEN: &str = "openblocks:ridden";
 const FACE: &str = "openblocks:skin";
 const WHITE: u32 = 0x00FF_FFFF;
-/// Hurt: the original lays red over it.
 const RED: u32 = 0x00FF_9999;
-
-// ---- its owner, for the clients --------------------------------------------
 
 static OWNER: AttachmentType<Option<u128>> = AttachmentType {
     namespace: "openblocks",
@@ -69,14 +63,12 @@ pub fn player_name_entity(host: &mut dyn ServerHost, event: &PlayerNameEntityEve
     let name = event.entity_name.to_string();
     change(host, mob, |kept| {
         if !kept.owner.as_ref().is_some_and(|old| old.is_named(&name)) {
-            // The original's game stands still while it asks; here it has no owner for so long.
             kept.owner = None;
             kept.asked = Some(name);
         }
     });
 }
 
-/// Gives it the owner it was named after, once the game knows who that is.
 pub fn look_up(host: &mut dyn ServerHost, mob: EntityRef) {
     let mut asked = None;
     change(host, mob, |kept| asked.clone_from(&kept.asked));
@@ -111,9 +103,6 @@ pub fn look_up(host: &mut dyn ServerHost, mob: EntityRef) {
     });
 }
 
-// ---- the skins of this window ----------------------------------------------
-
-/// The skins of the players that are or were there.
 static SKINS: LazyLock<Mutex<HashMap<u128, Skin>>> = LazyLock::new(Mutex::default);
 
 fn skins() -> MutexGuard<'static, HashMap<u128, Skin>> {
@@ -140,8 +129,6 @@ pub fn client_tick_post(host: &dyn ClientHost) {
     }
 }
 
-// ---- its body --------------------------------------------------------------
-
 pub fn register_entity_renderers(event: &mut RegisterEntityRenderersEvent<'_>) {
     event.renderers.register(KIND.into(), Arc::new(Body));
 }
@@ -152,7 +139,6 @@ pub fn register_entity_render_state_modifiers(
     event.modifiers.register(KIND.into(), Arc::new(Told));
 }
 
-/// Hands the renderer what it cannot ask for.
 struct Told;
 
 impl EntityRenderStateModifier for Told {
@@ -202,7 +188,6 @@ impl EntityRenderer for Body {
         let tint = if living.has_red_overlay { RED } else { WHITE };
         draw.rotate_about(Y, 180.0 - living.body_rot, [0.0; 3]);
         draw.rotate_about(Z, tipped(living.death_time), [0.0; 3]);
-        // The model is made upside down, its root 24 pixels over the ground.
         draw.rotate_about(Z, 180.0, [0.0; 3]);
         draw.translate([0.0, -1.501, 0.0]);
         for part in parts(pose, is(IS_SLIM)) {

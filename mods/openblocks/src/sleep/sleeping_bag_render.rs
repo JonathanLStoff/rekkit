@@ -1,27 +1,17 @@
-//! The worn sleeping bag's looks (`ModelSleepingBag`), in the frame of the game's own models: 16 to
-//! a block, y down, the front towards -z, the shoulders at 0.
-
 pub const SPRITE: &str = "openblocks:models/sleepingbag";
 pub const TEXTURE: [f32; 2] = [128.0, 64.0];
 
-/// A box: its low corner, its size, where it begins on the texture.
 pub type Cube = ([f32; 3], [f32; 3], [f32; 2]);
 
-/// Round body and legs, a pixel wider than both arms.
 pub const BAG: Cube = ([-9.0, 0.0, -3.0], [18.0, 26.0, 7.0], [0.0, 0.0]);
-/// Behind the head, before it is turned.
 pub const PILLOW: Cube = ([-8.0, -9.0, 0.0], [8.0, 18.0, 1.0], [50.0, 0.0]);
 
-/// How far behind the middle the pillow is, in blocks.
 const BEHIND: f32 = 3.0 / 16.0;
 
-/// Where the pillow's corner `at` (in blocks) is once it is turned by a quarter and put in place.
 pub fn on_pillow([x, y, z]: [f32; 3]) -> [f32; 3] {
     [-y, x, z + BEHIND]
 }
 
-/// How far a sleeper is lifted, in pixels to the front: the game lays the middle of the body on the
-/// ground, and half the bag would be in it. The original draws its sleepers higher too.
 pub const LIFT: f32 = BAG.0[2] + BAG.1[2];
 
 #[cfg(test)]

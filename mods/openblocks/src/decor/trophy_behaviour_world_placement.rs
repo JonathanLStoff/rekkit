@@ -1,13 +1,8 @@
-//! Where the squid, the mooshroom and the snow golem put their blocks (`SquidBehavior`,
-//! `MooshroomBehavior`, `SnowmanBehavior`).
-
 pub const WATER: &str = "minecraft:water";
 pub const MUSHROOM: &str = "minecraft:brown_mushroom";
 pub const SNOW: &str = "minecraft:snow";
-/// Snow lies one to this many layers high.
 pub const LAYERS: i32 = 4;
 
-/// The square of 3 by 3 around a trophy, on its own level.
 pub fn around([x, y, z]: [i32; 3]) -> [[i32; 3]; 9] {
     std::array::from_fn(|i| {
         let i = i as i32;
@@ -15,18 +10,13 @@ pub fn around([x, y, z]: [i32; 3]) -> [[i32; 3]; 9] {
     })
 }
 
-/// The original's mushrooms bear less light than this, that of the sky counted as by day, except on
-/// the ground they like; today's stand anywhere.
 const TOO_BRIGHT: i32 = 13;
-/// Mycelium and podzol, as the game now lists them.
 pub const MUSHROOMS_LIKE: &str = "minecraft:overrides_mushroom_light_requirement";
 
-/// Whether a mushroom may be put where there is this light, `liked` telling of the ground.
 pub fn mushroom_bears(light: i32, liked: bool) -> bool {
     liked || light < TOO_BRIGHT
 }
 
-/// The cell one block above a player's feet.
 pub fn head([x, y, z]: [f64; 3]) -> [i32; 3] {
     [x, y + 1.0, z].map(|v| v.floor() as i32)
 }

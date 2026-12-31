@@ -1,5 +1,3 @@
-//! The luggage's looks: the mob, the charge over a special one, and the bag as an item.
-
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
@@ -14,15 +12,12 @@ const SHADER: &str = "openblocks:sprite";
 const IS_SPECIAL: &str = "openblocks:special";
 const IS_OWNED: &str = "openblocks:owned";
 
-/// The charges of this picture, in the world. The mob's own drawing cannot add light.
 static CHARGES: Mutex<Vec<PipelineQuad>> = Mutex::new(Vec::new());
 static GLOW: Mutex<Option<RenderPipelineRef>> = Mutex::new(None);
 
 fn lock<T>(of: &'static Mutex<T>) -> MutexGuard<'static, T> {
     of.lock().unwrap_or_else(PoisonError::into_inner)
 }
-
-// ---- the mob ---------------------------------------------------------------
 
 pub fn register_entity_renderers(event: &mut RegisterEntityRenderersEvent<'_>) {
     event.renderers.register(KIND.into(), Arc::new(Mob));
@@ -34,7 +29,6 @@ pub fn register_entity_render_state_modifiers(
     event.modifiers.register(KIND.into(), Arc::new(Told));
 }
 
-/// Hands the renderer what the server told of each one.
 struct Told;
 
 impl EntityRenderStateModifier for Told {
@@ -45,7 +39,6 @@ impl EntityRenderStateModifier for Told {
         values: &mut EntityRenderStateValues,
     ) -> Result<(), String> {
         let told = host.query(&LOOK).map_err(|error| format!("{error:?}"))?;
-        // One the server has told nothing of yet is a plain one.
         let look = told.get(AttachmentHolder::Entity(entity));
         let look = look.ok().flatten().unwrap_or_default();
         values.set(IS_SPECIAL, Tag::Byte(look.special.into()));
@@ -103,8 +96,6 @@ impl EntityRenderer for Mob {
     }
 }
 
-// ---- the charge ------------------------------------------------------------
-
 pub fn register_render_pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     let ids = [PIPELINE, SHADER, CHARGE].map(Identifier::parse);
     if let [Ok(id), Ok(shader), Ok(sprite)] = ids {
@@ -116,7 +107,6 @@ pub fn register_render_pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     }
 }
 
-/// At the start and after each reload, which makes the old one useless.
 pub fn resources_loaded(host: &dyn ClientHost) {
     let assets = host.render_assets();
     let found = Identifier::parse(PIPELINE).map(|id| assets.render_pipeline(&id));
@@ -146,13 +136,10 @@ pub fn left_the_world() {
     lock(&CHARGES).clear();
 }
 
-// ---- the item --------------------------------------------------------------
-
 pub fn register_special_model_renderer(event: &mut RegisterSpecialModelRendererEvent<'_>) {
     event.renderers.register(LUGGAGE.to_owned(), Arc::new(Bag));
 }
 
-/// The bag in a slot, a hand and on the ground: the size its data gives decides the look.
 struct Bag;
 
 impl SpecialModelRenderer for Bag {

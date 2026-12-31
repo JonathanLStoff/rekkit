@@ -1,18 +1,12 @@
-//! The buttons of the original library's screens (`GuiComponentButton`, `GuiComponentIconButton`,
-//! `GuiComponentTextButton`).
-
 use crate::redstone::bigbutton_screen::{panel, Piece};
 
-/// Where the sheet has the box of a button, from where it has the panel's.
 const UP: [f32; 2] = [0.0, 5.0];
 const DOWN: [f32; 2] = [20.0, 5.0];
 
-/// A button at `[x, y, w, h]` of its screen.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Button(pub [f32; 4]);
 
 impl Button {
-    /// One around a 16 by 16 picture.
     pub const fn around_icon(x: f32, y: f32) -> Self {
         Self([x, y, 20.0, 20.0])
     }
@@ -22,7 +16,6 @@ impl Button {
         (left..left + w).contains(&x) && (top..top + h).contains(&y)
     }
 
-    /// Its box; `pressed` while the mouse holds it down.
     pub fn pieces(self, pressed: bool) -> [Piece; 9] {
         let [left, top, w, h] = self.0;
         let [right, down] = if pressed { DOWN } else { UP };
@@ -36,14 +29,12 @@ impl Button {
         })
     }
 
-    /// Where the picture in it stands.
     pub fn icon(self, pressed: bool) -> [f32; 4] {
         let [left, top, ..] = self.0;
         let in_by = if pressed { 3.0 } else { 2.0 };
         [left + in_by, top + in_by, 16.0, 16.0]
     }
 
-    /// Where its text begins, `width` wide.
     pub fn text(self, width: f32, pressed: bool) -> [f32; 2] {
         let [left, top, w, _] = self.0;
         let in_by = if pressed { 1.0 } else { 0.0 };

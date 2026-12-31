@@ -1,9 +1,3 @@
-//! The mini me (`EntityMiniMe`): what it keeps, and its tick. What it does is in `mini_me_ai`, whose
-//! face it has in `mini_me_skin`.
-//!
-//! The engine's living type is a copy of the wolf, as the luggage's is: its own goals and the clicks on
-//! it are taken away, and it is never tame, so its owner is ours alone.
-
 use mod_api::*;
 use ox::egg::mini_me::{Profile, rest};
 
@@ -15,22 +9,17 @@ pub const KIND: &str = "openblocks:mini_me";
 const NAME: &str = "mini_me";
 const WOLF: &str = "minecraft:wolf";
 const HEALTH: f64 = 10.0;
-/// The most a wild wolf has.
 const WOLFS_HEALTH: f32 = 8.0;
 const SPEED: f64 = 0.3;
 const COOLDOWN: &str = "pickupCooldown";
 const ASKED: &str = "ownerName";
 const FULLER: &str = "health";
 
-/// What is saved of it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Kept {
     pub owner: Option<Profile>,
-    /// The ticks until it lifts its owner again.
     pub cooldown: i32,
-    /// The name of the player it will belong to, while the game looks for that player.
     pub asked: Option<String>,
-    /// Its health while that is more than a wolf can have: the game cuts it when it loads one.
     pub fuller: Option<f32>,
 }
 
@@ -41,7 +30,6 @@ fn read(saved: &Compound) -> Kept {
     };
     let owner = read_owner(saved);
     Kept {
-        // The original's oldest form: a name, which the game looks up.
         asked: name(ASKED).or_else(|| name("owner").filter(|_| owner.is_none())),
         owner,
         cooldown: number(saved, COOLDOWN).unwrap_or(0).max(0),
@@ -79,7 +67,6 @@ static KEPT: AttachmentType<Kept> = AttachmentType {
     sync: false,
 };
 
-/// What it is doing. Never saved, as in the original.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Mind {
     age: i32,
@@ -129,7 +116,6 @@ impl EntityPart for MiniMe {
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     r.entity_part(KIND, MiniMe);
-    // As in the type's file, whose own values are not live ones.
     let own = vec![
         ("minecraft:max_health".into(), HEALTH),
         ("minecraft:movement_speed".into(), SPEED),
@@ -139,7 +125,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     }
 }
 
-/// The one that comes out of an egg.
 pub fn hatch(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -162,7 +147,6 @@ pub fn hatch(
     Some(())
 }
 
-/// A wild wolf sets its own greatest health whenever it is made or loaded.
 fn harden(host: &mut dyn ServerHost, mob: EntityRef) {
     if let Some(living) = host.living(mob)
         && !living.set_attribute_base(host, "minecraft:max_health", HEALTH)
@@ -171,7 +155,6 @@ fn harden(host: &mut dyn ServerHost, mob: EntityRef) {
     }
 }
 
-/// A new one has all its health.
 fn heal(host: &mut dyn ServerHost, mob: EntityRef) {
     harden(host, mob);
     if let Some(living) = host.living(mob) {
@@ -179,7 +162,6 @@ fn heal(host: &mut dyn ServerHost, mob: EntityRef) {
     }
 }
 
-/// One the egg did not make has what `/summon` was told in the original's own words, or nothing.
 fn first_owner(host: &mut dyn ServerHost, mob: EntityRef) {
     let known = KEPT.get_existing(host.attachments(), holder(mob));
     if matches!(known, Ok(None)) {
@@ -227,7 +209,6 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     None
 }
 
-/// The original's has no click of its own: only a name tag and a lead do something.
 pub fn entity_interact(
     host: &HostSide<'_>,
     event: &EntityInteractEvent<'_>,
@@ -273,7 +254,7 @@ mod tests {
     }
 
     #[test]
-    fn reads_the_originals_words() {
+    fn a_name_or_an_id_is_read_as_the_owner() {
         let mut told = Compound::new();
         told.insert("owner".into(), Tag::String("Notch".into()));
         told.insert(COOLDOWN.into(), Tag::Int(-3));
@@ -286,7 +267,7 @@ mod tests {
     }
 
     #[test]
-    fn the_type_file_has_the_originals_numbers() {
+    fn the_type_file_has_the_same_numbers_as_the_code() {
         let file =
             include_str!("../../../content/data/openblocks/horizon/entity_type/mini_me.json");
         let file: serde_json::Value = serde_json::from_str(file).unwrap();
@@ -297,7 +278,6 @@ mod tests {
         assert_eq!(own["minecraft:max_health"].as_f64(), Some(HEALTH));
         assert_eq!(own["minecraft:movement_speed"].as_f64(), Some(SPEED));
         assert_eq!(file["template"].as_str(), Some(WOLF));
-        // `getSoundPitch` of a child, and `getSoundVolume`, which only a wolf has lower.
         let sounds = &file["sounds"];
         assert_eq!(sounds["voice_pitch"].as_f64(), Some(1.5));
         assert_eq!(sounds["volume"].as_f64(), Some(1.0));

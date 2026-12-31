@@ -1,9 +1,4 @@
-//! Bytes with their runs made short. A map is mostly runs: water, flat ground, and a whole layer of
-//! nothing on dry land.
-
-/// From this value on a control byte stands for a run.
 const RUN: u8 = 128;
-/// The shortest run worth a control byte.
 const SHORTEST: usize = 3;
 const LONGEST_RUN: usize = SHORTEST + 127;
 const LONGEST_PLAIN: usize = 128;
@@ -35,7 +30,6 @@ fn put_plain(squeezed: &mut Vec<u8>, data: &[u8]) {
     }
 }
 
-/// None if it is damaged or holds more than `most` bytes.
 pub fn unsqueeze(mut squeezed: &[u8], most: usize) -> Option<Vec<u8>> {
     let mut data = Vec::new();
     while let Some((&control, rest)) = squeezed.split_first() {

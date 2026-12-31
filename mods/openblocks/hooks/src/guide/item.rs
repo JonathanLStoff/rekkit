@@ -1,5 +1,3 @@
-//! The guides' item (`ItemGuide`): what it keeps of the guide it was, and its tooltip.
-
 use mod_api::*;
 use ox::guide::block_entity::Guide;
 use ox::guide::item::{Line, lines};
@@ -15,7 +13,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     }
 }
 
-/// What the stack keeps of a guide; none for one nobody placed yet.
 pub fn kept(stack: &ItemStack) -> Option<Compound> {
     match stack.components()?.as_nbt().get(&CUSTOM_DATA.into()) {
         Some(Tag::Compound(data)) => Some(data.clone()),

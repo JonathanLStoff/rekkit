@@ -1,6 +1,3 @@
-//! The recipes a file alone cannot say: what they make depends on what lies in the grid. What stays in
-//! the grid is the items' own `crafting_remainder`.
-
 use mod_api::*;
 use ox::base::config::settings;
 use ox::imaginary::mixing::{self, mix};
@@ -87,7 +84,6 @@ impl GlassesRecipe {
     }
 }
 
-/// None of the recipes has settings of its own.
 macro_rules! kind {
     ($recipe:ty) => {
         impl CraftingRecipeKind for $recipe {

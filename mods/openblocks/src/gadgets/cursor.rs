@@ -1,9 +1,5 @@
-//! The cursor (`ItemCursor`): how far the stored block may be and what a click on it costs.
-
-/// The blocks from which on a click costs experience.
 const FREE: f64 = 10.0;
 
-/// The original's number for a side of a block, from the way it faces.
 pub fn side_of(face: [i32; 3]) -> Option<u8> {
     Some(match face {
         [0, -1, 0] => 0,
@@ -16,7 +12,6 @@ pub fn side_of(face: [i32; 3]) -> Option<u8> {
     })
 }
 
-/// From a player's feet to the corner of the block, as the original measures.
 pub fn distance(feet: [f64; 3], block: [i32; 3]) -> f64 {
     let square = |(at, corner): (f64, i32)| (at - f64::from(corner)).powi(2);
     feet.into_iter().zip(block).map(square).sum::<f64>().sqrt()
@@ -26,7 +21,6 @@ pub fn in_reach(distance: f64, limit: i32) -> bool {
     distance < f64::from(limit)
 }
 
-/// The experience points a click takes in survival.
 pub fn cost(distance: f64) -> i32 {
     (distance - FREE).max(0.0) as i32
 }
@@ -36,7 +30,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn sides_are_numbered_as_in_the_original() {
+    fn sides_are_numbered_down_up_north_south_west_east() {
         let sides = [
             [0, -1, 0],
             [0, 1, 0],

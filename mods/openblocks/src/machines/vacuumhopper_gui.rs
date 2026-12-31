@@ -1,5 +1,3 @@
-//! The vacuum hopper's screen (`GuiVacuumHopper`, `ContainerVacuumHopper`).
-
 use super::tabs::{Tab, BLUE, LIGHT_BLUE};
 use super::vacuumhopper::SLOTS;
 
@@ -7,7 +5,6 @@ pub const SIZE: [f32; 2] = [176.0, 151.0];
 pub const INVENTORY: [f32; 2] = [8.0, 69.0];
 pub const GAUGE: [f32; 2] = [140.0, 18.0];
 
-/// Two rows of five.
 pub fn slots() -> [[f32; 2]; SLOTS] {
     std::array::from_fn(|i| [44.0 + (i % 5) as f32 * 18.0, 20.0 + (i / 5) as f32 * 18.0])
 }
@@ -21,7 +18,6 @@ pub const TABS: [Tab; 2] = [
     )
     .shining(),
 ];
-/// The name each tab's sides are saved under.
 pub const SETS: [&str; 2] = ["itemOutputs", "xpOutputs"];
 
 #[cfg(test)]

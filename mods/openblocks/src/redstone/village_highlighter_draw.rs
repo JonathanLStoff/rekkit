@@ -1,17 +1,11 @@
-//! The lines the village highlighter shows: the edges of its marked sections, as thin boxes.
-
 use std::collections::BTreeSet;
 
 use super::village_highlighter::corner;
 
-/// Half a line's width, in blocks.
 const HALF: f32 = 1.0 / 16.0;
 
-/// A line's box, from its low to its high corner.
 pub type Line = [[f32; 3]; 2];
 
-/// The edges of the sections `marked` (offsets from the section of `pos`), seen from `pos`. An
-/// edge that sections share is there once.
 pub fn edges(pos: [i32; 3], marked: &[[i32; 3]]) -> Vec<Line> {
     let mut found = BTreeSet::new();
     for section in marked {
@@ -36,7 +30,6 @@ pub fn edges(pos: [i32; 3], marked: &[[i32; 3]]) -> Vec<Line> {
     found.into_iter().map(line).collect()
 }
 
-/// The faces of a line's box, each corner turning the way the game draws outsides.
 pub fn faces([low, high]: Line) -> [[[f32; 3]; 4]; 6] {
     let [a, b, c] = low;
     let [x, y, z] = high;

@@ -1,43 +1,24 @@
-//! The cartographer (`EntityCartographer`, `EntityAssistant`, `EntitySmoothMove`): how it flies
-//! beside its owner, and what a click on it does.
-
-/// Its width and its height.
 pub const SIZE: f64 = 0.2;
-/// The eyes of a player over his feet. The original's server knows only this, also of one who
-/// sneaks.
 pub const EYES: f64 = 1.62;
-/// Where it appears, from the feet of its owner.
 pub const APPEARS: [f64; 3] = [1.0, EYES, 0.0];
-/// A click counts from less than this far away, from the player's feet.
 const REACH: f64 = 3.0;
-/// How far over itself it leaves its item.
 pub const DROP: f32 = 0.5;
-/// Ticks for which it stays on one side of its owner while it maps, less one.
 const MOVE_DELAY: i32 = 35;
 
-// ---- flying ----------------------------------------------------------------
-
-/// What `MoveSmoother` is made with.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Smoother {
-    /// The part of the way that is made in a tick.
     damp: f64,
-    /// The longest way that counts.
     cutoff: f64,
-    /// From this distance on it jumps.
     panic: f64,
-    /// Nearer than this it is there.
     least: f64,
 }
 
-/// The server's, which moves the entity.
 pub const SERVER: Smoother = Smoother {
     damp: 0.5,
     cutoff: 5.0,
     panic: 128.0,
     least: 0.01,
 };
-/// The client's, for the place where it is drawn: it follows the one the server tells.
 pub const CLIENT: Smoother = Smoother {
     damp: 0.25,
     cutoff: 1.0,
@@ -47,9 +28,7 @@ pub const CLIENT: Smoother = Smoother {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Step {
-    /// Straight to the target, through everything.
     Jump,
-    /// So far, or until a wall.
     Move([f64; 3]),
 }
 
@@ -69,12 +48,10 @@ impl Smoother {
     }
 }
 
-/// Whether the way to `target` is so short that nothing can stand in it.
 pub fn near(from: [f64; 3], target: [f64; 3]) -> bool {
     from.iter().zip(target).all(|(a, b)| (a - b).abs() < 1.0)
 }
 
-/// On which side of its owner it flies.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Course {
     until_move: i32,
@@ -91,7 +68,6 @@ impl Default for Course {
 }
 
 impl Course {
-    /// One tick; gives the way from the owner's eyes. `random` is from 0 to 1.
     pub fn tick(
         &mut self,
         mapping: bool,
@@ -99,7 +75,6 @@ impl Course {
         random: impl FnOnce() -> f32,
     ) -> [f64; 3] {
         if !mapping {
-            // In front of him, whichever way he looks.
             return aside(owner_yaw.to_radians());
         }
         let is_due = self.until_move <= 0;
@@ -117,35 +92,26 @@ fn aside(yaw: f32) -> [f64; 3] {
     [sin.into(), 0.0, cos.into()]
 }
 
-/// The place beside an owner.
 pub fn target(owner: [f64; 3], aside: [f64; 3]) -> [f64; 3] {
     let [x, y, z] = std::array::from_fn(|i| owner[i] + aside[i]);
     [x, y + EYES, z]
 }
 
-/// The block a map begins at: that of the cartographer, rounded to 0 as the original does. The
-/// chunk is another one than its own just below 0.
 pub fn block(at: [f64; 3]) -> [i32; 2] {
     [at[0] as i32, at[2] as i32]
 }
 
-// ---- a click ---------------------------------------------------------------
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Held {
     Nothing,
-    /// An empty map or a height map.
     Map,
     Other,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Click {
-    /// Nothing of the cartographer's.
     Nothing,
-    /// Its map goes to the hand.
     TakeMap,
-    /// One map of the hand goes to it, and it begins.
     GiveMap,
 }
 

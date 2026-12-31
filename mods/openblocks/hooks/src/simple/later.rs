@@ -1,6 +1,3 @@
-//! What a block's own hooks have to leave to the end of their level's tick: they can change blocks
-//! there, or only read them, but never drop an item.
-
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -11,15 +8,11 @@ use super::{ropeladder, sponge};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Job {
-    /// Drops one of this item; its block is gone already.
     Drop(&'static str),
-    /// Drops and removes the rope ladder at this place: the one above it went.
     Rope,
-    /// Turns the sponge at this place into fire: it took lava in.
     Burn,
 }
 
-/// By the name of the dimension.
 type Jobs = HashMap<String, Vec<([i32; 3], Job)>>;
 
 static JOBS: LazyLock<Mutex<Jobs>> = LazyLock::new(Mutex::default);
@@ -49,7 +42,6 @@ pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     let Some(dimension) = level.dimension().id(&*game.host) else {
         return;
     };
-    // A job may leave another one: a rope ladder that goes leaves the next one below it.
     loop {
         let Some(now) = jobs().remove(&dimension) else {
             return;
@@ -68,7 +60,6 @@ pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     }
 }
 
-/// Nothing carries over into the next world.
 pub fn stopped() {
     jobs().clear();
 }

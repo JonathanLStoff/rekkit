@@ -1,5 +1,3 @@
-//! The auto anvil's screen.
-
 use mod_api::*;
 use ox::machines::autoanvil_gui::{GAUGE, INVENTORY, MARKS, SIZE, SLOTS, TABS};
 use ox::redstone::bigbutton_screen::slot_frame;

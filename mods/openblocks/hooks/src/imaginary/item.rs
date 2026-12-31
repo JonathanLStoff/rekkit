@@ -1,5 +1,3 @@
-//! The pencil and the crayon (`ItemImaginary`): one item, a crayon when it has a `Color`.
-
 use mod_api::*;
 use ox::base::config::settings;
 use ox::gadgets::devnull::{Clicked, cell};
@@ -16,7 +14,6 @@ const CUSTOM_DATA: &str = "minecraft:custom_data";
 const USES: &str = "Uses";
 const MODE: &str = "Mode";
 const COLOUR: &str = "Color";
-/// The mod's own node of the item model, and its colour.
 const TINT: &str = "openblocks:drawing_colour";
 const PLACED: &str = "openblocks:crayon.place";
 
@@ -40,7 +37,6 @@ pub fn custom_data(stack: &ItemStack) -> Option<Compound> {
     }
 }
 
-/// `stack` with its custom data changed.
 pub fn with_data(stack: &ItemStack, change: impl FnOnce(&mut Compound)) -> Option<ItemStack> {
     let mut data = custom_data(stack).unwrap_or_default();
     change(&mut data);
@@ -62,7 +58,6 @@ fn with_uses(stack: &ItemStack, uses: f32) -> Option<ItemStack> {
     })
 }
 
-/// A pencil, or a crayon of a colour, with so many uses.
 pub fn made(item: ItemKey, colour: Option<i32>, uses: f32) -> Option<ItemStack> {
     let stack = with_uses(&ItemStack::new(item, 1)?, uses)?;
     match colour {
@@ -78,7 +73,6 @@ pub fn full(host: &dyn Host, colour: Option<i32>) -> Option<ItemStack> {
     made(item, colour, settings().imaginary.number_of_uses)
 }
 
-/// What a stack says about itself.
 pub struct Held {
     pub colour: Option<i32>,
     pub uses: f32,
@@ -104,7 +98,6 @@ pub fn drawing(stack: &ItemStack) -> Drawing {
 
 struct Drawer;
 
-/// The cell a click on a block draws in, on either side.
 fn room(host: &dyn Host, level: LevelRef, event: &UseOnEvent<'_>) -> Option<[i32; 3]> {
     let states = host.block_states();
     let old = level.block_state(host, event.pos)?;
@@ -121,8 +114,6 @@ fn room(host: &dyn Host, level: LevelRef, event: &UseOnEvent<'_>) -> Option<[i32
     (states.replaceable(there) == Some(true)).then_some(pos)
 }
 
-/// Draws the block. As in the original nobody is in its way, not even who draws it: a player may stand
-/// in what they draw.
 fn draw(host: &mut dyn ServerHost, event: &UseOnEvent<'_>, held: &Held) -> Option<()> {
     let level = host.level(host.dimension())?;
     let pos = room(&*host, level, event)?;
@@ -178,7 +169,6 @@ fn put(host: &mut dyn ServerHost, player: PlayerRef, hand: Hand, stack: Option<I
 
 #[mod_api::horizon_part]
 impl ItemPart for Drawer {
-    /// Every answer ends the click here: after `Pass` the engine would place a plain block itself.
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let held = read(event.stack);
         let drawn = match (click(held.uses, held.mode), host) {
@@ -196,7 +186,6 @@ impl ItemPart for Drawer {
             (which, HostSide::Server(host)) => {
                 let drawn = which == Click::Places && draw(host, event, &held).is_some();
                 if !drawn {
-                    // The original goes on to the click in the air.
                     in_the_air(host, event.player, event.hand, event.stack);
                 }
                 drawn
@@ -213,7 +202,6 @@ impl ItemPart for Drawer {
         if let HostSide::Server(host) = host {
             in_the_air(host, event.player, event.hand, event.stack);
         }
-        // The original's click in the air moves no hand.
         Some(InteractionResult::Consume)
     }
 
@@ -246,7 +234,6 @@ impl ItemPart for Drawer {
     }
 }
 
-/// An empty one goes, and a sneaking player changes the mode.
 fn in_the_air(
     host: &mut dyn ServerHost,
     player: u128,
@@ -268,13 +255,11 @@ fn in_the_air(
     None
 }
 
-/// `Placement mode: Panel`.
 fn told(mode: Mode) -> Text {
     let name = format!("openblocks.misc.mode.{}", mode.name());
     Text::translate("openblocks.misc.mode", vec![Text::translate(name, vec![])])
 }
 
-/// `Color: B3312C`, for the crayon and its glasses.
 pub fn colour_line(colour: i32) -> Text {
     Text::translate("openblocks.misc.color", vec![Text::literal(hex(colour))])
 }
@@ -283,7 +268,6 @@ pub fn register_item_models(event: &mut RegisterItemModelsEvent<'_>) {
     event.models.push(IMAGINARY.into());
 }
 
-/// The pencil or the crayon, and in a slot the sign of its mode over it.
 pub fn item_model_update(event: &mut ItemModelUpdateEvent<'_>) {
     if event.kind != IMAGINARY {
         return;

@@ -1,9 +1,3 @@
-//! The turning picture on a page of the info book (`GuiComponentItemStackSpinner`): the thing as an
-//! item, whoever draws its block in the world.
-//!
-//! A screen's scene draws blocks and the block entities on them. So the item is drawn by one on a
-//! barrier, a block no one sees; the scene alone has it, no world.
-
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
 use mod_api::*;
@@ -11,12 +5,9 @@ use ox::gadgets::info_book_screen::{LEAN, TURN, TURNING_SIZE};
 
 const UNSEEN: &str = "minecraft:barrier";
 const PICTURE: &str = "openblocks:book_picture";
-/// From the middle to where the picture may reach: a cube's corners, seen from its edge.
 const ROOM: f32 = 30.0;
 
-/// Whether the last scene had something to show.
 static SEEN: AtomicBool = AtomicBool::new(false);
-/// Whether the log has it already that a picture failed: once is enough, not each frame.
 static TOLD: AtomicBool = AtomicBool::new(false);
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -41,7 +32,6 @@ impl BlockEntityPart for Picture {
         let draw = &mut *event.draw;
         draw.push();
         draw.translate([0.5; 3]);
-        // The original draws all without shades. A block keeps them: a canvas would be a white spot.
         let is_block = host.block_key(&stack.item().id(host)).is_some();
         draw.unlit(!is_block);
         let seen = draw.item(stack, ItemDisplayContext::None, None, 0);
@@ -51,7 +41,6 @@ impl BlockEntityPart for Picture {
     }
 }
 
-/// Draws `stack` about the point `at`, turned as far as it is after `ticks`.
 pub fn draw(
     host: &dyn ClientHost,
     draw: &mut dyn DrawContext,
@@ -67,7 +56,6 @@ pub fn draw(
                 stack.item().id(host)
             );
         }
-        // Rather still than none.
         let [x, y] = at.map(|v| v - TURNING_SIZE / 2.0);
         draw.item_stack(stack, [x, y], TURNING_SIZE);
     }

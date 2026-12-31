@@ -1,5 +1,3 @@
-//! The info book: a click with it opens its screen on the player's own client.
-
 use mod_api::*;
 
 pub const BOOK: &str = "openblocks:info_book";
@@ -17,7 +15,6 @@ impl ItemPart for Book {
         if let HostSide::Client(_) = host {
             super::info_book_screen::open();
         }
-        // The original's click moves no hand.
         Some(InteractionResult::Consume)
     }
 }

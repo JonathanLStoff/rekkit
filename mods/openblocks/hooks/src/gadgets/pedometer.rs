@@ -1,5 +1,3 @@
-//! The pedometer. All it does happens in its player's client; the server only plays its sound.
-
 use mod_api::*;
 use ox::gadgets::pedometer::{RESET, SLOTS, STARTED, lines, moves};
 use ox::gadgets::pedometer_tracker::{Walk, place};
@@ -22,7 +20,6 @@ impl ItemPart for Pedometer {
             HostSide::Server(host) => used(host, event.player),
             HostSide::Client(host) => clicked(host),
         };
-        // The original's click moves no hand.
         Some(InteractionResult::Consume)
     }
 }
@@ -88,8 +85,6 @@ pub fn register_item_models(event: &mut RegisterItemModelsEvent<'_>) {
     event.models.push(PEDOMETER.into());
 }
 
-/// Only a pedometer in a hand moves, not its picture in a slot. The game tells a client no other
-/// player's speed, so theirs are still, as in the original.
 pub fn item_model_update(host: &dyn ClientHost, event: &mut ItemModelUpdateEvent<'_>) {
     if event.kind != PEDOMETER {
         return;

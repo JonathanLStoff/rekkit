@@ -1,55 +1,37 @@
-//! All maps of a world (`MapDataManager`): their numbers, their records, what changed since it was
-//! last told or saved. And what a client knows of them.
-
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 
 use super::record::{Record, State, MAX_SCALE};
 
-/// So many maps are in one file: a mod may have 4096 files in a world, and the copies of the
-/// inventories of the dead have half of them.
 const PER_FILE: u32 = 64;
-/// Numbers go from 0 to below this. The original's end at 32,767, the damage an item saves.
 pub const NUMBERS: u32 = 2000 * PER_FILE;
-/// The list of the numbers given away and the scale of every map.
 const INDEX: &str = "maps/index";
 const VERSION: u8 = 1;
-/// Ticks from one word about changed maps to the next.
 const TOLD_EVERY: u32 = 11;
-/// Maps asked for in one go. The server answers a longer question only so far.
 pub const ASKED: usize = 256;
-/// Maps a client keeps. It asks again for one that had to go.
 const KNOWN: usize = 1024;
 
-/// The files of the world. An error is a text for the log.
 pub trait Files {
-    /// None if there is no such file.
     fn read(&self, name: &str) -> Result<Option<Vec<u8>>, String>;
     fn write(&self, name: &str, bytes: &[u8]) -> Result<(), String>;
 }
 
 #[derive(Debug)]
 struct Kept {
-    /// As it is in the file; None when the record is newer.
     packed: Option<Vec<u8>>,
     record: Option<Arc<Record>>,
 }
 
-/// The maps of one file.
 #[derive(Debug, Default)]
 struct Group {
     maps: BTreeMap<u32, Kept>,
     changed: bool,
     used: bool,
-    /// The file could not be read. It is not written either, so that nothing in it is lost.
     unreadable: bool,
 }
 
-/// The server's maps.
 #[derive(Debug, Default)]
 pub struct Maps {
-    /// The scale of every map by its number, None where there is no map. Its length is the next
-    /// number to be given.
     index: Option<Vec<Option<u8>>>,
     index_changed: bool,
     groups: BTreeMap<u32, Group>,
@@ -59,7 +41,6 @@ pub struct Maps {
 }
 
 impl Maps {
-    /// A map's record. An `id` is None when an item's number is none a map can have.
     pub fn get(&mut self, files: &dyn Files, id: Option<u32>) -> State<Arc<Record>> {
         let Some(id) = id.filter(|id| *id < NUMBERS) else {
             return State::Invalid;
@@ -82,23 +63,18 @@ impl Maps {
         State::Empty
     }
 
-    /// What went wrong since the last call, for the log.
     pub fn problems(&mut self) -> Vec<String> {
         std::mem::take(&mut self.problems)
     }
 
-    /// The scale of a map, without a look into the files: a recipe has none at hand.
     pub fn scale(&self, id: u32) -> Option<u8> {
         *self.index.as_ref()?.get(id as usize)?
     }
 
-    /// Reads the list of the maps. Every other call does it as well if need be.
     pub fn open(&mut self, files: &dyn Files) {
         self.index(files);
     }
 
-    /// `createNewMap`: a new number with an empty record. None if all numbers are used up. The
-    /// numbers of a file that cannot be read are left out: any of them may be a map's.
     pub fn create(&mut self, files: &dyn Files, scale: u8) -> Option<u32> {
         let mut id = self.index(files).len() as u32;
         while id < NUMBERS && self.group(files, id).unreadable {
@@ -107,21 +83,16 @@ impl Maps {
         if id >= NUMBERS || !self.put(files, id, Record::new(scale)) {
             return None;
         }
-        // At once: after a crash the item may be in a chunk that was saved, and its number must
-        // not be given to another map.
         self.save(files);
         Some(id)
     }
 
-    /// Changes a record. One that is missing is made first: the original writes into the empty one
-    /// all missing maps share. False if there can be no such map.
     pub fn edit(&mut self, files: &dyn Files, id: u32, change: impl FnOnce(&mut Record)) -> bool {
         let mut record = match self.get(files, Some(id)) {
             State::Valid(record) => record,
             State::Empty => Arc::default(),
             State::Invalid | State::Stub => return false,
         };
-        // The copy that is kept goes, or the record would have to be copied for every change.
         if let Some(kept) = self.group(files, id).maps.get_mut(&id) {
             kept.record = None;
         }
@@ -156,14 +127,12 @@ impl Maps {
         true
     }
 
-    /// `markDataUpdated` without a change: every client is told to look at the map again.
     pub fn tell(&mut self, id: u32) {
         if self.scale(id).is_some() {
             self.untold.insert(id);
         }
     }
 
-    /// The server's tick: every eleventh gives the maps that changed.
     pub fn tick(&mut self) -> Vec<u32> {
         self.ticks += 1;
         if self.ticks < TOLD_EVERY {
@@ -173,8 +142,6 @@ impl Maps {
         std::mem::take(&mut self.untold).into_iter().collect()
     }
 
-    /// Writes what changed, and forgets what nobody asked for since the last time. What could not be
-    /// written is tried again with the next save.
     pub fn save(&mut self, files: &dyn Files) {
         let problems = &mut self.problems;
         if self.index_changed {
@@ -245,8 +212,6 @@ fn read_group(files: &dyn Files, number: u32, problems: &mut Vec<String>) -> Gro
     group
 }
 
-/// The index from the maps' files, when its own is lost: a number given twice would make one map
-/// of two.
 fn rebuilt(files: &dyn Files, problems: &mut Vec<String>) -> Vec<Option<u8>> {
     let mut index = Vec::new();
     for number in 0..NUMBERS / PER_FILE {
@@ -260,7 +225,6 @@ fn rebuilt(files: &dyn Files, problems: &mut Vec<String>) -> Vec<Option<u8>> {
 }
 
 impl Group {
-    /// Version, then number, length and bytes of every map.
     fn bytes(&mut self) -> Vec<u8> {
         let mut bytes = vec![VERSION];
         for (id, kept) in &mut self.maps {
@@ -300,7 +264,6 @@ fn entries(bytes: &[u8], number: u32) -> Option<BTreeMap<u32, Kept>> {
     Some(maps)
 }
 
-/// Version, then a byte for every number: 0 for no map, else its scale and one.
 fn index_bytes(index: &[Option<u8>]) -> Vec<u8> {
     let scales = index.iter().map(|scale| scale.map_or(0, |scale| scale + 1));
     std::iter::once(VERSION).chain(scales).collect()
@@ -314,9 +277,6 @@ fn read_index(bytes: &[u8]) -> Option<Vec<Option<u8>>> {
     Some(scales.iter().map(|scale| scale.checked_sub(1)).collect())
 }
 
-// ---- what a player asked for -----------------------------------------------
-
-/// The maps each player still gets, sent a few in a tick.
 #[derive(Debug, Default)]
 pub struct Asked(BTreeMap<u128, BTreeSet<u32>>);
 
@@ -330,7 +290,6 @@ impl Asked {
         }
     }
 
-    /// Up to `count` maps for every player.
     pub fn take(&mut self, count: usize) -> Vec<(u128, Vec<u32>)> {
         let mut taken = Vec::new();
         self.0.retain(|player, ids| {
@@ -342,13 +301,9 @@ impl Asked {
     }
 }
 
-// ---- a client's copies -----------------------------------------------------
-
-/// What this client knows of the server's maps.
 #[derive(Debug, Default)]
 pub struct Copies {
     maps: BTreeMap<u32, State<Arc<Record>>>,
-    /// The numbers in `maps`, the oldest first.
     order: VecDeque<u32>,
     wanted: BTreeSet<u32>,
 }
@@ -361,7 +316,6 @@ impl Copies {
         }
     }
 
-    /// The same, and a map this client has not is asked for, once.
     pub fn get_or_ask(&mut self, id: Option<u32>) -> State<Arc<Record>> {
         let found = self.get(id);
         if let (State::Empty, Some(id)) = (&found, id) {
@@ -371,20 +325,17 @@ impl Copies {
         found
     }
 
-    /// `onMapUpdates`: the server says that these are new. What is here stays until they come.
     pub fn changed(&mut self, ids: impl IntoIterator<Item = u32>) {
         self.wanted
             .extend(ids.into_iter().filter(|id| *id < NUMBERS));
     }
 
-    /// `onMapDataResponse`. The new record is another object: who draws one sees it by that.
     pub fn arrived(&mut self, id: u32, record: Record) {
         if id < NUMBERS {
             self.put(id, State::Valid(Arc::new(record)));
         }
     }
 
-    /// The next maps to ask the server for.
     pub fn questions(&mut self) -> Vec<u32> {
         std::iter::from_fn(|| self.wanted.pop_first())
             .take(ASKED)
@@ -403,14 +354,10 @@ impl Copies {
     }
 }
 
-// ---- on the way ------------------------------------------------------------
-
-/// Numbers of maps as a message has them.
 pub fn ids_to_bytes(ids: &[u32]) -> Vec<u8> {
     ids.iter().flat_map(|id| id.to_be_bytes()).collect()
 }
 
-/// A client may send anything: what is no whole number at the end is left out.
 pub fn ids_from_bytes(bytes: &[u8]) -> Vec<u32> {
     let (ids, _) = bytes.as_chunks();
     ids.iter().map(|id| u32::from_be_bytes(*id)).collect()

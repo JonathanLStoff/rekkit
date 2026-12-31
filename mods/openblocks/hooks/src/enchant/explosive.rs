@@ -1,7 +1,3 @@
-//! Explosive armour. The game tells of a landing and of a hit in the middle of them, where nothing
-//! can explode: the blast follows at the start of the player's next tick, or right before the
-//! player dies.
-
 use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -12,9 +8,7 @@ use ox::enchant::explosive::{
 };
 
 const PLAYER: &str = "minecraft:player";
-/// The inventory without armour and off hand.
 const MAIN: u32 = 36;
-/// How long a boost is told to a client, in ticks.
 const TOLD: i64 = 40;
 
 const VALUE: &str = "value";
@@ -22,7 +16,6 @@ const TIME: &str = "time";
 
 pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
 
-/// The boost of a player who landed at `time`, for their own game: a client moves its player.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Told {
     value: f64,
@@ -59,16 +52,13 @@ static TOLD_BOOST: AttachmentType<Told> = AttachmentType {
 
 #[derive(Clone, Copy, Debug)]
 enum Cause {
-    /// After a fall of so many blocks.
     Landing(f64),
     Hit([Piece; 3]),
 }
 
 struct Server {
-    /// Whose boots can pay for a blast, and whether they sneak.
     boots: BTreeMap<u32, bool>,
     waiting: Vec<(u32, Cause)>,
-    /// Gunpowder burnt while dying: the game changes no inventory then.
     debts: BTreeMap<u128, u32>,
 }
 
@@ -78,13 +68,11 @@ static SERVER: Mutex<Server> = Mutex::new(Server {
     debts: BTreeMap::new(),
 });
 
-/// This client's own player.
 #[derive(Default)]
 struct Own {
     player: u32,
     seen: Told,
     boost: Option<Boost>,
-    /// Sideways, for the tick after a boosted jump.
     push: Option<[f64; 2]>,
 }
 
@@ -108,7 +96,6 @@ pub fn living_fall(context: &dyn LoopContext, event: &LivingFallEvent<'_>) -> Fl
     Flow::Cancel
 }
 
-/// The hit itself goes on.
 pub fn living_incoming_damage(
     level: &mut dyn LevelRandomHost,
     event: &LivingIncomingDamageEvent<'_>,
@@ -129,7 +116,6 @@ pub fn living_incoming_damage(
 pub fn player_tick_pre(host: &mut HostSide, player: PlayerRef) {
     match host {
         HostSide::Server(host) => {
-            // The game settles a death only after a few more ticks of the dead.
             let dying = player.entity().is_alive(&**host) == Some(false);
             if !dying {
                 settle(&mut **host, player);
@@ -146,7 +132,6 @@ pub fn player_tick_pre(host: &mut HostSide, player: PlayerRef) {
     }
 }
 
-/// What waits for a player, before they die of it and drop their gunpowder.
 pub fn living_death(host: &mut dyn ServerHost, event: &LivingDeathEvent<'_>) -> Option<()> {
     if event.kind != PLAYER {
         return None;
@@ -169,7 +154,6 @@ pub fn server_stopped() {
     server.debts.clear();
 }
 
-/// What a dying player burnt does not lie on the ground, nor in a grave.
 pub fn living_drops(host: &dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Option<()> {
     let debt = lock(&SERVER).debts.get(&event.player?).copied()?;
     let at = event
@@ -185,7 +169,6 @@ pub fn living_drops(host: &dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> 
     Some(())
 }
 
-/// The same for one who kept their inventory.
 fn settle(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     let debt = lock(&SERVER).debts.remove(&player.uuid())?;
     let slots = player.inventory_slots(&*host)?;
@@ -238,7 +221,6 @@ fn blast(host: &mut dyn ServerHost, player: PlayerRef, dying: bool) {
     }
 }
 
-/// The level of a piece that has its gunpowder: it is used up now.
 fn pay(
     host: &mut dyn ServerHost,
     player: PlayerRef,
@@ -275,7 +257,6 @@ fn gunpowder(host: &dyn Host, player: PlayerRef, level: &Level) -> Option<(u32, 
     slots.into_iter().find(|(at, _)| *at == paid)
 }
 
-/// The player is the source: a blast never hurts or pushes its own.
 fn explode(host: &mut dyn ServerHost, body: EntityRef, radius: f32, breaks: bool) -> Option<()> {
     let at = body.position(&*host)?;
     let level = body.level(&*host)?;
@@ -359,7 +340,6 @@ fn own_tick(host: &mut dyn ClientHost, player: PlayerRef) -> Option<()> {
             && told != own.seen
         {
             own.seen = told;
-            // An older one was told before this player came into the world.
             if now - told.time < TOLD {
                 own.boost = Boost::read(told.value);
             }
@@ -375,7 +355,6 @@ fn own_tick(host: &mut dyn ClientHost, player: PlayerRef) -> Option<()> {
     Some(())
 }
 
-/// Upwards the boost is in the jump itself. The game may ask again for the same jump.
 pub fn living_jump_power(context: &dyn LoopContext, event: &mut LivingJumpPowerEvent<'_>) {
     if context.side() != LoopSide::Client || event.kind != PLAYER {
         return;
@@ -388,7 +367,6 @@ pub fn living_jump_power(context: &dyn LoopContext, event: &mut LivingJumpPowerE
     }
 }
 
-/// One jump uses the boost up.
 pub fn living_jump_velocity(context: &dyn LoopContext, event: &LivingJumpVelocityEvent<'_>) {
     if context.side() != LoopSide::Client || event.kind != PLAYER {
         return;

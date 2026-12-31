@@ -1,11 +1,6 @@
-//! The auto anvil's model (`ModelAutoAnvil`, `TileEntityAutoAnvilRenderer`): four boxes, in pixels
-//! from the middle of the block's top, y down.
-
-/// A box: its low corner, its size and where it is on the texture.
 pub type Part = ([f32; 3], [f32; 3], [f32; 2]);
 
 pub const TEXTURE: [f32; 2] = [128.0, 32.0];
-/// The face it is worked on, the neck, the step and the foot.
 pub const PARTS: [Part; 4] = [
     ([-8.0, 0.0, -5.0], [16.0, 6.0, 10.0], [0.0, 0.0]),
     ([-4.0, 6.0, -2.0], [8.0, 5.0, 4.0], [0.0, 16.0]),
@@ -13,7 +8,6 @@ pub const PARTS: [Part; 4] = [
     ([-7.0, 12.0, -6.0], [14.0, 4.0, 12.0], [52.0, 0.0]),
 ];
 
-/// Its axis when a player who looks along `yaw` places it.
 pub fn axis(yaw: f32) -> &'static str {
     match crate::base::facing::towards_player(yaw) {
         "north" | "south" => "z",
@@ -21,8 +15,6 @@ pub fn axis(yaw: f32) -> &'static str {
     }
 }
 
-/// A point of a part, in blocks: where it is in a block with this axis. The anvil is long across
-/// its axis, that is from left to right for who placed it.
 pub fn stand(axis: &str, [x, y, z]: [f32; 3]) -> [f32; 3] {
     match axis {
         "x" => [0.5 - z, 1.0 - y, 0.5 - x],
@@ -34,7 +26,6 @@ pub fn stand(axis: &str, [x, y, z]: [f32; 3]) -> [f32; 3] {
 mod tests {
     use super::*;
 
-    /// The box all the parts stand in.
     fn bounds(axis: &str) -> [[f32; 3]; 2] {
         let mut bounds = [[f32::MAX; 3], [f32::MIN; 3]];
         for (at, size, _) in PARTS {

@@ -1,5 +1,3 @@
-//! The sprinkler in the world: it drinks from the block under it and feeds the plants around it.
-
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -23,9 +21,7 @@ const AXIS: &str = "axis";
 const TICKS: &str = "ticks";
 const ENABLED: &str = "enabled";
 const BOOSTED: &str = "hasBonemeal";
-/// The game time at which its count of ticks was 0, for the clients.
 const SINCE: &str = "since";
-/// The hiss of lava that hardens.
 const FIZZ: i32 = 1501;
 
 pub fn register(r: &mut dyn Registrar, ctx: &RegistrationContext) {
@@ -57,7 +53,6 @@ pub fn register(r: &mut dyn Registrar, ctx: &RegistrationContext) {
     super::sprinkler_screen::register(r, ctx);
 }
 
-/// What a sprinkler has besides its slots.
 #[derive(Clone, PartialEq)]
 pub struct State {
     pub work: Work,
@@ -89,7 +84,6 @@ fn write(data: &mut Compound, state: &State) {
     write_tank(data, &state.tank);
 }
 
-/// Its tank; a fluid it never takes is none.
 fn held(data: &Compound) -> FluidTank {
     let size = capacity(settings().sprinkler.internal_tank_capacity);
     let held = match data.get(&SAVED.into()) {
@@ -123,7 +117,6 @@ struct Sprinkler {
 
 #[mod_api::horizon_part]
 impl BlockPart for Sprinkler {
-    /// Only on top of a solid block, clicked from above.
     fn state_for_placement(
         &self,
         level: &dyn LevelHost,
@@ -178,7 +171,6 @@ fn stands(level: &dyn LevelHost, BlockPos { x, y, z }: BlockPos) -> bool {
     carries(level, [x, y - 1, z], BlockFace::Up)
 }
 
-/// Lava at its sides hardens as beside water, and lava above makes stone of it (`BlockLiquid`).
 fn harden(level: &mut dyn LevelWriteHost, BlockPos { x, y, z }: BlockPos) {
     let above = level.block_state([x, y + 1, z]);
     if above.and_then(|state| level.state_block(state)) == Some(LAVA) {
@@ -202,7 +194,6 @@ fn harden(level: &mut dyn LevelWriteHost, BlockPos { x, y, z }: BlockPos) {
     }
 }
 
-/// Lava and water have met at `at` and leave `stone` there.
 fn turn(level: &mut dyn LevelWriteHost, at: [i32; 3], stone: &str) {
     let flags = BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS;
     if let Some(stone) = level.block_state_id(stone)
@@ -212,8 +203,6 @@ fn turn(level: &mut dyn LevelWriteHost, at: [i32; 3], stone: &str) {
     }
 }
 
-/// Water does not wash a sprinkler away, being water to it, and lava from above turns it into
-/// stone (`harden`). Lava from a side takes its place.
 pub fn block_spread(level: &dyn LevelHost, event: &BlockSpreadEvent<'_>) -> Flow {
     if event.kind != "fluid" {
         return Flow::Continue;
@@ -324,7 +313,6 @@ impl BlockEntityPart for Sprinkler {
 }
 
 impl Sprinkler {
-    /// Now and then gives bone meal to one cell around, as a player who has some.
     fn feed(&self, game: &mut Game, pos: [i32; 3], chance: i32, range: i32) {
         let level = game.level;
         let drawn = level.with_random(game.host, |random| {
@@ -341,12 +329,10 @@ impl Sprinkler {
         cells.find(|cell| self.fed(game, *cell));
     }
 
-    /// Whether what is at `cell` took the bone meal.
     fn fed(&self, game: &mut Game, cell: [i32; 3]) -> bool {
         if !game.is_loaded(cell) || game.native_block(cell) == "minecraft:air" {
             return false;
         }
-        // Today's bone meal also grows seagrass in water beside the clicked side.
         let mut sides = [
             [0, 1, 0],
             [0, -1, 0],
@@ -376,7 +362,6 @@ impl Sprinkler {
     }
 }
 
-/// Fills the empty tank from the block below with the first fluid there that it takes.
 fn drink(game: &mut Game, pos: [i32; 3], tank: &mut FluidTank) {
     let below = [pos[0], pos[1] - 1, pos[2]];
     if space(tank) == 0 || !game.is_loaded(below) {
@@ -408,7 +393,6 @@ fn name(host: &dyn Host, fluid: &FluidResource) -> Option<String> {
     fluid.fluid().key().map(|key| key.id(host))
 }
 
-/// The tank for others: every side takes, none gives.
 struct Tank(BlockSide);
 
 impl Tank {
@@ -473,17 +457,14 @@ impl ResourceHandler<FluidResource> for Tank {
     }
 }
 
-/// The dimension's id and the place in it.
 type Place = (String, [i32; 3]);
 
-/// The farmland each sprinkler wets, as the engine's tickets for it. Not saved.
 static WET: LazyLock<Mutex<HashMap<Place, WaterTicket>>> = LazyLock::new(Mutex::default);
 
 fn wetted() -> MutexGuard<'static, HashMap<Place, WaterTicket>> {
     WET.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Farmland near a sprinkler is as wet as near water, whether the tank holds any or not.
 fn wet(game: &mut Game, pos: [i32; 3]) {
     let place = (game.level.dimension_id().to_string(), pos);
     let mut wetted = wetted();
@@ -496,7 +477,6 @@ fn wet(game: &mut Game, pos: [i32; 3]) {
     }
 }
 
-/// After `level` has ticked: where a sprinkler went, the farmland may dry.
 pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     let mut wetted = wetted();
     if wetted.is_empty() {

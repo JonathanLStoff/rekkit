@@ -1,14 +1,7 @@
-//! The pranks with the place a player is in: snow from above, a pearl of theirs, a box of dirt and
-//! some ice high up (`SnowballsFlimFlam`, `TeleportFlimFlam`, `EncaseFlimFlam`,
-//! `SkyblockFlimFlam`).
-
 pub const SNOWBALLS: u32 = 200;
-/// How far over the player's feet they start.
 pub const SNOW_OVER: f64 = 4.0;
-/// How far over the player's feet the pearl starts.
 pub const PEARL_OVER: f64 = 1.0;
 
-/// How a snowball flies, for two random numbers from a normal distribution.
 pub fn snowball([x, z]: [f64; 2]) -> [f64; 3] {
     [x * 0.05, 1.0, z * 0.05]
 }
@@ -17,7 +10,6 @@ pub fn pearl([x, z]: [f64; 2]) -> [f64; 3] {
     [x, 0.5, z]
 }
 
-/// The cells of the box around a player with the feet in `feet`, in the order they are filled.
 pub fn encased([x, y, z]: [i32; 3]) -> impl Iterator<Item = [i32; 3]> {
     let cells = (-1..=2)
         .flat_map(|up| (-1..=1).flat_map(move |east| (-1..=1).map(move |south| [east, up, south])));
@@ -26,21 +18,16 @@ pub fn encased([x, y, z]: [i32; 3]) -> impl Iterator<Item = [i32; 3]> {
         .map(move |[east, up, south]| [x + east, y + up, z + south])
 }
 
-/// The cell for the torch: the player's head.
 pub fn torch([x, y, z]: [i32; 3]) -> [i32; 3] {
     [x, y + 1, z]
 }
 
-/// The ways a torch can hang on a wall, in the order the game tries them.
 pub const TORCH_FACES: [&str; 4] = ["east", "west", "south", "north"];
 
-/// The middle of the ice for a player with the feet in `feet`; `top` is the first height nothing
-/// can be built at. The original counts from 256.
 pub fn platform([x, y, z]: [i32; 3], top: i32) -> [i32; 3] {
     [x, (y + 150).min(top - 6), z]
 }
 
-/// The ice: a bowl of five, with its middle free.
 pub fn ice([x, y, z]: [i32; 3]) -> [[i32; 3]; 5] {
     [
         [x, y - 1, z],
@@ -51,7 +38,6 @@ pub fn ice([x, y, z]: [i32; 3]) -> [[i32; 3]; 5] {
     ]
 }
 
-/// Where the player is put, over the middle.
 pub fn over([x, y, z]: [i32; 3]) -> [f64; 3] {
     [f64::from(x) + 0.5, f64::from(y) + 1.0, f64::from(z) + 0.5]
 }

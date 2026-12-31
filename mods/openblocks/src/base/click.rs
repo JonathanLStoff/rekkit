@@ -1,27 +1,16 @@
-//! Which clicks with the main hand end at one of the mod's blocks (`onBlockActivated` that gives
-//! true, or does something), so that nothing is left for the off hand. The original's game has none.
-
 use crate::paint::canvas::is_canvas;
 
-/// What decides whether a block takes a click.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Takes {
     Always,
-    /// Its screen opens, but not for one who sneaks.
     Standing,
-    /// It takes a dye's colour.
     Dye,
-    /// It turns, and leaves the click to an item in the hand; others spend it.
     Flag,
-    /// A brush dips into it, and an empty one goes with any click.
     PaintCan,
-    /// Its stencil turns or comes off.
     Canvas,
-    /// It fills a bucket or takes one's fluid, and an empty hand drinks from it.
     Tank,
 }
 
-/// None for a block that does nothing when it is clicked.
 pub fn takes(block: &str) -> Option<Takes> {
     if is_canvas(block) {
         return Some(Takes::Canvas);

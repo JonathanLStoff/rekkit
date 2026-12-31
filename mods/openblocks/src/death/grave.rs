@@ -1,30 +1,19 @@
-//! The grave block (`TileEntityGrave`): what it stands on, and what it calls up at night.
-
-/// The names it is saved under.
 pub const NAME: &str = "perishedUsername";
 pub const ON_SOIL: &str = "onSoil";
 pub const MESSAGE: &str = "Message";
 
-/// How many slots a grave has: more than a player can carry, for what other mods add to the drops.
-/// The original makes as many as there are stacks.
 pub const SLOTS: usize = 256;
 
-/// What a robbed grave wears off the shovel.
 pub const WEAR: i32 = 2;
-/// How long rain and thunder last after a robbery that went wrong, in ticks.
 pub const STORM: i32 = 700;
 
-/// How far from the grave its guards are counted, in blocks.
 pub const GUARDED: f64 = 7.0;
-/// From this many on, no more come.
 pub const GUARDS: usize = 5;
 
-/// Whether the drawing has a bed of earth on this block.
 pub fn is_soil(below: &str) -> bool {
     matches!(below, "minecraft:dirt" | "minecraft:grass_block")
 }
 
-/// What stands up from a grave.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Guard {
     Skeleton,
@@ -32,7 +21,6 @@ pub enum Guard {
 }
 
 impl Guard {
-    /// By a roll from 0 to 1.
     pub fn rolled(roll: f64) -> Self {
         if roll < 0.5 {
             Self::Skeleton
@@ -48,7 +36,6 @@ impl Guard {
         }
     }
 
-    /// Its width and height, in blocks.
     pub fn size(self) -> [f64; 2] {
         match self {
             Self::Skeleton => [0.6, 1.8],
@@ -57,8 +44,6 @@ impl Guard {
     }
 }
 
-/// The light at a grave: that of blocks, and that of the sky, whole and as night and weather leave
-/// it.
 #[derive(Clone, Copy, Debug)]
 pub struct Light {
     pub block: i32,
@@ -66,10 +51,6 @@ pub struct Light {
     pub sky_now: i32,
 }
 
-/// Whether it is dark enough (`EntityMob.isValidLightLevel`, `EntityBat.getCanSpawnHere`): the light
-/// a mob of 1.7.10 stands up in, not today's.
-///
-/// `roll` gives a number from 0 up to, but without, the one it gets.
 pub fn is_dark(guard: Guard, y: i32, light: Light, mut roll: impl FnMut(i32) -> i32) -> bool {
     let now = light.block.max(light.sky_now);
     match guard {

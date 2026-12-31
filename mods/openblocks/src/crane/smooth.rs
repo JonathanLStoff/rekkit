@@ -1,14 +1,9 @@
-//! How the magnet follows (`EntitySmoothMove.MoveSmoother`, the cartographer's too), and the line
-//! it hangs on (`CraneRegistry.Data`).
-
 pub use crate::maps::cartographer::{near, Smoother, Step, CLIENT, SERVER};
 
 const SHORTEST: f64 = 0.25;
 const LONGEST: f64 = 10.0;
-/// In a tick.
 const SPEED: f64 = 0.1;
 
-/// The line of one player. Never saved: who comes back begins with a new one.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Line {
     pub length: f64,
@@ -25,13 +20,10 @@ impl Default for Line {
 }
 
 impl Line {
-    /// The press of the control: which way the line goes while the button is held. `by_sneaking`
-    /// is the setting `crane.boringMode`; without it every press turns the way round.
     pub fn press(&mut self, by_sneaking: bool, sneaks: bool) {
         self.extending = if by_sneaking { sneaks } else { !self.extending };
     }
 
-    /// A tick with the button held. The original's last step goes to 10.05.
     pub fn moves(&mut self) {
         let by = if self.extending { SPEED } else { -SPEED };
         self.length = (self.length + by).clamp(SHORTEST, LONGEST);

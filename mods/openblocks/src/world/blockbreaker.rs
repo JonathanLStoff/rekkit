@@ -1,22 +1,14 @@
-//! The block breaker (`TileEntityBlockBreaker`): what it breaks, and how long it shows that it
-//! was told to.
-
-/// `redstoneAnimTimer` after each signal.
 pub const LIT: i32 = 5;
 
-/// What is left of the glow after one more tick; None when it goes out. It takes the tick after
-/// the last one, as in the original.
 pub fn count_down(left: i32) -> Option<i32> {
     (left > 0).then(|| left.min(LIT) - 1)
 }
 
-/// `canBreakBlock`. The original asks for the hardness in another cell (its z for its x).
 pub fn can_break(block: &str, hardness: Option<f32>) -> bool {
     let air = ["minecraft:air", "minecraft:cave_air", "minecraft:void_air"].contains(&block);
     !air && block != "minecraft:bedrock" && hardness.is_some_and(|hardness| hardness > -1.0)
 }
 
-/// The piston's pitch for a random number from 0 to 1.
 pub fn pitch(random: f32) -> f32 {
     random * 0.15 + 0.6
 }

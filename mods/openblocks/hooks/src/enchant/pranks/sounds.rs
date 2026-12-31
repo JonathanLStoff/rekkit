@@ -1,5 +1,3 @@
-//! The pranks for ears and eyes: a sound only the player hears, two potions, and mobs nobody sees.
-
 use mod_api::*;
 use ox::enchant::pranks::names::REACH;
 use ox::enchant::pranks::sounds::{Dose, SOUNDS, Slider, VANISHED, doses, vanishes};
@@ -52,7 +50,6 @@ fn effect(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
     true
 }
 
-/// It worked if there was a mob at all, whether it vanished or not.
 fn invisible_mobs(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
     let mobs = near(&*host, player, REACH);
     let Some(level) = player.level(&*host) else {

@@ -1,5 +1,3 @@
-//! The wrench on a block.
-
 use mod_api::*;
 use ox::gadgets::wrench::{Direction as Way, Turn, needs_sneaking, turn};
 use rekkit_hooks::game::Game;
@@ -16,7 +14,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
 
 struct Wrench;
 
-/// In the order of `Way`.
 const FACES: [BlockFace; 6] = [
     BlockFace::Down,
     BlockFace::Up,
@@ -37,7 +34,6 @@ impl ItemPart for Wrench {
     }
 }
 
-/// The original's block can ask here too, before its own use and whether or not one sneaks.
 fn clicked(host: &mut dyn ServerHost, click: &BlockClick<'_>) -> Option<InteractionResult> {
     let pos = click.pos;
     let mut game = Game::new(host)?.with_player(click.player, None);
@@ -67,7 +63,6 @@ fn clicked(host: &mut dyn ServerHost, click: &BlockClick<'_>) -> Option<Interact
     if block == crate::redstone::bigbutton::BUTTON {
         falls_off(&mut game, pos);
     }
-    // The server swings the arm: the client only knows of its own click.
     Some(InteractionResult::SuccessServer)
 }
 
@@ -84,7 +79,6 @@ fn quarter(game: &mut Game, pos: [i32; 3], clockwise: bool) -> Option<bool> {
     Some(state != turned && written.unwrap_or(false))
 }
 
-/// A button turned to where no wall carries it drops at once (`breakBlockIfSideNotSolid`).
 fn falls_off(game: &mut Game, pos: [i32; 3]) -> Option<()> {
     let facing = game.native_block_property(pos, "facing")?;
     let looks = |side: &Way| format!("{side:?}").eq_ignore_ascii_case(&facing);

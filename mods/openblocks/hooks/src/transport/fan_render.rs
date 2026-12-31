@@ -1,5 +1,3 @@
-//! Draws the fan (`TileEntityFanRenderer`): no block model does, for its blade turns.
-
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
@@ -10,7 +8,6 @@ use rekkit_hooks::model_box::ModelBox;
 use super::fan::{FAN, read};
 
 const SPRITE: &str = "openblocks:models/fan";
-/// How far the ring reaches out of the block, and more.
 const MARGIN: f32 = 0.25;
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -24,7 +21,6 @@ fn blades() -> MutexGuard<'static, Blades> {
     BLADES.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// A tick of the client's fan at `pos`.
 pub fn turn(pos: [i32; 3], fan: Fan, now: i64) {
     blades().tick(pos, fan.speed(), now);
 }
@@ -41,7 +37,6 @@ impl BlockEntityPart for Drawn {
         let draw = &mut *event.draw;
         let turned = blades().at(event.pos, fan.speed(), draw.partial());
         draw.push();
-        // The model is made upside down.
         draw.translate([0.5, 1.0, 0.5]);
         draw.rotate_about([1.0, 0.0, 0.0], 180.0, [0.0; 3]);
         draw.rotate_about([0.0, 1.0, 0.0], fan.angle, [0.0; 3]);

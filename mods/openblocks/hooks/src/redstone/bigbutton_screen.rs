@@ -1,5 +1,3 @@
-//! The big button's one slot and its screen, drawn from the library's sheet as the original's.
-
 use mod_api::*;
 use ox::redstone::bigbutton_screen::{INVENTORY, SIZE, SLOT, slot_frame};
 
@@ -10,7 +8,6 @@ const MENU: &str = "openblocks:bigbutton";
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     let block = r.block_key(BUTTON);
-    // `IInventory` with no sides of its own: a hopper reaches the slot from anywhere.
     r.block_container(
         &block,
         ModContainer {

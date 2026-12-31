@@ -1,10 +1,5 @@
-//! How our blocks turn with a structure (a structure block, `/place template`). The game knows them
-//! only by their templates, which have no side: without this each keeps the way it stood.
-
 use crate::guide::block_model::Orientation;
 
-/// Every block of ours whose state has a side: `facing`, `axis`, or a guide's `facing` and `turn`.
-/// Not the ladder: its template, a trapdoor, turns it.
 pub const BLOCKS: [&str; 23] = [
     "autoanvil",
     "bear_trap",
@@ -31,20 +26,16 @@ pub const BLOCKS: [&str; 23] = [
     "xpshower",
 ];
 
-/// What a structure does to its blocks, seen from above.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Change {
     Clockwise90,
     Clockwise180,
     Counterclockwise90,
-    /// North and south change places.
     LeftRight,
-    /// West and east change places.
     FrontBack,
 }
 
 impl Change {
-    /// Where a step in the structure leads after it.
     pub fn step(self, [x, y, z]: [i32; 3]) -> [i32; 3] {
         match self {
             Self::Clockwise90 => [-z, y, x],
@@ -81,7 +72,6 @@ fn axis(name: &str, change: Change) -> Option<&'static str> {
     Some(if change.step(step)[0] == 0 { "z" } else { "x" })
 }
 
-/// The properties a block's state gets; `state` reads one of those it has.
 pub fn turned<S: AsRef<str>>(
     state: impl Fn(&str) -> Option<S>,
     change: Change,
@@ -141,7 +131,7 @@ mod tests {
                 assert_eq!(one("axis", from, change), [("axis", from)]);
             }
         }
-        assert_eq!(one("color", "red", Clockwise90), []);
+        assert!(one("color", "red", Clockwise90).is_empty());
     }
 
     #[test]
@@ -160,7 +150,6 @@ mod tests {
         assert_eq!(wall, [("facing", "north"), ("turn", "2")]);
     }
 
-    /// A new block with a side must not be forgotten here.
     #[test]
     fn every_block_file_with_a_side_is_in_the_list() {
         let files = concat!(
@@ -171,7 +160,6 @@ mod tests {
         for file in std::fs::read_dir(files).expect("the block files") {
             let path = file.expect("a block file").path();
             let text = std::fs::read_to_string(&path).expect("a text");
-            // As a property of its state; elsewhere the names stand in lists.
             let has = |key: &str| text.contains(&format!("\"{key}\": {{"));
             if has("facing") || has("axis") {
                 let name = path.file_stem().expect("a name").to_string_lossy();

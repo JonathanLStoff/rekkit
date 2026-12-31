@@ -1,8 +1,3 @@
-//! The flag (`BlockFlag`, `TileEntityFlag`, `ItemFlagBlock`): its colours, how it stands and turns,
-//! and what is drawn of it.
-
-/// A flag's colour by the original's number: the item's kind, saved as `colorIndex`. They are not
-/// the game's sixteen dye colours.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Colour(u8);
 
@@ -26,7 +21,6 @@ const COLOURS: [u32; 16] = [
 ];
 
 impl Colour {
-    /// More than 15 starts again from the first.
     pub fn of(number: u32) -> Self {
         Self((number & 15) as u8)
     }
@@ -35,38 +29,27 @@ impl Colour {
         self.0
     }
 
-    /// The colour a click in the air gives the item.
     pub fn next(self) -> Self {
         Self((self.0 + 1) % 16)
     }
 
-    /// 0xRRGGBB.
     pub fn rgb(self) -> u32 {
         COLOURS[usize::from(self.0)]
     }
 }
 
-/// Degrees a click turns a standing flag by.
 pub const TURN: f32 = 10.0;
 
-/// What is under or behind a flag, for it to hold on to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Hold {
-    /// The side turned to the flag is a whole one.
     Solid,
-    /// A wooden fence: the original's only one.
     Fence,
-    /// Another flag, by the way it faces.
-    Flag {
-        standing: bool,
-    },
+    Flag { standing: bool },
     Nothing,
 }
 
-/// Whether a flag that faces `facing` stays on what it leans on (`checkBlock`).
 pub fn holds(facing: &str, on: Hold) -> bool {
     match (facing, on) {
-        // It never hangs from a ceiling.
         ("down", _) => false,
         (_, Hold::Solid) => true,
         ("up", Hold::Fence | Hold::Flag { standing: true }) => true,
@@ -74,8 +57,6 @@ pub fn holds(facing: &str, on: Hold) -> bool {
     }
 }
 
-/// The angle of a flag placed on the side `facing` of a block: the turn of that side, not the
-/// player's.
 pub fn placed_angle(facing: &str) -> f32 {
     match facing {
         "north" => -180.0,
@@ -85,12 +66,9 @@ pub fn placed_angle(facing: &str) -> f32 {
     }
 }
 
-/// What a click with an empty or a full hand does to it (`TileEntityFlag.onBlockActivated`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Click {
-    /// Turns it, and the item in the hand still acts on it.
     Turns,
-    /// Nothing, and no item acts.
     Spent,
 }
 
@@ -102,7 +80,6 @@ pub fn clicked(facing: &str, sneaking: bool) -> Click {
     }
 }
 
-/// The saved angle; a broken one counts as none.
 pub fn angle(saved: f32) -> f32 {
     if saved.is_finite() {
         saved
@@ -111,14 +88,10 @@ pub fn angle(saved: f32) -> f32 {
     }
 }
 
-/// How a flag on a wall leans, after its turn: degrees about x, then a step.
 pub const LEAN: (f32, [f32; 3]) = (45.0, [0.0, -0.2, -0.7]);
 
-/// The pole: low corner and size in pixels, on its own texture of this size.
 pub const POLE: ([f32; 3], [f32; 3], f32) = ([-0.5, 0.0, -0.5], [1.0, 16.0, 1.0], 32.0);
 
-/// The cloth's two sides, a hair apart, from the top left against the clock as seen from the
-/// front, and `[left, top, right, bottom]` of its texture. It hangs along the pole to the south.
 pub const CLOTH: [([[f32; 3]; 4], [f32; 4]); 2] = [
     (
         [

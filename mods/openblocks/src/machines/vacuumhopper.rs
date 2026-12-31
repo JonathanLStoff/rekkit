@@ -1,13 +1,9 @@
-//! The vacuum hopper's rules (`TileEntityVacuumHopper`).
-
 use crate::xp::liquid_xp::level_to_liquid;
 
 pub const SLOTS: usize = 10;
-/// What goes out through the chosen sides when they are due: mB of XP, and items of one stack.
 pub const XP_OUT: u32 = 50;
 pub const ITEMS_OUT: u32 = 64;
 
-/// The tank holds the points of level five, in mB.
 pub fn capacity(ratio: i32) -> u32 {
     level_to_liquid(5, ratio)
 }
@@ -16,18 +12,13 @@ pub fn gives_at(now: i64) -> bool {
     now % 10 == 0
 }
 
-/// Points of an orb the tank takes, and what is left of it. Today's game lets orbs of one value
-/// lie as one, `count` of them.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Share {
     pub points: u32,
-    /// The value and the count the orb keeps, None when it is gone.
     pub left: Option<(u32, u32)>,
-    /// Points for another orb beside it: what is left of the one that was opened.
     pub spilt: u32,
 }
 
-/// The original empties an orb into a tank with less room and loses the rest; here it stays.
 pub fn share(value: u32, count: u32, room: u32) -> Share {
     if value == 0 || count == 0 {
         return Share {

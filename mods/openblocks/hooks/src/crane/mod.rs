@@ -1,5 +1,3 @@
-//! Group `crane` (OpenBlocks groups.md, Wave 2 row `crane`).
-
 pub mod backpack;
 pub mod carried;
 pub mod control;

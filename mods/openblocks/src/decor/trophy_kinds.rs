@@ -1,6 +1,3 @@
-//! The 25 trophies (`TrophyHandler.Trophy`), in the order whose number a trophy block saves.
-
-/// What a click on a trophy does while its cooldown is over.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Behaviour {
     None,
@@ -11,12 +8,10 @@ pub enum Behaviour {
     Enderman,
 }
 
-/// The sound a mob makes now and then, by today's name.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Voice {
     pub sound: &'static str,
     pub volume: f32,
-    /// One click in so many is heard.
     pub one_in: i32,
 }
 
@@ -52,15 +47,12 @@ pub enum Trophy {
 
 struct Row {
     kind: Trophy,
-    /// The original's name of the kind and of its mob, which an item keeps as `entity`.
     name: &'static str,
-    /// Today's id of the mob.
     mob: &'static str,
     scale: f32,
     lift: f32,
     behaviour: Behaviour,
     cooldown: i32,
-    /// Its volume; no sound without one.
     voice: Option<f32>,
 }
 
@@ -118,7 +110,6 @@ const ROWS: [Row; 25] = [
     row(Trophy::Pig, "Pig", "minecraft:pig", PLAIN, (Behaviour::Drop, 20_000), Some(1.0)),
 ];
 
-/// Mobs that were another one's variety in the original's game, and so gave its trophy.
 const VARIETIES: [(&str, Trophy); 3] = [
     ("minecraft:wither_skeleton", Trophy::Skeleton),
     ("minecraft:zombie_villager", Trophy::Zombie),
@@ -134,18 +125,15 @@ impl Trophy {
         &ROWS[self as usize]
     }
 
-    /// Its number in a block's data.
     pub fn number(self) -> i32 {
         self as i32
     }
 
-    /// The kind with this number; the default one for a number none has.
     pub fn of(number: i32) -> Self {
         let row = usize::try_from(number).ok().and_then(|at| ROWS.get(at));
         row.map_or_else(Self::default, |row| row.kind)
     }
 
-    /// Its name in an item's data.
     pub fn name(self) -> &'static str {
         self.row().name
     }
@@ -154,12 +142,10 @@ impl Trophy {
         Self::all().find(|kind| kind.name() == name)
     }
 
-    /// Today's id of its mob.
     pub fn mob(self) -> &'static str {
         self.row().mob
     }
 
-    /// The trophy a mob of this type leaves.
     pub fn of_mob(mob: &str) -> Option<Self> {
         let variety = VARIETIES.iter().find(|(id, _)| *id == mob);
         variety
@@ -167,12 +153,10 @@ impl Trophy {
             .or_else(|| Self::all().find(|kind| kind.mob() == mob))
     }
 
-    /// Its size against the mob's own.
     pub fn scale(self) -> f32 {
         self.row().scale
     }
 
-    /// How far above the stand it is drawn, in blocks.
     pub fn lift(self) -> f32 {
         self.row().lift
     }
@@ -181,7 +165,6 @@ impl Trophy {
         self.row().behaviour
     }
 
-    /// The ticks after a click until the next one does something.
     pub fn cooldown(self) -> i32 {
         self.row().cooldown
     }
@@ -194,7 +177,6 @@ impl Trophy {
             Self::Cow | Self::MushroomCow => "minecraft:entity.cow.ambient",
             Self::Enderman => "minecraft:entity.enderman.ambient",
             Self::Ghast => "minecraft:entity.ghast.ambient",
-            // The original's is a tamed one: a cat.
             Self::Ozelot => "minecraft:entity.cat.ambient",
             Self::Pig => "minecraft:entity.pig.ambient",
             Self::PigZombie => "minecraft:entity.zombified_piglin.ambient",
@@ -212,12 +194,10 @@ impl Trophy {
         Some(Voice {
             sound,
             volume: self.row().voice?,
-            // A hanging bat is mostly silent.
             one_in: if self == Self::Bat { 4 } else { 1 },
         })
     }
 
-    /// The pitch of its voice for two random numbers from 0 to 1.
     pub fn pitch(self, [up, down]: [f32; 2]) -> f32 {
         let pitch = (up - down) * 0.2 + 1.0;
         if self == Self::Bat {
@@ -263,7 +243,7 @@ mod tests {
     }
 
     #[test]
-    fn sizes_and_places_are_the_originals() {
+    fn each_mob_has_its_size_and_height_on_the_stand() {
         let place = |kind: Trophy| [kind.scale(), kind.lift()];
         assert_eq!(place(Trophy::Bat), [1.0, -0.3]);
         assert_eq!(place(Trophy::Ghast), [0.1, 0.3]);
@@ -275,7 +255,7 @@ mod tests {
     }
 
     #[test]
-    fn cooldowns_are_the_originals() {
+    fn only_a_trophy_that_does_something_has_a_cooldown() {
         assert_eq!(Trophy::Chicken.cooldown(), 10_000);
         assert_eq!(Trophy::Enderman.cooldown(), 10);
         for kind in Trophy::all() {

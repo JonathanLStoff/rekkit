@@ -1,5 +1,3 @@
-//! The item dropper in the world: when a signal comes, its first item falls straight down.
-
 use mod_api::*;
 use ox::world::item_dropper::{PICKUP_DELAY, drops_at};
 use rekkit_hooks::game::Game;

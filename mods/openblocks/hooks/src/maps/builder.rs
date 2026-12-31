@@ -1,6 +1,3 @@
-//! The world as a map sees it (`MapDataBuilder`): the blocks of a loaded chunk, and the next chunk
-//! of a map drawn into its record.
-
 use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -13,12 +10,10 @@ use super::data;
 
 pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
 
-/// The setting the hidden blocks were read from, and those blocks.
 type Hidden = (Vec<String>, Arc<BTreeSet<String>>);
 
 static HIDDEN: Mutex<Option<Hidden>> = Mutex::new(None);
 
-/// Read again when the setting is another one.
 fn hidden() -> Arc<BTreeSet<String>> {
     let settings = settings();
     let setting = &settings.cartographer.block_blacklist;
@@ -39,19 +34,15 @@ fn hidden() -> Arc<BTreeSet<String>> {
 
 struct Section {
     bottom: i32,
-    /// What the map sees of each state of the section, and which of them every block is.
     seen: Vec<Seen>,
     blocks: Vec<u16>,
 }
 
-/// What a map sees of a loaded chunk.
 pub struct Ground {
-    /// From the bottom to the top. What is all air is left out.
     sections: Vec<Section>,
 }
 
 impl Ground {
-    /// None if the chunk is not loaded: a map never loads one.
     pub fn read(host: &dyn ServerHost, level: LevelRef, chunk: [i32; 2]) -> Option<Self> {
         let hidden = hidden();
         let all = level.chunk_ref(host, chunk)?.sections(host)?;
@@ -82,7 +73,6 @@ impl Ground {
         })
     }
 
-    /// A column by its x and z in the chunk, 0 to 15.
     pub fn column(&self, x: usize, z: usize) -> Column {
         let (Some(first), Some(last)) = (self.sections.first(), self.sections.last()) else {
             return Column::default();
@@ -101,8 +91,6 @@ impl Ground {
     }
 }
 
-/// What a map sees of the state `name`, of which one is at `at`. Its fluid makes a block a liquid
-/// only if it has the fluid's colour: sea grass is water, a fence in the water is a fence.
 fn see(
     host: &dyn ServerHost,
     level: LevelRef,
@@ -120,7 +108,6 @@ fn see(
     }
     let fluid = level.fluid_state(host, at).filter(|fluid| fluid.amount > 0);
     let liquid = fluid.and_then(|fluid| {
-        // The block of a fluid has the name of its source.
         let source = fluid.fluid.id(host).replace(":flowing_", ":");
         states.map_color(host.block_state_id(&source)?)
     });
@@ -131,9 +118,6 @@ fn see(
     }
 }
 
-/// `MapJobs.runJob`: draws the chunk nearest to the block `at` (x and z) that is loaded and not yet
-/// drawn, and sets its bit. False if there is none. The chunks of a map are all drawn when every
-/// bit is set.
 pub fn run_job(
     host: &dyn ServerHost,
     level: LevelRef,
@@ -142,12 +126,10 @@ pub fn run_job(
     done: &mut Bits,
 ) -> bool {
     let State::Valid(record) = data::get(host, Some(id)) else {
-        // Its record is lost: there is no place to go on from.
         return false;
     };
     done.fit(record.scale);
     let left = jobs(&record, done);
-    // Two owners of a record would mean a copy for every change.
     drop(record);
     let is_loaded = |chunk| {
         let chunk = level.chunk_ref(host, chunk);

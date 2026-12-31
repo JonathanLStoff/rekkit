@@ -1,18 +1,10 @@
-//! What stands on the projector's slab (`ModelProjector`) and its cone of light
-//! (`BlockProjectorRenderer`).
-
 use std::f64::consts::TAU;
 
-/// The size of the model's texture.
 pub const TEXTURE: [f32; 2] = [32.0, 32.0];
-/// Where the model's own corner is in the block, in blocks.
 pub const PLACE: [f32; 3] = [0.25, 0.5, 0.25];
-/// How high over the block's foot the map's height 0 lies.
 pub const MAP: f32 = 1.0;
-/// The slab's top, where the cone begins, and the cone's height.
 const SLAB: f64 = 0.5;
 
-/// How the model stands: the turns of its two plates and the lean of the arms, in degrees.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Pose {
     pub plate: f32,
@@ -20,7 +12,6 @@ pub struct Pose {
     pub lean: f32,
 }
 
-/// `renderProjector`: it moves while it has a map.
 pub fn pose(active: bool, ticks: i64) -> Pose {
     if !active {
         return Pose::default();
@@ -33,18 +24,15 @@ pub fn pose(active: bool, ticks: i64) -> Pose {
     }
 }
 
-/// A box of the model, in pixels, with its turns in degrees.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Part {
     pub at: [f32; 3],
     pub size: [f32; 3],
     pub offset: [f32; 2],
-    /// About the upright through the model's middle.
     pub turn: f32,
     pub arm: Option<Arm>,
 }
 
-/// An arm's foot on its plate, how it is turned there about the upright, and then how it leans.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Arm {
     pub foot: [f32; 3],
@@ -52,7 +40,6 @@ pub struct Arm {
     pub lean: f32,
 }
 
-/// The upright the plates turn about.
 pub const MIDDLE: [f32; 3] = [4.0, 0.0, 4.0];
 
 pub fn parts(pose: Pose) -> [Part; 10] {
@@ -98,14 +85,10 @@ pub fn parts(pose: Pose) -> [Part; 10] {
     ]
 }
 
-/// A side of the cone: its corners in the block, and what they show of its picture.
 pub type Side = ([[f64; 3]; 4], [[f32; 2]; 4]);
 
-/// The cone's four sides: north, west, south, east. With the grid their feet are as wide as
-/// their tops.
 pub fn cone(grid: bool) -> [Side; 4] {
     let [begin, end] = if grid { [0.0, 1.0] } else { [0.25, 0.75] };
-    // Along the side, from the block's edge inwards, and up.
     let side = [
         [end, 0.25, 0.0],
         [1.0, 0.0, 1.0],
@@ -125,13 +108,10 @@ pub fn cone(grid: bool) -> [Side; 4] {
     ]
 }
 
-/// The original draws a map over the cone it stands in, whatever is in front. Only a map with
-/// ground this low reaches into the cone at all.
 pub fn is_in_cone(lowest: f32) -> bool {
     f64::from(MAP + lowest) < SLAB + 1.0
 }
 
-/// The light the setting `brightness` gives the cone, 0 to 15; None for the world's.
 pub fn cone_light(setting: i32) -> Option<i32> {
     (setting != -1).then(|| setting.clamp(0, 255) / 16)
 }

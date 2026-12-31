@@ -1,25 +1,15 @@
-//! The luggage's model (`ModelLuggage`): a lid, a body and 21 legs, in the original's own frame,
-//! where y points down and the ground is at 24.
-
-/// The sheet's size.
 pub const SHEET: [f32; 2] = [128.0, 64.0];
-/// The ground, in sixteenths below the model's origin.
 pub const GROUND: f32 = 24.0;
 
-/// One box of the model, turned about its pivot.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Cube {
     pub pivot: [f32; 3],
-    /// Its low corner, from the pivot.
     pub from: [f32; 3],
     pub size: [f32; 3],
-    /// Its place on the sheet.
     pub sheet: [f32; 2],
-    /// Radians about x.
     pub pitch: f32,
 }
 
-/// The boxes with the legs `walked` far, at `speed` 0 (standing) to 1.
 pub fn cubes(walked: f32, speed: f32) -> Vec<Cube> {
     let swing = |phase: f32| phase.cos() * 1.4 * speed;
     let mut cubes = vec![
@@ -28,7 +18,6 @@ pub fn cubes(walked: f32, speed: f32) -> Vec<Cube> {
             from: [-8.0, -2.0, -8.0],
             size: [16.0, 2.0, 8.0],
             sheet: [0.0, 23.0],
-            // It opens only: a swing the other way would push it into the body.
             pitch: swing(walked * 0.6662).min(0.0),
         },
         Cube {
@@ -53,8 +42,6 @@ pub fn cubes(walked: f32, speed: f32) -> Vec<Cube> {
     cubes
 }
 
-/// A face: its corners in blocks from the feet (y up, its front towards +z) and their places on
-/// the sheet, 0 to 1. Top left, bottom left, bottom right, top right.
 pub type Face = ([[f32; 3]; 4], [[f32; 2]; 4]);
 
 impl Cube {
@@ -72,8 +59,6 @@ impl Cube {
     pub fn faces(&self) -> [Face; 6] {
         let [w, h, d] = self.size;
         let [u, v] = self.sheet;
-        // The corner each face begins at, the way it goes right, whether it lies flat, and its
-        // part of the sheet.
         let face = |corners: [[f32; 3]; 4], [left, top, wide, high]: [f32; 4]| {
             let (left, top) = (u + left, v + top);
             let at = |x: f32, y: f32| [x / SHEET[0], y / SHEET[1]];
@@ -93,7 +78,6 @@ impl Cube {
                 [to[0], 0.0, to[1]],
             ]
         };
-        // Seen from outside, the bottom has its front edge on top.
         let flat = |y: f32| {
             let (far, near) = (1.0 - y, y);
             [[0.0, y, far], [0.0, y, near], [1.0, y, near], [1.0, y, far]]
@@ -109,10 +93,8 @@ impl Cube {
     }
 }
 
-/// Blocks between a face and what is drawn over it.
 const LIFT: f32 = 0.002;
 
-/// A face moved outwards a little, so that the picture shows it and not the one below.
 pub fn lifted(corners: [[f32; 3]; 4]) -> [[f32; 3]; 4] {
     let edge = |to: usize| -> [f32; 3] { std::array::from_fn(|i| corners[to][i] - corners[1][i]) };
     let (up, right) = (edge(0), edge(2));
@@ -176,7 +158,6 @@ mod tests {
         assert_eq!(pitch(0.0), 0.0);
         let half = std::f32::consts::PI / 0.6662;
         assert!((pitch(half) + 1.4).abs() < 1e-4);
-        // Turned about its back edge, its front goes up.
         let mut lid = cubes(0.0, 0.0)[0];
         let shut = lid.faces()[1].0[0][1];
         lid.pitch = -0.5;

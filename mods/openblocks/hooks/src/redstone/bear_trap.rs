@@ -1,6 +1,3 @@
-//! The bear trap in the world: it catches, pins and lets go in its block entity's tick. Its block
-//! state says how it stands, so clients and comparators read it there; who is caught is saved.
-
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -23,9 +20,7 @@ const SHUT: &str = "is_shut";
 const LOCKED: &str = "is_locked";
 const CAUGHT: &str = "caught";
 
-/// The caught mob's UUID, as its two halves; both or neither.
 const MOB: [&str; 2] = ["trappedEntityMost", "trappedEntityLeast"];
-/// The game time of the last opening, for the jaws on the clients.
 const OPENED: &str = "opened";
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -41,7 +36,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
 
 type Place = (&'static str, [i32; 3]);
 
-/// When each loaded trap's block entity ticked first. Not saved: a loaded trap counts anew.
 static SINCE: LazyLock<Mutex<HashMap<Place, i64>>> = LazyLock::new(Mutex::default);
 
 fn since() -> MutexGuard<'static, HashMap<Place, i64>> {
@@ -54,7 +48,6 @@ struct BearTrap {
 
 #[mod_api::horizon_part]
 impl BlockPart for BearTrap {
-    /// Only on top of a solid block, clicked from above.
     fn state_for_placement(
         &self,
         level: &dyn LevelHost,
@@ -89,7 +82,6 @@ impl BlockPart for BearTrap {
     ) {
         let BlockPos { x, y, z } = event.pos;
         let locked = level.has_neighbor_signal([x, y, z]);
-        // The next tick opens a trap that was locked shut.
         if (level.state_property(event.state, LOCKED) == Some("true")) != locked {
             level.set_block_property([x, y, z], LOCKED, truth(locked), 3);
         }
@@ -132,7 +124,6 @@ impl BlockEntityPart for BearTrap {
     }
 
     fn block_entity_on_load(&self, host: HostSide, event: &mut BlockEntityOnLoadEvent) {
-        // In single player the client's copy loads in the same process.
         if let HostSide::Server(_) = host {
             since().remove(&(event.level.dimension_id(), event.pos));
         }
@@ -171,7 +162,6 @@ impl BlockEntityPart for BearTrap {
         if state.contains("axis=x") {
             draw.rotate_about([0.0, 1.0, 0.0], 90.0, [0.5; 3]);
         }
-        // The model is made upside down, its hinge 15 pixels under the top of the block.
         draw.translate([0.5, 1.0 / 16.0, 0.5]);
         draw.rotate_about([1.0, 0.0, 0.0], 180.0, [0.0; 3]);
         draw_jaw(draw, &LEFT_JAW, -angle);
@@ -191,7 +181,6 @@ fn draw_jaw(draw: &mut dyn BlockEntityDrawContext, parts: &[Part], angle: f32) {
     draw.pop();
 }
 
-/// One tick of the trap at `pos`. True when its saved data changed.
 fn tick(game: &mut Game, pos: [i32; 3], nbt: &mut Compound) -> bool {
     let now = game.game_time();
     let place = (game.level.dimension_id(), pos);
@@ -200,7 +189,6 @@ fn tick(game: &mut Game, pos: [i32; 3], nbt: &mut Compound) -> bool {
     let mut locked = is(game, pos, LOCKED);
     if known.is_none() {
         since().insert(place, now);
-        // Placed beside power that was there before it (`onAdded`).
         let powered = game.native_neighbor_signal(pos) > 0;
         if powered != locked {
             locked = powered;
@@ -230,9 +218,7 @@ fn tick(game: &mut Game, pos: [i32; 3], nbt: &mut Compound) -> bool {
     }
 }
 
-/// Closes on the first mob in the trap's cell, if there is one.
 fn catch(game: &mut Game, pos: [i32; 3], nbt: &mut Compound) -> bool {
-    // An entity is in a cell when its box, a thousandth smaller, reaches into it.
     let low = pos.map(|v| f64::from(v) + 0.001);
     let high = pos.map(|v| f64::from(v) + 0.999);
     let level = game.level;
@@ -276,7 +262,6 @@ fn pin(game: &mut Game, entity: EntityRef, at: [f64; 3]) {
     entity.set_velocity(game.host, [0.0; 3]);
 }
 
-/// The block's half of an opening; `forget` is the saved half.
 fn opened(game: &mut Game, pos: [i32; 3], locked: bool) {
     stand(game, pos, false, locked, NOTHING);
     sound(game, pos, "openblocks:beartrap.open");

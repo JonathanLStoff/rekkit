@@ -1,19 +1,9 @@
-//! `additional/disableMobNames`: entities the server never lets in.
-//!
-//! An entry is a name of today (`minecraft:zombie`, `zombie`, `openblocks:luggage_mob`), or an
-//! entity's name or class in the original's game (`PigZombie`, `OpenBlocks.Luggage`,
-//! `net.minecraft.entity.monster.EntityPigZombie`), so that a list copied from an old server still
-//! works.
-
 use std::collections::{BTreeSet, HashSet};
 use std::sync::{Mutex, PoisonError};
 
 use mod_api::*;
 use ox::base::config::settings;
 
-/// The entities of the original's game (`EntityList`): name, class below `net.minecraft.entity`, and
-/// what they are today. Kinds that were one class then (a wither skeleton was a skeleton) are all
-/// named.
 const OLD_NAMES: &[(&str, &str, &[&str])] = &[
     ("Bat", "passive.EntityBat", &["bat"]),
     ("Blaze", "monster.EntityBlaze", &["blaze"]),
@@ -60,7 +50,6 @@ const OLD_NAMES: &[(&str, &str, &[&str])] = &[
         "monster.EntityZombie",
         &["zombie", "zombie_villager"],
     ),
-    // What is no mob.
     ("Arrow", "projectile.EntityArrow", &["arrow"]),
     ("Boat", "item.EntityBoat", BOATS),
     ("EnderCrystal", "item.EntityEnderCrystal", &["end_crystal"]),
@@ -137,7 +126,6 @@ const OLD_NAMES: &[(&str, &str, &[&str])] = &[
     ("XPOrb", "item.EntityXPOrb", &["experience_orb"]),
 ];
 
-/// One entity then, whatever its wood.
 const BOATS: &[&str] = &[
     "oak_boat",
     "spruce_boat",
@@ -151,9 +139,6 @@ const BOATS: &[&str] = &[
     "bamboo_raft",
 ];
 
-/// The original's own (`OpenBlocks#preInit`): name below `OpenBlocks.`, class below
-/// `openblocks.common.entity`, and what it is here. The magnet without a player hung on another
-/// mod's turtles and does not exist here.
 const OWN_NAMES: &[(&str, &str, &[&str])] = &[
     ("Cartographer", "EntityCartographer", &["cartographer"]),
     (
@@ -175,19 +160,16 @@ const OWN_NAMES: &[(&str, &str, &[&str])] = &[
     ("XPOrbNoFly", "EntityXPOrbNoFly", &["xp_orb_no_fly"]),
 ];
 
-/// The kinds made from the setting, kept while the setting stays the same.
 static IN_FORCE: Mutex<Option<Blacklist>> = Mutex::new(None);
 
 #[derive(Debug, Default, PartialEq)]
 struct Blacklist {
-    /// The setting this was made from.
     names: Vec<String>,
     kinds: HashSet<String>,
     unknown: BTreeSet<String>,
 }
 
 impl Blacklist {
-    /// `exists` tells whether the game has an entity type of that id.
     fn new(names: &[String], exists: impl Fn(&str) -> bool) -> Self {
         let mut list = Self {
             names: names.to_vec(),
@@ -205,7 +187,6 @@ impl Blacklist {
     }
 }
 
-/// The ids of what had this name or class in the original's game.
 fn old(name: &str) -> Option<Vec<String>> {
     let find = |names: &[(&str, &str, &[&str])], space: &str, name: Option<&str>, class| {
         let mut names = names.iter();
@@ -225,7 +206,6 @@ fn old(name: &str) -> Option<Vec<String>> {
     })
 }
 
-/// None for a name nobody knows.
 fn kinds(name: &str, exists: impl Fn(&str) -> bool) -> Option<Vec<String>> {
     if let Some(ids) = old(name) {
         return Some(ids.into_iter().filter(|id| exists(id)).collect());
@@ -235,14 +215,11 @@ fn kinds(name: &str, exists: impl Fn(&str) -> bool) -> Option<Vec<String>> {
     } else {
         format!("minecraft:{name}")
     };
-    // The original's list of names has no player, who could not be kept out by it.
     (id != "minecraft:player" && exists(&id)).then(|| vec![id])
 }
 
 pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
 
-/// Keeps a listed entity out: the engine takes it out of the world again, also one that comes back
-/// with its chunk.
 pub fn entity_join_level(host: &dyn ServerHost, event: &EntityJoinLevelEvent<'_>) -> Flow {
     let mut in_force = IN_FORCE.lock().unwrap_or_else(PoisonError::into_inner);
     if is_kept_out(
@@ -344,7 +321,6 @@ mod tests {
         let bound = "openblocks.common.entity.EntityMagnet$PlayerBound";
         assert!(kept_out(&[bound], "openblocks:player_magnet"));
         assert!(kept_out(&["PrimedTnt"], "minecraft:tnt"));
-        // Known, though there is none here.
         let list = Blacklist::new(&names(&["OpenBlocks.Magnet", "Luggage"]), exists);
         assert_eq!(list.unknown, BTreeSet::from(["Luggage".to_owned()]));
         assert!(list.kinds.is_empty());

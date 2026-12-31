@@ -1,6 +1,3 @@
-//! The tank in the world: what it holds is in its block entity, under the original's names, and
-//! pipes, buckets and the machines of this mod reach it as a column of tanks.
-
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -12,14 +9,12 @@ use ox::xp::xpjuice::{self, id_of, saved_name};
 use rekkit_hooks::game::{Game, Stack};
 
 pub const TANK: &str = "openblocks:tank";
-/// Where a tank's block entity and item keep it.
 pub const SAVED: &str = "tank";
 const FLUID: &str = "FluidName";
 const AMOUNT: &str = "Amount";
 const EMPTY: &str = "Empty";
 const BUCKET_ITEM: &str = "minecraft:bucket";
 
-/// The dimension's id and the place in it.
 type Place = (String, [i32; 3]);
 
 static RHYTHMS: LazyLock<Mutex<HashMap<Place, Rhythm>>> = LazyLock::new(Mutex::default);
@@ -28,12 +23,8 @@ fn rhythms() -> MutexGuard<'static, HashMap<Place, Rhythm>> {
     RHYTHMS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// How bright the tank is, in its state: a player's game works light out from the blocks it is
-/// told of, and is told nothing of a tank that only fills.
 const LIGHT: &str = "light";
 
-/// Tanks whose light has to be looked at again. Not in their own tick: the level does not have a
-/// block entity while it ticks, so the tank would be asked for its fluid and have none.
 static DARK: Mutex<Vec<Place>> = Mutex::new(Vec::new());
 
 fn dark() -> MutexGuard<'static, Vec<Place>> {
@@ -45,7 +36,6 @@ pub fn server_stopped() {
     dark().clear();
 }
 
-/// After `level` has ticked.
 pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     let mut dark = dark();
     if dark.is_empty() {
@@ -59,7 +49,6 @@ pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     }
 }
 
-/// Makes the tank at `pos` as bright as its fluid.
 fn shine(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<()> {
     let state = level.block_state(&*host, pos)?;
     let states = host.block_states();
@@ -79,7 +68,6 @@ fn shine(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<()
     Some(())
 }
 
-/// The light of the fluid in the tank at `pos`.
 fn brightness(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<u8> {
     let data = host.block_entity(level, pos)?.data(host)?;
     let fluid = host.fluid_key(read(&data).fluid_id()?)?;
@@ -90,7 +78,6 @@ pub fn size() -> u32 {
     capacity(settings().tanks.buckets_per_tank)
 }
 
-/// The tank saved under `tank` in `data`, empty where there is none.
 pub fn read(data: &Compound) -> FluidTank {
     match data.get(&SAVED.into()) {
         Some(Tag::Compound(tank)) => saved(tank, size()),
@@ -98,7 +85,6 @@ pub fn read(data: &Compound) -> FluidTank {
     }
 }
 
-/// The tank of `size` mB that `saved` is, as `FluidTank.readFromNBT` has it.
 pub fn saved(saved: &Compound, size: u32) -> FluidTank {
     let fluid = match saved.get(&FLUID.into()) {
         Some(Tag::String(name)) => String::from_utf16_lossy(&name.0),
@@ -124,7 +110,6 @@ pub fn write(data: &mut Compound, tank: &FluidTank) {
     data.insert(SAVED.into(), Tag::Compound(saved));
 }
 
-/// `tank` as `FluidTank.writeToNBT` has it, in the place of the one `saved` was.
 pub fn save(saved: &mut Compound, tank: &FluidTank) {
     for key in [FLUID, AMOUNT, EMPTY] {
         saved.remove(&key.into());
@@ -142,7 +127,6 @@ pub fn save(saved: &mut Compound, tank: &FluidTank) {
     }
 }
 
-/// The tank at `pos`, None where there is none.
 fn at(game: &mut Game, pos: [i32; 3]) -> Option<FluidTank> {
     if game.native_block(pos) != TANK {
         return None;
@@ -158,7 +142,6 @@ fn up([x, y, z]: [i32; 3], by: i32) -> [i32; 3] {
     [x, y + by, z]
 }
 
-/// The tank at `pos` and those on it, one above the other.
 fn column(game: &mut Game, pos: [i32; 3]) -> Vec<FluidTank> {
     let (lowest, height) = game.native_world_height();
     (0..)
@@ -167,7 +150,6 @@ fn column(game: &mut Game, pos: [i32; 3]) -> Vec<FluidTank> {
         .collect()
 }
 
-/// Changes the column at `pos`, writing only the tanks that did change.
 fn with_column<R>(game: &mut Game, pos: [i32; 3], change: impl FnOnce(&mut [FluidTank]) -> R) -> R {
     let before = column(game, pos);
     let mut now = before.clone();
@@ -189,8 +171,6 @@ pub fn resource(host: &mut dyn ServerHost, tank: &FluidTank) -> Option<FluidReso
     Some(FluidResource::of(&FluidStack::new(key, 1)))
 }
 
-/// A tank for whoever fills and drains it from outside: every side takes and gives, and a full
-/// tank passes on to the one above.
 struct Column(BlockSide);
 
 impl Column {
@@ -265,9 +245,7 @@ struct Tank;
 
 #[mod_api::horizon_part]
 impl BlockPart for Tank {
-    /// A tank item with fluid places a tank with it.
     fn set_placed_by(&self, host: &mut dyn ServerHost, event: &mut SetPlacedByEvent<'_>) {
-        // Whatever stood here before told others of its own fluid.
         let place = (event.level.dimension_id().to_string(), event.pos);
         rhythms().remove(&place);
         let Some(held) = event.stack.map(super::tank_item::contents) else {
@@ -283,7 +261,6 @@ impl BlockPart for Tank {
         host: &mut dyn ServerHost,
         event: &mut UseItemOnEvent<'_>,
     ) -> Option<InteractionResult> {
-        // The original has no off hand.
         if event.click.hand != Hand::Main {
             return None;
         }
@@ -305,7 +282,6 @@ impl BlockPart for Tank {
 
     fn neighbor_changed_v2(&self, _: &mut dyn LevelWriteHost, event: &mut NeighborChangedV2Event) {
         let BlockPos { x, y, z } = event.pos;
-        // One not known yet looks around in its first tick anyway.
         if let Some(rhythm) = rhythms().get_mut(&(event.dimension.key().to_string(), [x, y, z])) {
             rhythm.force();
         }
@@ -321,14 +297,12 @@ impl BlockPart for Tank {
         event.output = data.map_or(0, |data| comparator(&read(&data)).into());
     }
 
-    /// As bright as its fluid.
     fn light_emission(&self, host: &dyn Host, event: &mut LightEmissionEvent) -> Option<u8> {
         let states = host.block_states();
         let light = event.state.property(&states, LIGHT).ok().flatten()?;
         light.parse().ok()
     }
 
-    /// Picking one that holds something gives a full one, as the original does.
     fn clone_item_stack(
         &self,
         host: &dyn Host,
@@ -349,8 +323,6 @@ impl BlockPart for Tank {
     }
 }
 
-/// A click with a bucket: a full one is poured into the column, an empty one filled from it. False
-/// for an item that is no bucket, which then does what it does on any block.
 fn pour(host: &mut dyn ServerHost, click: &BlockClick<'_>, stack: &ItemStack) -> bool {
     let item = stack.item();
     let poured = host.bucket_fluid(item).map(|key| key.id(&*host));
@@ -365,21 +337,18 @@ fn pour(host: &mut dyn ServerHost, click: &BlockClick<'_>, stack: &ItemStack) ->
         let went = with_column(&mut game, click.pos, |tanks| {
             tank_fluid::fill_column(tanks, &fluid, BUCKET)
         });
-        // The original gives the empty bucket back for whatever went in.
         if went > 0 && !game.is_creative() {
             hand_over(&mut game, stack.count(), BUCKET_ITEM);
         }
         return true;
     }
     if game.held().is_none_or(|held| held.item != BUCKET_ITEM) {
-        // Other mods' containers. A tank in the hand is there to be placed.
         return game.held().is_some_and(|held| held.item != TANK)
             && fluid_util::interact_with_fluid_handler(
                 game.host, player, click.hand, level, click.pos, None,
             );
     }
     let own = at(&mut game, click.pos).unwrap_or_else(|| FluidTank::new(0));
-    // Only as much as the tank clicked holds itself, though it then comes from the top one.
     if own.amount_mb() < BUCKET {
         return true;
     }
@@ -388,7 +357,6 @@ fn pour(host: &mut dyn ServerHost, click: &BlockClick<'_>, stack: &ItemStack) ->
     };
     let bucket = game.host.fluid_bucket(fluid);
     let bucket = bucket.map(|item| item.id(&*game.host));
-    // One that is switched off is no bucket for the fluid.
     let Some(bucket) = bucket.filter(|id| settings().switches.has(id)) else {
         return true;
     };
@@ -396,7 +364,6 @@ fn pour(host: &mut dyn ServerHost, click: &BlockClick<'_>, stack: &ItemStack) ->
         tank_fluid::drain_column(tanks, fluid, BUCKET)
     });
     if game.is_creative() {
-        // Today's buckets: the empty one stays, the full one is added.
         game.give(&one(&bucket));
     } else {
         hand_over(&mut game, stack.count(), &bucket);
@@ -413,7 +380,6 @@ fn one(item: &str) -> Stack {
     }
 }
 
-/// Puts `item` in the place of one of the `count` buckets in the hand.
 fn hand_over(game: &mut Game, count: u32, item: &str) {
     let one = one(item);
     if count <= 1 {
@@ -423,7 +389,6 @@ fn hand_over(game: &mut Game, count: u32, item: &str) {
     }
 }
 
-/// An empty hand takes XP juice as points, up to the next level.
 fn drink_from(host: &mut dyn ServerHost, player: PlayerRef, pos: [i32; 3]) -> bool {
     let Some(level) = player.level(&*host) else {
         return false;
@@ -447,7 +412,6 @@ fn drink_from(host: &mut dyn ServerHost, player: PlayerRef, pos: [i32; 3]) -> bo
     let Some((points, mb)) = drink(held, next.saturating_sub(has), ratio) else {
         return false;
     };
-    // The points go to the level alone: nothing is mended from a tank.
     let given = if has + points >= next {
         player.set_experience_levels(host, now.level.saturating_add(1))
             && player.set_experience_points(host, 0)
@@ -462,7 +426,6 @@ fn drink_from(host: &mut dyn ServerHost, player: PlayerRef, pos: [i32; 3]) -> bo
     given
 }
 
-/// Lets the fluid of `own` at `pos` run down, then sideways. True when some ran down.
 fn run(game: &mut Game, pos: [i32; 3], own: &mut FluidTank, threshold: i32) -> bool {
     if own.contents.is_none() {
         return false;
@@ -517,7 +480,6 @@ impl BlockEntityPart for Tank {
             Rhythm::new((x ^ y ^ z).unsigned_abs())
         });
 
-        // Told first, of what the level has by now: this tick's changes are not in it yet.
         let due = rhythm.tick(&own);
         let level = game.level;
         let state = level.block_state(&*game.host, pos);
@@ -550,7 +512,6 @@ impl BlockEntityPart for Tank {
         rhythms().insert(key, rhythm);
     }
 
-    /// Every entry each time: a client keeps those it is not sent.
     fn block_entity_update_tag(
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,

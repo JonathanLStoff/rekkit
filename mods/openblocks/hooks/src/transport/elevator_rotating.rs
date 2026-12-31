@@ -1,6 +1,3 @@
-//! The rotating elevator in the world. The original keeps its colour in its tile entity; here the
-//! block state has it too, for a section is not drawn again when only a block entity changes.
-
 use mod_api::*;
 use ox::base::facing::towards_player;
 use ox::transport::elevator::Colour;
@@ -9,7 +6,6 @@ use rekkit_hooks::game::Game;
 use super::elevator::{ROTATING, clicked, colour_of, picked, recolour};
 
 pub const FACING: &str = "facing";
-/// The colour's name in capitals, in the block entity's data.
 const SAVED: &str = "color";
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -78,7 +74,6 @@ impl BlockEntityPart for RotatingElevator {
     }
 }
 
-/// Sets the colour in both its places. True when it had another.
 pub fn paint(game: &mut Game, pos: [i32; 3], colour: Colour) -> bool {
     game.native_with_mod_block_entity(pos, |entity| {
         entity.nbt.insert(SAVED.into(), saved(colour));

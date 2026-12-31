@@ -1,32 +1,18 @@
-//! A glider and its player (`EntityHangGlider`): when it lasts, where it is, when it flies.
-//!
-//! The original looks gliders up in weak maps, and an entry of a glider that ended can swallow the
-//! next click. Here each player has one record, taken away with the glider.
-
 use std::collections::HashMap;
 
-/// How high over its player's feet the glider is.
 pub const HIGHER: f64 = 1.2;
-/// Where the original has the player of its own window: at the eyes, not at the feet. The air is
-/// asked there.
 pub const EYES: f64 = 1.62;
 
-/// What the clients are told of a player with a glider.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Out {
-    /// The day whose thermals there are.
     pub day: i32,
-    /// Whether it carries its player.
     pub deployed: bool,
 }
 
-/// How a player with a glider is doing, as the game says.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Owner {
     pub alive: bool,
-    /// Whether the glider's item is in the main hand.
     pub holds_it: bool,
-    /// Whether the glider is there and in the same world.
     pub beside_it: bool,
     pub on_ground: bool,
     pub in_water: bool,
@@ -34,7 +20,6 @@ pub struct Owner {
 }
 
 impl Owner {
-    /// Whether the glider lasts.
     pub fn keeps_it(&self) -> bool {
         self.alive && self.holds_it && self.beside_it
     }
@@ -44,12 +29,10 @@ impl Owner {
     }
 }
 
-/// Where the glider is while its player's feet are at `feet`.
 pub fn over([x, y, z]: [f64; 3]) -> [f64; 3] {
     [x, y + HIGHER, z]
 }
 
-/// Which way a player is turned, and for how many ticks already.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Turn {
     way: [f32; 2],
@@ -57,10 +40,8 @@ pub struct Turn {
 }
 
 impl Turn {
-    /// So long a player looks one way before the glider is turned after them.
     const RESTS: u8 = 4;
 
-    /// One tick, turned to `way`: whether the player rests in it.
     pub fn rests(&mut self, way: [f32; 2]) -> bool {
         self.still = if self.way == way {
             self.still.saturating_add(1)
@@ -72,14 +53,12 @@ impl Turn {
     }
 }
 
-/// Whether two directions, in degrees, are the same to the eye.
 pub fn same_way(a: [f32; 2], b: [f32; 2]) -> bool {
     a.iter()
         .zip(b)
         .all(|(a, b)| ((a - b + 180.0).rem_euclid(360.0) - 180.0).abs() < 0.01)
 }
 
-/// The glider of each player who has one out.
 #[derive(Clone, Debug)]
 pub struct Gliders<G>(HashMap<u128, G>);
 
@@ -94,7 +73,6 @@ impl<G: Copy + PartialEq> Gliders<G> {
         self.0.get(&player).copied()
     }
 
-    /// The one before, if there was one.
     pub fn put(&mut self, player: u128, glider: G) -> Option<G> {
         self.0.insert(player, glider)
     }

@@ -1,5 +1,3 @@
-//! Tasty clay, once eaten.
-
 use mod_api::*;
 use ox::gadgets::tasty_clay::{EFFECT, eaten};
 

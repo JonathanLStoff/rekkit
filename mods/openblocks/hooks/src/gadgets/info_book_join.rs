@@ -1,5 +1,3 @@
-//! Gives each player the info book at their first join.
-
 use mod_api::*;
 use ox::base::config::settings;
 use ox::gadgets::info_book_join::{SAVED, gives};
@@ -24,12 +22,10 @@ pub fn player_logged_in(host: &mut dyn ServerHost, player: u128) -> Option<()> {
     own.insert(flag.into(), Tag::Byte(1));
     outer.insert(ours.into(), Tag::Compound(own));
     data.insert(kept.into(), Tag::Compound(outer));
-    // The flag first: a book that cannot be noted down would come again at every join.
     if let Err(error) = player.set_persistent_data(host, data) {
         log::error!("no info book, the player's file refused its flag: {error:?}");
         return None;
     }
-    // What does not fit falls at the player's feet.
     if let Err(error) = player.give_stack(host, book) {
         log::error!("no info book: {error:?}");
     }

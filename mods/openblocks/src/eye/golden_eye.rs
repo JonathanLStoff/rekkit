@@ -1,27 +1,15 @@
-//! The golden eye in a hand (`ItemGoldenEye`): what it learns, and when it may be thrown.
-
-/// The damage of one that is used up.
 pub const USED_UP: u32 = 100;
-/// The entry of the list it learned, in its data.
 pub const STRUCTURE: &str = "Structure";
-/// Ticks for which it rests after a search: the game may need long for one.
 pub const REST: i32 = 20;
-/// How far a search goes, in chunks, as `/locate` does.
 pub const RADIUS: i32 = 100;
-/// The game goes ring by ring and stops at the first with a find, though one just over the border
-/// of the next cell may be far nearer. So it is asked again from places so far around, in blocks,
-/// for their own cells only.
 pub const AROUND: i32 = 16 * 16;
-/// So many entries of the list are looked for in one click.
 pub const SEARCHES: usize = 8;
 pub const VOLUME: f32 = 0.5;
 
-/// Whether a click with it looks for its structure.
 pub fn may_fly(damage: u32, structure: &str) -> bool {
     damage < USED_UP && !structure.is_empty()
 }
 
-/// The eight places around `from` whose cells are searched too.
 pub fn around([x, y, z]: [i32; 3]) -> impl Iterator<Item = [i32; 3]> {
     const STEPS: [i32; 3] = [-AROUND, 0, AROUND];
     let all = STEPS.into_iter().flat_map(|dx| STEPS.map(|dz| (dx, dz)));
@@ -29,7 +17,6 @@ pub fn around([x, y, z]: [i32; 3]) -> impl Iterator<Item = [i32; 3]> {
         .map(move |(dx, dz)| [x.saturating_add(dx), y, z.saturating_add(dz)])
 }
 
-/// Which of the `found` places is the nearest to `from`; the first one of two as near.
 pub fn nearest(from: [f64; 3], found: &[[i32; 3]]) -> Option<usize> {
     let away = |at: &[i32; 3]| -> f64 {
         let ways = at.iter().zip(from);
@@ -41,7 +28,6 @@ pub fn nearest(from: [f64; 3], found: &[[i32; 3]]) -> Option<usize> {
         .map(|(index, _)| index)
 }
 
-/// The pitch of the throw; `roll` is from 0 to 1.
 pub fn pitch(roll: f32) -> f32 {
     0.4 / (roll * 0.4 + 0.8)
 }
@@ -75,7 +61,6 @@ mod tests {
         let mut asked: Vec<_> = around(from).collect();
         assert_eq!(asked.len(), 8);
         asked.push(from);
-        // The smallest cells that need it are some 24 chunks wide, a village's 34.
         for cell in [24 * 16, 27 * 16, 34 * 16] {
             for dx in (-AROUND..=AROUND).step_by(16) {
                 for dz in (-AROUND..=AROUND).step_by(16) {

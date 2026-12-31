@@ -1,11 +1,7 @@
-//! The blocks that look to any of the six sides (`BlockRotationMode.SIX_DIRECTIONS`).
-
 pub use rekkit_core::side::Direction;
 
 use crate::base::facing;
 
-/// The side towards a player who looks along `yaw` and `pitch` (`BlockUtils.get3dOrientation`,
-/// turned round).
 pub fn towards_player(yaw: f32, pitch: f32) -> &'static str {
     if pitch > 45.5 {
         "up"
@@ -16,7 +12,6 @@ pub fn towards_player(yaw: f32, pitch: f32) -> &'static str {
     }
 }
 
-/// The side a block state names.
 pub fn named(name: &str) -> Option<Direction> {
     Some(match name {
         "down" => Direction::Down,
@@ -29,7 +24,6 @@ pub fn named(name: &str) -> Option<Direction> {
     })
 }
 
-/// The cell `steps` away from `pos`.
 pub fn beside(pos: [i32; 3], side: Direction, steps: i32) -> [i32; 3] {
     let step = side.offset();
     std::array::from_fn(|i| pos[i] + step[i] * steps)

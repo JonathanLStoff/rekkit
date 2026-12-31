@@ -1,6 +1,3 @@
-//! What a player sees of imaginary blocks (`TileEntityImaginaryRenderer`): their quads, which come and
-//! go slowly.
-
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
@@ -22,13 +19,10 @@ const MODELS: [&str; 6] = [
     "openblocks:block/imaginary/crayon_panel",
     "openblocks:block/imaginary/crayon_half",
 ];
-/// The longest step in seconds: a block nobody looked at goes on from where it was.
 const LONGEST: f32 = 0.1;
-/// More than are ever in view. The rest is of blocks long gone.
 const MOST: usize = 8192;
 
 static READY: Mutex<[Option<ModelRef>; 6]> = Mutex::new([None; 6]);
-/// How much of each block shows, and since when.
 type Shown = HashMap<[i32; 3], (f32, Instant)>;
 
 static SHOWN: LazyLock<Mutex<Shown>> = LazyLock::new(Mutex::default);
@@ -57,7 +51,6 @@ pub fn resources_loaded(host: &dyn ClientHost) {
     *READY.lock().unwrap_or_else(PoisonError::into_inner) = found;
 }
 
-/// A new block starts unseen.
 pub fn appeared(pos: [i32; 3]) {
     shown().remove(&pos);
 }

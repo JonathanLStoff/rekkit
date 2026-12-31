@@ -1,15 +1,10 @@
-//! A text as the grave saves it: JSON, as the game writes one in a command.
-
 use mod_api::Text;
 use mod_api::text::TextContent;
 use serde_json::{Map, Value, json};
 
-/// The longest text that is saved, in bytes. The game refuses a longer death message as well.
 const LONGEST: usize = 32 << 10;
-/// How many texts may stand in one another.
 const DEEPEST: usize = 32;
 
-/// What a click or the pointer on it would do is left out: the grave only says it.
 pub fn to_json(text: &Text) -> String {
     let whole = value(text, DEEPEST).to_string();
     if whole.len() <= LONGEST {
@@ -46,7 +41,6 @@ fn value(text: &Text, depth: usize) -> Value {
                 value.insert("with".into(), all(arguments));
             }
         }
-        // A name, a score or a key: what it says by now.
         content => {
             let mut alone = Text::literal("");
             alone.content = content.clone();

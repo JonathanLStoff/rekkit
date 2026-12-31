@@ -1,6 +1,3 @@
-//! What a guide keeps (`TileEntityGuide`): how far its shape reaches to each side, which shape and
-//! which colour, and what a click changes.
-
 use std::sync::{Arc, Mutex, PoisonError};
 
 use super::block_model::Orientation;
@@ -8,17 +5,14 @@ use super::controls::{Act, HalfAxis};
 use super::shape_polygons::polygon;
 use super::shape_solids::{axes, cuboid, cylinder, planes, sphere, unique, Bounds, Cell};
 
-/// The names the original saves and drops with the item, x, y and z of each side.
 const POS: [&str; 3] = ["PosX", "PosY", "PosZ"];
 const NEG: [&str; 3] = ["NegX", "NegY", "NegZ"];
 const MODE: &str = "Mode";
 const COLOUR: &str = "Color";
 
-/// How far a new guide reaches to every side.
 const REACH: i32 = 8;
 const WHITE: u32 = 0x00FF_FFFF;
 
-/// `GuideShape`, in the order the original counts them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Shape {
     #[default]
@@ -50,7 +44,6 @@ const SHAPES: [(Shape, &str); 11] = [
 ];
 
 impl Shape {
-    /// By its saved number.
     pub fn numbered(number: i32) -> Option<Self> {
         let at = usize::try_from(number).ok()?;
         SHAPES.get(at).map(|(shape, _)| *shape)
@@ -60,7 +53,6 @@ impl Shape {
         self as i32
     }
 
-    /// The key of its name for the player.
     pub fn key(self) -> String {
         format!("openblocks.misc.shape.{}", SHAPES[self as usize].1)
     }
@@ -88,7 +80,6 @@ impl Shape {
     }
 }
 
-/// What a click changed, and so what the player is told.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Changed {
     Size,
@@ -97,12 +88,9 @@ pub enum Changed {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Guide {
-    /// How far it reaches down each axis, 0 or more.
     neg: [i32; 3],
-    /// How far it reaches up each axis.
     pos: [i32; 3],
     pub mode: Shape,
-    /// 0xRRGGBB.
     pub colour: u32,
 }
 
@@ -118,8 +106,6 @@ impl Default for Guide {
 }
 
 impl Guide {
-    /// From what a block or an item saved. What is missing or makes no sense is as in a new guide,
-    /// and no side reaches farther than `cap` (`guide.maxHalfAxis`).
     pub fn read(number: impl Fn(&str) -> Option<i32>, cap: i32) -> Self {
         let plain = Self::default();
         let side = |name: &str| number(name).unwrap_or(REACH).clamp(0, cap);
@@ -146,12 +132,10 @@ impl Guide {
         ]
     }
 
-    /// Whether both have the same shape, whatever their colours.
     pub fn same_shape(&self, other: &Self) -> bool {
         (self.neg, self.pos, self.mode) == (other.neg, other.pos, other.mode)
     }
 
-    /// The low and the high corner, as the player is told them.
     pub fn corners(&self) -> [i32; 6] {
         let [x, y, z] = self.neg.map(|v| -v);
         let [a, b, c] = self.pos;
@@ -167,7 +151,6 @@ impl Guide {
         &mut sides[axis.axis]
     }
 
-    /// What a button does; none when it changes nothing here. A turn is the block's, not ours.
     pub fn press(&mut self, act: Act, cap: i32) -> Option<Changed> {
         match act {
             Act::Step(axis, by) => {
@@ -191,8 +174,6 @@ impl Guide {
         }
     }
 
-    /// Its cells around the block, in the order the builder fills them. A builder guide leaves out
-    /// its own cell and those that touch it (`TileEntityBuilderGuide#canAddCoord`).
     fn made(&self, stands: Orientation, builder: bool) -> Vec<Cell> {
         let mut cells = Vec::new();
         self.mode
@@ -201,7 +182,6 @@ impl Guide {
                     cells.push(cell);
                 }
             });
-        // Sorted before it is turned, as in the original.
         let mut cells = unique(cells);
         cells
             .iter_mut()
@@ -209,10 +189,7 @@ impl Guide {
         cells
     }
 
-    /// [`Self::made`], kept while it is in use: the largest has a hundred thousand cells, and a
-    /// builder asks at each block it places.
     pub fn cells(&self, stands: Orientation, builder: bool) -> Arc<Vec<Cell>> {
-        // The colour makes no other shape.
         let plain = Self {
             colour: WHITE,
             ..*self
@@ -236,18 +213,13 @@ impl Guide {
 
 type Kept = Vec<((Guide, Orientation, bool), Arc<Vec<Cell>>)>;
 
-/// The shapes asked for last, the newest at the end.
 static KEPT: Mutex<Kept> = Mutex::new(Vec::new());
 const KEEP: usize = 16;
 
-/// Whether the shape shows (`shouldRender`), by `guide.redstoneSensitivity`: always at 0, without
-/// power below 0, with it above.
 pub fn shows(sensitivity: i32, active: bool) -> bool {
     sensitivity == 0 || ((sensitivity < 0) != active)
 }
 
-/// Whether the guide notices redstone at all (`updateRedstone`). At 0 it keeps what it knew, so a
-/// builder guide placed then never builds.
 pub fn listens(sensitivity: i32) -> bool {
     sensitivity != 0
 }
@@ -366,7 +338,6 @@ mod tests {
         let cells = ball.cells(Orientation::default(), true);
         assert!(cells.is_sorted_by_key(|c| c[1]));
         assert_eq!(cells[0][1], -2);
-        // A dome's flat side looks north, and down once its top does.
         let dome = Guide {
             mode: Shape::Dome,
             ..ball

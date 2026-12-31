@@ -1,5 +1,3 @@
-//! The screen of the item dropper, drawn from the library's sheet as the original's.
-
 use mod_api::*;
 use ox::redstone::bigbutton_screen::slot_frame;
 use ox::world::item_dropper_screen::{INVENTORY, SIZE, slots};

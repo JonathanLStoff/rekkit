@@ -1,6 +1,3 @@
-//! The golden egg in the world (`BlockGoldenEgg`, `TileEntityGoldenEgg`): whose it is, its stages,
-//! and its hatching. What it lifts is in `golden_egg_lift`, how it looks in `golden_egg_draw`.
-
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -15,12 +12,9 @@ use crate::paint::paint_brush::number;
 
 const OWNER: &str = "Owner";
 
-/// An egg by its dimension and place.
 type Place = (String, [i32; 3]);
 
-/// Each egg's count of ticks. Never saved, as in the original: one that is loaded begins at 0.
 static TICKS: LazyLock<Mutex<HashMap<Place, i32>>> = LazyLock::new(Mutex::default);
-/// Those that burst at the end of this tick: not while the game goes through its blocks.
 static HATCHING: Mutex<Vec<(Place, Option<Profile>)>> = Mutex::new(Vec::new());
 
 fn lock<T>(of: &'static Mutex<T>) -> MutexGuard<'static, T> {
@@ -50,9 +44,6 @@ pub fn stage_of(data: &Compound) -> Stage {
     Stage::numbered(number(data, STAGE).unwrap_or(0))
 }
 
-// ---- a saved profile -------------------------------------------------------
-
-/// As the originals save one (`NBTUtil.func_152460_a`).
 pub fn write_owner(data: &mut Compound, owner: &Profile) {
     let mut saved = Compound::new();
     if let Some(name) = &owner.name {
@@ -69,7 +60,6 @@ fn text(data: &Compound, key: &str) -> Option<String> {
     }
 }
 
-/// The owner in saved data, in one of the original's forms with a UUID.
 pub fn read_owner(data: &Compound) -> Option<Profile> {
     if let Some(id) = text(data, "OwnerUUID") {
         let id = parsed(&id)?;
@@ -83,8 +73,6 @@ pub fn read_owner(data: &Compound) -> Option<Profile> {
         _ => None,
     }
 }
-
-// ---- the block -------------------------------------------------------------
 
 struct GoldenEgg;
 
@@ -114,7 +102,6 @@ impl BlockEntityPart for GoldenEgg {
         Some(data)
     }
 
-    /// A client needs the stage only.
     fn block_entity_update_tag(
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,
@@ -195,8 +182,6 @@ impl BlockEntityPart for GoldenEgg {
     }
 }
 
-// ---- hatching --------------------------------------------------------------
-
 pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     let here = level.dimension_id();
     let ready: Vec<_> = {
@@ -210,10 +195,7 @@ pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     }
 }
 
-/// `TileEntityGoldenEgg.explode`: the egg goes without a trace, and what hatches comes after the
-/// blast.
 fn hatch(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], owner: Profile) -> Option<()> {
-    // It may have been taken away since its own tick.
     if level.block(&*host, pos)?.id(&*host) != GOLDEN_EGG {
         return None;
     }

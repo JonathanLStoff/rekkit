@@ -1,5 +1,3 @@
-//! The blaze sets the player on fire, the cave spider poisons and the witch blinds them.
-
 use mod_api::*;
 use ox::decor::trophy_behaviour_fire_potions::{BURNS, potion};
 use ox::decor::trophy_kinds::Trophy;

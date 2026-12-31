@@ -1,11 +1,3 @@
-//! What a floating egg lifts, and how it comes down again (`TileEntityGoldenEgg.pickUpBlock`,
-//! `dropBlocks`, `EntityBlock.onUpdate`).
-//!
-//! A lifted block is the crane's (`crane::carried`), which never loses or doubles what it holds;
-//! here it only moves. It rises as long as its egg floats, and falls once that is over in any way:
-//! the egg burst, broken, replaced, pushed or unloaded. One that is loaded falls: that it was
-//! lifted is saved with it. Where it lands it goes back into the world.
-
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -21,7 +13,6 @@ use crate::crane::carried;
 const STAND_IN: u128 = 0x6f70_656e_626c_4f63_8b73_676f_6c64_6567;
 const HOME: &str = "home";
 
-/// Where it was taken from: only one an egg lifted has this.
 static LIFTED: AttachmentType<Option<[i32; 3]>> = AttachmentType {
     namespace: "openblocks",
     name: "egg_lifted",
@@ -45,7 +36,6 @@ static LIFTED: AttachmentType<Option<[i32; 3]>> = AttachmentType {
 
 #[derive(Clone, Copy)]
 struct Lifted {
-    /// None for one that came out of a save.
     egg: Option<[i32; 3]>,
     home: [i32; 3],
     flight: Flight,
@@ -63,7 +53,6 @@ pub fn server_stopped() {
     flying().clear();
 }
 
-/// One tick of a floating egg at `egg`: in one of six it tries to lift a block around it.
 pub fn try_one(host: &mut dyn ServerHost, level: LevelRef, egg: [i32; 3]) -> Option<()> {
     if !settings().egg.pick_blocks {
         return None;
@@ -74,7 +63,6 @@ pub fn try_one(host: &mut dyn ServerHost, level: LevelRef, egg: [i32; 3]) -> Opt
     if !carried::is_liftable(&*host, level, home) {
         return None;
     }
-    // Who asks: protected land is not his, so nothing is lifted there.
     let stand_in = host.fake_player(level, STAND_IN, "[OpenBlocks]")?;
     let taken = carried::take(host, level, home, middle(home), Some(stand_in));
     stand_in.remove_fake(host);
@@ -93,7 +81,6 @@ pub fn try_one(host: &mut dyn ServerHost, level: LevelRef, egg: [i32; 3]) -> Opt
     None
 }
 
-/// One out of a save: its egg does not know it any more.
 pub fn entity_join_level(host: &mut dyn ServerHost, event: &EntityJoinLevelEvent<'_>) {
     if event.kind != carried::KIND {
         return;
@@ -117,7 +104,6 @@ pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     let all: Vec<_> = flying().iter().map(|(&block, &one)| (block, one)).collect();
     for (block, mut one) in all {
         let Some(at) = block.level(&*host) else {
-            // Gone, or saved with its chunk.
             flying().remove(&block);
             continue;
         };
@@ -148,7 +134,6 @@ fn floats(host: &dyn ServerHost, level: LevelRef, egg: [i32; 3]) -> bool {
             .is_some_and(|data| stage_of(&data) == Stage::Floating)
 }
 
-/// Its way of this tick. None once it is back in the world, or gone.
 fn fly(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -158,7 +143,6 @@ fn fly(
     let at = block.position(&*host)?;
     let (bottom, height) = level.height(&*host)?;
     if at[1] < f64::from(bottom) {
-        // Under the world the original's is lost with all it holds. This one goes home.
         let block = carried::move_to(host, block, middle(one.home)).unwrap_or(block);
         flying().remove(&block);
         carried::put_down(host, block);
@@ -169,7 +153,6 @@ fn fly(
     let gone = if way == 0.0 {
         0.0
     } else {
-        // While its chunk stands still, so does it.
         match block.displace(host, [0.0, way, 0.0], MoveCause::SelfMovement) {
             Some(gone) => gone[1],
             None => return Some(()),

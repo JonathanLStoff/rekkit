@@ -1,7 +1,3 @@
-//! The pranks for ears and eyes: a sound out of nowhere, two potions and mobs nobody sees
-//! (`SoundFlimFlam`, `EffectFlimFlam`, `InvisibleMobsFlimFlam`).
-
-/// The volume slider a sound follows, as the original's sound files say.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Slider {
     Master,
@@ -25,7 +21,6 @@ pub const SOUNDS: [(&str, Slider); 12] = [
     ("minecraft:entity.creeper.hurt", Slider::Hostile),
 ];
 
-/// An effect with the least and the most of its ticks and of its amplifier.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Effect {
     pub id: &'static str,
@@ -57,7 +52,6 @@ pub struct Dose {
     pub amplifier: i32,
 }
 
-/// Two different effects. `below` gives a number from 0 to under the one it is asked for.
 pub fn doses(mut below: impl FnMut(i32) -> i32) -> [Dose; 2] {
     let first = below(EFFECTS.len() as i32) as usize;
     let mut second = below(EFFECTS.len() as i32 - 1) as usize;
@@ -79,14 +73,12 @@ pub fn doses(mut below: impl FnMut(i32) -> i32) -> [Dose; 2] {
     })
 }
 
-/// What a mob gets that vanishes: ten minutes.
 pub const VANISHED: Dose = Dose {
     effect: "minecraft:invisibility",
     ticks: 12_000,
     amplifier: 1,
 };
 
-/// Whether a mob vanishes; `drawn` is 0 to below 1.
 pub fn vanishes(drawn: f32) -> bool {
     f64::from(drawn) < 0.3
 }

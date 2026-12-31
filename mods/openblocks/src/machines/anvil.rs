@@ -1,71 +1,49 @@
-//! What an anvil makes of a tool and a modifier, by the game's rules of today
-//! (`AnvilMenu.createResult`) for a player in survival who types no name.
-
-/// From so many levels on an anvil refuses.
 const TOO_EXPENSIVE: i64 = 40;
-/// What joining two worn tools costs, in levels.
 const JOINING: i64 = 2;
 
-/// An enchantment's id and level.
 pub type Levels = Vec<(String, u32)>;
 
-/// How worn a thing is, and what it bears.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Wear {
     pub damage: u32,
     pub most: u32,
 }
 
-/// One of the two things in the anvil.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Piece {
     pub count: u32,
-    /// None for what does not wear.
     pub wear: Option<Wear>,
-    /// The levels earlier work adds (`repair_cost`).
     pub prior: u32,
-    /// Its own; those it stores for an enchanted book.
     pub enchantments: Levels,
 }
 
-/// What the modifier is to the tool.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Bond {
-    /// It is the material the tool is mended with.
     pub mends: bool,
     pub same_item: bool,
-    /// It gives the enchantments it stores.
     pub is_book: bool,
 }
 
-/// What the world knows of enchantments.
 pub trait Enchanting {
-    /// The highest level and the anvil's price of one; None for one that is not known.
     fn facts(&self, id: &str) -> Option<(u32, u32)>;
-    /// Whether the tool may have it; an enchanted book may have every one.
     fn fits(&self, id: &str) -> bool;
     fn compatible(&self, a: &str, b: &str) -> bool;
 }
 
-/// How the tool comes out, and what it takes.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Made {
-    /// None for what does not wear.
     pub damage: Option<u32>,
     pub prior: u32,
     pub enchantments: Levels,
     pub levels: u32,
-    /// How many modifiers are used up; 0 is the whole stack.
     pub used: u32,
 }
 
-/// None where the anvil makes nothing.
 pub fn anvil_result(
     tool: &Piece,
     modifier: Option<(&Piece, Bond)>,
     world: &impl Enchanting,
 ) -> Option<Made> {
-    // Without a name to give, an anvil does nothing with the tool alone.
     let (modifier, bond) = modifier?;
     let mut made = Made {
         damage: tool.wear.map(|wear| wear.damage),
@@ -113,8 +91,6 @@ pub fn anvil_result(
     Some(made)
 }
 
-/// Each material takes away a quarter of what the tool bears: the damage left, and how many of
-/// `materials` went. None for a tool that is whole.
 fn mend(wear: Wear, materials: u32) -> Option<(u32, u32)> {
     let quarter = |damage: u32| damage.min(wear.most / 4);
     let (mut damage, mut used) = (wear.damage, 0);
@@ -125,7 +101,6 @@ fn mend(wear: Wear, materials: u32) -> Option<(u32, u32)> {
     (used > 0).then_some((damage, used))
 }
 
-/// The damage of two of a kind made one: what both still bear, and 12 of 100 more.
 fn joined(own: Wear, other: Wear) -> u32 {
     let left = |wear: Wear| u64::from(wear.most.saturating_sub(wear.damage));
     let bears = left(own) + left(other) + u64::from(own.most) * 12 / 100;
@@ -133,7 +108,6 @@ fn joined(own: Wear, other: Wear) -> u32 {
     u32::try_from(damage).unwrap_or(own.most)
 }
 
-/// Puts the modifier's enchantments to `own` and says the price; None where none of them can.
 fn enchant(
     own: &mut Levels,
     count: u32,
@@ -157,7 +131,6 @@ fn enchant(
             .iter()
             .filter(|(other, _)| other != id && !world.compatible(id, other))
             .count();
-        // Each one it cannot stand beside costs a level, whether anything comes of it or not.
         price += against as i64;
         if against > 0 || !world.fits(id) {
             refused = true;
@@ -182,7 +155,6 @@ fn enchant(
 mod tests {
     use super::*;
 
-    /// A sword's: today's highest levels and prices.
     struct Sword;
 
     impl Enchanting for Sword {
@@ -222,7 +194,6 @@ mod tests {
         is_book: true,
     };
 
-    /// A diamond tool.
     fn tool(damage: u32, enchantments: &[(&str, u32)]) -> Piece {
         Piece {
             count: 1,
@@ -268,7 +239,6 @@ mod tests {
     fn a_stack_of_material_uses_only_what_is_needed() {
         let made = make(&tool(1000, &[]), &diamonds(64), MATERIAL).unwrap();
         assert_eq!((made.damage, made.levels, made.used), (Some(0), 3, 3));
-        // The last one mends what is left, however little.
         let made = make(&tool(391, &[]), &diamonds(64), MATERIAL).unwrap();
         assert_eq!((made.damage, made.used), (Some(0), 2));
     }
@@ -289,7 +259,6 @@ mod tests {
         }
         assert_eq!(paid, [1, 2, 4, 8, 16, 32]);
         assert_eq!(worn.prior, 63);
-        // Of the two the greater one counts for the next time, both for this one.
         let (mut own, mut other) = (tool(900, &[]), tool(900, &[]));
         (own.prior, other.prior) = (3, 7);
         let made = make(&own, &other, SAME).unwrap();
@@ -310,12 +279,10 @@ mod tests {
     #[test]
     fn two_tools_bear_what_both_did_and_a_little_more() {
         let made = make(&tool(1000, &[]), &tool(1200, &[]), SAME).unwrap();
-        // 561 and 361 left, and 187 more.
         assert_eq!((made.damage, made.levels), (Some(452), 2));
         assert_eq!(made.used, 0);
         let made = make(&tool(100, &[]), &tool(100, &[]), SAME).unwrap();
         assert_eq!(made.damage, Some(0));
-        // Two whole ones without enchantments are left alone.
         assert_eq!(make(&tool(0, &[]), &tool(0, &[]), SAME), None);
     }
 
@@ -326,7 +293,6 @@ mod tests {
         let made = make(&own, &other, SAME).unwrap();
         let joined = levels(&[("sharpness", 4), ("unbreaking", 3), ("mending", 1)]);
         assert_eq!(made.enchantments, joined);
-        // The price is for the whole new level.
         assert_eq!(made.levels, 4 + 2 * 3 + 4);
         assert_eq!(made.damage, Some(0));
     }
@@ -385,7 +351,6 @@ mod tests {
         assert_eq!(make(&own, &diamonds(1), Bond::default()), None);
         assert_eq!(make(&own, &book(&[]), BOOK), None);
         assert_eq!(make(&own, &book(&[("unheard_of", 1)]), BOOK), None);
-        // Two of a kind that do not wear.
         assert_eq!(make(&diamonds(1), &diamonds(1), SAME), None);
     }
 }

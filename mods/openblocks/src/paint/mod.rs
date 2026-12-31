@@ -1,5 +1,3 @@
-//! Group `paint` (OpenBlocks groups.md, Wave 1 row `paint`).
-
 pub use rekkit_core::side::Direction as Side;
 
 pub mod buttons;

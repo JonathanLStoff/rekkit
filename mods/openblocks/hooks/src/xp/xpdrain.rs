@@ -1,5 +1,3 @@
-//! The XP drain in the world: orbs on it and players in it go into the first tank below.
-
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -19,17 +17,14 @@ use super::xp_orb_no_fly;
 const DRAIN: &str = "openblocks:xpdrain";
 const FACING: &str = "facing";
 
-/// The tank a drain has found, and the tick in which the drain last ran.
 #[derive(Clone, Copy)]
 struct Target {
     pos: [i32; 3],
     ran: i64,
 }
 
-/// By dimension and place.
 type Targets = HashMap<(String, [i32; 3]), Target>;
 
-/// Never saved: a loaded drain searches again, as the original's does.
 static TARGETS: LazyLock<Mutex<Targets>> = LazyLock::new(Mutex::default);
 
 fn targets() -> MutexGuard<'static, Targets> {
@@ -72,7 +67,6 @@ impl BlockEntityPart for Drain {
     }
 
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
-        // It saves nothing, so no tick may mark its chunk as changed.
         *event.reply = BlockEntityTickReply::Unchanged;
         let Some(mut game) = Game::new(host) else {
             return;
@@ -80,7 +74,6 @@ impl BlockEntityPart for Drain {
         let pos = event.pos;
         let now = game.game_time();
         let key = (game.level.dimension_id().to_string(), pos);
-        // One that did not run in the last tick was unloaded or is a new drain: it knows nothing.
         let known = targets().remove(&key).filter(|t| t.ran + 1 == now);
         let tank = if searches_at(now) {
             targets().retain(|_, t| t.ran + 1 >= now);
@@ -134,7 +127,6 @@ fn search(game: &mut Game, [x, y, z]: [i32; 3]) -> Option<[i32; 3]> {
     find(y, lowest, below).map(|at| [x, at, z])
 }
 
-/// Fills the tank from above with up to `mb`; what went in, or without `commit` would.
 fn fill(game: &mut Game, tank: [i32; 3], mb: u32, commit: bool) -> u32 {
     game.fill_fluid(tank, Direction::Up, xpjuice::ID, mb, commit)
 }
@@ -145,7 +137,6 @@ fn take_orbs(game: &mut Game, pos: [i32; 3], tank: [i32; 3]) {
     let dimension = game.level.dimension_id().to_string();
     for orb in game.host.experience_orbs(&dimension, low, high) {
         let mb = xp_to_liquid(u32::try_from(orb.value).unwrap_or(0), ratio);
-        // Today's game lets orbs of one value lie as one.
         let room = fill(game, tank, mb.saturating_mul(orb.count), false);
         let taken = whole_orbs(orb.count, mb, room);
         if taken == 0 {
@@ -159,7 +150,6 @@ fn take_orbs(game: &mut Game, pos: [i32; 3], tank: [i32; 3]) {
             let entity = game.host.entity(orb.id);
             entity.is_some_and(|entity| entity.discard(game.host))
         };
-        // Gone first, so that no tick can count it twice.
         if gone {
             fill(game, tank, mb * taken, true);
         }
@@ -195,7 +185,6 @@ fn drain_players(game: &mut Game, pos: [i32; 3], tank: [i32; 3], now: i64) {
         let at = u32::try_from(has.level).unwrap_or(0);
         let points = points_in_level(has.progress, u32::try_from(size).unwrap_or(0));
         let wanted = xp_to_liquid(offered(at, points), ratio);
-        // Whole points only, so that neither side loses the rest of one.
         let taken = liquid_to_xp(fill(game, tank, wanted, false), ratio);
         if taken == 0 {
             continue;

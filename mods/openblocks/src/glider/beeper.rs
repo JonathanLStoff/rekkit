@@ -1,22 +1,15 @@
-//! The variometer's sound (`BeepGenerator`), an eighth of a second at a time.
-
 use std::f64::consts::TAU;
 
 use super::vario::Tone;
 
-/// Samples a second, on one channel.
 pub const RATE: u32 = 44_100;
-/// Samples in a part.
 pub const PART: usize = 5512;
-/// How far the tone glides within a part, in Hz.
 const GLIDE: f64 = 50.0;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Beeper {
     volume: i16,
-    /// Where the wave stands, so that the next part goes on without a click.
     phase: f64,
-    /// Samples into a beep and the pause after it.
     beat: u32,
     tone: f64,
     aim: Tone,
@@ -52,22 +45,19 @@ impl Beeper {
         self.aim
     }
 
-    /// Silent; the next start begins a new wave.
     pub fn stop(&mut self) {
         *self = Self::new(self.volume);
     }
 
-    /// How long a beep is, and the pause after it; None for one long tone.
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
-        reason = "as in Java"
+        reason = "a number above 0, and part of a sample does not count"
     )]
     fn beep(&self) -> Option<u32> {
         (self.aim.beeps > 0.0).then(|| (f64::from(RATE) / self.aim.beeps) as u32)
     }
 
-    /// The next part. `master` is the game's main volume, 0 to 1.
     pub fn samples(&mut self, master: f32) -> Vec<i16> {
         let from = if self.tone != 0.0 && self.aim.frequency != 0.0 {
             let from = self.tone;
@@ -94,7 +84,6 @@ impl Beeper {
             .map(|sample| {
                 let on = beep.is_none_or(|length| {
                     let on = self.beat < length;
-                    // One more sample of pause than of tone.
                     self.beat = if self.beat >= 2 * length {
                         0
                     } else {
@@ -126,7 +115,6 @@ mod tests {
         beeper
     }
 
-    /// Whole waves in the samples: how often they go up through 0.
     fn waves(samples: &[i16]) -> usize {
         samples.windows(2).filter(|w| w[0] < 0 && w[1] >= 0).count()
     }
@@ -174,7 +162,6 @@ mod tests {
             beeps: 0.0,
         });
         let second = beeper.samples(1.0);
-        // Between two samples of 450 Hz a wave of 2048 moves by at most 2048 * 2 pi * 450 / 44100.
         let step = i32::from(second[0]) - i32::from(first[5511]);
         assert!(step.abs() <= 133, "{step}");
         assert!(beeper.phase < TAU);
@@ -182,7 +169,6 @@ mod tests {
 
     #[test]
     fn beeps_are_half_on_and_half_off() {
-        // 44100 / 14 = 3150 samples on, 3151 off.
         let mut beeper = sounding(1300.0, 14.0);
         let mut samples = beeper.samples(1.0);
         samples.extend(beeper.samples(1.0));
@@ -198,7 +184,6 @@ mod tests {
     fn it_is_silent_without_a_tone_or_without_the_main_volume() {
         assert!(sounding(0.0, 0.0).samples(1.0).iter().all(|&s| s == 0));
         assert!(sounding(600.0, 0.0).samples(0.0).iter().all(|&s| s == 0));
-        // Never quieter than 2 while there is any volume.
         let quiet = sounding(600.0, 0.0).samples(0.0001);
         assert!(quiet.iter().any(|&s| s != 0));
     }

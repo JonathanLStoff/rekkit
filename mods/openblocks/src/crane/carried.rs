@@ -1,14 +1,7 @@
-//! A block out of the world with all it holds (`EntityMountedBlock`, `EntityBlock`): where it is
-//! put down, and what it is when it cannot be.
-
-/// Its size as an entity, before its block's own height is known.
 pub const SIZE: f64 = 0.925;
-/// Lower than this it is gone, and what it holds with it.
 pub const VOID: f64 = -500.0;
-/// So far over its feet it drops what it was.
 pub const DROP: f64 = 0.1;
 
-/// Its own cell first, then those around it: up, north, south, west, east, down.
 const CELLS: [[i32; 3]; 7] = [
     [0, 0, 0],
     [0, 1, 0],
@@ -23,13 +16,11 @@ pub fn cell(at: [f64; 3]) -> [i32; 3] {
     at.map(|c| c.floor() as i32)
 }
 
-/// Where a block at `at` can be put down, the best first.
 pub fn cells(at: [f64; 3]) -> [[i32; 3]; 7] {
     let own = cell(at);
     CELLS.map(|way| std::array::from_fn(|i| own[i].saturating_add(way[i])))
 }
 
-/// How high the block's highest part is; one that nobody runs into is as high as its cell.
 pub fn height(collision: &[[f64; 6]]) -> f64 {
     let top = collision.iter().map(|part| part[4]).fold(0.0, f64::max);
     if top > 0.0 {
@@ -39,7 +30,6 @@ pub fn height(collision: &[[f64; 6]]) -> f64 {
     }
 }
 
-/// The cells its box reaches into.
 pub fn touches(at: [f64; 3], height: f64) -> impl Iterator<Item = [i32; 3]> {
     const EDGE: f64 = 0.001;
     let half = SIZE / 2.0 - EDGE;
@@ -51,18 +41,14 @@ pub fn touches(at: [f64; 3], height: f64) -> impl Iterator<Item = [i32; 3]> {
     })
 }
 
-/// The properties a block changes when it leaves its place: half of a double chest is a whole
-/// one, and a block that stood in water is dry.
 pub fn alone(name: &str, value: &str) -> Option<&'static str> {
     match (name, value) {
-        // Slabs have a `type` as well, but never these.
         ("type", "left" | "right") => Some("single"),
         ("waterlogged", "true") => Some("false"),
         _ => None,
     }
 }
 
-/// A pressed button or plate comes up: nothing would let it go where it is put down.
 pub fn released(name: &str, value: &str) -> Option<&'static str> {
     match (name, value) {
         ("powered", "true") => Some("false"),
@@ -71,17 +57,13 @@ pub fn released(name: &str, value: &str) -> Option<&'static str> {
     }
 }
 
-/// A stack a block is when it cannot be put down.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Piece {
-    /// None for the block's own item.
     pub item: Option<String>,
     pub count: u32,
-    /// So much of a cake is eaten.
     pub bites: Option<String>,
 }
 
-/// What the block `id` drops as: all that was put together to make it, and no more.
 pub fn pieces<'a>(id: &str, property: impl Fn(&str) -> Option<&'a str>) -> Vec<Piece> {
     let own = Piece {
         item: None,
@@ -93,7 +75,6 @@ pub fn pieces<'a>(id: &str, property: impl Fn(&str) -> Option<&'a str>) -> Vec<P
         ..own.clone()
     };
     if let Some(candle) = id.strip_suffix("_cake").filter(|id| id.ends_with("candle")) {
-        // It has no item of its own.
         return vec![other("minecraft:cake".into()), other(candle.into())];
     }
     let count = if property("type") == Some("double") {

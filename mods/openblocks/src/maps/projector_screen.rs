@@ -1,39 +1,27 @@
-//! The projector's screen (`GuiProjector`, `ContainerProjector`): where its parts are, and how
-//! the map is seen in it. The view has no perspective, so every plane stays a parallelogram.
-
 use super::hologram::GROUND;
 
 pub const SIZE: [f32; 2] = [176.0, 234.0];
 pub const SLOT: [f32; 2] = [79.0, 130.0];
 pub const INVENTORY: [f32; 2] = [8.0, 152.0];
-/// Where the map is seen: left, top, width, height.
 pub const VIEW: [f32; 4] = [8.0, 8.0, 160.0, 138.0];
-/// What the view turns about.
 pub const MIDDLE: [f32; 2] = [88.0, 77.0];
-/// The button that turns the map by -1 and the one that turns it by 1.
 pub const BUTTONS: [[f32; 2]; 2] = [[7.0, 130.0], [152.0, 130.0]];
 pub const BUTTON: f32 = 13.0;
 
-/// Pixels to a block.
 const SCALE: f32 = 90.0;
-/// The size of the ball the mouse turns, in pixels.
 const RADIUS: f32 = 150.0;
-/// The red outline's height when the screen opens, in blocks, and how far it goes.
 const MARKER: f32 = 2.0;
 const MARKER_RANGE: [f32; 2] = [-5.0, 10.0];
-/// The original counts 120 for a notch of the wheel, and a thousand to a block.
 const NOTCH: f32 = 0.12;
 
 pub const GREEN: u32 = 0xFF00_FF00;
 pub const RED: u32 = 0xFFFF_0000;
 
-/// The button at a place of the screen.
 pub fn button(at: [f32; 2]) -> Option<i32> {
     let is_in = |corner: &[f32; 2]| (0..2).all(|i| (0.0..BUTTON).contains(&(at[i] - corner[i])));
     Some(BUTTONS.iter().position(is_in)? as i32)
 }
 
-/// By how many quarters a button turns the map.
 pub fn turn_of(button: i32) -> Option<i32> {
     match button {
         0 => Some(-1),
@@ -43,7 +31,6 @@ pub fn turn_of(button: i32) -> Option<i32> {
 }
 
 type Vector = [f32; 3];
-/// A turn in space: its rows.
 type Turn = [Vector; 3];
 
 fn dot(a: Vector, b: Vector) -> f32 {
@@ -54,7 +41,6 @@ fn applied(turn: &Turn, to: Vector) -> Vector {
     turn.map(|row| dot(row, to))
 }
 
-/// First `second`, then `first`.
 fn after(first: &Turn, second: &Turn) -> Turn {
     let column = |at: usize| second.map(|row| row[at]);
     first.map(|row| std::array::from_fn(|at| dot(row, column(at))))
@@ -92,18 +78,14 @@ fn about([x, y, z]: Vector, angle: f32) -> Turn {
     ]
 }
 
-/// How the map is looked at (`Trackball`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Look {
     turn: Turn,
-    /// Where on the ball the mouse took it, and how it was turned then.
     held: Option<(Vector, Turn)>,
-    /// How high the red outline is.
     pub marker: f32,
 }
 
 impl Look {
-    /// `createEntityRotateMatrix`: as a player looks who is turned so, in degrees.
     fn facing([yaw, pitch]: [f32; 2]) -> Turn {
         let yaw = about_y((yaw - 180.0).to_radians());
         after(&about_x(pitch.to_radians()), &yaw)
@@ -117,18 +99,15 @@ impl Look {
         }
     }
 
-    /// The middle button.
     pub fn set_back(&mut self, player: [f32; 2]) {
         self.turn = Self::facing(player);
         self.held = None;
     }
 
-    /// The right button goes down, at a place of the screen.
     pub fn take(&mut self, at: [f32; 2]) {
         self.held = Some((on_ball(at), self.turn));
     }
 
-    /// The mouse moved with the right button down.
     pub fn drag(&mut self, to: [f32; 2]) {
         let Some((from, turn)) = self.held else {
             return;
@@ -149,18 +128,15 @@ impl Look {
         self.turn = after(&about(axis.map(|part| part / length), angle), &turn);
     }
 
-    /// The wheel, in notches.
     pub fn wheel(&mut self, notches: f32) {
         let [low, high] = MARKER_RANGE;
         self.marker = (self.marker + notches * NOTCH).clamp(low, high);
     }
 
-    /// Whether the planes are seen from above.
     pub fn is_above(&self) -> bool {
         self.turn[2][1] >= 0.0
     }
 
-    /// Where the corners of a plane are on the screen, in the order of `GROUND`.
     pub fn plane(&self, rotation: u8, height: f32) -> [[f32; 2]; 4] {
         let quarters = f32::from(rotation) * std::f32::consts::FRAC_PI_2;
         let turn = after(&self.turn, &about_y(quarters));
@@ -170,14 +146,11 @@ impl Look {
         })
     }
 
-    /// The map's planes and the outlines at 0 to 4 and at the marker, from the farthest to the
-    /// nearest. `heights` are the planes' own, from the lowest up.
     pub fn sheets(&self, heights: impl IntoIterator<Item = f32>) -> Vec<(f32, Sheet)> {
         let map = heights.into_iter().enumerate();
         let mut sheets: Vec<_> = map.map(|(at, high)| (high, Sheet::Map(at))).collect();
         sheets.extend((0..=4_u8).map(|high| (f32::from(high), Sheet::Outline(GREEN))));
         sheets.push((self.marker, Sheet::Outline(RED)));
-        // Those at the same height keep their order: an outline is over its plane.
         if self.is_above() {
             sheets.sort_by(|a, b| a.0.total_cmp(&b.0));
         } else {
@@ -193,7 +166,6 @@ pub enum Sheet {
     Outline(u32),
 }
 
-/// `calculateSpherePoint`.
 fn on_ball(at: [f32; 2]) -> Vector {
     let x = (at[0] - MIDDLE[0]) / RADIUS;
     let y = (MIDDLE[1] - at[1]) / RADIUS;
@@ -205,7 +177,6 @@ fn on_ball(at: [f32; 2]) -> Vector {
     }
 }
 
-/// The four lines round a plane, as thin quads.
 pub fn outline(corners: [[f32; 2]; 4], width: f32) -> [[[f32; 2]; 4]; 4] {
     std::array::from_fn(|at| {
         let [a, b] = [corners[at], corners[(at + 1) % 4]];
@@ -247,7 +218,6 @@ mod tests {
 
     #[test]
     fn looking_down_to_the_north_the_map_lies_as_a_map_does() {
-        // Yaw 180 is north: the map's north edge is at the top, its west at the left.
         let look = Look::new([180.0, 90.0]);
         let [north_west, south_west, south_east, _] = look.plane(0, 2.0);
         assert!(near(north_west, [43.0, 32.0]));
@@ -293,12 +263,10 @@ mod tests {
         look.take([88.0, 77.0]);
         look.drag([88.0, 77.0]);
         assert_eq!(look.turn, start.turn);
-        // To half the radius: 30 degrees on the ball, which are 60 of the map.
         look.drag([163.0, 77.0]);
         let front = applied(&look.turn, [0.0, 0.0, 1.0]);
         assert!((front[0] - 60_f32.to_radians().sin()).abs() < 0.001);
         assert!((front[2] - 0.5).abs() < 0.001);
-        // Back where it was taken it is as before, and far out nothing breaks.
         look.drag([88.0, 77.0]);
         assert_eq!(look.turn, start.turn);
         look.take([-900.0, 77.0]);

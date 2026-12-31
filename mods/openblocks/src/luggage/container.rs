@@ -1,6 +1,3 @@
-//! Who may use a luggage's inventory (`GenericInventory.isUseableByPlayer` in `EntityLuggage`).
-
-/// Below this squared distance from its feet to the player's.
 const REACH_SQUARED: f64 = 64.0;
 
 pub fn distance_squared(a: [f64; 3], b: [f64; 3]) -> f64 {

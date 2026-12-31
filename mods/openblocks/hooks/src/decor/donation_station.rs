@@ -1,6 +1,3 @@
-//! The donation station in the world: the piggy it is drawn as. Its slot and its screen are
-//! `donation_station_screen`.
-
 use mod_api::*;
 use ox::base::facing::towards_player;
 use ox::decor::donation_station::{PIGGY, TEXTURE, turn};
@@ -63,7 +60,6 @@ impl BlockEntityPart for Station {
     }
 
     fn block_entity_tick(&self, _: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
-        // The engine gives a new block entity its slot with its first written tick.
         let nbt = &mut event.entity.nbt;
         if nbt.get(&READY.into()).is_none() {
             nbt.insert(READY.into(), Tag::Byte(1));
@@ -79,7 +75,6 @@ impl BlockEntityPart for Station {
             .map_or("", |(_, rest)| rest.split([',', ']']).next().unwrap_or(""));
         let draw = &mut *event.draw;
         draw.push();
-        // The model is made upside down.
         draw.translate([0.5, 1.0, 0.5]);
         draw.rotate_about([1.0, 0.0, 0.0], 180.0, [0.0; 3]);
         draw.rotate_about([0.0, 1.0, 0.0], turn(facing), [0.0; 3]);

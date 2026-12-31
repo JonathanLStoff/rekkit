@@ -1,22 +1,15 @@
-//! The cannon's model (`ModelCannon`), its recoil, and the line its shot will take.
-
 use std::f32::consts::{FRAC_PI_6, PI};
 
-/// A box of the model, turned about `pivot`; pixels and radians, y down. The
-/// original sets its `mirror` only after the box is made, which mirrors nothing.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Part {
     pub at: [f32; 3],
     pub size: [f32; 3],
     pub offset: [f32; 2],
     pub pivot: [f32; 3],
-    /// About x, before `flip`.
     pub turn: f32,
-    /// About z.
     pub flip: f32,
 }
 
-/// How far the recoil has gone, by the ticks since the shot.
 const KEYFRAMES: [f64; 13] = [
     0.0, 0.5, 1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.0,
 ];
@@ -42,7 +35,6 @@ const BASE: Part = Part {
     pivot: [0.0, 15.0, 0.0],
     ..BODY
 };
-/// Drawn three times on each side, each a twelfth of a turn on: that makes it round.
 const WHEEL: Part = Part {
     at: [3.0, -3.0, -3.0],
     size: [1.0, 6.0, 6.0],
@@ -51,7 +43,6 @@ const WHEEL: Part = Part {
     ..BODY
 };
 
-/// The parts of a cannon that points up by `pitch` degrees and shot `since_fired` ticks ago.
 pub fn parts(pitch: f64, since_fired: i32) -> [Part; 9] {
     let last = KEYFRAMES.len() - 1;
     let ease = KEYFRAMES[usize::try_from(since_fired).unwrap_or(0).min(last)];
@@ -78,7 +69,6 @@ pub fn parts(pitch: f64, since_fired: i32) -> [Part; 9] {
         let third = f32::from(third);
         let start = if flip == 0.0 { ease } else { -ease } as f32;
         Part {
-            // Not quite in each other's place, or their sides would flicker.
             pivot: [-0.01 * third, 11.0, -rolled],
             turn: start + third * FRAC_PI_6,
             flip,
@@ -98,7 +88,6 @@ pub fn parts(pitch: f64, since_fired: i32) -> [Part; 9] {
     ]
 }
 
-/// The points a shot with `motion` passes, from the middle of the cannon's block at `pos` on.
 pub fn line(pos: [i32; 3], motion: [f64; 3]) -> Vec<[f64; 3]> {
     const POINTS: usize = 200;
     let mut at = pos.map(|v| f64::from(v) + 0.5);

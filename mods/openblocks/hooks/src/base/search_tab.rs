@@ -1,8 +1,3 @@
-//! What the creative tabs leave out: everything that is switched off, and from the search two things
-//! more. The engine adds every item no tab lists to the search, but the original lists these two
-//! nowhere (`BlockCanvasGlass` and `ItemHeightMap` have empty lists): only paint and the cartographer
-//! make them.
-
 use mod_api::*;
 use ox::base::config::settings;
 
@@ -50,9 +45,6 @@ pub fn edit_creative_mode_tab_contents(
     }
 }
 
-/// The stack of a kind as the tab's file has it. The engine compares a tab's stacks number type for
-/// number type: a file's whole numbers are bytes, but what the engine hands out has floats, and is not
-/// found again.
 fn as_written(stack: &ItemStack) -> Option<ItemStack> {
     let kind = i8::try_from(kind::of(stack))
         .ok()

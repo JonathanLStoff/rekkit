@@ -1,25 +1,18 @@
-//! The variometer (`Vario`): whether it sounds, how loud, and which tone a climb or a sink has.
-//! One for each client, as in the original.
-
 use super::beeper::Beeper;
 use super::flight::{Window, SINK_MOST};
 
-/// The fastest climb it tells apart.
 const CLIMB_MOST: f64 = 0.4;
 const LOUDER_BY: i16 = 2;
 const QUIETEST: i16 = 2;
 const LOUDEST: i16 = 20;
-/// Steps of 50 ms without a word from the glider after which it falls silent.
 const MISSED_MOST: u8 = 11;
 
-/// What the beeper is to sound: a tone, and how fast it beeps. A rate of 0 is one long tone.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Tone {
     pub frequency: f64,
     pub beeps: f64,
 }
 
-/// The tone of an average vertical speed.
 pub fn tone(vertical: f64) -> Tone {
     if vertical <= 0.0 {
         let part = (vertical.max(SINK_MOST) - SINK_MOST) / SINK_MOST.abs();
@@ -41,7 +34,6 @@ pub struct Vario {
     on: bool,
     volume: i16,
     window: Window,
-    /// The steps since the glider was last heard of; None while there is none.
     missed: Option<u8>,
     beeper: Beeper,
 }
@@ -68,7 +60,6 @@ impl Vario {
         self.on
     }
 
-    /// Of 2 to 20.
     pub fn volume(&self) -> i16 {
         self.volume
     }
@@ -93,8 +84,6 @@ impl Vario {
         self.beeper.set_volume(self.volume << 8);
     }
 
-    /// One tick of the player's glider. `vertical` is the speed it set, None when it left the
-    /// player alone; `flying` is false on the ground, in water and in bed.
     pub fn glides(&mut self, flying: bool, vertical: Option<f64>) {
         self.missed = Some(0);
         if !flying {
@@ -105,14 +94,12 @@ impl Vario {
         }
     }
 
-    /// The glider is gone.
     pub fn ends(&mut self) {
         self.missed = None;
         self.window = Window::default();
         self.beeper.stop();
     }
 
-    /// 50 ms went by: without a word from the glider it falls silent after a while.
     pub fn step(&mut self) {
         if let Some(missed) = &mut self.missed {
             *missed += 1;
@@ -123,17 +110,14 @@ impl Vario {
         }
     }
 
-    /// Whether the beeper runs. It may be silent while it does.
     pub fn sounds(&self) -> bool {
         self.on && self.missed.is_some()
     }
 
-    /// The next eighth of a second.
     pub fn samples(&mut self, master: f32) -> Vec<i16> {
         self.beeper.samples(master)
     }
 
-    /// What the beeper glides towards.
     pub fn aims_at(&self) -> Tone {
         self.beeper.aims_at()
     }
@@ -193,7 +177,6 @@ mod tests {
             vario.glides(true, Some(-0.052));
             assert_eq!(vario.aims_at(), Tone::default());
         }
-        // A tick the glider leaves the player alone does not count.
         vario.glides(true, None);
         assert_eq!(vario.aims_at(), Tone::default());
         vario.glides(true, Some(-0.052));
@@ -201,7 +184,6 @@ mod tests {
             vario.aims_at().frequency,
             600.0 - 0.065 / 0.32 * 300.0
         ));
-        // On the ground it is silent and counts from the start again.
         vario.glides(true, Some(-0.3));
         vario.glides(false, None);
         assert_eq!(vario.aims_at(), Tone::default());

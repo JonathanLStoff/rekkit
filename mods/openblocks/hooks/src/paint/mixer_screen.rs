@@ -1,5 +1,3 @@
-//! The paint mixer's screen. The chosen colour is the screen's alone until the button sends it.
-
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::client::widgets::{EditKey, TextEdit};
@@ -18,9 +16,7 @@ use super::mixer::{MIXER, read};
 use crate::base::panel::Panel;
 
 const SHEET: &str = "openblocks:gui/components";
-/// As long as the original's text field lets a text be.
 const LONGEST: usize = 32;
-/// `GuiTextField`: its frame, its text and its cursor.
 const FRAME: u32 = 0xFFA0_A0A0;
 const TEXT: u32 = 0xFFE0_E0E0;
 const CONTROL: u32 = 2;
@@ -31,16 +27,12 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     r.block_entity_part_on_block(block, MixerScreen);
 }
 
-/// The screen that is open here.
 struct Open {
     menu: MenuRef,
     choice: Choice,
     field: TextEdit,
-    /// So many letters of a text too long for the field are left of it.
     hidden: usize,
-    /// Once the field was clicked every key is its own, also after a click elsewhere.
     typing: bool,
-    /// The mixer's colour it last followed, and how often that had been set.
     followed: (u32, i32),
 }
 
@@ -62,7 +54,6 @@ impl Open {
         self.field.set_value(&self.choice.text());
     }
 
-    /// The screen shows a colour the mixer was given.
     fn follow(&mut self, mixer: &Mixer) {
         let now = (mixer.colour, mixer.told);
         if self.followed != now {
@@ -79,14 +70,12 @@ fn open() -> MutexGuard<'static, Option<Open>> {
     OPEN.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Does something with the open mixer screen; None if there is none.
 fn with_open<R>(host: &dyn ClientHost, act: impl FnOnce(&mut Open) -> R) -> Option<R> {
     let menu = host.screen_menu()?;
     let mut open = open();
     open.as_mut().filter(|open| open.menu == menu).map(act)
 }
 
-/// The mixer as this client knows it.
 fn mixer_at(host: &dyn ClientHost, pos: Option<[i32; 3]>) -> Option<Mixer> {
     let level = host.client_session().client_level()?;
     let data = host.block_entity(level, pos?)?.data(host)?;
@@ -124,7 +113,6 @@ impl BlockEntityPart for MixerScreen {
                 Press::Mix => return Some(open.choice.colour() as i32),
                 Press::Type => {
                     open.typing = true;
-                    // Only the left button sets the cursor.
                     if !event.right {
                         let field = &mut open.field;
                         let to = clicked(&field.value, open.hidden, event.at, &width);
@@ -179,7 +167,6 @@ impl BlockEntityPart for MixerScreen {
                 draw.sprite(SHEET, [u, v, width, h], at([x, y, width, h]), None);
             }
         }
-        // The original has the word in its code, in no language file.
         let mix: Button = MIX;
         Buttons { host, origin }.text(draw, mix, "Mix");
 
@@ -192,7 +179,6 @@ impl BlockEntityPart for MixerScreen {
             other => other.insert(Open::new(menu, &mixer)),
         };
         open.follow(&mixer);
-        // The cursor may have gone out of sight since the last picture.
         let cursor = open.field.cursor;
         let shown = seen(&open.field.value, open.hidden, &|text| width(host, text));
         let first = if open.hidden > 0 { open.hidden + 1 } else { 0 };
@@ -207,7 +193,6 @@ impl BlockEntityPart for MixerScreen {
     }
 }
 
-/// The picker, the slider, the field with the colour, and the palette.
 fn draw_choice(draw: &mut dyn DrawContext, choice: &Choice, at: impl Fn([f32; 4]) -> [f32; 4]) {
     let [x, y, w, h] = PICKER;
     let [u, v] = PICKER_SHEET;
@@ -239,7 +224,6 @@ fn draw_choice(draw: &mut dyn DrawContext, choice: &Choice, at: impl Fn([f32; 4]
     }
 }
 
-/// The hex field; `blink` while the cursor is to be seen.
 fn draw_field(draw: &mut dyn DrawContext, open: &Open, [x, y, w, h]: [f32; 4], blink: bool) {
     draw.fill([x - 1.0, y - 1.0, w + 2.0, h + 2.0], FRAME);
     draw.fill([x, y, w, h], 0xFF00_0000);
@@ -257,7 +241,6 @@ fn draw_field(draw: &mut dyn DrawContext, open: &Open, [x, y, w, h]: [f32; 4], b
     let cursor = left + draw.text_width(&before);
     let full = field.value.chars().count() >= LONGEST;
     if field.cursor >= field.value.chars().count() && !full {
-        // A text with a shadow ends a pixel later.
         let after = if shown.is_empty() { 0.0 } else { 1.0 };
         draw.text("_", [cursor + after, top], TEXT, true);
     } else {
@@ -265,7 +248,6 @@ fn draw_field(draw: &mut dyn DrawContext, open: &Open, [x, y, w, h]: [f32; 4], b
     }
 }
 
-/// The mouse was moved with a button down.
 pub fn screen_mouse_dragged_pre(host: &dyn ClientHost, event: &ScreenMouseDraggedPreEvent<'_>) {
     let [x, y, ..] = event.screen.rect;
     let [mouse_x, mouse_y] = event.screen.mouse;
@@ -290,8 +272,6 @@ pub fn screen_char_typed_pre(host: &dyn ClientHost, event: &ScreenCharTypedPreEv
     flow(typed)
 }
 
-/// The keys that edit go to the field alone. Every other one is the game's too, as in the original:
-/// an E closes the screen though something is typed.
 pub fn screen_key_pressed_pre(host: &dyn ClientHost, event: &ScreenKeyPressedPreEvent<'_>) -> Flow {
     let key = event.key.trim_start_matches("key.keyboard.");
     let (ctrl, shift) = (event.modifiers & CONTROL != 0, event.modifiers & SHIFT != 0);

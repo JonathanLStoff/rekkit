@@ -1,7 +1,3 @@
-//! OpenBlocks on the engine, run by the group modules' rules.
-//!
-//! Each hook only forwards to the group that owns it; the behaviour goes there.
-
 mod base;
 mod crane;
 mod death;
@@ -34,7 +30,6 @@ pub struct OpenBlocks;
 #[mod_api::horizon_mod]
 impl mod_api::Hooks for OpenBlocks {
     fn register(&self, r: &mut dyn Registrar, ctx: &RegistrationContext) {
-        // Without this and `write_down`, no `log::` line of the mod reaches the game's log.
         logging::register();
         base::blacklist::register(r, ctx);
         base::game_rules::register(r, ctx);
@@ -988,7 +983,6 @@ impl mod_api::Hooks for OpenBlocks {
     }
 }
 
-/// Every mod hears every mod's files.
 fn take_config(file: &ConfigFile, take: fn(&str) -> Vec<String>) {
     if file.mod_id == config::MOD_ID {
         for problem in take(&file.text) {

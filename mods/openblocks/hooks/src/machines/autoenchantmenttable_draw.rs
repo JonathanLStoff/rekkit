@@ -1,5 +1,3 @@
-//! The book over the auto enchanting table, and the letters that fly to it from the shelves.
-
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock, PoisonError};
 
 use mod_api::*;
@@ -11,7 +9,6 @@ use rekkit_hooks::model_box::{ModelBox, Quad, block_box};
 use super::autoenchantmenttable::{lets_through, shelf};
 use super::vacuumhopper::chance;
 
-/// The game's own book, by the name `atlases/blocks.json` gives it.
 const BOOK: &str = "openblocks:mob/enchanting_table_book";
 const TOP: &str = "openblocks:block/autoenchantmenttable_top";
 const BOTTOM: &str = "openblocks:block/autoenchantmenttable_bottom";
@@ -36,7 +33,6 @@ fn books() -> MutexGuard<'static, Known<[i32; 3], Book>> {
     BOOKS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// A tick of the client's table at `pos`.
 pub fn tick(host: &mut dyn ClientHost, pos: [i32; 3]) {
     let Some(level) = host.client_session().client_level() else {
         return;
@@ -48,7 +44,6 @@ pub fn tick(host: &mut dyn ClientHost, pos: [i32; 3]) {
     book.tick(reader, |n| (chance() * f64::from(n)) as i32);
 }
 
-/// Where the nearest player in reach stands, from the table's middle: east and south.
 fn reader(host: &dyn ClientHost, level: LevelRef, pos: [i32; 3]) -> Option<[f64; 2]> {
     let middle = pos.map(|c| f64::from(c) + 0.5);
     let [low, high] = [-REACH, REACH].map(|by| middle.map(|c| c + by));
@@ -85,7 +80,6 @@ pub fn draw(event: &mut BlockEntitySubmitEvent<'_>) {
     }
 }
 
-/// The table and its book, for the side selectors.
 pub fn faces(pos: Option<[i32; 3]>) -> Vec<(&'static str, Quad)> {
     let book = pos.and_then(|pos| books().get(&pos).copied());
     let pose = book.unwrap_or_default().seen(0.0);
@@ -98,7 +92,6 @@ pub fn faces(pos: Option<[i32; 3]>) -> Vec<(&'static str, Quad)> {
         .collect()
 }
 
-/// Letters fly to the table from the shelves that give it power (`randomDisplayTick`).
 pub fn block_animate_tick(host: &mut dyn ClientHost, event: &mut BlockAnimateTickEvent<'_>) {
     let Some(keys) = KEYS.get().filter(|keys| event.state.block() == keys.table) else {
         return;

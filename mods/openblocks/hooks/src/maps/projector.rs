@@ -1,6 +1,3 @@
-//! The height map projector in the world: one slot for a map, whose number it shows. It does
-//! nothing by itself: what it knows changes with its slot and with the buttons of its screen.
-
 use mod_api::*;
 use ox::base::config::settings;
 use ox::maps::items::{EMPTY_MAP, HEIGHT_MAP};
@@ -41,12 +38,9 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     r.menu_part(PROJECTOR, Rules { maps });
 }
 
-/// What it has besides its slot.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct State {
-    /// Quarter turns, 0 to 3.
     pub rotation: u8,
-    /// The number of the map it shows, or `NO_MAP`.
     pub map_id: i32,
 }
 
@@ -90,8 +84,6 @@ impl BlockPart for Projector {
         no_screen_when_sneaking(host, event)
     }
 
-    /// Asked when the block's state changes and when its chunk is loaded: until then a projector
-    /// keeps the light it has, whatever the settings say.
     fn light_emission(&self, host: &dyn Host, event: &mut LightEmissionEvent) -> Option<u8> {
         let states = host.block_states();
         let active = event.state.property(&states, ACTIVE).ok().flatten()?;
@@ -153,7 +145,6 @@ fn held(host: &dyn Host, stack: Option<&ItemStack>) -> Held {
     }
 }
 
-/// `onInventoryChanged`: it shows the map in its slot from now on.
 fn changed(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<()> {
     let mut game = Game::at(host, level);
     if game.native_block(pos) != PROJECTOR {
@@ -163,7 +154,6 @@ fn changed(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<
     let count = stack.as_ref().map_or(0, ItemStack::count);
     let mut what = slot(held(&*game.host, stack.as_ref()), count);
     if what == Slot::TooMany {
-        // A pipe may put in more than the one there is room for.
         let all = stack.take()?;
         let one = ItemResource::of(&all).to_stack(1)?;
         let rest = ItemResource::of(&all).to_stack(count - 1)?;
@@ -196,7 +186,6 @@ fn changed(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<
     show_active(host, level, pos, is_active(map_id))
 }
 
-/// The block's state says whether it shows a map; its light follows.
 fn show_active(
     host: &mut dyn ServerHost,
     level: LevelRef,

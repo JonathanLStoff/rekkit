@@ -1,19 +1,12 @@
-//! The paint mixer (`TileEntityPaintMixer`): turns dyes into ink and a can of paint, or milk, into a
-//! can of another colour. Also what it is drawn as (`ModelPaintMixer`).
-
 use super::colours::Colour;
 use super::layers::WHITE;
 use crate::decor::donation_station::Part;
 
-/// The slot of the can or the milk. The next takes nothing, then come those of the inks.
 pub const PAINT_SLOT: usize = 0;
 pub const SLOTS: usize = 6;
-/// How long a mix takes.
 pub const TICKS: i32 = 300;
-/// Most ink of a colour it ever holds: at or below 1 it takes another dye, which is worth 1.
 pub const MOST_INK: f32 = 2.0;
 
-/// An ink, in the order of the slots.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Ink {
     Cyan,
@@ -33,7 +26,6 @@ impl Ink {
         Self::ALL.into_iter().find(|ink| ink.slot() == slot)
     }
 
-    /// The tag of its dyes.
     pub fn dyes(self) -> String {
         let number = match self {
             Self::Cyan => 6,
@@ -44,7 +36,6 @@ impl Ink {
         Colour::of_dye(number).dyes()
     }
 
-    /// Where the level is saved.
     pub fn saved_as(self) -> &'static str {
         match self {
             Self::Cyan => "lvlCyan",
@@ -55,16 +46,12 @@ impl Ink {
     }
 }
 
-/// What is in the paint slot and can be mixed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Held {
-    /// A can with this colour, also a used one: the original tells a can by its raw damage, which
-    /// is always 0, and a mix fills it again.
     Can(u32),
     Milk,
 }
 
-/// `RGB.toCYMK`: the ink a colour needs, in the order of [`Ink::ALL`].
 pub fn needs(rgb: u32) -> [f32; 4] {
     let part = |shift: u32| 1.0 - ((rgb >> shift) & 255) as f32 / 255.0;
     let colours = [part(16), part(8), part(0)];
@@ -78,16 +65,12 @@ pub fn needs(rgb: u32) -> [f32; 4] {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Mixer {
-    /// The colour that is mixed, 0xRRGGBB.
     pub colour: u32,
-    /// The colour of what is in the paint slot.
     pub can_colour: u32,
     pub progress: i32,
     pub working: bool,
-    /// Whether a can is drawn in it.
     pub has_paint: bool,
     pub levels: [f32; 4],
-    /// Counts how often the colour was set: the screen follows also when it stays the same.
     pub told: i32,
 }
 
@@ -106,7 +89,6 @@ impl Default for Mixer {
 }
 
 impl Mixer {
-    /// Makes what a save, a command or an item holds something the mixer can work with.
     pub fn checked(mut self) -> Self {
         self.colour &= WHITE;
         self.can_colour &= WHITE;
@@ -121,7 +103,6 @@ impl Mixer {
         self
     }
 
-    /// Whether it looks as if it works (`isEnabled`).
     pub fn is_shaking(&self) -> bool {
         self.progress > 0
     }
@@ -136,7 +117,6 @@ impl Mixer {
         self.progress = 0;
     }
 
-    /// `changeColor`: the button was pressed with this colour chosen.
     pub fn mix(&mut self, colour: u32) {
         if self.working {
             if colour & WHITE == self.colour {
@@ -148,7 +128,6 @@ impl Mixer {
         self.working = true;
     }
 
-    /// `onInventoryChanged`: something in the slots changed, and this is the paint now.
     pub fn slots_changed(&mut self, held: Option<Held>) {
         if let Some(Held::Can(colour)) = held {
             if !self.working {
@@ -163,8 +142,6 @@ impl Mixer {
         self.has_paint = held.is_some();
     }
 
-    /// A tick. `take` uses up a dye, if there is one. When a mix is done, the colour of the full can
-    /// that is in the paint slot from now on, whatever was there.
     pub fn tick(
         &mut self,
         mut held: Option<Held>,
@@ -196,8 +173,6 @@ impl Mixer {
         made
     }
 
-    /// `hasSufficientInk`: takes a dye for each ink that is short, up to the first there is none
-    /// for. What was taken stays as ink.
     fn has_ink(&mut self, held: Option<Held>, take: &mut impl FnMut(Ink) -> bool) -> bool {
         let needs = needs(self.colour);
         for ink in [Ink::Cyan, Ink::Yellow, Ink::Magenta, Ink::Black] {
@@ -212,7 +187,6 @@ impl Mixer {
         true
     }
 
-    /// The colour of the paint in the can while it shakes (`calculateColorFade`).
     pub fn seen_colour(&self) -> u32 {
         if !self.is_shaking() {
             return self.can_colour;
@@ -227,7 +201,6 @@ impl Mixer {
     }
 }
 
-/// A number for what is in the slots, to see that it changed (FNV-1a).
 pub fn mark(slots: impl IntoIterator<Item = String>) -> i32 {
     let mut hash = 0x811C_9DC5_u32;
     for slot in slots {
@@ -254,10 +227,8 @@ const fn part(
     }
 }
 
-/// Its texture's width and height.
 pub const TEXTURE: f32 = 64.0;
 
-/// Controls, right, left, back, top, bottom, the board under the controls.
 #[rustfmt::skip]
 pub const MODEL: [Part; 7] = [
     part([-5.0, 0.0, -5.0], [10.0, 4.0, 1.0], [22.0, 20.0], [0.0, 2.0, 0.0], [-0.292_884_8, 0.0, 0.0]),
@@ -269,12 +240,8 @@ pub const MODEL: [Part; 7] = [
     part([-5.0, 10.0, -6.0], [10.0, 4.0, 1.0], [26.0, 36.0], [0.0; 3], [0.0; 3]),
 ];
 
-/// A side of the can: its sprite, whether it has the colour of the paint, its corners in blocks,
-/// from the top left against the clock as seen from outside, and `[left, top, right, bottom]` of
-/// the sprite in sixteenths.
 pub type CanSide = (&'static str, bool, [[f32; 3]; 4], [f32; 4]);
 
-/// The can around its middle, as it stands in the world.
 pub fn can() -> [CanSide; 6] {
     let ([x1, y1, z1], [x2, y2, z2]) = ([4.0, 0.0, 4.0], [11.2, 11.0, 12.0]);
     let side = |sprite, painted, corners: [[f32; 3]; 4], uv| {
@@ -329,7 +296,6 @@ mod tests {
     const RED: u32 = 0xFF_0000;
     const GREEN: u32 = 0x00_FF00;
 
-    /// Ticks with these dyes in the slots, which are used up.
     fn tick(mixer: &mut Mixer, held: Option<Held>, dyes: &mut [u32; 4]) -> Option<u32> {
         mixer.tick(held, |ink| {
             let dye = &mut dyes[ink as usize];
@@ -340,7 +306,7 @@ mod tests {
     }
 
     #[test]
-    fn colours_need_the_inks_of_the_original() {
+    fn each_colour_needs_its_inks() {
         assert_eq!(needs(RED), [0.0, 1.0, 1.0, 0.0]);
         assert_eq!(needs(GREEN), [1.0, 0.0, 1.0, 0.0]);
         assert_eq!(needs(0), [0.0, 0.0, 0.0, 1.0]);
@@ -388,7 +354,6 @@ mod tests {
 
         let mut mixer = Mixer::default();
         mixer.mix(RED);
-        // Yellow is asked for before magenta; the check of the levels comes after.
         tick(&mut mixer, Some(Held::Milk), &mut [0, 0, 1, 0]);
         assert!(!mixer.working);
         assert_eq!(mixer.levels, [0.0, 0.0, 1.0, 0.0]);

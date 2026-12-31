@@ -987,7 +987,7 @@ def hooks_steps(units: set[str]) -> tuple[list[tuple[str, list]], list[str]]:
         return [], mods
     run = [sys.executable, "scripts/hooks_cargo.py"]
     return [(u, [*run, u.split("/")[1], *cmd]) for u in mods
-            for cmd in (["fmt", "--check"], ["clippy", "--all-targets", "--", "-D", "warnings"], ["test"])], []
+            for cmd in (["fmt", "--check"], ["clippy", "--locked", "--all-targets", "--", "-D", "warnings"], ["test", "--locked"])], []
 
 
 def run_checks(units: set[str], extra: list[tuple[str, list]] | tuple = ()) -> tuple[list[str], str]:
@@ -1008,7 +1008,10 @@ def run_checks(units: set[str], extra: list[tuple[str, list]] | tuple = ()) -> t
                   (unit, ["cargo", "clippy", "--manifest-path", manifest, "--all-targets", "--", "-D", "warnings"]),
                   (unit, ["cargo", "test", "--manifest-path", manifest])]
         hooks = f"{unit}/hooks/Cargo.toml"
-        if kind == "mods" and (ROOT / hooks).is_file():  # a mod on the 26.4.1 API: its glue is a crate of its own
+        # A mod on the 26.4.1 API: its glue is a crate of its own. A worktree's horizon/ is empty: there only
+        # hooks_steps (make agent-gate) can build it, through the main checkout's.
+        here = (ROOT / "horizon" / "crates" / "horizon-mod-api" / "Cargo.toml").is_file()
+        if kind == "mods" and here and (ROOT / hooks).is_file():
             steps += [(unit, ["cargo", "fmt", "--manifest-path", hooks, "--check"]),
                       (unit, ["cargo", "clippy", "--locked", "--manifest-path", hooks, "--all-targets", "--", "-D", "warnings"]),
                       (unit, ["cargo", "test", "--locked", "--manifest-path", hooks])]

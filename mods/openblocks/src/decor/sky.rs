@@ -1,34 +1,25 @@
-//! The sky block (`BlockSky`): its two bits, and when it is a hole to the sky.
-
-/// The metadata of the original: bit 1 is `inverted`, bit 2 is `powered`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Sky {
     pub inverted: bool,
-    /// The signal, as its last tick found it.
     pub powered: bool,
 }
 
-/// The item's colour from the fog's: `ColorUtils.RGB` cuts each part down to a whole number.
 pub fn fog_tint([red, green, blue]: [f32; 3]) -> u32 {
     let part = |value: f32| (value * 255.0) as u32 & 0xFF;
     0xFF00_0000 | part(red) << 16 | part(green) << 8 | part(blue)
 }
 
-/// A change of the signal shows this many ticks later.
 pub const DELAY: i32 = 1;
 
 impl Sky {
-    /// Whether the sky shows through it.
     pub fn active(self) -> bool {
         self.powered != self.inverted
     }
 
-    /// Whether a change beside it, which finds this signal, makes it tick.
     pub fn stirs(self, signal: bool) -> bool {
         self.powered != signal
     }
 
-    /// What its tick makes of it.
     pub fn ticked(self, signal: bool) -> Self {
         Self {
             powered: signal,

@@ -1,6 +1,3 @@
-//! `/dev/null` in the world: its one slot is the engine's container inside the item
-//! (`minecraft:container`), which its screen, a pickup and a placed block all go through.
-
 use std::collections::{HashMap, HashSet};
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -15,27 +12,21 @@ use crate::simple::ropeladder::{ROPE, hang};
 
 pub const DEVNULL: &str = "openblocks:devnull";
 const CONTAINER: &str = "minecraft:container";
-/// The player who places what a real one cannot place during their own turn.
 const STAND_IN: u128 = 0x6f70_656e_626c_4f63_8b73_6465_766e_756c;
 
-/// The players who put a `/dev/null` in that is nested deep enough for the achievement.
 static OVERFLOWED: LazyLock<Mutex<HashSet<u128>>> = LazyLock::new(Mutex::default);
 
 fn overflowed() -> MutexGuard<'static, HashSet<u128>> {
     OVERFLOWED.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// The game time at which a click on a block was over for a player who may not build. The engine
-/// uses the item in the air after each of their clicks on a block, whatever became of it.
 static ENDED: LazyLock<Mutex<HashMap<u128, i64>>> = LazyLock::new(Mutex::default);
-/// How many ticks later that use may come; the next click comes after four.
 const FOLLOWS: i64 = 2;
 
 fn ended() -> MutexGuard<'static, HashMap<u128, i64>> {
     ENDED.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// The click is over: no screen opens by it.
 fn end(host: &dyn ServerHost, uuid: u128) -> Option<()> {
     let player = host.player(uuid)?;
     if player.may_build(host) == Some(false) {
@@ -45,7 +36,6 @@ fn end(host: &dyn ServerHost, uuid: u128) -> Option<()> {
     None
 }
 
-/// Whether this use in the air only follows a click that was over.
 fn was_ended(host: &dyn ServerHost, uuid: u128) -> bool {
     let Some(then) = ended().remove(&uuid) else {
         return false;
@@ -60,7 +50,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     r.item_part(devnull, DevNull);
 }
 
-/// What is in a stack: None when it is no `/dev/null`.
 pub fn inside(host: &dyn Host, stack: &ItemStack) -> Option<Option<ItemStack>> {
     if stack.item().id(host) != DEVNULL {
         return None;
@@ -68,7 +57,6 @@ pub fn inside(host: &dyn Host, stack: &ItemStack) -> Option<Option<ItemStack>> {
     Some(contents(host, stack))
 }
 
-/// The engine's own read of the container is for the server only.
 fn contents(host: &dyn Host, stack: &ItemStack) -> Option<ItemStack> {
     let Tag::List(slots) = stack.components()?.as_nbt().get(&CONTAINER.into())? else {
         return None;
@@ -82,8 +70,6 @@ fn contents(host: &dyn Host, stack: &ItemStack) -> Option<ItemStack> {
     }
 }
 
-/// The block that is in a `/dev/null`, and its stack. None for a door and other things that place
-/// a block without being one.
 pub fn block_inside(host: &dyn Host, stack: &ItemStack) -> Option<(BlockKey, ItemStack)> {
     let held = inside(host, stack)??;
     let block = host.item_block(held.item())?;
@@ -94,7 +80,6 @@ pub fn may_hold(host: &dyn Host, stack: &ItemStack) -> bool {
     fits(depth(stack.clone(), |stack| inside(host, stack)))
 }
 
-/// Notes the achievement, which only the next tick can give.
 pub fn filled(host: &dyn Host, player: u128, stack: &ItemStack) {
     if overflows(depth(stack.clone(), |stack| inside(host, stack))) {
         overflowed().insert(player);
@@ -111,7 +96,6 @@ impl ItemPart for DevNull {
         {
             open(host, event.player, event.hand);
         }
-        // The original's click moves no hand.
         Some(InteractionResult::Consume)
     }
 
@@ -128,8 +112,6 @@ impl ItemPart for DevNull {
             point: click.hit.point,
         };
         let Some((block, held)) = block_inside(&*host, event.stack) else {
-            // Its own use ends the click (`use_on`), but the engine leaves that out for who may
-            // not build.
             end(host, at.player);
             return None;
         };
@@ -137,7 +119,6 @@ impl ItemPart for DevNull {
         if placement(&mut game, &at, block, &held).is_some() {
             return None;
         }
-        // With no room for the block, the clicked one is not used either.
         end(host, at.player);
         Some(InteractionResult::SuccessServer)
     }
@@ -146,7 +127,6 @@ impl ItemPart for DevNull {
         let host = match host {
             HostSide::Server(host) => host,
             HostSide::Client(host) => {
-                // Only the server knows whether the click is over for who may not build.
                 let builds = host.player(event.player)?.may_build(&*host);
                 return Some(match builds {
                     Some(false) => InteractionResult::Pass,
@@ -161,14 +141,12 @@ impl ItemPart for DevNull {
                 face: event.face,
                 point: event.hit.point,
             };
-            // Who may not build here places nothing, and the click goes on to the screen.
             if !may_edit(host, &at, &held) {
                 return Some(InteractionResult::Pass);
             }
             place(host, &at, event.hand, block, held);
         }
         end(host, event.player);
-        // Also with nothing to place: such a click never opens the screen.
         Some(InteractionResult::Success)
     }
 
@@ -196,7 +174,6 @@ fn sneaks(host: &dyn ServerHost, uuid: u128) -> bool {
         == Some(true)
 }
 
-/// Whether the player may use `stack` on the block that was clicked (`canPlayerEdit`).
 fn may_edit(host: &dyn ServerHost, aim: &Aim, stack: &ItemStack) -> bool {
     let beside = std::array::from_fn(|i| aim.pos[i] + aim.face[i]);
     let may = || {
@@ -218,7 +195,6 @@ fn open(host: &mut dyn ServerHost, uuid: u128, hand: Hand) -> Option<()> {
     let first = MenuReplace::CloseFirst;
     let window = player.open_mod_menu(host, menu, title, Vec::new(), None, first);
     let window = window.ok().flatten()?;
-    // The engine keeps the hotbar slot that holds it shut meanwhile (`protectedSlot`).
     let slot = MenuSlotPlace::HeldItem { hand, slot: 0 };
     if let Err(error) = player.back_mod_menu_slots(host, window, vec![slot]) {
         log::error!("{DEVNULL} did not open: {error:?}");
@@ -227,7 +203,6 @@ fn open(host: &mut dyn ServerHost, uuid: u128, hand: Hand) -> Option<()> {
     None
 }
 
-/// A click on a block.
 #[derive(Clone, Copy)]
 struct Aim {
     player: u128,
@@ -236,8 +211,6 @@ struct Aim {
     point: [f64; 3],
 }
 
-/// Where the block goes and in which state; None when there is no room for it. Whether the player
-/// may build there is another question (`may_edit`).
 fn placement(
     game: &mut Game,
     aim: &Aim,
@@ -248,8 +221,6 @@ fn placement(
     let player = game.host.player(aim.player)?;
     let states = game.host.block_states();
     let old = level.block_state(&*game.host, aim.pos)?;
-    // Snow keeps the click in its own cell, however high it lies, and eight layers give way to
-    // nothing (`onItemUseFirst`).
     let layers = game.native_block_property(aim.pos, "layers");
     if layers.as_deref() == Some("8") {
         return None;
@@ -258,7 +229,6 @@ fn placement(
         let (pos, state) = joined;
         return has_room(game, pos, state).then_some(joined);
     }
-    // One layer of snow makes any click one on its top.
     let clicked = match layers.as_deref() {
         Some("1") => Clicked::Snow,
         _ if states.replaceable(old) == Some(true) => Clicked::Replaceable,
@@ -295,8 +265,6 @@ fn has_room(game: &Game, pos: [i32; 3], state: BlockState) -> bool {
         && game.level.is_unobstructed(host, pos, state) == Ok(true)
 }
 
-/// The double slab that a slab makes with an equal one, and where; None when there is none to join
-/// (`ItemSlab#onItemUse`).
 fn joined(game: &Game, aim: &Aim, block: BlockKey) -> Option<([i32; 3], BlockState)> {
     let host = &*game.host;
     let states = host.block_states();
@@ -330,7 +298,6 @@ fn faces(face: [i32; 3]) -> Option<(Direction, BlockFace)> {
     })
 }
 
-/// Places one of the blocks inside. As in the original, it is used up in creative mode too.
 fn place(
     host: &mut dyn ServerHost,
     aim: &Aim,
@@ -364,7 +331,6 @@ fn place(
     if !placed {
         return None;
     }
-    // The rest of a stack of rope ladders hangs below the first.
     let below = if block.id(&*game.host) == ROPE {
         hang(&mut game, pos, state, held.count(), Some(player))
     } else {
@@ -379,9 +345,6 @@ fn place(
     None
 }
 
-/// A click with a block that carries something (a chest's contents, a tank's fluid). Only the
-/// item's own use puts that into the block, and the engine refuses such a use during a player's
-/// turn: it waits for the end of the level's tick.
 struct Waiting {
     dimension: String,
     aim: Aim,
@@ -411,7 +374,6 @@ pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     }
 }
 
-/// Nothing carries over into the next world.
 pub fn stopped() {
     waiting().clear();
     overflowed().clear();
@@ -422,7 +384,6 @@ fn place_carrying(game: &mut Game, click: &Waiting) -> Option<()> {
     let aim = &click.aim;
     let level = game.level;
     let player = game.host.player(aim.player)?;
-    // The player may have changed hands, or gone, since the click.
     let living = game.host.living(player.entity())?;
     let hand = living.hand_item(&*game.host, click.hand)?;
     let (block, held) = block_inside(&*game.host, &hand)?;
@@ -450,7 +411,6 @@ fn place_carrying(game: &mut Game, click: &Waiting) -> Option<()> {
         return None;
     }
     take_out(game, aim.player, click.hand, 1);
-    // The stand-in sneaked, which turns some blocks another way.
     if level.block_state(&*game.host, pos) != Some(state) {
         let flags = BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS;
         let _ = level.set_block(game.host, pos, state, flags);
@@ -458,8 +418,6 @@ fn place_carrying(game: &mut Game, click: &Waiting) -> Option<()> {
     None
 }
 
-/// `one` used by a stand-in where the player stands. (`level.use_item_on_block` puts its stand-in
-/// into the very cell, where no block fits then.) It sneaks: the clicked block is not used.
 fn use_as_player(
     game: &mut Game,
     player: PlayerRef,
@@ -485,7 +443,6 @@ fn use_as_player(
 
 fn take_out(game: &mut Game, player: u128, hand: Hand, used: u32) {
     let null = ItemPlace::PlayerHand { player, hand };
-    // Not an extraction from inside it: a creative player's hand would lose nothing by that.
     let taken = game.host.transaction(|host, tx| {
         let done = null.edit(host, tx, |null| take_some(null, used));
         if done { Ok(()) } else { Err(()) }
@@ -495,7 +452,6 @@ fn take_out(game: &mut Game, player: u128, hand: Hand, used: u32) {
     }
 }
 
-/// So many less in the container; the last one leaves it empty.
 fn take_some(null: &mut ItemStack, used: u32) {
     let mut slots = match null
         .components()
@@ -527,11 +483,8 @@ fn take_some(null: &mut ItemStack, used: u32) {
     }
 }
 
-/// `onItemPickUp`: every `/dev/null` that holds the same takes what it can, and what none of them
-/// has room for is gone.
 pub fn item_picked_up(host: &mut dyn ServerHost, event: &mut ItemPickedUpEvent<'_>) -> Option<()> {
     let player = host.player(event.player)?;
-    // It is asked at every touch, also while the item cannot be taken yet.
     if event.item.pickup_delay(&*host) != Some(0)
         || event
             .item

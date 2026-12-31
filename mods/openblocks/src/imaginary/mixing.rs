@@ -1,20 +1,11 @@
-//! Crayons mixed in the grid (`CrayonMixingRecipe`).
-
 use super::colours::{channels, from_channels};
 
-/// What one filled cell of the grid holds.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Cell {
-    Crayon {
-        colour: i32,
-        uses: f32,
-    },
-    /// A pencil, or anything else.
+    Crayon { colour: i32, uses: f32 },
     Other,
 }
 
-/// Colour and uses of the crayon the filled cells make. One with less than a use left may lie in the
-/// grid, but gives nothing.
 pub fn mix(cells: impl IntoIterator<Item = Cell>) -> Option<(i32, f32)> {
     let mut count = 0;
     let mut sums = [0; 3];

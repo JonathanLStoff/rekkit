@@ -1,5 +1,3 @@
-//! Draws the cannon (`TileEntityCannonRenderer`): no block model does, for it turns and recoils.
-
 use std::sync::{Mutex, PoisonError};
 
 use mod_api::*;
@@ -11,12 +9,9 @@ use super::cannon::{CANNON, standing};
 const SPRITE: &str = "openblocks:models/cannon";
 const POINTER: &str = "openblocks:pointer";
 const BLACK: u32 = 0xFF00_0000;
-/// In pixels. The game of the original leaves this width set for whoever draws a line next.
 const WIDTH: f32 = 2.0;
-/// Its line leaves the block: the cannon is drawn while this many blocks around it are in view.
 const REACH: f32 = 32.0;
 
-/// The lines of the cannons drawn in this frame, while the player holds the pointer.
 static LINES: Mutex<Vec<WorldLine>> = Mutex::new(Vec::new());
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -50,7 +45,6 @@ impl BlockEntityPart for Drawn {
         draw.push();
         draw.translate([0.5, 1.0, 0.5]);
         draw.rotate_about([0.0, 1.0, 0.0], (180.0 - aim.yaw) as f32, [0.0; 3]);
-        // The model is made upside down.
         draw.rotate_about([1.0, 0.0, 0.0], 180.0, [0.0; 3]);
         for part in parts(aim.pitch, standing.since_fired) {
             draw.push();

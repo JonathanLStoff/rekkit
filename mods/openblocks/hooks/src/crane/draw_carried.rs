@@ -1,21 +1,13 @@
-//! What a block out of the world looks like (`EntityBlockRenderer`).
-//!
-//! The engine draws no entity type a mod declares, and has nothing that draws a chest where it
-//! does not stand: so a `minecraft:block_display` follows each such block. It is never saved and
-//! goes when the block does.
-
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
 
 const DISPLAY: &str = "minecraft:block_display";
-/// The ticks a client takes to move it to where it was last told: a late message is not seen.
 const GLIDE: i32 = 2;
 
 struct Picture {
     block: EntityRef,
     level: DimensionKey,
-    /// As a structure file has it.
     state: Compound,
     display: Option<EntityRef>,
 }
@@ -30,7 +22,6 @@ pub fn server_stopped() {
     pictures().clear();
 }
 
-/// Told in each tick of a block that is an entity: from the first on it is shown.
 pub fn seen(block: EntityRef, level: LevelRef, state: &Compound) {
     let level = level.dimension();
     let mut pictures = pictures();
@@ -47,17 +38,13 @@ pub fn seen(block: EntityRef, level: LevelRef, state: &Compound) {
     }
 }
 
-/// The entity a client sees in the place of `block`.
 pub fn display(block: EntityRef) -> Option<EntityRef> {
     let pictures = pictures();
     pictures.iter().find(|p| p.block == block)?.display
 }
 
-/// Puts the pictures of `level`, which has just ticked, where their blocks are now, and removes
-/// those whose block is gone.
 pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     let here = level.dimension();
-    // Its own statement: the lock must be free again before the game is asked anything.
     let mine: Vec<Picture> = pictures().extract_if(.., |p| p.level == here).collect();
     for mut picture in mine {
         if follow(host, level, &mut picture) || !remove(host, &mut picture) {
@@ -66,7 +53,6 @@ pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     }
 }
 
-/// False when the block is not in `level` any more.
 fn follow(host: &mut dyn ServerHost, level: LevelRef, picture: &mut Picture) -> bool {
     let block = picture.block;
     let here = host.entity_is_valid(block)
@@ -87,7 +73,6 @@ fn follow(host: &mut dyn ServerHost, level: LevelRef, picture: &mut Picture) -> 
     true
 }
 
-/// False when it is still there: the next tick tries again.
 fn remove(host: &mut dyn ServerHost, picture: &mut Picture) -> bool {
     let there = |display: &EntityRef| host.entity_is_valid(*display);
     let Some(display) = picture.display.filter(there) else {
@@ -102,20 +87,17 @@ fn show(
     at: [f64; 3],
     state: &Compound,
 ) -> Option<EntityRef> {
-    // Without a `brightness` it is as bright as its place.
     let mut data = Compound::new();
     data.insert("block_state".into(), Tag::Compound(state.clone()));
     data.insert("teleport_duration".into(), Tag::Int(GLIDE));
     let id = host.summon(level.dimension_id(), DISPLAY, at, data)?;
     let entity = host.entity(id)?;
     if !entity.set_saved(host, false) {
-        // One left behind in a save would have no block.
         log::warn!("a carried block at {at:?} is not seen: its {DISPLAY} would be saved");
         entity.discard(host);
         return None;
     }
     if let Some(display) = host.display(entity) {
-        // The block's middle is over the entity's, its foot at the entity's feet.
         let shape = Transformation {
             translation: [-0.5, 0.0, -0.5],
             ..Transformation::IDENTITY

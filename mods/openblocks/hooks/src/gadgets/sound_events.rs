@@ -1,5 +1,3 @@
-//! What the worn sonic glasses show: the darkened world and an icon at each sound.
-
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
@@ -8,21 +6,16 @@ use mod_api::*;
 use ox::base::config::settings;
 use ox::gadgets::sound_events::{Dim, Heard, MOST, ahead, dim, facing, icon, is_near, sprites};
 
-/// Worn as a helmet; how they look then is data: the item's file and its model for the head.
 pub const SONIC_GLASSES: &str = "openblocks:sonicglasses";
 
 const OBSIDIAN: &str = "openblocks:item/glasses_obsidian";
 const SPRITE_SHADER: &str = "openblocks:sprite";
 const OBSIDIAN_SHADER: &str = "openblocks:glasses_obsidian";
-/// How far ahead the darkness hangs, and half its width: past the edges of any view.
 const DARKNESS: (f64, f64) = (0.5, 20.0);
 
-/// The sounds are heard where there is no game to ask who wears the glasses.
 static WORN: AtomicBool = AtomicBool::new(false);
-/// The eyes of the last picture, for the same reason.
 static EYE: Mutex<Option<[f64; 3]>> = Mutex::new(None);
 static HEARD: Mutex<Vec<Heard>> = Mutex::new(Vec::new());
-/// By the picture they draw.
 static PIPELINES: LazyLock<Mutex<HashMap<&'static str, RenderPipelineRef>>> =
     LazyLock::new(Mutex::default);
 
@@ -32,7 +25,6 @@ fn lock<T>(of: &'static Mutex<T>) -> MutexGuard<'static, T> {
 
 pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
 
-/// One pipeline for each picture: a pipeline has only one.
 fn pipelines() -> impl Iterator<Item = (&'static str, &'static str)> {
     let icons = sprites().map(|sprite| (sprite, SPRITE_SHADER));
     icons.chain([(OBSIDIAN, OBSIDIAN_SHADER)])
@@ -52,7 +44,6 @@ pub fn register_render_pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
             continue;
         };
         let (blend, depth) = (PipelineBlend::Translucent, WorldDepth::ThroughWalls);
-        // Optional: a resource pack without one of the pictures must not stop the game.
         let pipeline = RenderPipeline::new(id, shader, blend, depth)
             .textured(PipelineTexture::Sprite(sprite))
             .optional();
@@ -60,7 +51,6 @@ pub fn register_render_pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     }
 }
 
-/// At the start and after each reload, which makes the old ones useless.
 pub fn resources_loaded(host: &dyn ClientHost) {
     let assets = host.render_assets();
     let mut found = lock(&PIPELINES);
@@ -86,7 +76,6 @@ pub fn play_sound(event: &PlaySoundEvent<'_>) {
     if let Some(known) = heard.iter_mut().find(|one| one.instance == event.instance) {
         known.plays_on(sound.position);
     } else if event.starting {
-        // One without a place in the world is as near as can be.
         let eye = lock(&EYE).filter(|_| !sound.relative);
         if eye.is_some_and(|eye| !is_near(sound.position, eye)) {
             return;
@@ -100,7 +89,6 @@ pub fn play_sound(event: &PlaySoundEvent<'_>) {
     }
 }
 
-/// Whether the one whose eyes this window looks through wears the glasses.
 fn worn(host: &dyn ClientHost) -> Option<bool> {
     let equipment = host
         .client_living_snapshot(host.camera_entity()?)?

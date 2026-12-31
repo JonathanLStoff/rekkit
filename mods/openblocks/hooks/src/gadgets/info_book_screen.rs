@@ -1,5 +1,3 @@
-//! The info book's screen, a client's own: the server never hears of it.
-
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -17,20 +15,16 @@ use super::info_book_picture;
 
 const SHEET: &str = "openblocks:gui/book";
 const IMAGE: &str = "openblocks:gui/bookimage";
-/// The sheet's side.
 const SHEET_SIZE: f32 = 256.0;
 const PAGE_TURN: &str = "openblocks:pageturn";
-/// The original's enchantments with a page of their own, in the book's order.
 const ENCHANTMENTS: [&str; 3] = [
     "openblocks:explosive",
     "openblocks:last_stand",
     "openblocks:flim_flam",
 ];
 
-/// What each cell of a recipe's grid takes.
 type Grid = [Vec<ItemStack>; 9];
 
-/// An open book.
 struct Book {
     pages: Vec<Page>,
     index: usize,
@@ -48,7 +42,6 @@ fn book() -> MutexGuard<'static, Option<Book>> {
 
 pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
 
-/// The next tick opens it: a click may not open a screen by itself.
 pub fn open() {
     OPENING.store(true, Relaxed);
 }
@@ -62,7 +55,6 @@ pub fn client_tick_post(host: &mut dyn ClientHost) {
     }
 }
 
-/// The book on the screen.
 fn shown_book(host: &dyn ClientHost) -> Option<MutexGuard<'static, Option<Book>>> {
     let open = host.mod_screen() == Some(MOD_ID);
     open.then(book).filter(|book| book.is_some())
@@ -84,7 +76,6 @@ pub fn screen_render_post(host: &dyn ClientHost, event: &mut ScreenRenderPostEve
     }
 }
 
-/// A click in the book goes nowhere else.
 pub fn screen_mouse_button_pressed_pre(
     host: &dyn ClientHost,
     event: &ScreenMouseButtonPressedPreEvent<'_>,
@@ -99,7 +90,6 @@ pub fn screen_mouse_button_pressed_pre(
     let at = [event.screen.mouse[0] - x, event.screen.mouse[1] - y];
     match click(&open.pages, open.index, at) {
         Some(Click::Turn(to)) => open.turn(host, to),
-        // The saves themselves are no folder a mod may open.
         Some(Click::Folder) => {
             host.open_folder(ClientFolder::Data);
         }
@@ -124,7 +114,6 @@ pub fn screen_key_pressed_pre(host: &dyn ClientHost, event: &ScreenKeyPressedPre
     if let Some(to) = key(event.key, open.index, open.pages.len()) {
         open.turn(host, to);
     } else if is_inventory_key(host, event.key) {
-        // As in every screen with slots, the inventory's key closes it.
         CLOSING.store(true, Relaxed);
     } else {
         return Flow::Continue;
@@ -138,14 +127,12 @@ fn is_inventory_key(host: &dyn ClientHost, key: &str) -> bool {
     inventory.is_some_and(|bind| bind.owner.is_empty() && bind.key == key)
 }
 
-/// A key may not close a screen by itself either.
 pub fn close(host: &mut dyn ClientHost) {
     if CLOSING.swap(false, Relaxed) {
         host.mod_screen_close(MOD_ID);
     }
 }
 
-/// The book stands in the window's middle.
 fn origin([x, y, w, h]: [f32; 4]) -> [f32; 2] {
     let [bw, bh] = SIZE;
     [x + ((w - bw) / 2.0).trunc(), y + ((h - bh) / 2.0).trunc()]
@@ -153,7 +140,6 @@ fn origin([x, y, w, h]: [f32; 4]) -> [f32; 2] {
 
 impl Book {
     fn new(host: &dyn ClientHost) -> Self {
-        // What is switched off has no page.
         let settings = settings();
         let has = |one: &Documented| {
             let id = one.id();
@@ -189,7 +175,6 @@ impl Book {
     }
 }
 
-/// The first recipe of each thing, as the grid shows it.
 fn grids(host: &dyn ClientHost, things: &[(Documented, String)]) -> HashMap<&'static str, Grid> {
     let recipes = host.recipes_of_type("minecraft:crafting");
     let of = |one: &Documented| {
@@ -231,7 +216,6 @@ fn grid(host: &dyn ClientHost, recipe: &Recipe) -> Option<Grid> {
     Some(grid)
 }
 
-/// One drawing of the book.
 struct Screen<'a> {
     host: &'a dyn ClientHost,
     origin: [f32; 2],
@@ -271,7 +255,6 @@ impl Screen<'_> {
                 self.write(draw, &line, at);
             }
         }
-        // A tooltip lies over both pages.
         for (page, [x, y]) in book.pages.iter().skip(book.index).zip(PAGES) {
             if let Some(name) = self.tooltip(book, page, [mouse[0] - x, mouse[1] - y])
                 && let Err(error) = draw.gui_tooltip(&[Text::literal(&name)], self.mouse)
@@ -281,7 +264,6 @@ impl Screen<'_> {
         }
     }
 
-    /// The left page is the right one's picture, mirrored.
     fn paper(&self, draw: &mut dyn DrawContext) {
         let [_, _, w, h] = PAPER;
         let [x, y] = self.origin;
@@ -339,7 +321,6 @@ impl Screen<'_> {
         }
     }
 
-    /// Which of the items a cell takes it shows now.
     fn turn_of(&self, n: usize, taken: &[ItemStack]) -> usize {
         shown(self.ticks as i64, n, taken.len())
     }
@@ -363,7 +344,6 @@ impl Screen<'_> {
         Some(self.host.hover_name(stack))
     }
 
-    /// A line in the originals' grey; its bold parts are written twice, one pixel apart.
     fn write(&self, draw: &mut dyn DrawContext, line: &Line, page: [f32; 2]) {
         let [mut x, y] = self.at([page[0] + line.at[0], page[1] + line.at[1]]);
         let mut bold = false;

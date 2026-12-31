@@ -1,7 +1,3 @@
-//! Draws the guides' shapes; `ox::guide::shape_draw` says how. A guide is looked at as its block
-//! entity is submitted, and all of them are drawn together before creatures and see-through blocks,
-//! and once more after them where a creature is.
-
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -15,24 +11,15 @@ use ox::guide::shape_draw::{
 
 const PIPELINE: &str = "openblocks:guide";
 const MARKER: &str = "openblocks:block/guide";
-/// Vectors of a slab in the shader's first buffer.
 const VECTORS: usize = 5;
 const MOST_SLABS: usize = 1024;
-/// Creatures and the like that get the light of the boxes before them.
 const MOST_THINGS: usize = 64;
-/// How far from the eye they are looked for, creatures and blocks.
 const AWAY: [f64; 2] = [96.0, 48.0];
-/// What a creature's model may reach past its box, and what it moves in a tick.
 const PAST: f64 = 0.5;
-/// The most see-through blocks before or behind them that the shader hears of.
 const MOST_BLENDED: usize = 64;
-/// Words of all shapes together, 8 MiB: 30 of the largest at the default limit, three at the
-/// highest one.
 const WORDS: u32 = 2 << 20;
-/// Pictures after which a guide nobody saw is forgotten.
 const FORGOTTEN: u64 = 600;
 
-/// A shape as the graphics card gets it.
 struct Made {
     id: u64,
     bits: Bits,
@@ -42,11 +29,8 @@ struct Known {
     guide: Guide,
     stands: Orientation,
     shape: Option<Arc<Made>>,
-    /// The one before, which shrinks as this one grows.
     before: Option<Arc<Made>>,
-    /// The client's tick of the last change.
     changed: u64,
-    /// The last picture it was in.
     seen: u64,
 }
 
@@ -54,20 +38,14 @@ struct Known {
 struct Shapes {
     ticks: u64,
     pictures: u64,
-    /// How many shapes were made, and so the newest one's number.
     made: u64,
     known: HashMap<[i32; 3], Known>,
-    /// Those the next picture shows.
     shown: Vec<[i32; 3]>,
     room: Room,
-    /// The first word of each shape the card has, by its number.
     at: HashMap<u64, u32>,
-    /// The boxes of creatures and the like behind a shape, and the tick they are of.
     things: Vec<Thing>,
-    /// The see-through blocks on the way to them and on to the shape's end.
     blended: Vec<[i32; 3]>,
     things_of: Option<u64>,
-    /// The quads that are drawn after the creatures.
     later: Vec<PipelineQuad>,
 }
 
@@ -97,7 +75,6 @@ pub fn register_render_pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     );
 }
 
-/// At the start and after each reload, which makes the old one useless.
 pub fn resources_loaded(host: &dyn ClientHost) {
     let assets = host.render_assets();
     let found = Identifier::parse(PIPELINE).map(|id| assets.render_pipeline(&id));
@@ -122,7 +99,6 @@ pub fn client_tick_post() {
     lock(&SHAPES).ticks += 1;
 }
 
-/// A guide in view: its shape is made again when it is not the one known.
 pub fn saw(pos: [i32; 3], guide: Guide, stands: Orientation, builder: bool, active: bool) {
     let mut shapes = lock(&SHAPES);
     let (ticks, pictures) = (shapes.ticks, shapes.pictures);
@@ -138,7 +114,6 @@ pub fn saw(pos: [i32; 3], guide: Guide, stands: Orientation, builder: bool, acti
             shapes.made += 1;
             let id = shapes.made;
             let bits = Bits::of(&guide.cells(stands, builder));
-            // Only another size or shape grows; a turned one is there at once.
             let (before, changed) = match old {
                 Some(old) if same_shape(&old) => (None, old.changed),
                 Some(old) => (old.shape, ticks),
@@ -160,7 +135,6 @@ pub fn saw(pos: [i32; 3], guide: Guide, stands: Orientation, builder: bool, acti
     }
 }
 
-/// A shape in this picture, its scale and its colour.
 type Wanted = ([i32; 3], Arc<Made>, f32, u32);
 
 impl Shapes {
@@ -183,7 +157,6 @@ impl Shapes {
         wanted
     }
 
-    /// Where the card has this shape's words; it is given them the first time.
     fn hand_over(
         &mut self,
         draw: &mut dyn WorldDrawContext,
@@ -196,7 +169,6 @@ impl Shapes {
         }
         let count = shape.bits.words.len() as u32;
         let place = self.room.take(shape.id, count, WORDS).or_else(|| {
-            // What this picture does not show makes room.
             let used = |id: u64| wanted.iter().any(|(_, shape, ..)| shape.id == id);
             let room = &mut self.room;
             self.at.retain(|id, _| {
@@ -228,7 +200,6 @@ impl Shapes {
     }
 }
 
-/// The creatures and the blocks drawn like them that a shape may lie before.
 fn things(host: &dyn ClientHost, eye: [f64; 3], wanted: &[Wanted]) -> (Vec<Thing>, Vec<[i32; 3]>) {
     let Some(level) = host.client_session().client_level() else {
         return Default::default();
@@ -243,7 +214,6 @@ fn things(host: &dyn ClientHost, eye: [f64; 3], wanted: &[Wanted]) -> (Vec<Thing
     let whole = |v: [f64; 3]| v.map(|v| v.floor() as i32);
     let blocks = level.block_entities(host, whole(low), whole(high));
     let blocks = blocks.unwrap_or_default().into_iter();
-    // A guide itself is a plain block.
     let blocks = blocks
         .filter(|block| block.id != "openblocks:guide")
         .map(|block| {
@@ -274,8 +244,6 @@ fn things(host: &dyn ClientHost, eye: [f64; 3], wanted: &[Wanted]) -> (Vec<Thing
         .collect();
     found.sort_by(|a, b| far(a).total_cmp(&far(b)));
     found.truncate(MOST_THINGS);
-    // After the glass, nothing behind it can be drawn: a ray that meets some keeps the first
-    // turn's picture, in which the glass is over the shape and a creature over the boxes before it.
     let end = |corner: &[f64; 3]| -> f64 {
         let square: f64 = (0..3).map(|i| (corner[i] - eye[i]).powi(2)).sum();
         square.sqrt() + 1.0
@@ -303,7 +271,6 @@ fn things(host: &dyn ClientHost, eye: [f64; 3], wanted: &[Wanted]) -> (Vec<Thing
     (found, blended)
 }
 
-/// Which pixels a slab is for, as the shader reads it.
 #[derive(Clone, Copy)]
 enum Pixels {
     All = 0,

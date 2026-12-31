@@ -1,7 +1,3 @@
-//! The sleeping bag: worn by a right click, slept in from the next tick on, where the player
-//! stands. No bed is there: the game keeps a sleeper without one only while `can_continue_sleeping`
-//! says so.
-
 use mod_api::*;
 use ox::sleep::sleeping_bag::{
     ITEM, Place, Refusal, Turn, has_surface, is_monster, is_solid, may_sleep, near, sleeps_on, turn,
@@ -18,7 +14,6 @@ pub fn is_bag(host: &dyn Host, stack: &ItemStack) -> bool {
     stack.item().id(host) == ITEM
 }
 
-/// The bag a player wears.
 pub fn worn(host: &dyn Host, body: EntityRef) -> Option<ItemStack> {
     let chest = host.living(body)?.equipment(host, EquipmentSlot::Chest)?;
     is_bag(host, &chest).then_some(chest)
@@ -32,7 +27,6 @@ impl ItemPart for SleepingBag {
         if let HostSide::Server(host) = host {
             sleeping_bag_return::put_on(host, event.player, event.hand, event.stack);
         }
-        // The original's click moves no hand. Without an answer the game would wear it its own way.
         Some(InteractionResult::Consume)
     }
 }
@@ -45,7 +39,6 @@ pub fn player_tick_pre(host: &mut dyn ServerHost, player: PlayerRef) {
         return;
     };
     let Some(bag) = worn(&*host, body) else {
-        // It broke, or someone took it away: nobody wakes back into it.
         if !sleeping && matches!(BED.get_existing(host, holder), Ok(Some(_))) {
             forget(host, holder);
         }
@@ -72,14 +65,12 @@ fn forget(host: &mut dyn ServerHost, holder: Holder) {
     }
 }
 
-/// None when the player stays awake.
 fn lie_down(host: &mut dyn ServerHost, player: PlayerRef, mut bag: ItemStack) -> Option<()> {
     let body = player.entity();
     if let Err(refusal) = may_sleep(place(&*host, body)?) {
         refuse(host, player, refusal);
         return None;
     }
-    // Off a cart the player stands somewhere else.
     if body.stop_riding(host)
         && let Err(refusal) = may_sleep(place(&*host, body)?)
     {
@@ -99,7 +90,6 @@ fn lie_down(host: &mut dyn ServerHost, player: PlayerRef, mut bag: ItemStack) ->
         log::error!("nobody sleeps in a bag: {error:?}");
         return None;
     }
-    // The player's own game may be a step ahead.
     body.teleport_to(host, at, None);
     body.set_velocity(host, [0.0; 3]);
     let feet = at.map(|c| c.floor() as i32);
@@ -112,9 +102,7 @@ fn lie_down(host: &mut dyn ServerHost, player: PlayerRef, mut bag: ItemStack) ->
         forget(host, holder);
         return None;
     }
-    // A sleep that ended a moment ago would count for this one.
     player.set_sleep_timer(host, 0);
-    // As a bed does, or phantoms would come after a night in a bag.
     player.reset_stat(host, StatType::Custom, "minecraft:time_since_rest");
     Some(())
 }
@@ -154,7 +142,6 @@ fn is_ground(host: &dyn Host, level: LevelRef, [x, y, z]: [i32; 3]) -> Option<bo
     Some(is_solid(&boxes(host, level, [x, y - 1, z])?))
 }
 
-/// The game asks this each tick of everyone asleep. Only who sleeps in a bag gets an answer.
 pub fn can_continue_sleeping(
     host: &mut dyn ServerHost,
     event: &CanContinueSleepingEvent<'_>,
@@ -175,7 +162,6 @@ pub fn can_continue_sleeping(
     Some(sleeps_on(ground, level.get_sky_darken(&*host)?))
 }
 
-/// Back to where the player lay down, unless they are in another world now.
 fn get_up(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     let holder = Holder::Player(player.uuid());
     let bed = BED.get_existing(host, holder).ok().flatten();

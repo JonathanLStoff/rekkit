@@ -1,6 +1,3 @@
-//! The bucket of XP juice. A tank empties it (`tank::pour`); elsewhere it does nothing, for the
-//! juice has no block.
-
 use mod_api::*;
 use ox::xp::filledbucket::ID;
 use ox::xp::xpjuice;

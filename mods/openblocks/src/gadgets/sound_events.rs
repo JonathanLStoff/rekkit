@@ -1,29 +1,15 @@
-//! What the sonic glasses show (`SoundEventsManager`, `SoundIconRegistry`): an icon for each sound,
-//! at its place, that fades once the sound is over.
-//!
-//! The original's table has the sound names of Minecraft 1.7.10; [`icon`] finds the row for the
-//! names of today.
-
-/// The most sounds shown at once; the original had no bound.
 pub const MOST: usize = 256;
 
-/// How far from the eyes a sound may start and still get an icon, in blocks. The original had no
-/// bound; the game hums wherever chunks are loaded.
 pub const FARTHEST: f64 = 64.0;
 
-/// Whether a sound that starts at `at` gets an icon.
 pub fn is_near(at: [f64; 3], eye: [f64; 3]) -> bool {
     let square: f64 = (0..3).map(|i| (at[i] - eye[i]).powi(2)).sum();
     square <= FARTHEST * FARTHEST
 }
 
-/// How long a sound of pitch 1 is taken to play, in ticks. The engine does not say when a sound of
-/// the game ends, as the original could ask.
 const PLAYS: f32 = 20.0;
-/// How long the icon of a sound of pitch 1 fades, in ticks.
 const FADES: f32 = 20.0;
 
-/// A picture of an icon, as large as `scale` says beside the others.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Layer {
     pub sprite: &'static str,
@@ -31,7 +17,6 @@ pub struct Layer {
     pub scale: f64,
 }
 
-/// The pictures of an icon, the hindmost first.
 pub type Icon = Vec<Layer>;
 
 const WHITE: u32 = 0xff_ffff;
@@ -39,7 +24,6 @@ const RED: u32 = 0xff_0000;
 const GREEN: u32 = 0x00_ff00;
 const BLUE: u32 = 0x00_00ff;
 const YELLOW: u32 = 0xff_ff00;
-/// Today's flowing water is grey and coloured by its place; the original's was blue itself.
 const WATER: u32 = 0x3f_76e4;
 
 const FRAME: &str = "openblocks:item/sound_frame";
@@ -55,7 +39,6 @@ const FRIENDLY: &str = "openblocks:item/sound_mob_friendly";
 const HURT: &str = "openblocks:item/sound_mob_hurt";
 const DEATH: &str = "openblocks:item/sound_mob_death";
 const STRANGER: &str = "openblocks:item/sound_mob_unknown";
-/// The game has no flat picture of a head any more: these two are the port's own.
 const PLAYER: &str = "openblocks:item/sound_player";
 const CREEPER: &str = "openblocks:item/sound_creeper";
 
@@ -101,7 +84,6 @@ const SINGLE: [&str; 48] = [
     PLANKS, PISTON, TNT, WATER_FLOW, DIRT, GRAVEL, LADDER, LOG, SAND, SNOW, STONE, WOOL,
 ];
 
-/// The original's records.
 const DISCS: [(&str, &str); 12] = [
     ("13", "minecraft:item/music_disc_13"),
     ("11", "minecraft:item/music_disc_11"),
@@ -117,7 +99,6 @@ const DISCS: [(&str, &str); 12] = [
     ("wait", "minecraft:item/music_disc_wait"),
 ];
 
-/// Every picture an icon may have.
 pub fn sprites() -> impl Iterator<Item = &'static str> {
     let discs = DISCS.into_iter().map(|(_, sprite)| sprite);
     SINGLE.into_iter().chain(discs)
@@ -131,7 +112,6 @@ fn plain(sprite: &'static str, color: u32) -> Icon {
     }]
 }
 
-/// `inner` small in a frame, which lies in front.
 fn framed(mut inner: Icon, frame: u32) -> Icon {
     for layer in &mut inner {
         layer.scale *= 0.6;
@@ -144,13 +124,11 @@ fn framed_picture(sprite: &'static str, frame: u32) -> Icon {
     framed(plain(sprite, WHITE), frame)
 }
 
-/// Both in a frame, `back` behind `front`.
 fn framed_pair(mut back: Icon, front: Icon, frame: u32) -> Icon {
     back.extend(front);
     framed(back, frame)
 }
 
-/// The icon of the sound `id`, as `minecraft:block.grass.step`.
 pub fn icon(id: &str) -> Icon {
     let (space, path) = id.split_once(':').unwrap_or(("minecraft", id));
     let path: Vec<_> = path.split('.').collect();
@@ -218,7 +196,6 @@ fn block(block: &str, what: &str) -> Option<Icon> {
         (_, "break" | "place") => {
             framed_pair(plain(ground(block), WHITE), plain(SHOVEL, WHITE), YELLOW)
         }
-        // A block that is being dug sounded like a step on it.
         (_, "hit" | "step" | "fall") => {
             framed_pair(plain(ground(block), WHITE), plain(BOOTS, WHITE), GREEN)
         }
@@ -227,7 +204,6 @@ fn block(block: &str, what: &str) -> Option<Icon> {
     Some(icon)
 }
 
-/// What the original shows for the ground of this name: it knew eight kinds.
 fn ground(block: &str) -> &'static str {
     let has = |parts: &[&str]| parts.iter().any(|part| block.contains(part));
     if has(&["wool", "carpet"]) {
@@ -251,7 +227,6 @@ fn ground(block: &str) -> &'static str {
     }
 }
 
-/// The original's notes; the instruments that came later have none.
 fn note(instrument: &str) -> Option<u32> {
     Some(match instrument {
         "bass" => BLUE,
@@ -293,10 +268,8 @@ fn entity(entity: &str, what: &str) -> Option<Icon> {
     Some(icon)
 }
 
-/// `game.player`, `game.hostile` and `game.neutral`: a sound of no certain mob.
 fn being(back: &'static str, player: bool, what: &str) -> Icon {
     let sign = match what {
-        // The original's player dies with the picture of one who is hurt.
         "death" if !player => DEATH,
         "hurt" | "death" | "big_fall" | "small_fall" => HURT,
         _ => return framed_picture(back, WHITE),
@@ -304,7 +277,6 @@ fn being(back: &'static str, player: bool, what: &str) -> Icon {
     framed_pair(plain(back, WHITE), framed_picture(sign, WHITE), RED)
 }
 
-/// A mob's own sound: its picture in the first colour of its egg, in a frame of the second.
 fn mob(name: &str, what: &str) -> Icon {
     let (picture, inner, frame) = egg(name).unwrap_or((STRANGER, WHITE, WHITE));
     let picture = match what {
@@ -315,8 +287,6 @@ fn mob(name: &str, what: &str) -> Icon {
     framed(plain(picture, inner), frame)
 }
 
-/// The wither and the iron golem had no egg, so they are strangers. The dragon and the cat have the
-/// magma cube's: the original names its number for them.
 fn egg(name: &str) -> Option<(&'static str, u32, u32)> {
     Some(match name {
         "blaze" => (HOSTILE, 0xf6_b201, 0xff_f87e),
@@ -344,14 +314,11 @@ fn egg(name: &str) -> Option<(&'static str, u32, u32)> {
     })
 }
 
-/// A sound that was heard.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Heard {
-    /// The engine's number for the sound.
     pub instance: u64,
     pub icon: Icon,
     pub at: [f64; 3],
-    /// Half the width of the icon.
     pub size: f64,
     plays: i32,
     fades: i32,
@@ -376,14 +343,12 @@ impl Heard {
         }
     }
 
-    /// The engine says that it still plays, or plays again, and where.
     pub fn plays_on(&mut self, at: [f64; 3]) {
         self.at = at;
         self.faded = 0;
         self.plays = self.plays.max(PLAYS as i32);
     }
 
-    /// One tick later: whether it is still to be seen.
     pub fn tick(&mut self) -> bool {
         if self.plays > 0 {
             self.plays -= 1;
@@ -399,8 +364,6 @@ impl Heard {
     }
 }
 
-/// The four corners of a square that faces a viewer who looks along `yaw` and `pitch` (in degrees):
-/// top left, bottom left, bottom right, top right.
 pub fn facing(at: [f64; 3], half: f64, yaw: f64, pitch: f64) -> [[f64; 3]; 4] {
     let (sin_yaw, cos_yaw) = yaw.to_radians().sin_cos();
     let (sin_pitch, cos_pitch) = pitch.to_radians().sin_cos();
@@ -411,20 +374,16 @@ pub fn facing(at: [f64; 3], half: f64, yaw: f64, pitch: f64) -> [[f64; 3]; 4] {
     })
 }
 
-/// The way someone looks along `yaw` and `pitch` (in degrees).
 pub fn ahead(yaw: f64, pitch: f64) -> [f64; 3] {
     let (sin_yaw, cos_yaw) = yaw.to_radians().sin_cos();
     let (sin_pitch, cos_pitch) = pitch.to_radians().sin_cos();
     [-sin_yaw * cos_pitch, -sin_pitch, cos_yaw * cos_pitch]
 }
 
-/// How the glasses darken the world (`dimWorld`).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Dim {
     Not,
-    /// One colour, as 0xAARRGGBB.
     Flat(u32),
-    /// The picture of obsidian, this opaque.
     Picture(f64),
 }
 
@@ -573,7 +532,6 @@ mod tests {
 
     #[test]
     fn a_square_faces_its_viewer() {
-        // Looking south, the right hand is in the west.
         let [top_left, _, bottom_right, _] = facing([0.0; 3], 1.0, 0.0, 0.0);
         let near = |a: [f64; 3], b: [f64; 3]| a.iter().zip(b).all(|(a, b)| (a - b).abs() < 1e-9);
         assert!(near(top_left, [1.0, 1.0, 0.0]) && near(bottom_right, [-1.0, -1.0, 0.0]));

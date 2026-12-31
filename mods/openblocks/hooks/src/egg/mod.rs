@@ -1,5 +1,3 @@
-//! Group `egg` (OpenBlocks groups.md, Wave 3 row `egg`).
-
 pub mod golden_egg;
 pub mod golden_egg_draw;
 pub mod golden_egg_lift;

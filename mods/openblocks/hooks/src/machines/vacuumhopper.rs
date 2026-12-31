@@ -1,6 +1,3 @@
-//! The vacuum hopper in the world: it pulls items and experience in and hands them out through
-//! its chosen sides.
-
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use mod_api::*;
@@ -26,7 +23,6 @@ pub const HOPPER: &str = "openblocks:vacuumhopper";
 const DISABLED: &str = "vacuumDisabled";
 const ITEM_SIDES: &str = SETS[0];
 const XP_SIDES: &str = SETS[1];
-/// How far above its feet the original has an item's place, and an orb's.
 const ITEM_MIDDLE: f64 = 0.125;
 const ORB_MIDDLE: f64 = 0.25;
 
@@ -73,11 +69,9 @@ pub fn register(r: &mut dyn Registrar, ctx: &RegistrationContext) {
     super::vacuumhopper_screen::register(r, ctx);
 }
 
-/// What a hopper has besides its slots.
 #[derive(Clone, PartialEq)]
 pub struct State {
     pub tank: FluidTank,
-    /// As in `SETS`: for items, for XP.
     pub sets: [SideConfig; 2],
     pub disabled: bool,
 }
@@ -108,7 +102,6 @@ struct Hopper {
 
 #[mod_api::horizon_part]
 impl BlockPart for Hopper {
-    /// Sneaking with an empty hand switches it off and on; any other click opens the screen.
     fn use_without_item(
         &self,
         host: &mut dyn ServerHost,
@@ -215,9 +208,6 @@ impl BlockEntityPart for Hopper {
     }
 }
 
-/// Takes the items and orbs that are there, and pulls the others nearer. A hopper that is off
-/// still takes what touches it: the original asks for the flag in its tick only, not when
-/// something runs into the block.
 fn draw_in(
     game: &mut Game,
     pos: [i32; 3],
@@ -249,7 +239,6 @@ fn draw_in(
     let found = game.level.entities_in(&*game.host, low, high);
     for entity in found.unwrap_or_default() {
         let lying = game.host.item_entity(entity);
-        // The cannon's flying items, too.
         let stack = match lying {
             Some(item) => item.stack(&*game.host),
             None => projectile::held(game.host, entity),
@@ -261,7 +250,6 @@ fn draw_in(
         let comes = if lying.is_some() {
             !places.is_empty() && draws(game, entity, ITEM_MIDDLE)
         } else {
-            // One that finds no room is pulled all the same.
             let comes = caught(game, pos, entity)
                 || falls(game, entity) && draws(game, entity, ITEM_MIDDLE);
             comes && !places.is_empty()
@@ -271,7 +259,6 @@ fn draw_in(
         }
         let taken: u32 = places.iter().map(|(_, count)| count).sum();
         let resource = ItemResource::of(&stack);
-        // Out of the world first: another hopper's tick must not find it again.
         let gone = match stack.count() - taken {
             0 => entity.discard(game.host),
             left => resource.to_stack(left).is_some_and(|rest| match lying {
@@ -337,7 +324,6 @@ fn draw_in(
     changed
 }
 
-/// Whether a flying item runs into the hopper; then it is taken however fast it is.
 fn caught(game: &Game, pos: [i32; 3], entity: EntityRef) -> bool {
     let feet = entity.position(&*game.host);
     feet.is_some_and(|feet| touches(pos, feet, FLYING_SIZE))
@@ -348,7 +334,6 @@ fn falls(game: &Game, entity: EntityRef) -> bool {
     speed.is_some_and(|[_, up, _]| pulls_flying(up))
 }
 
-/// The slots `stack` goes into, each one after the other, and how many into each.
 fn places(host: &dyn Host, items: &[Option<ItemStack>], stack: &ItemStack) -> Vec<(usize, u32)> {
     let (limit, resource) = (stack_limit(host, stack), ItemResource::of(stack));
     let mut left = stack.count();
@@ -368,7 +353,6 @@ fn places(host: &dyn Host, items: &[Option<ItemStack>], stack: &ItemStack) -> Ve
     places
 }
 
-/// Any number from 0 up to 1, another one each time.
 pub fn chance() -> f64 {
     static LAST: AtomicU32 = AtomicU32::new(1);
     let next = |last: u32| Some(last.wrapping_mul(1_664_525).wrapping_add(1_013_904_223));

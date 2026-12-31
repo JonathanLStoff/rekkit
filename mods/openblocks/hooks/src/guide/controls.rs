@@ -1,6 +1,3 @@
-//! Clicks on a guide: its buttons, dyes, and for the builder guide the block in the hand. The box
-//! around the button the crosshair is on stands in for the block's outline.
-
 use mod_api::*;
 use ox::base::config::settings;
 use ox::guide::block_entity::{Changed, Guide};
@@ -13,13 +10,10 @@ use crate::transport::elevator;
 
 pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
 
-/// Whether the buttons take this click: a builder guide leaves one with a block to its building
-/// (`BlockBuilderGuide#areButtonsActive`).
 fn buttons_work(builder: bool, held: Option<&ItemStack>, host: &dyn Host) -> bool {
     !builder || held.is_none_or(|stack| host.item_block(stack.item()).is_none())
 }
 
-/// Where in its cell a block was hit.
 fn in_cell(point: [f64; 3], pos: [i32; 3]) -> [f64; 3] {
     std::array::from_fn(|i| point[i] - f64::from(pos[i]))
 }
@@ -61,7 +55,6 @@ fn change<R>(game: &mut Game, pos: [i32; 3], how: impl FnOnce(&mut Guide) -> R) 
     done
 }
 
-/// Does what a button does and tells the player.
 fn press(
     game: &mut Game,
     pos: [i32; 3],
@@ -89,7 +82,6 @@ fn press(
     Some(())
 }
 
-/// Whether a block, by its state as commands write it, is a guide, and whether a builder guide.
 fn guide_of(state: &str) -> Option<bool> {
     let name = state.split('[').next().unwrap_or_default();
     match name {
@@ -99,8 +91,6 @@ fn guide_of(state: &str) -> Option<bool> {
     }
 }
 
-/// The button the crosshair is on: its guide, and its box in the guide's cell
-/// (`BlockGuide#onSelected`).
 fn pointed_at(host: &dyn ClientHost) -> Option<([i32; 3], Corners)> {
     let Some(CrosshairTarget::Block {
         pos, state, hit, ..
@@ -126,7 +116,6 @@ pub fn block_highlight(host: &dyn ClientHost) -> Flow {
     }
 }
 
-/// The twelve edges of the button's box, in the game's own outline colour.
 pub fn draw_outline(host: &dyn ClientHost, event: &mut RenderLevelStageEvent<'_>) {
     const OUTLINE: u32 = 0x6600_0000;
     const WIDTH: f32 = 2.0;

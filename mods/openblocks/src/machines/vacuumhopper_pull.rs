@@ -1,23 +1,15 @@
-//! How the vacuum hopper pulls what lies around it (`TileEntityVacuumHopper#updateEntity`).
-
-/// How far around its block it looks.
 pub const AROUND: f64 = 3.0;
-/// Nearer than this, from middle to middle, a thing is taken.
 const TAKES: f64 = 1.1;
 const FADES: f64 = 15.0;
-/// Sideways and up or down.
 const STRENGTH: [f64; 3] = [0.05, 0.2, 0.05];
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Pull {
-    /// It is there.
     Take,
-    /// What its speed gains.
     Push([f64; 3]),
     Nothing,
 }
 
-/// The box it looks in.
 pub fn field(pos: [i32; 3]) -> [[f64; 3]; 2] {
     [
         pos.map(|c| f64::from(c) - AROUND),
@@ -25,15 +17,12 @@ pub fn field(pos: [i32; 3]) -> [[f64; 3]; 2] {
     ]
 }
 
-/// A flying item is pulled only while it rises no faster than this.
 const RISES: f64 = 0.01;
 
-/// Whether the hopper pulls a flying item with this upward speed.
 pub fn pulls_flying(up: f64) -> bool {
     up < RISES
 }
 
-/// Whether a thing `size` wide and high, its feet at `feet`, reaches into the hopper's block.
 pub fn touches(pos: [i32; 3], [x, y, z]: [f64; 3], size: f64) -> bool {
     let half = size / 2.0;
     let low = [x - half, y, z - half];
@@ -43,7 +32,6 @@ pub fn touches(pos: [i32; 3], [x, y, z]: [f64; 3], size: f64) -> bool {
     })
 }
 
-/// What happens to a thing with its middle at `at`.
 pub fn pull(pos: [i32; 3], at: [f64; 3]) -> Pull {
     let way: [f64; 3] = std::array::from_fn(|i| f64::from(pos[i]) + 0.5 - at[i]);
     let distance = way.iter().map(|v| v * v).sum::<f64>().sqrt();
@@ -51,7 +39,6 @@ pub fn pull(pos: [i32; 3], at: [f64; 3]) -> Pull {
         return Pull::Take;
     }
     let near = 1.0 - distance / FADES;
-    // A place that is no number fails this, too.
     if near > 0.0 {
         let strength = near * near;
         Pull::Push(std::array::from_fn(|i| {

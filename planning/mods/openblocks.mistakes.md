@@ -416,3 +416,8 @@ Outline and grouping: Opus. Simple items: one Haiku writer. Ordinary blocks: two
 - Its own mistakes: a wrong expected kind in the trophy trial; a dark patch behind stained glass in its first build, repaired in the second.
 - It found the same fault in flag, imaginary block and both guides and repaired it; the golden egg's beams behind stained glass and the paint can's lid stay open.
 - Two older photo trials of the sonic glasses hung on the random world's sea (kelp moved in the picture). They have a wall behind them now and pass twice (sg1, sg2).
+
+### Merge of main and its new rules, 2026-12-31 (lead, and one Opus agent: 37 calls, 18 minutes, 149k context)
+- main's newest commits hold unresolved conflict markers in 67 files; the last clean one (6ccf0edea) is merged.
+- The lead's mistake: took the gate for passed because the last command of the line was a `tail`; the tests did not compile (9 comparisons with an empty list became ambiguous through rekkit_core). The merge commit has that fault, the next one mends it.
+- The lead's brief promised the agent a gate that works in a worktree; main's new step in guard.py did not. Mended in guard.py.

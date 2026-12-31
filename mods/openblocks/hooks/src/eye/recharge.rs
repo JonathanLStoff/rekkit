@@ -1,5 +1,3 @@
-//! Ender pearls charge a golden eye (`GoldenEyeRechargeRecipe`).
-
 use mod_api::*;
 use ox::eye::recharge::{Cell, recharge};
 
@@ -31,7 +29,6 @@ impl Recharge {
     }
 }
 
-/// It has no settings of its own.
 impl CraftingRecipeKind for Recharge {
     type Value = bool;
 

@@ -1,23 +1,17 @@
-//! The auto enchanting table's screen (`GuiAutoEnchantmentTable`, `ContainerAutoEnchantmentTable`,
-//! `GuiComponentSlider`).
-
 use super::autoenchantmenttable::{AUTO_INPUT, AUTO_OUTPUT, AUTO_XP};
 use super::enchant_level::{clamp_target_level, LEAST, MOST};
 use super::tabs::{Tab, BLUE, GREEN, LIGHT_BLUE};
 use crate::redstone::bigbutton_screen::Piece;
 
 pub const SIZE: [f32; 2] = [176.0, 175.0];
-/// Input, output.
 pub const SLOTS: [[f32; 2]; 2] = [[18.0, 40.0], [100.0, 40.0]];
 pub const INVENTORY: [f32; 2] = [8.0, 93.0];
 pub const GAUGE: [f32; 2] = [140.0, 30.0];
-/// The line with the greatest level.
 pub const GREATEST: [f32; 2] = [40.0, 25.0];
 pub const SLIDER: [f32; 4] = [44.0, 39.0, 45.0, 12.0];
 
 const PICKAXE: &str = "minecraft:diamond_pickaxe";
 
-/// In the order they stand.
 pub const TABS: [Tab; 3] = [
     Tab::new(BLUE, PICKAXE, "openblocks.gui.autoextract").with_flag(AUTO_INPUT),
     Tab::new(GREEN, "minecraft:bucket", "openblocks.gui.autodrink").with_flag(AUTO_XP),
@@ -25,21 +19,17 @@ pub const TABS: [Tab; 3] = [
         .with_flag(AUTO_OUTPUT)
         .shining(),
 ];
-/// The name each tab's sides are saved under.
 pub const SETS: [&str; 3] = ["inputSides", "xpSides", "outputSides"];
 
-/// How far the handle moves for a level.
 fn step() -> f64 {
     f64::from(SLIDER[2] - 10.0) / f64::from(MOST - LEAST + 1)
 }
 
-/// Where the handle stands at `level`.
 fn handle(level: i32) -> f32 {
     let off = step() * f64::from(level - LEAST + 1);
     (f64::from(SLIDER[0]) + 1.0 + off).floor() as f32
 }
 
-/// The slider's bar and its handle, on the library's sheet and on the screen.
 pub fn slider(level: i32) -> [Piece; 4] {
     let [x, y, w, h] = SLIDER;
     let bar = |u: f32, x: f32, w: f32| Piece {
@@ -57,13 +47,11 @@ pub fn slider(level: i32) -> [Piece; 4] {
     ]
 }
 
-/// Where the number stands that is `width` wide.
 pub fn number_at(level: i32, width: f32) -> [f32; 2] {
     let half = (width / 2.0).floor();
     [handle(level) + 4.0 - half, SLIDER[1] + 15.0]
 }
 
-/// The level the mouse at `at` pulls the handle to; None beside the slider.
 fn level_at(at: [f32; 2]) -> Option<i32> {
     let [x, y, w, h] = SLIDER;
     let [across, down] = [at[0].floor() - x, at[1].floor() - y];
@@ -72,7 +60,6 @@ fn level_at(at: [f32; 2]) -> Option<i32> {
     (on_it && off >= 0.0).then(|| clamp_target_level(LEAST + (off / step()).floor() as i32))
 }
 
-/// The slider of an open screen: it shows the level it was pulled to until the table has another.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Slider {
     saved: i32,
@@ -81,11 +68,9 @@ pub struct Slider {
 }
 
 impl Slider {
-    /// The table's level, as this client knows it.
     pub fn follow(&mut self, saved: i32) {
         if self.saved != saved {
             self.saved = saved;
-            // One that is still to be sent is newer.
             if !self.unsent {
                 self.pulled = None;
             }
@@ -96,7 +81,6 @@ impl Slider {
         self.pulled.unwrap_or(self.saved)
     }
 
-    /// The mouse moved to `at` with the left button down.
     pub fn drag(&mut self, at: [f32; 2]) {
         if let Some(level) = level_at(at).filter(|level| *level != self.shown()) {
             self.pulled = Some(level);
@@ -104,7 +88,6 @@ impl Slider {
         }
     }
 
-    /// The level to tell the table, once.
     pub fn send(&mut self) -> Option<i32> {
         std::mem::take(&mut self.unsent)
             .then_some(self.pulled)

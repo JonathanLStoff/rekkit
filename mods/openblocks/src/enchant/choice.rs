@@ -1,18 +1,10 @@
-//! The pranks there are, which of them may run, and in which order they are tried
-//! (`OpenBlocks.postInit`, `FlimFlamRegistry`, `FlimFlamEnchantmentsHandler.deliverKarma`). What a
-//! prank does is in the hooks crate.
-
 #[derive(Debug, PartialEq, Eq)]
 pub struct Prank {
     pub key: &'static str,
-    /// Taken off the luck after it: below 0, so the luck rises.
     pub cost: i32,
     pub weight: i32,
-    /// It runs only at this luck or worse.
     pub luck: i32,
-    /// It kills nobody, or very rarely.
     pub safe: bool,
-    /// The player is not told.
     pub silent: bool,
 }
 
@@ -67,12 +59,10 @@ pub fn named(key: &str) -> Option<&'static Prank> {
     PRANKS.iter().find(|prank| prank.key == key)
 }
 
-/// The settings that forbid pranks.
 #[derive(Clone, Copy, Debug)]
 pub struct Rules<'a> {
     pub safe_only: bool,
     pub list: &'a [String],
-    /// Only what is on the list may run, instead of all else.
     pub reversed: bool,
 }
 
@@ -83,14 +73,11 @@ impl Rules<'_> {
     }
 }
 
-/// The names of a list that no prank has.
 pub fn unknown(list: &[String]) -> impl Iterator<Item = &str> {
     let names = list.iter().map(String::as_str);
     names.filter(|name| named(name).is_none())
 }
 
-/// The pranks for this luck in the order they are tried in, each once; the heavier ones tend to
-/// come first. `below` gives a number from 0 to under the one it is asked for.
 pub fn order(
     luck: i32,
     rules: Rules<'_>,
@@ -144,7 +131,7 @@ mod tests {
     }
 
     #[test]
-    fn the_numbers_of_the_original() {
+    fn every_prank_costs_luck_and_one_is_silent() {
         assert!(PRANKS.iter().all(|prank| prank.cost < 0));
         assert_eq!(PRANKS.iter().filter(|prank| prank.safe).count(), 9);
         let silent: Vec<_> = PRANKS.iter().filter(|prank| prank.silent).collect();
@@ -156,7 +143,7 @@ mod tests {
     }
 
     #[test]
-    fn each_prank_costs_and_weighs_as_in_the_original() {
+    fn each_prank_has_its_cost_weight_and_luck() {
         let table = [
             ("inventory-shuffle", -50, 100, -50),
             ("useless-tool", -125, 50, -125),

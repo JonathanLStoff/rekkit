@@ -1,5 +1,3 @@
-//! A click on a luggage: its screen, or sneaking the item again (`EntityLuggage.interact`).
-
 use mod_api::*;
 use ox::luggage::container::usable;
 use ox::luggage::interact::{Click, Held, Leash, SPARKS, click, pitch, spark};
@@ -14,7 +12,6 @@ const POP: &str = "minecraft:entity.item.pickup";
 const OPENS: &str = "minecraft:block.chest.open";
 const VOLUME: f32 = 0.5;
 const SIZE: [f64; 2] = [0.5, 0.5];
-/// The player's own slots an item can go to.
 const SLOTS: u32 = 36;
 
 static PORTAL: OnceLock<ParticleKey> = OnceLock::new();
@@ -39,7 +36,6 @@ pub fn entity_interact(
     if player.is_spectator(reads) == Some(true) {
         return None;
     }
-    // The off hand is asked only when the main one did nothing.
     if event.hand == Hand::Off {
         return Some(InteractionResult::Consume);
     }
@@ -67,7 +63,6 @@ pub fn entity_interact(
     Some(InteractionResult::Success)
 }
 
-/// Both sides go by what the clients are told: only the server knows the owner itself.
 fn owns(host: &dyn Host, player: PlayerRef, luggage: EntityRef) -> bool {
     let told = host.query(&LOOK).ok();
     let look = told.and_then(|told| told.get(AttachmentHolder::Entity(luggage)).ok().flatten());
@@ -108,8 +103,6 @@ fn serve(
     }
 }
 
-/// The mob goes only when the whole item has a slot. The original's creative players lose a
-/// luggage and all in it when they have none.
 fn pick_up(host: &mut dyn ServerHost, entity: EntityRef, player: PlayerRef) -> Option<()> {
     let carried = player.inventory_slots(&*host)?;
     let full = carried.iter().filter(|(slot, _)| *slot < SLOTS).count();
@@ -147,10 +140,7 @@ fn sparks(host: &mut dyn ClientHost, entity: EntityRef) -> Option<()> {
     None
 }
 
-// ---- the creative middle click ---------------------------------------------
-
 const CHANNEL: &str = "openblocks:pick_luggage";
-/// Slots of the hotbar.
 const HOTBAR: u32 = 9;
 
 fn listen(r: &mut dyn Registrar) {
@@ -168,8 +158,6 @@ fn listen(r: &mut dyn Registrar) {
     );
 }
 
-/// The game itself picks only what has a spawn egg, and only the server knows the contents: it is
-/// asked for the copy.
 pub fn client_pick(host: &dyn ClientHost, event: &ClientPickEvent) -> Flow {
     let Some(mob) = event.entity.filter(|mob| is_luggage(host, *mob)) else {
         return Flow::Continue;
@@ -194,7 +182,6 @@ impl IPayloadHandler for Picks {
         payload: PayloadBytes,
         context: &mut dyn IPayloadContext,
     ) -> Result<(), PayloadHandleError> {
-        // A client may send anything, and the player may be gone by now: neither is an error.
         if let (Ok(id), Ok(player)) = (<[u8; 4]>::try_from(&payload.0[..]), context.player())
             && let Ok(host) = context.server_host()
         {
@@ -204,7 +191,6 @@ impl IPayloadHandler for Picks {
     }
 }
 
-/// A copy with everything in it, in the hotbar as the game's own picks. The mob stays.
 fn pick(host: &mut dyn ServerHost, player: PlayerRef, id: u32) -> Option<()> {
     let mob = host.entity(id).filter(|mob| is_luggage(&*host, *mob))?;
     let here = player.entity().level(&*host)?.dimension() == mob.level(&*host)?.dimension();

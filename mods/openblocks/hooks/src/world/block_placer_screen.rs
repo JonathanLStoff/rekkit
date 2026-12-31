@@ -1,5 +1,3 @@
-//! The screen of the block placer, drawn from the library's sheet as the original's.
-
 use mod_api::*;
 use ox::redstone::bigbutton_screen::slot_frame;
 use ox::world::block_placer_screen::{INVENTORY, SIZE, slots};

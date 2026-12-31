@@ -1,6 +1,3 @@
-//! The auto anvil in the world: it drinks XP liquid and works a tool with a modifier as an anvil
-//! does.
-
 use mod_api::*;
 use ox::base::config::settings;
 use ox::machines::anvil::{Bond, Enchanting, Levels, Piece, Wear, anvil_result};
@@ -30,7 +27,6 @@ const TOOL_SIDES: &str = SETS[0];
 const MODIFIER_SIDES: &str = SETS[1];
 const XP_SIDES: &str = SETS[2];
 const OUTPUT_SIDES: &str = SETS[3];
-/// Who works the anvil for the other mods that ask.
 const STAND_IN: u128 = 0x6f70_656e_626c_4f63_8b73_616e_7669_6c21;
 
 const ENCHANTMENTS: &str = "minecraft:enchantments";
@@ -73,11 +69,9 @@ pub fn register(r: &mut dyn Registrar, ctx: &RegistrationContext) {
     super::autoanvil_screen::register(r, ctx);
 }
 
-/// What an anvil has besides its slots and its counter.
 #[derive(Clone, PartialEq)]
 pub struct State {
     pub tank: FluidTank,
-    /// As in `SETS`.
     pub sets: [SideConfig; 4],
     pub flags: u8,
 }
@@ -102,7 +96,6 @@ fn ratio() -> i32 {
     settings().features.xp_to_liquid_ratio
 }
 
-/// Whether the slot may hold it (`isItemValidForSlot`).
 fn goes_into(host: &dyn Host, slot: usize, stack: &ItemStack) -> bool {
     match slot {
         TOOL => wear(host, stack).is_some() || is(host, stack, BOOK),
@@ -198,7 +191,6 @@ impl BlockEntityPart for Anvil {
             changed |= one_more(&mut game, pos, modifier_sides, modifier);
         }
 
-        // Without something to work on the counter rests, so that an idle anvil writes nothing.
         if tool.is_some() && modifier.is_some() {
             let tries;
             (counter, tries) = count(counter, output.is_none());
@@ -232,7 +224,6 @@ impl BlockEntityPart for Anvil {
     }
 }
 
-/// Takes one modifier more from a neighbour, if the slot has room for it.
 fn one_more(
     game: &mut Game,
     pos: [i32; 3],
@@ -251,22 +242,18 @@ fn one_more(
     true
 }
 
-/// What the anvil makes, and what that takes.
 struct Work {
     output: ItemStack,
     levels: u32,
-    /// Of the modifiers; 0 is all of them.
     used: u32,
 }
 
-/// Does the work if there is any and the tank holds all it costs; else nothing changes.
 fn work(
     game: &mut Game,
     pos: [i32; 3],
     [tool, modifier, output]: [&mut Option<ItemStack>; 3],
     tank: &mut FluidTank,
 ) -> bool {
-    // Nothing costs less than a level.
     if tank.amount_mb() < level_to_liquid(1, ratio()) {
         return false;
     }
@@ -288,7 +275,6 @@ fn work(
     true
 }
 
-/// The anvil's own work, as the other mods leave it (`AnvilUpdateEvent`).
 fn offered(game: &mut Game, pos: [i32; 3], tool: &ItemStack, modifier: &ItemStack) -> Option<Work> {
     let own = made(&*game.host, tool, modifier);
     let level = game.level;
@@ -320,7 +306,6 @@ fn offered(game: &mut Game, pos: [i32; 3], tool: &ItemStack, modifier: &ItemStac
 }
 
 fn made(host: &dyn ServerHost, tool: &ItemStack, modifier: &ItemStack) -> Option<Work> {
-    // An item that cannot be enchanted at all is no anvil's work.
     if has(tool, &format!("!{ENCHANTMENTS}")) {
         return None;
     }
@@ -407,7 +392,6 @@ fn piece(host: &dyn Host, stack: &ItemStack) -> Piece {
     }
 }
 
-/// None for what does not wear (`isDamageableItem`).
 fn wear(host: &dyn Host, stack: &ItemStack) -> Option<Wear> {
     let never = [
         "minecraft:unbreakable",
@@ -431,7 +415,6 @@ fn wear(host: &dyn Host, stack: &ItemStack) -> Option<Wear> {
     })
 }
 
-/// Whether the stack's own data names a component, or its removal with a `!` before it.
 fn has(stack: &ItemStack, name: &str) -> bool {
     let patch = stack.components();
     patch.is_some_and(|patch| patch.as_nbt().contains_key(&name.into()))

@@ -1,5 +1,3 @@
-//! Draws tanks: the frame and the fluid of those in the world, and of those in a hand.
-
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
@@ -11,12 +9,9 @@ use rekkit_hooks::model_box::block_box;
 
 use super::{tank, tank_item};
 
-/// How far a tank is seen, in blocks: further than other block entities, for its frame is all
-/// there is of an empty one.
 pub const VIEW: f64 = 128.0;
 
 const FRAME_SPRITE: &str = "openblocks:block/tank";
-/// The frame is all of one colour, the first of its sprite.
 const FRAME_PART: [f32; 4] = [0.0, 0.0, 1.0, 1.0];
 const WHITE: u32 = 0xFF_FFFF;
 const MODEL: &str = "openblocks:tank";
@@ -24,7 +19,6 @@ const FRAME_MODEL: &str = "openblocks:item/tank";
 
 pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
 
-/// The tanks seen in one tick, so that none is read once by each of its neighbours in every frame.
 #[derive(Default)]
 struct Seen {
     level: Option<LevelRef>,
@@ -68,7 +62,6 @@ pub fn draw(host: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>) {
         seen(host, level, tick, place)
     };
     let own = tank::read(&event.entity.nbt);
-    // Neither is shaded by the side it is on.
     draw.set_shade(false);
     for [low, high] in frame(|to| around(to).is_some_and(|other| joins(&own, &other))) {
         for (corners, _) in block_box(low, high) {
@@ -95,7 +88,6 @@ pub fn register_special_model_renderer(event: &mut RegisterSpecialModelRendererE
     event.renderers.register(MODEL.to_owned(), Arc::new(InHand));
 }
 
-/// A tank item: the frame, and its fluid as a block as high as there is of it.
 struct InHand;
 
 impl SpecialModelRenderer for InHand {
@@ -117,7 +109,6 @@ impl SpecialModelRenderer for InHand {
             0.0, height, 0.0, 0.0,
             0.0, 0.0, 1.0, 0.0,
         ];
-        // A part is a model with a sprite of its own: other fluids have their colour only.
         let model = match held.fluid_id() {
             Some(xpjuice::ID) => "openblocks:item/tank_xpjuice",
             Some("minecraft:water") => "openblocks:item/tank_water",

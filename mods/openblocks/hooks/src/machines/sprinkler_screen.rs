@@ -1,5 +1,3 @@
-//! The sprinkler's screen: its nine slots.
-
 use mod_api::*;
 use ox::machines::sprinkler_gui::{INVENTORY, SIZE, slots};
 use ox::redstone::bigbutton_screen::slot_frame;

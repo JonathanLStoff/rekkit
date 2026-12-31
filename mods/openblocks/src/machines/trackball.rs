@@ -1,14 +1,8 @@
-//! The cube of a side selector, turned by the mouse (`Trackball`, `SidePicker`). Seen: x to the
-//! right, y up, z to who looks. The cube's own axes are the world's, its middle is the origin.
-
 use super::sides::Direction;
 
-/// Rows.
 type Turn = [[f64; 3]; 3];
 
-/// Pixels a block is wide (`createSideSelector`).
 pub const SCALE: f64 = 40.0;
-/// How far from its start the mouse turns the cube by a half (`TrackballWrapper`).
 const RADIUS: f64 = 40.0;
 
 const NORMALS: [[f64; 3]; 6] = [
@@ -52,7 +46,6 @@ fn about(axis: [f64; 3], angle: f64) -> Turn {
     ]
 }
 
-/// The point of a ball under the mouse.
 fn on_ball([x, y]: [f64; 2]) -> [f64; 3] {
     let far = x * x + y * y;
     if far < 1.0 {
@@ -71,7 +64,6 @@ pub struct Trackball {
 }
 
 impl Trackball {
-    /// The cube as the block stands before a player who looks this way.
     pub fn seen_by(yaw: f32, pitch: f32) -> Self {
         let up = about([0.0, 1.0, 0.0], (f64::from(yaw) - 180.0).to_radians());
         let over = about([1.0, 0.0, 0.0], f64::from(pitch).to_radians());
@@ -83,7 +75,6 @@ impl Trackball {
         }
     }
 
-    /// The button went down; `at` is in pixels to the right and down from the ball's middle.
     pub fn grab(&mut self, at: [f64; 2]) {
         self.last = self.now;
         self.start = Some(on_ball([at[0] / RADIUS, -at[1] / RADIUS]));
@@ -109,7 +100,6 @@ impl Trackball {
         };
     }
 
-    /// Where a point of the cube is seen, in blocks.
     pub fn seen(&self, point: [f32; 3]) -> [f32; 3] {
         let point = point.map(f64::from);
         self.now.map(|row| dot(row, point) as f32)
@@ -123,7 +113,6 @@ impl Trackball {
         self.normal(side)[2] > 1.0e-6
     }
 
-    /// The side under the mouse, `at` pixels to the right and down from the cube's middle.
     pub fn side_at(&self, at: [f64; 2]) -> Option<Direction> {
         let (x, y) = (at[0] / SCALE, -at[1] / SCALE);
         Direction::ALL.into_iter().find(|&side| {
@@ -140,7 +129,6 @@ impl Trackball {
     }
 }
 
-/// The corners of a side of the cube, against the clock as seen from outside.
 pub fn corners(side: Direction) -> [[f32; 3]; 4] {
     let (l, h) = (-0.5, 0.5);
     match side {
@@ -189,7 +177,6 @@ mod tests {
         let mut ball = Trackball::seen_by(0.0, 0.0);
         ball.drag([30.0, 0.0]);
         assert_eq!(ball, Trackball::seen_by(0.0, 0.0), "nothing holds it");
-        // A quarter of the ball is half a turn: 45 degrees of the ball are 90 of the cube.
         let eighth = 40.0 * std::f64::consts::FRAC_1_SQRT_2;
         ball.grab([0.0, 0.0]);
         ball.drag([eighth, 0.0]);
@@ -197,7 +184,6 @@ mod tests {
         ball.grab([0.0, 0.0]);
         ball.drag([0.0, eighth]);
         assert_eq!(ball.side_at([0.0, 0.0]), Some(Direction::Up));
-        // Far outside the ball no number breaks.
         ball.drag([4000.0, -4000.0]);
         assert!(ball
             .seen([0.5; 3])

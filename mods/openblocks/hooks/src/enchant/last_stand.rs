@@ -1,7 +1,3 @@
-//! Last Stand. In the middle of a hit the game shows a player's health and no more, so armour and
-//! experience are looked up at the start of each of their ticks, and a save is paid for at the
-//! next one. The hit is made harmless at once, before a totem or a death is thought of.
-
 use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -22,7 +18,6 @@ pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
 #[derive(Clone, Copy, Debug)]
 struct Wearer {
     levels: u32,
-    /// All the experience they have, less what they owe.
     points: i32,
     owed: i32,
     saved: bool,
@@ -63,8 +58,6 @@ fn look(host: &dyn Host, player: PlayerRef) -> Option<Wearer> {
     })
 }
 
-/// Takes what a save cost: also before a leave, or it would have been free. Who died after it in the
-/// same tick pays when they are back, and never more than they have.
 pub fn settle(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     let body = player.entity();
     let wearer = wearers().remove(&body.id())?;
@@ -101,7 +94,6 @@ pub fn living_damage_pre(
     let health = victim.health()?;
     let hit = Hit {
         damage: event.container.new_damage(),
-        // The health of one saved a moment ago is not set yet.
         health: if wearer.saved {
             health.max(SAVED)
         } else {

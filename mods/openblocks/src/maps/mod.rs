@@ -1,5 +1,3 @@
-//! Group `maps` (OpenBlocks groups.md, Wave 2 row `maps`).
-
 pub mod builder;
 pub mod cartographer;
 pub mod cartographer_draw;

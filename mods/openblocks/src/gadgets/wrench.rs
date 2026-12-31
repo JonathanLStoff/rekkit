@@ -1,24 +1,15 @@
-//! The wrench (`ItemWrench`): what a click on a face of a block turns it to.
-
 pub use rekkit_core::side::Direction;
 
 use crate::guide::block_model::Orientation;
 
-/// What to do with the clicked block.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Turn {
-    /// Give a property of its state this value.
     Set(&'static str, &'static str),
-    /// Make the guide stand so.
     Stand(Orientation),
-    /// Turn it a quarter about the vertical, clockwise as seen from above or the other way.
     Quarter { clockwise: bool },
-    /// Take the click and leave the block as it is.
     Nothing,
 }
 
-/// Our own blocks that a tool turns (`BlockRotationMode`). The flag, the grave and the rope ladder
-/// have a direction too, but refuse tools.
 const TWO_WAYS: [&str; 3] = ["autoanvil", "bear_trap", "sprinkler"];
 const FOUR_WAYS: [&str; 12] = [
     "bigbutton",
@@ -37,15 +28,12 @@ const FOUR_WAYS: [&str; 12] = [
 const SIX_WAYS: [&str; 2] = ["blockbreaker", "block_placer"];
 const TWELVE_WAYS: [&str; 2] = ["guide", "builder_guide"];
 
-/// Whether the block keeps a plain click for itself (`sneakOnly`: every lever, button and chest).
 pub fn needs_sneaking(block: &str) -> bool {
     block.strip_prefix("minecraft:").is_some_and(|name| {
         name == "lever" || name.ends_with("_button") || name == "chest" || name == "trapped_chest"
     })
 }
 
-/// The turn of `block` by a click on its `face`; `state` reads a property of its state. None when
-/// the wrench does nothing here and the click goes on to the block.
 pub fn turn(block: &str, face: Direction, state: impl Fn(&str) -> Option<String>) -> Option<Turn> {
     let quarter = match face {
         Direction::Up => Some(Turn::Quarter { clockwise: true }),
@@ -59,7 +47,6 @@ pub fn turn(block: &str, face: Direction, state: impl Fn(&str) -> Option<String>
             let stands = Orientation::of(&state("facing")?, &state("turn")?);
             Turn::Stand(stands.clicked(face.offset())?)
         } else if FOUR_WAYS.contains(&ours) {
-            // Not a quarter turn by the game, which knows our blocks only as their templates.
             let to = match quarter {
                 Some(_) => about(face, named(&state("facing")?)?),
                 None => face,
@@ -74,7 +61,6 @@ pub fn turn(block: &str, face: Direction, state: impl Fn(&str) -> Option<String>
             };
             Turn::Set("axis", if along_x { "x" } else { "z" })
         } else if ours == "ladder" && quarter.is_some() {
-            // The original's ladder is a trapdoor.
             Turn::Set("facing", name(about(face, named(&state("facing")?)?)))
         } else {
             return None;
@@ -84,12 +70,10 @@ pub fn turn(block: &str, face: Direction, state: impl Fn(&str) -> Option<String>
     }
     let name = block.strip_prefix("minecraft:")?;
     if turns_about_any_axis(name) {
-        // Turning a pushed-out piston would leave its head behind.
         if state("extended").as_deref() == Some("true") {
             return None;
         }
         let to = about(face, named(&state("facing")?)?);
-        // A hopper cannot look up.
         return (name != "hopper" || to != Direction::Up)
             .then(|| Turn::Set("facing", self::name(to)));
     }
@@ -118,7 +102,6 @@ pub fn turn(block: &str, face: Direction, state: impl Fn(&str) -> Option<String>
     quarter.filter(|_| whole && turns_about_the_vertical(name))
 }
 
-/// The dispenser's kind: each turns about the clicked face.
 fn turns_about_any_axis(name: &str) -> bool {
     ["dispenser", "dropper", "piston", "sticky_piston", "hopper"].contains(&name)
 }
@@ -130,9 +113,6 @@ fn is_log(name: &str) -> bool {
         && name != "mushroom_stem"
 }
 
-/// What Minecraft 1.7.10's own blocks do that turn only by a click on their top or bottom (Forge's
-/// `RotationHelper`), and the kinds that joined them since. Not the bed, half of which would turn,
-/// nor a door, whose two halves keep their own direction today.
 fn turns_about_the_vertical(name: &str) -> bool {
     const NAMES: [&str; 20] = [
         "carved_pumpkin",
@@ -170,7 +150,6 @@ fn turns_about_the_vertical(name: &str) -> bool {
     name != "piston_head" && (NAMES.contains(&name) || ENDS.iter().any(|end| name.ends_with(end)))
 }
 
-/// A quarter turn of `side` about `axis`, as Forge's `ForgeDirection#getRotation`.
 fn about(axis: Direction, side: Direction) -> Direction {
     use Direction::{Down, East, North, South, Up, West};
     let round = match axis {

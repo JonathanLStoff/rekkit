@@ -1,5 +1,3 @@
-//! What moves at a guide by itself: the builder guide's three cubes, the smoke and the flame.
-
 use std::sync::{Arc, OnceLock};
 
 use mod_api::*;
@@ -7,7 +5,6 @@ use ox::guide::builder_orbit::{COLOUR, faces};
 
 use super::block_entity::{BUILDER, GUIDE};
 
-/// Any plain, nearly white picture: the cubes have none in the original.
 const PLAIN: &str = "block/white_concrete";
 const FLAME: &str = "openblocks:cyan_flame";
 
@@ -43,7 +40,6 @@ pub fn draw(event: &mut BlockEntitySubmitEvent<'_>) {
     draw.unlit(false);
 }
 
-/// Smoke and a flame, a builder guide's flame cyan (`func_149734_b` of both blocks).
 pub fn block_animate_tick(host: &mut dyn ClientHost, event: &mut BlockAnimateTickEvent<'_>) {
     let Some(keys) = KEYS.get() else {
         return;
@@ -61,7 +57,6 @@ pub fn block_animate_tick(host: &mut dyn ClientHost, event: &mut BlockAnimateTic
         host.add_particle(&ParticleOptions::simple(keys.flame), at(0.7), [0.0; 3]);
         return;
     }
-    // It begins as the game's own flame does.
     let mut roll = || event.random.next_float();
     let from = at(0.7).map(|v| v + f64::from(roll() - roll()) * 0.05);
     let size: f32 = 0.1 * (roll() + 1.0);
@@ -74,7 +69,6 @@ pub fn register_particle_providers(event: &mut RegisterParticleProvidersEvent<'_
     event.providers.register(FLAME.into(), Arc::new(CyanFlame));
 }
 
-/// Drawn with the terrain as the game's own flame is, so it shows through the block it burns in.
 pub fn register_particle_groups(event: &mut RegisterParticleGroupsEvent<'_>) {
     event.groups.push(ParticleGroup {
         id: FLAME.into(),
@@ -83,7 +77,6 @@ pub fn register_particle_groups(event: &mut RegisterParticleGroupsEvent<'_>) {
     });
 }
 
-/// The game's flame in another colour, which its own kind of particle cannot be given.
 struct CyanFlame;
 
 impl ParticleProvider for CyanFlame {

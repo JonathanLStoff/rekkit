@@ -1,5 +1,3 @@
-//! The key that drops a brick: the client tells the server of each press.
-
 use std::sync::{Arc, Mutex, PoisonError};
 
 use mod_api::*;
@@ -8,7 +6,6 @@ use ox::gadgets::brick_key::{Key, allowed, read, write};
 
 const CHANNEL: &str = "openblocks:player_action";
 const KEY: &str = "drop_brick";
-/// The screen the engine opens with the same key: a wheel of emotes.
 const EMOTES: &str = "emote_wheel";
 
 static PRESSED: Mutex<Key> = Mutex::new(Key::new());
@@ -33,10 +30,8 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     );
 }
 
-/// The engine says "up" while a screen is open.
 pub fn client_tick_post(host: &mut dyn ClientHost) {
     let mut down = host.is_down(MOD_ID, KEY);
-    // A press may be over within the tick.
     while host.consume_click(MOD_ID, KEY) {
         down = true;
     }
@@ -49,8 +44,6 @@ pub fn client_tick_post(host: &mut dyn ClientHost) {
     }
 }
 
-/// Both on one key, the wheel would open and hide the press from us: where the key does something,
-/// it is ours alone. Among serious people the emotes keep it.
 pub fn screen_opening(
     host: &dyn ClientHost,
     event: &ScreenOpeningEvent<'_>,
@@ -59,8 +52,6 @@ pub fn screen_opening(
     ours.then_some(ScreenOpening::Cancel)
 }
 
-/// Whether our own key, a letter or a digit, is down. The engine names it to nobody, so each is
-/// asked for.
 fn is_held(host: &dyn ClientHost) -> bool {
     ('a'..='z').chain('0'..='9').any(|name| {
         let key = format!("key.keyboard.{name}");
@@ -80,7 +71,6 @@ pub fn screen_key_pressed_pre(host: &dyn ClientHost, event: &ScreenKeyPressedPre
 
 fn send(host: &dyn ClientHost) {
     let sent = host.queue_payload_to_server(&PayloadId(CHANNEL.into()), PayloadBytes(write()));
-    // A server without the mod has no bricks to drop.
     if let Err(error) = sent {
         log::debug!("{CHANNEL}: {error:?}");
     }
@@ -94,7 +84,6 @@ impl IPayloadHandler for Action {
         payload: PayloadBytes,
         context: &mut dyn IPayloadContext,
     ) -> Result<(), PayloadHandleError> {
-        // A client may send anything, and the player may be gone by now: neither is an error.
         if read(&payload.0)
             && let Ok(player) = context.player()
             && let Ok(host) = context.server_host()

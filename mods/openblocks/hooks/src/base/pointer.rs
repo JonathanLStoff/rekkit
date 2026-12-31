@@ -1,5 +1,3 @@
-//! The pointer's right click (`MetaPointer`), and the blocks that take one.
-
 use std::sync::{Arc, RwLock};
 
 use mod_api::*;
@@ -14,8 +12,6 @@ type TakesPointer = dyn for<'a> Pointable<Game<'a>> + Send + Sync;
 
 static POINTABLES: RwLock<Pointables<TakesPointer>> = RwLock::new(Pointables::new());
 
-/// Says that `block` (a full id) takes a pointer: the original's `IPointable` on its tile entity.
-/// A group calls it from its own `register`, with an `impl Pointable<Game<'_>>`.
 pub fn takes_pointer(block: &str, takes: impl for<'a> Pointable<Game<'a>> + Send + Sync + 'static) {
     match POINTABLES.write() {
         Ok(mut blocks) => blocks.add(block, Arc::new(takes)),
@@ -51,13 +47,11 @@ fn last_point(stack: &ItemStack) -> Option<Point> {
     })
 }
 
-/// `stack` with `point` stored on it, its other data kept.
 fn with_last_point(stack: &ItemStack, point: &Point) -> Option<ItemStack> {
     let mut stored = Compound::default();
     for (key, value) in ["x", "y", "z"].into_iter().zip(point.at) {
         stored.insert(key.into(), Tag::Int(value));
     }
-    // The original's dimension number has no meaning any more: dimensions have ids.
     stored.insert("d".into(), Tag::String(point.dimension.as_str().into()));
 
     let patch = stack.components().map(|c| c.as_nbt());
@@ -86,7 +80,6 @@ fn use_pointer(game: &mut Game, player: u128, stack: &ItemStack) -> Option<()> {
     }
     let [_, look] = game.sight()?;
     let [from, to] = ray(game.feet()?, look);
-    // The original's ray stops at a block's outline (tall grass too) and passes through liquids.
     let hit = game
         .level
         .clip(&*game.host, from, to, ClipBlock::Outline, ClipFluid::None)
@@ -123,9 +116,7 @@ struct Use;
 
 #[mod_api::horizon_part]
 impl ItemPart for Use {
-    /// No arm swings: the original hands the stack back unchanged.
     fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
-        // The original has no off hand.
         if event.hand != Hand::Main {
             return None;
         }

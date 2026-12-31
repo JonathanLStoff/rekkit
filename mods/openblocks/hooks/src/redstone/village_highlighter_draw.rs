@@ -1,13 +1,9 @@
-//! Draws the edges of the sections a powered village highlighter marked. The original draws a
-//! box and a cloud of points for each village, coloured by it; sections have one colour.
-
 use mod_api::*;
 use ox::redstone::village_highlighter::unpack;
 use ox::redstone::village_highlighter_draw::{edges, faces};
 
 use super::village_highlighter::{HIGHLIGHTER, POWERED, SECTIONS};
 
-/// A plain white sprite of the game's (its names have no `minecraft:` here), for the colour to show as it is.
 const SPRITE: &str = "block/white_concrete";
 const COLOUR: u32 = 0x0017_DD62;
 
@@ -32,7 +28,6 @@ impl BlockEntityPart for Lines {
             return;
         };
         let draw = &mut *event.draw;
-        // The same lines until the block or its sections change.
         draw.keep();
         draw.unlit(true);
         for line in edges(event.pos, &unpack(sections)) {

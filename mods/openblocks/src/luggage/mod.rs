@@ -1,5 +1,3 @@
-//! Group `luggage`: the bag that is a mob, its contents, its two tasks, its screen and its model.
-
 pub mod ai;
 pub mod container;
 pub mod interact;

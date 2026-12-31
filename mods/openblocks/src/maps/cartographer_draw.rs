@@ -1,28 +1,16 @@
-//! How the cartographer looks (`ModelCartographer`, `EntityCartographerRenderer`): its body, the
-//! ender eye it carries, and what it shows to a player who looks at it.
-
 use super::builder::Bits;
 use super::mapping::side;
 
-/// Corners in blocks: top left, bottom left, bottom right, top right as seen from the front.
 pub type Corners = [[f32; 3]; 4];
-/// A face and its part of the picture: left, top, right, bottom in sixteenths of it.
 pub type Face = (Corners, [f32; 4]);
 
-/// Where the eye is, over the feet.
 const EYE_AT: [f32; 3] = [0.0, 0.25, 0.0];
-/// Its size: it is a picture that is a little thick.
 const EYE_SIZE: [f32; 3] = [0.1875, 0.1875, 0.0625];
-/// The pixels of the eye's picture that are drawn, along a side, and those left out before them.
 const PIXELS: usize = 13;
 const LEFT_OUT: f32 = 2.0;
 const THICK: f32 = 0.5;
-/// The sheet of the body has 32 pixels a side.
 const SHEET: f32 = 32.0;
 
-// ---- the eye's way ---------------------------------------------------------
-
-/// Where the eye looks, in radians. Each window has its own.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Eye {
     pub yaw: f32,
@@ -31,9 +19,6 @@ pub struct Eye {
 }
 
 impl Eye {
-    /// `updateEye`, once a picture. The original's sign is kept: the eye turns away from its
-    /// target, faster and faster, until it is half a turn from it, and then begins slowly again.
-    /// `random` is from 0 to 1.
     pub fn frame(&mut self, mut random: impl FnMut() -> f32) {
         use std::f32::consts::{PI, TAU};
         let [yaw, pitch] = self.target;
@@ -48,13 +33,8 @@ impl Eye {
     }
 }
 
-// ---- the model -------------------------------------------------------------
-
-/// How far away it is still drawn: 64 times its size, as the original's game does it.
 pub const SEEN_FROM: f64 = 12.8;
 
-/// All of it about its feet, turned as its eye is: what has the sheet's picture, and what has the
-/// ender eye's.
 pub fn model(look: &Eye) -> [Vec<Face>; 2] {
     let mut sheet = body();
     sheet.extend(holder().into_iter().map(|(corners, part)| {
@@ -79,7 +59,6 @@ fn about_y([x, y, z]: [f32; 3], turn: f32) -> [f32; 3] {
     [x * cos + z * sin, y, z * cos - x * sin]
 }
 
-/// How bright a face is by the way it looks, as the game's two lamps shine on entities.
 pub fn shade(corners: &Corners) -> f32 {
     const LAMPS: [[f32; 3]; 2] = [[0.2, 1.0, -0.7], [-0.2, 1.0, 0.7]];
     let way = |from: [f32; 3], to: [f32; 3]| [0, 1, 2].map(|i| to[i] - from[i]);
@@ -93,12 +72,10 @@ pub fn shade(corners: &Corners) -> f32 {
     (0.4 + 0.6 * (lit[0] + lit[1])).min(1.0)
 }
 
-/// The part that stands still.
 fn body() -> Vec<Face> {
     cube([-2.5, -1.5, -2.5], [5.0, 2.0, 5.0], [0.0, 0.0]).to_vec()
 }
 
-/// The part that turns with the eye, and holds it.
 fn holder() -> Vec<Face> {
     let parts = [
         cube([-1.5, 0.5, -1.5], [3.0, 1.0, 3.0], [0.0, 7.0]),
@@ -108,8 +85,6 @@ fn holder() -> Vec<Face> {
     parts.concat()
 }
 
-/// A `ModelBox`, in sixteenths of a block, whose picture begins at `sheet`. It is not turned upside
-/// down as a mob's is.
 fn cube(from: [f32; 3], size: [f32; 3], [u, v]: [f32; 2]) -> [Face; 6] {
     let [w, h, d] = size;
     let face = |corners: Corners, part: [f32; 4]| {
@@ -152,8 +127,6 @@ fn cube(from: [f32; 3], size: [f32; 3], [u, v]: [f32; 2]) -> [Face; 6] {
     ]
 }
 
-/// The eye's picture with its thickness (`ItemRenderer.renderItemIn2D`), 1 wide and high about the
-/// middle, before it is turned and made small.
 fn eye() -> Vec<Face> {
     const HALF: f32 = 0.5;
     let count = PIXELS as f32;
@@ -203,36 +176,25 @@ fn lying(y: f32, from: f32, to: f32) -> Corners {
     [[-0.5, y, from], [-0.5, y, to], [0.5, y, to], [0.5, y, from]]
 }
 
-// ---- what it shows ---------------------------------------------------------
-
-/// The way it shows its picture, in quarters: towards a player who looks along `yaw`.
 pub fn quarter(yaw: f32) -> u8 {
     ((f64::from(yaw) * 4.0 / 360.0 + 0.5).floor() as i64 & 3) as u8
 }
 
-/// The turn about y for it, in degrees.
 fn turn(quarter: u8) -> f32 {
     f32::from(quarter & 3) * -90.0
 }
 
-/// The picture hangs a little lower than the feet.
 const LOWER: f32 = -0.03;
-/// How far before it the picture is, and half of its side.
 const FAR: f32 = 0.3;
 const HALF: f32 = 0.125;
-/// The text stands before the picture.
 const TEXT_FAR: f32 = -FAR - 5e-4;
-/// The picture is 16 of these wide.
 const UNIT: f32 = 1.0 / 64.0;
-/// Its edge that the text leaves free.
 const MARGIN: f32 = 2.0;
 
-/// The picture while it does not map.
 pub fn base() -> Face {
     (square(HALF, -FAR), [8.0, 8.0, 0.0, 16.0])
 }
 
-/// A square before it, as a player sees it who looks at it along +z: x grows to the left.
 fn square(half: f32, z: f32) -> Corners {
     [
         [half, half, z],
@@ -242,14 +204,12 @@ fn square(half: f32, z: f32) -> Corners {
     ]
 }
 
-/// Where the text begins, x and y, and its size, for one that is `width` wide.
 fn text_place(width: f32) -> ([f32; 2], f32) {
     let start = HALF - MARGIN * UNIT;
     let scale = ((16.0 - 2.0 * MARGIN) / width.max(1.0)).min(0.5);
     ([start, start], scale * UNIT)
 }
 
-/// The rows of the game's own letters, from the top, five dots wide; the leftmost is the highest bit.
 fn letter(letter: char) -> [u8; 8] {
     match letter {
         '0' => [14, 17, 19, 21, 25, 17, 14, 0],
@@ -268,7 +228,6 @@ fn letter(letter: char) -> [u8; 8] {
     }
 }
 
-/// How far the next letter is.
 fn advance(letter: char) -> f32 {
     if letter == ',' {
         2.0
@@ -277,8 +236,6 @@ fn advance(letter: char) -> f32 {
     }
 }
 
-/// The middle of a map that would begin here, in black on the picture. The world has no letters
-/// that lie flat, so each run of dots is a face.
 pub fn text(middle: [i32; 2]) -> Vec<Plain> {
     let text = format!("{},{}", middle[0], middle[1]);
     let ([left, top], scale) = text_place(text.chars().map(advance).sum());
@@ -304,20 +261,16 @@ pub fn text(middle: [i32; 2]) -> Vec<Plain> {
     faces
 }
 
-/// A plain face and its colour, alpha first.
 pub type Plain = (Corners, u32);
 
 const WHITE: u32 = 0xFFFF_FFFF;
 const BLACK: u32 = 0xFF00_0000;
-/// An eighth of cyan.
 const CONE: u32 = 0x2000_FFFF;
 const DONE: u32 = 0xFF00_FF19;
 const LEFT: u32 = 0xFF00_600B;
 
-/// The beam that throws the picture: a small square in it and its four sides.
 pub fn beam() -> Vec<Plain> {
     const START: f32 = 0.075;
-    // Where the beam goes through the eye's edge.
     const CUT: f32 = 0.15625;
     let small = HALF * (CUT - START) / (FAR - START);
     let mut faces = vec![(square(small, -CUT - 1e-4), WHITE)];
@@ -329,8 +282,6 @@ pub fn beam() -> Vec<Plain> {
     faces
 }
 
-/// The chunks of a map, green those that are drawn. A row is a line of chunks along z, the rows
-/// follow each other along x.
 pub fn chunks(done: &Bits) -> Vec<Plain> {
     const SIZE: f32 = 0.16;
     let side = side(done);
@@ -340,7 +291,6 @@ pub fn chunks(done: &Bits) -> Vec<Plain> {
         let is_done = |column: usize| done.is_set(row * side + column);
         let mut from = 0;
         while from < side {
-            // Neighbours of one colour are one face: a map has up to 4096 of them.
             let same = |column: &usize| is_done(*column) == is_done(from);
             let to = from + (from..side).take_while(same).count();
             let [left, right] = [from, to].map(|column| SIZE / 2.0 - column as f32 * cell);
@@ -354,14 +304,12 @@ pub fn chunks(done: &Bits) -> Vec<Plain> {
     faces
 }
 
-/// Corners about the cartographer in the world, for one whose feet are at `feet`.
 pub fn placed(corners: Corners, feet: [f64; 3], quarter: u8) -> [[f64; 3]; 4] {
     let turn = turn(quarter).to_radians();
     let turned = corners.map(|[x, y, z]| about_y([x, y + LOWER, z], turn));
     at(turned, feet)
 }
 
-/// Corners about its feet in the world.
 pub fn at(corners: Corners, feet: [f64; 3]) -> [[f64; 3]; 4] {
     corners.map(|corner| [0, 1, 2].map(|i| feet[i] + f64::from(corner[i])))
 }
@@ -371,7 +319,6 @@ mod tests {
     use super::super::builder::Bits;
     use super::*;
 
-    /// The way a face looks.
     fn front(corners: &Corners) -> [f32; 3] {
         let way = |from: [f32; 3], to: [f32; 3]| [0, 1, 2].map(|i| to[i] - from[i]);
         let ([ax, ay, az], [bx, by, bz]) =
@@ -398,7 +345,7 @@ mod tests {
     }
 
     #[test]
-    fn the_model_has_the_sizes_of_the_original() {
+    fn the_model_has_its_sizes() {
         let edge = |faces: &[Face], i: usize, pick: fn(f32, f32) -> f32| {
             let corners = faces.iter().flat_map(|(corners, _)| corners);
             corners
@@ -411,7 +358,6 @@ mod tests {
         };
         assert_eq!(size(&body()), [[-2.5, 2.5], [-1.5, 0.5], [-2.5, 2.5]]);
         assert_eq!(size(&holder()), [[-1.5, 1.5], [0.5, 4.5], [-2.5, 2.5]]);
-        // The green side of the body, two pixels high under its top.
         assert_eq!(body()[4].1, [2.5, 2.5, 5.0, 3.5]);
         assert!(holder()
             .iter()
@@ -481,7 +427,6 @@ mod tests {
         assert!(left[0] > right[0]);
         for (corners, colour) in &faces {
             assert_eq!(*colour, BLACK);
-            // Within the picture, whose edge is an eighth away.
             assert!(corners
                 .iter()
                 .all(|c| c[0].abs() < 0.125 && c[1].abs() < 0.125));
@@ -490,7 +435,6 @@ mod tests {
         assert!(wide
             .iter()
             .all(|(corners, _)| corners.iter().all(|c| c[0].abs() < 0.125)));
-        // A minus is one face, a comma three.
         assert_eq!(
             text([-1, 1]).len(),
             1 + 2 * text([1, 1]).len().div_euclid(2) + 1
@@ -520,7 +464,6 @@ mod tests {
     #[test]
     fn light_comes_from_above() {
         let shades: Vec<_> = body().iter().map(|(corners, _)| shade(corners)).collect();
-        // East, west, down, up, north, south.
         assert!(shades[2] < shades[0] && shades[0] < shades[4] && shades[4] < shades[3]);
         assert!((shades[2] - 0.4).abs() < 1e-6 && (shades[3] - 1.0).abs() < 1e-6);
     }
@@ -542,7 +485,6 @@ mod tests {
         assert_eq!(faces.len(), 6);
         let (corners, colour) = faces[1];
         assert_eq!(colour, DONE);
-        // The second row, from its left edge to its middle.
         let [x, y, _] = corners[0];
         assert!((x - 0.08).abs() < 1e-6 && (y - 0.04).abs() < 1e-6);
         let [x, y, _] = corners[2];

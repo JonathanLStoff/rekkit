@@ -1,7 +1,3 @@
-//! The imaginary block in the world. Its state is the shape every player could touch; what one player
-//! meets is `targeting` (their client's own state of it) and `walk` (the server's boxes). No model
-//! draws it: `draw`.
-
 use mod_api::*;
 use ox::imaginary::block_entity::{Saved, Shape};
 use ox::imaginary::rule::Drawing;
@@ -25,7 +21,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     }
 }
 
-/// A number of whatever type. The original stopped the game at a tag that is none.
 pub fn number(data: &Compound, key: &str) -> Option<f64> {
     Some(match data.get(&key.into())? {
         Tag::Byte(n) => f64::from(*n),
@@ -38,7 +33,6 @@ pub fn number(data: &Compound, key: &str) -> Option<f64> {
     })
 }
 
-/// The `Color` of a block, a crayon or a pair of glasses.
 pub fn colour(data: &Compound) -> Option<i32> {
     number(data, COLOUR).map(|colour| colour as i32)
 }
@@ -58,7 +52,6 @@ fn write(data: &mut Compound, drawing: Drawing) {
     };
 }
 
-/// Writes what the block at `pos` is into its block entity. Its form comes from its state.
 pub fn save(game: &mut Game, pos: [i32; 3], drawing: Drawing) {
     let shape = game.native_block_property(pos, "shape").unwrap_or_default();
     let facing = game
@@ -93,7 +86,6 @@ struct Imaginary;
 
 #[mod_api::horizon_part]
 impl BlockPart for Imaginary {
-    /// Placed by something other than a player's click, which `item` answers itself.
     fn set_placed_by(&self, host: &mut dyn ServerHost, event: &mut SetPlacedByEvent<'_>) {
         if let Some(stack) = event.stack {
             let drawing = item::drawing(stack);
@@ -104,14 +96,12 @@ impl BlockPart for Imaginary {
     }
 
     fn sound_type_v2(&self, _: LevelSide, event: &mut SoundTypeV2Event) {
-        // The original's own two; steps and hits are those of cloth.
         event.sound.volume = 0.5;
         event.sound.pitch = 1.0;
         event.sound.break_sound = SOUND.into();
         event.sound.place = SOUND.into();
     }
 
-    /// `getPickBlock`: full, and in the first mode whatever the block's.
     fn clone_item_stack(
         &self,
         host: &dyn Host,
@@ -127,7 +117,6 @@ impl BlockPart for Imaginary {
 #[mod_api::horizon_part]
 impl BlockEntityPart for Imaginary {
     fn block_entity(&self, side: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
-        // A client draws nothing until the server's data says what it is.
         if matches!(side, LevelSide::Client(_)) {
             return Some(Compound::default());
         }
@@ -161,7 +150,6 @@ impl BlockEntityPart for Imaginary {
         }
     }
 
-    /// The panels of stairs are drawn half a block farther than they reach.
     fn block_entity_render_bounding_box(
         &self,
         _: &dyn ClientHost,

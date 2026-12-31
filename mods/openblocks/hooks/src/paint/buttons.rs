@@ -1,19 +1,15 @@
-//! Draws the buttons of the original library's screens.
-
 use mod_api::*;
 use ox::paint::buttons::Button;
 use rekkit_hooks::page::LABEL;
 
 const SHEET: &str = "openblocks:gui/components";
 
-/// A screen while its buttons are drawn: where it is and what the mouse does.
 pub struct Buttons<'a> {
     pub host: &'a dyn ClientHost,
     pub origin: [f32; 2],
 }
 
 impl Buttons<'_> {
-    /// Whether the mouse is over `button` and its left button down.
     fn pressed(&self, button: Button) -> bool {
         let [x, y] = self.host.cursor();
         button.holds([x - self.origin[0], y - self.origin[1]])
@@ -33,7 +29,6 @@ impl Buttons<'_> {
         pressed
     }
 
-    /// A button with the picture `from` of the sheet, or its mirror image.
     pub fn icon(&self, draw: &mut dyn DrawContext, button: Button, from: [f32; 4], mirrored: bool) {
         let pressed = self.button(draw, button);
         let [x, y, w, h] = button.icon(pressed);

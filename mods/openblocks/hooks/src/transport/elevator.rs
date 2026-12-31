@@ -1,7 +1,3 @@
-//! Both elevators in the world: their colour is a block state, which clients draw them by, set by
-//! the stack they were placed from and by dyes. What sets the rotating one apart is in
-//! `elevator_rotating`.
-
 use std::sync::Arc;
 
 use mod_api::*;
@@ -26,8 +22,6 @@ pub fn register_block_tint_sources(event: &mut RegisterBlockTintSourcesEvent<'_>
     );
 }
 
-/// A plain elevator is the white one: without this it would not stack with one whose colour, 0, is
-/// written down, nor make the rotating elevator.
 pub fn modify_default_components(event: &mut ModifyDefaultComponentsEvent<'_>) {
     if [ELEVATOR, ROTATING].contains(&event.item) {
         kind::plain(event);
@@ -81,14 +75,12 @@ pub fn colour_of(state: BlockState, metadata: &dyn BlockMetadata) -> Colour {
     name.and_then(Colour::named).unwrap_or(Colour::WHITE)
 }
 
-/// Gives the elevator at `pos` a colour (`recolourBlock`). True when it had another.
 pub fn recolour(game: &mut Game, pos: [i32; 3], colour: Colour) -> bool {
     let now = game.native_block_property(pos, COLOR);
     now.as_deref() != Some(colour.name())
         && game.native_set_block_property(pos, COLOR, colour.name())
 }
 
-/// The colours `item` gives as a dye.
 pub fn colours(host: &dyn Host, item: ItemKey) -> Vec<Colour> {
     let tags = host.tags();
     let gives = |colour: &Colour| {
@@ -99,8 +91,6 @@ pub fn colours(host: &dyn Host, item: ItemKey) -> Vec<Colour> {
     Colour::all().filter(gives).collect()
 }
 
-/// The colour a click with a dye asks for; None for any other item. The dye is kept, as in the
-/// original.
 pub fn clicked<'a>(
     host: &'a mut dyn ServerHost,
     click: &BlockClick<'_>,
@@ -118,7 +108,6 @@ pub fn clicked<'a>(
     Some((Game::at(host, level), colour))
 }
 
-/// The item of the picked elevator, with its colour.
 pub fn picked(host: &dyn Host, event: &CloneItemStackEvent<'_>) -> Option<ItemStack> {
     let item = host.item_key(&Identifier::parse(event.block).ok()?)?;
     let mut stack = ItemStack::new(item, 1)?;

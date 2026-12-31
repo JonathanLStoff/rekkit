@@ -1,7 +1,3 @@
-//! Tasty clay (`ItemTastyClay`): what one portion adds to a player's bricks (`bricks`). The food
-//! itself is the item's data.
-
-/// The kind of the item's consume effect.
 pub const EFFECT: &str = "openblocks:brick";
 
 pub fn eaten(bricks: i32) -> i32 {

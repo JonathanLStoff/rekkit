@@ -1,6 +1,3 @@
-//! The XP shower in the world: it pulls XP juice from the block it hangs on and lets it fall as
-//! orbs, with a spray of it on the clients.
-
 use std::sync::OnceLock;
 
 use mod_api::*;
@@ -16,7 +13,6 @@ use super::{tank, xp_orb_no_fly};
 
 const SHOWER: &str = "openblocks:xpshower";
 const FACING: &str = "facing";
-/// When orbs came last, in ticks of the level.
 const POURED: &str = "poured";
 
 static SPRAY: OnceLock<ParticleKey> = OnceLock::new();
@@ -34,7 +30,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
 
 struct Shower;
 
-/// What is in its tank. The original saves it beside the block's own data, not under a name.
 fn buffer(data: &Compound) -> u32 {
     let held = tank::saved(data, SIZE);
     if held.fluid_id() == Some(xpjuice::ID) {
@@ -57,7 +52,6 @@ fn poured(data: &Compound) -> Option<i64> {
 
 #[mod_api::horizon_part]
 impl BlockPart for Shower {
-    /// It faces away from the wall it is put on, and goes on no floor or ceiling.
     fn state_for_placement(
         &self,
         level: &dyn LevelHost,
@@ -101,8 +95,6 @@ impl BlockEntityPart for Shower {
         };
         let pos = event.pos;
         let now = game.game_time();
-        // Asked each time: the original remembers the answer, and forgets it with the chunk, so
-        // that a loaded shower stays off until a block beside it changes.
         if !works_at(now) || game.native_neighbor_signal(pos) > 0 {
             return;
         }
@@ -111,8 +103,6 @@ impl BlockEntityPart for Shower {
         let ratio = settings().features.xp_to_liquid_ratio;
         let (points, mut left) = pour(holds, ratio);
         let [x, y, z] = pos.map(f64::from);
-        // The original's orb lies around its place, not on it. With a block under the shower that
-        // would put it into that block.
         let under = [x + 0.25, y - 0.25, z + 0.25, x + 0.75, y, z + 0.75];
         let free = game.level.has_collisions(&*game.host, under) == Some(false);
         let low = if free { y - 0.25 } else { y };
@@ -162,13 +152,11 @@ impl BlockEntityPart for Shower {
         if sprays(now, last, host.graphics_options().particles) {
             let [x, y, z] = event.pos.map(f64::from);
             let at = [x + 0.5, y + 0.4, z + 0.5];
-            // How it scatters and falls is in the particle's own file.
             host.add_particle(&ParticleOptions::simple(spray), at, [0.0; 3]);
         }
     }
 }
 
-/// Takes up to `mb` of XP juice, and nothing else, out of the block behind the shower.
 fn pull(game: &mut Game, pos: [i32; 3], mb: u32) -> u32 {
     let facing = game.native_block_property(pos, FACING);
     let Some(step) = facing.as_deref().and_then(behind) else {

@@ -1,6 +1,3 @@
-//! The pranks with mobs: a squid for a hat, a ride on whatever stands near, and a rain of creepers
-//! that hurt nobody (`SquidFilmFlam`, `MountFlimFlam`, `DummyCreepersFlimFlam`).
-
 pub const SQUID: &str = "minecraft:squid";
 pub const SQUID_NAMES: [&str; 6] = [
     "Fancy Hat",
@@ -11,13 +8,11 @@ pub const SQUID_NAMES: [&str; 6] = [
     "???",
 ];
 
-/// How far a mount may be on each side of the player.
 pub const MOUNT_REACH: f64 = 40.0;
 
 pub const CREEPER: &str = "minecraft:creeper";
 pub const CREEPERS: u32 = 15;
 
-/// The mobs that walk nowhere by a path; the original's `EntityCreature` are all others.
 const NO_CREATURES: [&str; 6] = [
     "minecraft:bat",
     "minecraft:ender_dragon",
@@ -28,17 +23,14 @@ const NO_CREATURES: [&str; 6] = [
 ];
 const NO_MOUNTS: [&str; 3] = [CREEPER, SQUID, "minecraft:glow_squid"];
 
-/// A box with so much more on each side.
 pub fn around([low, high]: [[f64; 3]; 2], reach: f64) -> [[f64; 3]; 2] {
     [low.map(|c| c - reach), high.map(|c| c + reach)]
 }
 
-/// Whether the prank may seat a player on such a mob.
 pub fn is_mount(kind: &str) -> bool {
     !NO_CREATURES.contains(&kind) && !NO_MOUNTS.contains(&kind)
 }
 
-/// Where a creeper starts, for three numbers from 0 to below 1.
 pub fn creeper_at([x, y, z]: [f64; 3], [a, b, c]: [f32; 3]) -> [f64; 3] {
     [
         x + 20.0 * (f64::from(a) - 0.5),
@@ -47,7 +39,6 @@ pub fn creeper_at([x, y, z]: [f64; 3], [a, b, c]: [f32; 3]) -> [f64; 3] {
     ]
 }
 
-/// The body of the game's packet that says who rides an entity.
 pub fn riders_packet(vehicle: u32, riders: &[u32]) -> Vec<u8> {
     let mut body = Vec::new();
     for number in [vehicle, riders.len() as u32].iter().chain(riders) {

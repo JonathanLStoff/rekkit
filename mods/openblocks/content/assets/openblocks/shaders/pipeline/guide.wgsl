@@ -107,7 +107,7 @@ fn pipeline_fragment(input: PipelineInput) -> vec4<f32> {
             break;
         }
     }
-    // The original adds colours as they are written, so this undoes what the game does to a shader's.
+    // Colours are added as they are written, so this undoes what the game does to a shader's.
     let sum = min(slabs[head + 4u].xyz * light, vec3<f32>(1.0));
     return vec4<f32>(pow(sum, vec3<f32>(2.2)), 1.0);
 }

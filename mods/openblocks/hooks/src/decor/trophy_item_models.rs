@@ -1,11 +1,3 @@
-//! Writes the model files of the trophy items: an item cannot draw a baked mob, so the same draw as
-//! the block's is recorded and written down. After a change of a pose or a new version of the game:
-//!
-//! `make hooks-cargo MOD=openblocks CMD="test write_the_item_models -- --ignored"`
-//!
-//! with `ENTITY_MODELS` the path of `entity-models.json` in the game's prepared resources and
-//! `ITEM_MODELS` that of `content/assets/openblocks/models/item/trophy` in the mod.
-
 use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::path::Path;
@@ -16,7 +8,6 @@ use super::*;
 
 const PARENT: &str = "openblocks:item/trophy";
 
-/// Rows of a turn and a move.
 type Frame = [[f32; 4]; 3];
 
 const STILL: Frame = [
@@ -29,7 +20,6 @@ fn apply(frame: &Frame, [x, y, z]: [f32; 3]) -> [f32; 3] {
     frame.map(|[a, b, c, d]| a * x + b * y + c * z + d)
 }
 
-/// `inner` first, then `outer`.
 fn chain(outer: &Frame, inner: &Frame) -> Frame {
     std::array::from_fn(|row| {
         std::array::from_fn(|column| {
@@ -74,7 +64,6 @@ struct Quad {
     uvs: [[f32; 2]; 4],
 }
 
-/// A drawing that is kept instead of shown.
 struct Record {
     frames: Vec<Frame>,
     quads: Vec<Quad>,
@@ -119,7 +108,6 @@ impl Record {
         self.turn(sized([part.x_scale, part.y_scale, part.z_scale]));
         for polygon in &part.polygons {
             let mut corners = polygon.vertices;
-            // Counterclockwise as seen from the side it faces, also of a mirrored box.
             let [a, b, c] = [0, 1, 2].map(|i| corners[i].pos);
             let side = |from: [f32; 3], to: [f32; 3]| [0, 1, 2].map(|i| to[i] - from[i]);
             let ([x, y, z], [u, v, w]) = (side(a, b), side(b, c));
@@ -162,7 +150,6 @@ impl BlockEntityDrawContext for Record {
         self.unlit = on;
     }
 
-    /// An item does not glow, and its eyes are on the skin below them too.
     fn model_part(&mut self, part: &ModelPart, sprite: &str, _: u32) -> bool {
         if !self.unlit {
             self.part(part, sprite);
@@ -216,7 +203,6 @@ impl Source for Files {
     fn block(&self, draw: &mut dyn BlockEntityDrawContext, id: &str) {
         let whole = [0.0, 0.0, 1.0, 1.0];
         if id == "minecraft:red_mushroom" {
-            // `block/cross`: seen from both sides.
             let (low, high) = (0.5 - 0.45, 0.5 + 0.45);
             for (from, to) in [
                 ([low, low], [high, high]),
@@ -245,7 +231,6 @@ impl Source for Files {
     }
 }
 
-/// The places and the texture's places are each written once.
 fn obj(quads: &[Quad]) -> String {
     fn index(known: &mut Vec<String>, line: String) -> usize {
         let at = known.iter().position(|one| *one == line);
@@ -287,7 +272,6 @@ fn save(name: &str, text: &str) {
     std::fs::write(Path::new(&folder).join(name), text).unwrap();
 }
 
-/// Writes a model and answers the sprites on it.
 fn save_model(name: &str, quads: &[Quad], render_type: &str) -> Vec<String> {
     save(&format!("{name}.obj"), &obj(quads));
     let model = json!({

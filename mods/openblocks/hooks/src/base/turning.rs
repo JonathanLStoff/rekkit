@@ -1,5 +1,3 @@
-//! Our blocks in a structure that is placed turned or mirrored (`ox::base::turning`).
-
 use mod_api::*;
 use ox::base::turning::{BLOCKS, Change, turned};
 

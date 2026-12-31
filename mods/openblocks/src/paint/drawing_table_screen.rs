@@ -1,5 +1,3 @@
-//! The drawing table's screen (`GuiDrawingTable`, `ContainerDrawingTable`).
-
 use super::buttons::Button;
 use super::layers::Stencil;
 
@@ -10,18 +8,14 @@ pub const INVENTORY: [f32; 2] = [8.0, 90.0];
 pub const BACK: Button = Button::around_icon(47.0, 32.0);
 pub const NEXT: Button = Button::around_icon(108.0, 32.0);
 pub const DRAW: Button = Button([68.0, 57.0, 40.0, 13.0]);
-/// The arrow to the left on the sheet; the one to the right is the same, mirrored.
 pub const ARROW: [f32; 4] = [0.0, 82.0, 16.0, 16.0];
 
-/// What a press does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Press {
-    /// Another pattern is chosen, which only the screen knows.
     Choose(Stencil),
     Draw,
 }
 
-/// A press at `at` while `chosen` is the pattern; None beside the buttons.
 pub fn press(at: [f32; 2], chosen: Stencil) -> Option<Press> {
     if BACK.holds(at) {
         Some(Press::Choose(step(chosen, Stencil::ALL.len() - 1)))
@@ -32,7 +26,6 @@ pub fn press(at: [f32; 2], chosen: Stencil) -> Option<Press> {
     }
 }
 
-/// `by` patterns further, round the end.
 fn step(from: Stencil, by: usize) -> Stencil {
     Stencil::ALL[(from as usize + by) % Stencil::ALL.len()]
 }

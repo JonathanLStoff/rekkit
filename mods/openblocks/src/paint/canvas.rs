@@ -1,7 +1,3 @@
-//! What a canvas is made of (`TileEntityCanvas`): the block it covers, a colour for each side and
-//! the layers painted over it. Drops and blocks are the caller's to make: every change says what
-//! falls off.
-
 use rekkit_core::side::Direction;
 
 use super::covered;
@@ -11,7 +7,6 @@ pub const CANVAS: &str = "openblocks:canvas";
 pub const GLASS: &str = "openblocks:canvasglass";
 const AIR: &str = "minecraft:air";
 
-/// Where each side's layers are saved, in the order of the sides.
 pub const SIDES: [&str; 6] = [
     "stencilsDown",
     "stencilsUp",
@@ -25,7 +20,6 @@ pub fn is_canvas(block: &str) -> bool {
     block == CANVAS || block == GLASS
 }
 
-/// The canvas a brush or a stencil makes of `block`; None for one that cannot be painted.
 pub fn canvas_for(block: &str) -> Option<&'static str> {
     covered::is_paintable(block).then(|| {
         if covered::is_glass(block) {
@@ -36,7 +30,6 @@ pub fn canvas_for(block: &str) -> Option<&'static str> {
     })
 }
 
-/// Which sides a brush or a squeegee means: all of them for one who sneaks.
 pub fn meant(side: Direction, sneaks: bool) -> Vec<Direction> {
     if sneaks {
         Direction::ALL.to_vec()
@@ -59,18 +52,14 @@ impl Default for Canvas {
     }
 }
 
-/// What a click with no tool did to a canvas.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Click {
-    /// Nothing lies on the side: the click goes on.
     Passed,
     Turned,
-    /// This stencil came off and drops.
     Removed(Stencil),
 }
 
 impl Canvas {
-    /// One read from its saved data.
     pub fn load(covers: Option<&str>, meta: i32, colours: [u32; 6], sides: [Layers; 6]) -> Self {
         Self {
             covers: covers
@@ -82,17 +71,14 @@ impl Canvas {
         }
     }
 
-    /// `setPaintedBlockBlock`: a new one over `block`.
     pub fn over(block: &str, meta: i32) -> Self {
         Self::load(Some(block), meta, [WHITE; 6], Default::default())
     }
 
-    /// The block it covers.
     pub fn covers(&self) -> Option<&str> {
         self.covers.as_deref()
     }
 
-    /// The covered block as the original saves it: air for none.
     pub fn saved_block(&self) -> &str {
         self.covers().unwrap_or(AIR)
     }
@@ -113,13 +99,10 @@ impl Canvas {
         &self.sides[side as usize]
     }
 
-    /// The sprite the covered block has on `side`.
     pub fn face(&self, side: Direction) -> Option<&'static str> {
         covered::face(self.covers()?, self.meta, side)
     }
 
-    /// `applyPaint`. True if it changed anything: a side that has the colour already, or no room for
-    /// another layer, does not count.
     pub fn paint(&mut self, colour: u32, sides: &[Direction]) -> bool {
         let mut changed = false;
         for &side in sides {
@@ -135,8 +118,6 @@ impl Canvas {
         changed
     }
 
-    /// `removePaint`: the stencils that lay there and drop. Only the top one of a side does, as in
-    /// the original: those below are paint by now.
     pub fn clean(&mut self, sides: &[Direction]) -> Vec<(Direction, Stencil)> {
         let mut dropped = Vec::new();
         for &side in sides {
@@ -148,18 +129,15 @@ impl Canvas {
         dropped
     }
 
-    /// The block to put back, and its number, once nothing is painted any more.
     pub fn uncovered(&self) -> Option<(&str, i32)> {
         let clean = self.sides.iter().all(Layers::is_empty) && self.colours == [WHITE; 6];
         clean.then_some((self.covers()?, self.meta))
     }
 
-    /// `useStencil`.
     pub fn lay(&mut self, side: Direction, stencil: Stencil) -> Laid {
         self.sides[side as usize].lay(stencil)
     }
 
-    /// `onBlockActivated`, with nothing in the hand that is used on a canvas.
     pub fn click(&mut self, side: Direction, sneaks: bool) -> Click {
         let layers = &mut self.sides[side as usize];
         if sneaks {
@@ -171,7 +149,6 @@ impl Canvas {
         }
     }
 
-    /// `addDrops`: what drops however it is removed.
     pub fn stencils(&self) -> impl Iterator<Item = Stencil> + '_ {
         self.sides.iter().filter_map(Layers::cover)
     }
@@ -213,7 +190,6 @@ mod tests {
         canvas.paint(RED, &[Up]);
         assert_eq!(canvas.click(Up, true), Click::Removed(Stencil::Heart));
         assert_eq!(canvas.layers(Up).len(), 1);
-        // The colour below is white already, but the heart goes.
         assert!(canvas.paint(WHITE, &[Up]));
         assert!(canvas.layers(Up).is_empty());
     }
@@ -235,7 +211,7 @@ mod tests {
         canvas.paint(RED, &[South]);
         canvas.lay(North, Stencil::Border);
         canvas.paint(RED, &[North]);
-        assert_eq!(canvas.clean(&[South]), []);
+        assert!(canvas.clean(&[South]).is_empty());
         assert_eq!(canvas.uncovered(), None);
         assert_eq!(canvas.clean(&Direction::ALL), [(North, Stencil::Border)]);
         assert_eq!(canvas.uncovered(), Some(("minecraft:oak_log", 4)));

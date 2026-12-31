@@ -1,8 +1,3 @@
-//! The number that tells the kinds of one item apart, which the original kept in the item's damage:
-//! an elevator's or a flag's colour, a stencil's pattern, a height map's number. It is the first
-//! float of the item's `custom_model_data` (groups.md, decision 19).
-
-/// The kind the floats give. None at all, or a first one that is no number from 0 up, is kind 0.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -15,7 +10,6 @@ pub fn read(floats: &[f32]) -> u32 {
     }
 }
 
-/// The float of a kind. Exact up to 16,777,216.
 #[expect(
     clippy::cast_precision_loss,
     reason = "no item has as many kinds as a float counts exactly"

@@ -1,7 +1,3 @@
-//! The scaffolding (`BlockScaffolding`): it decays by itself.
-
-/// Whether a tick takes a scaffolding down: one in `rate`, every one from a rate of 0 on. `roll`
-/// draws a number from 0 to below the one it is given, and only when chance has a say.
 pub fn decays(rate: i32, roll: impl FnOnce(i32) -> i32) -> bool {
     rate <= 0 || roll(rate) == 0
 }

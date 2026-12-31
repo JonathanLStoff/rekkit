@@ -1,6 +1,3 @@
-//! The luggage as an item (`ItemLuggage`): a use puts the mob down, a sneak click on the mob makes
-//! the item again. Contents, name and everything else on the stack go both ways.
-
 use mod_api::*;
 
 use super::mob::{Contents, KIND, edit, read};
@@ -8,7 +5,6 @@ use super::mob::{Contents, KIND, edit, read};
 pub const LUGGAGE: &str = "openblocks:luggage";
 const DATA: &str = "minecraft:custom_data";
 const NAME: &str = "minecraft:custom_name";
-/// How far ahead of the player it stands.
 const AHEAD: f64 = 2.0;
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -24,7 +20,6 @@ impl ItemPart for Luggage {
         if let HostSide::Server(host) = host {
             put_down(host, event.player, event.hand);
         }
-        // The original's click moves no hand.
         Some(InteractionResult::Consume)
     }
 }
@@ -50,7 +45,6 @@ fn put_down(host: &mut dyn ServerHost, uuid: u128, hand: Hand) -> Option<()> {
     if let Some(name) = name {
         data.insert("CustomName".into(), name);
     }
-    // Both or neither: the mob stands there, and the stack is one less.
     let done = host.transaction(|host, tx| {
         if !creative && place.extract(host, tx, &resource, 1) != 1 {
             return Err("the stack is gone");
@@ -71,12 +65,10 @@ fn put_down(host: &mut dyn ServerHost, uuid: u128, hand: Hand) -> Option<()> {
     None
 }
 
-/// A UUID as the game saves one.
 pub fn ints(uuid: u128) -> [i32; 4] {
     [96, 64, 32, 0].map(|shift| (uuid >> shift) as u32 as i32)
 }
 
-/// What a stack carries, and its own name.
 pub fn unpack(stack: &ItemStack) -> (Contents, Option<Tag>) {
     let mut rest = stack
         .components()
@@ -90,12 +82,10 @@ pub fn unpack(stack: &ItemStack) -> (Contents, Option<Tag>) {
     (Contents::from_stack(data, rest), name)
 }
 
-/// How many slots a stack's luggage has more than the normal one's: any makes it look special.
 pub fn is_special(stack: &ItemStack) -> bool {
     unpack(stack).0.special
 }
 
-/// The luggage `mob` as an item, which always carries data, as in the original.
 pub fn pack(host: &mut dyn ServerHost, mob: EntityRef) -> Option<ItemStack> {
     let contents = read(host, mob)?;
     let name = mob.nbt(host)?.remove(&"CustomName".into());

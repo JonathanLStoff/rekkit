@@ -1,9 +1,5 @@
-//! The key that starts an elevator, and the ride (`PlayerMovementManager`, `ElevatorActionEvent`,
-//! `ElevatorActionHandler#activate`).
-
 use super::elevator_search::Way;
 
-/// The keys as they were in the tick before.
 #[derive(Debug, Default)]
 pub struct Keys {
     jump: bool,
@@ -11,7 +7,6 @@ pub struct Keys {
 }
 
 impl Keys {
-    /// The ways a tick's keys ask for: only a key that was up before counts.
     pub fn pressed(&mut self, jump: bool, sneak: bool) -> impl Iterator<Item = Way> + use<> {
         let up = (jump && !self.jump).then_some(Way::Up);
         let down = (sneak && !self.sneak).then_some(Way::Down);
@@ -20,7 +15,6 @@ impl Keys {
     }
 }
 
-/// What the client sends: the way, and nothing else. The server knows where the player stands.
 pub fn write(way: Way) -> Vec<u8> {
     vec![match way {
         Way::Up => 0,
@@ -36,13 +30,11 @@ pub fn read(bytes: &[u8]) -> Option<Way> {
     }
 }
 
-/// The cell under a player's feet.
 pub fn under(feet: [f64; 3]) -> [i32; 3] {
     let [x, y, z] = feet.map(|v| v.floor() as i32);
     [x, y.saturating_sub(1), z]
 }
 
-/// Where a player lands who rides from the elevator at `from` to the one `y` high.
 pub fn lands(feet: [f64; 3], from: [i32; 3], y: i32, centred: bool) -> [f64; 3] {
     let y = f64::from(y) + 1.1;
     if centred {
@@ -52,13 +44,11 @@ pub fn lands(feet: [f64; 3], from: [i32; 3], y: i32, centred: bool) -> [f64; 3] 
     }
 }
 
-/// The points a player has in all, at `level` with the bar filled to `progress`.
 pub fn points(level: i32, progress: f32) -> i32 {
     let bar = points_at(level.saturating_add(1)).saturating_sub(points_at(level));
     points_at(level).saturating_add((progress * bar as f32).round() as i32)
 }
 
-/// The level and the points into it that `points` make.
 pub fn level_of(points: i32) -> (i32, i32) {
     let points = points.max(0);
     let (mut low, mut high) = (0, 30_000);
@@ -73,7 +63,6 @@ pub fn level_of(points: i32) -> (i32, i32) {
     (low, points - points_at(low))
 }
 
-/// The points of all levels below `level`, by today's game.
 fn points_at(level: i32) -> i32 {
     let level = i64::from(level.max(0));
     let points = match level {
@@ -92,11 +81,11 @@ mod tests {
     fn a_key_counts_once_until_it_is_let_go() {
         let mut keys = Keys::default();
         let mut press = |jump, sneak| keys.pressed(jump, sneak).collect::<Vec<_>>();
-        assert_eq!(press(false, false), []);
+        assert!(press(false, false).is_empty());
         assert_eq!(press(true, false), [Way::Up]);
-        assert_eq!(press(true, false), []);
+        assert!(press(true, false).is_empty());
         assert_eq!(press(true, true), [Way::Down]);
-        assert_eq!(press(false, false), []);
+        assert!(press(false, false).is_empty());
         assert_eq!(press(true, true), [Way::Up, Way::Down]);
     }
 

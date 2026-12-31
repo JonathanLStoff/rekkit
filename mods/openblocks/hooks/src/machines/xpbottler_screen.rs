@@ -1,5 +1,3 @@
-//! The XP bottler's screen.
-
 use mod_api::*;
 use ox::machines::xpbottler::{WORK, sprites};
 use ox::machines::xpbottler_gui::{GAUGE, INVENTORY, PROGRESS, SIZE, SLOTS, TABS};

@@ -1,13 +1,6 @@
-//! The game rule `openblocks:spawn_graves`: whether a dead player gets a grave.
-//!
-//! The original sets it to true in each world that does not have it. A declared rule does the same:
-//! it is true until someone changes it, and the world keeps the change.
-
 use mod_api::*;
 
-/// The rule's name without the mod's, as it is declared.
 const NAME: &str = "spawn_graves";
-/// The heading of the game rules screen it stands under.
 const CATEGORY: &str = "minecraft:player";
 const DEFAULT: bool = true;
 
@@ -19,7 +12,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     }
 }
 
-/// Whether graves are to be made; the grave group asks this at each death.
 pub fn spawn_graves(host: &dyn ServerHost) -> bool {
     value(host.game_rule(SPAWN_GRAVES))
 }
@@ -38,7 +30,6 @@ mod tests {
     use mod_api::testing::with_mods;
     use std::sync::Mutex;
 
-    /// The mod's own registration, keeping what the engine answered to it.
     struct Declares;
 
     static ANSWERS: Mutex<Vec<bool>> = Mutex::new(Vec::new());
@@ -47,7 +38,6 @@ mod tests {
     impl Hooks for Declares {
         fn register(&self, r: &mut dyn Registrar, ctx: &RegistrationContext) {
             register(r, ctx);
-            // A second declaration is refused only when the first one stands under this very name.
             let again = r.game_rule_bool(NAME, CATEGORY, DEFAULT);
             let mut answers = ANSWERS.lock().unwrap();
             answers.push(again == Err(GameRuleError::Duplicate));

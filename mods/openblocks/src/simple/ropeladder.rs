@@ -1,12 +1,5 @@
-//! The rope ladder (`BlockRopeLadder`): where it goes, how far its column hangs, whom it stops.
-//!
-//! Its `facing` is the side it was placed on, which looks away from the block behind it. The rope
-//! hangs on the plane of that block.
-
-/// How thick the rope is for what walks into it, in blocks.
 const THICKNESS: f64 = 1.0 / 16.0;
 
-/// The facing of a rope ladder placed on `face` of a block; the top and the bottom take none.
 pub fn placed(face: &str) -> Option<&'static str> {
     opposite(face).and_then(opposite)
 }
@@ -21,9 +14,6 @@ pub fn opposite(side: &str) -> Option<&'static str> {
     })
 }
 
-/// The cells below a rope ladder just placed at height `y` that get one too, from a stack of
-/// `count` with the placed one still in it, as long as the cells are free. They end one above the
-/// lowest cell of the world.
 pub fn column(y: i32, lowest: i32, count: u32, infinite: bool) -> impl Iterator<Item = i32> {
     let most = if infinite {
         usize::MAX
@@ -33,29 +23,24 @@ pub fn column(y: i32, lowest: i32, count: u32, infinite: bool) -> impl Iterator<
     (lowest.saturating_add(1)..y).rev().take(most)
 }
 
-/// Whether a rope ladder at height `y` goes with the one above it.
 pub fn goes_along(y: i32, lowest: i32) -> bool {
     y > lowest
 }
 
-/// Whether a change beside it takes a rope ladder down.
 pub fn falls(air_behind: bool, rope_above: bool) -> bool {
     air_behind && !rope_above
 }
 
-/// How many items one gives when it is broken.
 pub fn drops(infinite: bool) -> i32 {
     i32::from(!infinite)
 }
 
-/// Whether the rope stops someone who looks along `yaw`: only who looks at the block behind it.
 pub fn stops(facing: &str, yaw: f32) -> bool {
     let quarter = (f64::from(yaw) / 90.0 + 0.5).floor().rem_euclid(4.0);
     let looks = ["south", "west", "north", "east"][quarter as usize % 4];
     opposite(facing) == Some(looks)
 }
 
-/// What of the rope in the cell `at` stops anyone, lowest corner first.
 pub fn slab(facing: &str, at: [i32; 3]) -> [f64; 6] {
     let [x, y, z] = at.map(f64::from);
     let mut slab = [x, y, z, x + 1.0, y + 1.0, z + 1.0];

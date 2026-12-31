@@ -1,6 +1,3 @@
-//! Glasses made of paper and a pencil or crayon (`CrayonGlassesRecipe` and the pencil's recipe).
-
-/// What one filled cell of the grid holds.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Cell {
     Pencil,
@@ -15,9 +12,6 @@ pub enum Glasses {
     Crayon(i32),
 }
 
-/// The glasses the filled cells make: one paper and one thing to draw with, which has at least a use
-/// left if it is a crayon. The original's crayon recipe takes a pencil too, but the pencil glasses stand
-/// before it and take every pencil.
 pub fn glasses(cells: impl IntoIterator<Item = Cell>) -> Option<Glasses> {
     let (mut paper, mut made) = (false, None);
     for cell in cells {

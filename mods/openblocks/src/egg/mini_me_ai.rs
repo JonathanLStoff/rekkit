@@ -1,39 +1,26 @@
-//! What a mini me does of its own (`EntityAIPickupPlayer`, `EntityAIBreakBlock`): it goes to its
-//! owner and lifts them, and it breaks flowers and torches.
-
 pub const SPEED: f64 = 1.0;
-/// The game asked a mob's tasks to start every third tick.
 const TASKS: i32 = 3;
-/// The break is tried at every fourth tick of the world.
 const TRIES_AT: i64 = 4;
 pub const TRIES: usize = 20;
-/// How far from its own box it finds its owner.
 const SIGHT: f64 = 10.0;
-/// Nearer than this it lifts, or breaks.
 const REACH: f64 = 1.0;
-/// Ticks it may take from the end of its path to what it wants: the game's path ends in the block
-/// before; the original's went on to the very block.
 pub const LAST_STEPS: i32 = 40;
 
 const TORCHES: [&str; 2] = ["minecraft:torch", "minecraft:wall_torch"];
-/// The original's `BlockFlower`: every flower one block high.
 pub const FLOWERS: &str = "minecraft:small_flowers";
 
 pub fn may_start(age: i32) -> bool {
     age % TASKS == 0
 }
 
-/// Whether it looks for a block in this tick of the world.
 pub fn may_look(time: i64, id: u32) -> bool {
     (time + i64::from(id % 10)).rem_euclid(TRIES_AT) == 0
 }
 
-/// Whether it breaks such a block.
 pub fn breaks(id: &str, is_flower: bool) -> bool {
     is_flower || TORCHES.contains(&id)
 }
 
-/// A cell around it. `roll` gives a number from 0 to below its argument.
 pub fn cell(at: [f64; 3], mut roll: impl FnMut(i32) -> i32) -> [i32; 3] {
     let [x, y, z] = at.map(|c| c.floor() as i32);
     [x + roll(16) - 8, y + roll(3) - 1, z + roll(16) - 8]
@@ -41,7 +28,6 @@ pub fn cell(at: [f64; 3], mut roll: impl FnMut(i32) -> i32) -> [i32; 3] {
 
 type Bounds = [[f64; 3]; 2];
 
-/// Whether a player's box is near enough to its own to be found.
 pub fn sees(own: Bounds, player: Bounds) -> bool {
     (0..3).all(|i| player[1][i] > own[0][i] - SIGHT && player[0][i] < own[1][i] + SIGHT)
 }
@@ -54,12 +40,10 @@ pub fn reaches(from: [f64; 3], to: [f64; 3]) -> bool {
     distance_squared(from, to) < REACH * REACH
 }
 
-/// Whether what it wants is so close to its path's end that it walks straight on.
 pub fn walks_on(from: [f64; 3], to: [f64; 3]) -> bool {
     distance_squared(from, to) <= 2.5 * 2.5
 }
 
-/// Where a cell's block is reached, and where the way to it leads.
 pub fn block_middle(cell: [i32; 3]) -> [f64; 3] {
     cell.map(|c| f64::from(c) + 0.5)
 }

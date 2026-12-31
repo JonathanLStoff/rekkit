@@ -1,6 +1,3 @@
-//! What the sprinkler does each tick (`TileEntitySprinkler`), and what the water it counts as does
-//! to the blocks around it: the original's block is made of the material water.
-
 use super::sprinkler_rates::due;
 use crate::xp::tank_fluid::FluidTank;
 use crate::xp::xpjuice;
@@ -8,39 +5,30 @@ use crate::xp::xpjuice;
 pub const SLOTS: usize = 9;
 pub const WATER: &str = "minecraft:water";
 pub const LAVA: &str = "minecraft:lava";
-/// Water in a farmland's own layer or the one above wets it, so many blocks away.
 const WETS: i32 = 4;
 
-/// What the tank takes. The first one in keeps the other out.
 pub fn takes(fluid: &str) -> bool {
     fluid == WATER || fluid == xpjuice::ID
 }
 
-/// What its tank holds, by the setting `sprinkler.internalTankCapacity`.
 pub fn capacity(setting: i32) -> u32 {
     u32::try_from(setting).unwrap_or(0)
 }
 
-/// The settings a tick goes by.
 #[derive(Clone, Copy, Debug)]
 pub struct Rates {
     pub bonemeal: i32,
     pub water: i32,
 }
 
-/// What a sprinkler remembers beside its slots and its tank.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Work {
     pub ticks: i32,
-    /// It had water when it last took some.
     pub enabled: bool,
-    /// It had bone meal when it last took some, so it feeds more often.
     pub boosted: bool,
 }
 
 impl Work {
-    /// One tick, after the tank was filled. `bonemeal` takes one from the slots, if there is any.
-    /// True when the clients have to be told.
     pub fn tick(
         &mut self,
         rates: Rates,
@@ -60,7 +48,6 @@ impl Work {
     }
 }
 
-/// The box of farmland a sprinkler wets, its high corner left out.
 pub fn wets([x, y, z]: [i32; 3]) -> [[i32; 3]; 2] {
     [
         [x - WETS, y - 1, z - WETS],
@@ -68,7 +55,6 @@ pub fn wets([x, y, z]: [i32; 3]) -> [[i32; 3]; 2] {
     ]
 }
 
-/// What lava beside a sprinkler becomes, by its `level`: 0 is a source, 8 and more falls.
 pub fn hardened(level: u8) -> Option<&'static str> {
     match level {
         0 => Some("minecraft:obsidian"),
@@ -87,7 +73,6 @@ mod tests {
         water: 20,
     };
 
-    /// Runs `ticks` ticks with no supply; what is left, and the bone meal taken.
     fn run(work: &mut Work, tank: &mut FluidTank, rates: Rates, ticks: u32, meals: &mut u32) {
         for _ in 0..ticks {
             work.tick(rates, tank, || {

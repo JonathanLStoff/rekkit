@@ -1,6 +1,3 @@
-//! The fan in the world. The server pushes what is not a player; each client pushes its own player,
-//! for a player's movement is their client's.
-
 use mod_api::*;
 use ox::base::config::settings;
 use ox::transport::fan::{Fan, power};
@@ -15,8 +12,6 @@ pub const FAN: &str = "openblocks:fan";
 const ANGLE: &str = "angle";
 const POWER: &str = "power";
 
-/// The original's player on a client is placed by the eyes, not by the feet, so the cone meets them
-/// there.
 const EYES: f64 = 1.62;
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -30,7 +25,6 @@ struct FanPart;
 
 #[mod_api::horizon_part]
 impl BlockPart for FanPart {
-    /// Only on top of a solid block, clicked from above. It stays when that block goes.
     fn state_for_placement(
         &self,
         level: &dyn LevelHost,
@@ -97,7 +91,6 @@ impl BlockEntityPart for FanPart {
         };
         let pos = event.pos;
         let mut fan = read(&event.entity.nbt);
-        // Read every tick, not only when a neighbour changes: a changed setting shows at once.
         let by_redstone = settings().fan.is_redstone_activated;
         let signal = if by_redstone {
             game.native_neighbor_signal(pos)
@@ -149,7 +142,6 @@ fn wind(pos: [i32; 3], fan: Fan) -> Option<Wind> {
     Wind::of(pos, fan, settings.fan.fan_force, settings.fan.fan_range)
 }
 
-/// Pushes every entity in the wind but the players.
 fn blow(game: &mut Game, pos: [i32; 3], fan: Fan) {
     let Some(wind) = wind(pos, fan) else {
         return;

@@ -1,6 +1,3 @@
-//! The pranks with names and looks: a silly history for a worn or held item, which its tooltip
-//! tells, a hero's name for a mob, and another wool for a sheep.
-
 use mod_api::*;
 use ox::base::config::settings;
 use ox::enchant::pranks::items::ARMOUR;
@@ -67,7 +64,6 @@ fn kind_of(host: &dyn Host, item: ItemKey) -> &'static str {
     kind(&id, in_tag, host.item_block(item).is_some())
 }
 
-/// The last lines of the tooltip.
 pub fn item_tooltip(host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>) {
     let Some(Tag::List(told)) =
         custom_data(event.stack).and_then(|data| data.get(&SILLY_LORE.into()).cloned())
@@ -99,7 +95,6 @@ pub fn item_tooltip(host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>) {
     }
 }
 
-/// The first one without a name, in any order.
 fn living_rename(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
     rename_one(host, player).is_some()
 }
@@ -139,7 +134,6 @@ fn dye(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     };
     let new = dyed(colour, below(host, level, DYES as usize)? as i32);
     if new == colour {
-        // The game would say that nothing was changed; the prank is played all the same.
         return Some(());
     }
     let mut change = Compound::default();

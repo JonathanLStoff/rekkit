@@ -1,26 +1,17 @@
-//! What the machines' screens share: the tabs at the right edge with a side selector in each
-//! (`GuiComponentTabWrapper`, `GuiComponentTab`, `GuiConfigurableSlots`), the tank's gauge and the
-//! progress arrow. Places on a tab count from its top left, those of a screen from the screen's.
-
 use super::sides::Direction;
 use super::trackball::Trackball;
 
-/// `StandardPalette`: what the sheet's grey is multiplied with.
 pub const BLUE: u32 = 0x87_84C8;
 pub const LIGHT_BLUE: u32 = 0x84_C7C8;
 pub const GREEN: u32 = 0x84_C892;
 pub const YELLOW: u32 = 0xC7_C884;
 
-/// The set of sides a tab is for, how it looks, and its automatic flag if it has one.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Tab {
     pub colour: u32,
-    /// The item on it, and whether it shines as an enchanted one.
     pub icon: &'static str,
     pub shines: bool,
-    /// The lang key of its text.
     pub label: &'static str,
-    /// The number of its flag among the machine's; the vacuum hopper's tabs have none.
     pub flag: Option<usize>,
 }
 
@@ -35,7 +26,6 @@ impl Tab {
         }
     }
 
-    /// With the box that switches the machine's flag `number`.
     pub const fn with_flag(self, number: usize) -> Self {
         Self {
             flag: Some(number),
@@ -50,7 +40,6 @@ impl Tab {
         }
     }
 
-    /// A tab without a box has its text above the cube.
     pub fn label_at(&self) -> [f32; 2] {
         match self.flag {
             Some(_) => [22.0, 82.0],
@@ -61,34 +50,25 @@ impl Tab {
 
 pub const FOLDED: f32 = 24.0;
 pub const OPEN: f32 = 100.0;
-/// How far a tab reaches into the screen, and the first one's top.
 const INTO: f32 = 5.0;
 const TOP: f32 = 4.0;
 pub const ICON: [f32; 2] = [3.0, 3.0];
-/// The square the cube turns in.
 pub const CUBE: [f32; 4] = [15.0, 15.0, 70.0, 70.0];
 const CUBE_MIDDLE: [f32; 2] = [50.0, 50.0];
-/// The ball the mouse turns lies beside the cube: `GuiComponentSideSelector#render` takes the
-/// cube's whole size from the mouse in the tab, not where the cube is and half of that.
 const BALL_MIDDLE: [f32; 2] = [70.0, 70.0];
 pub const CHECKBOX: [f32; 4] = [10.0, 82.0, 8.0, 8.0];
-/// On the sheet: the box empty and ticked.
 pub const CHECKBOX_SHEET: [[f32; 2]; 2] = [[0.0, 62.0], [16.0, 62.0]];
 
-/// What a tank's gauge is on a screen, and its border's colour.
 pub const GAUGE_SIZE: [f32; 2] = [17.0, 37.0];
 pub const GAUGE_BORDER: u32 = 0xC6_C6C6;
 
-/// Where the fluid stands in the gauge at `at`; None when it is empty.
 pub fn gauge_fluid([x, y]: [f32; 2], amount: u32, capacity: u32) -> Option<[f32; 4]> {
     let [w, h] = GAUGE_SIZE;
     let full = (f64::from(amount) / f64::from(capacity.max(1))).min(1.0) as f32;
     let high = (h - 3.0) * full;
-    // As in the original the fluid ends 3 above the foot, but is measured from the foot.
     (high > 3.0).then_some([x + 3.0, y + h - high, w - 6.0, high - 3.0])
 }
 
-/// The progress arrow, empty and full, on the sheet, and its size.
 pub const ARROW_SHEET: [[f32; 2]; 2] = [[0.0, 38.0], [0.0, 50.0]];
 pub const ARROW_SIZE: [f32; 2] = [29.0, 12.0];
 
@@ -97,17 +77,13 @@ pub fn arrow_width(progress: i32, most: i32) -> f32 {
     (share * ARROW_SIZE[0]).round().min(ARROW_SIZE[0])
 }
 
-/// What a press asks the machine for, sent as the number of a menu button.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Change {
-    /// Of the tab with this number.
     Side(usize, Direction),
     Flag(usize),
 }
 
-/// The button of a press that only the screen itself is about: the machine does nothing.
 pub const NOTHING: i32 = 0;
-/// A screen's own buttons (a slider) are numbered from here.
 pub const OWN_BUTTONS: i32 = 1000;
 const FOR_EACH: i32 = 8;
 
@@ -132,21 +108,17 @@ impl Change {
     }
 }
 
-/// The tabs of the screen that is open.
 #[derive(Clone, Debug)]
 pub struct Tabs {
     tabs: &'static [Tab],
-    /// The screen's width.
     width: f32,
     active: Option<usize>,
-    /// How wide and high each one is; they grow and shrink at once in both.
     sizes: Vec<f64>,
     balls: Vec<Trackball>,
     look: [f32; 2],
 }
 
 impl Tabs {
-    /// For a player who looks along `look`, yaw and pitch.
     pub fn new(tabs: &'static [Tab], width: f32, look: [f32; 2]) -> Self {
         Self {
             tabs,
@@ -158,7 +130,6 @@ impl Tabs {
         }
     }
 
-    /// One picture later.
     pub fn grow(&mut self) {
         for (i, size) in self.sizes.iter_mut().enumerate() {
             let goal = f64::from(if self.active == Some(i) { OPEN } else { FOLDED });
@@ -168,7 +139,6 @@ impl Tabs {
         }
     }
 
-    /// Each tab and where it is on the screen.
     pub fn places(&self) -> impl Iterator<Item = (&'static Tab, [f32; 4])> + '_ {
         let mut top = TOP;
         self.tabs.iter().zip(&self.sizes).map(move |(tab, size)| {
@@ -179,7 +149,6 @@ impl Tabs {
         })
     }
 
-    /// The tab that has unfolded: its number, its look, its corner and its cube.
     pub fn open(&self) -> Option<(usize, &'static Tab, [f32; 2], &Trackball)> {
         let i = self.active?;
         let (tab, [x, y, size, _]) = self.places().nth(i)?;
@@ -187,21 +156,17 @@ impl Tabs {
     }
 
     fn tab_at(&self, [x, y]: [f32; 2]) -> Option<usize> {
-        // Neighbours share a row; the lower one is drawn over it.
         let places: Vec<_> = self.places().collect();
         places.iter().rposition(|(_, [left, top, w, h])| {
             (*left..left + w).contains(&x) && (*top..top + h).contains(&y)
         })
     }
 
-    /// The side of the open tab's cube under the mouse.
     pub fn side_at(&self, at: [f32; 2]) -> Option<Direction> {
         let (_, _, corner, ball) = self.open()?;
         ball.side_at(from(corner, CUBE_MIDDLE, at))
     }
 
-    /// A press of a button: None where no tab is, else the number to send. Only the left one
-    /// chooses a side, the right one turns the cube.
     pub fn press(&mut self, at: [f32; 2], left: bool) -> Option<i32> {
         let i = self.tab_at(at)?;
         if self.active != Some(i) {
@@ -228,12 +193,10 @@ impl Tabs {
         Some(change.map_or(NOTHING, Change::button))
     }
 
-    /// Whether a press here is on a tab.
     pub fn covers(&self, at: [f32; 2]) -> bool {
         self.tab_at(at).is_some()
     }
 
-    /// The right button goes down: it turns the cube.
     pub fn grab(&mut self, at: [f32; 2]) {
         self.with_ball(at, Trackball::grab);
     }
@@ -242,7 +205,6 @@ impl Tabs {
         self.with_ball(at, Trackball::drag);
     }
 
-    /// The middle button: as the player sees the block again.
     pub fn turn_back(&mut self) {
         let [yaw, pitch] = self.look;
         self.with_ball([0.0; 2], |ball, _| *ball = Trackball::seen_by(yaw, pitch));
@@ -256,7 +218,6 @@ impl Tabs {
     }
 }
 
-/// `at` from a point of the tab whose corner is given.
 fn from(corner: [f32; 2], point: [f32; 2], at: [f32; 2]) -> [f64; 2] {
     std::array::from_fn(|i| f64::from(at[i] - corner[i] - point[i]))
 }
@@ -316,7 +277,6 @@ mod tests {
         assert_eq!(tabs.press([221.0, 54.0], false), Some(NOTHING));
         assert_eq!(tabs.press([171.0 + 14.0, 4.0 + 86.0], true), Some(7));
         assert_eq!(tabs.press([171.0 + 90.0, 4.0 + 95.0], true), Some(NOTHING));
-        // The second tab has no box.
         let mut tabs = unfolded([180.0, 40.0]);
         assert_eq!(tabs.press([171.0 + 14.0, 27.0 + 86.0], true), Some(NOTHING));
         assert_eq!(

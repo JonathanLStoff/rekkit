@@ -1,9 +1,3 @@
-//! Ends a click at the block that took it.
-//!
-//! What a block does is the server's to decide, and the engine tells the client nothing of it: the
-//! client would go on and use the off hand too, so that a torch in it is placed at every machine
-//! that is opened.
-
 use mod_api::*;
 use ox::base::click::{Takes, takes};
 use ox::base::config::settings;
@@ -24,7 +18,6 @@ pub fn use_item_on_block(host: &HostSide, event: &mut UseItemOnBlockEvent<'_>) -
     let HostSide::Client(host) = host else {
         return Flow::Continue;
     };
-    // An off hand's click comes only when the main hand did nothing.
     if event.phase != UsePhase::Block || event.click.hand != Hand::Main {
         return Flow::Continue;
     }
@@ -35,7 +28,6 @@ pub fn use_item_on_block(host: &HostSide, event: &mut UseItemOnBlockEvent<'_>) -
     Flow::Cancel
 }
 
-/// Whether the server will find something to do, by what the client knows.
 fn is_taken(host: &dyn ClientHost, click: &BlockClick<'_>) -> Option<bool> {
     let level = host.client_session().client_level()?;
     let how = takes(&level.block(host, click.pos)?.id(host))?;

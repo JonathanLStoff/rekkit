@@ -1,5 +1,3 @@
-//! Group `machines` (OpenBlocks groups.md, Wave 2 row `machines`).
-
 pub mod anvil;
 pub mod autoanvil;
 pub mod autoanvil_gui;

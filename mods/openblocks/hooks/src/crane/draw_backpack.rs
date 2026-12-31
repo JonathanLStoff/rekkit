@@ -1,7 +1,3 @@
-//! The crane on the back of whoever wears it, and its arm over one's own eyes.
-//!
-//! The game does not ask a worn item for a model of its own, so it is a layer over its wearer.
-
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
@@ -12,7 +8,6 @@ use ox::crane::draw_backpack::{
 use rekkit_hooks::model_box::{ModelBox, Quad};
 
 const PLAYER: &str = "minecraft:player";
-/// Those besides players that wear what they are given or find.
 pub const OTHERS: [&str; 12] = [
     "minecraft:armor_stand",
     "minecraft:zombie",
@@ -27,10 +22,8 @@ pub const OTHERS: [&str; 12] = [
     "minecraft:piglin",
     "minecraft:piglin_brute",
 ];
-/// On the picture of one who wears it: 1, or 2 for an enchanted one.
 const WORN: &str = "openblocks:crane";
 const PIPELINE: &str = "openblocks:crane_arm";
-/// Solid where the picture is, and nothing where it is clear.
 const SHADER: &str = "openblocks:hang_glider";
 const WHITE: u32 = 0xFFFF_FFFF;
 
@@ -40,14 +33,11 @@ fn loaded() -> MutexGuard<'static, Option<RenderPipelineRef>> {
     LOADED.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// The crane this window sees on `body`.
 fn worn(host: &dyn ClientHost, body: EntityRef) -> Option<ItemStack> {
     let equipment = host.client_living_snapshot(body)?.equipment?;
     let chest = equipment[EquipmentSlot::Chest as usize].as_ref()?;
     (chest.item().id(host) == ITEM).then(|| chest.clone())
 }
-
-// ---- on a back -------------------------------------------------------------
 
 pub fn register_entity_render_state_modifiers(
     event: &mut RegisterEntityRenderStateModifiersEvent<'_>,
@@ -58,7 +48,6 @@ pub fn register_entity_render_state_modifiers(
     }
 }
 
-/// Tells the layer who wears a crane: a layer sees nothing of the world.
 struct Told;
 
 impl EntityRenderStateModifier for Told {
@@ -134,8 +123,6 @@ impl EntityRenderLayer for Crane {
         let is_drawn = put(draw, back.into_iter().chain(quads(TOWER)));
         draw.pop();
 
-        // The arm is on no part: it stands on the tower and turns as the head does. Today's body
-        // is lower when it sneaks.
         draw.push();
         let [x, y, z] = pivot(sneaks);
         draw.translate([x, y + body.y, z].map(|pixels| pixels / 16.0));
@@ -156,13 +143,10 @@ fn put(draw: &mut dyn BlockEntityDrawContext, mut faces: impl Iterator<Item = Qu
     faces.all(|(corners, uv)| draw.quad(SPRITE, corners, uv, 0x00FF_FFFF))
 }
 
-// ---- over one's own eyes ---------------------------------------------------
-
 pub fn register_render_pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     event.pipelines.extend(sheet(PIPELINE, SPRITE));
 }
 
-/// A pipeline that draws solid faces with the picture `sprite`.
 pub fn sheet(id: &str, sprite: &str) -> Option<RenderPipeline> {
     let [Ok(id), Ok(sprite), Ok(shader)] = [id, sprite, SHADER].map(Identifier::parse) else {
         return None;
@@ -171,12 +155,10 @@ pub fn sheet(id: &str, sprite: &str) -> Option<RenderPipeline> {
     let pipeline = RenderPipeline::new(id, shader, blend, depth)
         .textured(PipelineTexture::Sprite(sprite))
         .writes_depth()
-        // A pack that breaks the picture must not stop the game.
         .optional();
     Some(pipeline)
 }
 
-/// Asked at the start and after each reload, which makes the old one useless.
 pub fn find(host: &dyn ClientHost, id: &str) -> Option<RenderPipelineRef> {
     let assets = host.render_assets();
     match Identifier::parse(id).map(|id| assets.render_pipeline(&id)) {
@@ -188,7 +170,6 @@ pub fn find(host: &dyn ClientHost, id: &str) -> Option<RenderPipelineRef> {
     }
 }
 
-/// A face with its part of the picture, in sixteenths, times `colour`.
 pub fn face(corners: [[f64; 3]; 4], uv: [f32; 4], colour: u32) -> PipelineQuad {
     let [left, top, right, bottom] = uv.map(|edge| edge / 16.0);
     PipelineQuad::new(
@@ -202,7 +183,6 @@ pub fn resources_loaded(host: &dyn ClientHost) {
     *loaded() = find(host, PIPELINE);
 }
 
-/// Whoever this window looks out of, when he wears a crane.
 pub fn wearer_behind_the_eyes(host: &dyn ClientHost) -> Option<EntityRef> {
     if host.camera_type() != CameraType::FirstPerson {
         return None;
@@ -222,7 +202,6 @@ pub fn render_level_stage(host: &dyn ClientHost, event: &mut RenderLevelStageEve
     let eyes = event.view.camera;
     let arm = quads(ARM).map(|(corners, uv)| {
         let corners = corners.map(|corner| before_the_eyes(corner, eyes, camera.yaw));
-        // No light is asked for, as in the original: it is as bright at night.
         face(corners, uv, WHITE)
     });
     if let Err(error) = event.draw.pipeline_quads(pipeline, &arm) {

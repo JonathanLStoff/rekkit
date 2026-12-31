@@ -1,6 +1,3 @@
-//! The trophy in the world and in an item (`BlockTrophy`, `TileEntityTrophy`, `ItemTrophyBlock`).
-//! What a click does is in the five `trophy_behaviour_*`, how it looks in `trophy_draw`.
-
 use mod_api::*;
 use ox::base::facing::towards_player;
 use ox::decor::trophy::{COOLDOWN, ENTITY, KIND, State};
@@ -27,7 +24,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     }
 }
 
-/// The kind a stack is of; None for a plain one, which is no mob's.
 pub fn kind_of(stack: &ItemStack) -> Option<Trophy> {
     Trophy::named(&entity(&item_data(stack)?)?)
 }
@@ -39,7 +35,6 @@ fn entity(data: &Compound) -> Option<String> {
     }
 }
 
-/// A trophy of `kind`, with the cooldown of the block it was.
 pub fn stack_of(host: &dyn Host, kind: Trophy, cooldown: Option<i32>) -> Option<ItemStack> {
     let item = host.item_key(&Identifier::parse(TROPHY).ok()?)?;
     let mut stack = ItemStack::new(item, 1)?;
@@ -76,7 +71,6 @@ fn number(data: &Compound, name: &str) -> Option<i32> {
     }
 }
 
-/// Whether a client has been told what it is.
 pub fn is_known(data: &Compound) -> bool {
     data.contains_key(&KIND.into())
 }
@@ -90,7 +84,6 @@ fn write(data: &mut Compound, state: State) {
     data.insert(COOLDOWN.into(), Tag::Int(state.cooldown));
 }
 
-/// The loot table copies the block's own data; an item has the name of its kind instead.
 pub fn block_drops(level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) {
     if level.state_block(event.state) != Some(TROPHY) {
         return;
@@ -130,7 +123,6 @@ impl BlockPart for Block {
         host: &mut dyn ServerHost,
         event: &mut UseItemOnEvent<'_>,
     ) -> Option<InteractionResult> {
-        // The original has no off hand.
         if event.click.hand != Hand::Main {
             return None;
         }
@@ -172,7 +164,6 @@ impl BlockPart for Block {
     }
 }
 
-/// `EntityLiving.playLivingSound`, at the block's corner as in the original.
 fn speak(game: &mut Game, kind: Trophy, pos: [i32; 3]) {
     let Some(voice) = kind.voice() else {
         return;
@@ -191,7 +182,6 @@ fn speak(game: &mut Game, kind: Trophy, pos: [i32; 3]) {
 #[mod_api::horizon_part]
 impl BlockEntityPart for Block {
     fn block_entity(&self, side: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
-        // A client draws nothing until the server's data says what it is.
         if matches!(side, LevelSide::Client(_)) {
             return Some(Compound::default());
         }
@@ -200,7 +190,6 @@ impl BlockEntityPart for Block {
         Some(data)
     }
 
-    /// A client needs the kind only.
     fn block_entity_update_tag(
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,
@@ -244,7 +233,6 @@ mod tests {
     fn a_client_knows_no_kind_before_the_server_told_it() {
         let mut data = Compound::default();
         assert!(!is_known(&data));
-        // The server's own data and what it sends have a kind, the default one too.
         write(&mut data, State::default());
         assert!(is_known(&data));
     }

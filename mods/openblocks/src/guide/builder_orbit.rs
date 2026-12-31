@@ -1,19 +1,13 @@
-//! The three small cubes that circle in a builder guide (`TileEntityBuilderGuideRenderer`).
-
-/// How far from the middle of the block each one is.
 const RADIUS: f64 = 0.4;
 const HALF: f64 = 0.03;
-/// 0xRRGGBB: 6, 35, 32.
 pub const COLOUR: u32 = 0x0006_2320;
 
-/// Speed and start of the turn around the upright axis, then of the tilt.
 const CUBES: [[f64; 4]; 3] = [
     [0.0413, 0.5423, 0.0765, 0.4241],
     [0.0543, 0.1295, 0.0914, 0.6532],
     [0.0624, 0.6243, 0.0351, 0.7635],
 ];
 
-/// The turn and the tilt of each cube in degrees, `time` in ticks.
 fn angles(time: f64) -> [[f64; 2]; 3] {
     CUBES.map(|[speed, start, tilting, tilt]| {
         [
@@ -23,7 +17,6 @@ fn angles(time: f64) -> [[f64; 2]; 3] {
     })
 }
 
-/// A point turned around z by the tilt and then around y, as `glRotatef` does both.
 fn turned([x, y, z]: [f64; 3], [theta, phi]: [f64; 2]) -> [f64; 3] {
     let (sin, cos) = phi.to_radians().sin_cos();
     let (x, y) = (x * cos - y * sin, x * sin + y * cos);
@@ -31,7 +24,6 @@ fn turned([x, y, z]: [f64; 3], [theta, phi]: [f64; 2]) -> [f64; 3] {
     [x * cos + z * sin, y, z * cos - x * sin]
 }
 
-/// The corners of a cube's faces, each from its top left on, seen from outside.
 const FACES: [[[f64; 3]; 4]; 6] = [
     [
         [-1.0, 1.0, 1.0],
@@ -71,7 +63,6 @@ const FACES: [[[f64; 3]; 4]; 6] = [
     ],
 ];
 
-/// The faces of the three cubes in the block, 0 to 1 on each axis.
 pub fn faces(time: f64) -> impl Iterator<Item = [[f32; 3]; 4]> {
     angles(time).into_iter().flat_map(|angles| {
         FACES.map(|face| {
@@ -99,12 +90,10 @@ mod tests {
     }
 
     #[test]
-    fn turns_go_the_way_of_the_original() {
+    fn a_quarter_turns_east_to_north_and_then_up() {
         let near = |a: [f64; 3], b: [f64; 3]| (0..3).all(|i| (a[i] - b[i]).abs() < 1e-9);
-        // A quarter around y takes east to north, around z east to up.
         assert!(near(turned([1.0, 0.0, 0.0], [90.0, 0.0]), [0.0, 0.0, -1.0]));
         assert!(near(turned([1.0, 0.0, 0.0], [0.0, 90.0]), [0.0, 1.0, 0.0]));
-        // The tilt is done first.
         assert!(near(turned([1.0, 0.0, 0.0], [90.0, 90.0]), [0.0, 1.0, 0.0]));
     }
 

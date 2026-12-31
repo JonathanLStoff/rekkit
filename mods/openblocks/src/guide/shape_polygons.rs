@@ -1,15 +1,6 @@
-//! The guide's triangle, pentagon, hexagon and octagon: a regular outline in x
-//! and z over the height of the box, as `ShapeEquilateral2dGenerator` draws it.
-//!
-//! Only a part of the outline is drawn; the rest is its mirror image around
-//! the guide itself, not around the middle of the box. So a box with unlike
-//! sides gives the odd outlines of the original, some of them reaching past
-//! the shorter side.
-
 use super::shape_solids::{Bounds, Cell};
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4, PI};
 
-/// How much of the outline is drawn and how the rest follows from it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Symmetry {
     Two,
@@ -36,7 +27,6 @@ impl Symmetry {
         }
     }
 
-    /// The corner after the last drawn one: that one's mirror image.
     fn mirror_last(self, (x, z): Point) -> Point {
         match self {
             Self::Two => (x, -z),
@@ -45,7 +35,6 @@ impl Symmetry {
         }
     }
 
-    /// The point and its images, or none when it lies outside the drawn part.
     fn images(self, (x, z): Point, set: &mut impl FnMut(Point)) {
         match self {
             Self::Two if z >= 0 => [(x, z), (x, -z)].into_iter().for_each(set),
@@ -63,12 +52,10 @@ impl Symmetry {
     }
 }
 
-/// `Math.round`: a half goes up, also below 0.
 fn round(v: f64) -> i32 {
     (v + 0.5).floor() as i32
 }
 
-/// `GeometryUtils.line2D`: every point from `from` to `to`, both included.
 fn line((mut x, mut z): Point, to: Point, set: &mut impl FnMut(Point)) {
     let (dx, dz) = ((to.0 - x).abs(), -(to.1 - z).abs());
     let step_x = if x < to.0 { 1 } else { -1 };
@@ -91,7 +78,6 @@ fn line((mut x, mut z): Point, to: Point, set: &mut impl FnMut(Point)) {
     }
 }
 
-/// The outline with `sides` corners (3 or more), over the whole height.
 pub fn polygon(b: &Bounds, sides: u32, set: &mut impl FnMut(Cell)) {
     let symmetry = Symmetry::of(sides);
     let middle = |axis: usize| f64::from(b.max[axis] + b.min[axis]) / 2.0;
@@ -129,21 +115,15 @@ mod tests {
         unique(out)
     }
 
-    /// 9 wide, 1 high.
     fn flat() -> Bounds {
         Bounds::from_half_axes([4, 0, 4], [4, 0, 4])
     }
 
     #[test]
     fn small_outlines_by_hand() {
-        // Triangle: corners (4, 0) and (-2, +-3); 13 cells on the two long
-        // sides, 5 more between the left corners.
         assert_eq!(made(&flat(), 3).len(), 18);
-        // Pentagon: (4, 0), (1, 4), (-3, 2): 9 cells off the axis, 2 on it.
         assert_eq!(made(&flat(), 5).len(), 20);
-        // Hexagon: (4, 0), (2, 3): 2 + 4 + 4 + 4 + 4 + 2.
         assert_eq!(made(&flat(), 6).len(), 20);
-        // Octagon: (4, 0), (4, 1), (3, 2), (3, 3): 4 + 8 + 8 + 4.
         assert_eq!(made(&flat(), 8).len(), 24);
     }
 

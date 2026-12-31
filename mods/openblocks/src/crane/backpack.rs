@@ -1,14 +1,9 @@
-//! The crane on a player's back (`ItemCraneBackpack`): its arm, and what it runs into.
-
 pub const ITEM: &str = "openblocks:crane_backpack";
 
-/// Where along the arm it is looked for a block, from the player.
 const ALONG: [f64; 3] = [2.0, 1.3333333333333333, 0.6666666666666666];
-/// The arm over the feet: that of a standing player's eyes and a little.
 const UP: f64 = 1.62 + 0.2;
 const HALF: f64 = 0.1;
 
-/// A player's place, and which way they look.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Stand {
     pub at: [f64; 3],
@@ -16,7 +11,6 @@ pub struct Stand {
 }
 
 impl Stand {
-    /// The boxes along the arm, low corner first.
     pub fn arm(&self) -> [[f64; 6]; 3] {
         let (sin, cos) = (f64::from(self.yaw) + 90.0).to_radians().sin_cos();
         let [x, y, z] = self.at;
@@ -27,15 +21,12 @@ impl Stand {
     }
 }
 
-/// Where a player's arm was free the last time.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Free {
     pub last: Option<Stand>,
 }
 
 impl Free {
-    /// One tick: where the player goes back to, if the arm runs into something. The original
-    /// holds one for good whose arm was in a block from the start, or where a block came since.
     pub fn check(&mut self, now: Stand, hits: impl Fn(&Stand) -> bool) -> Option<Stand> {
         if !hits(&now) {
             self.last = Some(now);
@@ -57,7 +48,6 @@ mod tests {
         }
     }
 
-    /// A wall from z 2 on.
     fn wall(stand: &Stand) -> bool {
         stand.arm().iter().any(|part| part[5] > 2.0)
     }

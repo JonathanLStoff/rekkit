@@ -1,18 +1,11 @@
-//! The donation station's screen (`GuiDonationStation`): its layout, and what it says of the item in
-//! its slot.
-
 pub const SIZE: [f32; 2] = [176.0, 172.0];
 pub const SLOT: [f32; 2] = [30.0, 30.0];
 pub const INVENTORY: [f32; 2] = [8.0, 90.0];
-/// `[x, y, w, h]`.
 pub const BUTTON: [f32; 4] = [31.0, 60.0, 115.0, 13.0];
-/// Where the button's text stands below its top.
 pub const BUTTON_TEXT: f32 = 3.0;
 
-/// The height of a line of the font.
 const LINE: f32 = 9.0;
 
-/// A text of the screen (`GuiComponentLabel`): it wraps within its box and is drawn at its scale.
 #[derive(Clone, Copy, Debug)]
 pub struct Label {
     pub at: [f32; 2],
@@ -32,7 +25,6 @@ pub const AUTHORS: Label = Label {
 };
 
 impl Label {
-    /// The lines of `text` that fit, each with its place. `width` measures a text at full size.
     pub fn lines(&self, text: &str, width: impl Fn(&str) -> f32) -> Vec<(String, [f32; 2])> {
         let [x, y] = self.at;
         self.all_lines(text, width)
@@ -43,7 +35,6 @@ impl Label {
             .collect()
     }
 
-    /// The tooltip under the mouse at `mouse`: every line, when not all of them fit.
     pub fn tooltip(
         &self,
         text: &str,
@@ -72,7 +63,6 @@ impl Label {
     }
 }
 
-/// Breaks at spaces, or within a word that alone is too wide.
 fn wrap(text: &str, most: f32, width: impl Fn(&str) -> f32) -> Vec<String> {
     let mut lines = Vec::new();
     let mut line = String::new();
@@ -95,7 +85,6 @@ fn wrap(text: &str, most: f32, width: impl Fn(&str) -> f32) -> Vec<String> {
     lines
 }
 
-/// The two texts for an item of the mod with this name and these authors, or of no known one.
 pub fn says(of: Option<(&str, &[String])>) -> (String, String) {
     match of {
         Some((name, authors)) if !name.is_empty() => (name.to_owned(), authors.join(",")),
@@ -110,7 +99,6 @@ const UNKNOWN: &str = "Vanilla / Unknown";
 mod tests {
     use super::*;
 
-    /// Six to a letter.
     fn width(text: &str) -> f32 {
         text.chars().count() as f32 * 6.0
     }

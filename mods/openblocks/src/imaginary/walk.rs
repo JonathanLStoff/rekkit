@@ -1,17 +1,11 @@
-//! The room a player has inside the blocks that are nothing to them: boxes the engine lets them
-//! through, as few as the cells allow.
-
 use std::collections::BTreeSet;
 
-/// How far from a player blocks count. Nobody goes farther in a tick.
 pub const REACH: i32 = 6;
 
-/// Cells beside each other in one box, the nearest to `from` first, `most` at most.
 pub fn boxes(cells: &[[i32; 3]], from: [f64; 3], most: usize) -> Vec<[f64; 6]> {
     let mut left: BTreeSet<[i32; 3]> = cells.iter().copied().collect();
     let mut boxes = Vec::new();
     while let Some(&low) = left.first() {
-        // Grown along each axis in turn, as long as the whole next layer is there.
         let mut high = low;
         for axis in 0..3 {
             loop {
@@ -42,7 +36,6 @@ fn within(low: [i32; 3], high: [i32; 3]) -> impl Iterator<Item = [i32; 3]> {
     })
 }
 
-/// The square of the way from a point to a box.
 fn distance(room: &[f64; 6], from: [f64; 3]) -> f64 {
     (0..3)
         .map(|axis| {

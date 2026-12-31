@@ -1,5 +1,3 @@
-//! Group `decor` (OpenBlocks groups.md, Wave 1 row `decor`).
-
 pub mod donation_station;
 pub mod donation_station_screen;
 pub mod flag;

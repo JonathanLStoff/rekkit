@@ -1,6 +1,3 @@
-//! `/flimflam` plays a prank on a player, `/luck` shows or changes the luck of one
-//! (`CommandFlimFlam`, `CommandLuck`).
-
 use mod_api::*;
 use ox::enchant::commands::{INVALID, added, completions, prank};
 
@@ -8,10 +5,8 @@ use super::{luck, registry};
 
 const FLIM_FLAM: &str = "flimflam";
 const LUCK: &str = "luck";
-/// The permission of an operator, as the original asks for.
 const LEVEL: u8 = 4;
 
-/// The last word is none the commands know: with it, or without a player, they say so themselves.
 const USAGES: [&str; 4] = [
     "flimflam",
     "flimflam <player:player> [effect:openblocks:flim_flam] [more:text]",
@@ -29,7 +24,6 @@ pub fn register_commands(event: &mut RegisterCommandsEvent<'_>) {
     event.commands.extend(commands);
 }
 
-/// The key of a prank. Whether there is one is seen when the command runs.
 struct Effects;
 
 impl CommandArgumentType for Effects {
@@ -48,7 +42,6 @@ impl CommandArgumentType for Effects {
     }
 }
 
-/// What is added to the luck. Whether it is a number is seen when the command runs.
 struct Amount;
 
 impl CommandArgumentType for Amount {
@@ -65,7 +58,6 @@ impl CommandArgumentType for Amount {
     }
 }
 
-/// False if it is another command.
 pub fn run(host: &mut dyn ServerHost, command: &CommandInvocation) -> bool {
     let words: Vec<&str> = command.literals.iter().map(String::as_str).collect();
     let done = match words[..] {
@@ -92,7 +84,6 @@ fn text<'a>(command: &'a CommandInvocation, name: &str) -> Option<&'a str> {
     }
 }
 
-/// The player of the command, if it has as many words as it takes.
 fn target(command: &CommandInvocation) -> Result<PlayerRef, &'static str> {
     match command.argument("player") {
         Some(CommandArgumentValue::Player(player)) if command.argument("more").is_none() => {
@@ -107,7 +98,6 @@ fn line(host: &dyn ServerHost, key: &str, player: PlayerRef, value: String) -> T
     Text::translate(key, vec![Text::literal(name), Text::literal(value)])
 }
 
-/// The luck stays as it is.
 fn flim_flam(host: &mut dyn ServerHost, command: &CommandInvocation) -> Result<Text, &'static str> {
     let player = target(command)?;
     let level = player.level(&*host);

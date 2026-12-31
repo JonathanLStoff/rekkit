@@ -1,6 +1,3 @@
-//! Both guides in the world (`BlockGuide`, `TileEntityGuide`): how they are placed, what they save
-//! and whether they have power, which is a block state because clients draw by it.
-
 use mod_api::*;
 use ox::base::config::settings;
 use ox::guide::block_entity::{Guide, listens};
@@ -30,7 +27,6 @@ struct Standing {
     builder: bool,
 }
 
-/// How the guide of this state stands, and whether it has power.
 pub fn read_state(states: &dyn BlockMetadata, state: BlockState) -> (Orientation, bool) {
     let of = |key| state.property(states, key).ok().flatten();
     let stands = Orientation::of(of(FACING).unwrap_or("up"), of(TURN).unwrap_or("0"));
@@ -47,7 +43,6 @@ fn standing(
     state.with(states, TURN, turn).ok()
 }
 
-/// Turns the guide at `pos` to stand so.
 pub fn turn(game: &mut Game, pos: [i32; 3], stands: Orientation) {
     let Some(state) = game.level.block_state(&*game.host, pos) else {
         return;
@@ -68,7 +63,6 @@ pub fn number(data: &Compound, name: &str) -> Option<i32> {
     }
 }
 
-/// What a block or an item saved, within the limit of today.
 pub fn read(data: &Compound) -> Guide {
     Guide::read(|name| number(data, name), settings().guide.max_half_axis)
 }
@@ -79,7 +73,6 @@ pub fn write(data: &mut Compound, guide: &Guide) {
     }
 }
 
-/// Sets `active` to what the redstone around says, unless the setting has guides not look.
 fn look_for_power(level: &mut dyn LevelWriteHost, pos: BlockPos, state: BlockState) {
     if !listens(settings().guide.redstone_sensitivity) {
         return;
@@ -143,7 +136,6 @@ impl BlockPart for Standing {
         host: &mut dyn ServerHost,
         event: &mut UseItemOnEvent<'_>,
     ) -> Option<InteractionResult> {
-        // The original has no off hand.
         if event.click.hand != Hand::Main {
             return None;
         }
@@ -178,7 +170,6 @@ impl BlockPart for Standing {
 #[mod_api::horizon_part]
 impl BlockEntityPart for Standing {
     fn block_entity(&self, side: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
-        // A client draws nothing until the server's data says what it is.
         if matches!(side, LevelSide::Client(_)) {
             return Some(Compound::default());
         }
@@ -216,7 +207,6 @@ impl BlockEntityPart for Standing {
         event.distance = settings().guide.render_distance_sq.max(0.0).sqrt() as _;
     }
 
-    /// The shape reaches this far at most, whichever way the block stands.
     fn block_entity_render_bounding_box(
         &self,
         _: &dyn ClientHost,

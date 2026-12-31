@@ -1,5 +1,3 @@
-//! The sponge on a stick in a player's hand.
-
 use mod_api::*;
 use ox::base::config::settings;
 use ox::simple::spongeonastick::{BURNS, cell, soak};
@@ -62,13 +60,11 @@ fn used(
         let left = entity.fire_ticks(&*game.host).unwrap_or(0);
         let _ = entity.set_remaining_fire_ticks(game.host, left.max(BURNS));
     }
-    // As in the original, it never wears out in a creative player's hand.
     if game.is_creative() || used.damage == Some(damage) {
         return None;
     }
     let left = used.damage.and_then(|damage| {
         let mut stack = stack.clone();
-        // The game refuses more damage than the item's own maximum, which the setting may be over.
         let limit = [("minecraft:max_damage".into(), Tag::Int(limit))];
         stack.apply_components(&limit.into()).ok()?;
         stack.set_damage(u32::try_from(damage).ok()?);

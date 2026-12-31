@@ -1,15 +1,9 @@
-//! The bricks a player carries inside (`BrickManager`): how many come out and where to.
-
-/// What a player dies with at most.
 const MOST: i32 = 16;
 
-/// How many bricks a dead player drops.
 pub fn dropped(bricks: i32) -> usize {
     usize::try_from(bricks.min(MOST)).unwrap_or(0)
 }
 
-/// What a scared player has left after dropping one brick; None when they have none to drop. In
-/// creative mode they always do, and it costs them nothing.
 pub fn scared(creative: bool, bricks: i32) -> Option<i32> {
     match bricks {
         _ if creative => Some(bricks),
@@ -18,8 +12,6 @@ pub fn scared(creative: bool, bricks: i32) -> Option<i32> {
     }
 }
 
-/// Where a brick leaves a player who looks along `yaw` (in degrees): the way it is moved from
-/// their feet, and its speed. It comes out behind them.
 pub fn path(yaw: f32) -> ([f64; 3], [f64; 3]) {
     let behind = f64::from(yaw).to_radians() - std::f64::consts::FRAC_PI_2;
     let (z, x) = behind.sin_cos();
@@ -49,7 +41,6 @@ mod tests {
 
     #[test]
     fn they_come_out_behind() {
-        // Yaw 0 looks south, 90 west.
         let near = |a: [f64; 3], b: [f64; 3]| a.iter().zip(b).all(|(a, b)| (a - b).abs() < 1e-9);
         let (way, speed) = path(0.0);
         assert!(near(way, [0.0, 0.5, -0.75]) && near(speed, [0.0, 0.2, -0.5]));

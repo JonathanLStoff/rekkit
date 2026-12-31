@@ -1,13 +1,9 @@
-//! The paint mixer's screen (`GuiPaintMixer`, `ContainerPaintMixer`) and how a colour is picked in it
-//! (`GuiComponentColorPicker`, `GuiComponentSlider`, `GuiComponentPalettePicker`).
-
 use super::buttons::Button;
 use super::colours::Colour;
 use super::layers::WHITE;
 use super::mixer::{Ink, MOST_INK, TICKS};
 
 pub const SIZE: [f32; 2] = [176.0, 200.0];
-/// By slot; the one that takes nothing is not shown.
 pub const SLOTS: [Option<[f32; 2]>; 6] = [
     Some([133.0, 22.0]),
     None,
@@ -19,23 +15,19 @@ pub const SLOTS: [Option<[f32; 2]>; 6] = [
 pub const INVENTORY: [f32; 2] = [8.0, 120.0];
 
 pub const MIX: Button = Button([125.0, 57.0, 30.0, 13.0]);
-/// The colours in all their brightness, 100 by 50 on the sheet and the screen.
 pub const PICKER: [f32; 4] = [10.0, 20.0, 100.0, 50.0];
 pub const PICKER_SHEET: [f32; 2] = [156.0, 206.0];
 pub const SLIDER: [f32; 4] = [10.0, 75.0, 100.0, 12.0];
 pub const PREVIEW: [f32; 4] = [10.0, 90.0, 45.0, 10.0];
 pub const FIELD: [f32; 4] = [65.0, 90.0, 44.0, 10.0];
-/// Two columns of eight, each colour 5 by 5.
 pub const PALETTE: [f32; 4] = [112.0, 25.0, 10.0, 40.0];
 const CELL: f32 = 5.0;
 
-/// The arrow of the progress: where it is, empty and full on the sheet.
 pub const ARROW: [f32; 4] = [125.0, 43.0, 29.0, 12.0];
 pub const ARROW_EMPTY: [f32; 2] = [0.0, 38.0];
 pub const ARROW_FULL: [f32; 2] = [0.0, 50.0];
 pub const LEVEL_EMPTY: u32 = 0xFF88_8888;
 
-/// The colour of an ink on the screen, its field and the gauge of its level.
 pub fn ink(ink: Ink) -> (u32, [f32; 4], [f32; 4]) {
     let (colour, [x, y], gauge) = match ink {
         Ink::Cyan => (0xFF4B_9FC1, [121.0, 74.0], 118.0),
@@ -46,12 +38,10 @@ pub fn ink(ink: Ink) -> (u32, [f32; 4], [f32; 4]) {
     (colour, [x, y, 20.0, 20.0], [gauge, y + 6.0, 2.0, 14.0])
 }
 
-/// How many of a gauge's pixels are full.
 pub fn level_height(level: f32) -> f32 {
     (level.clamp(0.0, MOST_INK) / MOST_INK * 14.0).trunc()
 }
 
-/// How much of the arrow is full.
 pub fn arrow_width(progress: i32) -> f32 {
     (progress.clamp(0, TICKS) as f32 * ARROW[2] / TICKS as f32 + 0.5).floor()
 }
@@ -61,14 +51,12 @@ fn within([left, top, w, h]: [f32; 4], [x, y]: [f32; 2]) -> Option<[f32; 2]> {
     inside.then_some([x - left, y - top])
 }
 
-/// The palette's colour at `at`.
 pub fn swatch(at: [f32; 2]) -> Option<Colour> {
     let [x, y] = within(PALETTE, at)?;
     let index = (y / CELL) as usize * 2 + (x / CELL) as usize;
     Colour::all().nth(index)
 }
 
-/// Where the palette shows its colours.
 pub fn swatches() -> impl Iterator<Item = (Colour, [f32; 4])> {
     Colour::all().zip(0u8..).map(|(colour, index)| {
         let x = PALETTE[0] + f32::from(index % 2) * CELL;
@@ -77,11 +65,9 @@ pub fn swatches() -> impl Iterator<Item = (Colour, [f32; 4])> {
     })
 }
 
-/// How much of a text the field has room for, and where the text begins in it.
 const ROOM: f32 = FIELD[2] - 8.0;
 const TEXT_LEFT: f32 = 4.0;
 
-/// How many of these letters fit into `room`.
 fn fitting(letters: impl Iterator<Item = char>, room: f32, width: &dyn Fn(&str) -> f32) -> usize {
     let mut text = String::new();
     letters
@@ -92,20 +78,17 @@ fn fitting(letters: impl Iterator<Item = char>, room: f32, width: &dyn Fn(&str) 
         .count()
 }
 
-/// The part of the field's text that is seen when its first `hidden` letters are not.
 pub fn seen(text: &str, hidden: usize, width: &dyn Fn(&str) -> f32) -> String {
     let letters = || text.chars().skip(hidden);
     let count = fitting(letters(), ROOM, width);
     letters().take(count).collect()
 }
 
-/// Before which letter a click at `at` puts the cursor (`GuiTextField#mouseClicked`).
 pub fn clicked(text: &str, hidden: usize, at: [f32; 2], width: &dyn Fn(&str) -> f32) -> usize {
     let room = at[0].floor() - FIELD[0] - TEXT_LEFT;
     hidden + fitting(seen(text, hidden, width).chars(), room, width)
 }
 
-/// How many letters are hidden once the cursor is at `cursor` (`GuiTextField#setSelectionPos`).
 pub fn scrolled(text: &str, hidden: usize, cursor: usize, width: &dyn Fn(&str) -> f32) -> usize {
     let long = text.chars().count();
     let mut hidden = hidden.min(long);
@@ -120,34 +103,24 @@ pub fn scrolled(text: &str, hidden: usize, cursor: usize, width: &dyn Fn(&str) -
     hidden.min(cursor)
 }
 
-/// What a press does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Press {
     Mix,
-    /// The hex field has the keyboard from now on.
     Type,
-    /// A colour was picked: the number in the hex field is another.
     Picked,
     Nothing,
 }
 
-/// The chosen colour, as every part of the screen shows it and the button sends it: in the original
-/// the slider changes only what is shown, not what is sent.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Choice {
-    /// The colour that was picked, typed or given, and the tone it had: the slider back there gives
-    /// it again, which the rounded point would not.
     first: (u32, i32),
-    /// The point in the picker: hue to the right, darkness down.
     pub point: [i32; 2],
-    /// How pale the colour is, 0 to 255. The slider stands there too.
     pub tone: i32,
 }
 
 impl Choice {
     pub fn of(colour: u32) -> Self {
         let colour = colour & WHITE;
-        // `setFromColor`.
         let [hue, pure, bright] = hsb(colour);
         let tone = 255 - (pure * 255.0) as i32;
         Self {
@@ -157,7 +130,6 @@ impl Choice {
         }
     }
 
-    /// The colour the screen shows and the button sends.
     pub fn colour(&self) -> u32 {
         let (first, tone) = self.first;
         if self.tone == tone {
@@ -167,12 +139,10 @@ impl Choice {
         }
     }
 
-    /// The number in the hex field after anything but typing.
     pub fn text(&self) -> String {
         format!("{:06X}", self.colour())
     }
 
-    /// The hex field holds this now. What is no number changes nothing.
     pub fn typed(&mut self, text: &str) {
         if let Ok(colour) = i32::from_str_radix(text, 16) {
             *self = Self::of(colour as u32);
@@ -194,8 +164,6 @@ impl Choice {
         }
     }
 
-    /// The mouse moved to `at` with a button down; `left` for the left one. True if a colour was
-    /// picked.
     pub fn drag(&mut self, at: [f32; 2], left: bool) -> bool {
         let Some([x, _]) = within(SLIDER, at) else {
             return self.pick(at);
@@ -205,7 +173,6 @@ impl Choice {
             return false;
         }
         let to = (off / step()).floor().min(255.0) as i32;
-        // Several tones share a pixel of the slider; on the first one's pixel it is the first.
         let first = self.first.1;
         let to = if handle(to) == handle(first) {
             first
@@ -221,7 +188,6 @@ impl Choice {
 
     fn pick(&mut self, at: [f32; 2]) -> bool {
         let [left, top, w, h] = PICKER;
-        // Its last row is the one below the colours.
         let Some([x, y]) = within([left, top, w, h + 1.0], at) else {
             return false;
         };
@@ -230,13 +196,11 @@ impl Choice {
         true
     }
 
-    /// `GuiComponentColorPicker.getColor`.
     fn at_point(&self) -> u32 {
         let [x, y] = self.point.map(|v| v as f32);
         rgb(x * 0.01, 1.0 - self.tone as f32 / 255.0, 1.0 - y * 0.02)
     }
 
-    /// Where the slider's handle stands.
     pub fn handle(&self) -> f32 {
         handle(self.tone)
     }
@@ -246,12 +210,10 @@ fn handle(tone: i32) -> f32 {
     (SLIDER[0] + 1.0 + step() * (tone + 1) as f32).floor()
 }
 
-/// How far the slider's handle moves for one of its 256 values.
 fn step() -> f32 {
     (SLIDER[2] - 10.0) / 256.0
 }
 
-/// `Color.RGBtoHSB`.
 fn hsb(colour: u32) -> [f32; 3] {
     let part = |shift: u32| ((colour >> shift) & 255) as f32;
     let [r, g, b] = [part(16), part(8), part(0)];
@@ -273,7 +235,6 @@ fn hsb(colour: u32) -> [f32; 3] {
     [hue, (most - least) / most, bright]
 }
 
-/// `Color.HSBtoRGB`.
 fn rgb(hue: f32, pure: f32, bright: f32) -> u32 {
     let part = |v: f32| (v * 255.0 + 0.5) as u32;
     let around = (hue - hue.floor()) * 6.0;
@@ -313,13 +274,11 @@ mod tests {
         assert_eq!(choice.colour(), 0x00_FFFF);
         assert!(choice.drag([60.0, 45.0], true));
         assert_eq!(choice.colour(), 0x00_8080);
-        // The row under the colours is black.
         assert_eq!(choice.press([10.0, 70.0]), Press::Picked);
         assert_eq!(choice.colour(), 0);
         assert_eq!(choice.press([10.0, 71.0]), Press::Nothing);
     }
 
-    /// What the button sends; it is what the number shows.
     fn sent(choice: &mut Choice) -> u32 {
         assert_eq!(choice.press([140.0, 63.0]), Press::Mix);
         assert_eq!(choice.text(), format!("{:06X}", choice.colour()));
@@ -346,7 +305,6 @@ mod tests {
         assert_eq!(choice.press([60.0, 20.0]), Press::Picked);
         assert!(choice.drag([59.0, 80.0], true));
         assert_eq!(sent(&mut choice), 0x80_FFFF);
-        // The picker keeps the slider's tone.
         assert_eq!(choice.press([10.0, 20.0]), Press::Picked);
         assert_eq!(sent(&mut choice), 0xFF_8080);
     }
@@ -373,7 +331,6 @@ mod tests {
         for colour in palette.chain([0x12_3456, 0xFF_0000, 0xFF_FFFF, 0, 0xFE_FDFC]) {
             let mut choice = Choice::of(colour);
             let first = choice.clone();
-            // The mouse holds the handle by its middle.
             let back = [first.handle() + 3.0, 80.0];
             assert!(!choice.drag(back, true));
             for away in [20.0, 60.0, 109.0] {
@@ -426,7 +383,6 @@ mod tests {
         assert!(swatch([122.0, 30.0]).is_none());
     }
 
-    /// Every letter 6 wide: six are seen.
     fn six(text: &str) -> f32 {
         text.chars().count() as f32 * 6.0
     }
@@ -449,7 +405,6 @@ mod tests {
         assert_eq!(seen(text, 4, &six), "456789");
         assert_eq!(scrolled(text, 0, 10, &six), 4);
         assert_eq!(scrolled(text, 4, 7, &six), 4);
-        // At the first letter seen, the field shows the ones before it.
         assert_eq!(scrolled(text, 4, 4, &six), 0);
         assert_eq!(scrolled(text, 4, 0, &six), 0);
         assert_eq!(scrolled("01", 4, 2, &six), 0);

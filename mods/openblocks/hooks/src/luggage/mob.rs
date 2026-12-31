@@ -1,9 +1,3 @@
-//! The luggage (`EntityLuggage`): what it keeps, its inventory, and its tick.
-//!
-//! The engine's living type is a copy of the wolf, for its owner; the wolf's own goals go. What the
-//! luggage does itself runs in its tick and not in goals of the mod: the engine gives a mob none of
-//! those when it builds it on another thread, as it may for a loaded chunk.
-
 use mod_api::*;
 use ox::luggage::ai::{collect, follow};
 use ox::luggage::inventory;
@@ -17,23 +11,15 @@ use super::screen;
 pub const KIND: &str = "openblocks:luggage_mob";
 const NAME: &str = "luggage_mob";
 const WOLF: &str = "minecraft:wolf";
-/// `EntityLuggage`'s own movement speed. Its goals take part of it.
 const SPEED: f64 = 0.7;
 const FLOATS: &str = "float";
-/// The game asks a mob's tasks to start every third tick.
 const TASKS: i32 = 3;
 
-// ---- what it keeps ---------------------------------------------------------
-
-/// Everything a luggage carries. The items stay as the game saves them.
 #[derive(Clone, Debug, Default, PartialEq, Wire)]
 pub struct Contents {
     pub special: bool,
-    /// By slot, in order.
     pub items: Vec<(u8, Compound)>,
-    /// The data its item had beside the contents.
     pub item_tag: Compound,
-    /// The item's other components.
     pub components: Compound,
 }
 
@@ -42,7 +28,6 @@ impl Contents {
         inventory::size(self.special)
     }
 
-    /// From an item's data and its other components.
     pub fn from_stack(mut data: Compound, components: Compound) -> Self {
         let (special, items) = load(&data);
         data.remove(&"size".into());
@@ -86,12 +71,10 @@ impl Contents {
         found.map(|(_, item)| item)
     }
 
-    /// Whether no slot is empty.
     fn is_full(&self) -> bool {
         self.items.len() >= self.size()
     }
 
-    /// The stacks in it that are of one of the items `ids`.
     fn of(&self, ids: &[String]) -> Vec<Compound> {
         let is_one = |item: &&Compound| {
             let Some(Tag::String(id)) = item.get(&"id".into()) else {
@@ -100,7 +83,6 @@ impl Contents {
             let Ok(id) = id.to_string() else {
                 return false;
             };
-            // A command may leave out whose item it is.
             let plain = |full: &String| full.strip_prefix("minecraft:") == Some(&*id);
             ids.iter().any(|full| *full == *id || plain(full))
         };
@@ -127,7 +109,6 @@ fn number(tag: Option<&Tag>) -> i64 {
     }
 }
 
-/// The special form and the items of saved data. What cannot be a slot is left out.
 fn load(data: &Compound) -> (bool, Vec<(u8, Compound)>) {
     let mut items: Vec<(u8, Compound)> = Vec::new();
     if let Some(Tag::List(saved)) = data.get(&"Items".into()) {
@@ -160,7 +141,6 @@ fn compound(data: &Compound, key: &str) -> Compound {
     }
 }
 
-/// Four ints as [`ints`] makes them.
 fn uuid(ints: &[i32]) -> Option<u128> {
     let ints = <[i32; 4]>::try_from(ints).ok()?;
     Some(
@@ -194,7 +174,6 @@ static CONTENTS: AttachmentType<Contents> = AttachmentType {
     sync: false,
 };
 
-/// What a client has to know to draw one.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Wire)]
 pub struct Look {
     pub special: bool,
@@ -228,12 +207,10 @@ pub static LOOK: AttachmentType<Look> = AttachmentType {
     sync: true,
 };
 
-/// What it is doing. Never saved, as in the original.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Mind {
     age: i32,
     follow: follow::Follow,
-    /// Where it last found a way to its owner.
     way_from: Option<[f64; 3]>,
     item: Option<EntityRef>,
     last_steps: i32,
@@ -255,8 +232,6 @@ fn holder(mob: EntityRef) -> Holder {
     Holder::Entity(mob.id())
 }
 
-/// None when it is gone or dying, so that nothing goes in or out any more, or when its data cannot
-/// be read.
 pub fn read(host: &mut dyn ServerHost, mob: EntityRef) -> Option<Contents> {
     if mob.is_alive(&*host) != Some(true) {
         return None;
@@ -270,8 +245,6 @@ pub fn read(host: &mut dyn ServerHost, mob: EntityRef) -> Option<Contents> {
     }
 }
 
-/// What `look` finds in the contents, without a copy of them: a full luggage is large, and its tick
-/// asks often. None as from [`read`].
 fn seen<R>(host: &mut dyn ServerHost, mob: EntityRef, look: impl Fn(&Contents) -> R) -> Option<R> {
     if mob.is_alive(&*host) != Some(true) {
         return None;
@@ -279,12 +252,10 @@ fn seen<R>(host: &mut dyn ServerHost, mob: EntityRef, look: impl Fn(&Contents) -
     let lent = CONTENTS.with_decoded(host.attachments(), holder(mob), |known| known.map(&look));
     match lent {
         Ok(Some(answer)) => Some(answer),
-        // Not read since it was loaded: the engine keeps it from now on.
         _ => read(host, mob).as_ref().map(look),
     }
 }
 
-/// None when nothing was changed.
 pub fn edit<R>(
     host: &mut dyn ServerHost,
     mob: EntityRef,
@@ -301,8 +272,6 @@ pub fn edit<R>(
     }
 }
 
-// ---- its inventory ---------------------------------------------------------
-
 struct Items(EntityRef);
 
 impl Items {
@@ -311,7 +280,6 @@ impl Items {
         ItemStack::from_nbt(&*host, &item)
     }
 
-    /// Whether the slot holds something, be it of an item the game no longer has.
     fn taken(&self, host: &mut dyn ServerHost, slot: usize) -> bool {
         seen(host, self.0, |contents| contents.item(slot).is_some()) != Some(false)
     }
@@ -328,7 +296,6 @@ impl Items {
     }
 }
 
-/// The most of it a slot takes. A stack may say so itself.
 fn most(host: &dyn Host, resource: &ItemResource) -> u32 {
     let own = resource.to_stack(1).and_then(|stack| {
         let patch = stack.components()?;
@@ -413,8 +380,6 @@ impl ResourceHandler<ItemResource> for Items {
     }
 }
 
-// ---- its tick --------------------------------------------------------------
-
 struct Luggage;
 
 #[mod_api::horizon_part]
@@ -430,12 +395,10 @@ impl EntityPart for Luggage {
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     r.entity_part(KIND, Luggage);
-    // As in the type's file, whose own values are not live ones.
     let speed = vec![("minecraft:movement_speed".into(), SPEED)];
     if let Err(error) = r.declare_entity_attributes(NAME, WOLF, speed) {
         log::error!("{KIND} has no attributes: {error:?}");
     }
-    // The game's own answer for a living thing is what it wears.
     r.entity_capability_before_game(&ENTITY_ITEMS, KIND, |_, mob, ()| Some(Box::new(Items(mob))));
 }
 
@@ -445,7 +408,6 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     let (mob, living) = (host.mob(entity)?, host.living(entity)?);
     let mut mind = MIND.get(host.attachments(), holder(entity)).ok()?;
     if mind.age == 0 {
-        // A summoned one is tame too, only without an owner, and has its contents to show.
         living.set_tamed(host, true);
         mob.set_persistence_required(host);
         first_contents(host, entity);
@@ -475,8 +437,6 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     None
 }
 
-/// Water is no way for it (`setAvoidsWater` in the constructor), unless it follows its owner or is in
-/// the water already.
 fn avoid_water(host: &mut dyn ServerHost, entity: EntityRef, mob: MobRef, follows: bool) {
     const NO_WAY: f32 = -1.0;
     let cost = if follows {
@@ -491,8 +451,6 @@ fn avoid_water(host: &mut dyn ServerHost, entity: EntityRef, mob: MobRef, follow
     }
 }
 
-/// One the item did not make has what `/summon` was told in the original's own words (`shiny`,
-/// `Items`, `ItemTag`), or nothing.
 fn first_contents(host: &mut dyn ServerHost, entity: EntityRef) {
     let known = CONTENTS.get_existing(host.attachments(), holder(entity));
     if matches!(known, Ok(None)) {
@@ -501,7 +459,6 @@ fn first_contents(host: &mut dyn ServerHost, entity: EntityRef) {
     }
 }
 
-/// Takes the wolf's goals out, which come with every load and every `/data merge`.
 fn only_floats(host: &mut dyn ServerHost, mob: MobRef) {
     let goals = mob.goals(&*host).unwrap_or_default();
     for goal in goals.iter().filter(|goal| goal.id != FLOATS) {
@@ -531,7 +488,6 @@ fn tell(host: &mut dyn ServerHost, entity: EntityRef, living: LivingRef) {
     }
 }
 
-/// An item that lies there, where, and what it is.
 type Lying = (EntityRef, [f64; 3], ItemStack);
 
 struct Walker {
@@ -547,7 +503,6 @@ impl Walker {
         self.mob.is_done(host) != Some(false)
     }
 
-    /// Where the owner is, when they are in this level.
     fn owner(&self, host: &dyn ServerHost) -> Option<[f64; 3]> {
         let owner = host.player(self.living.owner(host)?)?;
         let here = owner.level(host)?.dimension() == self.level.dimension();
@@ -560,7 +515,6 @@ impl Walker {
         let far = owner.map(|to| ox::luggage::container::distance_squared(self.at, to));
         let may_start = mind.age % TASKS == 0;
         let step = mind.follow.tick(far, self.idle(&*host), may_start);
-        // Before any search of this tick, be it for the owner or for an item.
         avoid_water(host, self.entity, self.mob, mind.follow.follows());
         match step {
             follow::Step::Nothing => {}
@@ -614,7 +568,6 @@ impl Walker {
         let there = there.filter(|_| host.entity_is_valid(item));
         let reached = there.is_some_and(|to| collect::reaches(self.at, to));
         if reached {
-            // What does not fit stays, and the next search leaves it alone.
             self.eat(host, item, mind);
         } else if !self.idle(&*host) {
             mind.last_steps = 0;
@@ -632,7 +585,6 @@ impl Walker {
         mind.last_steps = 0;
     }
 
-    /// The nearest item it has room for, with the path to it begun.
     fn search(&self, host: &mut dyn ServerHost) -> Option<EntityRef> {
         let [low, high] = collect::field(self.at);
         let mut items = Vec::new();
@@ -657,8 +609,6 @@ impl Walker {
         (begun || collect::reaches(self.at, to)).then_some(item)
     }
 
-    /// Leaves only what it has room for. One look at the contents answers for all of them, and only
-    /// its stacks of the same items are copied: a full luggage asks every third tick.
     fn keep_with_room(&self, host: &mut dyn ServerHost, lie: &mut Vec<Lying>) {
         if lie.is_empty() {
             return;
@@ -671,9 +621,7 @@ impl Walker {
             contents.is_full().then(|| contents.of(&ids))
         });
         let like = match like {
-            // It is gone.
             None => return lie.clear(),
-            // An empty slot takes anything.
             Some(None) => return,
             Some(Some(like)) => like,
         };
@@ -692,7 +640,6 @@ impl Walker {
         });
     }
 
-    /// Takes what fits of the item; the rest stays where it lies.
     fn eat(&self, host: &mut dyn ServerHost, entity: EntityRef, mind: &mut Mind) -> Option<()> {
         let item = host.item_entity(entity)?;
         let stack = item.stack(&*host)?;
@@ -821,7 +768,7 @@ mod tests {
     }
 
     #[test]
-    fn the_type_file_has_the_originals_numbers() {
+    fn the_type_file_has_the_same_numbers_as_the_code() {
         let file =
             include_str!("../../../content/data/openblocks/horizon/entity_type/luggage_mob.json");
         let file: serde_json::Value = serde_json::from_str(file).unwrap();

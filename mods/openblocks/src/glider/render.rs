@@ -1,30 +1,16 @@
-//! How a glider and its player look (`EntityHangGliderRenderer`, `GliderPlayerRenderHandler`,
-//! `ItemRendererHangGlider`).
-//!
-//! Places are in blocks in the player's own frame: x to its right, y up, z behind it.
-
 use super::entity::{EYES, HIGHER};
 
-/// Half the width and the length of the wing.
 const HALF: f32 = 2.4;
-/// Folded on the back it is this much smaller.
 const FOLDED: f32 = 0.4;
-/// How far a flying player leans forward, in degrees.
 pub const LEAN: f32 = 75.0;
 
-/// Through whose eyes a glider is seen.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Seen {
-    /// The player's own, through their own eyes.
     Own,
-    /// The player's own, from outside.
     OwnOutside,
     Others,
 }
 
-/// The wing's corners from the player's feet, or from the eyes for [`Seen::Own`]: front left, back
-/// left, back right, front right, as seen from above. The picture's top is the front. None where it
-/// is not drawn.
 pub fn corners(seen: Seen, deployed: bool) -> Option<[[f32; 3]; 4]> {
     #[expect(clippy::cast_possible_truncation, reason = "heights over the feet")]
     let [eyes, over] = [EYES, HIGHER].map(|v| v as f32);
@@ -41,13 +27,11 @@ pub fn corners(seen: Seen, deployed: bool) -> Option<[[f32; 3]; 4]> {
         if deployed {
             [x + right, y, z + back]
         } else {
-            // On its back end, the front up.
             [x + right * FOLDED, y - back * FOLDED, z]
         }
     }))
 }
 
-/// `corners` in the world, from `at`, for a body turned to `yaw`.
 pub fn turned(corners: [[f32; 3]; 4], yaw: f32, at: [f64; 3]) -> [[f64; 3]; 4] {
     let (sin, cos) = f64::from(180.0 - yaw).to_radians().sin_cos();
     corners.map(|corner| {
@@ -60,26 +44,21 @@ pub fn turned(corners: [[f32; 3]; 4], yaw: f32, at: [f64; 3]) -> [[f64; 3]; 4] {
     })
 }
 
-/// The yaw at a part of a tick, the short way round.
 pub fn between(before: f32, now: f32, partial: f32) -> f32 {
     let turn = (now - before + 180.0).rem_euclid(360.0) - 180.0;
     before + partial * turn
 }
 
-/// How bright the wing over one's own eyes is, 0 to 1. Only there the game does not light it.
-/// `sun` is 1 by day and 0 by night.
 pub fn brightness(block: i32, sky: i32, sun: f32) -> f32 {
     let lit = |light: i32| {
         #[expect(clippy::cast_precision_loss, reason = "0 to 15")]
         let part = light.clamp(0, 15) as f32 / 15.0;
         part / (4.0 - 3.0 * part)
     };
-    // The moon leaves a fifth.
     let sky = lit(sky) * (0.2 + 0.8 * sun.clamp(0.0, 1.0));
     (0.05 + 0.95 * lit(block).max(sky)).min(1.0)
 }
 
-/// How much sun there is at a time of day.
 pub fn sun(time: i64) -> f32 {
     #[expect(clippy::cast_precision_loss, reason = "less than a day")]
     let time = time.rem_euclid(24_000) as f32;
@@ -87,8 +66,6 @@ pub fn sun(time: i64) -> f32 {
     (angle.cos() * 2.0 + 0.5).clamp(0.0, 1.0)
 }
 
-/// Turning the model about its middle, 12 pixels over the feet, instead of about its feet: the
-/// turn about x in radians, and how far it moves down and back, in pixels.
 pub fn lean() -> [f32; 3] {
     const MIDDLE: f32 = 12.0;
     let angle = LEAN.to_radians();
@@ -96,8 +73,6 @@ pub fn lean() -> [f32; 3] {
     [angle, MIDDLE * (1.0 - cos), -MIDDLE * sin]
 }
 
-/// An arm's turn about x without the swing of a walk. `turn` is what the game made of it: the swing
-/// whole in an empty hand, and half in one that holds something, which is a little raised too.
 pub fn still_arm(turn: f32, right: bool, walked: f32, speed: f32) -> f32 {
     const RAISED: f32 = -std::f32::consts::PI / 10.0;
     let side = if right { std::f32::consts::PI } else { 0.0 };
@@ -167,10 +142,8 @@ mod tests {
     fn the_feet_stay_where_they_are_when_the_body_leans() {
         let [angle, down, back] = lean();
         let (sin, cos) = angle.sin_cos();
-        // The feet are 12 pixels under the middle, y down.
         assert!((12.0 * cos + down - 12.0).abs() < 1e-4);
         assert!((12.0 * sin + back).abs() < 1e-4);
-        // The head goes forward, which is -z.
         assert!(-12.0 * sin + back < -23.0);
     }
 

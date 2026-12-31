@@ -1,7 +1,3 @@
-//! What a mini me does (`EntityMiniMe`'s tasks). The game's own goals swim, wander and look around;
-//! the two of the mod run in its tick and not as goals: the engine gives a mob none of those when it
-//! builds it on another thread, as it may for a loaded chunk.
-
 use mod_api::*;
 use ox::egg::mini_me_ai::{
     FLOWERS, LAST_STEPS, SPEED, TRIES, block_middle, breaks, cell, may_look, may_start, reaches,
@@ -28,8 +24,6 @@ pub struct Will {
 
 pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
 
-/// Its goals of the game, with the original's numbers. The original asked its tasks every third
-/// tick, the game asks every second one.
 fn idle_goals() -> [(i32, GoalSpec); 3] {
     [
         (
@@ -56,8 +50,6 @@ fn idle_goals() -> [(i32, GoalSpec); 3] {
     ]
 }
 
-/// Takes the wolf's goals out, which come with every load and every `/data merge`, and the idle ones
-/// while it is after something: only one task of the original may move it.
 fn set_goals(host: &mut dyn ServerHost, mob: MobRef, is_idle: bool) {
     let float = (1, GoalSpec::Float);
     let idle = idle_goals();
@@ -130,7 +122,6 @@ impl Me {
         self.mob.is_done(host) != Some(false)
     }
 
-    /// What it goes for now, with the way to it begun.
     fn find(&self, host: &mut dyn ServerHost, kept: &Kept) -> Option<Aim> {
         let owner = kept.owner.as_ref().map(|owner| owner.id);
         let owner = owner.filter(|_| kept.cooldown <= 0);
@@ -143,7 +134,6 @@ impl Me {
         (begun || walks_on(self.at, to)).then_some(aim)
     }
 
-    /// Whether the owner is there to be lifted: they ride nothing.
     fn sees_owner(&self, host: &dyn ServerHost, owner: u128) -> bool {
         let near = || {
             let own = self.entity.bounding_box(host)?;
@@ -186,7 +176,6 @@ impl Me {
             })
     }
 
-    /// Where what it goes for is. None when that is no longer to be had.
     fn place_of(&self, host: &dyn ServerHost, aim: Aim) -> Option<[f64; 3]> {
         match aim {
             Aim::Owner(owner) => self.owner(host, owner)?.entity().position(host),
@@ -194,7 +183,6 @@ impl Me {
         }
     }
 
-    /// False when it is over, one way or the other.
     fn pursue(&self, host: &mut dyn ServerHost, aim: Aim, last_steps: &mut i32) -> bool {
         let Some(to) = self.place_of(&*host, aim) else {
             return false;
@@ -212,7 +200,6 @@ impl Me {
             *last_steps = 0;
             return true;
         }
-        // The game's path ends in the block before: the rest is one straight step.
         *last_steps += 1;
         if *last_steps > LAST_STEPS || !walks_on(self.at, to) {
             return false;
@@ -228,7 +215,6 @@ impl Me {
         player.entity().start_riding(host, self.entity, false)
     }
 
-    /// Breaks it as a player would who may, and leaves what it drops. True when it is gone.
     fn break_block(&self, host: &mut dyn ServerHost, cell: [i32; 3]) -> bool {
         let Some(stand_in) = host.fake_player(self.level, STAND_IN, "[OpenBlocks]") else {
             return true;
@@ -237,7 +223,6 @@ impl Me {
             && stand_in.break_canceled(host, cell) == Some(false);
         stand_in.remove_fake(host);
         if !may {
-            // It tries again until its way ends, as the original's does.
             return false;
         }
         let mut game = Game::at(host, self.level);

@@ -1,8 +1,3 @@
-//! The cartographer as a player sees it: its model, and what it shows to one who looks at it.
-//!
-//! The engine asks no renderer for an entity a mod declares in a window that is connected to a
-//! server, and in single player it is too: so all of it is drawn as a part of the world.
-
 use std::collections::HashMap;
 use std::hash::{BuildHasher, RandomState};
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
@@ -15,27 +10,21 @@ use ox::maps::record::chunk_corner;
 use super::cartographer::KEPT;
 use crate::glider::render::light;
 
-/// The body's pipeline and the eye's, each with its picture.
 const PIPELINES: [[&str; 2]; 2] = [
     ["openblocks:cartographer", "openblocks:models/cartographer"],
     ["openblocks:cartographer_eye", "minecraft:item/ender_eye"],
 ];
-/// Solid where the picture is, and nothing where it is clear.
 const SHADER: &str = "openblocks:hang_glider";
-/// One picture in ten lacks what it shows.
 const FLICKER: f32 = 0.1;
 
-/// A cartographer as this window sees it.
 #[derive(Clone, Copy)]
 struct Seen {
-    /// Where it is drawn at the last tick and at this one: it follows the server's.
     before: [f64; 3],
     now: [f64; 3],
     eye: Eye,
 }
 
 static SEEN: LazyLock<Mutex<HashMap<u32, Seen>>> = LazyLock::new(Mutex::default);
-/// The plain faces of this picture, until water and glass are drawn.
 static SHOWN: Mutex<Vec<WorldQuad>> = Mutex::new(Vec::new());
 static LOADED: Mutex<Option<[RenderPipelineRef; 2]>> = Mutex::new(None);
 
@@ -55,13 +44,11 @@ pub fn register_render_pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
             RenderPipeline::new(id, shader, blend, depth)
                 .textured(PipelineTexture::Sprite(sprite))
                 .writes_depth()
-                // A pack that breaks a picture must not stop the game.
                 .optional(),
         );
     }
 }
 
-/// At the start and after each reload, which makes the old ones useless.
 pub fn resources_loaded(host: &dyn ClientHost) {
     let assets = host.render_assets();
     let find = |id: &str| {
@@ -117,7 +104,6 @@ pub fn client_tick_post(host: &dyn ClientHost) {
     *seen = now;
 }
 
-/// From 0 to 1, for looks only.
 fn random() -> f32 {
     (RandomState::new().hash_one(0) >> 40) as f32 / (1_u32 << 24) as f32
 }
@@ -184,7 +170,6 @@ fn draw(host: &dyn ClientHost, event: &mut RenderLevelStageEvent<'_>) {
     *lock(&SHOWN) = plain;
 }
 
-/// A face with its part of the picture, in sixteenths, and its brightness from 0 to 1.
 fn quad(corners: [[f64; 3]; 4], part: [f32; 4], bright: f32) -> PipelineQuad {
     let [left, top, right, bottom] = part.map(|edge| edge / 16.0);
     let grey = (bright.clamp(0.0, 1.0) * 255.0) as u32;
@@ -195,7 +180,6 @@ fn quad(corners: [[f64; 3]; 4], part: [f32; 4], bright: f32) -> PipelineQuad {
     )
 }
 
-/// The beam and its picture: the chunks of its map, or where a map would begin.
 fn show(
     host: &dyn ClientHost,
     target: EntityRef,

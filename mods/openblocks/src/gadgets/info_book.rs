@@ -1,13 +1,9 @@
-//! The names the info book has a page about: the original's blocks and items that carry
-//! `@BookDocumentation`.
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Block,
     Item,
 }
 
-/// A block or item with a page in the book. `video` is the name its video has at the original's site.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Documented {
     pub kind: Kind,
@@ -23,7 +19,6 @@ const fn item(name: &'static str) -> Documented {
     entry(Kind::Item, name, None)
 }
 
-/// One with a video, of the same name.
 const fn filmed(kind: Kind, name: &'static str) -> Documented {
     entry(kind, name, Some(name))
 }
@@ -32,7 +27,6 @@ const fn entry(kind: Kind, name: &'static str, video: Option<&'static str>) -> D
     Documented { kind, name, video }
 }
 
-/// Every one of the mod, whether this build has it or not.
 pub const DOCUMENTED: [Documented; 42] = [
     block("autoanvil"),
     block("autoenchantmenttable"),
@@ -83,7 +77,6 @@ impl Documented {
         format!("openblocks:{}", self.name)
     }
 
-    /// The lang key of its name, which is its page's title.
     pub fn title(&self) -> String {
         let kind = match self.kind {
             Kind::Block => "block",
@@ -96,7 +89,6 @@ impl Documented {
         format!("{}.description", self.title())
     }
 
-    /// Where its video is for a game in `language`, a code as `en_us`.
     pub fn video_in(&self, language: &str) -> Option<String> {
         let kind = match self.kind {
             Kind::Block => "tile",
@@ -110,7 +102,6 @@ impl Documented {
 
 const VIDEOS: &str = "https://videos.openmods.info";
 
-/// The original's game wrote a language as `en_US`, today's as `en_us`.
 fn country_large(language: &str) -> String {
     match language.split_once('_') {
         Some((language, country)) => format!("{language}_{}", country.to_uppercase()),

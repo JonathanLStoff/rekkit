@@ -1,13 +1,7 @@
-//! Who sees, touches and stands on an imaginary block (`TileEntityImaginary.is` and each pair of
-//! glasses' `checkBlock`). Client and server ask the same function.
-
-/// What the player wears on the head.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Helmet {
-    /// Nothing, or anything that is none of the four glasses.
     Other,
     Pencil,
-    /// Crayon glasses and their colour.
     Crayon(i32),
     Technicolor,
     Serious,
@@ -15,7 +9,6 @@ pub enum Helmet {
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Drawing {
-    /// None is drawn with the pencil.
     pub colour: Option<i32>,
     pub inverted: bool,
 }
@@ -28,14 +21,12 @@ pub struct Sense {
 }
 
 impl Sense {
-    /// Mobs and things: the block is not there.
     pub const NOTHING: Self = Self {
         visible: false,
         selectable: false,
         solid: false,
     };
 
-    /// The state of the block a player's client is given.
     pub fn view(self) -> View {
         match (self.solid, self.selectable) {
             (true, true) => View::Normal,
@@ -62,7 +53,6 @@ impl View {
     }
 }
 
-/// What the block is to an entity: `player` is the helmet of a player, None for all others.
 pub fn sense(player: Option<Helmet>, block: Drawing) -> Sense {
     let Some(helmet) = player else {
         return Sense::NOTHING;
@@ -82,7 +72,6 @@ pub fn sense(player: Option<Helmet>, block: Drawing) -> Sense {
     Sense {
         visible,
         selectable: touched,
-        // Everybody stands on what the pencil drew, seen or not.
         solid: touched || pencil,
     }
 }
@@ -106,7 +95,6 @@ mod tests {
 
     #[test]
     fn who_sees_what() {
-        // Visible, selectable and solid, by helmet.
         let table = [
             (block(None, false), ["..x", "xxx", "..x", "x.x", "xxx"]),
             (block(None, true), ["xxx", "..x", "xxx", "xxx", "xxx"]),

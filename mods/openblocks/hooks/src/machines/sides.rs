@@ -1,7 +1,3 @@
-//! What the machines share in the world: the saved sides, flags and tank, moving items and XP
-//! liquid through the chosen sides, and letting others do so (`SidedInventoryAdapter`,
-//! `SidedFluidHandler`, `ItemDistribution`, `GenericTank`).
-
 use mod_api::*;
 use ox::machines::sides::{self, SideConfig, bits, from_bits, has, toggle_flag};
 use ox::machines::tabs::{Change, Tab};
@@ -12,10 +8,8 @@ use rekkit_hooks::game::{Game, face};
 use crate::paint::paint_brush::number;
 use crate::xp::tank::{SAVED as TANK, save, saved};
 
-/// A side as the domain crate names it.
 pub type Side = sides::Direction;
 
-/// The machines' flags, under the original's name.
 pub const FLAGS: &str = "automaticSlots";
 
 pub fn set(data: &Compound, name: &str) -> SideConfig {
@@ -34,7 +28,6 @@ pub fn write_flags(data: &mut Compound, flags: u8) {
     data.insert(FLAGS.into(), Tag::Byte(flags as i8));
 }
 
-/// The machine's tank of `size` mB; another fluid than XP is none.
 pub fn tank(data: &Compound, size: u32) -> FluidTank {
     let held = match data.get(&TANK.into()) {
         Some(Tag::Compound(tank)) => saved(tank, size),
@@ -53,7 +46,6 @@ pub fn write_tank(data: &mut Compound, tank: &FluidTank) {
     data.insert(TANK.into(), Tag::Compound(saved));
 }
 
-/// The tank for a client. It keeps every entry it is not sent, so an empty one says so.
 pub fn send_tank(data: &mut Compound, tank: &FluidTank) {
     let mut sent = Compound::new();
     let fluid = tank.fluid_id().map_or("", xpjuice::saved_name);
@@ -66,12 +58,10 @@ pub fn space(tank: &FluidTank) -> u32 {
     tank.capacity_mb.saturating_sub(tank.amount_mb())
 }
 
-/// What went in.
 pub fn fill(tank: &mut FluidTank, mb: u32) -> u32 {
     fill_column(std::slice::from_mut(tank), xpjuice::ID, mb)
 }
 
-/// Does what the tabs' button `button` asks for; false when it asks for nothing.
 pub fn change(data: &mut Compound, sets: &[&str], tabs: &[Tab], button: i32) -> bool {
     match Change::of_button(button) {
         Some(Change::Side(tab, side)) => {
@@ -93,7 +83,6 @@ pub fn change(data: &mut Compound, sets: &[&str], tabs: &[Tab], button: i32) -> 
     true
 }
 
-/// The chosen sides in a chance order.
 pub fn shuffled(game: &mut Game, set: &SideConfig) -> Vec<Side> {
     let level = game.level;
     let drawn = level.with_random(game.host, |random| {
@@ -105,7 +94,6 @@ pub fn shuffled(game: &mut Game, set: &SideConfig) -> Vec<Side> {
     drawn.unwrap_or_else(|| sides::shuffled(set, |_| 0))
 }
 
-/// The loaded place beside `pos`.
 fn beside(game: &Game, pos: [i32; 3], side: Side) -> Option<[i32; 3]> {
     let step = side.offset();
     let at = std::array::from_fn(|i| pos[i] + step[i]);
@@ -120,8 +108,6 @@ fn items_beside(game: &mut Game, pos: [i32; 3], side: Side) -> Option<Items> {
     level.capability(game.host, &ITEMS, at, Some(face(side.opposite())))
 }
 
-/// Puts up to `most` of `stack` into the first neighbour on a side of `set` that takes some;
-/// how many went. The caller takes them off its own stack.
 pub fn put_out(
     game: &mut Game,
     pos: [i32; 3],
@@ -152,7 +138,6 @@ pub fn put_out(
     0
 }
 
-/// `put_out` for the machine's own slot.
 pub fn put_out_of(
     game: &mut Game,
     pos: [i32; 3],
@@ -170,7 +155,6 @@ pub fn put_out_of(
     went > 0
 }
 
-/// Takes one item that is `wanted` out of the first neighbour on a side of `set` that gives one.
 pub fn take_one(
     game: &mut Game,
     pos: [i32; 3],
@@ -202,7 +186,6 @@ pub fn take_one(
     None
 }
 
-/// Fills `tank` with up to `most` mB of XP liquid from the neighbours on the sides of `set`.
 pub fn drink(
     game: &mut Game,
     pos: [i32; 3],
@@ -245,7 +228,6 @@ pub fn drink(
     left < wanted
 }
 
-/// Gives up to `most` mB of `tank` to the neighbours on the sides of `set`, one after the other.
 pub fn pour(
     game: &mut Game,
     pos: [i32; 3],
@@ -276,7 +258,6 @@ fn is_xp(host: &dyn Host, fluid: &FluidResource) -> bool {
     key.is_some_and(|key| key.id(host) == xpjuice::ID)
 }
 
-/// How many of `stack` lie in one slot.
 pub fn stack_limit(host: &dyn Host, stack: &ItemStack) -> u32 {
     let own = stack.components().and_then(|patch| {
         let own = number(patch.as_nbt(), "minecraft:max_stack_size")?;
@@ -292,25 +273,17 @@ pub enum Way {
     Out,
 }
 
-/// What others may do through a machine's sides. A side that is not known does nothing.
 pub struct Sided {
-    /// Each slot, the set of sides it is reached from, and whether items go in or out there.
     pub slots: &'static [(usize, &'static str, Way)],
-    /// The same of the tank.
     pub tank: (&'static str, Way),
-    /// What the tank holds, by the setting `xpToLiquidRatio`.
     pub size: fn(i32) -> u32,
 }
 
 impl Sided {
-    /// Opens the slots and the tank of block entity `entity` to pipes, hoppers and droppers. The
-    /// block's own `ModContainer` has to give every slot to every face.
     pub fn register(&'static self, r: &mut dyn Registrar, entity: &BlockEntityTypeKey) {
         self.register_fitting(r, entity, |_, _, _| true);
     }
 
-    /// `register` for a machine whose slots take only what `fits`; `can_place_item` has no world
-    /// to ask.
     pub fn register_fitting(
         &'static self,
         r: &mut dyn Registrar,
@@ -331,7 +304,6 @@ impl Sided {
     }
 }
 
-/// Whether the machine at `at` has the asked side among the sides of `name`.
 fn reaches(host: &dyn Host, at: BlockSide, name: &str) -> bool {
     let Some(side) = at.side.and_then(|side| Side::ALL.get(side as usize)) else {
         return false;
@@ -341,7 +313,6 @@ fn reaches(host: &dyn Host, at: BlockSide, name: &str) -> bool {
     data.is_some_and(|data| has(&set(&data, name), *side))
 }
 
-/// Whether a slot takes a stack.
 pub type Fits = fn(&dyn Host, usize, &ItemStack) -> bool;
 
 struct Slots {
@@ -351,7 +322,6 @@ struct Slots {
 }
 
 impl Slots {
-    /// The engine's own handler of all the slots.
     fn all(&self, host: &mut dyn ServerHost) -> Option<Items> {
         self.at.level.capability(host, &ITEMS, self.at.pos, None)
     }

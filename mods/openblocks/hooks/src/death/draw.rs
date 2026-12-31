@@ -1,6 +1,3 @@
-//! Draws the grave (`TileEntityGraveRenderer`): no block model does, for its bed of earth shows on
-//! soil only and it bears a name.
-
 use mod_api::*;
 use ox::death::draw::{
     EARTH, EARTH_AT, LEAN, NAME_LEAN, STONE, Slab, name_at, name_scale, stone_at,
@@ -37,7 +34,6 @@ impl BlockEntityPart for Drawn {
             .map_or("", |(_, rest)| rest.split([',', ']']).next().unwrap_or(""));
         let draw = &mut *event.draw;
         draw.push();
-        // The model is made upside down.
         draw.translate([0.5, 1.0, 0.5]);
         draw.rotate_about(X, 180.0, [0.0; 3]);
         draw.rotate_about(Y, turn(facing), [0.0; 3]);
@@ -63,7 +59,6 @@ impl BlockEntityPart for Drawn {
 fn slab(draw: &mut dyn BlockEntityDrawContext, slab: Slab, at: [f32; 3], lean: [f32; 2]) {
     draw.push();
     draw.translate(at.map(|v| v / 16.0));
-    // A part of a model turns about z last.
     draw.rotate_about(Z, lean[1], [0.0; 3]);
     draw.rotate_about(X, lean[0], [0.0; 3]);
     let shape = ModelBox {

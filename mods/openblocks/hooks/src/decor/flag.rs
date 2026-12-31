@@ -1,5 +1,3 @@
-//! The flag in the world, in the hand and drawn. No block model draws it: it turns by ten degrees.
-
 use mod_api::*;
 use ox::decor::flag::{
     CLOTH, Click, Colour, Hold, LEAN, POLE, TURN, angle, clicked, holds, placed_angle,
@@ -15,7 +13,6 @@ pub const FLAG: &str = "openblocks:flag";
 const FACING: &str = "facing";
 const ANGLE: &str = "angle";
 const COLOUR: &str = "colorIndex";
-/// The original's one fence is wooden; the nether brick one is another block.
 const FENCES: &str = "minecraft:wooden_fences";
 
 const POLE_SPRITE: &str = "openblocks:models/flagpole";
@@ -32,15 +29,12 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     }
 }
 
-/// The green one, kind 0, is the plain item.
 pub fn modify_default_components(event: &mut ModifyDefaultComponentsEvent<'_>) {
     if event.item == FLAG {
         kind::plain(event);
     }
 }
 
-/// A click on a flag or a trophy never uses the item in the air as well: the original's client takes
-/// every such click for done, whatever the server makes of it.
 pub fn right_click_item(host: &HostSide, event: &mut RightClickItemEvent<'_>) {
     let HostSide::Client(host) = host else {
         return;
@@ -61,8 +55,6 @@ pub fn right_click_item(host: &HostSide, event: &mut RightClickItemEvent<'_>) {
     }
 }
 
-/// Who sneaks places none, nor does a click where no flag can stay: it goes on and changes the
-/// colour.
 pub fn use_item_on_block(host: &HostSide, event: &mut UseItemOnBlockEvent<'_>) -> Flow {
     if event.phase != UsePhase::ItemAfterBlock {
         return Flow::Continue;
@@ -90,7 +82,6 @@ struct Flag {
     air: BlockKey,
 }
 
-/// Where the block a flag leans on is, and its side towards the flag.
 fn behind(facing: &str) -> ([i32; 3], BlockFace) {
     match facing {
         "up" => ([0, -1, 0], BlockFace::Up),
@@ -102,7 +93,6 @@ fn behind(facing: &str) -> ([i32; 3], BlockFace) {
     }
 }
 
-/// Whether a flag stays where this click puts it.
 fn has_place(host: &dyn Host, click: &BlockClick<'_>) -> Option<bool> {
     let level = host.player(click.player)?.level(host)?;
     let states = host.block_states();
@@ -202,7 +192,6 @@ impl BlockPart for Flag {
         game.sync(event.pos);
     }
 
-    /// Air: one that loses its hold drops.
     fn update_shape(
         &self,
         level: &mut dyn LevelTicksHost,
@@ -220,7 +209,6 @@ impl BlockPart for Flag {
         host: &mut dyn ServerHost,
         event: &mut UseItemOnEvent<'_>,
     ) -> Option<InteractionResult> {
-        // The original has no off hand.
         if event.click.hand != Hand::Main {
             return None;
         }
@@ -235,7 +223,6 @@ impl BlockPart for Flag {
                     write(&mut entity.nbt, angle + TURN, colour);
                 });
                 game.sync(pos);
-                // The hand moves, but a held item still gets the click.
                 event
                     .click
                     .stack
@@ -249,7 +236,6 @@ impl BlockPart for Flag {
 #[mod_api::horizon_part]
 impl BlockEntityPart for Flag {
     fn block_entity(&self, side: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
-        // A client draws nothing until the server's data says what it is.
         if matches!(side, LevelSide::Client(_)) {
             return Some(Compound::default());
         }
@@ -297,7 +283,6 @@ impl BlockEntityPart for Flag {
         draw.pop();
     }
 
-    /// The cloth hangs a whole block out, to whichever side.
     fn block_entity_render_bounding_box(
         &self,
         _: &dyn ClientHost,
@@ -339,7 +324,6 @@ impl ItemPart for Held {
                 .living(player)?
                 .set_hand_item(host, event.hand, Some(stack));
         }
-        // The original's click moves no hand.
         Some(InteractionResult::Consume)
     }
 }

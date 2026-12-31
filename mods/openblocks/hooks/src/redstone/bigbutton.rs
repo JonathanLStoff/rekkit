@@ -1,6 +1,3 @@
-//! The big button in the world: a press sets its state and the ticks left, its block entity's tick
-//! lets it up again. Its one slot is the engine's container (`bigbutton_screen`).
-
 use mod_api::*;
 use ox::redstone::bigbutton::{count_down, hold_ticks, signal};
 use rekkit_hooks::game::Game;
@@ -11,7 +8,6 @@ pub const BUTTON: &str = "openblocks:bigbutton";
 
 const FACING: &str = "facing";
 const ACTIVE: &str = "active";
-/// Saved, where the original forgets it and a loaded button stays pressed.
 const TICKS: &str = "tickCounter";
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -101,7 +97,6 @@ impl BlockEntityPart for BigButton {
 
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
         let Some(Tag::Int(ticks)) = event.entity.nbt.get(&TICKS.into()).cloned() else {
-            // The engine gives a new block entity its slot with its first written tick.
             event.entity.nbt.insert(TICKS.into(), Tag::Int(0));
             return;
         };
@@ -129,7 +124,6 @@ fn press(game: &mut Game, pos: [i32; 3]) {
     click(game, pos, 0.6);
 }
 
-/// Up or down, and told to the neighbours of the button and of the wall it hangs on.
 fn stand(game: &mut Game, pos: [i32; 3], active: bool) {
     if !game.native_set_block_property(pos, ACTIVE, truth(active)) {
         return;
@@ -142,7 +136,6 @@ fn stand(game: &mut Game, pos: [i32; 3], active: bool) {
     }
 }
 
-/// `random.click` as it is: the game's button sounds have their own volume and pitch.
 fn click(game: &mut Game, pos: [i32; 3], pitch: f32) {
     let middle = pos.map(|v| f64::from(v) + 0.5);
     game.play_sound("minecraft:block.dispenser.dispense", middle, 0.3, pitch);

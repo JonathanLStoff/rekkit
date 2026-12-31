@@ -1,15 +1,9 @@
-//! The luggage's colours (`EntityLuggageRenderer`).
-
 pub const PLAIN: &str = "openblocks:models/luggage";
 pub const SPECIAL: &str = "openblocks:models/luggage_special";
-/// The charge over a special one that has an owner: the game's, by its name in our atlas file.
 pub const CHARGE: &str = "openblocks:mob/creeper_armor";
-/// Its colour: half grey, added to what is behind.
 pub const CHARGE_COLOUR: u32 = 0xFF80_8080;
-/// The age at which the item's mob is drawn.
 const ITEM_AGE: f32 = 0.5;
 
-/// 0xRRGGBB for a luggage `age` ticks old.
 pub fn tint(special: bool, age: f32) -> u32 {
     if !special {
         return 0xFF_FFFF;
@@ -19,20 +13,16 @@ pub fn tint(special: bool, age: f32) -> u32 {
     part << 16 | part << 8 | 0xFF
 }
 
-/// The item's colour never changes: the mob drawn for it never gets older.
 pub fn item_tint(special: bool) -> u32 {
     tint(special, ITEM_AGE)
 }
 
-/// How far the charge has moved over the sheet, both ways. Whole turns change nothing.
 pub fn charge_offset(age: f32) -> f32 {
     (age * 0.01).fract()
 }
 
-/// Blocks walked, times 0.6, that make a step.
 const STRIDE: f64 = 0.6;
 
-/// What the feet have walked, and where the next step is due.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Steps {
     walked: f64,
@@ -40,7 +30,6 @@ pub struct Steps {
 }
 
 impl Steps {
-    /// Adds a tick's way along the ground; true when a step is heard.
     pub fn walk(&mut self, [x, z]: [f64; 2], on_ground: bool) -> bool {
         self.walked += x.hypot(z) * STRIDE;
         if !on_ground || self.walked <= self.next {

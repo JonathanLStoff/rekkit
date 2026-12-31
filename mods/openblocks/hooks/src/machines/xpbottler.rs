@@ -1,5 +1,3 @@
-//! The XP bottler in the world: it drinks XP liquid and fills glass bottles with it.
-
 use mod_api::*;
 use ox::base::config::settings;
 use ox::base::facing::towards_player;
@@ -63,12 +61,10 @@ pub fn register(r: &mut dyn Registrar, ctx: &RegistrationContext) {
     super::xpbottler_screen::register(r, ctx);
 }
 
-/// What a bottler has besides its slots.
 #[derive(Clone, PartialEq)]
 pub struct State {
     pub progress: i32,
     pub tank: FluidTank,
-    /// As in `SETS`.
     pub sets: [SideConfig; 3],
     pub flags: u8,
 }
@@ -214,7 +210,6 @@ fn has_room(game: &Game, output: Option<&ItemStack>) -> bool {
     })
 }
 
-/// The output slot with one full bottle more.
 fn one_more(game: &Game, output: Option<&ItemStack>) -> Option<ItemStack> {
     match output {
         Some(held) => {

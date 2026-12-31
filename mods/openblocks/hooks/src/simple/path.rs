@@ -1,5 +1,3 @@
-//! The path in the world: where it may lie, and that it goes with the ground under it.
-
 use mod_api::*;
 use ox::simple::path::{lies, may_lie};
 

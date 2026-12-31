@@ -1,11 +1,6 @@
-//! The sixteen dye colours (`ColorUtils.ColorMeta`) by the number a dye had, and the one nearest to
-//! a paint.
-
-/// A dye colour by its number, black 0 to white 15.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Colour(u8);
 
-/// Name and 0xRRGGBB, by number.
 const COLOURS: [(&str, u32); 16] = [
     ("black", 1_973_019),
     ("red", 11_743_532),
@@ -25,8 +20,6 @@ const COLOURS: [(&str, u32); 16] = [
     ("white", 15_790_320),
 ];
 
-/// How far a paint may be from a dye colour in each of red, green and blue, on average, and still
-/// count as it.
 const TOLERANCE: i32 = 16;
 
 impl Colour {
@@ -34,20 +27,16 @@ impl Colour {
         (0..16).map(Self)
     }
 
-    /// `func_150911_c`: only the last four bits count.
     pub fn of_dye(number: u8) -> Self {
         Self(number & 15)
     }
 
-    /// The colour of a wool block's number, which runs the other way: white 0 to black 15.
     pub fn of_block(number: u8) -> Self {
         Self(!number & 15)
     }
 
-    /// `ColorUtils.findNearestColor`: None where no dye colour is near.
     pub fn nearest(rgb: u32) -> Option<Self> {
         let far = |colour: &Self| distance(colour.rgb(), rgb);
-        // Of two equally near the first, as in the original.
         Self::all()
             .min_by_key(far)
             .filter(|found| far(found) < 3 * TOLERANCE * TOLERANCE)
@@ -61,23 +50,19 @@ impl Colour {
         !self.0 & 15
     }
 
-    /// 0xRRGGBB.
     pub fn rgb(self) -> u32 {
         COLOURS[usize::from(self.0)].1
     }
 
-    /// As in `minecraft:<name>_wool` and `c:dyes/<name>`.
     pub fn name(self) -> &'static str {
         COLOURS[usize::from(self.0)].0
     }
 
-    /// The tag of the dyes of this colour, the original's ore name `dyeBlack` and so on.
     pub fn dyes(self) -> String {
         format!("c:dyes/{}", self.name())
     }
 }
 
-/// The squared distance of two colours.
 fn distance(one: u32, other: u32) -> i32 {
     let part = |rgb: u32, by: u32| (rgb >> by & 0xFF) as i32;
     [16, 8, 0]
@@ -86,7 +71,6 @@ fn distance(one: u32, other: u32) -> i32 {
         .sum()
 }
 
-/// A paint as a tooltip shows it.
 pub fn hex(rgb: u32) -> String {
     format!("#{rgb:06X}")
 }
@@ -120,7 +104,6 @@ mod tests {
     #[test]
     fn nothing_is_near_from_a_squared_distance_of_768_on() {
         let black = Colour::of_dye(0).rgb();
-        // 15 * 15 + 23 * 23 = 754 and 16 * 16 * 3 = 768.
         assert_eq!(Colour::nearest(black - 0x0F_1700), Some(Colour::of_dye(0)));
         assert_eq!(Colour::nearest(black - 0x10_1010), None);
         for loud in [0x00_00FF, 0x00_FF00, 0xFF_0000] {

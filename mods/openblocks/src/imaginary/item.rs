@@ -1,6 +1,3 @@
-//! What a pencil or crayon says about itself (`ItemImaginary.addInformation`).
-
-/// `openblocks.misc.uses`: `%.2f`.
 pub fn uses_text(uses: f32) -> String {
     format!("{uses:.2}")
 }

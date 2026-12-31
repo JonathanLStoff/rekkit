@@ -1,18 +1,12 @@
-//! Ender pearls charge a golden eye (`GoldenEyeRechargeRecipe`).
-
-/// The damage a pearl takes away.
 const PEARL: u32 = 10;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cell {
-    /// An eye with this damage.
     Eye(u32),
     Pearl,
     Other,
 }
 
-/// The damage left when these are crafted together, or None when they are not. No pearl may be
-/// wasted. The original takes several eyes and gives back one: that is refused.
 pub fn recharge(cells: impl IntoIterator<Item = Cell>) -> Option<u32> {
     let mut eye = None;
     let mut pearls = 0;

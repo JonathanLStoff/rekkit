@@ -1,13 +1,9 @@
-//! What a player died of, in the words the chat would have had for it (`ox::death::cause`).
-
 use mod_api::*;
 use ox::death::cause::{By, text};
 
-/// For the death of `dead`, whose name is `name`, by the blow `source`.
 pub fn words(host: &dyn ServerHost, dead: EntityRef, name: Text, source: &HurtSource<'_>) -> Text {
     let entity = |id: i32| host.entity(u32::try_from(id).ok().filter(|id| *id != 0)?);
     let killer = entity(source.causing);
-    // A thing that flew by itself, or that hit him, when nobody is behind it.
     let one = killer.or_else(|| entity(source.direct));
     let one = one.and_then(|one| name_of(host, one));
     let hunter = host.living(dead).and_then(|dead| dead.kill_credit(host));

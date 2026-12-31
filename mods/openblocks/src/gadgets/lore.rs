@@ -1,47 +1,29 @@
-//! Silly names and histories for items (`LoreGenerator`), made from two grammars. The pranks of the
-//! flim flam enchantment use them: one renames an item (64 letters at most), one writes the history
-//! under it in lines of about 30 letters.
-
-/// A rule of a grammar (`openmods.words`).
 enum Words {
     Say(&'static str),
-    /// One of these words, with `|` between them.
     Word(&'static str),
-    /// One of these rules, each as likely.
     One(&'static [Words]),
-    /// All of them with spaces between; what says nothing leaves no space.
     All(&'static [Words]),
-    /// All of them with nothing between.
     Glued(&'static [Words]),
-    /// So likely to be there.
     Maybe(f64, &'static Words),
-    /// The first letter of each word large.
     Large(&'static Words),
-    /// The same, and all others small.
     Title(&'static Words),
-    /// A number from 1 to 10.
     Level,
-    /// The item's name, or this without one.
     Item(&'static str),
-    /// The player's name, or this without one.
     Player(&'static str),
 }
 
 use Words::*;
 
-/// Whom and what a history is about.
 #[derive(Clone, Copy, Default)]
 struct About<'a> {
     player: Option<&'a str>,
     item: Option<&'a str>,
 }
 
-/// A hero's name. `random` gives numbers from 0 up to, but not, 1.
 pub fn name(random: &mut dyn FnMut() -> f64) -> String {
     finish(&HERO.say(random, About::default()))
 }
 
-/// What is told of `player`'s `item`.
 pub fn history(random: &mut dyn FnMut() -> f64, player: &str, item: &str) -> String {
     let about = About {
         player: Some(player),
@@ -50,7 +32,6 @@ pub fn history(random: &mut dyn FnMut() -> f64, player: &str, item: &str) -> Str
     finish(&HISTORY.say(random, about))
 }
 
-/// A large first letter, and never two spaces.
 fn finish(text: &str) -> String {
     let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
     large(&text)
@@ -62,7 +43,6 @@ fn large(word: &str) -> String {
     first.chain(letters.as_str().chars()).collect()
 }
 
-/// Every word with a large first letter.
 fn titled(text: &str) -> String {
     text.split_inclusive(char::is_whitespace)
         .map(large)
@@ -166,7 +146,6 @@ const SURNAME: Words = Word(
      Gutenabend|Mangrove|Bigglesworth|Larch|Semicolon|Wurst|Nixon|Baden|Priapus",
 );
 
-/// The item, and perhaps where it is from, what happened to it, and a last remark.
 const HISTORY: Words = Glued(&[
     Maybe(0.1, &Say("replica of ")),
     Large(&All(&[
@@ -203,7 +182,6 @@ const LOOKS: Words = All(&[
     ),
 ]);
 
-/// What the item is of. An item's own name takes an ending: "of Sticking".
 const POWER: Words = One(&[
     Say("beating"),
     Say("bleeding"),
@@ -332,7 +310,6 @@ const THING: Words = Word("bananas|grapes|hairpins|corks|shuffling|squash|pengui
 mod tests {
     use super::*;
 
-    /// Even numbers from 0 up to 1, the same in every run.
     fn random(seed: u64) -> impl FnMut() -> f64 {
         let mut state = seed;
         move || {
@@ -384,10 +361,8 @@ mod tests {
     fn a_history_names_the_player_and_the_item() {
         let all: Vec<_> = histories().collect();
         let with = |part: &str| all.iter().filter(|text| text.contains(part)).count();
-        // Half of the histories have an item's own name, a tenth as an ending.
         assert!((850..1200).contains(&with("Stone Axe")));
         assert!(with("Of Stone Axeing") > 100);
-        // Half tell something recent, and half of those of the player.
         assert!((400..600).contains(&with("Steve")));
         assert_eq!(with("Frank"), 0);
     }

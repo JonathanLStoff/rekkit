@@ -1,18 +1,10 @@
-//! The target's rules: which touch of an arrow scores, what a hit is worth and how long it holds.
-
-/// Ticks a hit's strength holds, the tick of the hit among them.
 pub const HELD: i32 = 10;
 
-/// Half the width and the height of an arrow.
 const ARROW: [f64; 2] = [0.25, 0.5];
-/// A box touches a cell only when it reaches this far into it.
 const SKIN: f64 = 0.001;
-/// The bullseye's height in the block.
 const BULLSEYE: f64 = 0.55;
-/// How far a stuck arrow stands back from the point it hit.
 const BACK: f64 = 0.05;
 
-/// Whether an arrow at `at` (the middle of its underside) is in the cell `pos`.
 pub fn in_cell(at: [f64; 3], pos: [i32; 3]) -> bool {
     let [side, height] = ARROW;
     let low = [at[0] - side, at[1], at[2] - side];
@@ -23,13 +15,10 @@ pub fn in_cell(at: [f64; 3], pos: [i32; 3]) -> bool {
     })
 }
 
-/// Whether the touch of `arrow` scores: the second in a row by the same arrow does. All targets
-/// share `last`, the arrow that touched one last.
 pub fn touches_again(last: &mut Option<u32>, arrow: u32) -> bool {
     last.replace(arrow) == Some(arrow)
 }
 
-/// Where an arrow that flew with `velocity` comes to rest after it hit `at`.
 pub fn rests_at(at: [f64; 3], velocity: [f64; 3]) -> [f64; 3] {
     let speed = velocity.iter().map(|v| v * v).sum::<f64>().sqrt();
     if speed == 0.0 {
@@ -38,8 +27,6 @@ pub fn rests_at(at: [f64; 3], velocity: [f64; 3]) -> [f64; 3] {
     std::array::from_fn(|i| at[i] - velocity[i] / speed * BACK)
 }
 
-/// The strength of a hit by an arrow at `at` on the target at `pos`. `along_x` for a board that
-/// looks east or west: the distance counts on the board's face only.
 pub fn strength(at: [f64; 3], pos: [i32; 3], along_x: bool) -> u8 {
     let across = if along_x { 2 } else { 0 };
     let side = at[across] - (f64::from(pos[across]) + 0.5);
@@ -48,7 +35,6 @@ pub fn strength(at: [f64; 3], pos: [i32; 3], along_x: bool) -> u8 {
     15 - steps.min(15)
 }
 
-/// Whether an arrow is one that a player who walks into it picks up (`EntityArrow.onCollide`).
 pub fn can_be_taken(stuck: bool, pickup: i8, shake: i8) -> bool {
     stuck && pickup == 1 && shake <= 0
 }

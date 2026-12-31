@@ -1,6 +1,3 @@
-//! Hands the game the recipe filter of what `ox::base::switches` has off. The game asks at the start of
-//! a world and at every `/reload`.
-
 use mod_api::serde_json::{Value, json};
 use mod_api::*;
 use ox::base::config::{Settings, settings};
@@ -18,8 +15,6 @@ const SPONGE: &str = "openblocks:sponge";
 const IMAGINARY: &str = "openblocks:imaginary";
 const EMPTY_MAP: &str = "openblocks:empty_map";
 
-/// The recipes whose files name no item, as code makes what comes out, and what each is about. Of the
-/// two kinds of glasses `crayon_glasses` makes, the code itself leaves out the one that is off.
 const MADE_IN_CODE: [(&str, &[&str]); 6] = [
     ("openblocks:crayon_mix", &[IMAGINARY]),
     ("openblocks:crayon_glasses", &[IMAGINARY]),
@@ -32,13 +27,10 @@ const MADE_IN_CODE: [(&str, &[&str]); 6] = [
     ("openblocks:map_resize", &[EMPTY_MAP]),
 ];
 
-/// The engine's recipe filter for these settings; None when every recipe stays. It goes over the
-/// recipes of all mods and packs, so nothing makes a thing that is off, and nothing takes it.
 fn recipe_filter(settings: &Settings) -> Option<Value> {
     let switches = &settings.switches;
     let mut filters = Vec::new();
     if !switches.has(SPONGE) {
-        // The original has another squeegee then.
         filters.push(json!({
             "id": "openblocks:squeegee",
             "replace_input": { "from": SPONGE, "to": "#c:slime_balls" },

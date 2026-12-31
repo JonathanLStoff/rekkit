@@ -1,5 +1,3 @@
-//! The sky block in the world. `sky_draw` draws the active one; a block model draws the other.
-
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use mod_api::*;
@@ -10,7 +8,6 @@ pub const SKY: &str = "openblocks:sky";
 
 const INVERTED: &str = "inverted";
 const POWERED: &str = "powered";
-/// Follows from the other two: a block state chooses its model by one property.
 const ACTIVE: &str = "active";
 const CUSTOM_DATA: &str = "minecraft:custom_data";
 
@@ -24,27 +21,23 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
 }
 
 const TINT: &str = "openblocks:fog";
-/// The colour of the fog in this window's last picture (`RenderUtils.FogColorUpdater`).
 static FOG: AtomicU32 = AtomicU32::new(0xFF00_0000);
 
 pub fn register_item_tint_sources(event: &mut RegisterItemTintSourcesEvent<'_>) {
     event.sources.push(TINT.into());
 }
 
-/// The colour as every other mod left it, as the original's listener is the last one asked.
 pub fn render_fog(event: &RenderFogEvent<'_>) {
     let [red, green, blue, _] = event.fog.color;
     FOG.store(fog_tint([red, green, blue]), Ordering::Relaxed);
 }
 
-/// Both kinds of the item (`ItemSkyBlock.getColorFromItemStack`).
 pub fn item_tint_source(event: &mut ItemTintSourceEvent<'_>) {
     if event.source == TINT {
         event.color = FOG.load(Ordering::Relaxed);
     }
 }
 
-/// An active one has no outline.
 pub fn block_highlight(host: &dyn ClientHost, event: &mut BlockHighlightEvent) -> Flow {
     let state = host.block_state_string(event.state).unwrap_or_default();
     if shows_sky(&state) {
@@ -54,7 +47,6 @@ pub fn block_highlight(host: &dyn ClientHost, event: &mut BlockHighlightEvent) -
     }
 }
 
-/// Whether this is an active sky block, by its state as commands write it.
 pub fn shows_sky(state: &str) -> bool {
     state.starts_with(SKY) && state.contains("active=true")
 }
@@ -91,7 +83,6 @@ impl BlockPart for SkyBlock {
         }
     }
 
-    /// A command may leave out `active`.
     fn on_place(&self, level: &mut dyn LevelWriteHost, event: &mut OnPlaceEvent) -> Flow {
         let states = level.block_states();
         let right = written(&states, event.state, read(&states, event.state));

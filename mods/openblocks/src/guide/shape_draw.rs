@@ -1,39 +1,19 @@
-//! How a guide's shape is drawn (`GuideAdvancedRenderer`, `GuideRendererSelector`): one see-through
-//! box for each cell, its light added to the picture.
-//!
-//! The largest shape has a hundred thousand boxes, more than the engine draws copies or quads of. So
-//! the shape goes to the graphics card once, as one bit for each cell, and the shader follows each
-//! pixel's ray through the cells (`shaders/pipeline/guide.wgsl`). What is handed over for each picture
-//! is the same few quads, however many boxes there are: the outsides of [`Slab`]s, slices of the
-//! shape, so that a creature that stands in the shape hides what is behind it.
-//!
-//! The original draws the boxes after creatures and before see-through blocks, where a mod cannot
-//! draw a shader's light here. So the shape is drawn before both, whole, and what is seen through
-//! glass is right. Only where a creature or a chest is behind a box ([`Thing`]) the slabs are drawn
-//! after them, or it would cover the light of the boxes before it.
-
 use super::shape_solids::Cell;
 
-/// Ticks until a new shape has its full size.
 const TICKS: u64 = 10;
 
-/// The scale of the shape and of the one it replaces, so many ticks after the change.
 pub fn scales(ticks: u64) -> [f32; 2] {
     let new = ticks.min(TICKS) as f32 / TICKS as f32;
     [new, 1.0 - new]
 }
 
-/// Cells of a brick along each axis. The shader steps over an empty brick at once.
 const BRICK: u32 = 8;
 
-/// A shape as bits: x first, then y, then z, 32 to a word; after the cells the same for the bricks.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Bits {
-    /// The lowest cell of the box around the shape.
     pub low: Cell,
     pub size: [u32; 3],
     pub words: Vec<u32>,
-    /// The first word of the bricks.
     pub bricks: u32,
 }
 
@@ -42,7 +22,6 @@ fn place(at: [u32; 3], size: [u32; 3]) -> usize {
 }
 
 impl Bits {
-    /// None for a shape without a cell.
     pub fn of(cells: &[Cell]) -> Option<Self> {
         let first = *cells.first()?;
         let (low, high) = cells.iter().fold((first, first), |(low, high), cell| {
@@ -72,18 +51,14 @@ impl Bits {
     }
 }
 
-/// The most slices of a shape.
 const SLABS: u32 = 16;
 
-/// A slice of the shape, from the shape's lowest corner in blocks.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Slab {
     pub low: [f64; 3],
     pub high: [f64; 3],
 }
 
-/// The slices of a shape for an eye at `eye`, from its lowest corner: across the way it looks at the
-/// shape, so that each one hides behind the one before.
 pub fn slabs(size: [u32; 3], eye: [f64; 3]) -> Vec<Slab> {
     let off = |i: usize| (eye[i] / f64::from(size[i]) - 0.5).abs();
     let along = (0..3)
@@ -104,7 +79,6 @@ pub fn slabs(size: [u32; 3], eye: [f64; 3]) -> Vec<Slab> {
         .collect()
 }
 
-/// The whole shape as one slice.
 pub fn whole(size: [u32; 3]) -> Slab {
     Slab {
         low: [0.0; 3],
@@ -112,16 +86,11 @@ pub fn whole(size: [u32; 3]) -> Slab {
     }
 }
 
-/// How far a slab's quads lie inside it: before its boxes, and on no block's face.
 const INSET: f64 = 0.025;
-/// Nearer than this a slab's outside may lie before what the view shows at all.
 const NEAR: f64 = 0.4;
-/// Half the box around the eye that stands for a slab the eye is in.
 const AROUND: f64 = 0.15;
 
 impl Slab {
-    /// The quads whose pixels' rays meet this slab: its sides that look at the eye, or a small box
-    /// around the eye when that is in the slab.
     pub fn quads(&self, eye: [f64; 3]) -> Vec<[[f64; 3]; 4]> {
         let inside = (0..3).all(|i| self.low[i] - NEAR < eye[i] && eye[i] < self.high[i] + NEAR);
         let (low, high) = if inside {
@@ -156,10 +125,8 @@ impl Slab {
     }
 }
 
-/// A box in the world around a creature or a block the game draws like one.
 pub type Thing = [[f64; 3]; 2];
 
-/// Whether a shape between the corners `low` and `high` may lie before `thing` for this eye.
 pub fn is_before([low, high]: Thing, thing: Thing, eye: [f64; 3]) -> bool {
     let middle: [f64; 3] = std::array::from_fn(|i| (thing[0][i] + thing[1][i]) / 2.0);
     let half: [f64; 3] = std::array::from_fn(|i| (thing[1][i] - thing[0][i]) / 2.0);
@@ -180,7 +147,6 @@ pub fn is_before([low, high]: Thing, thing: Thing, eye: [f64; 3]) -> bool {
     from <= to
 }
 
-/// Points all over a thing, less than a block apart unless it is very large.
 pub fn points(thing: Thing) -> impl Iterator<Item = [f64; 3]> {
     let size: [f64; 3] = std::array::from_fn(|i| thing[1][i] - thing[0][i]);
     let steps = size.map(|v| (v.ceil() as u32).clamp(1, 5));
@@ -192,7 +158,6 @@ pub fn points(thing: Thing) -> impl Iterator<Item = [f64; 3]> {
     })
 }
 
-/// The cells from the eye through `to`, as far as `far`, each about once.
 pub fn on_the_way(eye: [f64; 3], to: [f64; 3], far: f64) -> impl Iterator<Item = [i32; 3]> {
     let way: [f64; 3] = std::array::from_fn(|i| to[i] - eye[i]);
     let length = way.iter().map(|v| v * v).sum::<f64>().sqrt().max(1e-6);
@@ -205,7 +170,6 @@ pub fn on_the_way(eye: [f64; 3], to: [f64; 3], far: f64) -> impl Iterator<Item =
         .filter(move |at| last.replace(*at) != Some(*at))
 }
 
-/// Whether the game draws this block after creatures, blended over what is behind it.
 pub fn is_blended(block: &str) -> bool {
     let name = block.rsplit(':').next().unwrap_or(block);
     name.ends_with("stained_glass")
@@ -223,15 +187,12 @@ pub fn is_blended(block: &str) -> bool {
         )
 }
 
-/// Which parts of the buffer hold which shape.
 #[derive(Debug, Default)]
 pub struct Room {
-    /// First word, count and whose they are, by the first word.
     taken: Vec<(u32, u32, u64)>,
 }
 
 impl Room {
-    /// The first of `count` free words among `all`; none when no gap is wide enough.
     pub fn take(&mut self, owner: u64, count: u32, all: u32) -> Option<u32> {
         let mut from = 0;
         let mut at = 0;
@@ -309,7 +270,6 @@ mod tests {
             .flatten()
             .flatten()
             .all(|v| (v - 2.0).abs() < 0.2));
-        // So near that the side itself would be cut away.
         assert_eq!(slab.quads([-0.1, 2.0, 2.0]).len(), 6);
     }
 

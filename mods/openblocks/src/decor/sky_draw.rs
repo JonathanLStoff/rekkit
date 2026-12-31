@@ -1,25 +1,16 @@
-//! What is drawn of the active sky blocks (`TileEntitySkyRenderer`): the outside of each, which
-//! hides the world behind it and leaves the sky.
-
-/// How far off one is drawn (`getMaxRenderDistanceSquared` is 65536).
 pub const VIEW: f64 = 256.0;
-/// The engine draws 4096 such faces in one view, from all mods together.
 const MOST: usize = 3072;
 
 pub type Corners = [[f64; 3]; 4];
 
-/// The outside of a number of active blocks: none of it between two of them, and faces beside each
-/// other in one plane joined into rectangles, so that a whole ceiling is one.
 #[derive(Debug, Default)]
 pub struct Hull {
     faces: Vec<Face>,
 }
 
-/// A rectangle in a plane across `axis`; `low` and `high` are its corners along the next two axes.
 #[derive(Clone, Copy, Debug)]
 struct Face {
     axis: usize,
-    /// Whether it looks along the axis or against it.
     ahead: bool,
     plane: i32,
     low: [i32; 2],
@@ -36,7 +27,6 @@ impl Hull {
                 .collect();
             lines.sort_unstable();
             lines.dedup();
-            // Blocks that touch along the axis follow each other now.
             let touch = |[v, u, a]: [i32; 3], next: Option<&[i32; 3]>| {
                 next.is_some_and(|&next| next == [v, u, a.saturating_add(1)])
             };
@@ -56,7 +46,6 @@ impl Hull {
         Self { faces }
     }
 
-    /// What an eye sees of it, the nearest first: nothing that looks away.
     pub fn seen(&self, eye: [f64; 3]) -> Vec<Corners> {
         let mut seen: Vec<(f64, &Face)> = self
             .faces
@@ -77,11 +66,8 @@ impl Hull {
     }
 }
 
-/// Joins the faces of one direction, each given as its plane and its place along the axis after
-/// next and the next one: first into rows, then rows of the same ends into rectangles.
 fn join(faces: &mut Vec<Face>, axis: usize, ahead: bool, mut cells: Vec<[i32; 3]>) {
     cells.sort_unstable();
-    // `[plane, from, to, v]`
     let mut rows: Vec<[i32; 4]> = Vec::new();
     for [plane, v, u] in cells {
         match rows.last_mut() {
@@ -126,7 +112,6 @@ impl Face {
         })
     }
 
-    /// To its nearest point, squared.
     fn distance(&self, eye: [f64; 3]) -> f64 {
         let across = eye[self.axis] - f64::from(self.plane);
         let beside = |i: usize| {
@@ -137,8 +122,6 @@ impl Face {
     }
 }
 
-/// Which blocks a picture asked for, whatever their order: the hull is only made again when this
-/// changes.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Mark {
     count: u64,
@@ -149,7 +132,6 @@ impl Mark {
     pub fn of(blocks: &[[i32; 3]]) -> Self {
         let sum = blocks.iter().fold(0u64, |sum, block| {
             let mixed = block.iter().fold(0u64, |mixed, &at| {
-                // The steps of SplitMix64.
                 let mixed =
                     (mixed ^ u64::from(at.cast_unsigned())).wrapping_add(0x9E37_79B9_7F4A_7C15);
                 let mixed = (mixed ^ (mixed >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
@@ -214,7 +196,6 @@ mod tests {
         assert_eq!(Hull::of(&roof(200)).faces.len(), 6);
     }
 
-    /// The rectangles cover each open side of each block once and nothing else.
     #[test]
     fn nothing_is_left_out_or_covered_twice() {
         let mut seed = 7u32;
@@ -280,7 +261,6 @@ mod tests {
         assert_ne!(Mark::of(&blocks[1..]), mark);
     }
 
-    /// `cargo test --release -- --ignored --nocapture sky_draw`
     #[test]
     #[ignore = "a measurement"]
     fn how_long_20000_blocks_take() {

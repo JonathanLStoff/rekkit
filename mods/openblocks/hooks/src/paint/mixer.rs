@@ -1,5 +1,3 @@
-//! The paint mixer in the world: its slots, its tick, what it drops, and how it is drawn.
-
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -24,9 +22,7 @@ const FACING: &str = "facing";
 const CAN_COLOUR: &str = "canColor";
 const PROGRESS: &str = "progress";
 const FLAGS: &str = "flags";
-/// The original forgets this one, and a loaded mixer shakes on without ever being done.
 const WORKING: &str = "working";
-/// Not in the original: how often its colour was set, and what was in the slots at the last tick.
 const TOLD: &str = "colorSet";
 const SEEN: &str = "slotsSeen";
 
@@ -93,7 +89,6 @@ fn held(host: &dyn Host, stack: Option<&ItemStack>) -> Option<Held> {
     let stack = stack?;
     match stack.item().id(host).as_ref() {
         CAN => Some(Held::Can(colour_of(stack).unwrap_or(0))),
-        // Milk becomes a new can: none while cans are switched off.
         MILK if settings().switches.has(CAN) => Some(Held::Milk),
         _ => None,
     }
@@ -106,8 +101,6 @@ fn is_dye(host: &dyn Host, item: ItemKey, ink: Ink) -> bool {
     tag.and_then(|tag| tags.is_in_tag(item, tag)) == Some(true)
 }
 
-/// The dyes of each ink, for what puts them in and cannot ask for a tag itself. Tags may change
-/// while the game runs.
 static DYES: Mutex<[Vec<ItemKey>; 4]> = Mutex::new([const { Vec::new() }; 4]);
 
 fn dyes() -> MutexGuard<'static, [Vec<ItemKey>; 4]> {
@@ -140,7 +133,6 @@ impl MenuPart for Slots {
 }
 
 struct Block {
-    /// The can and the milk.
     paint: [ItemKey; 2],
 }
 
@@ -234,7 +226,6 @@ impl BlockEntityPart for Block {
             }
             is_there
         });
-        // As in the original, whatever was in the slot is gone.
         if let (Some(colour), Some(place)) = (made, items.get_mut(PAINT_SLOT)) {
             *place = stack_of(&*host, Paint::full(colour));
         }
@@ -248,7 +239,6 @@ impl BlockEntityPart for Block {
         host.block_entity_sync(event.pos);
     }
 
-    /// The button's number is the colour.
     fn menu_button(&self, host: &mut dyn ServerHost, event: &mut MenuButtonEvent<'_>) {
         let mut mixer = read(&event.entity.nbt);
         mixer.mix(event.context.id as u32);
@@ -264,7 +254,6 @@ impl BlockEntityPart for Block {
             .map_or("", |(_, rest)| rest.split([',', ']']).next().unwrap_or(""));
         let draw = &mut *event.draw;
         draw.push();
-        // The model is made upside down.
         draw.translate([0.5, 1.0, 0.5]);
         draw.rotate_about([1.0, 0.0, 0.0], 180.0, [0.0; 3]);
         draw.rotate_about([0.0, 1.0, 0.0], turn(facing), [0.0; 3]);
@@ -312,7 +301,6 @@ fn draw_can(draw: &mut dyn BlockEntityDrawContext, mixer: &Mixer) {
     if mixer.is_shaking() {
         draw.translate([0.0, chance() * 0.2, 0.0]);
     }
-    // `renderInventoryBlock` turns a block by a quarter.
     draw.rotate_about([0.0, 1.0, 0.0], 90.0, [0.0; 3]);
     for (sprite, painted, corners, uv) in can() {
         let tint = if painted {
@@ -325,7 +313,6 @@ fn draw_can(draw: &mut dyn BlockEntityDrawContext, mixer: &Mixer) {
     draw.pop();
 }
 
-/// Any number from 0 up to 1, another one each time.
 fn chance() -> f32 {
     static LAST: AtomicU32 = AtomicU32::new(1);
     let next = |last: u32| Some(last.wrapping_mul(1_664_525).wrapping_add(1_013_904_223));

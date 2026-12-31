@@ -1,12 +1,7 @@
-//! The path (`BlockPath`): a scatter of flat stones that needs firm ground.
-
-/// Whether the ground a path lies on still carries it. `firm` is unknown where the ground is not
-/// loaded; the path stays there, for nothing says it must go.
 pub fn lies(firm: Option<bool>) -> bool {
     firm != Some(false)
 }
 
-/// Whether a path may be put down: only on ground known to be firm.
 pub fn may_lie(firm: Option<bool>) -> bool {
     firm == Some(true)
 }

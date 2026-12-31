@@ -1,16 +1,9 @@
-//! `/dev/null` (`ItemDevNull`): what may go in and where the block in it is placed.
-
-/// How deep the stack in it may be nested (`DevNullInventory#isItemValidForSlot`).
 const DEEPEST: usize = 6;
-/// From this depth on, putting it in is an achievement (`checkStack`).
 const OVERFLOW: usize = 6;
 
-/// How deep a stack is nested: 1, and one more for each `/dev/null` on the way in, empty or not.
-/// `inside` gives what is in a stack: None for anything but a `/dev/null`.
 pub fn depth<T>(stack: T, inside: impl Fn(&T) -> Option<Option<T>>) -> usize {
     let mut depth = 1;
     let mut now = stack;
-    // The game itself saves nothing nested deeper than 512.
     while depth < 512 {
         match inside(&now) {
             None => break,
@@ -24,8 +17,6 @@ pub fn depth<T>(stack: T, inside: impl Fn(&T) -> Option<Option<T>>) -> usize {
     depth
 }
 
-/// The pitch of the game's pickup sound, by two numbers from 0 to 1 (1.7.10's
-/// `EntityItem#onCollideWithPlayer`, which plays it for what a `/dev/null` took too).
 pub fn pickup_pitch([a, b]: [f32; 2]) -> f32 {
     ((a - b) * 0.7 + 1.0) * 2.0
 }
@@ -38,8 +29,6 @@ pub fn overflows(depth: usize) -> bool {
     depth >= OVERFLOW
 }
 
-/// Whether the original placed this block out of a `/dev/null`: it uses what is an `ItemBlock` and
-/// nothing else. In 1.7.10 all these came from items of their own: doors, beds, seeds, dust.
 pub fn is_placed(block: &str) -> bool {
     const OWN_ITEM: [&str; 24] = [
         "redstone_wire",
@@ -67,7 +56,6 @@ pub fn is_placed(block: &str) -> bool {
         "player_head",
         "piston_head",
     ];
-    // Every mod names its doors so.
     const ENDS: [&str; 7] = [
         "_door", "_bed", "_sign", "_banner", "_skull", "_head", "_crop",
     ];
@@ -75,28 +63,21 @@ pub fn is_placed(block: &str) -> bool {
     !OWN_ITEM.contains(&name) && !ENDS.iter().any(|end| name.ends_with(end))
 }
 
-/// Whether a slab that is `half` (its `type`) in its cell becomes a double one by a click on its
-/// `face` with an equal slab (`ItemSlab#onItemUse`): where it is open.
 pub fn joins_clicked(face: [i32; 3], half: &str) -> bool {
     (face == [0, 1, 0] && half == "bottom") || (face == [0, -1, 0] && half == "top")
 }
 
-/// Whether one that is `half` in the cell beside the clicked face does, from whichever side.
 pub fn joins_beside(half: &str) -> bool {
     half == "bottom" || half == "top"
 }
 
-/// The block that was clicked.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Clicked {
-    /// A single layer of snow.
     Snow,
     Replaceable,
     Other,
 }
 
-/// Where the block goes and the face it is placed by: into snow or a plant that was clicked, else
-/// beside the clicked face.
 pub fn cell(pos: [i32; 3], face: [i32; 3], clicked: Clicked) -> ([i32; 3], [i32; 3]) {
     match clicked {
         Clicked::Snow => (pos, [0, 1, 0]),
@@ -109,7 +90,6 @@ pub fn cell(pos: [i32; 3], face: [i32; 3], clicked: Clicked) -> ([i32; 3], [i32;
 mod tests {
     use super::*;
 
-    /// A stack as `n` nested `/dev/null`s, with something in the innermost one or nothing.
     fn deep(nulls: usize, filled: bool) -> usize {
         depth((nulls, filled), |&(left, filled)| match left {
             0 => None,

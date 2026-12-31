@@ -1,9 +1,3 @@
-//! The canvas in the world: its data, what a click and a break do, and what the tools do to it.
-//!
-//! For the other paint tools: [`make`] turns a block into a canvas that covers it, [`paint`],
-//! [`clean`] and [`lay_stencil`] change one, and all of them tell the clients and drop what falls
-//! off.
-
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock, PoisonError};
 
@@ -19,10 +13,8 @@ use crate::base::kind;
 
 type Pos = [i32; 3];
 
-/// Its kind is the number of its pattern.
 pub const STENCIL: &str = "openblocks:stencil";
 
-/// What is used on a canvas: a click with one of them is not the canvas's own.
 const TOOLS: [&str; 3] = [
     super::squeegee::SQUEEGEE,
     super::paint_brush::BRUSH,
@@ -88,7 +80,6 @@ pub fn read(data: &Compound) -> Canvas {
     )
 }
 
-/// A layer whose pattern nobody knows is left out.
 fn read_side(data: &Compound) -> Layers {
     let size = number(data, SIZE).unwrap_or(0).clamp(0, MOST as i32);
     Layers::load((0..size).filter_map(|index| {
@@ -135,12 +126,10 @@ fn write_side(layers: &Layers) -> Compound {
     data
 }
 
-/// The side of a block that looks along `normal`.
 pub fn side_of(normal: Pos) -> Option<Side> {
     Side::ALL.into_iter().find(|side| side.offset() == normal)
 }
 
-/// Changes the canvas at `pos` and shows it to the clients. None if there is none.
 fn change<R>(game: &mut Game, pos: Pos, act: impl FnOnce(&mut Canvas) -> R) -> Option<R> {
     if !is_canvas(&game.native_block(pos)) {
         return None;
@@ -162,8 +151,6 @@ fn change<R>(game: &mut Game, pos: Pos, act: impl FnOnce(&mut Canvas) -> R) -> O
     Some(done)
 }
 
-/// `BlockCanvas.replaceBlock`: turns a block that can be painted into a canvas that covers it.
-/// False where nothing changes; a canvas stays as it is.
 pub fn make(game: &mut Game, pos: Pos) -> bool {
     let block = game.native_block(pos);
     let Some(canvas) = canvas_for(&block) else {
@@ -174,14 +161,11 @@ pub fn make(game: &mut Game, pos: Pos) -> bool {
     game.set_block(pos, canvas) && change(game, pos, |canvas| *canvas = over).is_some()
 }
 
-/// Paints one side of a canvas, or all of them for one who sneaks. True if anything changed.
 pub fn paint(game: &mut Game, pos: Pos, side: Side, sneaks: bool, colour: u32) -> bool {
     let sides = meant(side, sneaks);
     change(game, pos, |canvas| canvas.paint(colour, &sides)) == Some(true)
 }
 
-/// `TileEntityCanvas.removePaint`: the covered block is back once nothing is painted any more.
-/// False if there is no canvas.
 pub fn clean(game: &mut Game, pos: Pos, side: Side, sneaks: bool) -> bool {
     let sides = meant(side, sneaks);
     let done = change(game, pos, |canvas| {
@@ -204,8 +188,6 @@ pub fn clean(game: &mut Game, pos: Pos, side: Side, sneaks: bool) -> bool {
     true
 }
 
-/// `TileEntityCanvas.useStencil`: lays a stencil on a side of a canvas; one that lay there drops.
-/// True if the stencil is used up.
 pub fn lay_stencil(game: &mut Game, pos: Pos, side: Side, stencil: Stencil) -> bool {
     match change(game, pos, |canvas| canvas.lay(side, stencil)) {
         Some(Laid::New) => true,
@@ -221,7 +203,6 @@ fn stencil_item(host: &dyn Host) -> Option<ItemKey> {
     host.item_key(&Identifier::parse(STENCIL).ok()?)
 }
 
-/// The item of a pattern.
 pub fn stencil_stack(host: &dyn Host, stencil: Stencil) -> Option<ItemStack> {
     stencil_of(stencil_item(host)?, stencil)
 }
@@ -232,7 +213,6 @@ fn stencil_of(item: ItemKey, stencil: Stencil) -> Option<ItemStack> {
     Some(stack)
 }
 
-/// It falls in front of the side it lay on.
 fn drop_stencil(game: &mut Game, pos: Pos, side: Side, stencil: Stencil) {
     let out = side.offset();
     let at = [0, 1, 2].map(|axis| pos[axis] + out[axis]);
@@ -241,12 +221,9 @@ fn drop_stencil(game: &mut Game, pos: Pos, side: Side, stencil: Stencil) {
     }
 }
 
-/// What a broken canvas leaves to the end of its level's tick, when loot can be drawn.
 #[derive(Default)]
 struct Broken {
-    /// What the canvases that went just now covered: after an explosion their data is gone.
     covered: HashMap<Pos, String>,
-    /// By the name of the dimension: what drops as if it had been broken itself.
     drops: HashMap<String, Vec<(Pos, String)>>,
 }
 
@@ -256,7 +233,6 @@ fn broken() -> MutexGuard<'static, Broken> {
     BROKEN.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// A canvas that covers a block drops what that block would.
 pub fn block_drops(level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) {
     if !level.state_block(event.state).is_some_and(is_canvas) {
         return;
@@ -282,7 +258,6 @@ pub fn block_drops(level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) {
     }
 }
 
-/// The stencil, for a canvas that goes: its hook cannot look an item up.
 static STENCIL_ITEM: OnceLock<Option<ItemKey>> = OnceLock::new();
 
 pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
@@ -314,7 +289,6 @@ pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     }
 }
 
-/// Nothing carries over into the next world.
 pub fn server_stopped() {
     *broken() = Broken::default();
 }
@@ -323,8 +297,6 @@ struct Block;
 
 #[mod_api::horizon_part]
 impl BlockPart for Block {
-    /// With nothing in the hand that is used on it: turns the stencil that lies there, or takes it
-    /// off for one who sneaks.
     fn use_without_item(
         &self,
         host: &mut dyn ServerHost,
@@ -375,13 +347,11 @@ impl BlockEntityPart for Block {
     }
 
     fn on_chunk_unloaded(&self, host: HostSide, event: &mut OnChunkUnloadedEvent<'_>) {
-        // In single player the server's copy unloads in the same process.
         if let HostSide::Client(_) = host {
             canvas_draw::forget(event.pos);
         }
     }
 
-    /// The stencils that lie on it drop however it goes.
     fn pre_remove_side_effects(
         &self,
         _: &mut dyn LevelRandomHost,

@@ -1,5 +1,3 @@
-//! The enderman throws a pearl, which takes the player to where it lands.
-
 use mod_api::*;
 use ox::decor::trophy_behaviour_enderman::pearl;
 use rekkit_hooks::game::Game;
@@ -17,8 +15,6 @@ pub fn act(game: &mut Game, pos: [i32; 3], player: PlayerRef) {
         super::doubles(pearl(sideways.unwrap_or_default())),
     );
     let [x, y, z] = pos.map(f64::from);
-    // The original's pearl starts at half a block, where only its stand is in the way; here it would
-    // hit the room the mob takes.
     let from = [x + 0.5, y + 0.9, z + 0.5];
     let dimension = level.dimension_id();
     let thrown = game

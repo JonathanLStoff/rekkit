@@ -1,10 +1,3 @@
-//! What each player's client holds in the place of imaginary blocks. The world has one state for all;
-//! a client that may not touch a block is sent another one (`view`), without an outline and, for the
-//! crayon's, without a collision. The engine sends the world's own state again with every change and
-//! after clicks nearby, so these are sent again too.
-//!
-//! `ClientHost::client_set_block` would not do: it changes the picture alone.
-
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -15,20 +8,15 @@ use rekkit_hooks::game::Game;
 use super::block_entity::{IMAGINARY, drawing};
 use super::glasses;
 
-/// The ticks in which a block is sent again: the world's own change goes out after the first.
 const AGAIN: u8 = 3;
-/// Every so many ticks the blocks around a player are sent again, whatever set them back.
 const REFRESH: u32 = 40;
 const AROUND: i32 = 8;
-/// Every so many ticks the data of the blocks this near is read again: a command changes it without
-/// a word to the mod.
 const REREAD: u32 = 5;
 const READ: i32 = 16;
 
 #[derive(Clone, Copy)]
 struct Cell {
     drawing: Drawing,
-    /// Another one for each block and change.
     stamp: u64,
 }
 
@@ -37,17 +25,14 @@ type Cells = HashMap<[i32; 3], Cell>;
 struct Watcher {
     dimension: String,
     helmet: Helmet,
-    /// The last change of the world's blocks it was told of.
     seen: u64,
     ticks: u32,
-    /// The blocks that are not the world's own for this client, with their stamp.
     shown: HashMap<[i32; 3], (u64, View)>,
     again: HashMap<[i32; 3], u8>,
 }
 
 #[derive(Default)]
 struct Server {
-    /// The blocks of the loaded chunks, by dimension and chunk.
     levels: HashMap<String, HashMap<[i32; 2], Cells>>,
     players: HashMap<u128, Watcher>,
     stamp: u64,
@@ -71,7 +56,6 @@ fn near(a: [i32; 3], b: [i32; 3], reach: i32) -> bool {
 
 pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
 
-/// The block at `pos` is new, loaded or another one now.
 pub fn drawn(game: &Game, pos: [i32; 3], drawing: Drawing) {
     let mut server = server();
     server.stamp += 1;
@@ -82,12 +66,10 @@ pub fn drawn(game: &Game, pos: [i32; 3], drawing: Drawing) {
     cells.insert(pos, Cell { drawing, stamp });
 }
 
-/// Nothing carries over into the next world.
 pub fn server_stopped() {
     *server() = Server::default();
 }
 
-/// The client has the world's own states of this chunk now.
 pub fn chunk_sent(event: &ChunkSentEvent) {
     let player = event.player.uuid();
     if let Some(watcher) = server().players.get_mut(&player) {
@@ -97,7 +79,6 @@ pub fn chunk_sent(event: &ChunkSentEvent) {
     }
 }
 
-/// The blocks within `reach` of a player that do not stop them.
 pub fn not_solid(
     host: &dyn ServerHost,
     player: PlayerRef,
@@ -144,7 +125,6 @@ fn stands(host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> bool {
         .is_some_and(|block| block.id(host) == IMAGINARY)
 }
 
-/// Sends a player the blocks that changed for them.
 pub fn player_tick_pre(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     if server().levels.is_empty() {
         return None;
@@ -252,7 +232,6 @@ fn reread(
     }
 }
 
-/// Finds the blocks this player should have another state of than they have.
 fn look(
     host: &dyn ServerHost,
     level: LevelRef,
@@ -260,7 +239,6 @@ fn look(
     watcher: &mut Watcher,
 ) {
     for cells in chunks.values_mut() {
-        // A chunk that was unloaded comes back with new blocks.
         cells.retain(|&pos, cell| {
             if !stands(host, level, pos) {
                 watcher.shown.remove(&pos);
@@ -282,8 +260,6 @@ fn look(
     chunks.retain(|_, cells| !cells.is_empty());
 }
 
-/// Whether the player may click the block at `pos`; true for every other block. After a click the
-/// engine sends the world's own states of it and its neighbours.
 fn may_click(host: &dyn ServerHost, player: u128, level: LevelRef, pos: [i32; 3]) -> bool {
     if let Some(Watcher { shown, again, .. }) = server().players.get_mut(&player) {
         for &pos in shown.keys().filter(|&&shown| near(shown, pos, 2)) {
@@ -302,7 +278,6 @@ fn may_click(host: &dyn ServerHost, player: u128, level: LevelRef, pos: [i32; 3]
     sense(Some(helmet), drawing(&data.unwrap_or_default())).selectable
 }
 
-/// The original's server took every click; its client never sends one at a block it cannot select.
 pub fn right_click_block(host: &HostSide, event: &mut RightClickBlockEvent<'_>) -> Flow {
     let HostSide::Server(host) = host else {
         return Flow::Continue;

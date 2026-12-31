@@ -1,7 +1,3 @@
-//! The parts the machines' screens share, drawn: the tabs with their side selectors, the tank's
-//! gauge and the progress arrow. Only one screen is open at a time, and what of it only its
-//! player sees is kept here.
-
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
@@ -20,7 +16,6 @@ const SHEET: &str = "openblocks:gui/components";
 const XP_JUICE: &str = "openblocks:block/xpjuicestill";
 const RIGHT: i32 = 1;
 const MIDDLE: i32 = 2;
-/// Over a side: the one under the mouse, and the chosen ones.
 const UNDER_MOUSE: u32 = 0x4044_4444;
 const CHOSEN: u32 = 0x40CC_0000;
 
@@ -36,28 +31,21 @@ fn open() -> MutexGuard<'static, Option<Open>> {
     OPEN.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Does something with the open machine screen; None if there is none.
 fn with_open<R>(host: &dyn ClientHost, act: impl FnOnce(&mut Open) -> R) -> Option<R> {
     let menu = host.screen_menu()?;
     let mut open = open();
     open.as_mut().filter(|open| open.menu == menu).map(act)
 }
 
-/// The machine a screen is of: what its tabs show.
 pub struct Shown<'a> {
     pub tabs: &'static [Tab],
-    /// The screen's width.
     pub width: f32,
-    /// The sides of each tab.
     pub sets: &'a [SideConfig],
     pub flags: u8,
-    /// The block as it stands in the world, in blocks from its low corner.
     pub block: &'a [(&'a str, Quad)],
-    /// Whether the chosen sides are painted red; the vacuum hopper shows its valves instead.
     pub marks: bool,
 }
 
-/// Draws the tabs; called last of the screen's own drawing.
 pub fn draw(
     host: &dyn ClientHost,
     draw: &mut dyn DrawContext,
@@ -128,14 +116,12 @@ fn icon(host: &dyn ClientHost, tab: &Tab) -> Option<ItemStack> {
     Some(icon)
 }
 
-/// `BoxRenderer(0, 5)` without its left edge and corners.
 fn tab_box([w, h]: [f32; 2]) -> [Piece; 6] {
     let [fill, top, foot, _, right, _, high, _, low] =
         ox::redstone::bigbutton_screen::panel([w, h]);
     [fill, top, foot, right, high, low]
 }
 
-/// The block in the box `place`, turned as `ball` is, with the sides of two sets painted over.
 fn draw_cube(
     draw: &mut dyn DrawContext,
     place: [f32; 4],
@@ -146,7 +132,6 @@ fn draw_cube(
 ) {
     let [x, y, w, h] = place;
     let place = [x, y, x + w, y + h];
-    // An unturned scene is seen from the north.
     let seen = |point: [f32; 3]| {
         let [x, y, z] = ball.seen(point);
         [-x, y, -z]
@@ -192,9 +177,7 @@ fn draw_cube(
     }
 }
 
-/// The gauge of a tank at `at` on the screen.
 pub fn draw_gauge(draw: &mut dyn DrawContext, origin: [f32; 2], at: [f32; 2], tank: &FluidTank) {
-    // `BoxRenderer(0, 0)`: the panel's sheet, five higher.
     for Piece { from, to } in ox::redstone::bigbutton_screen::panel(GAUGE_SIZE) {
         let from = [from[0], from[1] - 5.0, from[2], from[3]];
         let to = [
@@ -205,10 +188,8 @@ pub fn draw_gauge(draw: &mut dyn DrawContext, origin: [f32; 2], at: [f32; 2], ta
         ];
         draw.sprite(SHEET, from, to, Some(0xFF00_0000 | GAUGE_BORDER));
     }
-    // Its machines hold XP liquid only.
     if let Some([x, y, w, h]) = gauge_fluid(at, tank.amount_mb(), tank.capacity_mb) {
         let to = [origin[0] + x, origin[1] + y, w, h];
-        // The whole sprite, however high the fluid stands.
         draw.sprite(XP_JUICE, [0.0, 0.0, 16.0, 16.0], to, None);
     }
 }
@@ -232,7 +213,6 @@ pub fn draw_arrow(
     }
 }
 
-/// `screen_click` of a machine: the button to send, None where no tab is.
 pub fn press(host: &dyn ClientHost, event: &ScreenClickEvent<'_>) -> Option<i32> {
     with_open(host, |open| open.tabs.press(event.at, !event.right))?
 }
@@ -243,7 +223,6 @@ fn at_screen(screen: &ScreenView<'_>) -> [f32; 2] {
     [mouse_x - x, mouse_y - y]
 }
 
-/// The mouse as it is after a picture, for the next one.
 pub fn screen_render_post(host: &dyn ClientHost, event: &ScreenRenderPostEvent<'_>) {
     with_open(host, |open| open.mouse = at_screen(event.screen));
 }
@@ -266,18 +245,15 @@ pub fn screen_mouse_dragged_pre(host: &dyn ClientHost, event: &ScreenMouseDragge
     }
 }
 
-/// The saved data of the machine at `pos`, as this client knows it.
 pub fn data_at(host: &dyn ClientHost, pos: Option<[i32; 3]>) -> Option<Compound> {
     let level = host.client_session().client_level()?;
     host.block_entity(level, pos?)?.data(host)
 }
 
-/// Where the block at `pos` faces, empty where it does not say.
 pub fn facing_at(host: &dyn ClientHost, pos: Option<[i32; 3]>) -> String {
     property_at(host, pos, "facing")
 }
 
-/// A property of the block at `pos`, empty where it has none.
 pub fn property_at(host: &dyn ClientHost, pos: Option<[i32; 3]>, name: &str) -> String {
     let level = host.client_session().client_level();
     let state = level
@@ -288,7 +264,6 @@ pub fn property_at(host: &dyn ClientHost, pos: Option<[i32; 3]>, name: &str) -> 
     value.map(|value| value.to_string()).unwrap_or_default()
 }
 
-/// A piece of the library's sheet on the screen.
 pub fn draw_piece(draw: &mut dyn DrawContext, origin: [f32; 2], Piece { from, to }: Piece) {
     let to = [origin[0] + to[0], origin[1] + to[1], to[2], to[3]];
     draw.sprite(SHEET, from, to, None);

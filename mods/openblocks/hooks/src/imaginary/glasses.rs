@@ -1,6 +1,3 @@
-//! The four pairs of glasses on a head (`ItemImaginationGlasses`). What they show is
-//! `ox::imaginary::rule`.
-
 use mod_api::*;
 use ox::imaginary::rule::Helmet;
 
@@ -15,7 +12,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     r.item_part(crayon, Coloured);
 }
 
-/// Crayon glasses of a colour.
 pub fn coloured(item: ItemKey, colour: i32) -> Option<ItemStack> {
     let mut stack = with_data(&ItemStack::new(item, 1)?, |data| {
         data.insert("Color".into(), Tag::Int(colour));
@@ -42,8 +38,6 @@ impl ItemPart for Coloured {
     }
 }
 
-/// The dye of the worn layer, which only the game's own component can give. A pair that came without
-/// it, from a command, gets it on the head.
 fn dye(colour: i32) -> Compound {
     let mut patch = Compound::default();
     patch.insert(DYED.into(), Tag::Int(colour & 0x00FF_FFFF));
@@ -83,7 +77,6 @@ fn of(host: &dyn Host, worn: Option<ItemStack>) -> Helmet {
     }
 }
 
-/// What a player wears, on the server.
 pub fn worn(host: &dyn ServerHost, player: PlayerRef) -> Helmet {
     let worn = host
         .living(player.entity())
@@ -91,7 +84,6 @@ pub fn worn(host: &dyn ServerHost, player: PlayerRef) -> Helmet {
     of(host, worn)
 }
 
-/// What the player of this client wears.
 pub fn own(host: &dyn ClientHost) -> Helmet {
     of(host, host.local_equipment(EquipmentSlot::Head))
 }

@@ -1,5 +1,3 @@
-//! Group `guide` (OpenBlocks groups.md, Wave 1 row `guide`).
-
 pub mod block_entity;
 pub mod block_model;
 pub mod builder;

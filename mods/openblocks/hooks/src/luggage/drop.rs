@@ -1,11 +1,7 @@
-//! A dropped luggage that carries anything is not hurt and never expires (`LuggageDropHandler`).
-//! One fresh from the crafting table has no data and goes like any item.
-
 use mod_api::*;
 
 use super::item::LUGGAGE;
 
-/// The age of an item that never expires. The original adds eleven days again and again.
 const FOREVER: i16 = -32768;
 
 pub fn entity_join_level(host: &mut dyn ServerHost, event: &EntityJoinLevelEvent<'_>) {
@@ -17,8 +13,6 @@ pub fn entity_join_level(host: &mut dyn ServerHost, event: &EntityJoinLevelEvent
     }
 }
 
-/// Whether this is only the picture of an item that flies up at a player who was given one. The
-/// game takes it away after a tick: kept or eaten, it would be a second one.
 pub fn is_picture(host: &dyn Host, item: ItemEntityRef) -> bool {
     item.age(host) == Some(5999) && item.pickup_delay(host) == Some(32767)
 }

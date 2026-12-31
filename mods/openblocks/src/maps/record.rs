@@ -1,34 +1,19 @@
-//! A height map's record (`HeightMapData`): what the cartographer writes down and the projector
-//! shows. Always 64 x 64 pixels; the scale says how much ground a pixel stands for.
-
 use super::squeeze::{squeeze, unsqueeze};
 
-/// Pixels along one side of a map.
 pub const SIDE: usize = 64;
-/// Pixels of a layer.
 pub const CELLS: usize = SIDE * SIDE;
-/// The largest scale there is.
 pub const MAX_SCALE: u8 = 4;
-/// How solid the ground and the water above it are drawn, as the original saves it.
 pub const GROUND_ALPHA: i8 = -1;
 pub const LIQUID_ALPHA: i8 = -128;
-/// Where the two layers of a mapped record are.
 pub const GROUND: usize = 0;
 pub const LIQUID: usize = 1;
 
-/// The colours the game's maps know, 0 for nothing.
 const COLOURS: u8 = 64;
-/// Layers a saved record may have. The original's have two.
 const MOST_LAYERS: usize = 8;
-/// The longest name of a dimension, in bytes.
 const LONGEST_NAME: usize = 1024;
 const VERSION: u8 = 1;
-/// The bytes of a layer: alpha, heights in two planes, colours.
 const LAYER: usize = 1 + 3 * CELLS;
 
-// ---- sizes -----------------------------------------------------------------
-
-/// A scale as an item or a file gives it, made one there is.
 pub fn scale(saved: i64) -> u8 {
     saved.clamp(0, i64::from(MAX_SCALE)) as u8
 }
@@ -45,7 +30,6 @@ pub fn chunks_per_side(scale: u8) -> usize {
     SIDE / pixels_per_chunk(scale)
 }
 
-/// How many chunks a map covers, and so how many bits its progress has.
 pub fn chunks(scale: u8) -> usize {
     chunks_per_side(scale).pow(2)
 }
@@ -54,35 +38,27 @@ pub fn blocks_per_side(scale: u8) -> usize {
     SIDE * blocks_per_pixel(scale)
 }
 
-/// The corner of the chunk a block is in.
 pub fn chunk_corner(at: i32) -> i32 {
     at >> 4 << 4
 }
 
-/// The first and the last block of a map along one axis.
 pub fn coverage(centre: i32, scale: u8) -> [i32; 2] {
     let half = blocks_per_side(scale) as i32 / 2;
     [centre.saturating_sub(half), centre.saturating_add(half - 1)]
 }
 
-/// Where a pixel is in a layer: `x` goes with the world's x, `y` with its z.
 pub fn cell(x: usize, y: usize) -> usize {
     y * SIDE + x
 }
 
-/// A height as a record keeps it. The original's world began at 0, so what lies deeper counts as 0;
-/// above its 255 a height stays as it is.
 pub fn height(y: i32) -> u16 {
     y.clamp(0, u16::MAX.into()) as u16
 }
-
-// ---- the record ------------------------------------------------------------
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Layer {
     pub alpha: i8,
     pub heights: Vec<u16>,
-    /// The game's map colours, 0 where nothing is.
     pub colours: Vec<u8>,
 }
 
@@ -99,10 +75,8 @@ impl Layer {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Record {
     pub dimension: String,
-    /// x and z, at the corner of a chunk.
     pub centre: [i32; 2],
     pub scale: u8,
-    /// None until a cartographer begins with it, then the ground and the liquid.
     pub layers: Vec<Layer>,
 }
 
@@ -114,15 +88,12 @@ impl Record {
         }
     }
 
-    /// `MapDataBuilder.resetMap`: the map is of another place from now on. What was drawn stays
-    /// until its chunk is drawn anew.
     pub fn reset(&mut self, dimension: &str, x: i32, z: i32) {
         self.centre = [x, z].map(chunk_corner);
         self.dimension = dimension.into();
         self.two_layers();
     }
 
-    /// Gives a record that lacks them its two layers, so that a chunk can be drawn into it.
     pub fn two_layers(&mut self) {
         self.layers.truncate(2);
         for alpha in [GROUND_ALPHA, LIQUID_ALPHA].iter().skip(self.layers.len()) {
@@ -132,12 +103,10 @@ impl Record {
         self.layers[LIQUID].alpha = LIQUID_ALPHA;
     }
 
-    /// The first and the last block along x and along z.
     pub fn coverage(&self) -> [[i32; 2]; 2] {
         self.centre.map(|centre| coverage(centre, self.scale))
     }
 
-    /// The one form of a record, for the world's files and for the way to a client.
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut raw = vec![VERSION, self.scale];
         for part in self.centre {
@@ -150,7 +119,6 @@ impl Record {
         raw.push(self.layers.len().min(MOST_LAYERS) as u8);
         for layer in self.layers.iter().take(MOST_LAYERS) {
             raw.push(layer.alpha as u8);
-            // The high halves are nearly all 0: beside one another they take no room.
             raw.extend(layer.heights.iter().map(|height| (height >> 8) as u8));
             raw.extend(layer.heights.iter().map(|height| *height as u8));
             raw.extend(&layer.colours);
@@ -158,7 +126,6 @@ impl Record {
         squeeze(&raw)
     }
 
-    /// None if it is damaged. What is only odd is put right.
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
         let most = 64 + LONGEST_NAME + MOST_LAYERS * LAYER;
         let raw = unsqueeze(bytes, most)?;
@@ -199,14 +166,10 @@ fn layer(raw: &[u8; LAYER]) -> Layer {
     }
 }
 
-/// What a map's number leads to. Only a `Valid` one is ever written.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum State<T> {
-    /// No number a map can have.
     Invalid,
-    /// No record under this number.
     Empty,
-    /// A client has asked the server for it.
     Stub,
     Valid(T),
 }

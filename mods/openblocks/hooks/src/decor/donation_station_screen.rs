@@ -1,6 +1,3 @@
-//! The donation station's slot and its screen: whose mod the item in the slot is from. The original
-//! opens the author's address then; the port opens none, so the button is never enabled.
-
 use mod_api::*;
 use ox::decor::donation_station_screen::{
     AUTHORS, BUTTON, BUTTON_TEXT, INVENTORY, NAME, SIZE, SLOT, says,
@@ -13,12 +10,10 @@ use crate::base::panel::Panel;
 
 const MENU: &str = "openblocks:donation_station";
 const SHEET: &str = "openblocks:gui/components";
-/// Where the sheet has the box of a disabled button, from where it has the panel's.
 const DISABLED: [f32; 2] = [40.0, 5.0];
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     let block = r.block_key(STATION);
-    // `IInventory` with no sides of its own: a hopper reaches the slot from anywhere.
     r.block_container(
         &block,
         ModContainer {
@@ -105,7 +100,6 @@ fn button(host: &dyn ClientHost, draw: &mut dyn DrawContext, origin: [f32; 2]) {
     draw.text(&text, at, 0xFF00_0000 | LABEL, false);
 }
 
-/// What the screen says of the item in the slot; None without one.
 fn found(host: &dyn ClientHost) -> Option<(String, String)> {
     let stack = host.screen_menu()?.slot(host, 0)??;
     let item = stack.item().id(host).to_string();

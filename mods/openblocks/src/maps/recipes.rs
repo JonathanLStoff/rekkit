@@ -1,21 +1,13 @@
-//! The two recipes of maps that look into the items (`MapCloneRecipe`, `MapResizeRecipe`).
-
 use super::record::MAX_SCALE;
 
-/// What lies in a cell of the grid.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cell {
     Memory,
-    /// An empty map of this scale.
     Empty(u8),
-    /// A height map, and the scale of its record if there is one.
     Map(Option<u8>),
     Other,
 }
 
-/// Whether what lies in the grid makes a second copy of a height map: an empty map of the same
-/// scale beside it, and nothing else. The original looks no further once it has seen both, and
-/// eats what lies after them.
 pub fn clones(cells: impl IntoIterator<Item = Cell>) -> bool {
     let cells: Vec<_> = cells.into_iter().collect();
     match cells[..] {
@@ -26,9 +18,6 @@ pub fn clones(cells: impl IntoIterator<Item = Cell>) -> bool {
     }
 }
 
-/// The cell of the empty map that a grid makes one larger, and its new scale. As in the original
-/// only the corners and the middle row are looked at: the memory above and below, which the recipe
-/// shows, may be missing or anything else.
 pub fn resizes(width: usize, cells: &[Option<Cell>]) -> Option<(usize, u8)> {
     if width != 3 || cells.len() != 9 || [0, 2, 6, 8].iter().any(|at| cells[*at].is_some()) {
         return None;

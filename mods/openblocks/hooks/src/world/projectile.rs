@@ -1,5 +1,3 @@
-//! The item a cannon shoots, as an entity of the mod's own. It lands as an ordinary item.
-
 use mod_api::*;
 use ox::world::projectile::*;
 use ox::xp::xp_orb_no_fly::{WAYS, pushed_out};
@@ -9,15 +7,11 @@ use super::projectile_look;
 
 const PATH: &str = "entity_item_projectile";
 pub const KIND: &str = "openblocks:entity_item_projectile";
-/// The original's 64 blocks.
 const TRACKING_CHUNKS: i32 = 4;
-/// So far under the world's lowest block it is gone.
 const VOID: f64 = 64.0;
 
-/// A flying item as the engine keeps it, under the names a lying one has.
 #[derive(Clone, Debug, Default, PartialEq, Wire)]
 struct Kept {
-    /// Empty when a command made it without one.
     item: Option<Compound>,
     age: i32,
     pickup_delay: i32,
@@ -68,7 +62,6 @@ static FLYING: AttachmentType<Kept> = AttachmentType {
             saved.insert(FIRE.into(), Tag::Short(kept.fire));
             Ok(saved)
         },
-        // What is missing or odd is that of a new one.
         decode: |saved| {
             let number = |key: &str| match saved.get(&key.into()) {
                 Some(Tag::Short(value)) => Some(i32::from(*value)),
@@ -135,7 +128,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     }
 }
 
-/// Lets `stack` fly off with `motion`, its middle at `middle`. False where it cannot.
 pub fn shoot(
     game: &mut Game,
     middle: [f64; 3],
@@ -166,7 +158,6 @@ pub fn shoot(
     true
 }
 
-/// What the flying item `entity` holds; None for anything else.
 pub fn held(host: &mut dyn ServerHost, entity: EntityRef) -> Option<ItemStack> {
     let kind = entity.kind(&*host)?;
     if kind.id(&*host) != KIND {
@@ -176,7 +167,6 @@ pub fn held(host: &mut dyn ServerHost, entity: EntityRef) -> Option<ItemStack> {
     ItemStack::from_saved_nbt(&*host, &kept.ok()??)
 }
 
-/// Leaves only `rest` of its stack in the flying item `entity`. False where it cannot.
 pub fn leave(host: &mut dyn ServerHost, entity: EntityRef, rest: &ItemStack) -> bool {
     let Some(item) = rest.to_saved_nbt(&*host) else {
         return false;
@@ -188,13 +178,11 @@ fn cell(at: [f64; 3]) -> [i32; 3] {
     at.map(|c| c.floor() as i32)
 }
 
-/// Its box, or its cell `grown` by some blocks to the sides.
 fn body([x, y, z]: [f64; 3], grown: f64) -> [[f64; 3]; 2] {
     let half = SIZE / 2.0 + grown;
     [[x - half, y, z - half], [x + half, y + SIZE, z + half]]
 }
 
-/// One tick of the flying item; None when it is gone.
 fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     let level = entity.level(&*host)?;
     let from = entity.position(&*host)?;
@@ -209,7 +197,6 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     if from[1] < f64::from(lowest) - VOID {
         return None;
     }
-    // One without an item flies too, as in the original; one with an emptied stack does not.
     let mut stack = match &kept.item {
         Some(item) => Some(ItemStack::from_saved_nbt(&*host, item)?),
         None => None,
@@ -229,7 +216,6 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
 
     let mut asked = falls(entity.velocity(&*host).unwrap_or_default());
     let middle = [from[0], from[1] + SIZE / 2.0, from[2]];
-    // One in a block goes through it, and is pushed towards the nearest way out.
     let stuck = collides(&*host, level, body(from, 0.0));
     if stuck {
         let here = cell(middle);
@@ -266,7 +252,6 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
         return None;
     }
     if ground {
-        // Gone first, so that no item is there twice.
         if entity.discard(host)
             && let Some(stack) = stack
         {
@@ -289,8 +274,6 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     Some(())
 }
 
-/// The ordinary item it becomes: with its stack, its age, its fire and what is left of its speed.
-/// It can be picked up at once: the original hands its delay on to none.
 fn lie_down(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -314,7 +297,6 @@ fn lie_down(
     lying.merge_nbt(host, rest);
 }
 
-/// Joins it with the same items beside it, lying or flying. None when it went into another one.
 fn join(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -372,7 +354,6 @@ fn join(
     Some(())
 }
 
-/// Joins it with another flying one. None when it went into that.
 fn join_flying(
     host: &mut dyn ServerHost,
     other: EntityRef,
@@ -424,7 +405,6 @@ fn is(host: &dyn Host, level: LevelRef, pos: [i32; 3], id: &str) -> bool {
     block.is_some_and(|block| block.id(host) == id)
 }
 
-/// What is in the cells its box reaches into.
 fn touching(host: &dyn Host, level: LevelRef, feet: [f64; 3]) -> Touching {
     let [low, high] = body(feet, 0.0).map(cell);
     let mut touching = Touching::default();
@@ -454,7 +434,6 @@ fn collides(host: &dyn Host, level: LevelRef, [low, high]: [[f64; 3]; 2]) -> boo
     level.has_collisions(host, own) == Some(true)
 }
 
-/// Whether the block at `pos` fills its cell, floor and ceiling.
 fn full(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
     let [x, y, z] = pos.map(|c| f64::from(c) + 0.5);
     [y - 0.45, y + 0.4].into_iter().all(|low| {

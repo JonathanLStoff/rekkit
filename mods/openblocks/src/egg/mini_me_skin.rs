@@ -1,6 +1,3 @@
-//! Whose face a mini me has (`EntityMiniMe.getLocationSkin`).
-
-/// The game's own skins: a player without one has the one of his UUID.
 const NAMES: [&str; 9] = [
     "alex", "ari", "efe", "kai", "makena", "noor", "steve", "sunny", "zuri",
 ];
@@ -11,10 +8,8 @@ pub struct Skin {
     pub slim: bool,
 }
 
-/// What the game gives a player without a skin (`DefaultPlayerSkin`); nobody is Steve.
 pub fn default_skin(owner: Option<u128>) -> Skin {
     let place = owner.map_or(15, |id| {
-        // `UUID.hashCode`.
         let halves = (id >> 64) as u64 ^ id as u64;
         let hash = (halves >> 32) as u32 ^ halves as u32;
         (hash as i32).rem_euclid(2 * NAMES.len() as i32) as usize
@@ -44,9 +39,7 @@ mod tests {
         assert_eq!(of(0).texture, "entity/player/slim/alex");
         assert_eq!(of(17).texture, "entity/player/wide/zuri");
         assert_eq!(of(18), of(0));
-        // The four parts of a UUID all count.
         assert_eq!(of(1 << 96), of(1));
-        // -1 modulo 18, as Java's `floorMod`.
         assert_eq!(of(0xFFFF_FFFF), of(17));
     }
 }

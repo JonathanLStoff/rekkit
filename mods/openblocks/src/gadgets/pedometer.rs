@@ -1,16 +1,10 @@
-//! The pedometer (`ItemPedometer`): the lines it shows and when its needle moves.
-
 use super::pedometer_tracker::Data;
 
-/// The hotbar slots in which a pedometer counts.
 pub const SLOTS: usize = 9;
 
-/// The lang keys of a click's answers, all behind `openblocks.misc.pedometer.`.
 pub const STARTED: &str = "tracking_started";
 pub const RESET: &str = "tracking_reset";
 
-/// The lines a click on a running pedometer shows, below an empty one: lang key (the original's,
-/// its misspelt ones too) and what stands in it.
 pub fn lines(data: &Data) -> [(&'static str, String); 10] {
     let [x, y, z] = data.start.map(|at| rounded(at, 1));
     let straight_line = metres(data.straight_line);
@@ -30,7 +24,6 @@ pub fn lines(data: &Data) -> [(&'static str, String); 10] {
     ]
 }
 
-/// Whether the pedometer in the hand of a player with this velocity shows its moving picture.
 pub fn moves(velocity: [f64; 3]) -> bool {
     velocity.iter().map(|v| v * v).sum::<f64>() > 0.01
 }
@@ -43,7 +36,6 @@ fn speed(speed: f64) -> String {
     format!("{} m/tick", rounded(speed, 2))
 }
 
-/// Java rounds a half away from 0, Rust to the even digit.
 fn rounded(value: f64, digits: usize) -> String {
     let scale = [1.0, 10.0, 100.0][digits];
     format!("{:.digits$}", (value * scale).round() / scale)
@@ -86,7 +78,6 @@ mod tests {
 
     #[test]
     fn standing_and_sneaking_are_still() {
-        // On the ground gravity alone is left.
         assert!(!moves([0.0, -0.0784, 0.0]));
         assert!(!moves([0.05, -0.0784, 0.0]));
         assert!(moves([0.0, -0.0784, 0.118]));

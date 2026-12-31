@@ -1,6 +1,3 @@
-//! What an imaginary block keeps (`TileEntityImaginary` with its `PanelData` and `StairsData`), under
-//! the original's names. Bad data is bounded: the original crashed on an unknown `Type`.
-
 use super::rule::Drawing;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -30,16 +27,13 @@ impl Shape {
     }
 }
 
-/// The four ways stairs go up, by their `Orientation` (`ForgeDirection.ordinal`).
 const ORIENTATIONS: [(&str, i8); 4] = [("north", 2), ("south", 3), ("west", 4), ("east", 5)];
 
-/// The way a player looks, which is the way their stairs go up (`BlockUtils.get2dOrientation`).
 pub fn facing(yaw: f32) -> &'static str {
     let quarter = (f64::from(yaw * 4.0 / 360.0) + 0.5).floor() as i32;
     ["south", "west", "north", "east"][(quarter & 3) as usize]
 }
 
-/// The fields as they are saved.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Saved {
     pub colour: Option<i32>,
@@ -51,12 +45,10 @@ pub struct Saved {
     pub orientation: i8,
 }
 
-/// The one height of a half panel, and of the lower half of stairs.
 const HALF: f32 = 0.5;
 const FULL: f32 = 1.0;
 
 impl Saved {
-    /// The fields of a block with this state.
     pub fn new(drawing: Drawing, shape: Shape, facing: &str) -> Self {
         let empty = Self {
             colour: drawing.colour,

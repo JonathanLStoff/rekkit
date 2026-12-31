@@ -1,6 +1,3 @@
-//! A lightning strike makes a luggage special and does nothing else to it
-//! (`EntityLuggage.onStruckByLightning`).
-
 use mod_api::*;
 
 use super::mob::{KIND, edit};

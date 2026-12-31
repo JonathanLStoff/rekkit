@@ -1,18 +1,10 @@
-//! The picture of an item in flight.
-//!
-//! The engine draws no entity type a mod declares, so `minecraft:item_display`s follow each flying
-//! item and show its stack as a lying one looks: floating and turning. They are never saved and go
-//! when the item does.
-
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
 use ox::world::projectile::{copies, floats};
 
 const DISPLAY: &str = "minecraft:item_display";
-/// The ticks a client takes to move a display to where it was last told.
 const GLIDE: i32 = 2;
-/// How often a display is told how far it has turned; the client turns it evenly in between.
 const TURNS: i32 = 4;
 
 struct Picture {
@@ -29,7 +21,6 @@ fn pictures() -> MutexGuard<'static, Vec<Picture>> {
     PICTURES.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Told in each tick of a flying item: from the first on it is shown.
 pub fn seen(item: EntityRef, level: LevelRef, stack: &ItemStack, age: i32) {
     let level = level.dimension();
     let mut pictures = pictures();
@@ -48,11 +39,8 @@ pub fn seen(item: EntityRef, level: LevelRef, stack: &ItemStack, age: i32) {
     }
 }
 
-/// Puts the displays of `level`, which has just ticked, where their items are now, and removes
-/// those whose item is gone.
 pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     let here = level.dimension();
-    // Its own statement: the lock must be free again before the game is asked anything.
     let mine: Vec<Picture> = pictures().extract_if(.., |p| p.level == here).collect();
     for mut picture in mine {
         if follow(host, level, &mut picture) || !remove(host, &mut picture.displays) {
@@ -61,7 +49,6 @@ pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     }
 }
 
-/// False when the item is not in `level` any more.
 fn follow(host: &mut dyn ServerHost, level: LevelRef, picture: &mut Picture) -> bool {
     let item = picture.item;
     let here = host.entity_is_valid(item)
@@ -97,7 +84,6 @@ fn follow(host: &mut dyn ServerHost, level: LevelRef, picture: &mut Picture) -> 
     true
 }
 
-/// False when some are still there: the next tick tries again.
 fn remove(host: &mut dyn ServerHost, displays: &mut Vec<EntityRef>) -> bool {
     displays.retain(|&display| host.entity_is_valid(display) && !display.discard(host));
     displays.is_empty()
@@ -137,7 +123,6 @@ fn show(
     let id = host.summon(level.dimension_id(), DISPLAY, at, data)?;
     let entity = host.entity(id)?;
     if !entity.set_saved(host, false) {
-        // A picture left behind in a save would have no item.
         log::warn!("a flying item at {at:?} is not seen: its {DISPLAY} would be saved");
         entity.discard(host);
         return None;

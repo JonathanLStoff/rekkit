@@ -1,18 +1,10 @@
-//! The control's clicks (`ItemCraneControl`), and what the magnet takes at one
-//! (`EntityMagnet.toggleMagnet`).
-
 pub const ITEM: &str = "openblocks:crane_control";
-/// How long the right button can be held.
 pub const HOLD: i32 = 72000;
-/// A swing this soon after the last one that counted counts as the same.
 const SAME_CLICK: i64 = 5;
-/// So much wider than the magnet on each side it reaches for entities, and so much lower.
 const WIDER: f64 = 0.25;
 const LOWER: f64 = 1.0;
-/// The block it reaches for is the one so far under its feet.
 const UNDER: f64 = 0.5;
 
-/// When a player's last click counted, in the world's ticks.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Clicks {
     last: Option<i64>,
@@ -20,7 +12,6 @@ pub struct Clicks {
 
 impl Clicks {
     pub fn counts(&mut self, now: i64) -> bool {
-        // Another world may have an earlier time.
         let same = |last| (0..=SAME_CLICK).contains(&(now - last));
         if self.last.is_some_and(same) {
             return false;
@@ -30,7 +21,6 @@ impl Clicks {
     }
 }
 
-/// Where the magnet with this box reaches for entities.
 pub fn reach([low, high]: [[f64; 3]; 2]) -> [[f64; 3]; 2] {
     [
         [low[0] - WIDER, low[1] - LOWER, low[2] - WIDER],
@@ -38,22 +28,18 @@ pub fn reach([low, high]: [[f64; 3]; 2]) -> [[f64; 3]; 2] {
     ]
 }
 
-/// The block under a magnet with its feet at `at`.
 pub fn under([x, y, z]: [f64; 3]) -> [i32; 3] {
     [x, y - UNDER, z].map(|c| c.floor() as i32)
 }
 
-/// What the control in a hand shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Shown {
-    /// The button is held.
     pub in_use: bool,
     pub extending: bool,
     pub carries: bool,
     pub over_something: bool,
 }
 
-/// The name of its picture; `crane` is None for one who wears none.
 pub fn picture(crane: Option<Shown>) -> &'static str {
     match crane {
         Some(crane) if crane.in_use && crane.extending => "down",

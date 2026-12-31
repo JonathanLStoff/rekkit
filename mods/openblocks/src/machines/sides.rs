@@ -1,14 +1,9 @@
-//! The sides a machine puts out through or takes in from (`SyncableSides`), and its automatic
-//! flags (`SyncableFlags`). A set is a [`SideConfig`]: a chosen side is `Omni`, any other
-//! `Disabled`; what a set is for stands in the name it is saved under. A new machine has none.
-
 pub use rekkit_core::side::{Direction, SideConfig, SideMode};
 
 pub fn has(set: &SideConfig, side: Direction) -> bool {
     set.mode(side) != SideMode::Disabled
 }
 
-/// A click on a side of the screen's cube.
 pub fn toggle(set: &mut SideConfig, side: Direction) {
     let mode = if has(set, side) {
         SideMode::Disabled
@@ -18,7 +13,6 @@ pub fn toggle(set: &mut SideConfig, side: Direction) {
     set.set_mode(side, mode);
 }
 
-/// As it is saved: a bit for each side, from the lowest: down, up, north, south, west, east.
 pub fn bits(set: &SideConfig) -> u8 {
     let chosen = Direction::ALL.into_iter().filter(|side| has(set, *side));
     chosen.fold(0, |bits, side| bits | 1 << side as u8)
@@ -34,8 +28,6 @@ pub fn from_bits(bits: u8) -> SideConfig {
     set
 }
 
-/// The chosen sides in a chance order (`Collections.shuffle`): the first that will is the one.
-/// `below(n)` draws a number from 0 up to n.
 pub fn shuffled(set: &SideConfig, mut below: impl FnMut(u32) -> u32) -> Vec<Direction> {
     let mut sides: Vec<_> = Direction::ALL
         .into_iter()

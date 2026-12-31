@@ -1,15 +1,9 @@
-//! What a sponge soaks up (`BlockSponge`), the block's and the one on a stick.
-
-/// The farthest a sponge reaches, whatever the setting says: the original froze the game on a huge
-/// one, and a sponge looks at its whole cube whenever a block beside it changes.
 pub const MOST_RANGE: i32 = 16;
 
 const DELAY: i32 = 100;
 
-/// How many different waits there are, from `DELAY` up.
 pub const DELAYS: i32 = 5;
 
-/// How many puffs of smoke rise from a sponge that lava sets on fire.
 pub const SMOKE: usize = 20;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -18,19 +12,14 @@ pub enum Liquid {
     Other,
 }
 
-/// How far a sponge reaches with `range` in the settings; below 0 it does not even reach itself.
 pub fn reach(range: i32) -> i32 {
     range.clamp(-1, MOST_RANGE)
 }
 
-/// Takes the liquid out of every cell of the cube of `range` around `centre`. `take` empties a cell
-/// and says what was in it. Returns whether lava was among it.
 pub fn soak(centre: [i32; 3], range: i32, take: impl FnMut([i32; 3]) -> Option<Liquid>) -> bool {
     soak_until(centre, range, take, || false)
 }
 
-/// The same, but once `full` says so after a cell with liquid, the rest of that column (along z) is
-/// left out. The next column goes on, as in the original, whose `break` leaves one loop of three.
 pub(super) fn soak_until(
     [x, y, z]: [i32; 3],
     range: i32,
@@ -54,13 +43,10 @@ pub(super) fn soak_until(
     lava
 }
 
-/// The ticks to a sponge's next look. `drawn` is below `DELAYS`.
 pub fn wait(drawn: i32) -> i32 {
     DELAY + drawn
 }
 
-/// Where a puff of smoke starts over the sponge at `pos`; `rolls` are from 0 to below 1. All of them
-/// rise over its western edge, as in the original.
 pub fn puff(pos: [i32; 3], rolls: [f64; 3]) -> [f64; 3] {
     let [x, y, z] = pos.map(f64::from);
     [x + rolls[0] * 0.1, y + 1.0 + rolls[1], z + rolls[2]]

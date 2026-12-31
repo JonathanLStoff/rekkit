@@ -1,11 +1,6 @@
-//! The XP drain (`TileEntityXPDrain`): which tank it finds, and what it takes from orbs and players.
-
-/// Looks for its tank once in so many ticks of the level.
 const SEARCH: i64 = 100;
 const SOUND: i64 = 4;
-/// The points a player loses in a tick, at most.
 const MOST: u32 = 4;
-/// How high above its floor an orb is still taken.
 const ORBS: f64 = 0.3;
 
 pub fn searches_at(time: i64) -> bool {
@@ -16,14 +11,10 @@ pub fn sounds_at(time: i64) -> bool {
     time.rem_euclid(SOUND) == 0
 }
 
-/// What a place under the drain is to its search.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Below {
-    /// Air, or a block with a block entity that is neither opaque nor holds fluids: a chest.
     Passed,
-    /// One with a block entity that holds fluids.
     Tank,
-    /// Any other block, glass as well as stone.
     Stops,
 }
 
@@ -39,7 +30,6 @@ impl Below {
     }
 }
 
-/// The height of the tank a drain at `y` uses. The lowest layer of a world is never looked at.
 pub fn find(y: i32, lowest: i32, mut below: impl FnMut(i32) -> Below) -> Option<i32> {
     for at in (lowest + 1..y).rev() {
         match below(at) {
@@ -53,22 +43,18 @@ pub fn find(y: i32, lowest: i32, mut below: impl FnMut(i32) -> Below) -> Option<
 
 type Box3 = ([f64; 3], [f64; 3]);
 
-/// The box whose players are drained: the whole cell.
 pub fn cell(pos: [i32; 3]) -> Box3 {
     let low = pos.map(f64::from);
     (low, low.map(|c| c + 1.0))
 }
 
-/// The box whose orbs are taken.
 pub fn floor(pos: [i32; 3]) -> Box3 {
     let (low, mut high) = cell(pos);
     high[1] = low[1] + ORBS;
     (low, high)
 }
 
-/// The points a player with `points` in their `level` offers in a tick.
 pub fn offered(level: u32, points: u32) -> u32 {
-    // Every level is worth more than one tick takes.
     if level > 0 {
         MOST
     } else {
@@ -76,7 +62,6 @@ pub fn offered(level: u32, points: u32) -> u32 {
     }
 }
 
-/// The points today's game asks for to pass `level`.
 fn size_of(level: u32) -> u32 {
     match level {
         0..=14 => 7 + level * 2,
@@ -85,7 +70,6 @@ fn size_of(level: u32) -> u32 {
     }
 }
 
-/// The level and the points in it of a player who loses `lost` points.
 pub fn without(level: u32, points: u32, lost: u32) -> (u32, u32) {
     let (mut level, mut points, mut lost) = (level, points, lost);
     while lost > points && level > 0 {
@@ -96,7 +80,6 @@ pub fn without(level: u32, points: u32, lost: u32) -> (u32, u32) {
     (level, points.saturating_sub(lost))
 }
 
-/// How many of `count` orbs of `mb` each go whole into `room` mB. One worth nothing always does.
 pub fn whole_orbs(count: u32, mb: u32, room: u32) -> u32 {
     room.checked_div(mb).map_or(count, |fit| fit.min(count))
 }
@@ -156,7 +139,6 @@ mod tests {
         assert_eq!(without(30, 1, 4), (29, size_of(29) - 3));
         assert_eq!(without(1, 0, 4), (0, 3));
         assert_eq!(without(0, 3, 9), (0, 0));
-        // 1395 points make level 30.
         assert_eq!((0..30).map(size_of).sum::<u32>(), 1395);
     }
 

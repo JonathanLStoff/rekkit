@@ -1,19 +1,13 @@
-//! The big button's screen (`GuiBigButton`, `ContainerBigButton`) and the panel the original's
-//! library draws under it (`GuiComponentPanel`, `BoxRenderer`).
-
 pub const SIZE: [f32; 2] = [176.0, 142.0];
 pub const SLOT: [f32; 2] = [80.0, 23.0];
-/// The player's first row; the hotbar is 58 below it.
 pub const INVENTORY: [f32; 2] = [8.0, 60.0];
 
-/// A piece of the sheet, `[x, y, w, h]`, and where on the screen it is stretched to.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Piece {
     pub from: [f32; 4],
     pub to: [f32; 4],
 }
 
-/// The panel of a `w` by `h` screen, in the order it is drawn: fill, edges, corners.
 pub fn panel([w, h]: [f32; 2]) -> [Piece; 9] {
     let piece = |from, to| Piece { from, to };
     [
@@ -29,7 +23,6 @@ pub fn panel([w, h]: [f32; 2]) -> [Piece; 9] {
     ]
 }
 
-/// The frame under the slot at `x`, `y`.
 pub fn slot_frame([x, y]: [f32; 2]) -> Piece {
     Piece {
         from: [0.0, 20.0, 18.0, 18.0],
@@ -37,7 +30,6 @@ pub fn slot_frame([x, y]: [f32; 2]) -> Piece {
     }
 }
 
-/// Where the player's 36 slots are, their first row at `inventory`.
 pub fn player_slots([left, top]: [f32; 2]) -> impl Iterator<Item = [f32; 2]> {
     [0.0, 18.0, 36.0, 58.0]
         .into_iter()

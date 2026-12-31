@@ -1,6 +1,3 @@
-//! The donation station (`BlockDonationStation`): the piggy that is drawn of it (`ModelPiggy`).
-
-/// The degrees the piggy is turned by about y, in its upside-down world.
 pub fn turn(facing: &str) -> f32 {
     match facing {
         "north" => -180.0,
@@ -10,7 +7,6 @@ pub fn turn(facing: &str) -> f32 {
     }
 }
 
-/// A box of the model, in pixels, and its turns about x, y and z in radians.
 #[derive(Clone, Copy, Debug)]
 pub struct Part {
     pub at: [f32; 3],
@@ -36,7 +32,6 @@ const fn part(
     }
 }
 
-/// Its texture's width and height.
 pub const TEXTURE: f32 = 64.0;
 
 const LEG: [f32; 3] = [3.0, 5.0, 3.0];
@@ -44,7 +39,6 @@ const STANDS: [f32; 3] = [-1.5, 0.0, -1.5];
 const NECK: [f32; 3] = [0.0, 4.0, -5.0];
 const EAR: [f32; 3] = [3.0, 3.0, 1.0];
 
-/// Body, head, snout, ears, legs, tail.
 #[rustfmt::skip]
 pub const PIGGY: [Part; 10] = [
     part([-5.0, 2.0, -5.0], [10.0, 10.0, 11.0], [0.0, 0.0], [0.0; 3], [0.0; 3]),
@@ -65,7 +59,6 @@ mod tests {
 
     #[test]
     fn stands_on_the_ground() {
-        // The model's ground is 16 below its top; a turned leg reaches a little less far.
         for leg in &PIGGY[5..9] {
             assert_eq!(leg.pivot[1] + leg.size[1], 16.0);
         }

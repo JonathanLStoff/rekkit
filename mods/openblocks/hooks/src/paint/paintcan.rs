@@ -1,5 +1,3 @@
-//! The paint can in the world and in an item.
-
 use std::sync::Arc;
 
 use mod_api::*;
@@ -28,7 +26,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     }
 }
 
-/// The lid of a standing can has the colour of the paint.
 pub fn register_block_tint_sources(event: &mut RegisterBlockTintSourcesEvent<'_>) {
     let lid = TintLayer::Source(Arc::new(Lid));
     event.sources.register(vec![lid], vec![CAN.into()]);
@@ -63,7 +60,6 @@ fn write(data: &mut Compound, paint: Paint) {
     data.insert(AMOUNT.into(), Tag::Int(paint.amount));
 }
 
-/// `ItemPaintCan.createStack`: a can with this paint in it.
 pub fn stack_of(host: &dyn Host, paint: Paint) -> Option<ItemStack> {
     let item = host.item_key(&Identifier::parse(CAN).ok()?)?;
     let mut stack = ItemStack::new(item, 1)?;
@@ -78,7 +74,6 @@ fn fill(stack: &mut ItemStack, paint: Paint) {
     stack.set_damage(paint.damage());
 }
 
-/// The loot table copies the paint; what is gone of it shows as damage.
 pub fn block_drops(level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) {
     if level.state_block(event.state) != Some(CAN) {
         return;
@@ -113,13 +108,11 @@ impl BlockPart for Can {
         game.sync(event.pos);
     }
 
-    /// Asked for every item and for an empty hand.
     fn use_item_on(
         &self,
         host: &mut dyn ServerHost,
         event: &mut UseItemOnEvent<'_>,
     ) -> Option<InteractionResult> {
-        // The original has no off hand.
         if event.click.hand != Hand::Main {
             return None;
         }
@@ -195,7 +188,6 @@ struct Held;
 
 #[mod_api::horizon_part]
 impl ItemPart for Held {
-    /// The original asks the can for its damage each time; today's bar reads what is written down.
     fn inventory_tick(&self, host: &mut dyn ServerHost, event: &mut InventoryTickEvent<'_>) {
         let data = item_data(event.stack).filter(|data| data.contains_key(&AMOUNT.into()));
         let Some(damage) = data.map(|data| read(&data).damage()) else {
@@ -211,7 +203,6 @@ impl ItemPart for Held {
         colour_line(event, colour);
     }
 
-    // Two cans side by side would come out as one without its colour.
     fn is_combine_repairable(&self, _: &dyn LoopContext, event: &mut IsCombineRepairableEvent<'_>) {
         event.repairable = false;
     }

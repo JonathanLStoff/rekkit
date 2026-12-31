@@ -1,17 +1,11 @@
-//! What a floating egg lifts out of the ground around it, and how that rises and falls
-//! (`TileEntityGoldenEgg.pickUpBlock`, `dropBlocks`, `EntityBlock.onUpdate`).
-
 const UP: f64 = 0.1;
 const DOWN: f64 = -0.9;
 const GRAVITY: f64 = 0.04;
 
-/// The cell this tick's try is for, if there is one. `roll` gives a number from 0 to below its
-/// argument.
 pub fn cell([x, y, z]: [i32; 3], mut roll: impl FnMut(i32) -> i32) -> Option<[i32; 3]> {
     (roll(6) == 0).then(|| [x + roll(20) - 10, y + roll(2) - 1, z + roll(20) - 10])
 }
 
-/// How a lifted block moves: up without weight, and down once its egg lets it go.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Flight {
     speed: f64,
@@ -35,7 +29,6 @@ impl Flight {
         }
     }
 
-    /// The way of this tick for one whose head is at `head`: nothing rises over `top`.
     pub fn step(&mut self, head: f64, top: f64) -> f64 {
         if self.falls {
             self.speed -= GRAVITY;
@@ -45,11 +38,9 @@ impl Flight {
         }
     }
 
-    /// It wanted to go `way` and went `gone`. True when it stands on something.
     pub fn moved(&mut self, way: f64, gone: f64) -> bool {
         let is_stopped = (way - gone).abs() > 1e-5;
         if is_stopped && !self.falls {
-            // As under a ceiling in the original: there it stays.
             self.speed = 0.0;
         }
         is_stopped && self.falls

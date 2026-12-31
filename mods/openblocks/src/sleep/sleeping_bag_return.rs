@@ -1,32 +1,23 @@
-//! Out of the sleeping bag: where it goes, what comes back to the chest, where the player stands.
-
-/// The slots a bag remembers: the hotbar, and the off hand the original did not have.
 pub const HOTBAR: u32 = 9;
 pub const OFF_HAND: u32 = 40;
 
-/// A saved slot, when there is such a one.
 pub fn slot(saved: i32) -> Option<u32> {
     u32::try_from(saved)
         .ok()
         .filter(|&slot| slot < HOTBAR || slot == OFF_HAND)
 }
 
-/// What is in the slot the bag came from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum There {
     Empty,
-    /// Something for the chest that is no bag.
     Chestpiece,
     Other,
 }
 
-/// Where the bag goes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Back {
-    /// Into its slot, and what was there onto the chest.
     Swap(u32),
     Slot(u32),
-    /// To the other items, or at the player's feet.
     Items,
 }
 
@@ -38,12 +29,9 @@ pub fn back(slot: Option<u32>, there: There) -> Back {
     }
 }
 
-/// The body of someone who sleeps or crawls: one that stands lies down by itself under a low
-/// ceiling.
 const HALF_WIDTH: f64 = 0.3;
 const HEIGHT: f64 = 0.6;
 
-/// The room a player needs at `feet`, a hair less than their body: they may touch a wall.
 pub fn room([x, y, z]: [f64; 3]) -> [f64; 6] {
     const HAIR: f64 = 1.0e-4;
     let half = HALF_WIDTH - HAIR;
@@ -57,7 +45,6 @@ pub fn room([x, y, z]: [f64; 3]) -> [f64; 6] {
     ]
 }
 
-/// Where a player wakes who lay down at `from`: there, but not in a block that came meanwhile.
 pub fn wakes_at(from: [f64; 3], is_free: impl Fn([f64; 3]) -> bool) -> [f64; 3] {
     if is_free(from) {
         return from;
@@ -122,7 +109,6 @@ mod tests {
         assert_eq!(above, [10.5, 65.0, -2.5]);
         let beside = wakes_at(from, |[x, _, _]| x > 11.0);
         assert_eq!(beside, [11.5, 64.0, -2.5]);
-        // Walled in all round: the engine helps, not another place.
         assert_eq!(wakes_at(from, |_| false), from);
     }
 }

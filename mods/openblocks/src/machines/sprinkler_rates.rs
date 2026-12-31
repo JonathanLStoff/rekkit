@@ -1,28 +1,19 @@
-//! When the sprinkler takes bone meal and water, and which cells it feeds (`TileEntitySprinkler`).
-//! A rate or chance of 0 means never; the original divides by it and crashes.
-
-/// Whether a thing done `every` so many ticks is done in tick `ticks` of the sprinkler. The first
-/// tick is number 0 and does everything.
 pub fn due(ticks: i32, every: i32) -> bool {
     every != 0 && ticks.wrapping_rem(every) == 0
 }
 
-/// Whether a chance of one in `chance` comes true, `drawn` being from 0 up to 1.
 pub fn hits(chance: i32, drawn: f64) -> bool {
     chance > 0 && drawn < 1.0 / f64::from(chance)
 }
 
-/// How many numbers `offset` is drawn from, and so how far from the sprinkler it feeds.
 pub fn draws(range: i32) -> i32 {
     range.clamp(0, 1024) * 2 + 1
 }
 
-/// `drawn` out of `draws(range)`, as blocks from the sprinkler.
 pub fn offset(range: i32, drawn: i32) -> i32 {
     drawn - range.clamp(0, 1024)
 }
 
-/// The cells tried one after the other, from below; the first that takes the bone meal has it.
 pub fn cells([x, y, z]: [i32; 3], [east, south]: [i32; 2]) -> [[i32; 3]; 3] {
     [-1, 0, 1].map(|up| [x + east, y + up, z + south])
 }
@@ -36,7 +27,6 @@ mod tests {
         let days: Vec<_> = (0..1300).filter(|&t| due(t, 600)).collect();
         assert_eq!(days, [0, 600, 1200]);
         assert!(due(0, 20) && !due(19, 20) && due(20, 20));
-        // The original's remainder does not mind the sign.
         assert!(due(40, -20) && !due(41, -20) && due(i32::MIN, -1));
     }
 

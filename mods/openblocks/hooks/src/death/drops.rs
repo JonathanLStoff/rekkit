@@ -1,8 +1,3 @@
-//! A dead player's things go into a grave (`PlayerDeathHandler`).
-//!
-//! The drops are taken when they are about to fall, and the grave is placed when the level has
-//! ticked: what killed the player may still blow up the place.
-
 use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -25,19 +20,16 @@ const KEEP_INVENTORY: &str = "minecraft:keep_inventory";
 const AIR: &str = "minecraft:air";
 const DIRT: &str = "minecraft:dirt";
 
-/// One who died and has no grave yet.
 struct Dead {
     level: LevelRef,
     player: u128,
     name: String,
     at: [f64; 3],
-    /// What the grave says, as it saves it.
     message: String,
     load: Load<ItemDrop>,
 }
 
 static DEAD: Mutex<Vec<Dead>> = Mutex::new(Vec::new());
-/// What the game itself says of those who are dying.
 static CAUSES: Mutex<Option<HashMap<u128, Text>>> = Mutex::new(None);
 
 fn dead() -> MutexGuard<'static, Vec<Dead>> {
@@ -49,8 +41,6 @@ fn with_causes<T>(act: impl FnOnce(&mut HashMap<u128, Text>) -> T) -> T {
     act(causes.get_or_insert_default())
 }
 
-/// Asked of every death, before the message: only of `/kill` does the game name the cause here, and
-/// the last blow would be another one then.
 pub fn player_died(host: &dyn ServerHost, event: &PlayerDiedEvent<'_>) {
     let name = host.player(event.player).and_then(|it| it.name(host));
     let named = event.cause.zip(name);
@@ -71,7 +61,6 @@ pub fn player_death_message(event: &PlayerDeathMessageEvent<'_>) {
     });
 }
 
-/// The last of the mod's to see the drops, for they may be more by then.
 pub fn living_drops(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Option<()> {
     let uuid = event.player?;
     let cause = with_causes(|causes| causes.remove(&uuid));
@@ -100,7 +89,6 @@ pub fn living_drops(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>)
         }
     };
     let name = player.name(&*host).unwrap_or_default();
-    // The game has no words while the chat is to say nothing of deaths.
     let cause = cause.unwrap_or_else(|| {
         let name = Text::literal(name.clone());
         cause::words(&*host, player.entity(), name, event.source)
@@ -121,7 +109,6 @@ pub fn living_drops(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>)
     None
 }
 
-/// One grave item off a drop, and what is left of the drop.
 fn take_grave(host: &dyn ServerHost, drop: &ItemDrop) -> Option<(ItemDrop, Option<ItemDrop>)> {
     if drop.stack.item().id(host) != GRAVE {
         return None;
@@ -149,7 +136,6 @@ pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     }
 }
 
-/// Nobody who died in the last tick loses his things with the server.
 pub fn server_stopping(host: &mut dyn ServerHost) {
     let all = std::mem::take(&mut *dead());
     for one in all {
@@ -214,8 +200,6 @@ fn bury(game: &mut Game, one: Dead) {
     log::info!("the grave of {} is at {at:?}", one.name);
 }
 
-/// Sets the empty grave. False if there is none then, and what was there is as it was, but for a
-/// block that had to go.
 fn dig(game: &mut Game, at: Cell, base: Option<Cell>) -> bool {
     if let Some(base) = base {
         game.set_block(base, DIRT);
@@ -231,7 +215,6 @@ fn dig(game: &mut Game, at: Cell, base: Option<Cell>) -> bool {
     false
 }
 
-/// `PlayerDeathHandler.backupGrave`.
 fn store_copy(host: &dyn ServerHost, one: &Dead, died: Cell, grave: Option<Cell>) {
     let loot = one.load.loot.iter();
     let mut extras = vec![
@@ -258,7 +241,6 @@ fn store_copy(host: &dyn ServerHost, one: &Dead, died: Cell, grave: Option<Cell>
     }
 }
 
-/// As it would have fallen without the mod.
 fn fall(game: &mut Game, drop: &ItemDrop) {
     let [x, y, z] = drop.position;
     let stack = drop.stack.clone();
@@ -270,11 +252,9 @@ fn fall(game: &mut Game, drop: &ItemDrop) {
     }
 }
 
-/// The world around one who died.
 struct Near<'a> {
     host: &'a dyn ServerHost,
     level: LevelRef,
-    /// None if he is not in the level any more: nothing forbids him anything then.
     player: Option<PlayerRef>,
 }
 
@@ -289,7 +269,6 @@ impl Near<'_> {
 
     fn is_air(&self, cell: Cell) -> bool {
         let state = self.level.block_state(self.host, cell);
-        // That of a cave is another block.
         self.is_open(cell)
             && state.is_some_and(|state| self.host.block_states().is_air(state) == Some(true))
     }

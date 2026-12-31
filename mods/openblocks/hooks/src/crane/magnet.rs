@@ -1,10 +1,3 @@
-//! The magnet of each player who wears the crane (`EntityMagnet.PlayerBound`, `CraneRegistry`), and
-//! what hangs on it.
-//!
-//! The game lets nothing ride an entity it does not save, and moves none that is ridden: so what
-//! hangs on a magnet is put there at the end of each tick. Whatever ends the hanging only lets go:
-//! a block goes back into the world by itself (`carried`), anything else is where it is.
-
 use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -22,8 +15,6 @@ use crate::luggage::drop::is_picture;
 const PATH: &str = "player_magnet";
 pub const KIND: &str = "openblocks:player_magnet";
 
-// ---- what a client knows ---------------------------------------------------
-
 const OWNER: &str = "owner";
 const LOAD: &str = "load";
 const OVER: &str = "over";
@@ -32,18 +23,12 @@ const HEIGHT: &str = "height";
 const AT: [&str; 3] = ["x", "y", "z"];
 const NOTHING: i32 = -1;
 
-/// On every magnet, for whoever sees it.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Seen {
-    /// The number of its owner's entity.
     pub owner: i32,
-    /// The number of the entity that hangs on it; for a block, of the one that shows it.
     pub load: Option<i32>,
-    /// Something is under it that it would take.
     pub over_something: bool,
-    /// Which way the line went last.
     pub extending: bool,
-    /// Its feet at the end of this tick, and its height with what hangs on it.
     pub at: [f64; 3],
     pub height: f64,
 }
@@ -89,9 +74,6 @@ pub static SEEN: AttachmentType<Seen> = AttachmentType {
     sync: true,
 };
 
-// ---- the cranes ------------------------------------------------------------
-
-/// What the server knows of a player's crane. Never saved, as in the original.
 #[derive(Debug, Default)]
 struct Crane {
     line: Line,
@@ -103,12 +85,10 @@ struct Crane {
 
 static CRANES: Mutex<BTreeMap<u128, Crane>> = Mutex::new(BTreeMap::new());
 
-/// Never held while the game is asked anything.
 fn cranes() -> MutexGuard<'static, BTreeMap<u128, Crane>> {
     CRANES.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Asks the player's crane, or changes it.
 fn crane<R>(player: u128, ask: impl FnOnce(&mut Crane) -> R) -> Option<R> {
     cranes().get_mut(&player).map(ask)
 }
@@ -134,7 +114,6 @@ impl EntityPart for Magnet {
         let owner = cranes()
             .iter()
             .find_map(|(&owner, crane)| (crane.magnet == Some(magnet)).then_some(owner));
-        // One from a command, or one whose player is somewhere else by now.
         let follows = owner.is_some_and(|owner| follow(host, owner, magnet).is_some());
         if !follows && host.entity_is_valid(magnet) {
             magnet.discard(host);
@@ -176,14 +155,12 @@ fn is_in(host: &dyn ServerHost, entity: EntityRef, level: LevelRef) -> bool {
             .is_some_and(|is| is.dimension() == level.dimension())
 }
 
-/// The end of the player's own tick: who wears the crane has a magnet beside him, nobody else.
 pub fn player_tick(host: &mut dyn ServerHost, player: PlayerRef) {
     let uuid = player.uuid();
     let owner = owner(&*host, player);
     if !owner.has_magnet() {
         end(host, uuid);
         if !owner.alive {
-            // He comes back as another one, with a new line.
             cranes().remove(&uuid);
         }
         return;
@@ -198,7 +175,6 @@ pub fn player_tick(host: &mut dyn ServerHost, player: PlayerRef) {
     }
 }
 
-/// A new magnet where the player's belongs, as soon as there is a place.
 fn appear(
     host: &mut dyn ServerHost,
     uuid: u128,
@@ -230,7 +206,6 @@ fn appear(
     Some(magnet)
 }
 
-/// The magnet goes, and lets go of what hangs on it.
 fn end(host: &mut dyn ServerHost, player: u128) -> Option<EntityRef> {
     let load = release(player);
     let magnet = crane(player, |crane| {
@@ -245,14 +220,12 @@ fn end(host: &mut dyn ServerHost, player: u128) -> Option<EntityRef> {
     load
 }
 
-/// What hung on the player's magnet hangs there no more.
 fn release(player: u128) -> Option<EntityRef> {
     let load = crane(player, |crane| crane.load.take()).flatten()?;
     carried::let_go(load);
     Some(load)
 }
 
-/// He goes, and all he holds is saved without him: a block is put down at once.
 pub fn player_leaving(host: &mut dyn ServerHost, player: u128) {
     if let Some(load) = end(host, player)
         && carried::is_one(&*host, load)
@@ -262,9 +235,6 @@ pub fn player_leaving(host: &mut dyn ServerHost, player: u128) {
     cranes().remove(&player);
 }
 
-// ---- a tick ----------------------------------------------------------------
-
-/// The magnet's own tick (`EntityMagnet.onUpdate`); None when it is to go.
 fn follow(host: &mut dyn ServerHost, uuid: u128, magnet: EntityRef) -> Option<()> {
     let player = host.player(uuid)?;
     let level = player.level(&*host)?;
@@ -286,8 +256,6 @@ fn follow(host: &mut dyn ServerHost, uuid: u128, magnet: EntityRef) -> Option<()
     let way = match SERVER.step(from, target) {
         Step::Jump if near(from, target) => std::array::from_fn(|i| target[i] - from[i]),
         Step::Jump => {
-            // The game teleports no entity of a mod: a new one takes over, with all that hangs on
-            // this one. Until there is a place for it, all stays here.
             if appear(host, uuid, player, level).is_some() {
                 magnet.discard(host);
             }
@@ -303,7 +271,6 @@ fn follow(host: &mut dyn ServerHost, uuid: u128, magnet: EntityRef) -> Option<()
     Some(())
 }
 
-/// What the magnet can take of all that is alive or moves (`detectEntityTargets`).
 fn targets(
     host: &dyn ServerHost,
     level: LevelRef,
@@ -332,7 +299,6 @@ fn entity_name(host: &dyn ServerHost, entity: EntityRef) -> Option<String> {
     Some(entity.kind(host)?.id(host).to_string())
 }
 
-/// The end of a level's tick: all that hangs is where its magnet is now.
 pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     let all: Vec<_> = cranes()
         .iter()
@@ -340,7 +306,6 @@ pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
         .collect();
     for (uuid, magnet) in all {
         let Some(player) = host.player(uuid) else {
-            // He is gone without a word.
             end(host, uuid);
             cranes().remove(&uuid);
             continue;
@@ -362,14 +327,12 @@ pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     }
 }
 
-/// Puts what hangs on a magnet to `at`; None when it does not hang there any more.
 fn carry(
     host: &mut dyn ServerHost,
     level: LevelRef,
     load: EntityRef,
     at: [f64; 3],
 ) -> Option<EntityRef> {
-    /// So far a player is pushed; from further off he is put there.
     const PUSHED: f64 = 8.0;
     if !is_in(&*host, load, level) || load.is_alive(&*host) == Some(false) {
         return None;
@@ -384,11 +347,9 @@ fn carry(
     let way: [f64; 3] = std::array::from_fn(|i| at[i] - from[i]);
     let player = host.living(load).and_then(|living| living.player(&*host));
     if let Some(player) = player {
-        // As from anything he rides, he gets off by sneaking.
         if load.is_shift_key_down(&*host) == Some(true) || load.spectator(&*host) == Some(true) {
             return None;
         }
-        // His own client moves him: it is told how fast.
         if way.iter().any(|c| c.abs() > PUSHED) {
             load.teleport_to(host, at, None);
         } else {
@@ -428,22 +389,17 @@ fn tell(host: &mut dyn ServerHost, uuid: u128, player: PlayerRef, magnet: Entity
     Some(())
 }
 
-// ---- the control -----------------------------------------------------------
-
-/// The press of the right button.
 pub fn press(player: u128, sneaks: bool) {
     let by_sneaking = settings().crane.boring_mode;
     crane(player, |crane| crane.line.press(by_sneaking, sneaks));
 }
 
-/// A tick with the right button held.
 pub fn line_moves(host: &dyn ServerHost, player: PlayerRef) {
     if backpack::is_worn(host, player.entity()) {
         crane(player.uuid(), |crane| crane.line.moves());
     }
 }
 
-/// The left button: takes something, or lets it go (`toggleMagnet`).
 pub fn click(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     let uuid = player.uuid();
     let level = player.level(&*host)?;
@@ -456,7 +412,6 @@ pub fn click(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
         return None;
     }
     if let Some(load) = load_of(uuid) {
-        // A block stays on the magnet where there is no room for it.
         if carried::is_one(&*host, load) {
             let at = load.position(&*host)?;
             if !carried::is_air(&*host, level, cell(at)) {
@@ -486,7 +441,6 @@ pub fn click(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     None
 }
 
-/// Hangs `target` on the player's magnet. It comes off whatever it rode or hung on.
 fn hang(host: &mut dyn ServerHost, player: u128, target: EntityRef) -> Option<()> {
     if target.is_passenger(&*host) == Some(true) && !target.stop_riding(host) {
         return None;
@@ -499,7 +453,6 @@ fn hang(host: &mut dyn ServerHost, player: u128, target: EntityRef) -> Option<()
     Some(())
 }
 
-/// What hangs on a magnet boards nothing.
 pub fn entity_mount(event: &EntityMountEvent<'_>) -> Flow {
     let hangs = |crane: &Crane| crane.load.is_some_and(|load| load.id() == event.entity);
     if event.mounting && cranes().values().any(hangs) {

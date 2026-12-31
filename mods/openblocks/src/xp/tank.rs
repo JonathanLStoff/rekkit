@@ -1,15 +1,10 @@
-//! What a click on a tank does (`TileEntityTank.onBlockActivated`).
-
 use crate::xp::liquid_xp::{liquid_to_xp, xp_to_liquid};
 
-/// How much XP juice an empty hand takes from a tank with `held` mB, and the points it is: no more
-/// than lifts the player to the next level, no less than one point.
 pub fn drink(held: u32, wanted: u32, ratio: i32) -> Option<(u32, u32)> {
     let points = liquid_to_xp(held.min(xp_to_liquid(wanted, ratio)), ratio);
     (points > 0).then(|| (points, xp_to_liquid(points, ratio)))
 }
 
-/// The points a player has in their level of `size` points, `progress` (0 to 1) into it.
 pub fn points_in_level(progress: f32, size: u32) -> u32 {
     (progress.clamp(0.0, 1.0) * size as f32).round() as u32
 }

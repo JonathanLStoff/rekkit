@@ -1,31 +1,17 @@
-//! The music merchant: the villager profession `openblocks:radio` and what it sells.
-//!
-//! The original hands its profession out at random when a villager is spawned. Villagers now take a
-//! job from a block, so this one's is the jukebox, the thing every one of them may sell; there it
-//! also gets new stock.
-//!
-//! As the original's game did for every villager, each level draws a list of offers anew and keeps
-//! one of it. A level is made up for at the next click after the villager reached it.
-
 use mod_api::*;
 use ox::base::config::settings;
 
 const PROFESSION: &str = "openblocks:radio";
-/// The jukebox as a place of work.
 const WORKPLACE: &str = "openblocks:radio";
 const JUKEBOX: &str = "minecraft:jukebox";
 const NOTE_BLOCK: &str = "minecraft:note_block";
 const EMERALD: &str = "minecraft:emerald";
 
-/// How often each offer can be taken before new stock: every offer's number in the original's game.
 const USES: i32 = 7;
-/// What a trade teaches the villager: enough to keep its job when its jukebox is gone.
 const VILLAGER_XP: i32 = 1;
 
-/// The highest level trading brings a villager to; a command can set more.
 const LEVELS: i32 = 5;
 
-/// How many levels of a villager have had their offer.
 static SERVED: AttachmentType<i32> = AttachmentType {
     namespace: "openblocks",
     name: "radio_villager",
@@ -47,7 +33,6 @@ static SERVED: AttachmentType<i32> = AttachmentType {
 
 pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
 
-/// The number itself has no use any more: a profession has a name.
 fn is_on(villager_id: i32) -> bool {
     villager_id > 0
 }
@@ -76,12 +61,10 @@ pub fn register_villager_professions(event: &mut RegisterVillagerProfessionsEven
         requested_items: Vec::new(),
         secondary_blocks: Vec::new(),
         work_sound: None,
-        // A trade set cannot give each disc a chance of its own: `entity_interact` adds the offers.
         trades: Vec::new(),
     });
 }
 
-/// Gives a music merchant the offers of the levels it reached, before the click opens its trades.
 pub fn entity_interact(host: HostSide<'_>, event: &EntityInteractEvent<'_>) {
     let HostSide::Server(host) = host else {
         return;
@@ -102,7 +85,6 @@ pub fn entity_interact(host: HostSide<'_>, event: &EntityInteractEvent<'_>) {
         return;
     };
     let holder = Holder::Entity(entity.id());
-    // Data that cannot be read counts as none.
     let served = SERVED
         .get_existing(host.attachments(), holder)
         .unwrap_or_default();
@@ -127,18 +109,14 @@ pub fn entity_interact(host: HostSide<'_>, event: &EntityInteractEvent<'_>) {
     }
 }
 
-/// How many levels still get their offer, for a villager at `level`.
 fn due(served: Option<i32>, has_no_offers: bool, level: i32) -> i32 {
     match served {
-        // New, or its trades were taken away with its job.
         _ if has_no_offers => level,
         Some(served) => (level - served).max(0),
-        // Its trades came from a command or a map: they are its own.
         None => 0,
     }
 }
 
-/// One level's offer; false when the villager could not get it.
 fn serve(
     host: &mut dyn ServerHost,
     entity: EntityRef,
@@ -167,7 +145,6 @@ fn serve(
         .map(|(offer, at)| (at, offer.base_cost_a.stack.count()));
     let place = place(known, price.count());
     let mut offer = MerchantOffer::new(ItemCost::new(price), None, sold, USES, VILLAGER_XP, 0.0);
-    // A trade gave the player no experience in the original's game.
     offer.reward_exp = false;
     let done = match place {
         Place::New => merchant.add_offer(host, offer),
@@ -183,13 +160,10 @@ fn serve(
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Place {
     New,
-    /// The offer at this place goes.
     Instead(u32),
     Nowhere,
 }
 
-/// Where an offer goes when the villager may sell the same thing already, at a place and a price:
-/// the original's game kept one offer a thing, the cheaper one.
 fn place(known: Option<(u32, u32)>, emeralds: u32) -> Place {
     match known {
         None => Place::New,
@@ -198,7 +172,6 @@ fn place(known: Option<(u32, u32)>, emeralds: u32) -> Place {
     }
 }
 
-/// Every music disc, other mods' too: what a jukebox plays.
 fn records(host: &dyn ServerHost) -> Vec<ItemStack> {
     host.item_keys()
         .into_iter()
@@ -215,7 +188,6 @@ fn stack(host: &dyn ServerHost, id: &str, count: i32) -> Option<ItemStack> {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Sold {
-    /// The record at this place of the list.
     Record(usize),
     NoteBlock,
     Jukebox,
@@ -227,11 +199,8 @@ struct Offer {
     sold: Sold,
 }
 
-/// Where the chances come from; a test gives its own.
 trait Rolls {
-    /// From 0 to below 1.
     fn float(&mut self) -> f32;
-    /// From 0 to below `bound`.
     fn below(&mut self, bound: i32) -> i32;
 }
 
@@ -245,14 +214,11 @@ impl Rolls for LegacyRandom {
     }
 }
 
-/// The offer of one level, any of its list alike.
 fn draw_one(records: usize, rolls: &mut impl Rolls) -> Offer {
     let offers = draw(records, rolls);
-    // The list always has an offer, and `below` stays under its bound.
     offers[rolls.below(offers.len() as i32) as usize]
 }
 
-/// One level's list to choose from; `records` is how many kinds of music disc there are.
 fn draw(records: usize, rolls: &mut impl Rolls) -> Vec<Offer> {
     let mut offers = Vec::new();
     for at in 0..records {
@@ -265,7 +231,6 @@ fn draw(records: usize, rolls: &mut impl Rolls) -> Vec<Offer> {
     }
     if rolls.float() > 0.5 {
         offers.push(Offer {
-            // Always 1, but the original draws for it.
             emeralds: 1 + rolls.below(1),
             sold: Sold::NoteBlock,
         });
@@ -283,7 +248,6 @@ fn draw(records: usize, rolls: &mut impl Rolls) -> Vec<Offer> {
 mod tests {
     use super::*;
 
-    /// Gives the chances in order, and for each number the highest below its bound.
     struct Fixed<'a>(&'a [f32]);
 
     impl Rolls for Fixed<'_> {
@@ -338,7 +302,6 @@ mod tests {
         for _ in 0..10_000 {
             kinds[usize::from(draw_one(0, &mut random).sold == Sold::Jukebox)] += 1;
         }
-        // Alone in 1 of 8 lists, one of two in 3 of 8.
         assert!((2_900..3_400).contains(&kinds[0]), "{kinds:?}");
     }
 
@@ -349,9 +312,7 @@ mod tests {
         assert_eq!(due(Some(1), false, 2), 1);
         assert_eq!(due(Some(1), false, 4), 3);
         assert_eq!(due(Some(3), false, 1), 0);
-        // Lost its job and took it again.
         assert_eq!(due(Some(2), true, 2), 2);
-        // Summoned with trades of its own.
         assert_eq!(due(None, false, 3), 0);
     }
 
@@ -371,7 +332,7 @@ mod tests {
     }
 
     #[test]
-    fn prices_stay_in_the_originals_ranges() {
+    fn prices_stay_in_their_ranges() {
         let mut random = LegacyRandom::new(1);
         let mut seen = [(i32::MAX, 0); 3];
         for _ in 0..20_000 {
@@ -392,7 +353,6 @@ mod tests {
     fn minus_one_turns_the_merchant_off() {
         assert!(is_on(6156));
         assert!(!is_on(-1));
-        // The original asks for a number above 0.
         assert!(!is_on(0));
     }
 }

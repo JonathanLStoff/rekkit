@@ -1,7 +1,3 @@
-//! The stages of a golden egg (`TileEntityGoldenEgg.State`): it turns ever faster, rises, falls
-//! and bursts.
-
-/// A turning egg may move on at every so many ticks, with this chance.
 const TRY: i32 = 100;
 const CHANCE: f64 = 0.8;
 const RISES: i32 = 400;
@@ -30,7 +26,6 @@ impl Stage {
         Self::Exploding,
     ];
 
-    /// The saved number's stage. One there is not is a new egg's.
     pub fn numbered(number: i32) -> Self {
         let at = usize::try_from(number).ok();
         at.and_then(|at| Self::ALL.get(at))
@@ -42,7 +37,6 @@ impl Stage {
         self as i32
     }
 
-    /// The degrees a tick it comes to turn.
     pub fn turn(self) -> f32 {
         match self {
             Self::Inert => 0.0,
@@ -55,7 +49,6 @@ impl Stage {
         }
     }
 
-    /// The part of its way up it comes to rise in a tick.
     pub fn rise(self) -> f32 {
         match self {
             Self::Floating => 0.0025,
@@ -64,14 +57,11 @@ impl Stage {
         }
     }
 
-    /// Whether its ghost and the star of beams are seen.
     pub fn shines(self) -> bool {
         matches!(self, Self::Floating | Self::Falling | Self::Exploding)
     }
 }
 
-/// One tick of an egg in `stage`; `ticks` is its count, which is never saved, and `roll` a number
-/// from 0 to 1. The stage it enters, if it does.
 pub fn tick(stage: Stage, ticks: &mut i32, roll: impl FnOnce() -> f64) -> Option<Stage> {
     let next = match stage {
         Stage::Inert => Stage::RotatingSlow,

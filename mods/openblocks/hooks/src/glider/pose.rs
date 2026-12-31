@@ -1,5 +1,3 @@
-//! A flying player leans forward and lets arms and legs hang.
-
 use mod_api::*;
 use ox::glider::render::{lean, still_arm};
 

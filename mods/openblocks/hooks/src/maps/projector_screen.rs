@@ -1,6 +1,3 @@
-//! The projector's screen: the map in its view, the slot, and the two buttons that turn the map.
-//! How the map is looked at is the screen's alone, and begins anew with each screen.
-
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
@@ -13,10 +10,8 @@ use super::projector::{PROJECTOR, State, read};
 
 const SHEET: &str = "openblocks:gui/projector";
 const BLACK: u32 = 0xFF00_0000;
-/// The sheet's own size, and its picture of a button that turns to the left.
 const SHEET_SIZE: f32 = 256.0;
 const ARROWS: [f32; 2] = [176.0, 0.0];
-/// The mouse buttons that turn the map and set it back.
 const RIGHT: i32 = 1;
 const MIDDLE: i32 = 2;
 
@@ -25,14 +20,12 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     r.block_entity_part_on_block(block, ProjectorScreen);
 }
 
-/// The screen that is open here.
 static OPEN: Mutex<Option<(MenuRef, Look)>> = Mutex::new(None);
 
 fn open() -> MutexGuard<'static, Option<(MenuRef, Look)>> {
     OPEN.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Does something with the open projector screen, if there is one.
 fn with_open(host: &dyn ClientHost, act: impl FnOnce(&mut Look)) {
     let Some(menu) = host.screen_menu() else {
         return;
@@ -42,7 +35,6 @@ fn with_open(host: &dyn ClientHost, act: impl FnOnce(&mut Look)) {
     }
 }
 
-/// Where the player looks: yaw and pitch.
 fn facing(host: &dyn ClientHost) -> [f32; 2] {
     let player = host.local_player();
     player
@@ -50,7 +42,6 @@ fn facing(host: &dyn ClientHost) -> [f32; 2] {
         .unwrap_or_default()
 }
 
-/// The projector as this client knows it.
 fn projector_at(host: &dyn ClientHost, pos: Option<[i32; 3]>) -> Option<State> {
     let level = host.client_session().client_level()?;
     let data = host.block_entity(level, pos?)?.data(host)?;
@@ -97,7 +88,6 @@ impl BlockEntityPart for ProjectorScreen {
             let (from, to) = (left + x, left + x + BUTTON);
             let (high, low) = (top + y, top + y + BUTTON);
             let corners = [[from, high], [from, low], [to, low], [to, high]];
-            // The other button is the same picture seen in a mirror.
             let mut across = [ARROWS[0], ARROWS[0] + BUTTON].map(|edge| edge / SHEET_SIZE);
             if at == 1 {
                 across.reverse();
@@ -110,7 +100,6 @@ impl BlockEntityPart for ProjectorScreen {
     }
 }
 
-/// The map with its outlines. Without one the view stays black.
 fn draw_map(
     host: &dyn ClientHost,
     draw: &mut dyn DrawContext,
@@ -127,7 +116,6 @@ fn draw_map(
     };
     let state = projector_at(host, pos)?;
     let map = see(state.map_id)?;
-    // A line is a pixel of the window wide, and a little more, so that none falls between two.
     let line = 1.25 / host.gui_scale().unwrap_or(1).max(1) as f32;
     let heights = (0..map.planes.heights.len()).map(|plane| map.planes.height(plane));
     for (height, sheet) in look.sheets(heights) {
@@ -147,13 +135,11 @@ fn draw_map(
     Some(())
 }
 
-/// Where the mouse is on the screen.
 fn mouse(screen: &ScreenView<'_>) -> [f32; 2] {
     let [x, y, ..] = screen.rect;
     [screen.mouse[0] - x, screen.mouse[1] - y]
 }
 
-/// The right button takes the map wherever the mouse is, as in the original.
 pub fn screen_mouse_button_pressed_pre(
     host: &dyn ClientHost,
     event: &ScreenMouseButtonPressedPreEvent<'_>,

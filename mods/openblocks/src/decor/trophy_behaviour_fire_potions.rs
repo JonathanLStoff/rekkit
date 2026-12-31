@@ -1,9 +1,5 @@
-//! What the blaze, the cave spider and the witch do to who clicks them (`BlazeBehavior`,
-//! `CaveSpiderBehavior`, `WitchBehavior`).
-
 use super::trophy_kinds::Trophy;
 
-/// The ticks the blaze's fire burns.
 pub const BURNS: i32 = 80;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -11,7 +7,6 @@ pub struct Potion {
     pub effect: &'static str,
     pub ticks: i32,
     pub amplifier: i32,
-    /// The line it says.
     pub says: Option<&'static str>,
 }
 

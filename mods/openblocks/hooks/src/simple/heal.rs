@@ -1,5 +1,3 @@
-//! The healer in the world: its block entity finds the players over it and gives them the effects.
-
 use mod_api::*;
 use ox::simple::heal::{DOSES, heals, reach, works_at};
 use rekkit_hooks::game::Game;
@@ -29,7 +27,6 @@ impl BlockEntityPart for Healer {
     }
 
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
-        // It saves nothing, so no tick may mark its chunk as changed.
         *event.reply = BlockEntityTickReply::Unchanged;
         if let Some(mut game) = Game::new(host)
             && works_at(game.game_time())

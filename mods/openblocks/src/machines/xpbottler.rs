@@ -1,27 +1,19 @@
-//! The XP bottler's rules (`TileEntityXPBottler`).
-
 use crate::xp::liquid_xp::{xp_to_liquid, XP_PER_BOTTLE};
 
 pub const INPUT: usize = 0;
 pub const OUTPUT: usize = 1;
 pub const SLOTS: usize = 2;
-/// What its tank takes from its neighbours in a tick, in mB.
 pub const DRINKS: u32 = 10;
-/// Ticks a bottle takes.
 pub const WORK: i32 = 40;
 
-/// The numbers of its automatic flags (`AutoSlots`).
 pub const AUTO_INPUT: usize = 0;
 pub const AUTO_OUTPUT: usize = 1;
 pub const AUTO_XP: usize = 2;
 
-/// The tank holds one bottle, in mB.
 pub fn capacity(ratio: i32) -> u32 {
     xp_to_liquid(XP_PER_BOTTLE, ratio)
 }
 
-/// One tick of the work (`WorkerLogic`): the progress after it, and whether a bottle is done.
-/// Whatever is missing for a moment, the work starts over.
 pub fn work(progress: i32, can_work: bool) -> (i32, bool) {
     match progress {
         _ if !can_work => (0, false),
@@ -30,7 +22,6 @@ pub fn work(progress: i32, can_work: bool) -> (i32, bool) {
     }
 }
 
-/// Its six sides for a block that faces `facing`: down, up, north, south, west, east.
 pub fn sprites(facing: &str) -> [&'static str; 6] {
     const FRONT: &str = "openblocks:block/xpbottler_front";
     const BACK: &str = "openblocks:block/xpbottler_back";

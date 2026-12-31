@@ -1,7 +1,3 @@
-//! A block out of the world as an entity, with all it holds (`EntityMountedBlock`): a magnet's
-//! load, and what the golden egg lifts. With nobody to hold it, it goes back into the world in its
-//! next tick, also after its chunk was away; where it cannot, it drops itself and its contents.
-
 use std::collections::HashSet;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -13,27 +9,18 @@ use super::{control, draw_carried};
 
 const PATH: &str = "mounted_block";
 pub const KIND: &str = "openblocks:mounted_block";
-/// The original's 64 blocks.
 pub const TRACKING_CHUNKS: i32 = 4;
-/// Who puts it down, as the original's stand-in does: not where he may build nothing.
 const STAND_IN: u128 = 0x6f70_656e_626c_4f63_8b73_6372_616e_6521;
-/// So many ticks a dropped item waits for a hand.
 const PICKUP_DELAY: u32 = 10;
-/// The only block that hurts it: the original puts itself out in each tick, and the harm of fire
-/// and lava never reaches it (`EntityBlock.onUpdate`, `dealFireDamage`).
 const CACTUS: &str = "minecraft:cactus";
-/// What it would drop into these is lost.
 const BURNS: [&str; 3] = ["minecraft:lava", "minecraft:fire", "minecraft:soul_fire"];
-/// The game's tags of what comes up again after it was pressed.
 const PRESSED: [&str; 2] = ["minecraft:buttons", "minecraft:pressure_plates"];
 
 const STATE: &str = "BlockState";
 const DATA: &str = "TileEntity";
 
-/// What it is and holds. This is never sent to a client.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Cargo {
-    /// As a structure file has it. Empty when a command made it from nothing.
     state: Compound,
     data: Option<Compound>,
 }
@@ -66,27 +53,22 @@ static CARGO: AttachmentType<Cargo> = AttachmentType {
     sync: false,
 };
 
-/// Those that someone holds. Never saved: after a reload nobody holds one.
 static HELD: LazyLock<Mutex<HashSet<EntityRef>>> = LazyLock::new(Mutex::default);
 
 fn held() -> MutexGuard<'static, HashSet<EntityRef>> {
     HELD.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Those an explosion reached. They drop what they hold in their next tick: in the same one the
-/// explosion would take that as well.
 static BLOWN: LazyLock<Mutex<HashSet<EntityRef>>> = LazyLock::new(Mutex::default);
 
 fn blown() -> MutexGuard<'static, HashSet<EntityRef>> {
     BLOWN.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// It stays an entity until `let_go`, or until it is gone.
 pub fn hold(entity: EntityRef) {
     held().insert(entity);
 }
 
-/// It goes back into the world in its next tick.
 pub fn let_go(entity: EntityRef) {
     held().remove(&entity);
 }
@@ -135,7 +117,6 @@ pub fn is_one(host: &dyn Host, entity: EntityRef) -> bool {
     entity.kind(host).is_some_and(|kind| kind.id(host) == KIND)
 }
 
-/// None when it is gone or its data cannot be read: then it stays as it is, and so does all in it.
 fn cargo(host: &mut dyn ServerHost, entity: EntityRef) -> Option<Cargo> {
     if !host.entity_is_valid(entity) || !is_one(&*host, entity) {
         return None;
@@ -149,9 +130,6 @@ fn cargo(host: &mut dyn ServerHost, entity: EntityRef) -> Option<Cargo> {
     }
 }
 
-// ---- out of the world ------------------------------------------------------
-
-/// Whether a magnet or a golden egg may take the block at `pos` (`MagnetWhitelists.testBlock`).
 pub fn is_liftable(host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> bool {
     look_at(host, level, pos).unwrap_or(false)
 }
@@ -184,8 +162,6 @@ fn is_in(host: &dyn ServerHost, block: BlockKey, tags: &[&str]) -> bool {
     tags.any(|tag| host.block_in_tag(block, tag) == Some(true))
 }
 
-/// Takes the block at `pos` out of the world, if it may be lifted: the entity it is now, with its
-/// feet at `at`, which nobody holds yet. `player` is asked whether he may break it.
 pub fn take(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -205,11 +181,9 @@ pub fn take(
     let state = level.block_state(&*host, pos)?;
     let data = match host.block_entity(level, pos) {
         Some(entity) => {
-            // Loot nobody has seen yet is rolled where the chest stood.
             if let Err(error) = entity.unpack_loot_table(host) {
                 log::debug!("the loot at {pos:?} is not rolled: {error:?}");
             }
-            // One that cannot be read must not be lost: then the block stays.
             Some(entity.data(&*host)?)
         }
         None => None,
@@ -240,7 +214,6 @@ pub fn take(
     if entity.position(&*host).is_some() {
         return Some(entity);
     }
-    // Another mod kept it out of the world.
     if !place(host, level, pos, &cargo) {
         spill(host, level, at, &cargo);
     }
@@ -251,7 +224,6 @@ fn update() -> BlockUpdateFlags {
     BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS
 }
 
-/// The state of a block that has no neighbours.
 fn alone_state(host: &dyn ServerHost, state: BlockState) -> BlockState {
     let states = host.block_states();
     let is_pressed = is_in(host, state.block(), &PRESSED);
@@ -270,7 +242,6 @@ fn alone_state(host: &dyn ServerHost, state: BlockState) -> BlockState {
     })
 }
 
-/// One that holds `cargo`; None, with nothing done, where it cannot be.
 fn spawn(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -293,8 +264,6 @@ fn spawn(
     }
     spawned.ok().filter(|&entity| host.entity_is_valid(entity))
 }
-
-// ---- on the way ------------------------------------------------------------
 
 fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     let level = entity.level(&*host)?;
@@ -322,16 +291,13 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
         hit(host, entity);
         return None;
     }
-    // Its own statement: the lock must be free again before the game is asked anything.
     let is_held = held().contains(&entity);
-    // One whose block the game does not know any more waits for the mod to come back.
     if !is_held && state.is_some() {
         put_down(host, entity);
     }
     Some(())
 }
 
-/// What one runs into, or what one sees of a block nobody runs into (a button, a plate).
 fn shape(host: &dyn ServerHost, state: BlockState) -> Vec<[f64; 6]> {
     let solid = match host.block_states().collision(state) {
         Some(StateCollision::Fixed(parts) | StateCollision::Contextual(parts)) => parts,
@@ -344,8 +310,6 @@ fn shape(host: &dyn ServerHost, state: BlockState) -> Vec<[f64; 6]> {
     }
 }
 
-/// Moves it to `at`, through everything. The game teleports no entity of a mod: from too far away
-/// a new one there takes its place, and is given back.
 pub fn move_to(host: &mut dyn ServerHost, entity: EntityRef, at: [f64; 3]) -> Option<EntityRef> {
     const REACH: f64 = 60.0;
     let from = entity.position(&*host)?;
@@ -376,11 +340,6 @@ pub fn move_to(host: &mut dyn ServerHost, entity: EntityRef, at: [f64; 3]) -> Op
     Some(new)
 }
 
-// ---- back into the world ---------------------------------------------------
-
-/// Puts it down in the first free cell, or drops it and all it holds. Once: whoever takes the
-/// entity out of the world has what is in it. In the midst of lava or fire, where the original
-/// drops it to burn, it takes the place of those.
 pub fn put_down(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     let level = entity.level(&*host)?;
     let at = entity.position(&*host)?;
@@ -403,8 +362,6 @@ pub fn put_down(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     Some(())
 }
 
-/// Any harm makes it drop itself and all it holds (`EntityBlock.attackEntityFrom`; the original
-/// loses what is in it).
 pub fn hit(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     let level = entity.level(&*host)?;
     let at = entity.position(&*host)?;
@@ -417,7 +374,6 @@ pub fn hit(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     Some(())
 }
 
-/// Whether a block can be put into `cell`: only air makes room.
 pub fn is_air(host: &dyn ServerHost, level: LevelRef, cell: [i32; 3]) -> bool {
     level.is_loaded(host, cell)
         && level
@@ -441,7 +397,6 @@ fn may_build(host: &mut dyn ServerHost, level: LevelRef, cell: [i32; 3]) -> bool
     may
 }
 
-/// False with nothing done, or with the block there and all it held beside it.
 fn place(host: &mut dyn ServerHost, level: LevelRef, cell: [i32; 3], cargo: &Cargo) -> bool {
     let Some(state) = host.block_state_from_nbt(&cargo.state) else {
         return false;
@@ -461,15 +416,12 @@ fn place(host: &mut dyn ServerHost, level: LevelRef, cell: [i32; 3], cargo: &Car
     true
 }
 
-/// `state` as its new neighbours make it. One that needs a ground and has none stays as it is, as
-/// in the original: it falls off when one of its neighbours changes, and drops itself then.
 fn fitted(
     host: &mut dyn ServerHost,
     level: LevelRef,
     cell: [i32; 3],
     state: BlockState,
 ) -> BlockState {
-    // Merely asked, a cactus begins to fall.
     if state.block().id(&*host) == CACTUS {
         return state;
     }
@@ -481,7 +433,6 @@ fn fitted(
         .unwrap_or(state)
 }
 
-/// Gives the block just put down its data. False when it takes none.
 fn give_back(host: &mut dyn ServerHost, level: LevelRef, cell: [i32; 3], data: &Compound) -> bool {
     let Some(entity) = host.block_entity(level, cell) else {
         log::warn!("the block put down at {cell:?} keeps no data any more");
@@ -489,7 +440,6 @@ fn give_back(host: &mut dyn ServerHost, level: LevelRef, cell: [i32; 3], data: &
     };
     match entity.replace_data(host, data.clone()) {
         Ok(true) => true,
-        // Nothing to change, or it takes no data at all.
         Ok(false) => entity.data(&*host).as_ref() == Some(data),
         Err(error) => {
             log::error!("the block put down at {cell:?} takes no data: {error:?}");
@@ -507,7 +457,6 @@ fn spill(host: &mut dyn ServerHost, level: LevelRef, at: [f64; 3], cargo: &Cargo
     }
 }
 
-/// The block itself. One without an item drops only what it holds.
 fn stacks(host: &dyn ServerHost, cargo: &Cargo) -> Vec<ItemStack> {
     let Some(state) = host.block_state_from_nbt(&cargo.state) else {
         return Vec::new();
@@ -524,7 +473,6 @@ fn stacks(host: &dyn ServerHost, cargo: &Cargo) -> Vec<ItemStack> {
         let Some(bites) = piece.bites else {
             return Some(stack);
         };
-        // As the block's number on the original's item: it is put down with what was eaten.
         let mut saved = stack.to_saved_nbt(host)?;
         let mut eaten = Compound::new();
         eaten.insert("bites".into(), Tag::String(bites.as_str().into()));
@@ -568,9 +516,6 @@ fn drop_stack(host: &mut dyn ServerHost, level: LevelRef, at: [f64; 3], stack: I
     }
 }
 
-// ---- harm ------------------------------------------------------------------
-
-/// A blow breaks it, but not one with the control: that is the magnet's.
 pub fn attack_entity(host: &mut dyn ServerHost, event: &mut AttackEntityEvent<'_>) {
     if event.kind != KIND {
         return;
@@ -584,14 +529,11 @@ pub fn attack_entity(host: &mut dyn ServerHost, event: &mut AttackEntityEvent<'_
     }
 }
 
-/// The game itself hurts no entity of a mod.
 pub fn explosion_detonate(host: &mut dyn ServerHost, event: &ExplosionDetonateEvent<'_>) {
     let ones = event.entities.iter().copied();
     blown().extend(ones.filter(|&entity| is_one(&*host, entity)));
 }
 
-/// `/kill` only says that it killed an entity of a mod, by a sound of dying where that is: a
-/// magnet killed with its block on it has the block's place, and makes it drop itself as well.
 pub fn vanilla_game_event(host: &mut dyn ServerHost, event: &VanillaGameEventEvent<'_>) {
     if event.event != "minecraft:entity_die" || event.cause.is_some() {
         return;

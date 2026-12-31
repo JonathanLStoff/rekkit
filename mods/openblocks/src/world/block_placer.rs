@@ -1,17 +1,11 @@
-//! The block placer (`TileEntityBlockPlacer`): who uses its item, and on what.
-
 use super::six_ways::{beside, Direction};
 
-/// How far beyond the target the player stands who uses the item.
 const AWAY: i32 = 2;
 const EYES: f64 = 1.62;
 
-/// The one use of an item on the cell before the placer (`UseItemAction`).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Use {
-    /// The cell clicked, the one the block goes to.
     pub target: [i32; 3],
-    /// The click on it: its middle, on the side away from the placer.
     pub point: [f64; 3],
     pub face: [i32; 3],
     pub eye: [f64; 3],
@@ -19,8 +13,6 @@ pub struct Use {
     pub pitch: f32,
 }
 
-/// The player looks back at the placer. The original's stands on the corner of its cell, which
-/// changes nothing it does.
 pub fn use_of(placer: [i32; 3], facing: Direction) -> Use {
     let target = beside(placer, facing, 1);
     let [x, y, z] = beside(target, facing, AWAY).map(f64::from);
@@ -56,9 +48,8 @@ mod tests {
         assert_eq!((down.yaw, down.pitch), (0.0, -90.0));
     }
 
-    /// `UseItemAction#usePlayer`'s own sums, from the player's cell to the clicked one.
     #[test]
-    fn looks_as_the_original_works_it_out() {
+    fn it_looks_back_at_the_cell_from_two_blocks_away() {
         for facing in Direction::ALL {
             let [x, y, z] = facing.offset().map(|step| f64::from(-AWAY * step));
             let yaw = (x.atan2(z) * -180.0 / std::f64::consts::PI) as f32;
@@ -69,7 +60,6 @@ mod tests {
         }
     }
 
-    /// 1.8 blocks tall, it must not stand where the block goes.
     #[test]
     fn stands_clear_of_the_target() {
         for facing in Direction::ALL {

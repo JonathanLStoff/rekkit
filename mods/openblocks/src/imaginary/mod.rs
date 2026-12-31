@@ -1,5 +1,3 @@
-//! Group `imaginary` (OpenBlocks groups.md, Wave 1 row `imaginary`).
-
 pub mod block_entity;
 pub mod colours;
 pub mod eraser;

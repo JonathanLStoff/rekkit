@@ -1,6 +1,3 @@
-//! The screen of `/dev/null` and its looks: a box around its block in a hand or on the ground, a
-//! frame around its item in a slot.
-
 use std::sync::Arc;
 
 use mod_api::*;
@@ -60,7 +57,6 @@ struct Look;
 
 #[mod_api::horizon_part]
 impl ItemPart for Look {
-    /// The game has drawn the frame; what is inside goes over it.
     fn item_decorations(&self, host: &dyn ClientHost, event: &mut ItemDecorationsEvent<'_>) {
         let Some(Some(held)) = inside(host, event.stack) else {
             return;
@@ -104,7 +100,6 @@ pub fn register_special_model_renderer(event: &mut RegisterSpecialModelRendererE
         .register(DEVNULL.to_owned(), Arc::new(Boxed));
 }
 
-/// The box, with the block that is in it in its middle.
 struct Boxed;
 
 impl SpecialModelRenderer for Boxed {

@@ -1,5 +1,3 @@
-//! Group `death` (OpenBlocks groups.md, Wave 1 row `death`).
-
 pub mod cause;
 pub mod command;
 pub mod draw;

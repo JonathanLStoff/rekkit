@@ -1,5 +1,3 @@
-//! The squeegee in a player's hand.
-
 use mod_api::*;
 use ox::paint::canvas::is_canvas;
 use ox::paint::squeegee::SOUND;
@@ -21,7 +19,6 @@ impl ItemPart for Squeegee {
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let host = match host {
             HostSide::Server(host) => host,
-            // Else the off hand would act as well.
             HostSide::Client(host) => {
                 let level = host.client_session().client_level()?;
                 let block = level.block(&*host, event.pos)?.id(&*host);

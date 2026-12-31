@@ -1,6 +1,3 @@
-//! Draws the vacuum hopper (`TileEntityVacuumHopperRenderer`): its body, and a valve on each side
-//! it hands something out through, as they are chosen now.
-
 use mod_api::*;
 use ox::machines::sides::{Direction, SideConfig};
 use ox::machines::vacuumhopper_render::{BODY, Part, lay, valve};
@@ -10,7 +7,6 @@ use super::vacuumhopper::read;
 
 pub const SPRITE: &str = "openblocks:models/vacuumhopper";
 
-/// Every face of it, in blocks from the block's low corner.
 pub fn faces([items, xp]: &[SideConfig; 2]) -> Vec<Quad> {
     let mut faces = Vec::new();
     let mut add = |side: Direction, (at, size, offset): Part| {

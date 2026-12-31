@@ -1,17 +1,10 @@
-//! Where an elevator takes its player (`ElevatorActionHandler`, `ElevatorBlockRules`): the search
-//! along its column, what may stand in the way, and what a ride costs.
-
 use std::collections::HashMap;
 
 use super::elevator::Colour;
 
-/// What the search needs to know of the cells above and below an elevator, by their height.
 pub trait Shaft {
-    /// None outside the world and in a chunk that is not loaded.
     fn cell(&self, y: i32) -> Option<Cell>;
-    /// The box one collides with there; None for a cell without one.
     fn collision(&self, y: i32) -> Option<[f64; 6]>;
-    /// The rule for the block there.
     fn action(&self, y: i32) -> Action;
 }
 
@@ -19,21 +12,16 @@ pub trait Shaft {
 pub enum Cell {
     Air,
     Block,
-    /// An elevator, and the way it turns who arrives (a yaw), if it does.
     Elevator {
         colour: Colour,
         turns_to: Option<f32>,
     },
 }
 
-/// What a block between two elevators does to the search.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
-    /// Passed as if it were air.
     Ignore,
-    /// Ends the search.
     Abort,
-    /// Counted: only so many may stand in the way.
     Increment,
 }
 
@@ -43,27 +31,20 @@ pub enum Way {
     Down,
 }
 
-/// The settings of a search.
 #[derive(Debug, Clone, Copy)]
 pub struct Limits {
-    /// How many cells it looks at.
     pub reach: i32,
-    /// Nothing in the way matters, not even an `Abort`.
     pub ignore_blocks: bool,
     pub max_in_the_way: i32,
-    /// Whether a player may arrive in a small enough block.
     pub small_blocks_have_room: bool,
 }
 
-/// The elevator that was found.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Stop {
     pub y: i32,
     pub turns_to: Option<f32>,
 }
 
-/// The nearest elevator of `colour` that a player `tall` blocks high can stand on, from the one at
-/// `y`. The search ends at the first cell that is not loaded.
 pub fn find(
     shaft: &impl Shaft,
     y: i32,
@@ -86,7 +67,6 @@ pub fn find(
             } if other == colour && has_room(shaft, y, tall, limits) => {
                 return Some(Stop { y, turns_to });
             }
-            // An elevator one cannot stop at is in the way like any other block.
             Cell::Elevator { .. } | Cell::Block => {}
         }
         if limits.ignore_blocks {
@@ -106,7 +86,6 @@ pub fn find(
     None
 }
 
-/// Whether a player `tall` blocks high can stand on the block at `y`.
 fn has_room(shaft: &impl Shaft, y: i32, tall: f64, limits: &Limits) -> bool {
     let cells = (tall.abs().ceil() as i32).max(1);
     (1..=cells).all(|up| {
@@ -116,15 +95,12 @@ fn has_room(shaft: &impl Shaft, y: i32, tall: f64, limits: &Limits) -> bool {
     })
 }
 
-/// The original asks for the mean of a box's three edges, not for its height: a carpet and a fence
-/// post are small, a slab is not.
 fn is_small(collision: Option<[f64; 6]>) -> bool {
     collision.is_none_or(|[x, y, z, to_x, to_y, to_z]| {
         ((to_x - x) + (to_y - y) + (to_z - z)) / 3.0 < 0.7
     })
 }
 
-/// The action for a block without a rule of its own.
 pub fn default_action(ignore_half_blocks: bool, is_full_cube: bool) -> Action {
     if ignore_half_blocks && !is_full_cube {
         Action::Ignore
@@ -133,8 +109,6 @@ pub fn default_action(ignore_half_blocks: bool, is_full_cube: bool) -> Action {
     }
 }
 
-/// The rules of `specialBlockRules`, by block, and what is wrong with the entries that were left
-/// out. Of two rules for one block the later holds.
 pub fn rules(
     entries: &[String],
     exists: impl Fn(&str) -> bool,
@@ -172,14 +146,11 @@ pub fn rules(
     (rules, problems)
 }
 
-/// The experience points a ride from `feet` to the elevator at `y` costs a player who pays.
 pub fn cost(ratio: f32, feet: f64, y: i32) -> i32 {
-    // Whole blocks, cut off, as the original's cast has it.
     let distance = (feet - f64::from(y)).abs() as i32;
     (ratio * distance as f32).ceil() as i32
 }
 
-/// What is left of `points` after a ride for `cost`; None when they are too few.
 pub fn pay(points: i32, cost: i32) -> Option<i32> {
     (points >= cost).then(|| points.saturating_sub(cost))
 }
@@ -208,7 +179,6 @@ mod tests {
     const SLAB: [f64; 6] = [0.0, 0.0, 0.0, 1.0, 0.5, 1.0];
     const POST: [f64; 6] = [0.375, 0.0, 0.375, 0.625, 1.5, 0.625];
 
-    /// A world from 0 to 255 of air, but for its cells.
     #[derive(Default)]
     struct Column {
         cells: HashMap<i32, Cell>,
@@ -322,7 +292,6 @@ mod tests {
         assert_eq!(column.find(50, Way::Up, &LIMITS), Some(61));
         column.actions.insert(55, Action::Abort);
         assert_eq!(column.find(50, Way::Up, &LIMITS), None);
-        // With every block ignored the original does not ask for the rules at all.
         let all = Limits {
             ignore_blocks: true,
             ..LIMITS

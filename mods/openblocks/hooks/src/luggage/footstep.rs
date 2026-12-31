@@ -1,10 +1,6 @@
-//! Its steps are heard (`EntityLuggage.playStepSound`). The type's file mutes the game's own: a
-//! step sound there has one pitch only.
-
 use mod_api::*;
 use ox::luggage::render::{STEP, STEP_VOLUME, Steps, step_pitch};
 
-/// One tick in which it went `way`.
 pub fn walk(
     host: &mut dyn ServerHost,
     entity: EntityRef,
@@ -20,7 +16,6 @@ pub fn walk(
     }
 }
 
-/// 0 to 1, from the level's own random.
 pub fn roll(host: &mut dyn ServerHost, level: LevelRef) -> f32 {
     level
         .with_random(host, |random| random.next_float())

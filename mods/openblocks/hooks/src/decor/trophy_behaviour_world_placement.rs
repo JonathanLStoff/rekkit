@@ -1,5 +1,3 @@
-//! The squid pours water over the player; the mooshroom and the snow golem cover the ground.
-
 use mod_api::*;
 use ox::decor::trophy_behaviour_world_placement::{
     LAYERS, MUSHROOM, MUSHROOMS_LIKE, SNOW, WATER, around, head, mushroom_bears,
@@ -57,7 +55,6 @@ fn bears_a_mushroom(game: &Game, [x, y, z]: [i32; 3]) -> bool {
     mushroom_bears(light, liked == Some(true))
 }
 
-/// Where there is air and the block can stay.
 fn put(game: &mut Game, cell: [i32; 3], block: &str, layers: Option<i32>) -> Option<()> {
     let level = game.level;
     let states = game.host.block_states();

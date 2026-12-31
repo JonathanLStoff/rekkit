@@ -1,7 +1,3 @@
-//! The hang glider in the world: on the server the entity that follows its player, on the player's
-//! own client the flight. A client moves its player itself, so the server only keeps the player
-//! from counting the fall: a motion sent from there every tick would come late and jerk.
-
 use std::collections::BTreeMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -17,19 +13,14 @@ use super::audio;
 
 const PATH: &str = "hang_glider";
 const KIND: &str = "openblocks:hang_glider";
-/// The size of an entity of the original that sets none.
 const WIDTH: f64 = 0.6;
 const HEIGHT: f64 = 1.8;
-/// Its size while it is pushed after its player.
 const POINT: f64 = 0.01;
-/// The original's 64 blocks.
 const TRACKING_CHUNKS: i32 = 4;
 
 const DAY: &str = "day";
 const DEPLOYED: &str = "deployed";
 
-/// On each player with a glider, for everyone who sees them. The entity itself tells a client
-/// nothing: the game draws no entity type a mod declares.
 pub static OUT: AttachmentType<Out> = AttachmentType {
     namespace: "openblocks",
     name: "hang_glider",
@@ -54,10 +45,8 @@ pub static OUT: AttachmentType<Out> = AttachmentType {
     sync: true,
 };
 
-/// The server's gliders.
 static GLIDERS: LazyLock<Mutex<Gliders<EntityRef>>> = LazyLock::new(Mutex::default);
 
-/// The flight of this client's own player.
 struct Own {
     flight: Flight,
     thermals: Thermals,
@@ -65,7 +54,6 @@ struct Own {
 
 static OWN: Mutex<Option<Own>> = Mutex::new(None);
 
-/// Which way each player with a glider is turned.
 static TURNS: Mutex<BTreeMap<u128, Turn>> = Mutex::new(BTreeMap::new());
 
 fn lock<T>(of: &'static Mutex<T>) -> MutexGuard<'static, T> {
@@ -80,7 +68,6 @@ struct Glider;
 
 #[mod_api::horizon_part]
 impl EntityPart for Glider {
-    /// It follows in its player's tick. One without a player, from a command, is none.
     fn general_entity_tick(
         &self,
         host: &mut dyn ServerHost,
@@ -111,19 +98,16 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     r.entity_part(KIND, Glider);
 }
 
-/// Whether the player's glider is there.
 pub fn is_out(host: &dyn ServerHost, player: PlayerRef) -> bool {
     let glider = gliders().of(player.uuid());
     glider.is_some_and(|glider| host.entity_is_valid(glider))
 }
 
-/// Takes a glider out for a player who has none.
 pub fn take_out(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     spawn(host, player)?;
     let since = SystemTime::now().duration_since(UNIX_EPOCH);
     let out = Out {
         day: day_of_year(since.map_or(0, |since| since.as_secs())),
-        // Until the player's next tick says otherwise, as in the original.
         deployed: true,
     };
     if let Err(error) = OUT.set(host, Holder::Player(player.uuid()), out) {
@@ -132,7 +116,6 @@ pub fn take_out(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     Some(())
 }
 
-/// A new glider over its player, in the place of the one before.
 fn spawn(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     let body = player.entity();
     let level = body.level(&*host)?;
@@ -147,13 +130,11 @@ fn spawn(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     Some(())
 }
 
-/// The way the player's body and view turn, which the glider has too.
 fn turned(host: &dyn ServerHost, body: EntityRef) -> Option<[f32; 2]> {
     let [yaw, pitch] = body.rotation(host)?;
     Some([body.body_yaw(host).unwrap_or(yaw), pitch])
 }
 
-/// Puts a player's glider away, whatever became of it.
 pub fn put_away(host: &mut dyn ServerHost, player: u128) {
     lock(&TURNS).remove(&player);
     let glider = gliders().take(player);
@@ -165,7 +146,6 @@ pub fn put_away(host: &mut dyn ServerHost, player: u128) {
     }
 }
 
-/// A player saved with a glider out has none any more.
 pub fn player_logged_in(host: &mut dyn ServerHost, player: u128) {
     put_away(host, player);
 }
@@ -190,10 +170,8 @@ pub fn player_tick_pre(host: &mut HostSide, player: PlayerRef) {
     }
 }
 
-/// The server's part of a tick: the glider goes where its player is.
 fn follow(host: &mut dyn ServerHost, player: PlayerRef) {
     let uuid = player.uuid();
-    // Its own statement: the lock must be free again before the game is asked anything.
     let glider = gliders().of(uuid);
     let Some(glider) = glider else {
         return;
@@ -235,10 +213,6 @@ fn owner(host: &dyn ServerHost, player: PlayerRef, glider: EntityRef) -> Option<
     })
 }
 
-/// The game neither teleports nor turns a mod's entity, it only pushes one. As a point the glider
-/// goes through the air its player's body just went through, where its whole box would hang on every
-/// ceiling. A new glider takes its place when the push does not reach, as after a teleport, and
-/// when the player rests in a new direction.
 fn carry(host: &mut dyn ServerHost, player: PlayerRef, glider: EntityRef) -> Option<()> {
     let body = player.entity();
     let goal = over(body.position(&*host)?);
@@ -266,7 +240,6 @@ fn close(a: [f64; 3], b: [f64; 3]) -> bool {
     a.iter().zip(b).all(|(a, b)| (a - b).abs() < 0.001)
 }
 
-/// The client's part: its own player's motion, and what the variometer hears of it.
 fn fly(host: &mut dyn ClientHost, player: PlayerRef) {
     let out = OUT.get_existing(host, Holder::Player(player.uuid()));
     let held = host.local_equipment(EquipmentSlot::MainHand);
@@ -306,7 +279,6 @@ fn fly(host: &mut dyn ClientHost, player: PlayerRef) {
     audio::glides(flies, new.map(|[_, vertical, _]| vertical));
 }
 
-/// None while the setting is off: then the air stands still.
 fn air(host: &dyn ClientHost, body: EntityRef) -> Option<Air> {
     if !settings().hangglider.enable_thermal {
         return None;

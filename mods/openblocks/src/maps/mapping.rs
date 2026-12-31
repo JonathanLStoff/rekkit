@@ -1,15 +1,7 @@
-//! The mapping job of the cartographer (`EntityCartographer.MapJobs`): when the next chunk is due,
-//! and how many there are along a side of its map.
-//!
-//! The jobs themselves are not kept: they are the chunks of the record whose bit is clear, so that
-//! there is nothing to be missing when a map is taken, saved or loaded.
-
 use super::builder::Bits;
 
-/// Ticks between two chunks.
 const DELAY: i32 = 5;
 
-/// Never saved, as in the original: a cartographer that was loaded waits anew.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Countdown(i32);
 
@@ -20,8 +12,6 @@ impl Default for Countdown {
 }
 
 impl Countdown {
-    /// One tick; true when a chunk is due. It stands still unless the cartographer `works`: it has
-    /// a map and is in the dimension of it.
     pub fn tick(&mut self, works: bool) -> bool {
         if !works {
             return false;
@@ -32,7 +22,6 @@ impl Countdown {
     }
 }
 
-/// The chunks along a side of the map these bits belong to, 0 without a map.
 pub fn side(done: &Bits) -> usize {
     (done.bytes().len() * 8).isqrt()
 }
@@ -67,7 +56,6 @@ mod tests {
         assert_eq!(side(&Bits::default()), 0);
     }
 
-    /// Works for some ticks, with the chunks `loaded`; gives how many it drew.
     fn work(
         record: &mut Record,
         done: &mut Bits,
@@ -115,7 +103,6 @@ mod tests {
     fn it_goes_on_with_what_was_not_loaded() {
         let (mut record, mut done) = begun();
         assert_eq!(work(&mut record, &mut done, 600, |[x, _]| x < 0), 8);
-        // Saved and read, as by a chunk that unloads.
         let mut done = Bits::from_bytes(done.bytes().to_vec());
         done.fit(record.scale);
         assert_eq!(work(&mut record, &mut done, 600, |_| true), 8);

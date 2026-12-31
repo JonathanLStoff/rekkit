@@ -1,6 +1,3 @@
-//! An elevator's ride: the client tells of the key, the server finds the elevator and moves the
-//! player.
-
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
@@ -37,7 +34,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
 
 static KEYS: LazyLock<Mutex<Keys>> = LazyLock::new(Mutex::default);
 
-/// The jump or the sneak itself still happens, as in the original.
 pub fn movement_input(host: &dyn ClientHost, event: &MovementInputEvent) {
     let pressed = KEYS
         .lock()
@@ -49,7 +45,6 @@ pub fn movement_input(host: &dyn ClientHost, event: &MovementInputEvent) {
         }
         let sent =
             host.queue_payload_to_server(&PayloadId(CHANNEL.into()), PayloadBytes(write(way)));
-        // A server without the mod has no elevators that answer.
         if let Err(error) = sent {
             log::debug!("{CHANNEL}: {error:?}");
         }
@@ -77,7 +72,6 @@ impl IPayloadHandler for Rides {
         payload: PayloadBytes,
         context: &mut dyn IPayloadContext,
     ) -> Result<(), PayloadHandleError> {
-        // A client may send anything, and the player may be gone by now: neither is an error.
         if let (Some(way), Ok(player)) = (read(&payload.0), context.player())
             && let Ok(host) = context.server_host()
         {
@@ -139,7 +133,6 @@ fn ride(host: &mut dyn ServerHost, player: PlayerRef, way: Way) -> Option<()> {
     Some(())
 }
 
-/// The cells over and under an elevator.
 struct Column<'a> {
     game: &'a Game<'a>,
     x: i32,
@@ -204,7 +197,6 @@ impl Shaft for Column<'_> {
         let pos = self.at(y);
         let rule = self.rules.get(&self.game.native_block(pos)).copied();
         rule.unwrap_or_else(|| {
-            // Asked only for the setting: `isNormalCube`, which redstone conducts through.
             let full = !self.ignore_half_blocks
                 || self.game.level.is_redstone_conductor(&*self.game.host, pos) == Some(true);
             default_action(self.ignore_half_blocks, full)
@@ -214,7 +206,6 @@ impl Shaft for Column<'_> {
 
 type Rules = Arc<HashMap<String, Action>>;
 
-/// The rules last asked for, and the entries they were made from.
 static RULES: LazyLock<Mutex<(Vec<String>, Rules)>> = LazyLock::new(Mutex::default);
 
 fn rules_in_force(game: &Game, entries: &[String]) -> Rules {

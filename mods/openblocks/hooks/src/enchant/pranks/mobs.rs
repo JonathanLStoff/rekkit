@@ -1,7 +1,3 @@
-//! The pranks with mobs: a squid for a hat, a ride and a rain of harmless creepers. The game seats
-//! nobody on a player, so the squid is moved after them here, and those who see it are told that
-//! it rides: their game then draws it on the player's head.
-
 use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -16,7 +12,6 @@ pub const PRANKS: Actions = &[("squid", squid), ("mount", mount), ("creepers", c
 
 const RIDERS: &str = "minecraft:set_passengers";
 
-/// The squid on each player.
 static HATS: Mutex<BTreeMap<u128, EntityRef>> = Mutex::new(BTreeMap::new());
 
 fn hats() -> MutexGuard<'static, BTreeMap<u128, EntityRef>> {
@@ -29,7 +24,6 @@ pub fn server_stopped() {
     hats().clear();
 }
 
-/// The mobs within so many blocks on each side of the player.
 pub(super) fn near(host: &dyn ServerHost, player: PlayerRef, reach: f64) -> Vec<EntityRef> {
     let body = player.entity();
     let found = body.level(host).and_then(|level| {
@@ -45,7 +39,6 @@ pub(super) fn kind(host: &dyn ServerHost, entity: EntityRef) -> Option<String> {
     Some(entity.kind(host)?.id(host).to_string())
 }
 
-/// A number from 0 to under `bound`.
 pub(super) fn below(host: &mut dyn ServerHost, level: LevelRef, bound: usize) -> Option<usize> {
     let drawn = level.with_random(host, |random| random.next_int_bound(bound as i32).ok());
     Some(drawn.flatten()? as usize)
@@ -58,7 +51,6 @@ fn squid(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
     put_on(host, player).is_some()
 }
 
-/// The squid on the player's head, if it lives.
 fn hat(host: &dyn ServerHost, player: u128) -> Option<EntityRef> {
     let squid = hats().get(&player).copied()?;
     lives(host, squid).then_some(squid)
@@ -81,7 +73,6 @@ fn put_on(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     Some(())
 }
 
-/// Where a rider of the player sits: on top of the head.
 fn seat(host: &dyn ServerHost, player: PlayerRef) -> Option<[f64; 3]> {
     let body = player.entity();
     let [x, _, z] = body.position(host)?;
@@ -89,7 +80,6 @@ fn seat(host: &dyn ServerHost, player: PlayerRef) -> Option<[f64; 3]> {
     Some([x, top, z])
 }
 
-/// After all have moved, each squid goes where its player is.
 pub fn level_tick(host: &mut dyn ServerHost, level: LevelRef) {
     let all: Vec<_> = hats().iter().map(|(&uuid, &squid)| (uuid, squid)).collect();
     for (uuid, squid) in all {
@@ -131,7 +121,6 @@ fn take_off(host: &mut dyn ServerHost, uuid: u128, player: Option<PlayerRef>, sq
     }
 }
 
-/// Who begins to see the squid or its player must be told that one rides the other.
 pub fn player_start_tracking(host: &mut dyn ServerHost, event: &PlayerStartTrackingEvent<'_>) {
     let ridden = hats().iter().find_map(|(&uuid, &squid)| {
         (squid.id() == event.entity || uuid == event.uuid).then_some((uuid, squid))
@@ -155,7 +144,6 @@ fn tell(host: &mut dyn ServerHost, viewer: PlayerRef, player: PlayerRef, riders:
     }
 }
 
-/// On one of the creatures around, whatever the player rides now.
 fn mount(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
     ride(host, player).is_some()
 }
@@ -173,7 +161,6 @@ fn ride(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     (rides || body.start_riding(host, chosen, true)).then_some(())
 }
 
-/// They have no blast, and the blue light of a struck one.
 fn creepers(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
     let (Some(level), Some(at)) = (player.level(&*host), player.entity().position(&*host)) else {
         return false;

@@ -1,6 +1,3 @@
-//! The auto enchanting table's screen. A pulled slider shows its level at once; the table is told
-//! on the next tick, for the drag itself can send nothing.
-
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
@@ -23,7 +20,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     r.block_entity_part_on_block(block, TableScreen);
 }
 
-/// The slider of the open screen.
 struct Open {
     menu: MenuRef,
     pos: Option<[i32; 3]>,
@@ -36,7 +32,6 @@ fn open() -> MutexGuard<'static, Option<Open>> {
     OPEN.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// The mouse was moved with a button down.
 pub fn screen_mouse_dragged_pre(host: &dyn ClientHost, event: &ScreenMouseDraggedPreEvent<'_>) {
     if event.button != 0 {
         return;
@@ -51,7 +46,6 @@ pub fn screen_mouse_dragged_pre(host: &dyn ClientHost, event: &ScreenMouseDragge
     }
 }
 
-/// Tells the table at `pos` the level its slider was pulled to.
 pub fn send(host: &mut dyn ClientHost, pos: [i32; 3]) {
     let level = {
         let mut open = open();
@@ -101,7 +95,6 @@ impl BlockEntityPart for TableScreen {
         }
         .draw(host, draw, origin);
         let greatest = host.translate("openblocks.gui.max_level");
-        // The game reads the file's `%d` as `%s`.
         let greatest = greatest
             .unwrap_or_default()
             .replace("%s", &state.greatest.to_string());
@@ -129,7 +122,6 @@ impl BlockEntityPart for TableScreen {
     }
 }
 
-/// What the slider of the open screen shows, of a table with this level.
 fn shown_level(host: &dyn ClientHost, pos: Option<[i32; 3]>, saved: i32) -> i32 {
     let Some(menu) = host.screen_menu() else {
         return saved;

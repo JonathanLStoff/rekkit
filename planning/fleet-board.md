@@ -73,7 +73,7 @@ State: `queued` · `active` · `blocked` · `done`. Steps: `·` todo · `▶` in
 | 63 | botania | `mods/botania` | 3 | Big | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | unusually-addicted-bite |
 | 64 | gendustry | `mods/gendustry` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | very-talented-copy |
 | 65 | witching_gadgets | `mods/witching_gadgets` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | witching-gadgets |
-| 66 | openblocks | `mods/openblocks` | 4 | Hard | rekkit_core | active | · 0/1 | ✓ 156/156 | · 268/475 | · | · 82/82 | · | · | · 0/120 | · | · | — | OpenBlocks 1.6 (1.7.10), Agrarian Skies 2. Needs only its library OpenModsLib. Groups and their order: planning/mods/openblocks.groups.md on branch feat/openblocks. | open-blocks |
+| 66 | openblocks | `mods/openblocks` | 4 | Hard | rekkit_core | active | · 1/1 | ✓ 156/156 | · 268/475 | · | · 82/82 | · | · | · 0/120 | · | · | — | OpenBlocks 1.6 (1.7.10), Agrarian Skies 2. Needs only its library OpenModsLib. Groups and their order: planning/mods/openblocks.groups.md on branch feat/openblocks. | open-blocks |
 | 67 | factorization | `mods/factorization` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-m41 | absolutely-wanting-sail |
 | 68 | agrarian_skies_2_triage | `planning/agrarianskies2_triage.md` | 4 | — | forestry | queued | · | · | · | · | · | · | · | · | · | · | · | rk-ivw | agrarian-skies-2 |
 | 69 | charge_pads | `mods/charge_pads` | 3 | Std | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-be1 | charge-pads |

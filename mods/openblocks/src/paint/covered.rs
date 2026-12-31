@@ -1,32 +1,23 @@
-//! The blocks that can be painted (`PaintUtils`): each becomes a canvas that keeps it. What a
-//! canvas shows of the block on each side, and the number the original kept of it.
-
 use std::sync::LazyLock;
 
 use rekkit_core::side::Direction;
 
 const WOODS: [&str; 13] = [
-    // The original's six, in the order of their numbers.
-    "oak", "spruce", "birch", "jungle", "acacia", "dark_oak", // Those the game has got since.
-    "mangrove", "cherry", "pale_oak", "poplar", "bamboo", "crimson", "warped",
+    "oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak",
+    "poplar", "bamboo", "crimson", "warped",
 ];
 
-/// How the sides of a block differ.
 #[derive(Clone, Debug)]
 enum Look {
     All(String),
-    /// Its two ends along the axis, and the rest.
     Column(String, String),
-    /// Top, bottom, sides.
     Upright(String, String, String),
 }
 
 #[derive(Clone, Debug)]
 struct Paintable {
     block: String,
-    /// `paintedBlockMeta`, where the axis is up.
     meta: i32,
-    /// What is added to the number for the axes x and z.
     axes: Option<[i32; 2]>,
     look: Look,
 }
@@ -83,8 +74,6 @@ static ALL: LazyLock<Vec<Paintable>> = LazyLock::new(|| {
     let pillar = column("quartz_pillar_top", "quartz_pillar_side");
     add("quartz_pillar", 2, Some([1, 2]), pillar);
     for (number, wood) in (0..).zip(WOODS) {
-        // The last two of the original's six are a second log block, numbered from 0 again. The
-        // newer woods have no number.
         let (planks, log) = match number {
             0..=3 => (number, number),
             4 | 5 => (number, number - 4),
@@ -100,7 +89,6 @@ static ALL: LazyLock<Vec<Paintable>> = LazyLock::new(|| {
         let trunk = format!("{wood}_{trunk}");
         let ends = column(&format!("{trunk}_top"), &trunk);
         add(&trunk, log, Some([4, 8]), ends);
-        // Bark on all sides was a log of no axis.
         let look = Look::All(sprite(&trunk));
         add(&format!("{wood}_{bark}"), log + 12, None, look);
     }
@@ -111,17 +99,14 @@ fn find(block: &str) -> Option<&'static Paintable> {
     ALL.iter().find(|paintable| paintable.block == block)
 }
 
-/// `PaintUtils.isAllowedToReplace`.
 pub fn is_paintable(block: &str) -> bool {
     find(block).is_some()
 }
 
-/// Whether what covers `block` is a glass canvas.
 pub fn is_glass(block: &str) -> bool {
     block == "minecraft:glass"
 }
 
-/// The number the original saves of a block (`paintedBlockMeta`), by its `axis` if it has one.
 pub fn meta(block: &str, axis: Option<&str>) -> i32 {
     find(block).map_or(0, |found| {
         let more = match (found.axes, axis) {
@@ -133,7 +118,6 @@ pub fn meta(block: &str, axis: Option<&str>) -> i32 {
     })
 }
 
-/// The axis a block with that number has; None for a block without one.
 pub fn axis(block: &str, meta: i32) -> Option<&'static str> {
     let found = find(block)?;
     let [x, z] = found.axes?;
@@ -144,8 +128,6 @@ pub fn axis(block: &str, meta: i32) -> Option<&'static str> {
     })
 }
 
-/// The sprite `block` has on `side`; None for one that nobody can paint, which only a command can
-/// put in a canvas.
 pub fn face(block: &str, meta: i32, side: Direction) -> Option<&'static str> {
     use Direction::{Down, East, North, South, Up, West};
     Some(match &find(block)?.look {
@@ -170,7 +152,6 @@ pub fn face(block: &str, meta: i32, side: Direction) -> Option<&'static str> {
     })
 }
 
-/// Every sprite [`face`] can give, each once.
 pub fn sprites() -> Vec<&'static str> {
     let mut sprites: Vec<&str> = Vec::new();
     for paintable in ALL.iter() {
@@ -190,7 +171,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_originals_blocks_can_be_painted_and_others_not() {
+    fn plain_building_blocks_can_be_painted_and_others_not() {
         for block in ["stone", "glass", "oak_planks", "lapis_block", "birch_log"] {
             assert!(is_paintable(&format!("minecraft:{block}")), "{block}");
         }
@@ -218,7 +199,6 @@ mod tests {
             }
         }
         assert_eq!(axis("minecraft:stone", 0), None);
-        // A number only a command can write.
         assert_eq!(axis("minecraft:oak_log", 77), Some("y"));
     }
 

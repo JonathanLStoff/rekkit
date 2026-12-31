@@ -1,17 +1,12 @@
-//! `ExplosiveEnchantmentsHandler`: armour that burns gunpowder. Boots turn a fall into a blast and
-//! a high jump, the other pieces answer a hit with a blast.
-
 pub const ID: &str = "openblocks:explosive";
 pub const GUNPOWDER: &str = "minecraft:gunpowder";
 
-/// What one level of the enchantment does.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Level {
     jump_base: f64,
     height_cap: f64,
     pub jump_blast: f32,
     pub armour_blast: f32,
-    /// May break blocks, if the settings let it.
     pub breaks_blocks: bool,
     pub gunpowder: u32,
 }
@@ -43,26 +38,22 @@ const LEVELS: [Level; 3] = [
     },
 ];
 
-/// A level from a command, above the highest, does nothing, as in the original.
 pub fn level(of: u32) -> Option<&'static Level> {
     LEVELS.get(usize::try_from(of).ok()?.checked_sub(1)?)
 }
 
 impl Level {
-    /// The first of `stacks` (a count each) that has enough: small ones are not put together.
     pub fn pays<S>(&self, stacks: impl IntoIterator<Item = (S, u32)>) -> Option<(S, u32)> {
         stacks
             .into_iter()
             .find(|&(_, count)| count >= self.gunpowder)
     }
 
-    /// How much faster the jump after a fall of `height` blocks is.
     pub fn boost(&self, height: f64) -> Boost {
         Boost(self.jump_base + height.max(0.0).sqrt().min(self.height_cap))
     }
 }
 
-/// Whether a landing sets the boots off.
 pub fn falls(distance: f64, sneaking: bool) -> bool {
     distance > 4.0 && !sneaking
 }
@@ -70,9 +61,6 @@ pub fn falls(distance: f64, sneaking: bool) -> bool {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Boost(f64);
 
-/// Of the speed a jump starts with, what is left after its first tick, plus the way that tick
-/// would have made: the game is given the sideways part a tick late, and the jump still ends where
-/// the original's does. Ground of the usual slipperiness brakes to 0.546, air to 0.91.
 const LATE: f64 = 0.546 + 0.09;
 
 impl Boost {
@@ -92,13 +80,11 @@ impl Boost {
         5.0 * self.0
     }
 
-    /// What a tick later is added to the speed of a jump that began with `velocity`.
     pub fn push(self, [x, _, z]: [f64; 3]) -> [f64; 2] {
         [x, z].map(|v| v * (self.sideways() - 1.0) * LATE)
     }
 }
 
-/// A piece that answers hits. Boots do not.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Piece {
     Helmet,
@@ -106,7 +92,6 @@ pub enum Piece {
     Leggings,
 }
 
-/// The pieces in a random order; `below(n)` is a random number from 0 to n - 1.
 pub fn order(mut below: impl FnMut(u32) -> u32) -> [Piece; 3] {
     let mut pieces = [Piece::Chestplate, Piece::Helmet, Piece::Leggings];
     for last in [2, 1] {
@@ -116,8 +101,6 @@ pub fn order(mut below: impl FnMut(u32) -> u32) -> [Piece; 3] {
     pieces
 }
 
-/// Whether a hit is one of those the armour answers: an arrow or a blow, from somebody. Blasts are
-/// not, so none sets off another.
 pub fn answers(damage_type: &str, from_somebody: bool) -> bool {
     from_somebody
         && matches!(
@@ -171,15 +154,14 @@ mod tests {
     }
 
     #[test]
-    fn a_late_push_ends_where_the_original_jump_does() {
+    fn a_push_a_tick_late_ends_where_one_in_time_does() {
         let boost = level(1).unwrap().boost(9.0);
         let start = 0.3;
-        // What the ground leaves of a tick, then what the air leaves of each one after it.
         let way = |first: f64, after: f64| first + after / (1.0 - 0.91);
-        let original = way(start * boost.sideways(), start * boost.sideways() * 0.546);
+        let in_time = way(start * boost.sideways(), start * boost.sideways() * 0.546);
         let [push, _] = boost.push([start, 0.42, 0.0]);
-        let ours = way(start, start * 0.546 + push);
-        assert!((original - ours).abs() < 1e-9);
+        let late = way(start, start * 0.546 + push);
+        assert!((in_time - late).abs() < 1e-9);
     }
 
     #[test]

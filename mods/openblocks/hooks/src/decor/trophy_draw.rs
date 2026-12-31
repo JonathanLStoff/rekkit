@@ -1,6 +1,3 @@
-//! How a trophy looks: the game's own model of the mob, on its stand. A block draws the baked
-//! model; an item can only show model files, which `trophy_item_models` writes from the same draw.
-
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
@@ -12,9 +9,7 @@ use ox::decor::trophy_kinds::Trophy;
 use super::trophy::{TROPHY, is_known, kind_of, read};
 
 const WHITE: u32 = 0x00FF_FFFF;
-/// The slime's clear outside, as its item shows it.
 const CLEAR: &str = "openblocks:item/trophy/slime_outside";
-/// The way the mobs of the items look.
 const ITEMS_FACE: &str = "east";
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -32,7 +27,6 @@ pub fn register_item_models(event: &mut RegisterItemModelsEvent<'_>) {
     event.models.push(TROPHY.into());
 }
 
-/// The stand, and on it the mob whose name the item has.
 pub fn item_model_update(event: &mut ItemModelUpdateEvent<'_>) {
     if event.kind != TROPHY {
         return;
@@ -46,7 +40,6 @@ pub fn item_model_update(event: &mut ItemModelUpdateEvent<'_>) {
     }
 }
 
-/// The mobs' models, each in its pose, by the name of the layer; None for one the game has not.
 type Models = HashMap<&'static str, Option<Arc<ModelPart>>>;
 
 static MODELS: LazyLock<Mutex<Models>> = LazyLock::new(Mutex::default);
@@ -81,13 +74,11 @@ fn pose(model: &mut ModelPart, poses: &[Pose]) {
     }
 }
 
-/// Where the parts of a drawing come from.
 trait Source {
     fn model(&self, layer: &Layer, poses: &[Pose]) -> Option<Arc<ModelPart>>;
     fn block(&self, draw: &mut dyn BlockEntityDrawContext, id: &str);
 }
 
-/// Runs `then` in the frame of the mob's model.
 fn standing(
     draw: &mut dyn BlockEntityDrawContext,
     kind: Trophy,
@@ -97,7 +88,6 @@ fn standing(
     let mob = mob(kind);
     draw.push();
     draw.translate([0.5, STAND + kind.lift(), 0.5]);
-    // The piggy's turn is for a world upside down.
     draw.rotate_about([0.0, 1.0, 0.0], -turn(facing), [0.0; 3]);
     draw.scale([kind.scale(); 3]);
     draw.translate([0.0, mob.lift, 0.0]);
@@ -127,7 +117,6 @@ fn draw_mob(
                 draw.translate(by);
                 draw.rotate_about([0.0, 1.0, 0.0], degrees, [0.0; 3]);
             }
-            // The model's frame is upside down, a block's is not.
             draw.scale([-worn.size, -worn.size, worn.size]);
             draw.translate([-0.5; 3]);
             source.block(draw, worn.block);
@@ -180,11 +169,9 @@ impl BlockEntityPart for Look {
             draw_clear(host, draw);
             draw.pop();
         }
-        // Nothing of it moves.
         draw.keep();
     }
 
-    /// A zombie's arms and a spider's legs reach out of the block.
     fn block_entity_render_bounding_box(
         &self,
         _: &dyn ClientHost,
@@ -194,7 +181,6 @@ impl BlockEntityPart for Look {
     }
 }
 
-/// A model part is never see-through, a model file with the terrain's materials is.
 fn draw_clear(host: &dyn ClientHost, draw: &mut dyn BlockEntityDrawContext) {
     let model = Identifier::parse(CLEAR).map(|id| host.render_assets().model(&id));
     let Ok(Ok(model)) = model else {

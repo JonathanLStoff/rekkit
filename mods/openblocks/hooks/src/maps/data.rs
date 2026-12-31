@@ -1,8 +1,3 @@
-//! The maps of the world in its files and on their way to the players (`MapDataManager`).
-//!
-//! The server keeps every record and tells all players every eleventh tick which ones changed; a
-//! client asks for those, and for one it shows. What is drawn from a map reads [`copy_or_ask`].
-
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
@@ -11,20 +6,14 @@ use ox::maps::data::{Asked, Copies, Files, Maps, ids_from_bytes, ids_to_bytes};
 use ox::maps::data::{map_from_bytes, map_to_bytes};
 use ox::maps::record::{Record, State};
 
-/// Server to all: the numbers of the maps that changed.
 const CHANGED: &str = "openblocks:maps_changed";
-/// Client to server: the numbers of the maps it wants.
 const ASK: &str = "openblocks:maps_ask";
-/// Server to the one who asked: one map.
 const MAP: &str = "openblocks:map";
-/// Maps a player gets in one tick.
 const IN_A_TICK: usize = 8;
-/// Missing maps with lower numbers are asked for by lists of all items there are.
 const COMMON: u32 = 16;
 
 static MAPS: LazyLock<Mutex<Maps>> = LazyLock::new(Mutex::default);
 static ASKED: LazyLock<Mutex<Asked>> = LazyLock::new(Mutex::default);
-/// This client's own.
 static COPIES: LazyLock<Mutex<Copies>> = LazyLock::new(Mutex::default);
 
 fn lock<T>(of: &'static Mutex<T>) -> MutexGuard<'static, T> {
@@ -52,8 +41,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     );
     add(MAP, PayloadDirection::ToClient, None, Some(Arc::new(Map)));
 }
-
-// ---- the server's maps -----------------------------------------------------
 
 struct World<'a>(&'a dyn ConfigFiles);
 
@@ -86,24 +73,18 @@ fn with_maps<R>(host: &dyn ServerHost, act: impl FnOnce(&mut Maps, &World<'_>) -
     answer
 }
 
-/// The record of a map. `id` is what `items::id_of` gives.
 pub fn get(host: &dyn ServerHost, id: Option<u32>) -> State<Arc<Record>> {
     with_maps(host, |maps, files| maps.get(files, id))
 }
 
-/// A new map: its number. None if there can be no more.
 pub fn create(host: &dyn ServerHost, scale: u8) -> Option<u32> {
     with_maps(host, |maps, files| maps.create(files, scale))
 }
 
-/// Changes a record, making one that is missing, and marks it for the files and the players.
-/// False if there can be no such map.
 pub fn edit(host: &dyn ServerHost, id: u32, change: impl FnOnce(&mut Record)) -> bool {
     with_maps(host, |maps, files| maps.edit(files, id, change))
 }
 
-/// The scale of a map there is, where no host is at hand. A client of another computer's world
-/// knows none.
 pub fn scale(id: u32) -> Option<u8> {
     lock(&MAPS).scale(id)
 }
@@ -112,7 +93,6 @@ pub fn server_started(host: &dyn ServerHost) {
     with_maps(host, |maps, files| maps.open(files));
 }
 
-/// Before the chunks and the players: no item is saved with a map that is not.
 pub fn save(host: &dyn ServerHost) {
     with_maps(host, |maps, files| maps.save(files));
 }
@@ -142,7 +122,6 @@ pub fn server_tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// `onMapDataRequest`: every map there is; the others are left out.
 fn answer(host: &mut dyn ServerHost, player: PlayerRef, ids: &[u32]) {
     let mut missing = Vec::new();
     for id in ids {
@@ -172,7 +151,6 @@ impl IPayloadHandler for Ask {
         payload: PayloadBytes,
         context: &mut dyn IPayloadContext,
     ) -> Result<(), PayloadHandleError> {
-        // The player may be gone by now.
         if let Ok(player) = context.player() {
             lock(&ASKED).add(player.uuid(), ids_from_bytes(&payload.0));
         }
@@ -180,10 +158,6 @@ impl IPayloadHandler for Ask {
     }
 }
 
-// ---- this client's copies --------------------------------------------------
-
-/// What this client knows of a map; one that is not here is asked for, once. The record is another
-/// object after every change.
 pub fn copy_or_ask(id: Option<u32>) -> State<Arc<Record>> {
     lock(&COPIES).get_or_ask(id)
 }

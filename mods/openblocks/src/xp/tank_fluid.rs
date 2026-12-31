@@ -1,11 +1,7 @@
-//! How fluid runs through tanks (`TileEntityTank`): up a column, down into the tank below, and to
-//! the same height in the four beside.
-
 pub use rekkit_core::fluid::{FluidStack, FluidTank};
 
 pub const BUCKET: u32 = 1000;
 
-/// What a tank holds, by the setting `tanks.bucketsPerTank`.
 pub fn capacity(buckets: i32) -> u32 {
     u32::try_from(buckets)
         .unwrap_or(1)
@@ -13,7 +9,6 @@ pub fn capacity(buckets: i32) -> u32 {
         .saturating_mul(BUCKET)
 }
 
-/// A tank from what was saved of one; what cannot be is left out or cut to what fits.
 pub fn stored(fluid: &str, amount: i64, capacity: u32) -> FluidTank {
     let mut tank = FluidTank::new(capacity);
     let amount = u32::try_from(amount.clamp(0, i64::from(capacity))).unwrap_or(0);
@@ -23,7 +18,6 @@ pub fn stored(fluid: &str, amount: i64, capacity: u32) -> FluidTank {
     tank
 }
 
-/// Whether `fluid` may go in, room or not.
 pub fn accepts(tank: &FluidTank, fluid: &str) -> bool {
     tank.fluid_id().is_none_or(|held| held == fluid)
 }
@@ -32,7 +26,6 @@ fn holds(tank: &FluidTank, fluid: &str) -> bool {
     tank.fluid_id() == Some(fluid)
 }
 
-/// What the column (the tank asked, then those above it) could hold and holds of `fluid`.
 pub fn column_size(column: &[FluidTank], fluid: &str) -> u32 {
     let open = column.iter().take_while(|tank| accepts(tank, fluid));
     open.fold(0, |sum, tank| sum.saturating_add(tank.capacity_mb))
@@ -46,7 +39,6 @@ pub fn column_amount(column: &[FluidTank]) -> u32 {
     full.fold(0, |sum, tank| sum.saturating_add(tank.amount_mb()))
 }
 
-/// Fills a column from the tank asked upwards, to the first with another fluid. What went in.
 pub fn fill_column(column: &mut [FluidTank], fluid: &str, mb: u32) -> u32 {
     let mut left = mb;
     for tank in column {
@@ -58,7 +50,6 @@ pub fn fill_column(column: &mut [FluidTank], fluid: &str, mb: u32) -> u32 {
     mb - left
 }
 
-/// Drains a column from the top down to the tank asked. What came out.
 pub fn drain_column(column: &mut [FluidTank], fluid: &str, mb: u32) -> u32 {
     let joined = column.iter().take_while(|tank| holds(tank, fluid)).count();
     let mut left = mb;
@@ -68,7 +59,6 @@ pub fn drain_column(column: &mut [FluidTank], fluid: &str, mb: u32) -> u32 {
     mb - left
 }
 
-/// Lets `own` run into the tank below it. True when some did.
 pub fn fall(own: &mut FluidTank, below: &mut FluidTank) -> bool {
     let Some(contents) = own.contents.clone() else {
         return false;
@@ -78,9 +68,6 @@ pub fn fall(own: &mut FluidTank, below: &mut FluidTank) -> bool {
     sunk > 0
 }
 
-/// Brings `own` and those beside it that take its fluid to one height. A tank within 1 mB of it
-/// stays as it is, and `own` keeps what does not divide. The original's may then hold a few mB more
-/// than fit; here they go back to those beside it, so that no reader meets an overfull tank.
 pub fn balance(own: &mut FluidTank, beside: &mut [&mut FluidTank], threshold: i32) {
     let Some(contents) = own.contents.clone() else {
         return;
@@ -92,7 +79,6 @@ pub fn balance(own: &mut FluidTank, beside: &mut [&mut FluidTank], threshold: i3
     if beside.is_empty() {
         return;
     }
-    // As many as five tanks of any size.
     let mut sum = u64::from(contents.amount_mb);
     sum += beside.iter().map(|t| u64::from(t.amount_mb())).sum::<u64>();
     let share = (sum / (beside.len() as u64 + 1)) as u32;
@@ -117,7 +103,6 @@ pub fn balance(own: &mut FluidTank, beside: &mut [&mut FluidTank], threshold: i3
     }
 }
 
-/// What a comparator reads: 1 at least for a tank with anything in it.
 pub fn comparator(tank: &FluidTank) -> u8 {
     if tank.amount_mb() == 0 {
         return 0;
@@ -126,11 +111,9 @@ pub fn comparator(tank: &FluidTank) -> u8 {
     level.clamp(1, 15) as u8
 }
 
-/// When a tank has to look at its fluid, and when others are told of it.
 #[derive(Debug, Default)]
 pub struct Rhythm {
     seen: Option<FluidTank>,
-    /// What comparators and the light were last told: the signal and the fluid.
     told: Option<(u8, Option<String>)>,
     forced: bool,
     unsent: bool,
@@ -139,7 +122,6 @@ pub struct Rhythm {
     since_said: u32,
 }
 
-/// Whom a tank tells of its contents in this tick.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Due {
     pub comparators: bool,
@@ -152,7 +134,6 @@ impl Rhythm {
     const SEND_AFTER: u32 = 8;
     const SAY_AFTER: u32 = 20;
 
-    /// `seed` keeps tanks placed together from telling in the same tick.
     pub fn new(seed: u32) -> Self {
         Self {
             since_sent: seed % Self::SEND_AFTER,
@@ -161,12 +142,10 @@ impl Rhythm {
         }
     }
 
-    /// Something beside the tank changed: it looks again.
     pub fn force(&mut self) {
         self.forced = true;
     }
 
-    /// A tick in which the tank holds `now`, whoever put it there.
     pub fn tick(&mut self, now: &FluidTank) -> Due {
         if self.seen.as_ref() != Some(now) {
             self.changed(now);
@@ -193,13 +172,10 @@ impl Rhythm {
         due
     }
 
-    /// Whether the fluid may have somewhere to run to; asked once for each reason.
     pub fn looks(&mut self) -> bool {
         std::mem::take(&mut self.forced)
     }
 
-    /// The tank let its fluid run and holds `now`. What came to rest beside it needs no new look,
-    /// what `fell` does: the tank below may run on and have room again.
     pub fn ran(&mut self, now: &FluidTank, fell: bool) {
         if self.seen.as_ref() != Some(now) {
             self.changed(now);
@@ -314,7 +290,6 @@ mod tests {
 
     #[test]
     fn what_a_full_tank_has_no_room_for_goes_back() {
-        // The share is 15 998 and 4 mB do not divide, so 16 002 would be left.
         let mut own = tank(XP, 16_000);
         let mut beside = [15_998, 15_998, 15_998, 16_000].map(|mb| tank(XP, mb));
         balance(&mut own, &mut beside.iter_mut().collect::<Vec<_>>(), 0);
@@ -322,8 +297,6 @@ mod tests {
         assert_eq!(amounts(&beside), [16_000, 15_998, 15_998, 15_998]);
     }
 
-    /// Groups of tanks filled to the brim bucket by bucket, each at a drawn place, while they run
-    /// as in the world.
     #[test]
     fn a_group_filled_to_the_brim_loses_nothing() {
         let block = |[a, b, c]: [i32; 3]| -> Vec<[i32; 3]> {
@@ -416,7 +389,7 @@ mod tests {
             let told = ticks.iter().enumerate().filter(|(_, due)| told(due));
             told.map(|(i, _)| i + 3).collect()
         };
-        assert_eq!(when(|d| d.comparators || d.light), []);
+        assert!(when(|d| d.comparators || d.light).is_empty());
         assert_eq!(when(|d| d.clients), [9]);
         assert_eq!(when(|d| d.neighbours), [21]);
     }

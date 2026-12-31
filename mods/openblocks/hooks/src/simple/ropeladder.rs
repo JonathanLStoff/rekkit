@@ -1,6 +1,3 @@
-//! The rope ladder in the world. Its shapes are in its block file: the slab stops players and
-//! things; what lets a player through again is set before each of their ticks.
-
 use std::collections::HashSet;
 use std::sync::{LazyLock, Mutex, OnceLock, PoisonError};
 
@@ -16,7 +13,6 @@ pub const ROPE: &str = "openblocks:ropeladder";
 const FACINGS: [&str; 4] = ["north", "south", "west", "east"];
 const AIR: [&str; 3] = ["minecraft:air", "minecraft:cave_air", "minecraft:void_air"];
 
-/// The engine takes no more boxes than this for one player.
 const MOST_BOXES: usize = 64;
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -40,7 +36,6 @@ impl BlockPart for RopeLadder {
         }))
     }
 
-    /// The rest of the stack goes into the cells below, one item each.
     fn set_placed_by(&self, host: &mut dyn ServerHost, event: &mut SetPlacedByEvent<'_>) {
         let (Some(placer), Some(stack)) = (event.placer, event.stack) else {
             return;
@@ -84,7 +79,6 @@ impl BlockPart for RopeLadder {
             "west" => [x - 1, y, z],
             _ => [x + 1, y, z],
         };
-        // One whose upper neighbour just went drops its item at the end of the tick instead.
         if falls(
             holds(level, behind, is_air),
             holds(level, [x, y + 1, z], |block| block == ROPE),
@@ -107,9 +101,6 @@ impl BlockPart for RopeLadder {
     }
 }
 
-/// Hangs the rest of a stack of `count` below its first one, which hangs at `pos` already, and
-/// says how many of them that took. For a block placer and a `/dev/null` too, which place without
-/// a player the block would hear of.
 pub fn hang(
     game: &mut Game,
     [x, y, z]: [i32; 3],
@@ -135,14 +126,12 @@ pub fn hang(
     if infinite { 0 } else { used }
 }
 
-/// `Hooks::block_drops`: what a rope ladder's loot table cannot know.
 pub fn block_drops(level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) {
     if level.state_block(event.state) == Some(ROPE) && drops(settings().ladder.infinite_mode) == 0 {
         event.drops.clear();
     }
 }
 
-/// The rope ladder at `pos` goes because the one above it did.
 pub fn fall(game: &mut Game, pos: [i32; 3]) {
     if game.native_block(pos) != ROPE || !game.level.remove_block(game.host, pos, false) {
         return;
@@ -154,7 +143,6 @@ pub fn fall(game: &mut Game, pos: [i32; 3]) {
     }
 }
 
-/// Takes `used` rope ladders from the hand that places; the game takes the first one itself.
 fn pay(host: &mut dyn ServerHost, placer: EntityRef, used: u32) {
     let Some(living) = host.living(placer) else {
         return;
@@ -195,7 +183,6 @@ fn name(side: Direction) -> &'static str {
     }
 }
 
-/// The state of each facing, looked up once: a player's surroundings are read every tick.
 static STATES: OnceLock<Vec<(BlockState, &'static str)>> = OnceLock::new();
 
 fn states(host: &dyn Host) -> Option<&'static [(BlockState, &'static str)]> {
@@ -211,13 +198,11 @@ fn states(host: &dyn Host) -> Option<&'static [(BlockState, &'static str)]> {
     STATES.get().map(Vec::as_slice)
 }
 
-/// The slabs around a player that do not stop them, because of where they look.
 fn open_to(host: &dyn Host, player: EntityRef) -> Option<Vec<[f64; 6]>> {
     let states = states(host)?;
     let level = player.level(host)?;
     let [yaw, _] = player.rotation(host)?;
     let [low, high] = player.bounding_box(host)?;
-    // No walk, fall or climb goes farther than a block in the tick to come.
     let [x0, y0, z0] = low.map(|low| low.floor() as i32 - 1);
     let [x1, y1, z1] = high.map(|high| high.floor() as i32 + 1);
     let mut open = Vec::new();
@@ -238,11 +223,8 @@ fn open_to(host: &dyn Host, player: EntityRef) -> Option<Vec<[f64; 6]>> {
     Some(open)
 }
 
-/// The players with open boxes now, by side: only they need an empty set.
 static OPEN: LazyLock<Mutex<HashSet<(bool, EntityRef)>>> = LazyLock::new(Mutex::default);
 
-/// The engine keeps one set of boxes for a player, and each call replaces it: whatever else of
-/// this mod lets players through blocks has to add its boxes here.
 pub fn player_tick_pre(host: HostSide, player: PlayerRef) {
     let (server, open) = match &host {
         HostSide::Server(host) => {
@@ -269,7 +251,6 @@ pub fn player_tick_pre(host: HostSide, player: PlayerRef) {
     }
     let _ = match host {
         HostSide::Server(host) => player.entity().set_collision_exclusions(host, &open),
-        // Another player's box moves by what the server says.
         HostSide::Client(host) if host.local_player() == Some(player) => {
             host.set_collision_exclusions(&open)
         }

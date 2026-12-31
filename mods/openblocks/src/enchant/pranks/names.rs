@@ -1,19 +1,12 @@
-//! The pranks with names and looks: a history for an item, a hero's name for a mob and another
-//! wool for a sheep (`LoreFlimFlam`, `RenameFlimFlam`, `SheepDyeFlimFlam`).
-
-/// The list of lines in the item's own data. The original keeps it beside the game's lore.
 pub const SILLY_LORE: &str = "SillyLore";
 const LINE: usize = 30;
 const NAME: usize = 64;
 
-/// How far a mob or a sheep may be on each side of the player.
 pub const REACH: f64 = 20.0;
 
 const SHEEP_COLOURS: i32 = 16;
-/// What is added to a sheep's colour is below this, so it can stay the same.
 pub const DYES: i32 = 15;
 
-/// What the history calls an item of one of these tags.
 const TAGS: [(&str, &str); 7] = [
     ("minecraft:enchantable/head_armor", "helmet"),
     ("minecraft:enchantable/chest_armor", "chestplate"),
@@ -24,7 +17,6 @@ const TAGS: [(&str, &str); 7] = [
     ("minecraft:shovels", "shovel"),
 ];
 
-/// Items that place a block and were no block items in the original's game.
 const PLACERS: [&str; 13] = [
     "redstone",
     "string",
@@ -42,7 +34,6 @@ const PLACERS: [&str; 13] = [
 ];
 const PLACERS_END: [&str; 6] = ["_door", "_sign", "_bed", "_seeds", "_skull", "_head"];
 
-/// What the history calls an item.
 pub fn kind(id: &str, in_tag: impl Fn(&str) -> bool, has_block: bool) -> &'static str {
     let name = id.split_once(':').map_or(id, |(_, name)| name);
     if id.starts_with("openblocks:") && name.ends_with("glasses") {
@@ -63,7 +54,6 @@ pub fn kind(id: &str, in_tag: impl Fn(&str) -> bool, has_block: bool) -> &'stati
     }
 }
 
-/// The history in lines of 30 letters at most; a longer word has its own.
 pub fn lines(history: &str) -> Vec<String> {
     let mut lines: Vec<String> = Vec::new();
     for word in history.split(' ').filter(|word| !word.is_empty()) {
@@ -79,7 +69,6 @@ pub fn lines(history: &str) -> Vec<String> {
     lines
 }
 
-/// A name of 64 letters at most: of a longer one the end is dots.
 pub fn short_name(name: String) -> String {
     if name.chars().count() <= NAME {
         return name;
@@ -89,21 +78,17 @@ pub fn short_name(name: String) -> String {
     short
 }
 
-/// A sheep's new colour, for a number from 0 to under `DYES`.
 pub fn dyed(colour: i8, drawn: i32) -> i8 {
     (i32::from(colour) + drawn).rem_euclid(SHEEP_COLOURS) as i8
 }
 
-/// What a tooltip shows of the lines.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Shown {
     Nothing,
-    /// Only that there is something.
     Hint,
     Lines,
 }
 
-/// `display` is the setting `sillyLoreDisplay`.
 pub fn shown(display: i32, has_lore: bool, alt: bool) -> Shown {
     if display <= 0 || has_lore {
         Shown::Nothing
@@ -142,7 +127,6 @@ mod tests {
     fn lines_have_thirty_letters_at_most() {
         let word = "abcdefghi";
         let text = format!("{word} {word} {word}  z  {word}");
-        // 29 letters, then "z" would make 31.
         let first = format!("{word} {word} {word}");
         assert_eq!(lines(&text), [first, format!("z {word}")]);
         assert_eq!(lines(&format!("{word} {word} {word}j")).len(), 1);

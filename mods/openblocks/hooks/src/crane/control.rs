@@ -1,6 +1,3 @@
-//! The crane control in a hand (`ItemCraneControl`): the right button moves the line, the left one
-//! takes and lets go, and its picture says what the crane does.
-
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
@@ -9,7 +6,6 @@ use ox::crane::control::*;
 
 use super::magnet::{self, SEEN};
 
-/// The left button, told to the server: a swing that does not show sends nothing itself.
 const CHANNEL: &str = "openblocks:crane_click";
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -29,7 +25,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     );
 }
 
-/// Whether the player has the control in the hand that clicks left.
 pub fn holds(host: &dyn ServerHost, player: PlayerRef) -> bool {
     let held = host
         .living(player.entity())
@@ -45,7 +40,6 @@ impl IPayloadHandler for Click {
         _: PayloadBytes,
         context: &mut dyn IPayloadContext,
     ) -> Result<(), PayloadHandleError> {
-        // A client may send anything, and the player may be gone by now: neither is an error.
         if let Ok(player) = context.player()
             && let Ok(host) = context.server_host()
         {
@@ -90,7 +84,6 @@ impl ItemPart for Control {
                 }
             }
         }
-        // The use itself goes on: the button is held.
         None
     }
 
@@ -98,7 +91,6 @@ impl ItemPart for Control {
         let HostSide::Server(host) = host else {
             return;
         };
-        // For the player whose turn it is the game names nobody.
         let player = match event.entity.and_then(|entity| host.entity(entity as u32)) {
             Some(entity) => host.living(entity).and_then(|living| living.player(&*host)),
             None => host.acting_player(),
@@ -108,7 +100,6 @@ impl ItemPart for Control {
         }
     }
 
-    /// Every swing is a click of the left button, and none is seen.
     fn on_entity_swing(&self, host: HostSide<'_>, event: &mut OnEntitySwingEvent<'_>) -> Flow {
         if event.hand == Hand::Main {
             match host {
@@ -119,7 +110,6 @@ impl ItemPart for Control {
                 }
                 HostSide::Client(host) => {
                     let id = PayloadId(CHANNEL.into());
-                    // A server without the mod has no cranes.
                     if let Err(error) = host.queue_payload_to_server(&id, PayloadBytes(Vec::new()))
                     {
                         log::debug!("{CHANNEL}: {error:?}");
@@ -130,7 +120,6 @@ impl ItemPart for Control {
         Flow::Cancel
     }
 
-    /// It hits nobody.
     fn on_left_click_entity(
         &self,
         _: &mut dyn ServerHost,
@@ -140,18 +129,13 @@ impl ItemPart for Control {
     }
 }
 
-// ---- its picture -----------------------------------------------------------
-
-/// In ticks. After that the server's word counts, whatever it is.
 const ANSWER: u8 = 40;
 
-/// A crane as this window knows it.
 #[derive(Clone, Copy)]
 struct Known {
     own: bool,
     owner: [f64; 3],
     extending: bool,
-    /// So many ticks more this window believes its own press, which the server has yet to tell of.
     pressed: u8,
     carries: bool,
     over_something: bool,
@@ -199,7 +183,6 @@ pub fn register_item_models(event: &mut RegisterItemModelsEvent<'_>) {
     event.models.push(ITEM.into());
 }
 
-/// Only in the hand of who wears the crane it shows more than the plain picture.
 pub fn item_model_update(event: &mut ItemModelUpdateEvent<'_>) {
     const NEAR: f64 = 1.5;
     if event.kind != ITEM {

@@ -1,31 +1,9 @@
-//! The switches for single blocks and items (`ConfigurableFeatureManager`): the categories `blocks`
-//! and `items` of the settings, one line a thing, by the name the original registers it with.
-//! `generic` and `genericUnstackable` have none (`isConfigurable = false`): the parts (beam, line,
-//! pointer, ...) are always there.
-//!
-//! The original registers nothing for a name that is off, and asks `Blocks.x != null` or
-//! `Items.x != null` wherever something hangs on it. Here the thing stays registered, so that a world
-//! keeps what stands in it: what is placed or carried works on. What the original asks is
-//! `settings().switches.has(id)`:
-//!
-//! | asked in | goes with the thing |
-//! |---|---|
-//! | `Config#register` | its recipes and those that take it (the hooks' `base::switches`), its loot, the trophies mobs leave, the filling of a bucket with XP juice |
-//! | `PlayerDeathHandler` | the graves of the dead |
-//! | `EntityEventHandler` | the info book for a new player |
-//! | `PageBuilder`, the creative tab | its page and its place, as they list what is registered |
-//!
-//! Not followed, for what stands or is carried works on: the renderers of `ClientProxy`, and the
-//! handlers of elevators, cursor, luggage, `/dev/null`, tank and scaffolding.
-
 use std::collections::BTreeSet;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Switch {
     pub category: &'static str,
-    /// As the original's file writes it.
     pub name: &'static str,
-    /// What it switches here.
     pub id: &'static str,
 }
 
@@ -39,7 +17,6 @@ const fn item(name: &'static str, id: &'static str) -> Switch {
     Switch { category, name, id }
 }
 
-/// In the order the original registers them.
 pub const SWITCHES: [Switch; 67] = [
     block("ladder", "openblocks:ladder"),
     block("guide", "openblocks:guide"),
@@ -110,7 +87,6 @@ pub const SWITCHES: [Switch; 67] = [
     item("wrench", "openblocks:wrench"),
 ];
 
-/// What the settings file says above the switches of a category.
 pub fn heading(category: &str) -> &'static str {
     match category {
         "blocks" => {
@@ -123,14 +99,12 @@ pub fn heading(category: &str) -> &'static str {
     }
 }
 
-/// What is switched off.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Switches {
     off: BTreeSet<&'static str>,
 }
 
 impl Switches {
-    /// `is_on` answers None where the file has nothing to say: the thing is there then.
     pub fn read(mut is_on: impl FnMut(&Switch) -> Option<bool>) -> Self {
         let off = SWITCHES
             .iter()
@@ -140,13 +114,10 @@ impl Switches {
         }
     }
 
-    /// `OpenBlocks.Blocks.x != null` and `Items.x != null`, asked with the thing's id. Whatever has no
-    /// switch is there.
     pub fn has(&self, id: &str) -> bool {
         !self.off.contains(id)
     }
 
-    /// The ids of what is off.
     pub fn off(&self) -> impl Iterator<Item = &'static str> + '_ {
         self.off.iter().copied()
     }
@@ -161,7 +132,6 @@ mod tests {
     use super::*;
     use std::path::PathBuf;
 
-    /// The `name` of every `@RegisterBlock` and `@RegisterItem` in `OpenBlocks.java`.
     const BLOCKS: &str = "ladder guide builder_guide elevator elevator_rotating heal target grave \
         flag tank trophy beartrap sprinkler cannon vacuumhopper sponge bigbutton imaginary fan \
         xpbottler village_highlighter path autoanvil autoenchantmenttable xpdrain blockbreaker \
@@ -171,11 +141,9 @@ mod tests {
         technicolorGlasses seriousGlasses craneControl craneBackpack slimalyzer filledbucket \
         sleepingBag paintBrush stencil squeegee heightMap emptyMap cartographer tastyClay goldenEye \
         genericUnstackable cursor infoBook devnull spongeonastick pedometer epicEraser wrench";
-    /// What the two without a switch are made of (`MetasGeneric`, `MetasGenericUnstackable`).
     const PARTS: &str = "assistant_base beam crane_engine crane_magnet gliderwing line \
         map_controller map_memory pointer sketching_pencil unprepared_stencil";
 
-    /// The names of the files that say what there is.
     fn things(folder: &str) -> Vec<String> {
         let data =
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("content/data/openblocks/horizon");
@@ -185,7 +153,7 @@ mod tests {
     }
 
     #[test]
-    fn the_names_are_the_original_s_and_two_have_no_switch() {
+    fn every_block_and_item_has_a_switch_but_the_two_generic_ones() {
         let named = |category: &str| -> Vec<&str> {
             let of = SWITCHES.iter().filter(|one| one.category == category);
             of.map(|one| one.name).collect()

@@ -1,7 +1,3 @@
-//! The wing. The game draws no entity type a mod declares, so it is drawn with its player, and over
-//! the window's own eyes by itself. Its place is the player's then too, not that of an entity a
-//! tick behind.
-
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
@@ -13,7 +9,6 @@ use super::entity::OUT;
 const SPRITE: &str = "openblocks:models/hangglider";
 const PIPELINE: &str = "openblocks:hang_glider";
 
-/// A player with a glider, as this client saw them in its last tick.
 struct Known {
     player: u128,
     entity: u32,
@@ -40,12 +35,10 @@ pub fn register_render_pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
         RenderPipeline::new(id.clone(), id, blend, depth)
             .textured(PipelineTexture::Sprite(sprite))
             .writes_depth()
-            // A pack that breaks the picture must not stop the game.
             .optional(),
     );
 }
 
-/// At the start and after each reload, which makes the old one useless.
 pub fn resources_loaded(host: &dyn ClientHost) {
     let assets = host.render_assets();
     let found = Identifier::parse(PIPELINE).map(|id| assets.render_pipeline(&id));
@@ -58,7 +51,6 @@ pub fn resources_loaded(host: &dyn ClientHost) {
     };
 }
 
-/// Who has a glider out, asked once a tick.
 pub fn client_tick_post(host: &dyn ClientHost) {
     let own = host.local_player();
     let known = match host.query(&OUT) {
@@ -91,14 +83,11 @@ pub fn left_the_world() {
     lock(&KNOWN).clear();
 }
 
-/// A player's glider as this client knows it.
 pub fn seen(player: u128) -> Option<Out> {
     let known = lock(&KNOWN);
     Some(known.iter().find(|one| one.player == player)?.out)
 }
 
-/// Whether the holder of an item has a glider out. The game names a player only by where
-/// they are, but for one's own first person.
 pub fn has_out(owner: &ItemModelOwner) -> bool {
     const NEAR: f64 = 1.5;
     if owner.entity_type.to_string() != "minecraft:player" {
@@ -131,10 +120,8 @@ pub fn render_player_post(event: &mut RenderPlayerPostEvent<'_>) {
         Seen::Others
     };
     if let Some(wing) = corners(who, out.deployed) {
-        // The game's own frame here has the player's front at z.
         event.draw.push();
         event.draw.rotate_about([0.0, 1.0, 0.0], 180.0, [0.0; 3]);
-        // Seen from below too: the game draws both sides.
         event
             .draw
             .quad(SPRITE, wing, [0.0, 0.0, 16.0, 16.0], 0x00FF_FFFF);
@@ -142,7 +129,6 @@ pub fn render_player_post(event: &mut RenderPlayerPostEvent<'_>) {
     }
 }
 
-/// Over one's own eyes: there is no player to draw it with.
 pub fn render_level_stage(host: &dyn ClientHost, event: &mut RenderLevelStageEvent<'_>) {
     if event.stage != RenderLevelStage::AfterOpaqueBlocks
         || host.camera_type() != CameraType::FirstPerson
@@ -170,7 +156,6 @@ pub fn render_level_stage(host: &dyn ClientHost, event: &mut RenderLevelStageEve
     }
 }
 
-/// How bright it is at a place, 0 to 1.
 pub fn light(host: &dyn ClientHost, eyes: [f64; 3]) -> Option<f32> {
     let level = host.local_player()?.entity().level(host)?;
     let at = eyes.map(|c| c.floor() as i32);

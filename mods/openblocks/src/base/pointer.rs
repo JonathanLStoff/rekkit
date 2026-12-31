@@ -1,29 +1,15 @@
-//! The pointer (`MetaPointer.onItemRightClick`): a sneaking right click picks the block to aim, the
-//! next one on any other block tells it where to aim.
-//!
-//! A group whose block takes a pointer (the cannon) implements [`Pointable`] in its hooks and names
-//! the block with `base::pointer::takes_pointer` there; it changes nothing here.
-
 use std::sync::Arc;
 
-/// How far the pointer reaches from the eye, in blocks.
 pub const REACH: f64 = 10.0;
 
-/// The eye above the feet. The original adds this to the feet whatever the pose, so a sneaking
-/// player points from higher than where the game's own sneaking eye is now.
 pub const EYE: f32 = 1.62;
 
-/// The original's `IPointable`: a block that takes a pointer. `G` is the game as the caller has it,
-/// so this crate stays free of the engine.
 pub trait Pointable<G> {
-    /// The player picked the block at `at`.
     fn on_pointing_start(&self, game: &mut G, at: [i32; 3]);
 
-    /// The player, having picked the block at `at`, pointed at the block at `hit`.
     fn on_pointing_end(&self, game: &mut G, at: [i32; 3], hit: [i32; 3]);
 }
 
-/// The blocks that take a pointer, by id. `P` is what the caller keeps for each (a `dyn Pointable`).
 pub struct Pointables<P: ?Sized> {
     blocks: Vec<(String, Arc<P>)>,
 }
@@ -33,7 +19,6 @@ impl<P: ?Sized> Pointables<P> {
         Self { blocks: Vec::new() }
     }
 
-    /// Says that `block` takes a pointer. The last word counts, so registering twice is harmless.
     pub fn add(&mut self, block: &str, takes: Arc<P>) {
         self.blocks.retain(|(id, _)| id != block);
         self.blocks.push((block.to_owned(), takes));
@@ -51,36 +36,25 @@ impl<P: ?Sized> Default for Pointables<P> {
     }
 }
 
-/// The stack's `lastPoint`: the block picked last, and the dimension it is in.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Point {
     pub at: [i32; 3],
     pub dimension: String,
 }
 
-/// What one right click with the pointer does.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Pointing {
     Nothing,
-    /// Store this point on the stack, then `on_pointing_start` of its block.
     Start(Point),
-    /// `on_pointing_end` of the block at `at`. The stored point stays: the original never clears it,
-    /// so one pick aims the block again and again.
-    End {
-        at: [i32; 3],
-        hit: [i32; 3],
-    },
+    End { at: [i32; 3], hit: [i32; 3] },
 }
 
-/// The ray of a click, from and to, for a player with their feet at `feet` looking along `look`.
 pub fn ray(feet: [f64; 3], look: [f64; 3]) -> [[f64; 3]; 2] {
     let from = [feet[0], feet[1] + f64::from(EYE), feet[2]];
     let to = std::array::from_fn(|i| from[i] + look[i] * REACH);
     [from, to]
 }
 
-/// What a click does whose ray hit the block at `hit` in `dimension`, with `last` stored on the stack.
-/// `loaded` is asked before `takes`, so that a far point never loads its chunk.
 pub fn point(
     sneaking: bool,
     hit: Option<[i32; 3]>,
@@ -182,7 +156,6 @@ mod tests {
         assert_eq!(far, Pointing::Nothing);
     }
 
-    /// A game that only writes down what it is told.
     #[derive(Default)]
     struct Log(Vec<String>);
     struct Cannon;

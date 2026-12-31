@@ -1,23 +1,15 @@
-//! The item cannon (`TileEntityCannon`): where it is told to aim, how it turns there, and how it
-//! shoots.
-
 use std::collections::HashMap;
 use std::hash::Hash;
 
-/// It shoots at every full twenty ticks of the world's time.
 pub const PERIOD: i64 = 20;
 pub const PICKUP_DELAY: i32 = 20;
-/// The most it shoots with, for the server's sake: enough for a target some 430 blocks away. The
-/// original knows no limit.
 const FASTEST: f64 = 6.0;
 
 const PITCH: f64 = 45.0;
 const SPEED: f64 = 1.4;
-/// Pitch and speed go this part of the way in a tick.
 const EASE: f64 = 20.0;
 const TURN: f64 = 3.0;
 
-/// How the item is thrown: degrees, and blocks a tick.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Aim {
     pub pitch: f64,
@@ -26,22 +18,18 @@ pub struct Aim {
 }
 
 impl Aim {
-    /// How a new cannon, and one that was just loaded, stands.
     pub const NEW: Self = Self {
         pitch: PITCH,
         yaw: 0.0,
         speed: SPEED,
     };
-    /// What a new cannon is told: it stands steep and sinks to level.
     pub const TOLD: Self = Self {
         pitch: 0.0,
         ..Self::NEW
     };
 
-    /// What was saved, with a new cannon's numbers for what is missing or none.
     pub fn read(pitch: Option<f64>, yaw: Option<f64>, speed: Option<f64>) -> Self {
         let number = |value: Option<f64>, or: f64| value.filter(|v| !v.is_nan()).unwrap_or(or);
-        // The original goes back to the steep start from a pitch that is no number.
         let odd = pitch.is_some_and(f64::is_nan);
         Self {
             pitch: number(pitch, if odd { PITCH } else { Self::TOLD.pitch }).clamp(-90.0, 90.0),
@@ -50,15 +38,12 @@ impl Aim {
         }
     }
 
-    /// `setTarget`: how to hit the top of the block at `target` from the cannon at `from`, in an
-    /// arc that is higher for a farther or higher one.
     pub fn at(from: [i32; 3], target: [i32; 3]) -> Self {
         let [x, y, z]: [f64; 3] =
             std::array::from_fn(|i| f64::from(target[i]) - f64::from(from[i]));
         let up = y + 1.0;
         let across = x.hypot(z);
         let lob = (5.0 + across + (up * 4.0).max(0.0)).clamp(20.0, 75.0);
-        // The arc in twentieths of a tick, as `calculateTrajectory` reckons it.
         let steps = f64::from(lob as f32) * 20.0;
         let fallen = 1.0e-4 * (0.5 * steps * steps + steps);
         let [vx, vy, vz] = [x, up + fallen, z].map(|way| way * 20.0 / steps);
@@ -70,7 +55,6 @@ impl Aim {
         )
     }
 
-    /// One tick nearer to what it is `told`.
     pub fn follow(&mut self, told: Self) {
         self.pitch -= (self.pitch - told.pitch) / EASE;
         self.speed -= (self.speed - told.speed) / EASE;
@@ -80,14 +64,12 @@ impl Aim {
         if left.abs() < TURN {
             self.yaw = yaw;
         } else if left.abs() > 180.0 {
-            // The other way round is shorter.
             self.yaw -= TURN.copysign(left);
         } else {
             self.yaw += TURN.copysign(left);
         }
     }
 
-    /// The speed of what it shoots now.
     pub fn motion(self) -> [f64; 3] {
         let pitch = self.pitch.to_radians();
         let yaw = (180.0 - self.yaw).to_radians();
@@ -99,8 +81,6 @@ impl Aim {
         ]
     }
 
-    /// Where its `n`th puff of smoke rises, from the block's low corner: scattered evenly, for a
-    /// client has no random numbers to give.
     pub fn smoke(self, n: i64) -> [f64; 3] {
         let n = (n % 10_000) as f64;
         let [a, b] = [0.754_877_666, 0.569_840_291].map(|step| (n * step).fract().abs());
@@ -124,24 +104,18 @@ fn half_turn(angle: f64) -> f64 {
     }
 }
 
-/// How the cannons of one side stand now, by their place. As the original's, not saved: a loaded
-/// one starts steep again and turns to its target.
 #[derive(Debug)]
 pub struct Cannons<K>(HashMap<K, Standing>);
 
 #[derive(Clone, Copy, Debug)]
 pub struct Standing {
     pub aim: Aim,
-    /// The time of the last shot it was told of.
     fired: Option<i64>,
-    /// The ticks since it shot, counted by a client.
     pub since_fired: i32,
     ticked: i64,
 }
 
-/// A cannon that did not tick for so long is gone.
 const FORGOTTEN: u64 = 200;
-/// A shot older than this was before the client saw the cannon.
 const FRESH: i64 = 20;
 const LONG_AGO: i32 = 100;
 
@@ -152,14 +126,12 @@ impl<K> Default for Cannons<K> {
 }
 
 impl<K: Clone + Eq + Hash> Cannons<K> {
-    /// A tick, at the time `now`, of the cannon at `place`, which is `told` to aim.
     pub fn tick(&mut self, place: &K, told: Aim, now: i64) -> Aim {
         let standing = self.standing(place, now);
         standing.aim.follow(told);
         standing.aim
     }
 
-    /// Counts the ticks since the shot at the time `fired`. True when it is a new one.
     pub fn hears(&mut self, place: &K, fired: Option<i64>, now: i64) -> bool {
         let standing = self.standing(place, now);
         let new = fired.is_some_and(|at| standing.fired != Some(at) && (now - at).abs() < FRESH);
@@ -172,7 +144,6 @@ impl<K: Clone + Eq + Hash> Cannons<K> {
         new
     }
 
-    /// It has a target now and looks there at once; only its speed still changes slowly.
     pub fn turn(&mut self, place: &K, told: Aim, now: i64) {
         let aim = &mut self.standing(place, now).aim;
         (aim.pitch, aim.yaw) = (told.pitch, told.yaw);
@@ -186,13 +157,11 @@ impl<K: Clone + Eq + Hash> Cannons<K> {
         self.0.clear();
     }
 
-    /// How the cannon at `place` stands; one that did not tick yet stands like a new one.
     pub fn at(&self, place: &K) -> Standing {
         self.0.get(place).copied().unwrap_or(Standing::new(0))
     }
 
     fn standing(&mut self, place: &K, now: i64) -> &mut Standing {
-        // The time can also go back, in another world.
         let ticks = |standing: &Standing| (now - standing.ticked).unsigned_abs() < FORGOTTEN;
         if !self.0.get(place).is_some_and(ticks) {
             self.0.retain(|_, standing| ticks(standing));
@@ -252,7 +221,6 @@ mod tests {
             aim.follow(told(-170.0));
         }
         assert!(near(aim.yaw, -170.0), "{aim:?}");
-        // -270 is a quarter to the other side.
         let mut aim = Aim::NEW;
         aim.follow(told(-270.0));
         assert!(near(aim.yaw, 3.0));
@@ -272,7 +240,6 @@ mod tests {
         assert!(near(y, z) && y > 0.98);
     }
 
-    /// Where a shot falls through the height of its target's top.
     fn comes_down(from: [i32; 3], target: [i32; 3]) -> [f64; 3] {
         let mut speed = Aim::at(from, target).motion();
         let mut at = from.map(f64::from);
@@ -288,9 +255,6 @@ mod tests {
         }
     }
 
-    /// `calculateTrajectory` reckons a fall of 0.02 s^2 + 0.002 s in s ticks, but an item falls
-    /// 0.02 s^2 + 0.02 s. So every shot of the original comes down about a tick too early, and that
-    /// much short of its target.
     #[test]
     fn a_shot_comes_down_on_its_target() {
         let from = [10, 64, -5];
@@ -311,7 +275,6 @@ mod tests {
                 (left - short).abs() < 0.01,
                 "{target:?}: {at:?}, {left} short"
             );
-            // And it flies straight there.
             let beside = (at[0] - whole[0]).hypot(at[2] - whole[2]) - left;
             assert!(near(beside, 0.0), "{target:?}: {at:?}");
         }
@@ -330,7 +293,6 @@ mod tests {
             below.speed <= FASTEST && near(below.pitch, -90.0),
             "{below:?}"
         );
-        // The cannon's own block: straight up.
         let own = Aim::at([0; 3], [0; 3]);
         assert!(near(own.pitch, 90.0) && own.speed.is_finite());
     }
@@ -348,7 +310,6 @@ mod tests {
     #[test]
     fn a_shot_is_heard_once() {
         let mut cannons = Cannons::default();
-        // It shot long before it was seen.
         assert!(!cannons.hears(&1, Some(40), 1000));
         assert_eq!(cannons.at(&1).since_fired, 100);
         assert!(cannons.hears(&1, Some(1000), 1001));
@@ -374,7 +335,6 @@ mod tests {
 
     #[test]
     fn smokes_before_its_mouth() {
-        // It looks south, and the smoke is there.
         for n in [0, 1, 7, -3, i64::MAX] {
             let [x, y, z] = Aim::NEW.smoke(n);
             assert!((0.29..0.71).contains(&x) && near(y, 0.7) && (0.79..1.21).contains(&z));

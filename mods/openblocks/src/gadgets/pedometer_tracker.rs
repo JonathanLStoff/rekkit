@@ -1,7 +1,3 @@
-//! What a pedometer measures (`PedometerHandler`). It lives in the player's client only and is
-//! never saved: the original starts over with every new client player too.
-
-/// A walk being measured.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Walk {
     start: [f64; 3],
@@ -12,20 +8,15 @@ pub struct Walk {
     data: Option<Data>,
 }
 
-/// The walk at its last update. The original also has a "last check" that nothing ever moves away
-/// from the start, so its distance, time and speed are those of the straight line.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Data {
     pub start: [f64; 3],
-    /// Ticks since the start.
     pub time: i64,
     pub distance: f64,
     pub straight_line: f64,
-    /// Blocks a tick, as every speed here.
     pub speed: f64,
 }
 
-/// Where the original's client says its own player is: at their eyes, not at the feet.
 pub fn place([x, y, z]: [f64; 3]) -> [f64; 3] {
     const EYES: f64 = 1.62;
     [x, y + EYES, z]
@@ -43,8 +34,6 @@ impl Walk {
         }
     }
 
-    /// Runs once a tick for each pedometer carried, so a second one finds no time gone by and
-    /// leaves the speed at 0, as in the original.
     pub fn update(&mut self, at: [f64; 3], time: i64) {
         let step = distance(at, self.last);
         let speed = per_tick(step, time.wrapping_sub(self.last_time));
@@ -60,7 +49,6 @@ impl Walk {
         });
     }
 
-    /// None before the first update.
     pub fn data(&self) -> Option<Data> {
         self.data
     }

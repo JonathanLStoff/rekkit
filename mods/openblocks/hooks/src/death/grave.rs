@@ -1,5 +1,3 @@
-//! The grave in the world (`BlockGrave`, `TileEntityGrave`).
-
 use mod_api::*;
 use ox::base::config;
 use ox::base::facing::towards_player;
@@ -12,7 +10,6 @@ pub const GRAVE: &str = "openblocks:grave";
 
 const FACING: &str = "facing";
 const SHOVELS: &str = "minecraft:shovels";
-/// Ticks before what falls out of a robbed grave can be picked up.
 const PICKUP_DELAY: u32 = 10;
 const ARMS: [EquipmentSlot; 6] = [
     EquipmentSlot::MainHand,
@@ -28,7 +25,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     if let Err(error) = r.block_entity_part(&entity, Grave) {
         log::error!("{GRAVE}: {error:?}");
     }
-    // No side takes or gives: a hopper does not rob a grave.
     let block = r.block_key(GRAVE);
     r.block_container(
         &block,
@@ -42,7 +38,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     );
 }
 
-/// The longest name that is drawn: a command can write any.
 const LONGEST: usize = 256;
 
 pub fn name_of(data: &Compound) -> String {
@@ -52,7 +47,6 @@ pub fn name_of(data: &Compound) -> String {
     }
 }
 
-/// A grave that does not say it stands on soil, as the original's new one.
 pub fn is_on_soil(data: &Compound) -> bool {
     !matches!(data.get(&ON_SOIL.into()), Some(Tag::Byte(0)))
 }
@@ -65,7 +59,6 @@ fn soil_below(game: &Game, [x, y, z]: [i32; 3]) -> bool {
     is_soil(&game.native_block([x, y - 1, z]))
 }
 
-/// Writes on the grave at `pos` whose it is. False if there is no grave.
 pub fn inscribe(game: &mut Game, pos: [i32; 3], name: &str, message: Option<&str>) -> bool {
     let on_soil = soil_below(game, pos);
     let written = game.native_with_mod_block_entity(pos, |entity| {
@@ -103,8 +96,6 @@ impl BlockPart for Grave {
         };
         let given = event.stack.and_then(given_name);
         let name = given.or_else(|| player.name(&*host)).unwrap_or_default();
-        // As in the original, it gets a copy of what its maker carries; who has no creative mode
-        // would double his things.
         let creative = player.is_creative(&*host) == Some(true);
         let carried = creative.then(|| player.inventory_slots(&*host)).flatten();
         let mut game = Game::at(host, event.level);
@@ -121,7 +112,6 @@ impl BlockPart for Grave {
         host: &mut dyn ServerHost,
         event: &mut UseItemOnEvent<'_>,
     ) -> Option<InteractionResult> {
-        // The original has no off hand.
         if event.click.hand != Hand::Main {
             return None;
         }
@@ -154,7 +144,6 @@ impl BlockPart for Grave {
     }
 }
 
-/// The name an anvil gave the item.
 fn given_name(stack: &ItemStack) -> Option<String> {
     let name = stack.components()?.as_nbt().get(&NAMED.into())?;
     Some(words(name)).filter(|name| !name.is_empty())
@@ -162,7 +151,6 @@ fn given_name(stack: &ItemStack) -> Option<String> {
 
 const NAMED: &str = "minecraft:custom_name";
 
-/// The words of a saved text.
 fn words(text: &Tag) -> String {
     match text {
         Tag::String(line) => line.to_string_lossy(),
@@ -224,8 +212,6 @@ fn rob(game: &mut Game, pos: [i32; 3], player: PlayerRef) -> Option<()> {
     None
 }
 
-/// `BlockUtils.dropItemStackInWorld`: somewhere within the block. A stack that does not start there
-/// pops out as a block's own drop.
 pub fn drop_near(game: &mut Game, pos: [i32; 3], stack: ItemStack) {
     let level = game.level;
     let near = level.with_random(game.host, |random| {
@@ -241,7 +227,6 @@ pub fn drop_near(game: &mut Game, pos: [i32; 3], stack: ItemStack) {
     }
 }
 
-/// The dead do not like it.
 fn storm(game: &mut Game, player: PlayerRef) {
     let level = game.level;
     if let Some(at) = player.entity().position(&*game.host) {
@@ -266,7 +251,6 @@ impl BlockEntityPart for Grave {
         Some(data)
     }
 
-    /// A client sees whose it is and what it stands on, not what lies in it.
     fn block_entity_update_tag(
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,
@@ -298,7 +282,6 @@ impl BlockEntityPart for Grave {
     }
 }
 
-/// Now and then something stands up from a grave in the dark.
 fn call_guard(game: &mut Game, pos: [i32; 3]) -> Option<()> {
     let settings = config::settings();
     let graves = &settings.graves;
@@ -316,7 +299,6 @@ fn call_guard(game: &mut Game, pos: [i32; 3]) -> Option<()> {
         return None;
     }
     let mob = level.spawn_mob(game.host, guard.kind(), at, SpawnReason::Event)?;
-    // The original's come without the bow and armour a mob of the night gets.
     let living = game.host.living(mob)?;
     for slot in ARMS {
         if living.equipment(&*game.host, slot).is_some() {
@@ -326,7 +308,6 @@ fn call_guard(game: &mut Game, pos: [i32; 3]) -> Option<()> {
     None
 }
 
-/// Bats count here: in the original they gather without end.
 fn guards(game: &Game, pos: [i32; 3]) -> Option<usize> {
     let host = &*game.host;
     let min = pos.map(|v| f64::from(v) - GUARDED);
@@ -342,7 +323,6 @@ fn guards(game: &Game, pos: [i32; 3]) -> Option<usize> {
     Some(around.iter().filter(|entity| counts(entity)).count())
 }
 
-/// `getCanSpawnHere` of the mob: dark, and nothing in its way.
 fn stands_up(game: &mut Game, guard: Guard, pos: [i32; 3], at: [f64; 3]) -> Option<bool> {
     let level = game.level;
     let host = &*game.host;

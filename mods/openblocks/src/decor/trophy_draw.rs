@@ -1,37 +1,24 @@
-//! The mobs on the trophies: which of the game's own mob models each one is, and how it stands
-//! (`TileEntityTrophyRenderer`, and what the mobs' renderers do to a mob that never moves).
-
 use std::f32::consts::{FRAC_PI_2, PI};
 
 use super::trophy_kinds::Trophy;
 
-/// How high the stand is, on which the mob is.
 pub const STAND: f32 = 0.2;
-/// Where a mob's model has its ground: so far below its origin, which is upside down.
 pub const GROUND: f32 = 1.501;
 
-/// One of the game's models of mobs, and the texture it wears.
 #[derive(Clone, Copy, Debug)]
 pub struct Layer {
     pub model: &'static str,
-    /// The game's texture. One that an item shows too is in the atlas of blocks, which every mod
-    /// shares: `atlases/blocks.json` puts it there under a name of ours, `openblocks:mob/...`.
     pub sprite: &'static str,
-    /// Eyes, which are bright in the dark.
     pub glows: bool,
 }
 
-/// A part of a model that does not stand as it is made.
 #[derive(Clone, Copy, Debug)]
 pub struct Pose {
     pub part: &'static str,
-    /// How far it is moved, in pixels.
     pub moved: [f32; 3],
-    /// Its turns about x, y and z, in radians.
     pub turned: [f32; 3],
 }
 
-/// A block the mob wears, by steps in its model's frame: a move in blocks, then degrees about y.
 #[derive(Clone, Copy, Debug)]
 pub struct Worn {
     pub block: &'static str,
@@ -42,13 +29,10 @@ pub struct Worn {
 #[derive(Clone, Copy, Debug)]
 pub struct Mob {
     pub layers: &'static [Layer],
-    /// A layer one looks through.
     pub clear: Option<Layer>,
     pub poses: &'static [Pose],
     pub worn: &'static [Worn],
-    /// How far its renderer lifts it, in blocks of its own size.
     pub lift: f32,
-    /// How its renderer sizes it.
     pub size: f32,
 }
 
@@ -85,7 +69,6 @@ const PLAIN: Mob = Mob {
     size: 1.0,
 };
 
-/// A zombie's arms; in the original's game also a skeleton's.
 const REACHING: &[Pose] = &[
     turned("right_arm", [-FRAC_PI_2, -0.1, 0.1]),
     turned("left_arm", [-FRAC_PI_2, 0.1, -0.1]),
@@ -96,7 +79,6 @@ const HANGING: &[Pose] = &[
     turned("left_arm", [0.0, 0.0, -0.1]),
 ];
 
-/// The original's bat hangs, head down: `BatAnimation.BAT_RESTING`.
 const RESTING: &[Pose] = &[
     Pose {
         part: "head",
@@ -122,7 +104,6 @@ const RESTING: &[Pose] = &[
     turned("body/left_wing/left_wing_tip", [0.0, 2.094_395_2, 0.0]),
 ];
 
-/// `GhastModel.setupAnim` at the start: 0.2 sin(i) + 0.4.
 const TENTACLES: &[Pose] = &[
     turned("tentacle0", [0.4, 0.0, 0.0]),
     turned("tentacle1", [0.568_294, 0.0, 0.0]),
@@ -143,9 +124,6 @@ const fn segment(part: &'static str, x: f32, turn: f32) -> Pose {
     }
 }
 
-/// `SilverfishModel.setupAnim` at the start: segment `i`, `d` from the third one, is turned by
-/// cos(0.15 pi i) 0.05 pi (1 + d) and moved by sin(0.15 pi i) 0.2 pi d. A layer goes with the
-/// segment it is on, and only the first one is not moved.
 const WRIGGLING: &[Pose] = &[
     segment("segment0", 0.0, 0.471_239),
     segment("segment1", 0.285_25, 0.279_918),
@@ -159,10 +137,8 @@ const WRIGGLING: &[Pose] = &[
     segment("layer2", 0.285_25, 0.279_918),
 ];
 
-/// The end of an ocelot's tail while it stands (`ModelOcelot`).
 const TAIL: &[Pose] = &[turned("tail2", [1.727_876_1, 0.0, 0.0])];
 
-/// `SnowGolemModel.setupAnim`: the arms are in the body's middle, not a pixel beside it.
 const TWIGS: &[Pose] = &[
     Pose {
         part: "left_arm",
@@ -178,7 +154,6 @@ const TWIGS: &[Pose] = &[
 
 const RED_MUSHROOM: &str = "minecraft:red_mushroom";
 
-/// Two on the back and one on the head (`MushroomCowMushroomLayer`).
 const MUSHROOMS: &[Worn] = &[
     Worn {
         block: RED_MUSHROOM,
@@ -197,7 +172,6 @@ const MUSHROOMS: &[Worn] = &[
     },
 ];
 
-/// `SnowGolemHeadLayer`: the head is 4 pixels below the model's origin.
 const PUMPKIN: &[Worn] = &[Worn {
     block: "minecraft:carved_pumpkin",
     steps: &[([0.0, 0.25 - 0.343_75, 0.0], 0.0)],
@@ -222,7 +196,6 @@ pub fn mob(kind: Trophy) -> Mob {
             poses: REACHING,
             ..plain(const { &[layer("minecraft:zombified_piglin#main", "openblocks:mob/zombified_piglin")] })
         },
-        // Today's model hangs lower than the original's, whose ears just clear the stand.
         Trophy::Bat => Mob {
             poses: RESTING,
             lift: 0.31,
@@ -233,12 +206,10 @@ pub fn mob(kind: Trophy) -> Mob {
             ..plain(const { &[layer("minecraft:zombie#main", "openblocks:mob/zombie")] })
         },
         Trophy::Witch => plain(const { &[layer("minecraft:witch#main", "openblocks:mob/witch")] }),
-        // The original's farmer wore the brown robe, which is today's villager of the plains.
         Trophy::Villager => plain(const { &[
             layer("minecraft:villager#main", "openblocks:mob/villager"),
             layer("minecraft:villager#main", "openblocks:mob/villager_plains"),
         ] }),
-        // A tamed one, which its renderer makes smaller.
         Trophy::Ozelot => Mob {
             size: 0.8,
             poses: TAIL,
@@ -277,7 +248,6 @@ pub fn mob(kind: Trophy) -> Mob {
             ] })
         },
         Trophy::LavaSlime => plain(const { &[layer("minecraft:magma_cube#main", "openblocks:mob/magmacube")] }),
-        // `SquidRenderer` turns it about a point half a block up and sets it 1.2 lower.
         Trophy::Squid => Mob {
             lift: -0.7,
             ..plain(const { &[layer("minecraft:squid#main", "openblocks:mob/squid")] })
@@ -309,7 +279,6 @@ mod tests {
         }
     }
 
-    /// The atlas is shared with every mod: a texture of the game goes in under a name of ours.
     #[test]
     fn every_texture_in_the_atlas_has_a_name_of_ours() {
         let atlas = include_str!("../../content/assets/minecraft/atlases/blocks.json");
@@ -360,7 +329,6 @@ mod tests {
 
     #[test]
     fn a_bat_hangs_just_above_its_stand() {
-        // Its ears reach 7 pixels below the head's middle, which is at 16.5 of 24.
         let bat = mob(Trophy::Bat);
         let ears = (24.0 - 16.5 - 7.0) / 16.0 + bat.lift + Trophy::Bat.lift();
         assert!((0.0..0.05).contains(&ears), "{ears}");

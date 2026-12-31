@@ -1,6 +1,3 @@
-//! `/ob_inventory`: saves what a player carries, gives it back, or throws a saved inventory on the
-//! ground (`CommandInventory`).
-
 use std::collections::BTreeMap;
 
 use mod_api::*;
@@ -12,9 +9,7 @@ use super::grave::drop_near;
 use super::store;
 
 const COMMAND: &str = "ob_inventory";
-/// The permission of an operator, as the original asks for.
 const LEVEL: u8 = 4;
-/// The slots of a player that a file knows.
 const SLOTS: usize = 41;
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -32,7 +27,6 @@ pub fn register_commands(event: &mut RegisterCommandsEvent<'_>) {
     event.commands.extend(commands);
 }
 
-/// The id of a saved inventory.
 struct Files;
 
 impl CommandArgumentType for Files {
@@ -40,7 +34,6 @@ impl CommandArgumentType for Files {
         CommandArgumentKind::Word
     }
 
-    /// Whether there is such a file is seen when the command runs.
     fn parse(&self, input: &str) -> Result<String, CommandArgumentError> {
         Ok(input.into())
     }
@@ -51,7 +44,6 @@ impl CommandArgumentType for Files {
     }
 }
 
-/// The part of a saved inventory.
 struct Parts;
 
 impl CommandArgumentType for Parts {
@@ -59,12 +51,10 @@ impl CommandArgumentType for Parts {
         CommandArgumentKind::Word
     }
 
-    /// Whether the file has such a part is seen when the command runs.
     fn parse(&self, input: &str) -> Result<String, CommandArgumentError> {
         Ok(input.into())
     }
 
-    /// The port writes no other part, and the file is not known here.
     fn suggest(&self, _: Option<&CommandSender>, prefix: &str) -> Vec<CommandSuggestion> {
         let fits = MAIN.starts_with(prefix);
         fits.then(|| CommandSuggestion::new(MAIN))
@@ -73,12 +63,10 @@ impl CommandArgumentType for Parts {
     }
 }
 
-/// Why a command did nothing: a line of the language file and what stands in it.
 type Failure = (&'static str, Vec<Text>);
 
 const NO_INVENTORY: &str = "openblocks.misc.cant_restore_inventory";
 
-/// False if it is another command.
 pub fn run(host: &mut dyn ServerHost, command: &CommandInvocation) -> bool {
     let words: Vec<&str> = command.literals.iter().map(String::as_str).collect();
     let done = match words[..] {
@@ -152,7 +140,6 @@ fn give_back(
     let name = vec![Text::literal(name)];
     let failed = |name| ("openblocks.misc.cant_restore_player", name);
     let living = player.and_then(|player| {
-        // A dead one takes nothing.
         let living = host.living(player.entity())?;
         living.health(&*host).filter(|&health| health > 0.0)?;
         Some(player)
@@ -184,14 +171,11 @@ fn give_back(
     )))
 }
 
-/// The slots that take anything.
 const BAG: usize = 36;
 
-/// What the player carries while he gets more.
 struct Carried<'a> {
     host: &'a mut dyn ServerHost,
     player: PlayerRef,
-    /// How many of his slots the numbers of the file mean.
     slots: usize,
     stacks: BTreeMap<usize, ItemStack>,
 }
@@ -222,7 +206,6 @@ impl Bag for Carried<'_> {
     }
 }
 
-/// What has no room falls at his feet.
 fn throw(host: &mut dyn ServerHost, player: PlayerRef, stack: ItemStack) {
     let kept = match player.drop_stack(host, stack.clone(), false) {
         Ok(kept) => kept,

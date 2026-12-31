@@ -1,5 +1,3 @@
-//! Group `glider` (OpenBlocks groups.md, Wave 1 row `glider`).
-
 pub mod audio;
 pub mod entity;
 pub mod hand;

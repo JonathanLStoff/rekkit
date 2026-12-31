@@ -1,5 +1,3 @@
-//! The tank in a hand: it keeps its fluid in its custom data, under `tank`, as the block does.
-
 use mod_api::*;
 use ox::base::config::settings;
 use ox::xp::tank_fluid::{FluidTank, stored};
@@ -29,12 +27,10 @@ fn custom_data(stack: &ItemStack) -> Option<Compound> {
     }
 }
 
-/// What each tank of `stack` holds.
 pub fn contents(stack: &ItemStack) -> FluidTank {
     custom_data(stack).map_or_else(|| FluidTank::new(tank::size()), |data| tank::read(&data))
 }
 
-/// `stack` with `held` in each. An empty one keeps no trace, so that it stacks with new ones.
 pub fn with_contents(stack: &ItemStack, held: &FluidTank) -> Option<ItemStack> {
     let mut data = custom_data(stack).unwrap_or_default();
     if held.contents.is_some() {
@@ -61,8 +57,6 @@ pub fn with_contents(stack: &ItemStack, held: &FluidTank) -> Option<ItemStack> {
     }
 }
 
-/// A full tank of each fluid, for the search tab alone: the original lists them where it is asked
-/// without a tab (`BlockTank.getSubBlocks`), and `displayAllFluids` can stop it.
 pub fn edit_creative_mode_tab_contents(
     host: &dyn Host,
     event: &mut EditCreativeModeTabContentsEvent<'_>,
@@ -96,11 +90,9 @@ pub fn edit_creative_mode_tab_contents(
     }
 }
 
-/// A stack of tanks for whoever fills and drains it.
 struct Held(ItemPlace);
 
 impl Held {
-    /// The change, and how much it moved, if the stack took it.
     fn change(
         &self,
         host: &mut dyn ServerHost,
@@ -182,7 +174,6 @@ struct Words;
 
 #[mod_api::horizon_part]
 impl ItemPart for Words {
-    /// `Liquid XP Tank`.
     fn item_name(&self, host: &dyn Host, event: &mut ItemNameEvent<'_>) {
         let held = contents(event.stack);
         let Some(fluid) = held.fluid_id() else {

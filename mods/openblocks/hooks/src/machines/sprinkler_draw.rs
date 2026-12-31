@@ -1,6 +1,3 @@
-//! Draws the sprinkler (`TileEntitySprinklerRenderer`), its pipe swinging while it works, and
-//! sends up its spray.
-
 use std::sync::OnceLock;
 
 use mod_api::*;
@@ -58,7 +55,6 @@ pub fn draw(host: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>) {
     }
 }
 
-/// A tick of a client's sprinkler at work.
 pub fn spray(host: &mut dyn ClientHost, event: &mut BlockEntityClientTickEvent<'_>) {
     let state = read(&event.entity.nbt);
     let (Some(fluid), Some(keys)) = (state.tank.fluid_id(), DROPS.get()) else {
@@ -73,7 +69,6 @@ pub fn spray(host: &mut dyn ClientHost, event: &mut BlockEntityClientTickEvent<'
     };
     let options = ParticleOptions::simple(if fluid == WATER { keys.water } else { keys.xp });
     let setting = host.graphics_options().particles;
-    // How a drop looks and falls is in the particle's own file.
     let axis = axis(host, event.state);
     for (from, speed) in drops(axis, now - state.since, setting, chance) {
         let at = std::array::from_fn(|i| f64::from(event.pos[i]) + from[i]);

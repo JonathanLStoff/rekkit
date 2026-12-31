@@ -1,30 +1,20 @@
-//! The flying golden eye (`EntityGoldenEye`): it holds the eye it was thrown as, and at its end
-//! that lies there. Saved with its chunk it has no time left, and ends right after it is loaded.
-
 use mod_api::*;
 use ox::eye::flight::{Life, SERVER, Step, throw};
 use ox::eye::golden_eye_entity::{SIZE, STACK};
 
 const PATH: &str = "golden_eye";
-/// The entity has the name of the item.
 pub const KIND: &str = "openblocks:golden_eye";
-/// The original's 64 blocks, and a place told every eighth tick.
 const TRACKING_CHUNKS: i32 = 4;
 const UPDATE: i32 = 8;
 
 const TURNED: [&str; 2] = ["Yaw", "Pitch"];
 
-/// What an eye knows of itself.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Kept {
-    /// The eye it was thrown as, as the game saves an item. None when a command made it from
-    /// nothing.
     stack: Option<Compound>,
-    /// Its yaw and pitch. The engine tells a client only where an entity of a mod is.
     pub turned: [f32; 2],
 }
 
-/// On every flying eye. A client is told too: by this it finds them.
 pub static KEPT: AttachmentType<Kept> = AttachmentType {
     namespace: "openblocks",
     name: "golden_eye",
@@ -57,11 +47,9 @@ pub static KEPT: AttachmentType<Kept> = AttachmentType {
     sync: true,
 };
 
-/// Never saved, as in the original.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Flight {
     life: Life,
-    /// None for one that was loaded: it stays where it is.
     target: Option<[f64; 3]>,
 }
 
@@ -106,8 +94,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     r.entity_part(KIND, GoldenEye);
 }
 
-/// Lets `stack` fly from the eyes of `owner` to `structure`. None, with nothing done, where it
-/// cannot; only inside a transaction.
 pub fn launch(
     host: &mut dyn ServerHost,
     owner: EntityRef,
@@ -135,7 +121,6 @@ pub fn launch(
         eye.discard(host);
         return None;
     }
-    // Another mod may keep it out of the world.
     host.entity_is_valid(eye).then_some(eye)
 }
 
@@ -152,7 +137,6 @@ fn tick(host: &mut dyn ServerHost, eye: EntityRef) -> Option<()> {
     let target = flight.target?;
     let from = eye.position(&*host)?;
     let way = match SERVER.step(from, target) {
-        // Nothing takes it so far away that it would have to jump there.
         Step::Jump => std::array::from_fn(|i| target[i] - from[i]),
         Step::Move(way) => way,
     };
@@ -162,8 +146,6 @@ fn tick(host: &mut dyn ServerHost, eye: EntityRef) -> Option<()> {
     Some(())
 }
 
-/// It goes, and what it was thrown as lies in its place. Both or neither: where nothing can be
-/// dropped it stays, and tries again in its next tick.
 fn end(host: &mut dyn ServerHost, eye: EntityRef) -> Option<()> {
     let level = eye.level(&*host)?;
     let [x, y, z] = eye.position(&*host)?;
@@ -199,7 +181,6 @@ fn end(host: &mut dyn ServerHost, eye: EntityRef) -> Option<()> {
     ended.ok()
 }
 
-/// `/kill` only says that it killed an entity of a mod, by a sound of dying where that is.
 pub fn vanilla_game_event(host: &mut dyn ServerHost, event: &VanillaGameEventEvent<'_>) {
     if event.event != "minecraft:entity_die" || event.cause.is_some() {
         return;

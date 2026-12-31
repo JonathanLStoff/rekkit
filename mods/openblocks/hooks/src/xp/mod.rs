@@ -1,5 +1,3 @@
-//! Group `xp` (OpenBlocks groups.md, Wave 1 row `xp`).
-
 pub mod filledbucket;
 pub mod tank;
 pub mod tank_item;

@@ -1,8 +1,3 @@
-//! Draws the hole an active sky block is. Its faces are drawn right after the sky, without any
-//! colour but with their depth: whatever the world draws behind them later is hidden, and what was
-//! there already, the sky, stays. The original marks the place in the stencil and draws the sky
-//! once more there; the fog-coloured cube it draws first is wholly covered by that.
-
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
@@ -11,14 +6,10 @@ use ox::decor::sky_draw::{Hull, Mark, VIEW};
 use super::sky::{SKY, shows_sky};
 
 const PIPELINE: &str = "openblocks:sky_hole";
-/// Its box for the view: one that comes into view would be drawn a picture too late.
 const REACH: f32 = 512.0;
 
-/// The active ones the last picture asked for, in this game window.
 static ACTIVE: Mutex<Vec<[i32; 3]>> = Mutex::new(Vec::new());
-/// Whether a state shows the sky, once for each picture: there may be thousands of blocks.
 static SHOWS: Mutex<Vec<(BlockState, bool)>> = Mutex::new(Vec::new());
-/// The outside of the blocks of an earlier picture, for as long as they stay the same.
 static HULL: Mutex<Option<(Mark, Hull)>> = Mutex::new(None);
 static HOLE: Mutex<Option<RenderPipelineRef>> = Mutex::new(None);
 
@@ -40,7 +31,6 @@ pub fn register_render_pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
     }
 }
 
-/// At the start and after each reload, which makes the old one useless.
 pub fn resources_loaded(host: &dyn ClientHost) {
     let assets = host.render_assets();
     let found = Identifier::parse(PIPELINE).map(|id| assets.render_pipeline(&id));

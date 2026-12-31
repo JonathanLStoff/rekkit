@@ -1,5 +1,3 @@
-//! `enchant::pranks`: part of group `enchant`.
-
 pub mod items;
 
 pub mod mobs;

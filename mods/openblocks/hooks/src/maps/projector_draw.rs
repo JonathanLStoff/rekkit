@@ -1,5 +1,3 @@
-//! The projector as a player sees it over its slab: the model, the map, and the cone of light.
-
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
@@ -16,7 +14,6 @@ use super::projector::{PROJECTOR, read};
 use crate::glider::render::light;
 
 const MODEL: &str = "openblocks:models/projector";
-/// The cone's pipelines, each with its picture: the plain one and the one with the grid.
 const CONES: [[&str; 2]; 2] = [
     [
         "openblocks:projector_cone",
@@ -27,14 +24,11 @@ const CONES: [[&str; 2]; 2] = [
         "openblocks:block/projector_cone_grid",
     ],
 ];
-/// The picture times the light, see-through where it is.
 const SHADER: &str = "openblocks:sprite";
 const WHITE: u32 = 0x00FF_FFFF;
 
-/// A cone of this picture.
 struct Cone {
     pos: [i32; 3],
-    /// Its map stands in it and is drawn over it.
     first: bool,
 }
 
@@ -59,13 +53,11 @@ pub fn register_render_pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
         event.pipelines.push(
             RenderPipeline::new(id, shader, blend, depth)
                 .textured(PipelineTexture::Sprite(sprite))
-                // A pack that breaks a picture must not stop the game.
                 .optional(),
         );
     }
 }
 
-/// At the start and after each reload, which makes the old ones useless.
 pub fn resources_loaded(host: &dyn ClientHost) {
     let assets = host.render_assets();
     *lock(&LOADED) = CONES.map(|[id, _]| {
@@ -144,7 +136,6 @@ impl BlockEntityPart for Drawn {
         _: &dyn ClientHost,
         event: &mut BlockEntityRenderBoundingBoxEvent<'_>,
     ) {
-        // Asked for one behind the player too, so its map is still there when they turn round.
         let map = see(read(&event.entity.nbt).map_id);
         let top = MAP + map.map_or(0.0, |map| map.planes.top());
         *event.bounds = [0.0, 0.0, 0.0, 1.0, top.max(1.5), 1.0];

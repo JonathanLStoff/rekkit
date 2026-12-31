@@ -1,5 +1,3 @@
-//! The epic eraser: what it wipes off an item in the grid, and what is left of it.
-
 use mod_api::*;
 use ox::imaginary::eraser::{Cell, wiped, worn};
 
@@ -8,8 +6,6 @@ use super::item::custom_data;
 pub const ERASER: &str = "openblocks:epic_eraser";
 const LORE: &str = "minecraft:lore";
 const CUSTOM_DATA: &str = "minecraft:custom_data";
-/// The history the flim flam enchantment hides under the item's name. The original keeps it beside the
-/// game's own lore.
 const SILLY_LORE: &str = "SillyLore";
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -64,9 +60,7 @@ impl Erasing {
             })
             .collect();
         let mut clean = (*stacks.get(wiped(&cells)?)?).clone();
-        // The original gives back the whole stack for the one it takes.
         clean.set_count(1).ok()?;
-        // Taken out of the changes, not marked as removed: the clean item stacks with new ones.
         let mut patch = clean.components()?.as_nbt().clone();
         patch.remove(&LORE.into());
         if silly(&clean) {

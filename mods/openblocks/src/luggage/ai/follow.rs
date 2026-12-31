@@ -1,39 +1,26 @@
-//! Following the owner, as the game's own task of the original's time does
-//! (`EntityAIFollowOwner(this, 0.7, 10, 2)`).
-
-/// The path speed, times the mob's own speed of 0.7.
 pub const SPEED: f64 = 0.7;
 const START_SQUARED: f64 = 10.0 * 10.0;
 const STOP_SQUARED: f64 = 2.0 * 2.0;
-/// From here on it jumps to the owner when it finds no way.
 const JUMP_SQUARED: f64 = 12.0 * 12.0;
-/// Ticks between two searches for a way.
 const AGAIN: i32 = 10;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Follow {
-    /// Ticks until it searches again; none while it does not follow.
     next: Option<i32>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
     Nothing,
-    /// Find a way to the owner.
     Search,
-    /// Drop the path: it is there, or it cannot go on.
     Stop,
 }
 
 impl Follow {
-    /// Whether it follows now. As long as it does, water is a way like any other: the original's
-    /// task switches `setAvoidsWater` off when it starts and back when it stops.
     pub fn follows(self) -> bool {
         self.next.is_some()
     }
 
-    /// One tick. `owner` is the squared distance to the owner, none without one; `idle` tells that
-    /// it has no path; tasks start only on a tick that `may_start`.
     pub fn tick(&mut self, owner: Option<f64>, idle: bool, may_start: bool) -> Step {
         match self.next {
             Some(_) if idle || owner.is_none_or(|far| far <= STOP_SQUARED) => {
@@ -56,19 +43,14 @@ impl Follow {
     }
 }
 
-/// Whether one that found no way jumps to its owner.
 pub fn jumps(owner: f64, tied: bool) -> bool {
     !tied && owner >= JUMP_SQUARED
 }
 
-/// Whether a way that was searched from `from` and is at its end at `at` led nowhere. The original's
-/// search gave none then; the game's own gives one that ends where it begins.
 pub fn led_nowhere(from: Option<[f64; 3]>, at: [f64; 3]) -> bool {
     from.is_some_and(|from| from.map(f64::floor) == at.map(f64::floor))
 }
 
-/// The places it may jump to, in the order it tries them: the rim of the 5 x 5 blocks around the
-/// owner, at the height of the owner's feet.
 pub fn places(owner: [f64; 3]) -> impl Iterator<Item = [i32; 3]> {
     let [x, y, z] = owner.map(|c| c.floor() as i32);
     (0..=4)

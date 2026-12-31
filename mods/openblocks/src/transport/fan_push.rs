@@ -1,35 +1,25 @@
-//! What a fan pushes, and how hard (`TileEntityFan#updateEntity`).
-
 use super::fan::Fan;
 
-/// How far an entity's direction may be from the axis, in radians.
 const HALF_APERTURE: f64 = 0.6;
-/// How far behind the block's middle the cone begins.
 const BEHIND: f64 = 1.1;
 
-/// The air a running fan moves.
 #[derive(Debug, Clone, Copy)]
 pub struct Wind {
     apex: [f64; 3],
-    /// Level, so without its y.
     axis: [f64; 2],
     range: f64,
-    /// The push at the apex, in blocks a tick.
     force: f64,
 }
 
 impl Wind {
-    /// None while the fan moves nothing.
     pub fn of(pos: [i32; 3], fan: Fan, force: f64, range: f64) -> Option<Self> {
         let force = force * f64::from(fan.speed());
-        // Asked this way round so that no NaN of the settings gets through.
         if !(force > 0.0 && range > 0.0 && force.is_finite() && range.is_finite()) {
             return None;
         }
         let [x, y, z] = pos.map(f64::from);
         let (sin, cos) = f64::from(fan.angle - 90.0).to_radians().sin_cos();
         let apex = [x + 0.5 - cos * BEHIND, y + 0.5, z + 0.5 - sin * BEHIND];
-        // The original leaves out the half block here, so the axis is a little askew.
         let base = [x + cos * range, z + sin * range];
         Some(Self {
             apex,
@@ -39,7 +29,6 @@ impl Wind {
         })
     }
 
-    /// What it adds to the x and z velocity of an entity at `at`; None when it does not reach it.
     pub fn push(&self, at: [f64; 3]) -> Option<[f64; 2]> {
         let [x, y, z] = std::array::from_fn(|i| at[i] - self.apex[i]);
         let away = (x * x + y * y + z * z).sqrt();
@@ -50,7 +39,6 @@ impl Wind {
     }
 }
 
-/// The box whose entities a fan looks at.
 pub fn reach(pos: [i32; 3], range: f64) -> ([f64; 3], [f64; 3]) {
     let [x, y, z] = pos.map(f64::from);
     (
@@ -73,7 +61,6 @@ mod tests {
 
     #[test]
     fn blows_back_at_who_placed_it() {
-        // Yaw 0 looks south and 90 west.
         let ahead = |angle: f32, x: f64, z: f64| wind(angle, 15).unwrap().push([x, 0.5, z]);
         let [x, z] = ahead(0.0, 0.5, -3.0).unwrap();
         assert!(close(x, 0.0) && z < 0.0);
@@ -86,7 +73,6 @@ mod tests {
     #[test]
     fn weakens_with_the_distance_from_its_apex() {
         let wind = wind(90.0, 15).unwrap();
-        // The apex is at x -0.6.
         let push = |x: f64| wind.push([x, 0.5, 0.5]).map(|[x, _]| x);
         assert!(close(push(4.4).unwrap(), 0.025));
         assert!(close(push(1.4).unwrap(), 0.04));
@@ -119,14 +105,13 @@ mod tests {
             assert!(wind.push(at(axis + side * 0.59)).is_some());
             assert!(wind.push(at(axis + side * 0.61)).is_none());
         }
-        // Up and down as well, though the push stays level.
         let [x, z] = wind.push([4.4, 3.0, 0.5]).unwrap();
         assert!(x > 0.0 && close(z, 0.0));
         assert_eq!(wind.push([4.4, 5.0, 0.5]), None);
     }
 
     #[test]
-    fn the_axis_is_as_askew_as_the_originals() {
+    fn the_axis_is_a_little_askew() {
         let wind = wind(90.0, 15).unwrap();
         assert!(close(wind.axis[0], 10.6) && close(wind.axis[1], -0.5));
     }

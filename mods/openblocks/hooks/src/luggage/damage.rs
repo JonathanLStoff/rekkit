@@ -1,6 +1,3 @@
-//! Nothing hurts a luggage (`EntityLuggage.isEntityInvulnerable`), the void included. Only `/kill`
-//! removes it, which the original's game did not have.
-
 use mod_api::EntityInvulnerabilityCheckEvent;
 
 use super::mob::KIND;

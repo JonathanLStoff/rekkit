@@ -1,26 +1,15 @@
-//! A map as the projector shows it (`HeightMapRenderer`): one flat picture for each height there
-//! is, one above the other. The pictures of a map lie side by side in one texture.
-
 use super::record::{Record, CELLS, SIDE};
 
-/// Blocks between a height and the next.
 pub const STEP: f32 = 1.0 / 64.0;
-/// No world is higher. What a damaged record says beyond it lies here.
 const HIGHEST: u16 = 2031;
-/// How far inside its picture a plane's edge is, in pixels: a rounding must not show the next one.
 const INSIDE: f32 = 0.01;
 
-/// A map ready to be drawn.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Hologram {
-    /// The heights that have a pixel, from the lowest up; each one's picture is at its index.
     pub heights: Vec<u16>,
-    /// Pictures in a row of the texture, and rows.
     pub grid: [usize; 2],
 }
 
-/// The planes of a record, and the pixels of their texture, four bytes each. `palette` has the
-/// game's map colours as `0xRRGGBB`.
 pub fn planes(record: &Record, palette: &[u32]) -> (Hologram, Vec<u8>) {
     let height = |height: u16| height.min(HIGHEST);
     let mut heights: Vec<u16> = Vec::new();
@@ -34,7 +23,6 @@ pub fn planes(record: &Record, palette: &[u32]) -> (Hologram, Vec<u8>) {
     let columns = (1..).find(|n| n * n >= heights.len()).unwrap_or(1);
     let rows = heights.len().div_ceil(columns);
     let mut pixels = vec![0; rows * columns * CELLS * 4];
-    // The layers one after the other: water hides the ground at its own height.
     for layer in &record.layers {
         let drawn = layer.heights.iter().zip(&layer.colours).enumerate();
         for (cell, (high, colour)) in drawn.filter(|(_, (_, colour))| **colour != 0) {
@@ -55,24 +43,20 @@ pub fn planes(record: &Record, palette: &[u32]) -> (Hologram, Vec<u8>) {
 }
 
 impl Hologram {
-    /// How wide and high the texture is.
     pub fn size(&self) -> [u32; 2] {
         self.grid.map(|pictures| (pictures * SIDE) as u32)
     }
 
-    /// How high a plane lies over the map's foot, in blocks.
     pub fn height(&self, plane: usize) -> f32 {
         self.heights
             .get(plane)
             .map_or(0.0, |h| f32::from(*h) * STEP)
     }
 
-    /// The highest one.
     pub fn top(&self) -> f32 {
         self.height(self.heights.len().saturating_sub(1))
     }
 
-    /// Where the texture has a plane's corners: at x and z 0 and 0, 0 and 1, 1 and 1, 1 and 0.
     pub fn corners(&self, plane: usize) -> [[f32; 2]; 4] {
         let [columns, rows] = self.grid.map(|n| n.max(1));
         let side = SIDE as f32;
@@ -87,7 +71,6 @@ impl Hologram {
     }
 }
 
-/// The corners of a plane on the ground, in the same order.
 pub const GROUND: [[f32; 2]; 4] = [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0]];
 
 #[cfg(test)]

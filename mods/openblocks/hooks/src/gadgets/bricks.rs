@@ -1,6 +1,3 @@
-//! The bricks inside each player. The number stays with the player until they die, as `Bricks` in
-//! the compound the original called `Bowels`.
-
 use mod_api::*;
 use ox::gadgets::bricks::{dropped, path, scared as left_after};
 
@@ -9,7 +6,6 @@ const BRICKS: &str = "Bricks";
 const SOUND: &str = "openblocks:best.feature.ever.fart";
 const ACHIEVEMENT: &str = "openblocks:dropped_brick";
 const STATISTIC: &str = "openblocks:dropped";
-/// The ticks in which nobody can pick a dropped brick up.
 const DELAY: u32 = 20;
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -41,8 +37,6 @@ pub fn set(host: &mut dyn ServerHost, player: PlayerRef, bricks: i32) {
 
 pub fn living_drops(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Option<()> {
     let player = host.player(event.player?)?;
-    // 1.7.10 asks for a player's drops only without this rule. The bricks are gone all the same:
-    // who comes back is a new player.
     if keeps_inventory(&*host) {
         return None;
     }
@@ -63,19 +57,16 @@ fn keeps_inventory(host: &dyn ServerHost) -> bool {
     matches!(rule, Ok(GameRuleValue::Bool(true)))
 }
 
-/// Where a brick starts from and how fast.
 fn way_out(host: &dyn Host, level: LevelRef, player: PlayerRef) -> Option<([f64; 3], [f64; 3])> {
     let feet = player.entity().position(host)?;
     let [yaw, _] = player.entity().rotation(host)?;
     let (way, speed) = path(yaw);
     let [x, y, z] = way;
     let behind = [feet[0] + x, feet[1] + y, feet[2] + z];
-    // The original moves it there and a wall stops it.
     let free = level.line_of_sight(host, feet, behind) == Some(true);
     Some((if free { behind } else { feet }, speed))
 }
 
-/// `onPlayerScared`: the player pressed the key.
 pub fn scared(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     let level = player.level(&*host)?;
     let feet = player.entity().position(&*host)?;

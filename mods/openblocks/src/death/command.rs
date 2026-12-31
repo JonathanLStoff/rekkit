@@ -1,29 +1,16 @@
-//! What `/ob_inventory` does with a saved inventory (`CommandInventory`).
-
-/// The part of a file that holds what the player carried himself; the others belong to other mods.
 pub const MAIN: &str = "main";
 
-/// The slots a player fills by picking things up: the hotbar and the bag.
 const BAG: usize = 36;
 
-/// The slots of a player.
 pub trait Bag {
     type Stack;
 
     fn is_free(&self, slot: usize) -> bool;
-    /// Whether exactly this stack lies in the slot.
     fn holds(&self, slot: usize, stack: &Self::Stack) -> bool;
-    /// Puts a stack into a slot and gives what was there. A slot that does not take it gives the
-    /// stack back.
     fn swap(&mut self, slot: usize, stack: Self::Stack)
         -> Result<Option<Self::Stack>, Self::Stack>;
 }
 
-/// Gives a player what was saved, each stack in its slot, and returns what has no room.
-///
-/// The original overwrote what the player carried by now, with empty slots too. Here that moves to
-/// a free slot. What lies there just as it was saved stays, so that a second time changes nothing,
-/// as in the original.
 pub fn restore<B: Bag>(saved: Vec<(usize, B::Stack)>, bag: &mut B) -> Vec<B::Stack> {
     let mut homeless = Vec::new();
     for (slot, stack) in saved {
@@ -40,7 +27,6 @@ pub fn restore<B: Bag>(saved: Vec<(usize, B::Stack)>, bag: &mut B) -> Vec<B::Sta
         let mut free = (0..BAG)
             .filter(|&slot| bag.is_free(slot))
             .collect::<Vec<_>>();
-        // The next one may take what this one refuses.
         free.reverse();
         loop {
             let Some(slot) = free.pop() else {
@@ -59,7 +45,6 @@ pub fn restore<B: Bag>(saved: Vec<(usize, B::Stack)>, bag: &mut B) -> Vec<B::Sta
     left
 }
 
-/// Which stacks of a saved inventory are asked for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Wanted {
     All,
@@ -67,17 +52,14 @@ pub enum Wanted {
 }
 
 impl Wanted {
-    /// None if it is not a number.
     pub fn parse(index: Option<&str>) -> Option<Self> {
         match index.map(str::parse::<i32>) {
             None => Some(Self::All),
-            // No slot has a negative number: it is an empty one.
             Some(Ok(slot)) => Some(Self::Slot(usize::try_from(slot).unwrap_or(usize::MAX))),
             Some(Err(_)) => None,
         }
     }
 
-    /// None if the slot asked for is empty.
     pub fn of<S>(self, saved: Vec<(usize, S)>) -> Option<Vec<S>> {
         let mut stacks = saved.into_iter();
         match self {
@@ -93,7 +75,6 @@ impl Wanted {
 mod tests {
     use super::*;
 
-    /// 41 slots: 36 to 39 take armour only, and 10 takes nothing.
     struct Player(Vec<Option<&'static str>>);
 
     impl Player {

@@ -1,33 +1,21 @@
-//! Where a grave goes (`PlayerDeathHandler.findLocation`).
-
 pub type Cell = [i32; 3];
 
-/// The widest half of the cube that is searched: more would freeze the game.
 const MOST: i32 = 32;
 
-/// What the world says about a cell.
 pub trait Ground {
-    /// Loaded, the dead player may build there, and it is air or gives way to a block.
     fn is_free(&self, cell: Cell) -> bool;
-    /// Loaded, the dead player may build there, and what is there can be broken and keeps nothing.
     fn can_be_broken(&self, cell: Cell) -> bool;
 }
 
-/// The settings `graves.*` that say where to look.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Area {
-    /// The side of the cube around the place of death.
     pub range: i32,
-    /// Whether a block may go for a grave that finds no free cell.
     pub destructive: bool,
     pub lowest: i32,
     pub highest: i32,
 }
 
 impl Area {
-    /// Within a level whose blocks begin at `bottom` and that is `height` high: the settings hold
-    /// for every dimension, and the End begins far above the lowest grave of the overworld. The
-    /// lowest cell of the level stays free for the dirt under the grave.
     pub fn within(self, bottom: i32, height: i32) -> Self {
         Self {
             lowest: self.lowest.max(bottom + 1),
@@ -37,8 +25,6 @@ impl Area {
     }
 }
 
-/// The cells of the cube from its middle, the nearest first; of two as near, the one farther along
-/// one axis.
 fn order(half: i32) -> Vec<Cell> {
     let mut cells = Vec::new();
     for x in -half..=half {
@@ -53,7 +39,6 @@ fn order(half: i32) -> Vec<Cell> {
     cells
 }
 
-/// The cell for the grave of one who died in `death`.
 pub fn find(death: Cell, area: Area, ground: &impl Ground) -> Option<Cell> {
     let [x, y, z] = death;
     let y = y.max(area.lowest).min(area.highest);
@@ -103,7 +88,6 @@ mod tests {
         assert_eq!(cells[0], [0; 3]);
         let steps = |cell: &Cell| cell.iter().map(|v| v.abs()).sum::<i32>();
         assert!(cells[1..7].iter().all(|cell| steps(cell) == 1));
-        // Two away along one axis before one away along two.
         assert!(cells[7..13].iter().all(|c| c.iter().any(|v| v.abs() == 2)));
         assert!(cells[13..25].iter().all(|c| c.iter().all(|v| v.abs() < 2)));
         assert_eq!(cells[1330].map(i32::abs), [5; 3]);

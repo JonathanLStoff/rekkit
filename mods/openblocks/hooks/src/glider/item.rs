@@ -1,5 +1,3 @@
-//! The hang glider's item in a hand. A click is never used up.
-
 use mod_api::*;
 use ox::glider::item::{Click, ITEM, click};
 
@@ -26,7 +24,6 @@ impl ItemPart for HangGlider {
                 }
             }
         }
-        // The original's click moves no hand.
         Some(InteractionResult::Consume)
     }
 }

@@ -1,5 +1,3 @@
-//! The chicken, the cow, the zombie pigman and the pig give the player something.
-
 use mod_api::*;
 use ox::decor::trophy_behaviour_drop::{DELAY, gift};
 use ox::decor::trophy_kinds::Trophy;

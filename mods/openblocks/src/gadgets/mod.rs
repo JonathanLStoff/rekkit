@@ -1,5 +1,3 @@
-//! Group `gadgets` (OpenBlocks groups.md, Wave 1 row `gadgets`).
-
 pub mod brick_key;
 pub mod bricks;
 pub mod cursor;

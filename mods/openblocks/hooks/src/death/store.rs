@@ -1,6 +1,3 @@
-//! Copies of inventories in files of the world (`PlayerInventoryStore`): what a player had when he
-//! died, what went into his grave, and what `/ob_inventory store` asks for.
-
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -16,17 +13,11 @@ const SLOT: &str = "Slot";
 const SIZE: &str = "size";
 const TYPE: &str = "Type";
 
-/// The slots of a player: 36 he carries, four of armour and the off hand, which the original did
-/// not know.
 const PLAYER_SLOTS: u32 = 41;
-/// How many names are tried for a file before it is given up.
 const TRIES: u32 = 1000;
-/// Files read in one go.
 const PAGE: u32 = 1024;
-/// What the game may set aside for a file that is read, in bytes.
 const QUOTA: u64 = 256 << 20;
 
-/// The ids of the files there are, for the completion of the command: that cannot look for itself.
 static IDS: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
 fn ids() -> MutexGuard<'static, Vec<String>> {
@@ -45,7 +36,6 @@ pub fn server_stopped() {
     ids().clear();
 }
 
-/// The ids that begin with `prefix`, or with it as the start of a file name.
 pub fn matching(prefix: &str) -> Vec<String> {
     let start = prefix.strip_prefix("inventory-").unwrap_or(prefix);
     let ids = ids();
@@ -53,25 +43,19 @@ pub fn matching(prefix: &str) -> Vec<String> {
     fits.cloned().collect()
 }
 
-/// What goes into a file.
 pub struct Dump<'a> {
     pub kind: Kind,
     pub player: &'a str,
     pub uuid: u128,
-    /// How many slots the inventory has.
     pub size: usize,
     pub stacks: Vec<(usize, &'a ItemStack)>,
-    /// What else the file tells.
     pub extras: Vec<(&'static str, Tag)>,
 }
 
-/// A list of numbers with names, as the original saves a place.
 pub fn place<T>(at: [T; 3], tag: impl Fn(T) -> Tag) -> Tag {
     Tag::compound(["X", "Y", "Z"].into_iter().zip(at.map(tag)))
 }
 
-/// Saves it and gives the id and the path of the file. An error is only a text for the log: nothing
-/// but the copy is lost.
 pub fn write(host: &dyn ServerHost, dump: &Dump) -> Result<(Id, String), String> {
     let now = SystemTime::now().duration_since(UNIX_EPOCH);
     let millis = now.map_or(0, |since| since.as_millis() as i64);
@@ -94,7 +78,6 @@ fn root(host: &dyn ServerHost, dump: &Dump, millis: i64) -> Result<Tag, String> 
         let Some(mut item) = stack.to_nbt(host) else {
             return Err(format!("the stack in slot {slot} cannot be written"));
         };
-        // As in the original, one byte.
         item.insert(SLOT.into(), Tag::Byte(*slot as u8 as i8));
         items.push(Tag::Compound(item));
     }
@@ -115,7 +98,6 @@ fn root(host: &dyn ServerHost, dump: &Dump, millis: i64) -> Result<Tag, String> 
     Ok(Tag::compound(known.into_iter().chain(extras)))
 }
 
-/// As a file: the root of one has a name, an empty one.
 fn packed(root: &Tag) -> Result<Vec<u8>, String> {
     let mut bytes = root.to_network_bytes().map_err(|error| error.to_string())?;
     bytes.splice(1..1, [0, 0]);
@@ -133,7 +115,6 @@ fn unpacked(file: &[u8]) -> Option<Compound> {
     }
 }
 
-/// Under the first free name.
 fn save(
     files: &dyn ConfigFiles,
     player: &str,
@@ -156,7 +137,6 @@ fn save(
     Err("there are too many files of this second".into())
 }
 
-/// Every file of the store and when it was written.
 fn files(files: &dyn ConfigFiles) -> Vec<(u64, Id)> {
     let mut found = Vec::new();
     let mut after: Option<String> = None;
@@ -174,7 +154,6 @@ fn files(files: &dyn ConfigFiles) -> Vec<(u64, Id)> {
     found
 }
 
-/// Without this the mod's room would fill, and then no file of the maps could be written either.
 fn tidy(folder: &dyn ConfigFiles) {
     if ids().len() <= ox::death::store::KEPT {
         return;
@@ -188,19 +167,14 @@ fn tidy(folder: &dyn ConfigFiles) {
     }
 }
 
-/// Stacks and the slots they were in.
 pub type Stacks = Vec<(usize, ItemStack)>;
 
-/// What a file holds.
 pub struct Saved {
-    /// None if the file does not tell.
     pub main: Option<Stacks>,
     pub others: Vec<(String, Stacks)>,
-    /// Whether the slots are those of a player: a grave has its stacks one after the other.
     pub is_of_player: bool,
 }
 
-/// None if there is no such file, or it is damaged.
 pub fn read(host: &dyn ServerHost, id: &Id) -> Option<Saved> {
     let path = ConfigPath::new(&id.file()).ok()?;
     let bytes = host.world_data_files().read(&path);
@@ -256,7 +230,6 @@ fn stacks(host: &dyn ServerHost, inventory: &Compound) -> Stacks {
     items.iter().filter_map(stack).collect()
 }
 
-/// What `player` carries and wears, slot by slot.
 pub fn store_player(
     host: &dyn ServerHost,
     player: PlayerRef,
@@ -284,7 +257,6 @@ pub fn store_player(
     write(host, &dump)
 }
 
-/// `PlayerInventoryStore.onPlayerDeath`: a copy of everything, whatever then becomes of it.
 pub fn living_death(host: &dyn ServerHost, event: &LivingDeathEvent<'_>) -> Option<()> {
     if event.kind != "minecraft:player"
         || event.cancelled
@@ -308,7 +280,6 @@ pub fn living_death(host: &dyn ServerHost, event: &LivingDeathEvent<'_>) -> Opti
     None
 }
 
-/// The stacks of the part of a file called `part`.
 pub fn part_of(saved: Saved, part: &str) -> Option<Stacks> {
     if part == command::MAIN {
         return saved.main;
@@ -334,7 +305,6 @@ mod tests {
         assert_eq!(unpacked(&gzip::pack(&[10, 0, 9, 1])), None);
     }
 
-    /// A folder on a disk that takes `room` more files.
     struct Folder {
         names: Mutex<Vec<String>>,
         room: usize,
@@ -364,7 +334,6 @@ mod tests {
         }
 
         fn stat(&self, path: &ConfigPath) -> Result<Option<ConfigStat>, ConfigFileError> {
-            // Its own type cannot be made here; an error stands for what is there.
             let names = self.names.lock().unwrap();
             match names.iter().any(|name| name == path.as_str()) {
                 true => Err(ConfigFileError::NotAFolder),

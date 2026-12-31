@@ -1,10 +1,5 @@
-//! How a golden egg looks (`TileEntityGoldenEggRenderer`, `ModelEgg`): it turns, rises, and in the
-//! air has a ghost around it and a star of beams.
-
 use super::golden_egg_stages::Stage;
 
-/// Its boxes: corner, size and place on the texture of 128 by 64, in pixels. Its tip is at 0; the
-/// model hangs from the top of the block.
 pub const BOXES: [([f32; 3], [f32; 3], [f32; 2]); 6] = [
     ([-2.0, 0.0, -2.0], [4.0, 1.0, 4.0], [0.0, 0.0]),
     ([-3.0, 1.0, -3.0], [6.0, 15.0, 6.0], [0.0, 5.0]),
@@ -15,13 +10,11 @@ pub const BOXES: [([f32; 3], [f32; 3], [f32; 2]); 6] = [
 ];
 pub const TEXTURE: [f32; 2] = [128.0, 64.0];
 
-/// The blocks it rises.
 const HEIGHT: f32 = 5.0;
 const SEED: i64 = 432;
 const BEAMS: f32 = 60.0;
 const OPACITY: f32 = 192.0;
 
-/// What a client keeps of one egg.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Motion {
     turned: f32,
@@ -38,35 +31,29 @@ impl Motion {
         self.risen += self.rising;
     }
 
-    /// The degrees it has turned.
     pub fn turned(&self, partial: f32) -> f32 {
         self.turned + self.turning * partial
     }
 
-    /// The part of its way up.
     pub fn risen(&self, partial: f32) -> f32 {
         self.risen + self.rising * partial
     }
 }
 
-/// The blocks an egg that far up is above its place.
 pub fn lifted(risen: f32) -> f32 {
     risen * HEIGHT
 }
 
-/// The ghost: how far it is moved up, its size, and its strength.
 pub fn ghost(risen: f32) -> (f32, f32, f32) {
     let strength = 0.2 + 0.8 * risen;
     (0.1 * risen, 1.5 * strength, strength.clamp(0.0, 1.0))
 }
 
-/// A point of the model, turned with it.
 pub fn spun([x, y, z]: [f32; 3], degrees: f32) -> [f32; 3] {
     let (sin, cos) = (degrees % 360.0).to_radians().sin_cos();
     [x * cos + z * sin, y, z * cos - x * sin]
 }
 
-/// Where a point of the upside-down model is in the world.
 pub fn placed([x, y, z]: [f32; 3], pos: [i32; 3], risen: f32) -> [f64; 3] {
     let [left, bottom, back] = pos.map(f64::from);
     [
@@ -76,7 +63,6 @@ pub fn placed([x, y, z]: [f32; 3], pos: [i32; 3], risen: f32) -> [f64; 3] {
     ]
 }
 
-/// Java's own random numbers: the star is the same one each time.
 struct Random(i64);
 
 impl Random {
@@ -95,7 +81,6 @@ impl Random {
 }
 
 type Point = [f32; 3];
-/// The columns of a turn.
 type Turn = [Point; 3];
 
 const STILL: Turn = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
@@ -104,7 +89,6 @@ fn turn(by: &Turn, [x, y, z]: Point) -> Point {
     std::array::from_fn(|i| by[0][i] * x + by[1][i] * y + by[2][i] * z)
 }
 
-/// `glRotatef`: what is drawn next turns first about `axis`, then as `by`.
 fn rotate(by: &Turn, degrees: f32, axis: Point) -> Turn {
     let length = axis.iter().map(|c| c * c).sum::<f32>().sqrt();
     let [x, y, z] = axis.map(|c| c / length);
@@ -118,8 +102,6 @@ fn rotate(by: &Turn, degrees: f32, axis: Point) -> Turn {
     .map(|column| turn(by, column))
 }
 
-/// The star around the egg's middle, in the model's upside-down space: triangles whose first
-/// corner is the middle, front sides against the clock.
 pub fn star(turned: f32, risen: f32) -> Vec<[Point; 3]> {
     let end = burst(risen);
     let count = ((risen + risen * risen) / 2.0 * BEAMS).clamp(0.0, BEAMS * 2.0);
@@ -147,17 +129,14 @@ pub fn star(turned: f32, risen: f32) -> Vec<[Point; 3]> {
     triangles
 }
 
-/// From 0 to 1 over the last fifth of its way up.
 fn burst(risen: f32) -> f32 {
     ((risen - 0.8) / 0.2).max(0.0)
 }
 
-/// The strength of a beam at its root, 0 to 1.
 pub fn beam_strength(risen: f32) -> f32 {
     (OPACITY * (1.0 - burst(risen)) / 255.0).clamp(0.0, 1.0)
 }
 
-/// Whether the front of a face with these corners is seen from `eye`.
 pub fn faces([a, b, c]: [[f64; 3]; 3], eye: [f64; 3]) -> bool {
     let minus = |p: [f64; 3], q: [f64; 3]| -> [f64; 3] { std::array::from_fn(|i| p[i] - q[i]) };
     let (u, v, to) = (minus(b, a), minus(c, a), minus(eye, a));
@@ -183,7 +162,6 @@ mod tests {
         for _ in 0..10 {
             motion.tick(Stage::Falling);
         }
-        // The speed changes slowly: it has not come all the way down when it bursts.
         assert!(motion.risen(0.0) > 0.3 && motion.risen(0.0) < 0.7);
     }
 
@@ -199,8 +177,7 @@ mod tests {
     }
 
     #[test]
-    fn the_numbers_are_javas() {
-        // new Random(432).nextFloat() is below 1 and the same each time; Random(0)'s is known.
+    fn a_seed_always_gives_the_same_first_number() {
         assert!((Random::new(0).float() - 0.730_967_76).abs() < 1e-6);
         assert!((Random::new(42).float() - 0.727_563_7).abs() < 1e-6);
     }
@@ -224,7 +201,6 @@ mod tests {
         let turned = turn(&rotate(&STILL, 90.0, [0.0, 0.0, 1.0]), [1.0, 0.0, 0.0]);
         assert!(turned[0].abs() < 1e-6 && (turned[1] - 1.0).abs() < 1e-6);
         let first = rotate(&STILL, 90.0, [0.0, 0.0, 1.0]);
-        // The later turn is done first, as the original's calls are.
         let both = turn(&rotate(&first, 90.0, [1.0, 0.0, 0.0]), [0.0, 1.0, 0.0]);
         assert!((both[2] - 1.0).abs() < 1e-6);
     }

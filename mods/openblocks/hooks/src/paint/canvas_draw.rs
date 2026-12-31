@@ -1,7 +1,3 @@
-//! A canvas drawn as part of the terrain: its block model shows the covered block's sprites, tinted
-//! side by side, and the layers are added to the mesh of the section they lie in. Nothing of it is
-//! made again before the canvas changes.
-
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, OnceLock, PoisonError, RwLock};
 
@@ -15,10 +11,8 @@ use rekkit_hooks::game::face;
 
 type Pos = [i32; 3];
 
-/// A section's width.
 const WIDTH: i32 = 16;
 
-/// The blocks a mesh asks about.
 #[derive(Clone, Copy)]
 struct Keys {
     canvas: BlockKey,
@@ -42,7 +36,6 @@ impl Keys {
         block == self.canvas || block == self.glass_canvas
     }
 
-    /// Whether the canvas `block` shows its side to `neighbour`.
     fn shows(self, block: BlockKey, neighbour: BlockKey) -> bool {
         let name = if neighbour == self.glass {
             "minecraft:glass"
@@ -55,9 +48,7 @@ impl Keys {
     }
 }
 
-/// What this client draws of a canvas.
 struct Look {
-    /// By side: the number of its sprite in [`SPRITES`] and its tint.
     sides: [(u32, u32); 6],
     layers: [Layers; 6],
 }
@@ -73,29 +64,24 @@ impl Look {
     }
 }
 
-/// The number of a sprite in [`SPRITES`].
 fn number(sprite: &str) -> u32 {
     SPRITES.iter().position(|one| *one == sprite).unwrap_or(0) as u32
 }
 
 type Section = HashMap<Pos, Arc<Look>>;
 
-/// The canvases of the client's world by the section they are in. The mesher can ask the world for
-/// a block's data, but that searches a list of all of them.
 static LOOKS: LazyLock<RwLock<HashMap<Pos, Arc<Section>>>> = LazyLock::new(RwLock::default);
 
 fn section_of(pos: Pos) -> Pos {
     pos.map(|v| v.div_euclid(WIDTH))
 }
 
-/// The server sent what is on a canvas.
 pub fn received(pos: Pos, canvas: &Canvas) {
     let mut looks = LOOKS.write().unwrap_or_else(PoisonError::into_inner);
     let section = looks.entry(section_of(pos)).or_default();
     Arc::make_mut(section).insert(pos, Arc::new(Look::of(canvas)));
 }
 
-/// The chunk of the canvas went out of view.
 pub fn forget(pos: Pos) {
     let mut looks = LOOKS.write().unwrap_or_else(PoisonError::into_inner);
     let key = section_of(pos);
@@ -142,7 +128,6 @@ fn blocks() -> Vec<String> {
     vec![canvas::CANVAS.into(), canvas::GLASS.into()]
 }
 
-/// The model tints each side by the side's own number.
 pub fn register_block_tint_sources(event: &mut RegisterBlockTintSourcesEvent<'_>) {
     let layers = Side::ALL
         .map(|side| TintLayer::Source(Arc::new(Tint(side))))
@@ -175,7 +160,6 @@ pub fn register_face_sprite_pickers(event: &mut RegisterFaceSpritePickersEvent<'
     event.pickers.register(Arc::new(Covered), blocks(), sprites);
 }
 
-/// Shows the covered block's own sides.
 struct Covered;
 
 impl FaceSpritePicker for Covered {
@@ -201,12 +185,9 @@ pub fn add_section_geometry(event: &mut AddSectionGeometryEvent<'_>) {
     event.renderers.register(Arc::new(Painted));
 }
 
-/// The layers of the canvases.
 struct Painted;
 
 impl SectionGeometry for Painted {
-    /// A quad has to stay in its section, and a layer lies a little before its side: at the edge of
-    /// a section the next one draws it.
     fn add(&self, origin: Pos, context: &mut dyn SectionGeometryContext) {
         let Some(keys) = KEYS.get() else {
             return;
@@ -240,7 +221,6 @@ fn add(keys: Keys, own: Pos, pos: Pos, look: &Look, context: &mut dyn SectionGeo
         if section_of(drawn_by) != own {
             continue;
         }
-        // One that is gone is still known until its place is out of view.
         let block = level.block_state(pos).block();
         if !keys.is_canvas(block) || !keys.shows(block, level.block_state(before).block()) {
             continue;

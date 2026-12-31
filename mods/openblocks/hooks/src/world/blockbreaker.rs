@@ -1,6 +1,3 @@
-//! The block breaker in the world: it breaks the block before it as a player with a diamond
-//! pickaxe, and puts what falls into the inventory behind it.
-
 use mod_api::*;
 use ox::world::blockbreaker::{LIT, can_break, count_down, pitch};
 use ox::world::six_ways::beside;
@@ -10,7 +7,6 @@ use super::acts::{self, Act};
 
 const BREAKER: &str = "openblocks:blockbreaker";
 const ACTIVE: &str = "active";
-/// Saved, where the original forgets it: the glow goes on after a reload.
 const TIMER: &str = "redstoneAnimTimer";
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -23,7 +19,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     }
 }
 
-/// Its one slot refuses everything in the original, so here it has none.
 struct Breaker;
 
 #[mod_api::horizon_part]
@@ -71,7 +66,6 @@ impl BlockEntityPart for Breaker {
     }
 }
 
-/// Seen by the clients alone: a neighbour told of it would tell the breaker back.
 fn glow(game: &mut Game, pos: [i32; 3], active: bool) -> Option<()> {
     let state = game.level.block_state(&*game.host, pos)?;
     let states = game.host.block_states();
@@ -98,7 +92,6 @@ pub fn act(game: &mut Game, pos: [i32; 3]) -> Option<()> {
         .with_random(game.host, |random| random.next_float())
         .unwrap_or(0.5);
     let middle = pos.map(|at| f64::from(at) + 0.5);
-    // Also when there is nothing to break.
     game.play_sound(
         "minecraft:block.piston.contract",
         middle,
@@ -123,13 +116,10 @@ pub fn act(game: &mut Game, pos: [i32; 3]) -> Option<()> {
     let eye = target.map(|at| f64::from(at) + 0.5);
     let action = PlayerAction::BreakBlock { pos: target };
     acts::as_player(game, action, pickaxe, eye, [0.0, 0.0])?;
-    // The game leaves a liquid where it broke one; the original clears its cell.
     let liquid = ["minecraft:water", "minecraft:lava"].contains(&block.as_str());
     if liquid && level.block_state(&*game.host, target) == Some(state) {
         game.set_block(target, "minecraft:air");
     }
-    // The side is the one the original names, the inventory's far one: a furnace over a breaker
-    // takes ore, not fuel.
     let behind = beside(pos, facing.opposite(), 1);
     let items = level.capability(game.host, &ITEMS, behind, Some(face(facing.opposite())))?;
     for drop in items_in(game, target) {
@@ -165,7 +155,6 @@ pub fn act(game: &mut Game, pos: [i32; 3]) -> Option<()> {
     None
 }
 
-/// The items that touch the cell (`DropCapture`): what a broken chest held is among them.
 fn items_in(game: &Game, pos: [i32; 3]) -> Vec<EntityRef> {
     let (low, high) = (pos.map(f64::from), pos.map(|at| f64::from(at) + 1.0));
     let found = game.level.entities_in(&*game.host, low, high);

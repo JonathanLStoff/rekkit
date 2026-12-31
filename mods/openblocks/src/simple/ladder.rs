@@ -1,15 +1,9 @@
-//! The jaded ladder (`BlockLadder`, a 1.7.10 trapdoor): where it goes and what holds it.
-
-/// The state a ladder takes when it is placed; it starts closed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Placed {
-    /// The side of its cell the open panel stands on: the side of the block that holds it.
     pub facing: &'static str,
     pub half: &'static str,
 }
 
-/// A ladder placed by a click on `face` of a block, `height` (0 to 1) up that face. A trapdoor
-/// of 1.7.10 hangs from the block behind it, so the top and the bottom of a block take none.
 pub fn placed(face: &str, height: f64) -> Option<Placed> {
     let facing = match face {
         "north" => "south",
@@ -22,8 +16,6 @@ pub fn placed(face: &str, height: f64) -> Option<Placed> {
     Some(Placed { facing, half })
 }
 
-/// Whether a neighbour that changed on `side` of a ladder takes it down: only the block it hangs
-/// from can, and only once that block holds nothing any more.
 pub fn falls(facing: Option<&str>, side: &str, holds: bool) -> bool {
     facing == Some(side) && !holds
 }

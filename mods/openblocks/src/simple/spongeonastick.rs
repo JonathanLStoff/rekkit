@@ -1,20 +1,13 @@
-//! The sponge on a stick (`ItemSpongeOnAStick`): what soaking does to it.
-
 use super::sponge::{soak_until, Liquid};
 
-/// How long lava burns who holds the stick, in ticks.
 pub const BURNS: i32 = 6 * 20;
 
-/// The stick after a use.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Used {
-    /// None when the stick is gone.
     pub damage: Option<i32>,
     pub burnt: bool,
 }
 
-/// Uses a stick with `damage` of `limit` on the cube around `centre`; `take` as in `sponge::soak`.
-/// One damage a cell. In its last use a stick may take more cells than it has uses left.
 pub fn soak(
     centre: [i32; 3],
     range: i32,
@@ -37,8 +30,6 @@ pub fn soak(
     Used { damage, burnt }
 }
 
-/// The cell a use in the air is centred on: the original cuts the fraction off, so west and north
-/// of the world's middle it is the cell beside the player's.
 pub fn cell(feet: [f64; 3]) -> [i32; 3] {
     feet.map(|at| at as i32)
 }

@@ -1,9 +1,5 @@
-//! The book over the auto enchanting table (`handleBookRotation`,
-//! `TileEntityAutoEnchantmentTableRenderer`, `ModelBook`).
-
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
-/// How the book lies and moves; the names are those of what it shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Book {
     ticks: i32,
@@ -24,8 +20,6 @@ fn wrap(turn: f32) -> f32 {
 }
 
 impl Book {
-    /// A tick. `reader` is how far east and south of the table's middle the nearest player in
-    /// reach stands; `roll(n)` gives a chance number below `n`.
     pub fn tick(&mut self, reader: Option<[f64; 2]>, mut roll: impl FnMut(i32) -> i32) {
         self.last_open = self.open;
         self.last_turn = self.turn;
@@ -50,7 +44,6 @@ impl Book {
         self.page += self.page_speed;
     }
 
-    /// How it is seen `partial` of a tick after its last one.
     pub fn seen(&self, partial: f32) -> Pose {
         let between = |last: f32, now: f32| last + (now - last) * partial;
         let time = self.ticks as f32 + partial;
@@ -68,28 +61,21 @@ impl Book {
     }
 }
 
-/// How many pages on or back the book leafs: never none.
 fn other_page(roll: &mut impl FnMut(i32) -> i32) -> i32 {
-    // The original rolls until it is another one. A chance that never gives one ends here.
     (0..64)
         .map(|_| roll(4) - roll(4))
         .find(|by| *by != 0)
         .unwrap_or(1)
 }
 
-/// What the book looks like at a moment.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Pose {
-    /// Of its middle over the block's foot, in blocks.
     height: f32,
     turn: f32,
-    /// How far each half is open, as an angle.
     spread: f32,
     flips: [f32; 2],
 }
 
-/// A part of the model: its box and where that is on the texture, in pixels, and how it is
-/// placed: moved by `pivot` after it turned about its own upright axis.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Part {
     pub at: [f32; 3],
@@ -99,11 +85,9 @@ pub struct Part {
     turn: f32,
 }
 
-/// The original's covers and leaves have no thickness; the game's own book has this.
 const THIN: f32 = 0.005;
 
 impl Pose {
-    /// The covers, the back, the pages and the two leaves that flip.
     pub fn parts(&self) -> [Part; 7] {
         let open = self.spread;
         let inside = [open.sin(), 0.0, 0.0];
@@ -151,11 +135,9 @@ impl Pose {
         ]
     }
 
-    /// Where a point of a part, in blocks, is in the table's block.
     pub fn place(&self, part: &Part, point: [f32; 3]) -> [f32; 3] {
         let turned = about_y(point, part.turn);
         let [x, y, z] = std::array::from_fn(|i| turned[i] + part.pivot[i] / 16.0);
-        // Laid back until it nearly lies.
         let (sin, cos) = 80_f32.to_radians().sin_cos();
         let laid = [x * cos - y * sin, x * sin + y * cos, z];
         let [x, y, z] = about_y(laid, -self.turn);
@@ -172,7 +154,6 @@ fn about_y([x, y, z]: [f32; 3], turn: f32) -> [f32; 3] {
 mod tests {
     use super::*;
 
-    /// Chance numbers that go round.
     fn rolls() -> impl FnMut(i32) -> i32 {
         let mut last = 0;
         move |n| {
@@ -207,7 +188,6 @@ mod tests {
     fn it_turns_to_its_reader() {
         for reader in [[2.0, 0.0], [0.0, 2.0], [-2.0, 0.1], [0.0, -2.0]] {
             let pose = after(40, Some(reader)).seen(1.0);
-            // The foot of its pages points at the reader: they read it the right way up.
             let back = pose.parts()[2];
             let [top, foot] = [0.3, -0.3].map(|y| pose.place(&back, [0.0, y, 0.0]));
             let towards = [foot[0] - top[0], foot[2] - top[2]].map(f64::from);

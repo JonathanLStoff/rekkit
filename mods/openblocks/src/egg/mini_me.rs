@@ -1,11 +1,6 @@
-//! The mini me (`EntityMiniMe`): whose it is, and its rest after it has carried them.
-
-/// Whose it is when nobody placed its egg (`TileEntityGoldenEgg.MR_GLITCH`).
 pub const NOBODYS: u128 = 0xd4d1_19aa_d410_488a_8734_0053_577d_4a1a;
-/// The ticks it rests once its rider has got off.
 pub const REST: i32 = 1200;
 
-/// A player, as the originals save one: the name may be missing.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Profile {
     pub id: u128,
@@ -26,7 +21,6 @@ impl Profile {
     }
 }
 
-/// A UUID as text.
 pub fn written(id: u128) -> String {
     let hex = format!("{id:032x}");
     let parts = [
@@ -39,19 +33,16 @@ pub fn written(id: u128) -> String {
     parts.join("-")
 }
 
-/// The UUID a text is, if it is one.
 pub fn parsed(text: &str) -> Option<u128> {
     let lengths = text.split('-').map(str::len);
     if !lengths.eq([8, 4, 4, 4, 12]) || !text.is_ascii() {
         return None;
     }
     let hex: String = text.split('-').collect();
-    // `from_str_radix` would take a sign.
     let is_hex = hex.bytes().all(|digit| digit.is_ascii_hexdigit());
     is_hex.then(|| u128::from_str_radix(&hex, 16).ok())?
 }
 
-/// One tick of its rest: what is left of it, and whether it is ridden now.
 pub fn rest(left: i32, was_ridden: bool, is_ridden: bool) -> i32 {
     if was_ridden && !is_ridden {
         REST

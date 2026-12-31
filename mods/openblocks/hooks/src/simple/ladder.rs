@@ -1,5 +1,3 @@
-//! The jaded ladder in the world. Its template, a trapdoor, opens it by hand and by redstone.
-
 use std::sync::OnceLock;
 
 use mod_api::*;
@@ -15,8 +13,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     r.block_part(ladder, Ladder { air });
 }
 
-/// Every open state of the ladder: only an open one is climbed. `is_ladder` is asked where no game
-/// is at hand to read a state's properties, so they are looked up before it, once.
 static OPEN: OnceLock<Vec<BlockState>> = OnceLock::new();
 
 pub fn player_tick_pre(host: &HostSide) {
@@ -64,8 +60,6 @@ impl BlockPart for Ladder {
     ) -> Option<Option<BlockState>> {
         let context = &event.context;
         let clicked = context.face;
-        // A click into grass hangs it on what stands behind the grass; one on a single layer of
-        // snow counts as a click on its top.
         let BlockPos { x, y, z } = context.pos;
         let flat = context.replace_clicked && is_flat_snow(level, [x, y, z]);
         let state = placed(name(clicked), context.hit[1].rem_euclid(1.0))
@@ -102,7 +96,6 @@ impl BlockPart for Ladder {
     ) -> Option<BlockState> {
         let side = event.direction;
         let facing = level.state_property(event.state, "facing");
-        // Asked first, for it is free: this runs for every neighbour of every change.
         if !falls(facing, name(side), false) {
             return None;
         }

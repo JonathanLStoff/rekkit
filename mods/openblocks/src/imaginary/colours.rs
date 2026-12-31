@@ -1,7 +1,3 @@
-//! The sixteen colours crayons and their glasses are made in (`ColorUtils.ColorMeta`). A crayon's
-//! colour is any `0xRRGGBB`: mixing makes others.
-
-/// Name of the dye and colour, in the original's order.
 pub const COLOURS: [(&str, i32); 16] = [
     ("black", 1_973_019),
     ("red", 11_743_532),
@@ -21,7 +17,6 @@ pub const COLOURS: [(&str, i32); 16] = [
     ("white", 15_790_320),
 ];
 
-/// The three channels, red first.
 pub fn channels(colour: i32) -> [i32; 3] {
     [16, 8, 0].map(|shift| colour >> shift & 0xFF)
 }
@@ -30,7 +25,6 @@ pub fn from_channels([red, green, blue]: [i32; 3]) -> i32 {
     red << 16 | green << 8 | blue
 }
 
-/// `openblocks.misc.color`: `%06X`.
 pub fn hex(colour: i32) -> String {
     format!("{colour:06X}")
 }

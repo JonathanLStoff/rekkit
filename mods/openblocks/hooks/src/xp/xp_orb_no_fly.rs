@@ -1,5 +1,3 @@
-//! The experience orb that does not fly to players, as an entity of the mod's own.
-
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, PoisonError};
 
@@ -11,10 +9,8 @@ use super::xp_orb_look;
 
 const PATH: &str = "xp_orb_no_fly";
 const KIND: &str = "openblocks:xp_orb_no_fly";
-/// The original's 64 blocks.
 const TRACKING_CHUNKS: i32 = 4;
 
-/// An orb as the engine keeps it.
 #[derive(Clone, Copy, Debug, PartialEq, Wire)]
 struct Kept {
     value: i16,
@@ -62,7 +58,6 @@ static ORB: AttachmentType<Kept> = AttachmentType {
             }
             Ok(saved)
         },
-        // What is missing or odd is that of a new orb.
         decode: |saved| {
             let new = Orb::default();
             let number = |key: &str, or: i16| match saved.get(&key.into()) {
@@ -82,7 +77,6 @@ static ORB: AttachmentType<Kept> = AttachmentType {
     sync: false,
 };
 
-/// When each player, by entity id, took their last orb.
 static TAKEN: LazyLock<Mutex<HashMap<u32, i64>>> = LazyLock::new(Mutex::default);
 
 struct NoFly;
@@ -126,7 +120,6 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     }
 }
 
-/// Lets an orb worth `value` points lie at `at`; None where none can be.
 pub fn spawn(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -143,7 +136,6 @@ pub fn spawn(
     Some(entity)
 }
 
-/// The orbs whose box meets the box from `low` to `high`, and the points each is worth.
 pub fn inside(game: &mut Game, low: [f64; 3], high: [f64; 3]) -> Vec<(EntityRef, i16)> {
     let found = game.level.entities_in(&*game.host, low, high);
     let mut orbs = found.unwrap_or_default();
@@ -164,7 +156,6 @@ fn cell(at: [f64; 3]) -> [i32; 3] {
     at.map(|c| c.floor() as i32)
 }
 
-/// One tick of the orb; None when it is gone.
 fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     let level = entity.level(&*host)?;
     let feet = entity.position(&*host)?;
@@ -227,14 +218,12 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
     Some(())
 }
 
-/// Whether its box is in a block.
 fn stuck(host: &dyn Host, level: LevelRef, [x, y, z]: [f64; 3]) -> bool {
     let half = SIZE / 2.0;
     let own = [x - half, y, z - half, x + half, y + SIZE, z + half];
     level.has_collisions(host, own) == Some(true)
 }
 
-/// Whether the block at `pos` fills its cell, floor and ceiling.
 fn full(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
     let [x, y, z] = pos.map(|c| f64::from(c) + 0.5);
     [y - 0.45, y + 0.4].into_iter().all(|low| {
@@ -243,7 +232,6 @@ fn full(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
     })
 }
 
-/// Gives the orb to a player who touches it: None when one took it.
 fn offer(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -275,7 +263,6 @@ fn offer(
             taken.retain(|_, last| !may_take(Some(*last), now));
             taken.insert(body.id(), now);
         }
-        // Gone first, so that nothing takes it twice.
         if !entity.discard(host) {
             return None;
         }

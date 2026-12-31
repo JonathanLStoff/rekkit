@@ -1,6 +1,3 @@
-//! The eight ways a pencil or crayon places (`ItemImaginary.PlacementMode`), what each costs and what
-//! a placement leaves of the item. Bad saved data is bounded here: the original crashed on it.
-
 use super::block_entity::Shape;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -17,7 +14,6 @@ pub enum Mode {
 }
 
 impl Mode {
-    /// In the order of their numbers.
     pub const ALL: [Self; 8] = [
         Self::Block,
         Self::Panel,
@@ -29,7 +25,6 @@ impl Mode {
         Self::InvertedStairs,
     ];
 
-    /// The mode of a saved `Mode`; a number there is no mode for is the first one.
     pub fn of(number: i64) -> Self {
         let mode = usize::try_from(number).ok().and_then(|n| Self::ALL.get(n));
         mode.copied().unwrap_or_default()
@@ -39,7 +34,6 @@ impl Mode {
         self as i8
     }
 
-    /// The one a sneaking click changes to.
     pub fn next(self) -> Self {
         Self::of((i64::from(self.number()) + 1) % Self::ALL.len() as i64)
     }
@@ -67,7 +61,6 @@ impl Mode {
         self.number() >= Self::InvertedBlock.number()
     }
 
-    /// The end of its translation key.
     pub fn name(self) -> &'static str {
         match self {
             Self::Block => "block",
@@ -82,7 +75,6 @@ impl Mode {
     }
 }
 
-/// The uses in a saved `Uses`: none for a number that is none.
 pub fn uses(saved: f32) -> f32 {
     if saved.is_finite() {
         saved.max(0.0)
@@ -91,12 +83,9 @@ pub fn uses(saved: f32) -> f32 {
     }
 }
 
-/// What a click on a block does with the item.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Click {
-    /// Used up: the item goes.
     Gone,
-    /// Too little left for this mode.
     Nothing,
     Places,
 }
@@ -111,7 +100,6 @@ pub fn click(uses: f32, mode: Mode) -> Click {
     }
 }
 
-/// The uses a placement leaves; None when the item goes with the last of them.
 pub fn placed(uses: f32, mode: Mode, creative: bool) -> Option<f32> {
     if creative {
         return Some(uses);
@@ -119,7 +107,6 @@ pub fn placed(uses: f32, mode: Mode, creative: bool) -> Option<f32> {
     spent(uses, mode.cost())
 }
 
-/// What is left in the grid of a pencil or crayon that was crafted with (`getContainerItem`).
 pub fn crafted(uses: f32) -> Option<f32> {
     spent(uses, 1.0)
 }

@@ -1,11 +1,3 @@
-//! What a magnet lifts (`MagnetWhitelists`).
-//!
-//! The original asks which way a block is drawn: everything with the ordinary one (render type 0)
-//! goes along, that is every plain cube and a good many blocks that are none. Today's game has no
-//! such number, so those are listed here.
-
-/// Kinds of block entity the original lists, and the blocks added since that are such ones in
-/// today's game. Its command block is refused by its hardness.
 const CONTAINERS: [&str; 14] = [
     "beacon",
     "brewing_stand",
@@ -22,11 +14,8 @@ const CONTAINERS: [&str; 14] = [
     "note_block",
     "jukebox",
 ];
-/// Copper chests, of every age and waxed or not.
 const COPPER_CHEST: &str = "copper_chest";
 
-/// Tags of blocks that go along though they are no full cubes: those the original asks for by
-/// their class, and those it draws like a cube.
 pub const LIFTED: [&str; 11] = [
     "minecraft:leaves",
     "minecraft:sand",
@@ -52,11 +41,9 @@ const LIFTED_SINGLE: [&str; 12] = [
     "minecraft:cake",
     "minecraft:moss_carpet",
     "minecraft:pale_moss_carpet",
-    // A trapdoor, and the only block of the mod itself that is drawn the ordinary way.
     "openblocks:ladder",
 ];
 
-/// Tags of blocks that stay though they are full cubes: they have a way of their own to be drawn.
 pub const LEFT: [&str; 1] = ["minecraft:logs"];
 const LEFT_SINGLE: [&str; 6] = [
     "minecraft:hay_block",
@@ -66,22 +53,17 @@ const LEFT_SINGLE: [&str; 6] = [
     "minecraft:piston",
     "minecraft:sticky_piston",
 ];
-/// The mod draws its own blocks itself.
 const OWN: &str = "openblocks:";
 
 const CUBE: [f64; 6] = [0.0, 0.0, 0.0, 1.0, 1.0, 1.0];
 
-/// A block as the magnet sees it.
 #[derive(Clone, Copy, Debug)]
 pub struct Block<'a> {
     pub id: &'a str,
     pub is_air: bool,
     pub hardness: f32,
-    /// What one runs into, in the block's own cell.
     pub collision: &'a [[f64; 6]],
-    /// It is in one of `LIFTED`.
     pub is_lifted: bool,
-    /// It is in one of `LEFT`.
     pub is_left: bool,
     pub has_block_entity: bool,
 }
@@ -107,7 +89,6 @@ fn is_container(id: &str) -> bool {
     name.is_some_and(|name| CONTAINERS.contains(&name) || name.ends_with(COPPER_CHEST))
 }
 
-/// Everything alive, and items, boats and carts.
 pub fn lifts_entity(kind: &str, is_living: bool) -> bool {
     let name = kind.split_once(':').map_or(kind, |(_, name)| name);
     is_living

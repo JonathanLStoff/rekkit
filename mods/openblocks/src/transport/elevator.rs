@@ -1,12 +1,6 @@
-//! What both elevators share (`BlockElevator`, `ItemElevator`): their sixteen colours, and how a dye
-//! chooses one.
-
-/// A colour by the number the original keeps in an elevator's metadata and in its item's damage, now the item's kind
-/// (`ColorMeta.vanillaBlockId`): white is 0, black 15.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Colour(u8);
 
-/// Each colour as block states and dye tags name it, and its tint.
 const COLOURS: [(&str, u32); 16] = [
     ("white", 0x00F0_F0F0),
     ("orange", 0x00EB_8844),
@@ -34,7 +28,6 @@ impl Colour {
         (0..16).map(Self)
     }
 
-    /// The colour of an item of this kind (`base::kind`). More than 15 starts again from white.
     pub fn of_kind(kind: u32) -> Self {
         Self((kind & 15) as u8)
     }
@@ -51,19 +44,15 @@ impl Colour {
         COLOURS[usize::from(self.0)].0
     }
 
-    /// 0xRRGGBB.
     pub fn rgb(self) -> u32 {
         COLOURS[usize::from(self.0)].1
     }
 
-    /// The item tag of its dyes, the original's ore name `dyeWhite`.
     pub fn dyes(self) -> String {
         format!("c:dyes/{}", self.name())
     }
 }
 
-/// The colour a click with an item gives that is a dye of all of `colours`: one of them, as `draw`
-/// (a random number below its argument) has it. None for an item that is no dye.
 pub fn dyed(colours: &[Colour], draw: impl FnOnce(usize) -> usize) -> Option<Colour> {
     match colours {
         [] => None,
@@ -96,7 +85,7 @@ mod tests {
     }
 
     #[test]
-    fn tints_are_the_originals() {
+    fn each_colour_has_its_tint() {
         assert_eq!(Colour::WHITE.rgb(), 15_790_320);
         assert_eq!(Colour::BLACK.rgb(), 1_973_019);
         let tint = |name| Colour::named(name).map(Colour::rgb);

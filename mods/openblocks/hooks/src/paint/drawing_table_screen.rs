@@ -1,6 +1,3 @@
-//! The drawing table in the world, its slot and its screen. The chosen pattern is the screen's
-//! alone, as in the original: each time it opens it begins with the first.
-
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use mod_api::*;
@@ -45,14 +42,12 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     r.menu_part(TABLE, Slot { unprepared });
 }
 
-/// The screen that is open here, and the pattern chosen in it.
 static OPEN: Mutex<Option<(MenuRef, Stencil)>> = Mutex::new(None);
 
 fn open() -> MutexGuard<'static, Option<(MenuRef, Stencil)>> {
     OPEN.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// The pattern chosen in the screen of `menu`; the first in one just opened.
 fn chosen(menu: MenuRef) -> Stencil {
     let mut open = open();
     match *open {
@@ -112,7 +107,6 @@ impl BlockEntityPart for Table {
     }
 
     fn block_entity_tick(&self, _: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
-        // The engine gives a new block entity its slot with its first written tick.
         let nbt = &mut event.entity.nbt;
         if nbt.get(&READY.into()).is_none() {
             nbt.insert(READY.into(), Tag::Byte(1));
@@ -138,7 +132,6 @@ impl BlockEntityPart for Table {
         })
     }
 
-    /// The number of the pattern goes to the server when the button is pressed.
     fn screen_click(&self, host: &dyn ClientHost, event: &mut ScreenClickEvent<'_>) -> Option<i32> {
         let menu = host.screen_menu()?;
         let now = chosen(menu);
@@ -183,7 +176,6 @@ impl BlockEntityPart for Table {
         };
         panel.draw(host, draw, origin);
         let buttons = Buttons { host, origin };
-        // The original has the word in its code, in no language file.
         buttons.text(draw, DRAW, "Draw");
         buttons.icon(draw, BACK, ARROW, false);
         buttons.icon(draw, NEXT, ARROW, true);
@@ -193,7 +185,6 @@ impl BlockEntityPart for Table {
     }
 }
 
-/// The chosen pattern, black over the unprepared stencil in the slot.
 pub fn screen_render_foreground(
     host: &dyn ClientHost,
     event: &mut ScreenRenderForegroundEvent<'_>,

@@ -1,20 +1,12 @@
-//! The files that keep copies of inventories (`PlayerInventoryStore`): their names, and which of
-//! them go when there are too many.
-
 const PREFIX: &str = "inventory-";
 const SUFFIX: &str = ".dat";
 
-/// The longest id that is taken for one: a file system knows no longer names.
 const LONGEST: usize = 200;
 
-/// How many files are kept. The original keeps all; here a mod has room for 4096 files in a world,
-/// and the maps need theirs.
 pub const KEPT: usize = 2048;
 
-/// The largest file that is read, in bytes, unpacked.
 pub const MOST: usize = 64 << 20;
 
-/// Why a file was written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Death,
@@ -32,12 +24,10 @@ impl Kind {
     }
 }
 
-/// The id of a file, as the command shows and takes it. Its characters lead to no other folder.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Id(String);
 
 impl Id {
-    /// From an id, or from the name of its file.
     pub fn parse(text: &str) -> Option<Self> {
         let text = match text.get(..PREFIX.len()) {
             Some(start) if start.eq_ignore_ascii_case(PREFIX) => &text[PREFIX.len()..],
@@ -53,13 +43,11 @@ impl Id {
         is_id.then(|| Self(text.to_owned()))
     }
 
-    /// Of a file in the folder: None if it is not one of the store.
     pub fn of_file(name: &str) -> Option<Self> {
         let id = Self::parse(name.strip_prefix(PREFIX)?.strip_suffix(SUFFIX)?)?;
         (id.file() == name).then_some(id)
     }
 
-    /// The `number`th for what `player` had `millis` milliseconds after the start of 1970.
     pub fn new(player: &str, millis: i64, kind: Kind, number: u32) -> Self {
         let is_safe = |c: char| c.is_ascii_alphanumeric() || matches!(c, '_' | '-');
         let safe = |c| if is_safe(c) { c } else { '_' };
@@ -77,11 +65,9 @@ impl Id {
     }
 }
 
-/// `yyyy-MM-dd_HH.mm.ss` in UTC: nothing here knows the time zone of the computer.
 fn date(millis: i64) -> String {
     let seconds = millis.div_euclid(1000);
     let (days, second) = (seconds.div_euclid(86_400), seconds.rem_euclid(86_400));
-    // Counted from 1 March of the year 0, so that a leap day is the last of its year.
     let days = days + 719_468;
     let era = days.div_euclid(146_097);
     let day = days.rem_euclid(146_097);
@@ -96,7 +82,6 @@ fn date(millis: i64) -> String {
     format!("{year:04}-{month:02}-{day:02}_{hour:02}.{minute:02}.{second:02}")
 }
 
-/// The files to delete: the oldest of those above [`KEPT`]. Each comes with its age, in any unit.
 pub fn surplus(mut files: Vec<(u64, Id)>) -> Vec<Id> {
     files.sort_by(|a, b| b.cmp(a));
     let oldest = files.split_off(files.len().min(KEPT));
@@ -166,7 +151,6 @@ mod tests {
             assert_eq!(id(text), None, "{text:?}");
         }
         assert_eq!(id(&"x".repeat(LONGEST + 1)), None);
-        // Dots alone stay inside too, for the file has a name before and after them.
         assert_eq!(Id::parse("..").unwrap().file(), "inventory-...dat");
     }
 

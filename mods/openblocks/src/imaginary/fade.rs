@@ -1,16 +1,11 @@
-//! How an imaginary block appears and goes (`TileEntityImaginaryRenderer`). The original steps once a
-//! frame; here the way is that of 60 frames a second, at any frame rate.
-
 const FRAMES: f32 = 60.0;
 
-/// The part of the block that shows after `seconds` more, by the setting `fadingSpeed`.
 pub fn step(shown: f32, visible: bool, seconds: f32, speed: f32) -> f32 {
     let way = (seconds.max(0.0) * FRAMES * speed.max(0.0)).min(1.0);
     let to = if visible { shown + way } else { shown - way };
     to.clamp(0.0, 1.0)
 }
 
-/// Colour and `shown` as `0xAARRGGBB`; white for the pencil.
 pub fn argb(colour: Option<i32>, shown: f32) -> u32 {
     let rgb = colour.map_or(0xFF_FFFF, |colour| colour as u32 & 0xFF_FFFF);
     ((255.0 * shown) as u32) << 24 | rgb

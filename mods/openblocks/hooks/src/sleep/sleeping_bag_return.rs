@@ -1,7 +1,3 @@
-//! Into the sleeping bag and out of it again: the two items change places, never one twice. What the
-//! bag remembers is on the bag; where its player lay down is on the player, so that a death forgets
-//! it. In the original it was on the bag too, and brought whoever wore the bag next to that place.
-
 use mod_api::*;
 use ox::sleep::sleeping_bag_return::{Back, OFF_HAND, There, back, room, slot, wakes_at};
 
@@ -10,11 +6,9 @@ use super::sleeping_bag::{is_bag, worn};
 const CUSTOM_DATA: &str = "minecraft:custom_data";
 const SLOT: &str = "Slot";
 const SLEEPING: &str = "Sleeping";
-/// The chest by `Inventory`'s numbers.
 const CHEST: u32 = 38;
 const CURSE: &str = "minecraft:binding_curse";
 
-/// Where a player lay down.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Bed {
     pub dimension: String,
@@ -46,7 +40,6 @@ pub static BED: AttachmentType<Bed> = AttachmentType {
                 Some(Tag::String(id)) => id.to_string().ok(),
                 _ => None,
             };
-            // A broken one names no dimension: then nobody is moved.
             Ok(match (dimension, at) {
                 (Some(dimension), [Some(x), Some(y), Some(z)]) => Bed {
                     dimension,
@@ -62,10 +55,8 @@ pub static BED: AttachmentType<Bed> = AttachmentType {
 
 pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
 
-/// What a bag remembers, under the original's names.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Bag {
-    /// Where it was before it was worn.
     pub slot: Option<u32>,
     pub slept_in: bool,
 }
@@ -121,7 +112,6 @@ fn held(slots: &Slots, slot: u32) -> Option<&ItemStack> {
     slots.iter().find(|(at, _)| *at == slot).map(|(_, it)| it)
 }
 
-/// Writes all of `new`, or nothing.
 fn set(host: &mut dyn ServerHost, player: PlayerRef, new: [(u32, Option<ItemStack>); 2]) -> bool {
     let done = host.transaction(|host, _| {
         for (slot, stack) in new {
@@ -135,7 +125,6 @@ fn set(host: &mut dyn ServerHost, player: PlayerRef, new: [(u32, Option<ItemStac
     done.is_ok()
 }
 
-/// A right click: the bag onto the chest, what was there into the hand.
 pub fn put_on(
     host: &mut dyn ServerHost,
     player: u128,
@@ -160,7 +149,6 @@ pub fn put_on(
     };
     fresh.write(&mut bag);
     let before = living.equipment(&*host, EquipmentSlot::Chest);
-    // More than one in a hand only by a command.
     let more = stack.clone().shrink(1);
     let (into_hand, beside) = match more {
         Some(more) => (Some(more), before),
@@ -175,7 +163,6 @@ pub fn put_on(
     Some(())
 }
 
-/// The bag off again, and what was worn before it back on.
 pub fn take_off(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     let mut bag = worn(&*host, player.entity())?;
     let from = Bag::of(&bag).slot;
@@ -197,7 +184,6 @@ pub fn take_off(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
         Back::Items => {
             let done = host.transaction(|host, _| {
                 player.set_inventory_slot(host, CHEST, None)?;
-                // What has no room lies at the player's feet then.
                 player.give_stack(host, bag)
             });
             if let Err(error) = done {
@@ -208,13 +194,11 @@ pub fn take_off(host: &mut dyn ServerHost, player: PlayerRef) -> Option<()> {
     Some(())
 }
 
-/// Whether it is worn on the chest, and no bag: an elytra too.
 fn is_chestpiece(host: &dyn Host, stack: &ItemStack) -> bool {
     !is_bag(host, stack)
         && ItemResource::of(stack).equippable_slot(host).as_deref() == Some("chest")
 }
 
-/// Where a player wakes who lay down at `from`.
 pub fn wakes(host: &dyn Host, level: LevelRef, from: [f64; 3]) -> [f64; 3] {
     wakes_at(from, |at| {
         level.has_collisions(host, room(at)) == Some(false)

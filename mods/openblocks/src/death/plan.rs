@@ -1,22 +1,13 @@
-//! What a dead player's drops do (`PlayerDeathHandler.onPlayerDrops`): into a grave, or as without
-//! the mod.
-
-/// What is known when a player's things are about to drop.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Death {
-    /// A machine's stand-in.
     pub is_fake: bool,
-    /// Another mod stopped the drops.
     pub cancelled: bool,
     pub keep_inventory: bool,
-    /// The rule `openblocks:spawn_graves`.
     pub spawn_graves: bool,
-    /// The setting `graves.requiresGraveInInv`.
     pub needs_grave: bool,
     pub is_creative: bool,
 }
 
-/// Why there is no grave.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum No {
     FakePlayer,
@@ -26,26 +17,18 @@ pub enum No {
     GraveCarried,
 }
 
-/// What a grave will get.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Load<S> {
     pub loot: Vec<S>,
-    /// The grave item that this grave uses up.
     pub used: Option<S>,
 }
 
 impl<S> Load<S> {
-    /// Everything of a grave that could not be placed.
     pub fn all(self) -> impl Iterator<Item = S> {
         self.loot.into_iter().chain(self.used)
     }
 }
 
-/// Takes the drops for a grave. Where there is none, they stay as they are and drop as without the
-/// mod; the original deleted them when the grave item was missing.
-///
-/// `take_grave` takes one grave item off a stack: None if the stack is something else, else the
-/// item and what is left of the stack.
 pub fn plan<S>(
     death: Death,
     drops: &mut Vec<S>,
@@ -138,7 +121,6 @@ mod tests {
         assert!(drops.is_empty());
         assert_eq!(load.used, Some(("grave", 1)));
         assert_eq!(load.loot[1], ("grave", 1));
-        // A grave that finds no place gives it back.
         let count: u32 = load.all().map(|(_, count)| count).sum();
         assert_eq!(count, 70);
     }

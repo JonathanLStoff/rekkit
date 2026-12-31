@@ -1,6 +1,3 @@
-//! The auto enchanting table in the world: it drinks XP liquid and enchants what lies in it at
-//! the level that was chosen.
-
 use std::sync::{LazyLock, Mutex, PoisonError};
 
 use mod_api::*;
@@ -30,7 +27,6 @@ const INPUT_SIDES: &str = SETS[0];
 const XP_SIDES: &str = SETS[1];
 const OUTPUT_SIDES: &str = SETS[2];
 
-/// What the game's own table gives.
 const OFFERED: &str = "minecraft:in_enchanting_table";
 const BOOK: &str = "minecraft:book";
 const STORED: &str = "minecraft:stored_enchantments";
@@ -73,15 +69,12 @@ pub fn register(r: &mut dyn Registrar, ctx: &RegistrationContext) {
     super::autoenchantmenttable_screen::register(r, ctx);
 }
 
-/// What a table has besides its slots.
 #[derive(Clone, PartialEq)]
 pub struct State {
     pub tank: FluidTank,
-    /// As in `SETS`.
     pub sets: [SideConfig; 3],
     pub flags: u8,
     pub target: i32,
-    /// What the item in it can reach here, as of the last change of its slots.
     pub greatest: i32,
 }
 
@@ -109,7 +102,6 @@ fn ratio() -> i32 {
     settings().features.xp_to_liquid_ratio
 }
 
-/// Whether the slot may hold it (`isItemValidForSlot`).
 fn goes_into(_: &dyn Host, slot: usize, stack: &ItemStack) -> bool {
     slot == INPUT && stack.enchantments().is_empty()
 }
@@ -125,16 +117,12 @@ impl MenuPart for Rules {
     }
 }
 
-/// The slots of a table when it ticked last.
 type Slots = [Option<ItemStack>; SLOTS];
 
-/// A table's dimension and place.
 type Key = (&'static str, [i32; 3]);
 
 static SEEN: LazyLock<Mutex<Known<Key, Slots>>> = LazyLock::new(Mutex::default);
 
-/// Whether the slots are others than a tick ago. A table that was not seen before counts from
-/// empty ones.
 fn slots_changed(game: &Game, pos: [i32; 3], items: &[Option<ItemStack>]) -> bool {
     let key = (game.level.dimension_id(), pos);
     let mut seen = SEEN.lock().unwrap_or_else(PoisonError::into_inner);
@@ -275,12 +263,10 @@ impl BlockEntityPart for Table {
         _: &dyn ClientHost,
         event: &mut BlockEntityRenderBoundingBoxEvent<'_>,
     ) {
-        // The open book reaches a little over the block's edge.
         *event.bounds = [-0.1, 0.0, -0.1, 1.1, 1.4, 1.1];
     }
 }
 
-/// One of `held`, enchanted at `level`; None where that cannot be, or chance gave nothing.
 fn enchanted(game: &mut Game, pos: [i32; 3], held: &ItemStack, level: i32) -> Option<ItemStack> {
     let item = ItemResource::of(held);
     if !item.enchantable(&*game.host) {
@@ -304,7 +290,6 @@ fn enchanted(game: &mut Game, pos: [i32; 3], held: &ItemStack, level: i32) -> Op
     Some(made)
 }
 
-/// A book that was given several enchantments loses one of them again.
 fn one_less(game: &mut Game, mut book: ItemStack) -> Option<ItemStack> {
     let mut given = book.stored_enchantments();
     let count = i32::try_from(given.len()).unwrap_or(i32::MAX);
@@ -327,7 +312,6 @@ fn one_less(game: &mut Game, mut book: ItemStack) -> Option<ItemStack> {
     Some(book)
 }
 
-/// How easily the item is enchanted (`getItemEnchantability`), 0 for never.
 fn enchantability(host: &dyn Host, item: &ItemResource) -> i32 {
     let value = ComponentId::new("minecraft:enchantable").and_then(|id| item.value(host, &id));
     match value {
@@ -336,7 +320,6 @@ fn enchantability(host: &dyn Host, item: &ItemResource) -> i32 {
     }
 }
 
-/// The power around the table at `pos`, counted as for the game's own table.
 fn power_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> i32 {
     let shelves = columns().flat_map(|column| {
         HEIGHTS.into_iter().filter_map(move |up| {
@@ -348,10 +331,8 @@ fn power_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> i32 {
     power(shelves)
 }
 
-/// What the block at `at` adds to the power.
 pub fn shelf(host: &dyn Host, level: LevelRef, at: [i32; 3]) -> Option<f32> {
     let state = level.block_state(host, at)?;
-    // The engine does not say while a mod gives blocks a power of their own.
     host.block_states().enchant_power_bonus(state).or_else(|| {
         let gives = host.block_in_tag(state.block(), GIVES_POWER) == Some(true);
         Some(f32::from(u8::from(gives)))

@@ -1,5 +1,3 @@
-//! The vacuum hopper's screen.
-
 use mod_api::*;
 use ox::machines::vacuumhopper_gui::{GAUGE, INVENTORY, SIZE, TABS, slots};
 use ox::redstone::bigbutton_screen::slot_frame;

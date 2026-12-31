@@ -1,10 +1,5 @@
-//! The buttons on a guide's faces (`BlockGuide`): where they are and what each one does. The
-//! original has no screen for a guide; a click counts where the crosshair points.
-
-/// One of the guide's own six sides.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct HalfAxis {
-    /// 0, 1 or 2: x, y or z.
     pub axis: usize,
     pub positive: bool,
 }
@@ -31,20 +26,14 @@ const SOUTH: HalfAxis = half(2, true);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Act {
-    /// This side reaches one farther or less far.
     Step(HalfAxis, i32),
-    /// The opposite side reaches as far as this one.
     Copy(HalfAxis),
-    /// The next shape or the one before.
     Mode(i32),
-    /// The block turns around its own top, or the other way round.
     Turn { around_top: bool },
 }
 
-/// A place on a face's texture: left, top, width and height in texels.
 type Spot = [u8; 4];
 
-/// The buttons of a side face; `right` is the side to the right of who looks at it.
 fn on_side(right: HalfAxis) -> [(Spot, Act); 12] {
     let left = right.opposite();
     [
@@ -63,7 +52,6 @@ fn on_side(right: HalfAxis) -> [(Spot, Act); 12] {
     ]
 }
 
-/// The buttons of the top and of the bottom.
 const ON_TOP: [(Spot, Act); 4] = [
     ([1, 3, 4, 11], Act::Turn { around_top: false }),
     ([11, 3, 4, 11], Act::Turn { around_top: true }),
@@ -73,10 +61,8 @@ const ON_TOP: [(Spot, Act); 4] = [
 
 const FACES: [HalfAxis; 6] = [UP, NORTH, SOUTH, EAST, WEST, DOWN];
 
-/// How far a button's box stands out of its face and goes into it.
 const DEPTH: f64 = 0.01;
 
-/// The side to the right of who looks at a side face (`ForgeDirection#getRotation`).
 fn right_of(face: HalfAxis) -> HalfAxis {
     match face {
         NORTH => WEST,
@@ -86,11 +72,6 @@ fn right_of(face: HalfAxis) -> HalfAxis {
     }
 }
 
-/// A point of a face's texture in the guide's own space, `height` out of the face.
-///
-/// The original makes its buttons in the block's constructor, before it is told how the block turns,
-/// so they lie as on a block that does not turn (`BlockRotationMode.NONE`). That differs on the
-/// bottom alone: there each button is the mirror image of the picture on it.
 fn point(face: HalfAxis, [u, v]: [f64; 2], height: f64) -> [f64; 3] {
     let out = if face.positive { 1.0 + height } else { -height };
     match face {
@@ -102,7 +83,6 @@ fn point(face: HalfAxis, [u, v]: [f64; 2], height: f64) -> [f64; 3] {
     }
 }
 
-/// The low and the high corner of a box in the guide's own space.
 pub type Corners = [[f64; 3]; 2];
 
 fn corners(face: HalfAxis, [left, top, width, height]: Spot) -> Corners {
@@ -115,7 +95,6 @@ fn corners(face: HalfAxis, [left, top, width, height]: Spot) -> Corners {
     ]
 }
 
-/// The button at a point of the guide's own space, with its box. The rim of a face has none.
 pub fn button_at(at: [f64; 3]) -> Option<(Act, Corners)> {
     let holds = |[low, high]: &Corners| (0..3).all(|i| low[i] < at[i] && at[i] < high[i]);
     let face = FACES
@@ -160,7 +139,6 @@ mod tests {
 
     #[test]
     fn the_north_face_as_who_looks_at_it_sees_it() {
-        // Left of its viewer is east, so the texture's left is the high x.
         let at = |u: f64, v: f64| act([1.0 - u / 16.0, 1.0 - v / 16.0, 0.0]);
         assert_eq!(at(10.5, 2.5), Some(Act::Step(UP, 1)));
         assert_eq!(at(5.5, 2.5), Some(Act::Step(UP, -1)));
@@ -200,7 +178,6 @@ mod tests {
 
     #[test]
     fn beside_the_buttons_is_nothing() {
-        // The middle of a side, the rim, and a point inside the block.
         assert_eq!(act([0.5, 0.5, 0.0]), None);
         assert_eq!(act([0.03, 0.5, 0.0]), None);
         assert_eq!(act([0.5, 0.7, 0.1]), None);

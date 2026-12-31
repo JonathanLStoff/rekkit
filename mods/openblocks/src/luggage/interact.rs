@@ -1,11 +1,6 @@
-//! What a click on a luggage does (`EntityLuggage.interact`).
-
-/// What the player holds in the main hand, as far as the luggage cares.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Held {
-    /// A name tag that carries a name.
     Name,
-    /// A name tag without one: it does nothing, and opens nothing either.
     BlankTag,
     Lead,
     Other,
@@ -13,24 +8,19 @@ pub enum Held {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Click {
-    /// The game's own: a tag names it, a lead ties it or comes off.
     Game,
     Nothing,
     Open,
     PickUp,
 }
 
-/// The lead it is on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Leash {
     None,
-    /// This player's.
     Mine,
     Other,
 }
 
-/// `owner` tells whether the player owns it: the game ties a tamed animal for nobody else
-/// (`EntityLiving.interactFirst`).
 pub fn click(held: Held, sneaks: bool, leash: Leash, owner: bool) -> Click {
     match held {
         _ if leash == Leash::Mine => Click::Game,
@@ -42,16 +32,12 @@ pub fn click(held: Held, sneaks: bool, leash: Leash, owner: bool) -> Click {
     }
 }
 
-/// The pitch of both sounds for a roll from 0 to 1.
 pub fn pitch(roll: f32) -> f32 {
     roll * 0.1 + 0.9
 }
 
-/// Particles of a sneak click.
 pub const SPARKS: usize = 50;
 
-/// Where a particle starts, beside the feet and above, for two rolls from 0 to 1. The original
-/// starts at the middle and goes to one side only.
 pub fn spark([x, y, z]: [f64; 3], [width, height]: [f64; 2], rolls: [f64; 2]) -> [f64; 3] {
     [x + width * rolls[0], y + height, z + width * rolls[1]]
 }

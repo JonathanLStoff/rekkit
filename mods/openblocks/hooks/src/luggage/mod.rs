@@ -1,6 +1,3 @@
-//! Group `luggage`: a chest on legs that follows its owner, eats what lies about and becomes an
-//! item again.
-
 pub mod damage;
 pub mod drop;
 pub mod footstep;

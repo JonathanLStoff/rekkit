@@ -1,11 +1,6 @@
-//! The block placer's screen (`GuiBlockPlacer`, `ContainerBlockPlacer`); the item dropper's is
-//! the same.
-
 pub const SIZE: [f32; 2] = [176.0, 167.0];
-/// The player's first row; the hotbar is 58 below it.
 pub const INVENTORY: [f32; 2] = [8.0, 85.0];
 
-/// `addInventoryGrid(62, 18, 3)`.
 pub fn slots() -> [[f32; 2]; 9] {
     std::array::from_fn(|i| [62.0 + (i % 3) as f32 * 18.0, 18.0 + (i / 3) as f32 * 18.0])
 }

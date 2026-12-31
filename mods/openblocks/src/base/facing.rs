@@ -1,7 +1,3 @@
-//! Which side a block turns to the player who places it (`BlockUtils.get2dOrientation`).
-
-/// The side towards a player who looks along `yaw`. Exactly between two sides it is the one
-/// clockwise, for the original takes the floor of `yaw * 4 / 360 + 0.5`.
 pub fn towards_player(yaw: f32) -> &'static str {
     let quarter = (f64::from(yaw * 4.0 / 360.0) + 0.5).floor() as i32;
     ["north", "east", "south", "west"][quarter.rem_euclid(4) as usize]

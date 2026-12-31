@@ -1,5 +1,3 @@
-//! What four of the trophies give (`ItemDropBehavior`).
-
 use super::trophy_kinds::Trophy;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -8,7 +6,6 @@ pub struct Gift {
     pub sound: Option<&'static str>,
 }
 
-/// The ticks nobody can pick it up for (`Entity.entityDropItem`).
 pub const DELAY: u32 = 10;
 
 pub fn gift(kind: Trophy) -> Option<Gift> {

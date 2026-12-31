@@ -1,22 +1,13 @@
-//! The air's own movement (`EntityHangGlider.getNoise`): where a glider rises.
-//!
-//! The original seeds its noise with the day of the year, not with the world: the same everywhere on
-//! one real day, elsewhere on the next. The server names the day, so both sides agree.
-
 use std::num::Wrapping;
 
-/// Blocks of the world to one of the noise.
 const WIDE: f32 = 20.0;
-/// Above this a thermal reaches higher, and rain does not stop it.
 const STRONG: f64 = 0.7;
 const LOWEST: f64 = 70.0;
 const HIGHEST: f64 = 136.0;
 const STRONG_HIGHER: f64 = 100.0;
 const DAY: i64 = 24_000;
-/// What rain makes of the air.
 const RAIN: f64 = -0.5;
 
-/// `java.util.Random`.
 struct Random(Wrapping<i64>);
 
 impl Random {
@@ -27,7 +18,10 @@ impl Random {
         Self(Wrapping((seed ^ Self::FACTOR) & Self::MASK))
     }
 
-    #[expect(clippy::cast_possible_truncation, reason = "as in Java")]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "at most 32 bits are left, the highest of them the sign"
+    )]
     fn next(&mut self, bits: u32) -> i32 {
         self.0 = (self.0 * Wrapping(Self::FACTOR) + Wrapping(11)) & Wrapping(Self::MASK);
         (self.0 .0 >> (48 - bits)) as i32
@@ -41,7 +35,6 @@ impl Random {
         all / (1_i64 << 53) as f64
     }
 
-    /// `nextInt(below)` for a `below` over 0.
     fn next_int(&mut self, below: i32) -> i32 {
         if below & (below - 1) == 0 {
             #[expect(clippy::cast_possible_truncation, reason = "less than `below`")]
@@ -61,7 +54,6 @@ impl Random {
     }
 }
 
-/// The game's simplex noise in two dimensions.
 #[derive(Clone, Debug)]
 struct Layer([u8; 256]);
 
@@ -82,7 +74,6 @@ const TOWARDS: [[f64; 2]; 12] = [
 
 impl Layer {
     fn new(random: &mut Random) -> Self {
-        // Offsets the two-dimensional noise never uses.
         for _ in 0..3 {
             random.next_double();
         }
@@ -100,7 +91,6 @@ impl Layer {
         i64::from(self.0[at])
     }
 
-    /// Within -1 and 1.
     fn at(&self, x: f64, z: f64) -> f64 {
         let root = 3.0_f64.sqrt();
         let skew = 0.5 * (root - 1.0);
@@ -120,8 +110,6 @@ impl Layer {
             if near < 0.0 {
                 return 0.0;
             }
-            // The table is not wrapped after the first step in the original either: its second
-            // half repeats the first.
             let towards = self.table((i & 255) + self.table(j)) % 12;
             let [a, b] = TOWARDS[usize::try_from(towards).unwrap_or(0)];
             near * near * near * near * (a * x + b * z)
@@ -132,8 +120,10 @@ impl Layer {
     }
 }
 
-/// The game's quick floor: one lower at a whole number below or at 0.
-#[expect(clippy::cast_possible_truncation, reason = "as in Java")]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the fraction goes, and a place in the world fits"
+)]
 fn cell(at: f64) -> i64 {
     if at > 0.0 {
         at as i64
@@ -142,27 +132,22 @@ fn cell(at: f64) -> i64 {
     }
 }
 
-/// The thermals of one day.
 #[derive(Clone, Debug)]
 pub struct Thermals {
     day: i32,
     layers: [Layer; 2],
 }
 
-/// The air around a player, as the game says.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Air {
     pub at: [f64; 3],
-    /// The world's time of day; it may count on over the days.
     pub time: i64,
     pub overworld: bool,
     pub raining: bool,
-    /// Whether anything falls from the sky in this biome when it rains; snow counts.
     pub wet_biome: bool,
 }
 
 impl Thermals {
-    /// `day` is the day of the year, 1 to 366.
     pub fn new(day: i32) -> Self {
         let mut random = Random::new(day.into());
         let layers = [Layer::new(&mut random), Layer::new(&mut random)];
@@ -173,21 +158,21 @@ impl Thermals {
         self.day
     }
 
-    /// The noise over a place, within -0.75 and 0.75.
-    #[expect(clippy::cast_possible_truncation, reason = "as in Java")]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "the noise is looked up with the precision of an f32"
+    )]
     pub fn over(&self, x: f64, z: f64) -> f64 {
         let [x, z] = [x, z].map(|v| f64::from(v as f32 / WIDE));
         let [fine, wide] = &self.layers;
         (fine.at(x, z) + wide.at(x / 2.0, z / 2.0) * 2.0) / 4.0
     }
 
-    /// How the air moves around a player: up above 0, down below.
     pub fn noise(&self, air: &Air) -> f64 {
         noise(self.over(air.at[0], air.at[2]), air)
     }
 }
 
-/// The noise `over` a place, as it is in this height, at this time and in this weather.
 fn noise(over: f64, air: &Air) -> f64 {
     if !air.overworld {
         return 0.0;
@@ -214,7 +199,6 @@ fn daylight(time: i64) -> f64 {
     morning * evening
 }
 
-/// The day of the year, 1 to 366, so many seconds after the start of 1970 (UTC).
 pub fn day_of_year(seconds: u64) -> i32 {
     let mut days = seconds / 86_400;
     let mut year = 1970;
@@ -246,9 +230,7 @@ mod tests {
     }
 
     #[test]
-    fn the_random_is_javas() {
-        // `new Random(42)`: nextInt(10) gives 0, 3, 8, 4, 0; `new Random(0)`: nextInt(16) and
-        // nextDouble.
+    fn a_seed_always_gives_the_same_numbers() {
         let mut random = Random::new(42);
         let five: Vec<i32> = (0..5).map(|_| random.next_int(10)).collect();
         assert_eq!(five, [0, 3, 8, 4, 0]);
@@ -282,7 +264,6 @@ mod tests {
 
     #[test]
     fn the_noise_is_the_same_as_when_written_a_second_time() {
-        // From a copy in another language, laid out as the game's own code is.
         for (day, x, z, noise) in [
             (1, 0.5, 0.5, 0.027_071_336_578),
             (1, 1234.5, -777.25, -0.270_032_429_845),
@@ -353,7 +334,6 @@ mod tests {
         assert_eq!(noise(0.5, &dry), 0.0);
         assert_eq!(noise(STRONG, &rain), -0.5);
         assert!(near(noise(0.71, &rain), 0.71));
-        // It counts at night and near the ground too: it is not multiplied.
         let night = Air {
             at: [0.0; 3],
             time: 18_000,
@@ -379,7 +359,6 @@ mod tests {
         assert_eq!(day_of_year(0), 1);
         assert_eq!(day_of_year(364 * DAY), 365);
         assert_eq!(day_of_year(365 * DAY), 1);
-        // The last day of 1972, a leap year, and the first of 2000 and of 2027.
         assert_eq!(day_of_year(1095 * DAY + 86_399), 366);
         assert_eq!(day_of_year(946_684_800), 1);
         assert_eq!(day_of_year(1_798_761_600), 1);

@@ -1,5 +1,3 @@
-//! Puts the mod's things into the game's chests: what is where, and how often, is `ox::base::loot`.
-
 use mod_api::serde_json::{Value, json};
 use mod_api::*;
 use ox::base::config::{Settings, settings};
@@ -13,13 +11,11 @@ use crate::paint::{paint_brush, stencil};
 
 const TECHNICOLOR_GLASSES: &str = "openblocks:technicolor_glasses";
 
-/// Whether the loot is wanted and the thing itself is not switched off.
 fn is_on(thing: Thing, settings: &Settings) -> bool {
     let Settings { loot, switches, .. } = settings;
     match thing {
         Thing::DonationStation => loot.donation_station && switches.has(STATION),
         Thing::SonicGlasses => loot.sonic_glasses && switches.has(SONIC_GLASSES),
-        // The original asks for the crayons too.
         Thing::TechnicolorGlasses => {
             loot.technicolor_glasses && switches.has(TECHNICOLOR_GLASSES) && switches.has(IMAGINARY)
         }
@@ -39,7 +35,6 @@ fn entries(thing: Thing) -> Vec<Value> {
     }
 }
 
-/// Asked when the tables load: a change of a setting counts from the next `/reload` on.
 pub fn loot_table_load(event: &mut LootTableLoadEvent<'_>) {
     let Some(chest) = Chest::of(event.id) else {
         return;

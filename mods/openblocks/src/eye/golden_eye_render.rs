@@ -1,20 +1,13 @@
-//! The flying eye as it is drawn (`EntityGoldenEyeRenderer`): its picture, a sixth of a block wide
-//! and a sixteenth of that thick, as the game drew an item in a hand.
-
 use crate::maps::cartographer_draw::Face;
 
 const SCALE: f32 = 1.0 / 6.0;
 const THICK: f32 = 0.0625;
-/// The part of the picture that is drawn, in pixels both ways.
 const FIRST: f32 = 2.0;
 const PIXELS: u8 = 13;
 
-/// Its faces around its place, with their parts of the picture in sixteenths. `turned` is its yaw
-/// and pitch in degrees: its front, where the picture is mirrored, goes ahead.
 pub fn faces(turned: [f32; 2]) -> Vec<Face> {
     let last = FIRST + f32::from(PIXELS);
     let mut faces = Vec::with_capacity(2 + 4 * usize::from(PIXELS));
-    // The corners in the order top left, bottom left, bottom right, top right.
     let front = [[0., 1., 0.], [0., 0., 0.], [1., 0., 0.], [1., 1., 0.]];
     let back = [
         [1., 1., -THICK],
@@ -24,7 +17,6 @@ pub fn faces(turned: [f32; 2]) -> Vec<Face> {
     ];
     faces.push((front, [last, FIRST, FIRST, last]));
     faces.push((back, [FIRST, FIRST, last, last]));
-    // The rims: each has the colour of the pixels it belongs to.
     for pixel in 0..PIXELS {
         let low = f32::from(pixel) / f32::from(PIXELS);
         let high = f32::from(pixel + 1) / f32::from(PIXELS);
@@ -114,7 +106,6 @@ mod tests {
                 assert_eq!(out(rim), side);
             }
         }
-        // The lowest row of the picture is the lowest rim, the last column the one on the left.
         assert_eq!(faces[2].1, [14.5, 2.0, 14.5, 15.0]);
         assert_eq!(faces[5].1, [15.0, 14.5, 2.0, 14.5]);
     }

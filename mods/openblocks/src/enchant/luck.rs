@@ -1,8 +1,4 @@
-//! Bad luck of the Flim Flam enchantment (`FlimFlamEnchantmentsHandler`): what a hit between two
-//! players costs, and how probable a prank is.
-
 pub const ID: &str = "openblocks:flim_flam";
-/// Below it a hit brings a prank at once.
 const FORCES: i32 = -30;
 const SIDES: i32 = 20;
 
@@ -12,8 +8,6 @@ pub enum Unlucky {
     Victim,
 }
 
-/// Who is unlucky after a hit, and how many rolls it costs: `tool` is the level of what the
-/// attacker holds, `armour` the levels of all the victim wears.
 pub fn unlucky(tool: u32, armour: u32) -> Option<(Unlucky, u32)> {
     let armour = armour / 3;
     match armour.checked_sub(tool) {
@@ -23,16 +17,13 @@ pub fn unlucky(tool: u32, armour: u32) -> Option<(Unlucky, u32)> {
     }
 }
 
-/// The rolls of one hit.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Rolls {
     total: i32,
-    /// One of them was the highest.
     highest: bool,
 }
 
 impl Rolls {
-    /// `below` gives a number from 0 to under the one it is asked for.
     pub fn roll(count: u32, mut below: impl FnMut(i32) -> i32) -> Self {
         let mut rolls = Self::default();
         for _ in 0..count {
@@ -43,14 +34,12 @@ impl Rolls {
         rolls
     }
 
-    /// The luck after them, and whether they bring a prank at once.
     pub fn take_from(self, luck: i32) -> (i32, bool) {
         let luck = luck.saturating_sub(self.total);
         (luck, self.highest || luck < FORCES)
     }
 }
 
-/// How probable a prank is when it is looked for, 0 to below 0.75.
 pub fn probability(luck: i32) -> f64 {
     1.5 * ((f64::from(luck) / 250.0).atan() / std::f64::consts::PI).abs()
 }

@@ -1,6 +1,3 @@
-//! The target in the world: a board that stands while it is powered. Arrows report their touches
-//! as they fly; the target's own tick, after them, turns a hit into redstone.
-
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
@@ -14,11 +11,8 @@ const TARGET: &str = "openblocks:target";
 
 const FACING: &str = "facing";
 const ACTIVE: &str = "active";
-/// What it gives. A block answers for its signal from its state alone; the first tick after a load
-/// clears it, for the original does not save it.
 const STRENGTH: &str = "strength";
 
-/// The game's kinds of `EntityArrow`.
 const ARROWS: [&str; 3] = [
     "minecraft:arrow",
     "minecraft:spectral_arrow",
@@ -35,14 +29,10 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
 
 type Place = (String, [i32; 3]);
 
-/// What the running game knows of its targets and does not save.
 #[derive(Default)]
 struct Boards {
-    /// The arrow that touched a target last, whichever target it was.
     last: Option<u32>,
-    /// The hits since each target's last tick.
     hits: HashMap<Place, u8>,
-    /// The ticks each loaded target's strength still holds, 0 for none.
     held: HashMap<Place, i32>,
 }
 
@@ -52,13 +42,10 @@ fn boards() -> MutexGuard<'static, Boards> {
     BOARDS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Whether the game has to tell of arrows that hit: only once a target ticked in it.
 pub fn hears() -> bool {
     !boards().held.is_empty()
 }
 
-/// An arrow hit a block. The original counts that hit and the arrow's place in the same tick, so
-/// it always scores.
 pub fn projectile_impact(host: &mut dyn ServerHost, event: &mut ProjectileImpactEvent<'_>) {
     if event.cancelled || event.entity.is_some() || !ARROWS.contains(&event.kind) {
         return;
@@ -92,7 +79,6 @@ struct Target {
 
 #[mod_api::horizon_part]
 impl BlockPart for Target {
-    /// Only on top of a solid block, clicked from above; the board looks at the player.
     fn state_for_placement(
         &self,
         level: &dyn LevelHost,
@@ -117,7 +103,6 @@ impl BlockPart for Target {
         fallen(level, self.air)
     }
 
-    /// Arrows that fly through count too, the second tick in a row they are in the cell.
     fn entity_inside(&self, level: &mut dyn LevelRandomHost, event: &mut EntityInsideEvent<'_>) {
         if level.is_client_side() || !ARROWS.contains(&event.kind) {
             return;
@@ -126,7 +111,6 @@ impl BlockPart for Target {
             return;
         };
         let BlockPos { x, y, z } = event.pos;
-        // A stuck arrow touches no more, and the original asks only where the arrow has got to.
         if arrow.velocity == [0.0; 3] || !in_cell(arrow.position, [x, y, z]) {
             return;
         }
@@ -150,7 +134,6 @@ impl BlockPart for Target {
         event.source = true;
     }
 
-    /// Weak and strong alike, on every side.
     fn block_signal(&self, level: &dyn LevelHost, event: &mut BlockSignalEvent) {
         event.signal = level
             .state_property(event.state, STRENGTH)
@@ -172,7 +155,6 @@ impl BlockEntityPart for Target {
     }
 
     fn block_entity_on_load(&self, host: HostSide, event: &mut BlockEntityOnLoadEvent) {
-        // In single player the client's copy loads in the same process.
         if let HostSide::Server(_) = host {
             let place = (event.level.dimension_id().to_string(), event.pos);
             let mut boards = boards();
@@ -188,8 +170,6 @@ impl BlockEntityPart for Target {
         let pos = event.pos;
         score(&mut game, pos);
 
-        // Asked here and not when a neighbour changes: once the board has moved, the arrows in it
-        // are loose, and the original takes them while they still stick.
         let powered = game.native_neighbor_signal(pos) > 0;
         if powered != is_active(&game, pos) {
             drop_arrows(&mut game, pos);
@@ -210,7 +190,6 @@ impl BlockEntityPart for Target {
     }
 }
 
-/// Takes the tick's hit, and counts the last one down.
 fn score(game: &mut Game, pos: [i32; 3]) {
     let place = (game.level.dimension_id().to_string(), pos);
     let (hit, held) = {
@@ -218,7 +197,6 @@ fn score(game: &mut Game, pos: [i32; 3]) {
         (boards.hits.remove(&place), boards.held.get(&place).copied())
     };
     if held.is_none() {
-        // Loaded with a strength, perhaps.
         give(game, pos, 0);
     }
     if let Some(strength) = hit {
@@ -241,7 +219,6 @@ fn give(game: &mut Game, pos: [i32; 3], strength: u8) {
     }
 }
 
-/// The arrows stuck in the board become items, those that a player could pick up.
 fn drop_arrows(game: &mut Game, pos: [i32; 3]) {
     let low = pos.map(|v| f64::from(v) - 0.1);
     let high = pos.map(|v| f64::from(v) + 1.1);
@@ -270,7 +247,6 @@ fn drop_arrows(game: &mut Game, pos: [i32; 3]) {
     }
 }
 
-/// An item with all it carries, thrown from the block as a broken one's drops are.
 fn drop_item(game: &mut Game, pos: [i32; 3], item: Tag) {
     let scatter = game
         .level

@@ -1,5 +1,3 @@
-//! The slimalyzer in a player's inventory. Its state is its kind (`base::kind`): 0 off, 1 on.
-
 use mod_api::*;
 use ox::gadgets::slimalyzer::{chunk, is_slime_chunk, signals};
 

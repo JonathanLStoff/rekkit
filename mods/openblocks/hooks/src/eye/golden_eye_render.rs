@@ -1,7 +1,3 @@
-//! The flying eye as a player sees it (`EntityGoldenEyeRenderer`), and the portal's sparks about it.
-//!
-//! The engine asks no renderer for an entity a mod declares: so it is drawn as a part of the world.
-
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock, PoisonError};
 
@@ -15,13 +11,10 @@ use crate::glider::render::light;
 
 const PIPELINE: &str = "openblocks:golden_eye";
 const SPRITE: &str = "openblocks:item/golden_eye";
-/// Solid where the picture is, and nothing where it is clear.
 const SHADER: &str = "openblocks:hang_glider";
 
-/// An eye as this window sees it.
 #[derive(Clone, Copy)]
 struct Seen {
-    /// Where it is drawn at the last tick and at this one: it follows the server's.
     before: [f64; 3],
     now: [f64; 3],
     turned: [f32; 2],
@@ -29,7 +22,6 @@ struct Seen {
 
 static SPARK: OnceLock<ParticleKey> = OnceLock::new();
 static SEEN: LazyLock<Mutex<HashMap<u32, Seen>>> = LazyLock::new(Mutex::default);
-/// The time of the world at the last tick.
 static LAST: Mutex<Option<i64>> = Mutex::new(None);
 static LOADED: Mutex<Option<RenderPipelineRef>> = Mutex::new(None);
 
@@ -50,12 +42,10 @@ pub fn register_render_pipelines(event: &mut RegisterRenderPipelinesEvent<'_>) {
         RenderPipeline::new(id, shader, blend, depth)
             .textured(PipelineTexture::Sprite(sprite))
             .writes_depth()
-            // A pack that breaks the picture must not stop the game.
             .optional(),
     );
 }
 
-/// At the start and after each reload, which makes the old one useless.
 pub fn resources_loaded(host: &dyn ClientHost) {
     let assets = host.render_assets();
     let found = Identifier::parse(PIPELINE).map(|id| assets.render_pipeline(&id));
@@ -110,7 +100,6 @@ pub fn client_tick_post(host: &mut dyn ClientHost) {
     let time = host
         .local_player()
         .and_then(|player| player.entity().level(&*host)?.game_time(&*host));
-    // While time stands still nothing sparkles.
     let last = std::mem::replace(&mut *lock(&LAST), time);
     if let (Some(&spark), Some(time)) = (SPARK.get(), time.filter(|_| time != last)) {
         for (id, one) in now {
@@ -119,7 +108,6 @@ pub fn client_tick_post(host: &mut dyn ClientHost) {
     }
 }
 
-/// One spark a tick, half a block below it.
 fn sparkle(host: &mut dyn ClientHost, spark: ParticleKey, seed: i64, [x, y, z]: [f64; 3]) {
     let mut random = LegacyRandom::new(seed.wrapping_mul(0x9E37_79B9));
     let mut away = || random.next_gaussian() * 0.3;
@@ -162,7 +150,6 @@ pub fn render_level_stage(host: &dyn ClientHost, event: &mut RenderLevelStageEve
     }
 }
 
-/// A face with its part of the picture, in sixteenths, and its brightness from 0 to 1.
 fn quad(corners: [[f64; 3]; 4], part: [f32; 4], bright: f32) -> PipelineQuad {
     let [left, top, right, bottom] = part.map(|edge| edge / 16.0);
     let grey = (bright.clamp(0.0, 1.0) * 255.0) as u32;

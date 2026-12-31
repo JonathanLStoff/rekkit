@@ -1,12 +1,9 @@
-//! Draws the auto anvil (`TileEntityAutoAnvilRenderer`).
-
 use mod_api::*;
 use ox::machines::autoanvil_render::{PARTS, TEXTURE, stand};
 use rekkit_hooks::model_box::{ModelBox, Quad};
 
 pub const SPRITE: &str = "openblocks:models/autoanvil";
 
-/// Every face of one with this axis, in blocks from the block's low corner.
 pub fn faces(axis: &str) -> Vec<Quad> {
     let boxes = PARTS.map(|(at, size, offset)| ModelBox {
         texture: TEXTURE,

@@ -1,15 +1,9 @@
-//! The pranks with what a player carries (`InventoryShuffleFlimFlam`, `UselessToolFlimFlam`,
-//! `ItemDropFlimFlam`, `BaneFlimFlam`).
-
-/// The inventory without armour and off hand.
 pub const MAIN: u32 = 36;
-/// The armour, feet to head.
 pub const ARMOUR: std::ops::Range<u32> = 36..40;
 
 pub const BANE: &str = "minecraft:bane_of_arthropods";
 pub const BANE_LEVEL: i32 = 5;
 
-/// How strong the enchantments of a useless tool are, as in an enchanting table.
 pub const POWER: i32 = 30;
 
 pub const TOOLS: [&str; 36] = [
@@ -51,25 +45,20 @@ pub const TOOLS: [&str; 36] = [
     "minecraft:chainmail_boots",
 ];
 
-/// Any order of them is as probable as another. `below` gives a number from 0 to under the one it
-/// is asked for.
 pub fn shuffle<T>(slots: &mut [T], mut below: impl FnMut(i32) -> i32) {
     for end in (1..slots.len()).rev() {
         slots.swap(end, below(end as i32 + 1) as usize);
     }
 }
 
-/// Whether a stack loses one of its items; `drawn` is 0 to below 1.
 pub fn is_thrown(drawn: f32) -> bool {
     drawn <= 0.5
 }
 
-/// Whether a stack gets the bane: one that no enchanting table would take.
 pub fn takes_bane(most_in_a_stack: i32, wears_out: bool, enchanted: bool) -> bool {
     most_in_a_stack == 1 && !wears_out && !enchanted
 }
 
-/// A power that grows with the level.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Power {
     base: i64,
@@ -83,7 +72,6 @@ impl Power {
     }
 }
 
-/// What an enchantment costs in an enchanting table, as its data file has it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Costs {
     max_level: u8,
@@ -92,7 +80,6 @@ pub struct Costs {
 }
 
 impl Costs {
-    /// `number` gives the number at a path of the file.
     pub fn read(number: impl Fn(&str) -> Option<i64>) -> Option<Self> {
         let power = |name| {
             Some(Power {
@@ -107,7 +94,6 @@ impl Costs {
         })
     }
 
-    /// The highest level a table gives with that power.
     pub fn level_at(&self, power: i32) -> Option<i32> {
         let fits = |&level: &i64| {
             let powers = self.min_cost.at(level)..=self.max_cost.at(level);
@@ -197,7 +183,6 @@ mod tests {
 
     #[test]
     fn the_levels_of_a_table_at_power_thirty() {
-        // Protection, unbreaking, silk touch and feather falling of the game.
         assert_eq!(costs(4, [1, 11], [12, 11]).level_at(30), Some(3));
         assert_eq!(costs(3, [5, 8], [55, 8]).level_at(30), Some(3));
         assert_eq!(costs(1, [15, 0], [65, 0]).level_at(30), Some(1));

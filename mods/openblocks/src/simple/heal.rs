@@ -1,8 +1,5 @@
-//! The healer (`TileEntityHealBlock`): what it gives, when, and to whom.
-
 const PERIOD: i64 = 20;
 
-/// An effect as the original's `PotionEffect` has it: `ticks` long, `amplifier` counted from 0.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Dose {
     pub effect: &'static str,
@@ -10,7 +7,6 @@ pub struct Dose {
     pub amplifier: i32,
 }
 
-/// Given together. One tick is enough: at amplifier 10 regeneration heals on every tick it lasts.
 pub const DOSES: [Dose; 2] = [
     Dose {
         effect: "minecraft:regeneration",
@@ -24,12 +20,10 @@ pub const DOSES: [Dose; 2] = [
     },
 ];
 
-/// Whether the healers work in this tick of the level: all of them in the same one.
 pub fn works_at(game_time: i64) -> bool {
     game_time.rem_euclid(PERIOD) == 0
 }
 
-/// The box whose players are healed: the block's own cell and the one above it.
 pub fn reach([x, y, z]: [i32; 3]) -> ([f64; 3], [f64; 3]) {
     let low = [x, y, z].map(f64::from);
     (low, [low[0] + 1.0, low[1] + 2.0, low[2] + 1.0])

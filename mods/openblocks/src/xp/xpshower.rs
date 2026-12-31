@@ -1,8 +1,5 @@
-//! The XP shower (`TileEntityXPShower`): how it turns the liquid of the tank behind it into orbs.
-
 use crate::xp::liquid_xp::{liquid_to_xp, xp_to_liquid};
 
-/// What its own tank holds, in mB. One pull fills it.
 pub const SIZE: u32 = 1000;
 
 const PERIOD: i64 = 3;
@@ -11,16 +8,13 @@ pub fn works_at(time: i64) -> bool {
     time.rem_euclid(PERIOD) == 0
 }
 
-/// What `mb` in its tank come out as: the whole points, and the mB that stay.
 pub fn pour(mb: u32, ratio: i32) -> (u32, u32) {
     let points = liquid_to_xp(mb, ratio);
     (points, mb.saturating_sub(xp_to_liquid(points, ratio)))
 }
 
-/// The game's sizes of an orb (`EntityXPOrb.getXPSplit`).
 const ORBS: [i16; 11] = [2477, 1237, 617, 307, 149, 73, 37, 17, 7, 3, 1];
 
-/// The orbs `points` come out as, the largest first.
 pub fn orbs(points: u32) -> Vec<i16> {
     let mut left = points;
     let mut out = Vec::new();
@@ -32,7 +26,6 @@ pub fn orbs(points: u32) -> Vec<i16> {
     out
 }
 
-/// The step from a shower that faces `facing` to the block it hangs on.
 pub fn behind(facing: &str) -> Option<[i32; 3]> {
     match facing {
         "south" => Some([0, 0, -1]),
@@ -71,7 +64,7 @@ mod tests {
         assert_eq!(orbs(12), [7, 3, 1, 1]);
         assert_eq!(orbs(50), [37, 7, 3, 3]);
         assert_eq!(orbs(25), [17, 7, 1]);
-        assert_eq!(orbs(0), []);
+        assert!(orbs(0).is_empty());
         for points in 0..1200 {
             let sum: u32 = orbs(points).iter().map(|&o| o as u32).sum();
             assert_eq!(sum, points);

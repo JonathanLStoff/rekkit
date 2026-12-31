@@ -1,28 +1,19 @@
-//! Where a thrown eye goes and how long it lives (`EntityGoldenEye`). It follows its target with
-//! the smoother of the cartographer and the magnet.
-
 pub use crate::crane::smooth::{near, Smoother, Step, CLIENT, SERVER};
 pub use crate::maps::cartographer::EYES;
 
-/// How far before its owner it starts.
 const AHEAD: f64 = 0.75;
-/// How far it flies towards the structure.
 const FAR: f64 = 6.0;
-/// From nearer than this it dives instead.
 const NEAR: f64 = 16.0;
 const DIVE: f64 = 4.0;
-/// `timeToLive` of a thrown one. It is never saved: one that is loaded has none left.
 const TICKS: i32 = 60;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Throw {
     pub from: [f64; 3],
     pub to: [f64; 3],
-    /// Yaw and pitch, in degrees. The yaw is the original's: from the south towards the east.
     pub turned: [f32; 2],
 }
 
-/// The way of an eye whose owner has his feet at `owner` and looks along `yaw` (`targetStructure`).
 pub fn throw(owner: [f64; 3], yaw: f32, structure: [i32; 3]) -> Throw {
     let [x, feet, z] = owner;
     let y = feet + EYES;
@@ -44,14 +35,12 @@ pub fn throw(owner: [f64; 3], yaw: f32, structure: [i32; 3]) -> Throw {
     }
 }
 
-/// The ticks an eye has left.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Life(i32);
 
 impl Life {
     pub const THROWN: Self = Self(TICKS);
 
-    /// One tick; false when it is the last one.
     pub fn tick(&mut self) -> bool {
         let goes_on = self.0 >= 0;
         self.0 = self.0.saturating_sub(1);

@@ -1,12 +1,7 @@
-//! The drawing table (`TileEntityDrawingTable`): makes stencils of a chosen pattern out of
-//! unprepared ones.
-
 use super::layers::Stencil;
 
 pub const UNPREPARED: &str = "openblocks:unprepared_stencil";
 
-/// `craft`: what the stack in the slot, `item`, becomes when `button` is pressed; the number of
-/// items stays. None where nothing happens. A client may send any number.
 pub fn drawn(item: &str, button: i32) -> Option<Stencil> {
     let pattern = Stencil::of_number(u32::try_from(button).ok()?)?;
     (item == UNPREPARED).then_some(pattern)

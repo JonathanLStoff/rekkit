@@ -1,5 +1,3 @@
-//! The builder guide puts the player's block into its shape (`TileEntityBuilderGuide`).
-
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
 use mod_api::*;
@@ -10,13 +8,9 @@ use rekkit_hooks::game::Game;
 use super::block_entity::{BUILDER, read, read_state};
 use crate::world::acts;
 
-/// The portal's sparks and a block's crumbs.
 static TRAIL: OnceLock<[ParticleKey; 2]> = OnceLock::new();
 
-/// How many cells one click tries. The original goes on to the last one with an item that fits
-/// nowhere, a torch in the air, which in a large shape holds the game up.
 const TRIES: usize = 256;
-/// From how far the stand-in reaches for a cell. The original asks for no distance.
 const ARM: f64 = 3.0;
 
 pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
@@ -24,13 +18,10 @@ pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
     let _ = TRAIL.set(keys);
 }
 
-/// A click that waits for the end of its tick: the engine lets nobody use an item while the game
-/// still handles a click.
 struct Waiting {
     dimension: String,
     player: u128,
     pos: [i32; 3],
-    /// Where the guide was clicked, from its low corner, and on which side.
     point: [f64; 3],
     face: [i32; 3],
     item: ItemKey,
@@ -42,12 +33,10 @@ fn waiting() -> MutexGuard<'static, Vec<Waiting>> {
     WAITING.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Nothing carries over into the next world.
 pub fn server_stopped() {
     waiting().clear();
 }
 
-/// A click with a block on a builder guide that has power.
 pub fn build(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -96,7 +85,6 @@ fn cells(game: &mut Game, pos: [i32; 3], stands: Orientation) -> Option<Vec<[i32
     Some(cells.iter().map(in_world).collect())
 }
 
-/// Every cell becomes the block, whatever was there.
 fn fill(game: &mut Game, pos: [i32; 3], stands: Orientation, item: ItemKey) -> Option<()> {
     let block = game.host.item_block(item)?;
     let state = BlockState::of(&game.host.block_states(), block, &[]).ok()?;
@@ -109,11 +97,9 @@ fn fill(game: &mut Game, pos: [i32; 3], stands: Orientation, item: ItemKey) -> O
     Some(())
 }
 
-/// The first empty cell that takes the player's block gets it.
 fn place_next(game: &mut Game, click: &Waiting) -> Option<()> {
     let state = game.level.block_state(&*game.host, click.pos)?;
     let (stands, active) = read_state(&game.host.block_states(), state);
-    // Since the click it may have been broken or lost its power.
     if !active || game.native_block(click.pos) != BUILDER {
         return None;
     }
@@ -134,16 +120,12 @@ fn is_free(game: &Game, cell: [i32; 3]) -> bool {
     game.is_loaded(cell) && game.level.block_state(&*game.host, cell).is_some_and(air)
 }
 
-/// The player's block placed in `cell` as if they had clicked there as they clicked the guide;
-/// whether it stands. The engine lets no mod use an item for a real player, so a stand-in with the
-/// player's stack and look does it.
 fn place(game: &mut Game, click: &Waiting, cell: [i32; 3]) -> Option<bool> {
     let player = game.host.player(click.player)?;
     if player.level(&*game.host)? != game.level {
         return None;
     }
     let living = game.host.living(player.entity())?;
-    // The player may have changed hands since the click.
     let stack = living.hand_item(&*game.host, Hand::Main)?;
     if stack.item() != click.item {
         return None;
@@ -170,7 +152,6 @@ fn place(game: &mut Game, click: &Waiting, cell: [i32; 3]) -> Option<bool> {
     Some(placed)
 }
 
-/// Sparks and crumbs of the placed block along the line from the guide.
 fn trail(game: &mut Game, from: [i32; 3], to: [i32; 3]) {
     let Some([portal, crumbs]) = TRAIL.get() else {
         return;

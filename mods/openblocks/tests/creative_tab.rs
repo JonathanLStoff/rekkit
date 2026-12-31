@@ -1,6 +1,3 @@
-//! The creative tab (OpenBlocks.java:245-266) is a file of the content folder that the engine reads;
-//! here it is only checked.
-
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -8,13 +5,11 @@ use std::path::Path;
 const TAB: &str = include_str!("../content/data/openblocks/horizon/creative_tab/openblocks.json");
 const WORDS: &str = include_str!("../content/assets/openblocks/lang/en_us.json");
 
-/// ColorUtils.ColorMeta, black to white.
 const COLOURS: [u32; 16] = [
     1973019, 11743532, 3887386, 5320730, 2437522, 8073150, 2651799, 11250603, 4408131, 14188952,
     4312372, 14602026, 6719955, 12801229, 15435844, 15790320,
 ];
 
-/// Each entry's id and its components.
 fn entries() -> Vec<(String, Value)> {
     let tab: Value = serde_json::from_str(TAB).unwrap();
     let entries = tab["items"].as_array().unwrap().iter();
@@ -28,15 +23,12 @@ fn entries() -> Vec<(String, Value)> {
     entries.map(entry).collect()
 }
 
-/// The components of every entry of the item, in order.
 fn of(id: &str) -> Vec<Value> {
     let entries = entries().into_iter();
     let same = entries.filter(|(other, _)| other == id);
     same.map(|(_, components)| components).collect()
 }
 
-/// The entries that keep the values of the original's NBT. Never as a text (`"{Scale:2b}"`): the
-/// game keeps that a text, and the item finds nothing in it.
 fn with_data(values: impl IntoIterator<Item = Value>) -> Vec<Value> {
     let values = values.into_iter();
     values
@@ -44,7 +36,6 @@ fn with_data(values: impl IntoIterator<Item = Value>) -> Vec<Value> {
         .collect()
 }
 
-/// The plain entry and those of the kinds 1 and up.
 fn kinds(count: u8) -> Vec<Value> {
     let kind = |kind| json!({ "minecraft:custom_model_data": { "floats": [f32::from(kind)] } });
     let others = (1..count).map(kind);
@@ -59,17 +50,13 @@ fn it_has_its_name_and_the_flag() {
     assert_eq!(words[tab["title"].as_str().unwrap()], "OpenBlocks");
 }
 
-/// A tab of 1.7.10 is sorted by number: the blocks, then the items, each as their fields stand in
-/// OpenBlocks.Blocks and OpenBlocks.Items (OpenBlocks.java:454-612); the books come after them.
 #[test]
-fn it_is_in_the_order_of_the_original() {
+fn blocks_come_first_and_all_are_in_their_order() {
     let blocks = "ladder guide builder_guide elevator elevator_rotating heal target grave flag \
         tank trophy bear_trap sprinkler cannon vacuumhopper sponge bigbutton imaginary fan \
         xpbottler village_highlighter path autoanvil autoenchantmenttable xpdrain blockbreaker \
         block_placer item_dropper ropeladder donation_station paintmixer canvas paintcan projector \
         drawingtable sky xpshower goldenegg scaffolding";
-    // The materials are the kinds of ItemOBGeneric (MetasGeneric), the pointer the only one of
-    // ItemOBGenericUnstackable.
     let items = "hangglider \
         gliderwing beam crane_engine crane_magnet line map_controller map_memory assistant_base \
         unprepared_stencil sketching_pencil \
@@ -86,8 +73,6 @@ fn it_is_in_the_order_of_the_original() {
     assert_eq!(order, wanted);
 }
 
-/// Every block and item file of the mod is in the tab, but for the two the original lists nowhere:
-/// BlockCanvasGlass.java:31 and ItemHeightMap.java:33 have empty lists.
 #[test]
 fn it_leaves_out_only_the_glass_canvas_and_the_height_map() {
     let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("content/data/openblocks/horizon");
@@ -153,7 +138,6 @@ fn it_lists_every_kind_once() {
             "empty_map",
             with_data((0..4).map(|scale| json!({ "Scale": scale }))),
         ),
-        // A full one and a used up one.
         (
             "golden_eye",
             plain()
@@ -165,8 +149,6 @@ fn it_lists_every_kind_once() {
         let Some(name) = id.strip_prefix("openblocks:") else {
             continue;
         };
-        // The flag too: neither BlockFlag nor ItemFlagBlock has a list, a click in the air changes
-        // its colour.
         let wanted = several.get(name).cloned();
         assert_eq!(of(&id), wanted.unwrap_or_else(|| vec![Value::Null]), "{id}");
     }
@@ -184,9 +166,8 @@ fn the_books_have_every_level() {
     assert_eq!(of("minecraft:enchanted_book"), wanted);
 }
 
-/// The texts of en_US.lang in the original's jar.
 #[test]
-fn names_are_those_of_the_original() {
+fn names_are_written_out() {
     let words: Value = serde_json::from_str(WORDS).unwrap();
     for (key, text) in [
         ("entity.openblocks.mounted_block", "Floating Block"),
@@ -203,7 +184,6 @@ fn names_are_those_of_the_original() {
     ] {
         assert_eq!(words[key], text, "{key}");
     }
-    // The engine asks for `item.` before `block.`, so a made-up one would hide the block's name.
     for key in ["item.openblocks.imaginary", "item.openblocks.tank_item"] {
         assert!(words.get(key).is_none(), "{key}");
     }

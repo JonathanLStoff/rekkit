@@ -1,12 +1,7 @@
-//! What is painted on one side of a canvas (`SyncableBlockLayers`), and the stencils it is painted
-//! through (`Stencil`).
-
-/// Most layers a side holds: the original writes their number as a signed byte and breaks at 128.
 pub const MOST: usize = 127;
 
 pub const WHITE: u32 = 0xFF_FFFF;
 
-/// A pattern. Its number is the kind of the stencil item.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stencil {
     CreeperFace,
@@ -45,7 +40,6 @@ impl Stencil {
         Self::Balloon,
     ];
 
-    /// The pattern of a stencil item; None for a number no pattern has.
     pub fn of_number(number: u32) -> Option<Self> {
         Self::ALL.get(usize::try_from(number).ok()?).copied()
     }
@@ -54,7 +48,6 @@ impl Stencil {
         self as u32
     }
 
-    /// As a canvas saves it.
     pub fn saved_name(self) -> &'static str {
         match self {
             Self::CreeperFace => "CREEPER_FACE",
@@ -79,7 +72,6 @@ impl Stencil {
         Self::ALL.into_iter().find(|s| s.saved_name() == name)
     }
 
-    /// The sprite of the paint that went through.
     pub fn paint_sprite(self) -> &'static str {
         match self {
             Self::CreeperFace => "openblocks:block/stencil_creeperface",
@@ -100,7 +92,6 @@ impl Stencil {
         }
     }
 
-    /// The sprite of the stencil itself, lying on a side.
     pub fn cover_sprite(self) -> &'static str {
         match self {
             Self::CreeperFace => "openblocks:block/stencilcover_creeperface",
@@ -122,16 +113,11 @@ impl Stencil {
     }
 }
 
-/// One layer of paint, or the stencil that lies on a side.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Layer {
-    /// 0xRRGGBB. Not seen while the stencil lies on it.
     pub colour: u32,
-    /// Quarter turns, 0 to 3.
     rotation: u8,
-    /// None only for one sent with a pattern this game does not know.
     pub stencil: Option<Stencil>,
-    /// Whether the stencil itself still lies there.
     pub cover: bool,
 }
 
@@ -146,7 +132,6 @@ impl Layer {
     }
 
     fn cover_of(stencil: Stencil, rotation: u8) -> Self {
-        // The original's new layer has colour 0.
         Self::new(0, rotation, Some(stencil), true)
     }
 
@@ -154,7 +139,6 @@ impl Layer {
         self.rotation
     }
 
-    /// The colour it is drawn in: a stencil is drawn as it is.
     pub fn seen_colour(&self) -> u32 {
         if self.cover {
             WHITE
@@ -163,8 +147,6 @@ impl Layer {
         }
     }
 
-    /// None for a layer without a pattern: nothing of it is drawn. (The original draws the block's
-    /// own texture again, over all layers below.)
     pub fn sprite(&self) -> Option<&'static str> {
         let stencil = self.stencil?;
         Some(if self.cover {
@@ -175,12 +157,10 @@ impl Layer {
     }
 }
 
-/// The layers of one side, the lowest first.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Layers(Vec<Layer>);
 
 impl Layers {
-    /// Those a canvas has saved: what is over the limit is left out.
     pub fn load(saved: impl IntoIterator<Item = Layer>) -> Self {
         Self(saved.into_iter().take(MOST).collect())
     }
@@ -197,14 +177,10 @@ impl Layers {
         self.0.is_empty()
     }
 
-    /// The stencil that lies on the side (`isLastLayerStencil`, `getTopStencil`).
     pub fn cover(&self) -> Option<Stencil> {
         self.0.last().filter(|top| top.cover)?.stencil
     }
 
-    /// `setLastLayerColor`, then `moveStencilToNextLayer`: paint goes through the stencil that lies
-    /// there, which then lies on the paint. False, and nothing changes, without a stencil or with
-    /// no room for the layer.
     pub fn paint_through(&mut self, colour: u32) -> bool {
         let Some(stencil) = self.cover() else {
             return false;
@@ -220,8 +196,6 @@ impl Layers {
         true
     }
 
-    /// Lays `stencil` on the side. One that lies there already is replaced and handed back, and the
-    /// new one is turned as it was (`setLastLayerStencil`, `pushNewStencil`).
     pub fn lay(&mut self, stencil: Stencil) -> Laid {
         let full = self.0.len() >= MOST;
         match (self.cover(), self.0.last_mut()) {
@@ -238,14 +212,12 @@ impl Layers {
         }
     }
 
-    /// Takes the stencil off; the paint below it stays.
     pub fn remove_cover(&mut self) -> Option<Stencil> {
         let stencil = self.cover()?;
         self.0.pop();
         Some(stencil)
     }
 
-    /// Turns the stencil that lies there by a quarter.
     pub fn rotate_cover(&mut self) -> bool {
         let covered = self.cover().is_some();
         match self.0.last_mut().filter(|_| covered) {
@@ -257,14 +229,12 @@ impl Layers {
         }
     }
 
-    /// True if there were any.
     pub fn clear(&mut self) -> bool {
         let any = !self.0.is_empty();
         self.0.clear();
         any
     }
 
-    /// As they are sent to clients (`writeToStream`): their number, then seven bytes each.
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut bytes = Vec::with_capacity(1 + self.0.len() * LAYER);
         bytes.push(self.0.len() as u8);
@@ -277,8 +247,6 @@ impl Layers {
         bytes
     }
 
-    /// `readFromStream`. A pattern nobody knows gives a layer without one, and whatever is cut off
-    /// is left out.
     pub fn from_bytes(bytes: &[u8]) -> Self {
         let Some((&count, rest)) = bytes.split_first() else {
             return Self::default();
@@ -293,18 +261,13 @@ impl Layers {
     }
 }
 
-/// The bytes of a layer as it is sent.
 const LAYER: usize = 7;
-/// The original's -1: no stencil.
 const NONE: u8 = 0xFF;
 
-/// What came of laying a stencil on a side.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Laid {
-    /// The same one lies there, or the side is full: the stencil stays in the hand.
     Refused,
     New,
-    /// This one lay there and drops.
     Instead(Stencil),
 }
 
@@ -322,7 +285,7 @@ mod tests {
     }
 
     #[test]
-    fn stencils_have_the_originals_numbers_and_names() {
+    fn stencils_keep_their_numbers_and_saved_names() {
         assert_eq!(Stencil::of_number(0), Some(Stencil::CreeperFace));
         assert_eq!(Stencil::of_number(14), Some(Stencil::Balloon));
         assert_eq!(Stencil::of_number(15), None);
@@ -405,7 +368,6 @@ mod tests {
         let full = side.clone();
         assert!(!side.paint_through(BLUE));
         assert_eq!(side, full);
-        // One that takes another's place needs no room.
         assert_eq!(side.lay(Stencil::Hole), Laid::Instead(Stencil::Border));
 
         let bare = Layer::new(RED, 0, Some(Stencil::Border), false);
@@ -426,7 +388,6 @@ mod tests {
         assert_eq!(Layers::from_bytes(&bytes), side);
         assert_eq!(Layers::from_bytes(&Layers::default().to_bytes()).len(), 0);
         assert_eq!(Layers::from_bytes(&[]).len(), 0);
-        // Cut off in the second layer.
         assert_eq!(Layers::from_bytes(&bytes[..10]).len(), 1);
     }
 

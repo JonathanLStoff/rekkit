@@ -1,6 +1,3 @@
-//! The recipes of maps a file alone cannot say: a second copy of a height map, and an empty map of
-//! the next scale.
-
 use mod_api::*;
 use ox::maps::items::{EMPTY_MAP, HEIGHT_MAP, SCALE};
 use ox::maps::recipes::{Cell, clones, resizes};
@@ -68,7 +65,6 @@ impl Resize {
     }
 }
 
-/// Neither recipe has settings of its own.
 macro_rules! kind {
     ($recipe:ty) => {
         impl CraftingRecipeKind for $recipe {

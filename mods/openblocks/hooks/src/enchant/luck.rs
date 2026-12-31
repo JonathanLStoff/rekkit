@@ -1,7 +1,3 @@
-//! The luck of each player (`FlimFlamEnchantmentsHandler`): saved with them, lowered by hits, and
-//! looked at in each of their ticks. In the middle of a hit the game shows nobody's things, so the
-//! levels are read before it and its rolls are taken off at the next tick.
-
 use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -21,7 +17,6 @@ const ARMOUR: [EquipmentSlot; 4] = [
 ];
 const VALUE: &str = "value";
 
-/// 0 after a death, as in the original.
 static LUCK: AttachmentType<i32> = AttachmentType {
     namespace: "openblocks",
     name: "luck",
@@ -43,15 +38,12 @@ static LUCK: AttachmentType<i32> = AttachmentType {
     sync: false,
 };
 
-/// What of a player is not saved.
 #[derive(Default)]
 struct Known {
     uuid: u128,
     timer: Timer,
-    /// The levels of the enchantment on what they hold, and on all they wear.
     tool: u32,
     armour: u32,
-    /// The rolls of hits since their last tick.
     hits: Vec<Rolls>,
 }
 
@@ -63,7 +55,6 @@ fn known() -> MutexGuard<'static, BTreeMap<u32, Known>> {
 
 pub fn register(_r: &mut dyn Registrar, _ctx: &RegistrationContext) {}
 
-/// 0 while the enchantment is off: then nobody has any.
 pub fn luck(host: &mut dyn ServerHost, player: PlayerRef) -> i32 {
     if !registry::is_on() {
         return 0;
@@ -112,7 +103,6 @@ fn comes(host: &mut dyn ServerHost, player: PlayerRef, chance: f64) -> bool {
     drawn.is_some_and(|drawn| drawn < chance)
 }
 
-/// One prank, and its cost.
 fn karma(host: &mut dyn ServerHost, player: PlayerRef, luck: i32) {
     let Some(prank) = registry::play_any(host, player, luck) else {
         return;
@@ -125,7 +115,6 @@ fn karma(host: &mut dyn ServerHost, player: PlayerRef, luck: i32) {
     }
 }
 
-/// Reads the levels of a player for the hits to come.
 fn look(host: &dyn ServerHost, player: PlayerRef) {
     let Some(living) = host.living(player.entity()) else {
         return;
@@ -143,7 +132,6 @@ fn look(host: &dyn ServerHost, player: PlayerRef) {
     known.armour = armour;
 }
 
-/// On a book it counts as well.
 fn level_of(host: &dyn Host, stack: &ItemStack) -> u32 {
     let mut enchantments = stack.enchantments();
     if enchantments.is_empty() && stack.item().id(host) == BOOK {
@@ -153,7 +141,6 @@ fn level_of(host: &dyn Host, stack: &ItemStack) -> u32 {
     ours.map_or(0, |(_, level)| level)
 }
 
-/// The attacker may have taken something else in hand since their last tick.
 pub fn attack_entity(host: &dyn ServerHost, event: &AttackEntityEvent<'_>) {
     if event.kind == PLAYER
         && registry::is_on()
@@ -169,7 +156,6 @@ pub fn living_damage_post(level: &mut dyn LevelRandomHost, event: &LivingDamageP
     }
     let (attacker, victim) = (event.source.causing as u32, event.entity as u32);
     let mut known = known();
-    // Only players are known.
     let Some((tool, armour)) = known
         .get(&attacker)
         .and_then(|attacker| Some((attacker.tool, known.get(&victim)?.armour)))
@@ -191,7 +177,6 @@ pub fn living_damage_post(level: &mut dyn LevelRandomHost, event: &LivingDamageP
     }
 }
 
-/// The dead come back as new ones.
 pub fn player_clone(event: &PlayerCloneEvent<'_>) {
     known().retain(|_, known| known.uuid != event.player);
 }

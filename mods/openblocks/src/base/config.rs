@@ -1,87 +1,38 @@
-//! The settings of the whole mod: `config/openblocks-common.toml`, one row a key in the table at
-//! `settings!` below.
-//!
-//! # Reading a setting
-//!
-//! ```
-//! use openblocks::base::config::settings;
-//! let push = settings().fan.fan_force;
-//! ```
-//!
-//! In the hooks crate it is `ox::base::config::settings()`. The original's `category/name` is
-//! `settings().category.name`, the name in snake case: `dropblock/searchDistance` is
-//! `settings().dropblock.search_distance`. The value has its type and is within its limits
-//! already; no caller checks it again.
-//!
-//! - Ask each time a value is needed, and never keep one in a static, a block entity or an item: a
-//!   `Live` key changes while the game runs (the player saves the file, or a scenario's `settings`
-//!   step does), and the next call gives the new value. Several values that belong together come
-//!   from one `let settings = settings();`.
-//! - Something made from a setting (a parsed list) is kept beside a copy of the setting it was made
-//!   from, and made again when `settings()` gives another one.
-//! - A `Restart` key keeps the value the game started with, as in the original, where only the keys
-//!   marked `@OnLineModifiable` change in a running game. A `settings` step on one does nothing.
-//!   A few keys without that mark are `Live` here all the same: `crane.doCraneCollisionCheck`,
-//!   `features.explosiveEnchantGrief`, `features.flimFlamEnchantmentId`,
-//!   `sponge.spongeStickUseCount`, `cursor.cursorMaxDistance`,
-//!   `projector.lightUpWhenWorking`, `projector.renderHolographicCone`, `projector.brightness`,
-//!   `projector.renderHolographicGrid` and `tomfoolery.weAreSeriousPeople`.
-//! - Pure code takes the value as a parameter, so that its tests choose it; the hook reads it.
-//! - In a test nothing is loaded, so `settings()` gives the defaults.
-//!
-//! The switches for single blocks and items, `blocks/<name>` and `items/<name>`, are
-//! `settings().switches`, see [`super::switches`]. They are `Live`; recipes, loot and creative tabs follow
-//! when the game reads them again.
-//!
-//! In a scenario the step is `{"settings": {"dropblock.searchDistance": 5}}`, the original's names.
-
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use toml::{Table, Value};
 
 use super::switches::{heading, Switches, SWITCHES};
 
-/// The mod whose file this is.
 pub const MOD_ID: &str = "openblocks";
 
-/// `trophy/trophyDropChanceFormula`; `trophy_drop_result` is this formula.
 pub const TROPHY_FORMULA: &str =
     "let([bias=rand()/4, selection=rand()], (looting + bias) * chance - selection)";
 
-/// `features/lastStandFormula`; `last_stand_cost` is this formula.
 pub const LAST_STAND_FORMULA: &str = "max(1, 50*(1-(hp-dmg))/ench)";
 
-/// The farthest a cursor may be set to reach: more froze or crashed the original.
 const CURSOR_LIMIT: i32 = 128;
 
-/// When a changed file changes a key.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Applies {
-    /// As soon as the file is saved.
     Live,
-    /// When the game is started again.
     Restart,
 }
 
-/// One key as the file has it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Key {
     pub category: &'static str,
     pub name: &'static str,
     pub applies: Applies,
-    /// As the file writes it.
     pub default: String,
     pub comment: &'static str,
 }
 
-/// Each row: when it applies, the field, the original's key, the type, the default, the limits a
-/// value is cut to, the comment in the file.
 macro_rules! settings {
     ($($category:ident: $Category:ident {
         $($applies:ident $field:ident $key:literal: $type:ty = $default:expr,
             $(within $limits:expr,)? $comment:literal;)*
     })*) => {
-        /// Every setting, by category.
         #[derive(Clone, Debug, Default, PartialEq)]
         pub struct Settings {
             $(pub $category: $Category,)*
@@ -101,7 +52,6 @@ macro_rules! settings {
             }
         )*
 
-        /// Every key, in the order of the file.
         pub fn keys() -> Vec<Key> {
             let defaults = Settings::default();
             let mut keys = vec![$($(Key {
@@ -122,13 +72,10 @@ macro_rules! settings {
         }
 
         impl Settings {
-            /// The settings in `text`, and what was wrong with it. `running` holds the settings of
-            /// a game that runs already: its `Restart` keys stay.
             fn read(text: &str, running: Option<&Self>) -> (Self, Vec<String>) {
                 let mut settings = Self::default();
                 let mut file = match Reader::new(text) {
                     Ok(file) => file,
-                    // One slip while the game runs must not put every other key back.
                     Err(problem) => return (running.cloned().unwrap_or(settings), vec![problem]),
                 };
                 $($({
@@ -164,12 +111,6 @@ macro_rules! settings {
     };
 }
 
-// The limits of the sprinkler's range and of `xpToLiquidRatio` stop a crash of the original: a random
-// number below nothing (TileEntitySprinkler line 68, which also overflows for a huge range) and a
-// division by 0 (LiquidXpUtils line 10). A rate of 0, which crashes it too (lines 155 and 159), means
-// never here.
-// The two grave heights are 6 and 249 in the original, as far from the bottom and top of its world
-// as these are from today's.
 settings! {
     dropblock: Dropblock {
         Live search_distance "searchDistance": i32 = 20,
@@ -371,7 +312,7 @@ settings! {
         Restart use_advanced_renderer "useAdvancedRenderer": bool = true,
             "Try to use advanced OpenGL for performance improvement";
         Live max_half_axis "maxHalfAxis": i32 = 64, within 1..=128,
-            "The most a guide reaches from its centre along one axis, 1 to 128.\nNot in the original, where a huge shape froze the game.";
+            "The most a guide reaches from its centre along one axis, 1 to 128.\nA larger shape would freeze the game.";
     }
     scaffolding: Scaffolding {
         Live despawn_rate "despawnRate": i32 = 4,
@@ -409,7 +350,7 @@ settings! {
             "minecraft:swamp_hut",
             "minecraft:fortress",
         ]),
-            "Structures a golden eye looks for: names and #tags. Not in the original, which took every structure of the dimension.";
+            "Structures a golden eye looks for: names and #tags.";
     }
 }
 
@@ -438,22 +379,16 @@ impl Settings {
 }
 
 impl Dropblock {
-    /// How many blocks an elevator looks along its column, in a world `world_height` blocks high:
-    /// also with `ignoreAllBlocks` it never looks farther than the world is high.
     pub fn reach(&self, world_height: i32) -> i32 {
         self.search_distance.clamp(0, world_height.max(0))
     }
 }
 
-/// `trophyDropChanceFormula`: a trophy drops when this is above 0. `rolls` are its two random
-/// numbers, each from 0 to below 1, in the order the formula draws them.
 pub fn trophy_drop_result(looting: f64, chance: f64, rolls: [f64; 2]) -> f64 {
     let [bias, selection] = rolls;
     (looting + bias / 4.0) * chance - selection
 }
 
-/// `lastStandFormula`: the experience a hit of `damage` costs a player with `health` whose armour
-/// has `level` levels of the enchantment, which is at least 1.
 pub fn last_stand_cost(health: f64, damage: f64, level: f64) -> f64 {
     (50.0 * (1.0 - (health - damage)) / level).max(1.0)
 }
@@ -464,7 +399,6 @@ fn list(entries: &[&str]) -> Vec<String> {
 
 static SETTINGS: LazyLock<RwLock<Arc<Settings>>> = LazyLock::new(RwLock::default);
 
-/// The settings in force; see the head of this module.
 pub fn settings() -> Arc<Settings> {
     SETTINGS
         .read()
@@ -472,7 +406,6 @@ pub fn settings() -> Arc<Settings> {
         .clone()
 }
 
-/// The file as it is written when it is missing.
 pub fn default_text() -> String {
     let mut text = String::from(
         "# OpenBlocks. A saved change counts within a second or two, except where a restart is named.\n\
@@ -499,14 +432,10 @@ pub fn default_text() -> String {
     text
 }
 
-/// Takes every setting from the file read at the start of the game; returns what was wrong with
-/// it, for the log.
 pub fn load(text: &str) -> Vec<String> {
     take(text, false)
 }
 
-/// Takes the `Live` settings from the file saved while the game runs; returns what was wrong with
-/// it, for the log.
 pub fn reload(text: &str) -> Vec<String> {
     take(text, true)
 }
@@ -519,7 +448,6 @@ fn take(text: &str, runs: bool) -> Vec<String> {
     problems
 }
 
-/// A type a setting can have.
 trait Kind: Sized {
     const NAME: &'static str;
     fn of(value: &Value) -> Option<Self>;
@@ -542,7 +470,6 @@ impl Kind for i32 {
 impl Kind for f64 {
     const NAME: &'static str = "a number";
     fn of(value: &Value) -> Option<Self> {
-        // `1` is a number too.
         value
             .as_float()
             .or_else(|| value.as_integer().map(|whole| whole as f64))
@@ -571,14 +498,12 @@ impl Kind for Vec<String> {
     }
 }
 
-/// The file's values nobody took yet, and what was wrong with those taken.
 struct Reader {
     values: Table,
     problems: Vec<String>,
 }
 
 impl Reader {
-    /// Err, with the problem, when the text is no TOML.
     fn new(text: &str) -> Result<Self, String> {
         let values = text.parse().map_err(|problem| {
             format!("the file cannot be read, nothing in it counts: {problem}")
@@ -589,7 +514,6 @@ impl Reader {
         })
     }
 
-    /// The value of a key; None, with a problem, when it is of another kind.
     fn take<T: Kind>(&mut self, category: &str, name: &str) -> Option<T> {
         let found = self
             .values
@@ -606,7 +530,6 @@ impl Reader {
         value
     }
 
-    /// Everything that was wrong, the names nobody took included.
     fn finish(mut self) -> Vec<String> {
         for (category, left) in &self.values {
             match left {
@@ -630,7 +553,6 @@ mod tests {
     use super::*;
     use std::collections::BTreeMap;
 
-    /// The outline's table: every key with its default, then the two keys only the port has.
     const TABLE: &[(&str, &str)] = &[
         ("dropblock.searchDistance", r#"20"#),
         ("dropblock.ignoreAllBlocks", r#"false"#),
@@ -769,7 +691,6 @@ mod tests {
                 "true" => "false",
                 "false" => "true",
                 text if text.starts_with('[') => r#"["a"]"#,
-                // Another formula is not known.
                 text if text.starts_with('"') => continue,
                 "1" => "2",
                 _ => "1",
@@ -836,7 +757,6 @@ fanForce = 1
             assert_eq!(settings, Settings::default(), "{wrong}");
             assert_eq!(problems.len(), 1, "{wrong}: {problems:?}");
         }
-        // The original has no switch for it.
         let (settings, problems) = read("[items]\ngeneric = false\n");
         assert_eq!(settings, Settings::default());
         assert_eq!(problems, ["there is no setting items.generic"]);
@@ -911,7 +831,7 @@ maxHalfAxis = 129
     }
 
     #[test]
-    fn four_keys_are_live_that_the_original_reads_once() {
+    fn four_keys_of_crane_enchantment_sponge_and_cursor_are_live() {
         let mut running = Settings::default();
         running.tanks.buckets_per_tank = 2;
         let (settings, problems) = Settings::read(
@@ -936,7 +856,6 @@ cursorMaxDistance = 7
         assert_eq!(settings.cursor.cursor_max_distance, 7);
     }
 
-    /// The only test that changes the settings in force, and it puts them back.
     #[test]
     fn a_running_game_follows_only_the_live_keys() {
         let text = "[fan]\nfanRange = 3\n[tanks]\nbucketsPerTank = 2\n";

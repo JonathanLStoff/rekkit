@@ -1,5 +1,3 @@
-//! The scaffolding in the world: its ticks take it down. Its fuel value is in its block file.
-
 use mod_api::*;
 use ox::base::config::settings;
 use ox::simple::scaffolding::decays;
