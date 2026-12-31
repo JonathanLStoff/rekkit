@@ -170,7 +170,7 @@ def new_display_name(text: str, old_display: str, new_display: str, authors: set
     if not old_display or old_display == new_display:
         return text
     who = "|".join(re.escape(a) for a in sorted(authors))
-    before = r"\bport of |\boriginal " + (rf"|\b(?:{who})'s " if who else "")
+    before = r"\bport of |\boriginal (?:mod: ?\[?)?" + (rf"|\b(?:{who})(?:'s | \()" if who else "")
     after = rf"(?!\*{{0,2}}\s+by\s+(?:{who})\b)" if who else ""
     return re.sub(rf"(?i:({before})(\*{{0,2}}))?{re.escape(old_display)}{after}",
                   lambda m: m[0] if m[1] else new_display, text)
