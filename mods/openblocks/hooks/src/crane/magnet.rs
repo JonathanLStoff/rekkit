@@ -16,7 +16,7 @@ use ox::crane::magnet::*;
 use ox::crane::smooth::{Line, SERVER, Step, near};
 use ox::crane::whitelist::lifts_entity;
 
-use super::{backpack, carried};
+use super::{backpack, carried, draw_carried};
 use crate::luggage::drop::is_picture;
 
 const PATH: &str = "player_magnet";
@@ -28,6 +28,8 @@ const OWNER: &str = "owner";
 const LOAD: &str = "load";
 const OVER: &str = "over";
 const EXTENDING: &str = "extending";
+const HEIGHT: &str = "height";
+const AT: [&str; 3] = ["x", "y", "z"];
 const NOTHING: i32 = -1;
 
 /// On every magnet, for whoever sees it.
@@ -35,15 +37,15 @@ const NOTHING: i32 = -1;
 pub struct Seen {
     /// The number of its owner's entity.
     pub owner: i32,
-    /// The number of the entity that hangs on it.
+    /// The number of the entity that hangs on it; for a block, of the one that shows it.
     pub load: Option<i32>,
     /// Something is under it that it would take.
     pub over_something: bool,
     /// Which way the line went last.
     pub extending: bool,
-    /// Its feet at the end of this tick, and at the end of the one before.
+    /// Its feet at the end of this tick, and its height with what hangs on it.
     pub at: [f64; 3],
-    pub before: [f64; 3],
+    pub height: f64,
 }
 
 pub static SEEN: AttachmentType<Seen> = AttachmentType {
@@ -57,7 +59,10 @@ pub static SEEN: AttachmentType<Seen> = AttachmentType {
             told.insert(LOAD.into(), Tag::Int(seen.load.unwrap_or(NOTHING)));
             told.insert(OVER.into(), Tag::Byte(seen.over_something.into()));
             told.insert(EXTENDING.into(), Tag::Byte(seen.extending.into()));
-            carried::write_places(&mut told, seen.at, seen.before);
+            let places = AT.into_iter().zip(seen.at).chain([(HEIGHT, seen.height)]);
+            for (name, value) in places {
+                told.insert(name.into(), Tag::Double(value.to_bits()));
+            }
             Ok(told)
         },
         decode: |told| {
@@ -66,14 +71,17 @@ pub static SEEN: AttachmentType<Seen> = AttachmentType {
                 _ => NOTHING,
             };
             let is = |key: &str| matches!(told.get(&key.into()), Some(Tag::Byte(1)));
-            let [at, before] = carried::read_places(told);
+            let place = |key: &str| match told.get(&key.into()) {
+                Some(Tag::Double(value)) => f64::from_bits(*value),
+                _ => 0.0,
+            };
             Ok(Seen {
                 owner: number(OWNER),
                 load: Some(number(LOAD)).filter(|&load| load != NOTHING),
                 over_something: is(OVER),
                 extending: is(EXTENDING),
-                at,
-                before,
+                at: AT.map(place),
+                height: place(HEIGHT),
             })
         },
     }),
@@ -212,7 +220,7 @@ fn appear(
     let seen = Seen {
         owner: body.id() as i32,
         at,
-        before: at,
+        height: SIZE,
         ..Seen::default()
     };
     if let Err(error) = SEEN.set(host.attachments(), Holder::Entity(magnet.id()), seen) {
@@ -367,9 +375,7 @@ fn carry(
         return None;
     }
     if carried::is_one(&*host, load) {
-        let load = carried::move_to(host, load, at)?;
-        carried::tell(host, load, at);
-        return Some(load);
+        return carried::move_to(host, load, at);
     }
     if load.is_passenger(&*host) == Some(true) {
         return None;
@@ -403,13 +409,16 @@ fn tell(host: &mut dyn ServerHost, uuid: u128, player: PlayerRef, magnet: Entity
     let holder = Holder::Entity(magnet.id());
     let old = SEEN.get(host.attachments(), holder).ok()?;
     let picks = settings().magnet.pick_entities;
+    let load = load_of(uuid);
+    let [_, height] = size(load.and_then(|load| load.dimensions(&*host)));
+    let shown = load.map(|load| draw_carried::display(load).unwrap_or(load));
     let new = crane(uuid, |crane| Seen {
         owner: player.entity().id() as i32,
-        load: crane.load.map(|load| load.id() as i32),
+        load: shown.map(|load| load.id() as i32),
         over_something: crane.over_something && picks,
         extending: crane.line.extending,
         at,
-        before: old.at,
+        height,
     })?;
     if new != old
         && let Err(error) = SEEN.set(host.attachments(), holder, new)
@@ -512,7 +521,7 @@ mod tests {
             over_something: true,
             extending: true,
             at: [1.5, 64.05, -3.25],
-            before: [1.25, 64.0, -3.0],
+            height: 1.4,
         };
         for seen in [seen, Seen { load: None, ..seen }] {
             let told = (codec.encode)(&seen).unwrap();

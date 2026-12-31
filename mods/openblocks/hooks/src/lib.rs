@@ -43,10 +43,6 @@ impl mod_api::Hooks for OpenBlocks {
         crane::backpack::register(r, ctx);
         crane::carried::register(r, ctx);
         crane::control::register(r, ctx);
-        crane::draw_backpack::register(r, ctx);
-        crane::draw_carried::register(r, ctx);
-        crane::draw_line::register(r, ctx);
-        crane::ends::register(r, ctx);
         crane::magnet::register(r, ctx);
         death::command::register(r, ctx);
         death::draw::register(r, ctx);
@@ -338,6 +334,7 @@ impl mod_api::Hooks for OpenBlocks {
     fn server_stopped(&self, host: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
         maps::data::server_stopped(host);
         crane::carried::server_stopped();
+        crane::draw_carried::server_stopped();
         crane::magnet::server_stopped();
         death::drops::server_stopped();
         death::store::server_stopped();
@@ -381,6 +378,7 @@ impl mod_api::Hooks for OpenBlocks {
             luggage::screen::level_tick(host, event.level);
             machines::sprinkler::level_tick(host, event.level);
             crane::magnet::level_tick(host, event.level);
+            crane::draw_carried::level_tick(host, event.level);
             enchant::pranks::mobs::level_tick(host, event.level);
         }
     }
@@ -497,6 +495,7 @@ impl mod_api::Hooks for OpenBlocks {
     ) {
         luggage::render::register_entity_render_state_modifiers(event);
         sleep::sleeping_bag_render::register_entity_render_state_modifiers(event);
+        crane::draw_backpack::register_entity_render_state_modifiers(event);
     }
 
     fn register_entity_layers(
@@ -505,6 +504,7 @@ impl mod_api::Hooks for OpenBlocks {
         event: &mut RegisterEntityLayersEvent<'_>,
     ) {
         sleep::sleeping_bag_render::register_entity_layers(event);
+        crane::draw_backpack::register_entity_layers(event);
     }
 
     fn hears_projectile_impacts(&self, _: &dyn Host, event: &mut HearsProjectileImpactsEvent) {
@@ -664,6 +664,15 @@ impl mod_api::Hooks for OpenBlocks {
         glider::render::render_player_post(event);
     }
 
+    fn render_player_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut RenderPlayerPreEvent<'_>,
+    ) -> Flow {
+        crane::draw_line::render_player_pre(host, event);
+        Flow::Continue
+    }
+
     fn render_non_living_pre(
         &self,
         host: &dyn ClientHost,
@@ -703,6 +712,7 @@ impl mod_api::Hooks for OpenBlocks {
         maps::hologram::client_tick_post(host);
         maps::data::client_tick_post(host);
         crane::control::client_tick_post(host);
+        crane::draw_line::client_tick_post(host);
     }
 
     fn screen_opening(
@@ -811,6 +821,8 @@ impl mod_api::Hooks for OpenBlocks {
         eye::golden_eye_render::register_render_pipelines(event);
         maps::projector_draw::register_render_pipelines(event);
         guide::shape_draw::register_render_pipelines(event);
+        crane::draw_backpack::register_render_pipelines(event);
+        crane::draw_line::register_render_pipelines(event);
     }
 
     fn client_setup(&self, host: &mut dyn ClientHost, _: &mut ClientSetupEvent) {
@@ -822,6 +834,8 @@ impl mod_api::Hooks for OpenBlocks {
         eye::golden_eye_render::resources_loaded(host);
         maps::projector_draw::resources_loaded(host);
         guide::shape_draw::resources_loaded(host);
+        crane::draw_backpack::resources_loaded(host);
+        crane::draw_line::resources_loaded(host);
         imaginary::draw::resources_loaded(host);
     }
 
@@ -838,6 +852,8 @@ impl mod_api::Hooks for OpenBlocks {
         eye::golden_eye_render::resources_loaded(host);
         maps::projector_draw::resources_loaded(host);
         guide::shape_draw::resources_loaded(host);
+        crane::draw_backpack::resources_loaded(host);
+        crane::draw_line::resources_loaded(host);
         imaginary::draw::resources_loaded(host);
     }
 
@@ -856,6 +872,8 @@ impl mod_api::Hooks for OpenBlocks {
         maps::cartographer_draw::render_level_stage(host, event);
         eye::golden_eye_render::render_level_stage(host, event);
         maps::projector_draw::render_level_stage(host, event);
+        crane::draw_backpack::render_level_stage(host, event);
+        crane::draw_line::render_level_stage(host, event);
     }
 
     fn loot_table_load(&self, _: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>) {
@@ -890,6 +908,7 @@ impl mod_api::Hooks for OpenBlocks {
         maps::data::left_the_world();
         crane::backpack::left_the_world();
         crane::control::left_the_world();
+        crane::draw_line::left_the_world();
     }
 
     fn register_item_models(

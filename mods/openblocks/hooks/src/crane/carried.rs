@@ -9,7 +9,7 @@ use mod_api::*;
 use ox::crane::carried::*;
 use ox::crane::whitelist::{Block, TAGS, lifts_block};
 
-use super::control;
+use super::{control, draw_carried};
 
 const PATH: &str = "mounted_block";
 pub const KIND: &str = "openblocks:mounted_block";
@@ -28,8 +28,6 @@ const BURNS: [&str; 4] = [
 
 const STATE: &str = "BlockState";
 const DATA: &str = "TileEntity";
-const AT: [&str; 3] = ["x", "y", "z"];
-const BEFORE: [&str; 3] = ["xo", "yo", "zo"];
 
 /// What it is and holds. This is never sent to a client.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -66,57 +64,6 @@ static CARGO: AttachmentType<Cargo> = AttachmentType {
     copy_on_death: false,
     sync: false,
 };
-
-/// What a client draws, for everyone who sees the entity: its block, and where it is at the end of
-/// this tick and was at the end of the one before.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Seen {
-    pub state: Compound,
-    pub at: [f64; 3],
-    pub before: [f64; 3],
-}
-
-pub static SEEN: AttachmentType<Seen> = AttachmentType {
-    namespace: "openblocks",
-    name: "mounted_block_seen",
-    default: Seen::default,
-    codec: Some(AttachmentCodec {
-        encode: |seen| {
-            let mut told = Compound::new();
-            told.insert(STATE.into(), Tag::Compound(seen.state.clone()));
-            write_places(&mut told, seen.at, seen.before);
-            Ok(told)
-        },
-        decode: |told| {
-            let state = match told.get(&STATE.into()) {
-                Some(Tag::Compound(state)) => state.clone(),
-                _ => Compound::new(),
-            };
-            let [at, before] = read_places(told);
-            Ok(Seen { state, at, before })
-        },
-    }),
-    copy_on_death: false,
-    sync: true,
-};
-
-/// Where something is, and where it was a tick ago.
-pub fn write_places(told: &mut Compound, at: [f64; 3], before: [f64; 3]) {
-    for (names, place) in [(AT, at), (BEFORE, before)] {
-        for (name, value) in names.into_iter().zip(place) {
-            told.insert(name.into(), Tag::Double(value.to_bits()));
-        }
-    }
-}
-
-pub fn read_places(told: &Compound) -> [[f64; 3]; 2] {
-    [AT, BEFORE].map(|names| {
-        names.map(|name| match told.get(&name.into()) {
-            Some(Tag::Double(value)) => f64::from_bits(*value),
-            _ => 0.0,
-        })
-    })
-}
 
 /// Those that someone holds. Never saved: after a reload nobody holds one.
 static HELD: LazyLock<Mutex<HashSet<EntityRef>>> = LazyLock::new(Mutex::default);
@@ -327,14 +274,7 @@ fn spawn(
         let spawn = EntitySpawn::new(SpawnBody::General);
         let entity = level.spawn_entity(host, KIND, at, &spawn).ok_or(())?;
         let holder = Holder::Entity(entity.id());
-        let seen = Seen {
-            state: cargo.state.clone(),
-            at,
-            before: at,
-        };
-        if CARGO.set(host.attachments(), holder, cargo).is_ok()
-            && SEEN.set(host.attachments(), holder, seen).is_ok()
-        {
+        if CARGO.set(host.attachments(), holder, cargo).is_ok() {
             Ok(entity)
         } else {
             entity.discard(host);
@@ -357,6 +297,7 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) -> Option<()> {
         entity.discard(host);
         return None;
     }
+    draw_carried::seen(entity, level, &cargo.state);
     let state = host.block_state_from_nbt(&cargo.state);
     let height = state
         .and_then(|state| host.block_states().collision(state))
@@ -418,24 +359,6 @@ pub fn move_to(host: &mut dyn ServerHost, entity: EntityRef, at: [f64; 3]) -> Op
         hold(new);
     }
     Some(new)
-}
-
-/// Tells the clients where it is at the end of a tick.
-pub fn tell(host: &mut dyn ServerHost, entity: EntityRef, at: [f64; 3]) {
-    let holder = Holder::Entity(entity.id());
-    let Ok(old) = SEEN.get(host.attachments(), holder) else {
-        return;
-    };
-    let new = Seen {
-        state: old.state.clone(),
-        at,
-        before: old.at,
-    };
-    if new != old
-        && let Err(error) = SEEN.set(host.attachments(), holder, new)
-    {
-        log::error!("{KIND}: nobody is told where it is: {error:?}");
-    }
 }
 
 // ---- back into the world ---------------------------------------------------
