@@ -2,7 +2,6 @@
 
 pub mod base;
 pub mod crane;
-pub mod creative_tab;
 pub mod death;
 pub mod decor;
 pub mod egg;

@@ -617,6 +617,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
     for name in sorted(port_items - set(items)):
         problem(name, "contract", "spec-writer", "an item of the port with no contract entry (or no original)")
     shared = {n for n, e in {**items, **blocks}.items() if e.get("shared_with")}  # another mod's id is used
+    shared |= {n for n, e in items.items() if e.get("item_of") in port_blocks}  # a block's own item, described by itself
     for name in sorted(set(blocks) - port_blocks - shared):
         problem(name, "missing", "content-author", "in the contract, not in the port")
     for name in sorted(set(items) - port_items - shared):

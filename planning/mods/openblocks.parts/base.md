@@ -45,7 +45,7 @@ Not ported: `miracle_magnet` and `cursor` (decision 1).
 `OpenBlocks.tabOpenBlocks` (`OpenBlocks.java:245-266`), label `tabOpenBlocks`.
 - Icon: the item `openblocks:flag` (decision: the port's icon is the flag; the original's vanilla fallback is not used).
 - Client list: the super list, then the enchanted books of `explosive`, `lastStand`, `flimFlam` when those enchantments exist (group `enchant`).
-- Order: declaration order of `OpenBlocks.Blocks` then `OpenBlocks.Items` (`OpenBlocks.java:454-612`); the eleven materials follow the Items block in the order of the table above (the original's `generic` metas follow their ordinal). Whether the original's `ModStartupHelper` keeps declaration order is not checked; the port uses declaration order.
+- Order: declaration order of `OpenBlocks.Blocks` then `OpenBlocks.Items` (`OpenBlocks.java:454-612`); the materials stand where `generic` is registered, after the hang glider, in the order of the table above; the pointer (`genericUnstackable`) after the golden eye. Whether the original's `ModStartupHelper` keeps declaration order is not checked; the port uses declaration order.
 - Entries are the blocks and items of every group; `base-content` writes the order.
 - Filled tanks are listed when `displayAllFluids` is true (xp group).
 

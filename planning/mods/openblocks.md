@@ -347,7 +347,7 @@ Not ported: `miracle_magnet` and `cursor` (decision 1).
 `OpenBlocks.tabOpenBlocks` (`OpenBlocks.java:245-266`), label `tabOpenBlocks`.
 - Icon: the item `openblocks:flag` (decision: the port's icon is the flag; the original's vanilla fallback is not used).
 - Client list: the super list, then the enchanted books of `explosive`, `lastStand`, `flimFlam` when those enchantments exist (group `enchant`).
-- Order: declaration order of `OpenBlocks.Blocks` then `OpenBlocks.Items` (`OpenBlocks.java:454-612`); the eleven materials follow the Items block in the order of the table above (the original's `generic` metas follow their ordinal). Whether the original's `ModStartupHelper` keeps declaration order is not checked; the port uses declaration order.
+- Order: declaration order of `OpenBlocks.Blocks` then `OpenBlocks.Items` (`OpenBlocks.java:454-612`); the materials stand where `generic` is registered, after the hang glider, in the order of the table above; the pointer (`genericUnstackable`) after the golden eye. Whether the original's `ModStartupHelper` keeps declaration order is not checked; the port uses declaration order.
 - Entries are the blocks and items of every group; `base-content` writes the order.
 - Filled tanks are listed when `displayAllFluids` is true (xp group).
 
@@ -1174,7 +1174,7 @@ Four blocks (flag, sky, trophy, donation station), their block entities, rendere
 
 Port ids (base's list, `openblocks.parts/base.md`): `flag`, `sky`, `trophy`, `donation_station`. Original names `donationStation` and the others as in the registry.
 
-Colour and variant items (decision 6): flag keeps its 16 colours as block state, trophy keeps its 25 kinds as a component, sky keeps normal and inverted as state. One id each; the item list shows every variant (see each block).
+Colour and variant items (decision 6): flag keeps its 16 colours as block state, trophy keeps its 25 kinds as a component, sky keeps normal and inverted as state. One id each; the item list shows every trophy and both skies, but one flag (see each block).
 
 Not checked in this part: display names (the jar's `en_US.lang`, base copies them), the mob skins' texture file names of the 25 trophies (vanilla mob textures; the trophy tickets find them), the GUI texture file, the fog colour's value at run time.
 
@@ -1189,7 +1189,7 @@ Not checked in this part: display names (the jar's `en_US.lang`, base copies the
   - On placement (`onBlockPlacedBy`): colour = the stack's metadata & 15. Angle: `-rotation(side.opposite)` of the clicked face, so 90 on a top face (down gives -90). The player's yaw is only for a flag hanging from a ceiling, which `checkBlock` refuses, so it never happens; a player turns a standing flag by clicking it.
   - Right click on a standing flag, not sneaking, server side: angle += 10.0 degrees, sync, and the click returns false (nothing else runs). Sneaking, or any other flag, returns true.
   - Angle has no wrap in the original (a float that grows by 10 each click). Kept.
-- Item `ItemFlagBlock`: use on a block while sneaking does not place (returns false). Use in the air cycles the colour: metadata = (metadata + 1) % 16 (returns a copy). Item variants: 16 colours.
+- Item `ItemFlagBlock`: use on a block while sneaking does not place (returns false). Use in the air cycles the colour: metadata = (metadata + 1) % 16 (returns a copy). 16 colours, one of them in the item list (no list of its own in BlockFlag, ItemFlagBlock or their parents).
 - Colours (`BlockFlag.COLORS`, index = colour, RGB as the original gives): 0 (20,198,0), 1 (41,50,156), 2 (221,0,0), 3 (255,174,201), 4 (185,122,87), 5 (181,230,29), 6 (0,162,232), 7 (128,0,64), 8 (255,242,0), 9 (255,127,39), 10 (255,45,45), 11 (255,23,151), 12 (195,195,195), 13 (163,73,164), 14 (0,0,0), 15 (255,255,255). Names: not in the Java; the port's lang keys come from the jar (base).
 - Render (`TileEntityFlagRenderer`): translate to the block centre, rotate by -angle around y. If not standing: rotate 45 degrees around x and translate (0, -0.2, -0.7). Pole: `ModelFlag`, one box 1 x 16 x 1 pixels (1/16 block wide, 1 block tall), texture `textures/models/flagpole.png`. Cloth: one quad 1 x 1 block, double sided (the front and the back, the back at z -0.001), texture `textures/models/flag.png`, tinted with the colour (`glColor3ub` r,g,b).
 - Recipe (Config.java 422-426): shaped, 3 flags from `scc` / `sc ` / `s  `: `c` = carpet, any colour (shaped: any metadata, `field_150404_cg`), `s` = `c:rods/wooden` (`stickWood`).
@@ -1324,7 +1324,7 @@ Gaps: none. The sky's see-through is the mod pipeline at `AfterSky` (names.md fa
 
 Shared files that base owns (the decor data tickets do not edit them):
 - Display names: `flag`, `sky` (normal; inverted has its own name key `sky.normal`, the inverted variant's name not checked), `trophy` (the name of the block; the trophy stack's name is `entity.<Trophy>.name` with the 25 trophy names), `donation_station`: the original's own from the jar's `en_US.lang` (not read by this part).
-- Creative tab OpenBlocks: `flag` (16 colours; the tab icon is the flag, per base), `sky` (normal and inverted), `trophy` (all 25 trophies), `donation_station`. The trophy has no recipe, so it is in the tab as creative only.
+- Creative tab OpenBlocks: `flag` (once; the tab icon is the flag, per base), `sky` (normal and inverted), `trophy` (all 25 trophies), `donation_station`. The trophy has no recipe, so it is in the tab as creative only.
 - Trophy is missing from base's registration list (`openblocks.parts/base.md` around line 226 names the flag, sky and donation station of decor but not `trophy`): base must add it to the registration order.
 - Tags: the recipes use `c:rods/wooden`, `c:glass/colorless`, `c:chests/wooden` and `minecraft:carpets`, `minecraft:porkchop`, `minecraft:redstone_torch`, `minecraft:ender_eye`, `minecraft:end_stone`. No new tag files.
 - `mods/openblocks/asset-map.json`: flag textures `textures/models/flagpole.png`, `textures/models/flag.png`, block icon vanilla `planks_oak`; sky `sky_inactive`; donation station `donationstation` (block side), `textures/models/piggy.png`; trophy: the 25 mob skins (vanilla mob textures; not checked which files), the trophy block's own texture (not set in the Java, not checked); sounds `mob.chicken.plop`, `random.bow`, `random.fizz` (vanilla names) and the vanilla living sound of each mob.

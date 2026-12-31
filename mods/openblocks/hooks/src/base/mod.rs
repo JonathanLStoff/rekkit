@@ -6,4 +6,5 @@ pub mod kind;
 pub mod panel;
 pub mod pointer;
 pub mod radio_villager;
+pub mod search_tab;
 pub mod turning;

@@ -567,6 +567,7 @@ impl mod_api::Hooks for OpenBlocks {
         host: &dyn Host,
         event: &mut EditCreativeModeTabContentsEvent<'_>,
     ) {
+        base::search_tab::edit_creative_mode_tab_contents(host, event);
         xp::tank_item::edit_creative_mode_tab_contents(host, event);
     }
 
