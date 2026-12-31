@@ -338,6 +338,8 @@ impl mod_api::Hooks for OpenBlocks {
         crane::draw_carried::server_stopped();
         crane::magnet::server_stopped();
         death::drops::server_stopped();
+        egg::golden_egg::server_stopped();
+        egg::golden_egg_lift::server_stopped();
         death::store::server_stopped();
         enchant::explosive::server_stopped();
         enchant::last_stand::server_stopped();
@@ -381,6 +383,8 @@ impl mod_api::Hooks for OpenBlocks {
             crane::magnet::level_tick(host, event.level);
             crane::draw_carried::level_tick(host, event.level);
             enchant::pranks::mobs::level_tick(host, event.level);
+            egg::golden_egg::level_tick(host, event.level);
+            egg::golden_egg_lift::level_tick(host, event.level);
         }
     }
 
@@ -458,6 +462,7 @@ impl mod_api::Hooks for OpenBlocks {
         event: &mut EntityJoinLevelEvent<'_>,
     ) -> Flow {
         luggage::drop::entity_join_level(host, event);
+        egg::golden_egg_lift::entity_join_level(host, event);
         base::blacklist::entity_join_level(host, event)
     }
 
@@ -487,6 +492,7 @@ impl mod_api::Hooks for OpenBlocks {
         event: &mut RegisterEntityRenderersEvent<'_>,
     ) {
         luggage::render::register_entity_renderers(event);
+        egg::mini_me_skin::register_entity_renderers(event);
     }
 
     fn register_entity_render_state_modifiers(
@@ -495,6 +501,7 @@ impl mod_api::Hooks for OpenBlocks {
         event: &mut RegisterEntityRenderStateModifiersEvent<'_>,
     ) {
         luggage::render::register_entity_render_state_modifiers(event);
+        egg::mini_me_skin::register_entity_render_state_modifiers(event);
         sleep::sleeping_bag_render::register_entity_render_state_modifiers(event);
         crane::draw_backpack::register_entity_render_state_modifiers(event);
     }
@@ -532,8 +539,15 @@ impl mod_api::Hooks for OpenBlocks {
         if let Some(done) = maps::cartographer::entity_interact(&mut host, event) {
             return Some(done);
         }
+        if let Some(done) = egg::mini_me::entity_interact(&host, event) {
+            return Some(done);
+        }
         base::radio_villager::entity_interact(host, event);
         None
+    }
+
+    fn player_name_entity(&self, host: &mut dyn ServerHost, event: &mut PlayerNameEntityEvent<'_>) {
+        egg::mini_me_skin::player_name_entity(host, event);
     }
 
     fn register_villager_professions(
@@ -714,6 +728,8 @@ impl mod_api::Hooks for OpenBlocks {
         maps::data::client_tick_post(host);
         crane::control::client_tick_post(host);
         crane::draw_line::client_tick_post(host);
+        egg::golden_egg_draw::client_tick_post(host);
+        egg::mini_me_skin::client_tick_post(host);
     }
 
     fn screen_opening(
@@ -824,6 +840,7 @@ impl mod_api::Hooks for OpenBlocks {
         guide::shape_draw::register_render_pipelines(event);
         crane::draw_backpack::register_render_pipelines(event);
         crane::draw_line::register_render_pipelines(event);
+        egg::golden_egg_draw::register_render_pipelines(event);
     }
 
     fn client_setup(&self, host: &mut dyn ClientHost, _: &mut ClientSetupEvent) {
@@ -837,6 +854,7 @@ impl mod_api::Hooks for OpenBlocks {
         guide::shape_draw::resources_loaded(host);
         crane::draw_backpack::resources_loaded(host);
         crane::draw_line::resources_loaded(host);
+        egg::golden_egg_draw::resources_loaded(host);
         imaginary::draw::resources_loaded(host);
     }
 
@@ -855,6 +873,7 @@ impl mod_api::Hooks for OpenBlocks {
         guide::shape_draw::resources_loaded(host);
         crane::draw_backpack::resources_loaded(host);
         crane::draw_line::resources_loaded(host);
+        egg::golden_egg_draw::resources_loaded(host);
         imaginary::draw::resources_loaded(host);
     }
 
@@ -875,6 +894,7 @@ impl mod_api::Hooks for OpenBlocks {
         maps::projector_draw::render_level_stage(host, event);
         crane::draw_backpack::render_level_stage(host, event);
         crane::draw_line::render_level_stage(host, event);
+        egg::golden_egg_draw::render_level_stage(host, event);
     }
 
     fn loot_table_load(&self, _: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>) {
@@ -910,6 +930,8 @@ impl mod_api::Hooks for OpenBlocks {
         crane::backpack::left_the_world();
         crane::control::left_the_world();
         crane::draw_line::left_the_world();
+        egg::golden_egg_draw::left_the_world();
+        egg::mini_me_skin::left_the_world();
     }
 
     fn register_item_models(
