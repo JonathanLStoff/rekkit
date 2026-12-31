@@ -43,7 +43,6 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 - Cannon: shots at more than about 430 blocks fall short (speed limit).
 - `/dev/null` refuses what was no block item in 1.7.10 and what came later of the same kinds (signs, banners, berries); bamboo and kelp are placed.
 - Sky block: a field with thousands of holes can still show the world behind its far faces (3072 rectangles at most).
-- Trophies: the player who clicks hears the chicken's plop and the skeleton's bow too.
 - Trophies are drawn with the game's own mob models; the enderman's pearl starts 0.9 above the floor; the mooshroom's grows nothing on lit stone.
 - Flying item: onEntityItemUpdate and the expire event are left out.
 - Info book: the folder button opens the mod's data folder (`horizon-clientfolder-has`); pages only for registered things; no changelog.
