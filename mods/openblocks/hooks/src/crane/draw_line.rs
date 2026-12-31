@@ -118,7 +118,7 @@ pub fn render_player_pre(host: &dyn ClientHost, event: &RenderPlayerPreEvent<'_>
     };
     let size = entity
         .dimensions(host)
-        .map_or(1.0, |[width, _]| f64::from(width) / PLAYER);
+        .map_or(1.0, |[width, _]| width / PLAYER);
     let head = player.body_yaw + player.head_yaw;
     let sneaks = entity.is_crouching(host) == Some(true);
     lock(&ARMS).push(Arm {

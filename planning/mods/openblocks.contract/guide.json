@@ -355,7 +355,8 @@
       "name": "the colour is white by default and a red dye clicked on the centre sets it to the dye's red (11743532)",
       "level": 3,
       "covers": [
-        "colour default white (16777215), set by a dye or an oredict colour stack on any face that is not a button"
+        "colour default white (16777215), set by a dye or an oredict colour stack on any face that is not a button",
+        "a held dye-like stack (oredict colour) sets the colour to its colour & 0xFFFFFF; a random one when a stack gives several"
       ],
       "steps": [
         {
@@ -405,7 +406,9 @@
       "name": "a mouse click on the copy button copies posY into negY, the chat line reports the sizes and the cell count",
       "level": 4,
       "covers": [
-        "a click on a face button changes one half axis, copies one half axis to the opposite one, or turns the block about an axis, or changes the mode; a chat line reports the sizes and the cell count"
+        "a click on a face button changes one half axis, copies one half axis to the opposite one, or turns the block about an axis, or changes the mode; a chat line reports the sizes and the cell count",
+        "a click on a face button is sent to the server, which decides; the client draws the clicked box as the selection",
+        "each change sends the six values and the cell count as chat lines (openblocks.misc.change_box_size, openblocks.misc.total_blocks)"
       ],
       "steps": [
         {
@@ -534,7 +537,8 @@
       "name": "guide placed on the floor is a tile entity with its default sizes [b]",
       "level": 1,
       "covers": [
-        "registered as guide with its tile entity, block item ItemGuide, not opaque, normal cube render, light level 0.6"
+        "registered as guide with its tile entity, block item ItemGuide, not opaque, normal cube render, light level 0.6",
+        "ItemOpenBlock of guide and builder_guide"
       ],
       "steps": [
         {
@@ -670,7 +674,8 @@
       "name": "guide draws its shape only while powered, always at sensitivity 0, unpowered at -1 [b]",
       "level": 3,
       "covers": [
-        "draws only while powered (guideRedstone 1), always with 0, unpowered with a value below 0"
+        "draws only while powered (guideRedstone 1), always with 0, unpowered with a value below 0",
+        "active = the block is powered by the world; updated on placement and on each neighbour change, only when guideRedstone is not 0"
       ],
       "steps": [
         {
@@ -780,7 +785,8 @@
       "name": "guide's shape markers take the colour of the guide [b]",
       "level": 3,
       "covers": [
-        "the shape's marker boxes coloured by the colour, drawn in the translucent pass, with a 10-tick change animation"
+        "the shape's marker boxes coloured by the colour, drawn in the translucent pass, with a 10-tick change animation",
+        "colour = the block's colour times the marker texture; scale t or 1 - t per the animation"
       ],
       "steps": [
         {
@@ -911,7 +917,8 @@
       "name": "guide keeps its sizes, mode and colour through a chunk reload and when mined with a pickaxe [b]",
       "level": 5,
       "covers": [
-        "sizes, mode and colour survive a save, a chunk reload and a break (the dropped item keeps them)"
+        "sizes, mode and colour survive a save, a chunk reload and a break (the dropped item keeps them)",
+        "the colour survives a save and the drop"
       ],
       "steps": [
         {
@@ -1375,6 +1382,178 @@
             14,
             "openblocks:guide(?![a-z_])(?=.*facing=north(?![a-z_0-9]))(?=.*turn=3(?![a-z_0-9]))"
           ]
+        }
+      ]
+    },
+    {
+      "name": "a stick on the guide's centre changes neither its colour nor its sizes",
+      "level": 3,
+      "covers": [
+        "a held stack that gives no colour changes nothing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "Color\\W+16777215(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "PosY\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "NegX\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "Mode\\W+0(?![0-9])"
+          ]
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "Color\\W+16777215(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "PosY\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "NegX\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "Mode\\W+0(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the cells of a shape are single boxes with a gap between them",
+      "level": 3,
+      "covers": [
+        "one marker per cell: box 0.05 .. 0.95 per axis, the six faces with the marker texture, light value 200, at (x + 0.5, y, z + 0.5)"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:1,NegY:1,NegZ:1,PosX:1,PosY:1,PosZ:1,Mode:1}"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tp": [
+            -2,
+            1,
+            -2
+          ]
+        },
+        {
+          "look": [
+            -30,
+            10
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "off"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "on",
+            "diff_from": "off",
+            "region": [
+              0.3,
+              0.35,
+              0.7,
+              0.85
+            ],
+            "min_changed": 2000
+          }
         }
       ]
     }

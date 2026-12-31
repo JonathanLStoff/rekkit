@@ -1326,7 +1326,8 @@
       "name": "crane line lengthens to 10.0 and shortens back to 0.25",
       "level": 3,
       "covers": [
-        "held right click on the server, each tick, wearing the backpack: the line lengthens or shortens by 0.1 blocks, between 0.25 and 10.0 (the port clamps exactly; the Java overshoots to 10.05)"
+        "held right click on the server, each tick, wearing the backpack: the line lengthens or shortens by 0.1 blocks, between 0.25 and 10.0 (the port clamps exactly; the Java overshoots to 10.05)",
+        "the port clamps to [0.25, 10.0] exactly (the Java reaches 10.05; decision 3)"
       ],
       "steps": [
         {
@@ -1806,7 +1807,8 @@
       "name": "the control works from the left hand: the right button lengthens the line, a left click takes nothing",
       "level": 3,
       "covers": [
-        "held right click (server and client, the press): sets the direction (shift control on: sneaking at the click means extend; off: every click flips it) and starts a use of 72000 ticks"
+        "held right click (server and client, the press): sets the direction (shift control on: sneaking at the click means extend; off: every click flips it) and starts a use of 72000 ticks",
+        "each server tick the right click is held (player wearing the backpack): +0.1 when extending and length below 10.0, -0.1 when retracting and length above 0.25"
       ],
       "steps": [
         {
@@ -2310,6 +2312,414 @@
               1.0
             ],
             "min_changed": 40
+          }
+        }
+      ]
+    },
+    {
+      "name": "the crane lifts a stone, moves it and lets go without a sound or a particle of its own",
+      "level": 3,
+      "covers": [
+        "no sound and no particles in the crane (isMagic false for the player magnet)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a0",
+            "regex": "(?:block\\.stone\\.place\\W+|(?![\\s\\S]*block\\.stone\\.place)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "(?:block\\.stone\\.break\\W+|(?![\\s\\S]*block\\.stone\\.break)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"block\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"block\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "look": [
+            20,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "stone"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a1",
+            "regex": "(?:block\\.stone\\.place\\W+|(?![\\s\\S]*block\\.stone\\.place)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "(?:block\\.stone\\.break\\W+|(?![\\s\\S]*block\\.stone\\.break)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"block\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"block\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$a1 == $a0"
+        },
+        {
+          "expect_value": "$b1 == $b0"
+        },
+        {
+          "expect_value": "$c1 == $c0"
+        }
+      ]
+    },
+    {
+      "name": "the control's picture stays idle over a stone and over a pig that is not to be taken",
+      "level": 3,
+      "covers": [
+        "isAboveTarget (icon and detected state): an entity is in the pick box and canMagnetPickEntities is true; blocks never count"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "idle"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "stone0",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "stone1",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "stone2",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "stone3",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "stone4",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "stone5",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "settings": {
+            "magnet.pickEntities": false
+          }
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{Tags:[\"lift\"],attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "pig0",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "pig1",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "pig2",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "pig3",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "pig4",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "pig5",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "settings": {
+            "magnet.pickEntities": true
           }
         }
       ]

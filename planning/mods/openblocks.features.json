@@ -588,7 +588,7 @@
     "L3: drawn as a standing piggy (10 boxes, texture textures/models/piggy.png) over the block; not opaque; no block model",
     "L3: the screen shows the mod name of the item's namespace, or Vanilla / Unknown; the authors line; both empty with no item",
     "L4: no web address is opened and no donation URL table is ported (DonationUrlManager and the donateUrl IMC are not ported)",
-    "L3: the Donate button stays at (31, 60), its text says that no address is opened, and clicking it does nothing",
+    "L3: the Donate button stays at (31, 60) with the text \"Donate to the author\", drawn as disabled; clicking it does nothing",
     "L3: the optional loot entry (loot/donationStation, default off) is decor's own: the setting and its chest entry"
    ],
    "item": "openblocks.common.block.BlockDonationStation (default item block)"
@@ -1363,7 +1363,7 @@
     "L3: damage from any source (server): dropped as its item with its contents, then removed; returns no hurt",
     "L3: removed below y -500 (void)",
     "L4: a carried block is released exactly once when its magnet ends (backpack off, death, logout, dimension change, magnet removed, chunk unload): placed or dropped, never left floating (fix; the Java leaves it floating)",
-    "L1: spawn data: hasGravity (boolean, false); the block state id (answer 6) travels in a mod payload (add_payload) to every client that tracks it, so each draws the right state",
+    "L1: the server keeps the block's state (an attachment); every client sees it through a minecraft:block_display that follows the block; no hasGravity and no payload is sent",
     "L1: drawn as an item-style cube of its carried block state at (x, y + 0.5, z), as bright as its place, terrain atlas; a half chest is drawn as a single chest",
     "L3: stores the whole block state and the block entity's data (its NBT, server only; none for a plain block); saved with the chunk as those two; a state that cannot be read is logged and the entity removed (the port's states always exist)",
     "L3: never placed while riding the magnet; placed by the server's next tick once free: the first air cell of the block's cell, up, north, south, west, east, down; the placed state is fitted to its new neighbours (level_update_from_neighbour_shapes)",
@@ -1586,7 +1586,7 @@
    "java": "CommandInventory",
    "group": "death",
    "attributes": [
-    "L1: name ob_inventory, no aliases, permission level 4 (operators and the console), usage text as in the original",
+    "L1: name ob_inventory, no aliases, permission level 4 (operators and the console); the usage text is the engine's, made from the arguments",
     "L3: store <player> (2 args): a command file of the player's 36 main stacks; reply openblocks.misc.stored_inventory with the path, else cant_store",
     "L3: restore <player> <file> (3 args): main stacks into slots 0 to 35 by index, overwriting (port: a displaced stack is dropped at the player's feet, policy 1); reply restored_inventory, else cant_restore_player",
     "L3: spawn <file> [main or sub-inventory key] [slot index] (2 to 4 args): drops the chosen stacks at the sender's block; no success reply; errors cant_restore_inventory, invalid_sub_inventory, invalid_index, empty_slot",
@@ -1745,7 +1745,7 @@
    "java": "MapResizeRecipe",
    "group": "maps",
    "attributes": [
-    "L4: shaped 3 x 3, pattern: corners empty; some column i has map_memory in row 0, an empty map with Scale below 4 in row 1, map_memory in row 2; other cells not checked (the original's loose match)",
+    "L4: shaped 3 x 3: corners empty; some row has map_memory on the left and on the right of an empty map with Scale below 4; other cells not checked (the original's loose match)",
     "L4: result: a copy of the middle empty map, count 1, Scale = min(scale + 1, 4); a scale-4 map does not resize",
     "L4: registered as shaped, after the shaped recipes"
    ]
@@ -1772,7 +1772,7 @@
     "L3: per-player brickCount saved as Bricks, created on player construction",
     "L3: death drops min(brickCount, 16) bricks",
     "L3: BOO action plays openblocks:best.feature.ever.fart, and when canDropBrick drops one brick with pickup delay 20, achievement and stat +1",
-    "L3: brick drop moved 0.75 ahead along yaw with velocity 0.5 forward and 0.2 up",
+    "L3: brick drop 0.75 behind the player (the yaw less 90 degrees) with velocity 0.5 the same way and 0.2 up",
     "L4: creative players drop without taking a brick off the count"
    ]
   },
@@ -1804,7 +1804,7 @@
    "name": "Config table (whole mod)",
    "java": "openblocks.Config",
    "attributes": [
-    "L1: 87 config keys: the 91 rows of the table less the 4 turtle keys left out; defaults as the table, the sponge stick range has its own key spongeStickRange (default 3)",
+    "L1: 86 keys of the original (its 90 less the 4 of the turtle) and two of the port's own (guide.maxHalfAxis, golden_eye.structures); defaults as the table, the sponge stick range has its own key spongeStickRange (default 3)",
     "L3: online-modifiable keys take effect without restart; the rest need a restart (not checked which in the port)",
     "L3: cursorMaxDistance (cut at 128), projector lightLevel (clamped 0..15), elevator ignoreAllBlocks (world height) and the two formula strings (default written as Rust) keep the policy caps of base.md Hazards"
    ]
@@ -2034,7 +2034,7 @@
    "attributes": [
     "L3: 176 x 172 screen; mod name label (55, 31) width 100; authors label (55, 42) width 200, scale 0.5; donate button (31, 60) 115 x 13",
     "L3: one input slot at (30, 30) and the player inventory at y 90",
-    "L3: the donate button stays and says that no address is opened; clicking it does nothing"
+    "L3: the donate button stays, drawn as disabled, with the text \"Donate to the author\"; clicking it does nothing"
    ]
   },
   {
@@ -2048,7 +2048,7 @@
     "L3: forward push added to the player's horizontal motion each such tick: 0.03 blocks a tick normal, 0.1 sneaking, along the head yaw plus 90 degrees (cos and sin)",
     "L3: the player's fall distance is set to 0 on each such tick (no fall damage while gliding)",
     "L3: the gate is the player's own vertical motion below the glider's last target (lastMotionY starts at 0), not a timer",
-    "L4: runs in the player's movement on the owner's client (not a packet) and on the server; the server copy is the authority",
+    "L4: runs in the player's movement on the owner's client alone (not a packet); the server moves the glider after its player and clears the fall distance",
     "L4: horizontal motion is not capped in the Java: the air drag alone holds it at about 0.3 blocks a tick, 1.0 sneaking; the port adds no cap"
    ]
   },
@@ -2065,7 +2065,7 @@
     "L3: day envelope on worldTime = time % 24000: multiply by min(t/1000, 1) and min(max(12000 - t, 0)/1000, 1): zero at 0, full 1000 to 11000, zero from 12000",
     "L3: overworld only (player dimension 0); in any other dimension the noise is 0",
     "L3: rain (not strong): noise is -0.5 where the biome rains, 0 elsewhere (replaces the value)",
-    "L4: the noise is read by the flight on both sides; the variometer reads the owner's copy only"
+    "L4: the noise is read on the owner's client alone, by the flight and the variometer"
    ]
   },
   {
@@ -2080,7 +2080,7 @@
     "L3: sink (average <= 0): clamped at -0.32, tone 300 Hz at -0.32 up to 600 Hz at 0, beep rate 0 (continuous tone)",
     "L3: lift (average > 0): clamped at 0.4, tone 600 Hz at 0 up to 2000 Hz at 0.4, beep rate 4 to 24 (the gate is rate/2 per second, half on and half off)",
     "L3: output 44100 Hz, 16-bit signed mono big-endian; each 5512-sample buffer (0.125 s), tone gliding at most 50 Hz per buffer, phase kept across buffers",
-    "L3: amplitude max(volume * master sound, 2): volume 2560 at start, then varioVolume << 8 after a volume key (varioVolume starts at 8, steps 2, range 2 to 20); master 0 is silent",
+    "L3: amplitude max(volume * master sound, 2): volume varioVolume << 8 from the start (varioVolume starts at 8, so 2048; steps 2, range 2 to 20); master 0 is silent",
     "L3: no beeping thread when the audio line cannot open: a warning only, no crash"
    ]
   },
@@ -2191,7 +2191,7 @@
    "java": "openblocks.common.PlayerDeathHandler#findLocation, POLITE, BRUTAL, SearchOrder",
    "attributes": [
     "L3: search cube of half-size graveSpawnRange/2 (default 5: 11 x 11 x 11 = 1331 cells) around the floored player X and Z, sorted by |dx|+|dy|+|dz| ascending, ties by largest max(|dx|,|dy|,|dz|) first",
-    "L3: polite test: loaded, mineable by the player, and air or replaceable (port: the engine's canBeReplaced: air, grass, water, snow layers; lava is not)",
+    "L3: polite test: loaded, mineable by the player, and air or replaceable (as in 1.7.10 lava and water are too)",
     "L4: destructiveGraves (default false) adds a second pass: loaded, mineable, hardness 0 or more (bedrock out), no tile entity; any such block is replaced and not dropped",
     "L4: base: with graveBase (default true) and air one below, the cell below becomes dirt; the grave then stands on soil",
     "L4: no place: the backup file (Placed false) is written and every loot stack is spawned in the world at its own position; with the rule of a lost callback (weak refs) fixed in the port",
@@ -2557,7 +2557,7 @@
     "L3: column scan per pixel (2^s by 2^s columns, y 255 down to 0): a block counts when not air, its MapColor is not 0 and it is not in mapBlacklist (default Natura:Cloud); ground = the first non-liquid, liquid = the first liquid above the ground",
     "L3: ground colour = the most common colour of the pixel's columns (ties to the lower id); ground height = sum of heights over the column count (integer division; columns with no ground add 0)",
     "L3: liquid colour and height only when more than half the columns have liquid; otherwise both stay 0",
-    "L3: jobs: one bit per chunk, the jobs are every chunk whose bit is not set, in chunk order; the job chosen is the nearest whose chunk is loaded (the original's comparison of chunk and block units is kept, per the conductor); no loaded chunk means nothing happens",
+    "L3: jobs: one bit per chunk, the jobs are every chunk whose bit is not set, in chunk order; the job chosen is the nearest whose chunk is loaded, by its centre in blocks; no loaded chunk means nothing happens",
     "L3: mapping one chunk writes its pixels for both layers and marks the record dirty; pure logic with unit tests (no world in the pure part)",
     "L5: a map of a loaded area fills in the game (speed one chunk per 5 ticks)"
    ]
@@ -2571,7 +2571,7 @@
     "L3: ground check: feet block not suffocating, block below at least 0.5 solid in each axis",
     "L3: vanilla status order: no sky, daytime, mobs within 8x5x8; first hit wins",
     "L3: result ALLOW / DEFAULT / DENY decides the sleep and the chat",
-    "L2: maps to the engine's can_player_sleep problems"
+    "L2: the port's own rule (may_sleep) with the original's answers; the game is asked only whether the sleep goes on"
    ]
   },
   {
@@ -2795,7 +2795,7 @@
     "L1: the click direction is toggled on both sides by the same click; the length is server only",
     "L3: on load, the carried block is free (no link) and is placed by its own tick; a magnet with no owner removes itself",
     "L4: each carried thing ends exactly once (see the ends table in crane.md): no duplication, no loss, no floating block",
-    "L1: carried block: spawn data hasGravity; block state id by a mod payload (every tracking client); the block state and block entity data saved with the chunk (server)"
+    "L1: carried block: no hasGravity and no payload, the client sees a block display; the block state and block entity data saved with the chunk (server)"
    ]
   },
   {
@@ -2815,7 +2815,7 @@
    "attributes": [
     "L3: pure Rust smoother with the server numbers (damp 0.5, cutoff 5.0, snap 128.0, minimal 0.01) and the client numbers (0.25, 1.0, 8.0, 0.01)",
     "L3: each step moves by clamped delta * damp and stores no velocity (half of the way left, at most 2.5 blocks on the server); under minimal or above the snap distance the position goes to the target",
-    "L2: the copy lives in src/eye/flight.rs until crane has a ticket for the smoother"
+    "L2: the smoother stands once, in src/crane/smooth.rs; the eye uses it from there"
    ]
   },
   {

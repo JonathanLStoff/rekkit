@@ -1706,7 +1706,8 @@
       "level": 4,
       "covers": [
         "a player's jump key press (rising edge, client) sends a payload; the server teleports the player up to the nearest same-colour elevator within elevatorTravelDistance (20); sneak sends down",
-        "plays openblocks:elevator.activate at the player's position (range 16) on teleport"
+        "plays openblocks:elevator.activate at the player's position (range 16) on teleport",
+        "a rising edge of the jump key (client, movement_input) sends a payload; the server moves the player up to the next same-colour elevator; sneak moves down"
       ],
       "steps": [
         {
@@ -2064,7 +2065,8 @@
       "name": "5 solid blocks between the two elevators stop the search: the player stays at 1 [b]",
       "level": 4,
       "covers": [
-        "stops at ABORT blocks; counts solid blocks in the way up to elevatorMaxBlockPassCount (4); also limited by the world's height"
+        "stops at ABORT blocks; counts solid blocks in the way up to elevatorMaxBlockPassCount (4); also limited by the world's height",
+        "search steps up to elevatorTravelDistance blocks and the world's height; ABORT stops; solid blocks counted up to elevatorMaxBlockPassCount"
       ],
       "steps": [
         {
@@ -2320,6 +2322,721 @@
             "data get entity @s Inventory"
           ],
           "expect": "floats\\W+5(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "a rule of the settings lets blocks pass or ends the search",
+      "level": 3,
+      "covers": [
+        "actions IGNORE, ABORT, INCREMENT from the specialBlockRules config (entries modId:blockName:action), empty by default"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:elevator"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            5,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            6,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            7,
+            0,
+            "openblocks:elevator"
+          ]
+        },
+        {
+          "settings": {
+            "dropblock.specialBlockRules": [
+              "minecraft:stone:ignore"
+            ]
+          }
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.1",
+          "save": "y0"
+        },
+        {
+          "key": "space",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "space",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
+        },
+        {
+          "expect_value": "$y1 - $y0 > 6.9"
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            5,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            6,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "settings": {
+            "dropblock.specialBlockRules": [
+              "minecraft:stone:abort"
+            ]
+          }
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "space",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "space",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
+        },
+        {
+          "expect_value": "abs($y1 - $y0) < 0.1"
+        },
+        {
+          "settings": {
+            "dropblock.specialBlockRules": []
+          }
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "space",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "space",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
+        },
+        {
+          "expect_value": "$y1 - $y0 > 6.9"
+        }
+      ]
+    },
+    {
+      "name": "half blocks count as blocks until the settings say otherwise",
+      "level": 3,
+      "covers": [
+        "default for a block with no rule: IGNORE for half blocks when elevatorIgnoreHalfBlocks is set, else INCREMENT"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:elevator"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "minecraft:stone_slab"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "minecraft:stone_slab"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            5,
+            0,
+            "minecraft:stone_slab"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            6,
+            0,
+            "minecraft:stone_slab"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            7,
+            0,
+            "minecraft:stone_slab"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            8,
+            0,
+            "openblocks:elevator"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.1",
+          "save": "y0"
+        },
+        {
+          "key": "space",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "space",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
+        },
+        {
+          "expect_value": "abs($y1 - $y0) < 0.1"
+        },
+        {
+          "settings": {
+            "dropblock.ignoreHalfBlocks": true
+          }
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "space",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "space",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
+        },
+        {
+          "expect_value": "$y1 - $y0 > 7.9"
+        },
+        {
+          "settings": {
+            "dropblock.ignoreHalfBlocks": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a jump key held for two seconds rides one elevator, not two",
+      "level": 4,
+      "covers": [
+        "the client sends one payload per rising edge of jump or sneak (send_payload_to_server, declared with add_payload)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:elevator"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "openblocks:elevator"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            8,
+            0,
+            "openblocks:elevator"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.1",
+          "save": "y0"
+        },
+        {
+          "key": "space",
+          "action": "down"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "key": "space",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
+        },
+        {
+          "expect_value": "$y1 - $y0 > 3.9"
+        },
+        {
+          "expect_value": "$y1 - $y0 < 4.2"
+        }
+      ]
+    },
+    {
+      "name": "who rides a cart does not take the elevator",
+      "level": 4,
+      "covers": [
+        "the server handles it only for an IElevatorBlock under the player's feet and a player not riding (entity_is_passenger)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:elevator"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "openblocks:elevator"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.1",
+          "save": "y0"
+        },
+        {
+          "summon": "minecraft:minecart",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "ride @s mount @e[type=minecart,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute on vehicle run data get entity @s Pos"
+          ],
+          "expect": "1\\.|\\["
+        },
+        {
+          "key": "space",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "space",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute on vehicle if entity @s[type=minecart]"
+          ],
+          "expect": "passed"
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
+        },
+        {
+          "expect_value": "$y1 - $y0 < 1.5"
+        },
+        {
+          "command": "ride @s dismount"
+        },
+        {
+          "command": "kill @e[type=minecart]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "space",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "space",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
+        },
+        {
+          "expect_value": "$y1 - $y0 > 3.9"
+        },
+        {
+          "expect_value": "$y1 - $y0 < 4.2"
+        }
+      ]
+    },
+    {
+      "name": "the settings put a rider on the middle of the elevator",
+      "level": 4,
+      "covers": [
+        "target feet at level + 1.1; centred on the block when elevatorCenter is set"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:elevator"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "openblocks:elevator"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "mx"
+        },
+        {
+          "state": "position.2",
+          "save": "mz"
+        },
+        {
+          "state": "position.1",
+          "save": "y0"
+        },
+        {
+          "command": "tp @s ~0.3 ~ ~0.3"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "space",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "space",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
+        },
+        {
+          "expect_value": "$y1 - $y0 > 3.9"
+        },
+        {
+          "expect_value": "$y1 - $y0 < 4.2"
+        },
+        {
+          "state": "position.0",
+          "save": "x1"
+        },
+        {
+          "state": "position.2",
+          "save": "z1"
+        },
+        {
+          "expect_value": "abs($x1 - $mx - 0.3) < 0.02"
+        },
+        {
+          "expect_value": "abs($z1 - $mz - 0.3) < 0.02"
+        },
+        {
+          "settings": {
+            "dropblock.centerOnBlock": true
+          }
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tp @s ~0.3 ~ ~0.3"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "space",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "space",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "position.1",
+          "save": "y1"
+        },
+        {
+          "expect_value": "$y1 - $y0 > 3.9"
+        },
+        {
+          "expect_value": "$y1 - $y0 < 4.2"
+        },
+        {
+          "state": "position.0",
+          "save": "x2"
+        },
+        {
+          "state": "position.2",
+          "save": "z2"
+        },
+        {
+          "expect_value": "abs($x2 - $mx) < 0.02"
+        },
+        {
+          "expect_value": "abs($z2 - $mz) < 0.02"
+        },
+        {
+          "settings": {
+            "dropblock.centerOnBlock": false
+          }
         }
       ]
     }

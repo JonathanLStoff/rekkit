@@ -2127,6 +2127,114 @@
           "expect": "openblocks:explosive\\W+1(?![0-9])"
         }
       ]
+    },
+    {
+      "name": "a blast of the enchantment is heard and seen as an explosion",
+      "level": 5,
+      "covers": [
+        "blast sound and particles are the explosion's own (not checked here)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s instant_health 1 9"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 1
+        },
+        {
+          "equip": "minecraft:iron_boots[enchantments={\"openblocks:explosive\":1}]",
+          "slot": "feet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "h0",
+            "regex": "(?:entity\\.generic\\.explode\\W+|(?![\\s\\S]*entity\\.generic\\.explode)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "p0",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"explosion\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"explosion\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "q0",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"explosion_emitter\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"explosion_emitter\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "tp": [
+            0,
+            7,
+            -2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "h1",
+            "regex": "(?:entity\\.generic\\.explode\\W+|(?![\\s\\S]*entity\\.generic\\.explode)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "p1",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"explosion\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"explosion\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "q1",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"explosion_emitter\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"explosion_emitter\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$h1 - $h0 >= 1"
+        },
+        {
+          "expect_value": "$p1 - $p0 + $q1 - $q0 >= 1"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
     }
   ]
 }

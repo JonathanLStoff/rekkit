@@ -12,7 +12,9 @@
     12.8
   ],
   "facing": "horizontal",
-  "faces": {"all": "openblocks/textures/blocks/trophy.png"},
+  "faces": {
+    "all": "openblocks/textures/blocks/trophy.png"
+  },
   "gui": null,
   "energy": null,
   "scenarios": [
@@ -268,7 +270,15 @@
         "click (server) plays the mob's living sound and runs the kind's behaviour when the cooldown is zero; the cooldown is set to the behaviour's return value"
       ],
       "steps": [
-        {"ctl": ["status"], "save": {"name": "heard0", "regex": "(?:minecraft:entity\\.chicken\\.ambient\\W+|(?![\\s\\S]*minecraft:entity\\.chicken\\.ambient)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"}},
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard0",
+            "regex": "(?:minecraft:entity\\.chicken\\.ambient\\W+|(?![\\s\\S]*minecraft:entity\\.chicken\\.ambient)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
         {
           "setblock": [
             0,
@@ -315,8 +325,18 @@
             "cooldown\\W+(99\\d\\d|10000)(?![0-9])"
           ]
         },
-        {"ctl": ["status"], "save": {"name": "heard1", "regex": "(?:minecraft:entity\\.chicken\\.ambient\\W+|(?![\\s\\S]*minecraft:entity\\.chicken\\.ambient)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"}},
-        {"expect_value": "$heard1 - $heard0 >= 1"}
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard1",
+            "regex": "(?:minecraft:entity\\.chicken\\.ambient\\W+|(?![\\s\\S]*minecraft:entity\\.chicken\\.ambient)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$heard1 - $heard0 >= 1"
+        }
       ]
     },
     {
@@ -402,7 +422,8 @@
       "level": 4,
       "covers": [
         "the tick behaviour runs on the server every tick and counts the cooldown down to zero",
-        "each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton), ender pearl (enderman), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest"
+        "each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton), ender pearl (enderman), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest",
+        "enderman: an ender pearl owned by the player, spawned with summon (Owner, Motion) from the block centre, cooldown 10"
       ],
       "steps": [
         {
@@ -517,7 +538,8 @@
       "name": "a creeper trophy click explodes at its block (power 2): a chicken beside it dies, the glass and the trophy stay",
       "level": 3,
       "covers": [
-        "each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton), ender pearl (enderman), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest"
+        "each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton), ender pearl (enderman), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest",
+        "creeper: explosion at the block, power 2.0, no block damage; skeleton: arrow upward, spawned with summon (Motion, Owner)"
       ],
       "steps": [
         {
@@ -800,7 +822,8 @@
       "name": "a squid trophy click puts water in the player's head cell and counts its cooldown from 10",
       "level": 3,
       "covers": [
-        "each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton), ender pearl (enderman), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest"
+        "each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton), ender pearl (enderman), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest",
+        "squid: water in the player's head cell (air only), a sound in the Nether; mooshroom: 9 brown mushrooms in a 3 x 3 square where air; snowman: 9 snow layers with random 0..3 where air"
       ],
       "steps": [
         {
@@ -1237,6 +1260,738 @@
         }
       ]
     },
-    {"name": "a player lands on a trophy at 0.8, and beside its 0.6 wide box on the floor; its outline reaches 1.0", "level": 3, "covers": ["collision box 0.2..0.8 wide and 0.8 tall; selection box to 1.0 tall; not opaque"], "steps": [{"setblock": [0, 0, 0, "openblocks:trophy"]}, {"wait": 5}, {"ctl": ["command", "tp @s {x}.5 102 {z}.5"], "at": [0, 0, 0]}, {"wait": 20}, {"ctl": ["command", "data get entity @s Pos"], "expect": "100\\.8\\d*d"}, {"ctl": ["command", "execute positioned {x}.5 102 {z}.5 run tp @s ~0.55 ~ ~"], "at": [0, 0, 0]}, {"wait": 20}, {"ctl": ["command", "data get entity @s Pos"], "expect": "100\\.8\\d*d"}, {"ctl": ["command", "execute positioned {x}.5 102 {z}.5 run tp @s ~0.65 ~ ~"], "at": [0, 0, 0]}, {"wait": 20}, {"ctl": ["command", "data get entity @s Pos"], "expect": "100\\.0d"}, {"tp": [0, 0, -2]}, {"wait": 5}, {"look": [0, 22.9]}, {"wait": 5}, {"ctl": ["status"], "expect": "\\\"target\\\"\\W[^}]*trophy"}, {"expect_photo": {"name": "box"}}, {"look": [0, 13]}, {"wait": 5}, {"ctl": ["status"], "expect": "\\\"target\\\": ?(null|(?![^}]*trophy))"}]}
+    {
+      "name": "a player lands on a trophy at 0.8, and beside its 0.6 wide box on the floor; its outline reaches 1.0",
+      "level": 3,
+      "covers": [
+        "collision box 0.2..0.8 wide and 0.8 tall; selection box to 1.0 tall; not opaque"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x}.5 102 {z}.5"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos"
+          ],
+          "expect": "100\\.8\\d*d"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.5 102 {z}.5 run tp @s ~0.55 ~ ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos"
+          ],
+          "expect": "100\\.8\\d*d"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.5 102 {z}.5 run tp @s ~0.65 ~ ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos"
+          ],
+          "expect": "100\\.0d"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            22.9
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\"\\W[^}]*trophy"
+        },
+        {
+          "expect_photo": {
+            "name": "box"
+          }
+        },
+        {
+          "look": [
+            0,
+            13
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\": ?(null|(?![^}]*trophy))"
+        }
+      ]
+    },
+    {
+      "name": "the cow, the pig and the zombie pigman trophy each give their thing once and rest for 20000 ticks",
+      "level": 3,
+      "covers": [
+        "item drop behaviour: chicken (egg, cooldown 10000), cow (leather, 20000), pig zombie (gold nugget, 20000), pig (porkchop, 20000), with a sound for the chicken"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:2}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:leather",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "cooldown\\W+(199\\d\\d|20000)(?![0-9])"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:leather",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:24}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:porkchop",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "cooldown\\W+(199\\d\\d|20000)(?![0-9])"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:porkchop",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:gold_nugget",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "cooldown\\W+(199\\d\\d|20000)(?![0-9])"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:gold_nugget",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "the cave spider's poison and the witch's blindness are as strong and as long as the original's",
+      "level": 3,
+      "covers": [
+        "blaze: the player on fire for 4 seconds; cave spider: poison 200 ticks, amplifier 3; witch: blindness 70 ticks, amplifier 1, and a chat line"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:15}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "a15",
+            "regex": "(\\d+)\\D*$"
+          }
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "save": {
+            "name": "d15",
+            "regex": "duration\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "b15",
+            "regex": "(\\d+)\\D*$"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "^(?=[\\s\\S]*minecraft:poison)(?=[\\s\\S]*amplifier\\W+3b)"
+        },
+        {
+          "expect_value": "$d15 <= 200"
+        },
+        {
+          "expect_value": "$d15 + $b15 - $a15 >= 198"
+        },
+        {
+          "expect_value": "$d15 + $b15 - $a15 <= 240"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:8}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "a8",
+            "regex": "(\\d+)\\D*$"
+          }
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "save": {
+            "name": "d8",
+            "regex": "duration\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "b8",
+            "regex": "(\\d+)\\D*$"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "^(?=[\\s\\S]*minecraft:blindness)(?=[\\s\\S]*amplifier\\W+1b)"
+        },
+        {
+          "expect_value": "$d8 <= 70"
+        },
+        {
+          "expect_value": "$d8 + $b8 - $a8 >= 68"
+        },
+        {
+          "expect_value": "$d8 + $b8 - $a8 <= 110"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "tick rate 20"
+        }
+      ]
+    },
+    {
+      "name": "a cow killed by a player leaves its trophy, but not one that fell, not while mobs drop nothing, and a horse none",
+      "level": 3,
+      "covers": [
+        "only when the mob was recently hit by a player and the doMobLoot game rule is on",
+        "only the 25 mob kinds get a trophy; their drop is the trophy item for that kind"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "settings": {
+            "trophy.trophyDropChance": 1000000.0
+          }
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{Tags:[\"vic\"],NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=cow,tag=vic,limit=1] 1000 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"openblocks:trophy\"}}]"
+          ],
+          "expect": "[Cc]ount: 1\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,distance=..8,limit=1,nbt={Item:{id:\"openblocks:trophy\"}}] Item"
+          ],
+          "expect": "entity\\W+Cow"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{Tags:[\"vic\"],NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=cow,tag=vic,limit=1] 1000 minecraft:fall"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"openblocks:trophy\"}}]"
+          ],
+          "expect": "failed"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "minecraft:horse",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{Tags:[\"vic\"],NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=horse,tag=vic,limit=1] 1000 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"openblocks:trophy\"}}]"
+          ],
+          "expect": "failed"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "gamerule mob_drops false"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{Tags:[\"vic\"],NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=cow,tag=vic,limit=1] 1000 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"openblocks:trophy\"}}]"
+          ],
+          "expect": "failed"
+        },
+        {
+          "command": "gamerule mob_drops true"
+        },
+        {
+          "settings": {
+            "trophy.trophyDropChance": 0.001
+          }
+        }
+      ]
+    }
   ]
 }

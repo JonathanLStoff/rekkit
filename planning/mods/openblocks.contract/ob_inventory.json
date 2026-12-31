@@ -14,7 +14,9 @@
       "name": "a file that does not exist or leads out of the folder is refused",
       "level": 3,
       "covers": [
-        "a file name is one word of the store's own form: nothing outside the folder is read"
+        "a file name is one word of the store's own form: nothing outside the folder is read",
+        "store <player> (2 args): a command file of the player's 36 main stacks; reply openblocks.misc.stored_inventory with the path, else cant_store",
+        "restore and spawn read a file by its id (the name without inventory- and .dat); a missing file gives an error to the command, a file with no Inventory tag restores nothing and still reports success (the port reports it)"
       ],
       "steps": [
         {
@@ -108,7 +110,9 @@
       "level": 3,
       "covers": [
         "store <player> writes the player's whole inventory (main, armour; port: off hand too) to a command file and says where; the player keeps it",
-        "restore <player> <file> puts each stack into its slot; a stack that was there moves to a free slot or to the feet, one that is there as saved stays (PlayerInventoryStore 252-279)"
+        "restore <player> <file> puts each stack into its slot; a stack that was there moves to a free slot or to the feet, one that is there as saved stays (PlayerInventoryStore 252-279)",
+        "restore <player> <file> (3 args): main stacks into slots 0 to 35 by index, overwriting (port: a displaced stack is dropped at the player's feet, policy 1); reply restored_inventory, else cant_restore_player",
+        "the store holds the 36 main stacks, the armour and today's off hand (the original copies the whole InventoryPlayer); it is a copy and removes nothing"
       ],
       "steps": [
         {
@@ -338,7 +342,9 @@
       "name": "spawn throws one slot or all of a stored inventory on the ground, and says why it does not",
       "level": 3,
       "covers": [
-        "spawn <file> [main [<index>]] throws the stacks, or one of them, on the ground at the sender; an empty slot, a wrong index and an unknown part are refused with their own line"
+        "spawn <file> [main [<index>]] throws the stacks, or one of them, on the ground at the sender; an empty slot, a wrong index and an unknown part are refused with their own line",
+        "spawn <file> [main or sub-inventory key] [slot index] (2 to 4 args): drops the chosen stacks at the sender's block; no success reply; errors cant_restore_inventory, invalid_sub_inventory, invalid_index, empty_slot",
+        "decided O1: restore and spawn may be run again and give the same stacks again (an operator's command, like /give)"
       ],
       "steps": [
         {
@@ -761,7 +767,10 @@
       "level": 3,
       "covers": [
         "every death writes a death file and every grave a grave file; they are copies, reading one leaves it",
-        "restore <player> <file> puts each stack into its slot; a stack that was there moves to a free slot or to the feet, one that is there as saved stays (PlayerInventoryStore 252-279)"
+        "restore <player> <file> puts each stack into its slot; a stack that was there moves to a free slot or to the feet, one that is there as saved stays (PlayerInventoryStore 252-279)",
+        "death dump of the 36 main stacks to a death store file runs at LivingDeathEvent (HIGH) when dumpStiffsStuff is on (default true), for real players, even when no grave is made",
+        "types death (LivingDeathEvent dump, when dumpStiffsStuff), grave (the placed or unplaced grave backup, when backupGraves, default true) and command (/ob_inventory store)",
+        "decided O1: a store file is a copy; restore and spawn leave the file and put the copies into the player or the world (the displaced stack of a restore goes to a free slot or drops at the player's feet)"
       ],
       "steps": [
         {
@@ -1056,6 +1065,159 @@
             "minecraft:stick",
             "==1"
           ]
+        }
+      ]
+    },
+    {
+      "name": "the tab key completes the sub-command, the player, the file and the part",
+      "level": 4,
+      "covers": [
+        "tab completion: sub-commands, player names (store, restore arg 2), store files (restore arg 3, spawn arg 2), main plus sub-inventory keys (spawn arg 3); the username is argument 1 for every sub-command except spawn"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "give": "minecraft:apple"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "t"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "/ob_inventory sto"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            " P"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_message": "Stored player inventory"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "t"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "/ob_inventory sp"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            " "
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            " m"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "command": "gamemode creative"
         }
       ]
     }

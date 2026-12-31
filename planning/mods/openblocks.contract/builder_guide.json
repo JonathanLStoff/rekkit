@@ -119,7 +119,8 @@
       ],
       "covers": [
         "survival: the first loaded air cell in sorted order gets the held block through the player's normal placement, one item per block, then the placement trail is sent to clients",
-        "no block lost or doubled: survival costs exactly the one item each placement uses; creative costs none"
+        "no block lost or doubled: survival costs exactly the one item each placement uses; creative costs none",
+        "survival: walks the sorted shape, places on the first loaded air cell through the player's normal use, one block per run, then the trigger to clients"
       ],
       "steps": [
         {
@@ -465,7 +466,8 @@
         6
       ],
       "covers": [
-        "places only while powered; with guideRedstone 0 it never places (kept from the original)"
+        "places only while powered; with guideRedstone 0 it never places (kept from the original)",
+        "a powered builder guide draws and places; the same guide with guideRedstone 0 never places (original rule kept, comment in the setting)"
       ],
       "steps": [
         {
@@ -756,7 +758,8 @@
       ],
       "covers": [
         "creative with obsidian directly above: every shape cell becomes the held block (no cost); cells not loaded are skipped",
-        "no block lost or doubled: survival costs exactly the one item each placement uses; creative costs none"
+        "no block lost or doubled: survival costs exactly the one item each placement uses; creative costs none",
+        "creative with obsidian directly above (y + 1): every shape cell set to the held block and metadata with flag 3, no cost"
       ],
       "steps": [
         {
@@ -840,7 +843,8 @@
         6
       ],
       "covers": [
-        "draws three orbiting cubes (side 0.06, orbit radius 0.4, colour 6, 35, 32) in pass 0 and the shape in pass 1"
+        "draws three orbiting cubes (side 0.06, orbit radius 0.4, colour 6, 35, 32) in pass 0 and the shape in pass 1",
+        "drawn in pass 0 (always); the axis mapping is open question 3 of the part"
       ],
       "steps": [
         {
@@ -945,6 +949,110 @@
         },
         {
           "expect_value": "$s1 - $s0 >= 5"
+        }
+      ]
+    },
+    {
+      "name": "a block the builder guide places leaves a trail of portal sparks",
+      "level": 4,
+      "covers": [
+        "the trigger draws a line from the guide to the cell: per cell 5 portal and 5 block-dust particles, jitter 0.3 per axis"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "openblocks:builder_guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:2,NegY:2,NegZ:2,PosX:2,PosY:2,PosZ:2}"
+          ],
+          "at": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            4,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "p0",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"portal\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"portal\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"block\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"block\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "interact": [
+            0,
+            4,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "p1",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"portal\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"portal\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"block\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"block\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$p1 - $p0 >= 5"
+        },
+        {
+          "expect_value": "($p1 - $p0) % 5 == 0"
+        },
+        {
+          "expect_value": "$b1 - $b0 >= 5"
+        },
+        {
+          "command": "gamemode creative"
         }
       ]
     }

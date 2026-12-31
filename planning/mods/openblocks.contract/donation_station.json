@@ -259,7 +259,8 @@
       "name": "station slot takes a porkchop, shows it at slot 300 and keeps it through a reload",
       "level": 3,
       "covers": [
-        "one input slot at (30, 30) in the screen; the player's inventory at y 90; the slot's item is kept in NBT"
+        "one input slot at (30, 30) in the screen; the player's inventory at y 90; the slot's item is kept in NBT",
+        "one input slot at (30, 30) and the player inventory at y 90"
       ],
       "steps": [
         {
@@ -667,7 +668,9 @@
       "name": "Donate button does nothing when clicked with an OpenBlocks item [b]",
       "level": 3,
       "covers": [
-        "the Donate button stays at (31, 60), its text is 'Donate to the author', greyed out (no address is ever opened), and clicking it does nothing"
+        "the Donate button stays at (31, 60), its text is 'Donate to the author', greyed out (no address is ever opened), and clicking it does nothing",
+        "the Donate button stays at (31, 60) with the text \"Donate to the author\", drawn as disabled; clicking it does nothing",
+        "the donate button stays, drawn as disabled, with the text \"Donate to the author\"; clicking it does nothing"
       ],
       "steps": [
         {
@@ -3033,6 +3036,134 @@
             "screen"
           ],
           "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        }
+      ]
+    },
+    {
+      "name": "the name and the authors of what lies in the donation station, and the Donate button, stand where the original has them",
+      "level": 3,
+      "covers": [
+        "176 x 172 screen; mod name label (55, 31) width 100; authors label (55, 42) width 200, scale 0.5; donate button (31, 60) 115 x 13"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:donation_station"
+          ]
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "empty"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:flag 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "name",
+            "diff_from": "empty",
+            "region": [
+              0.425,
+              0.293,
+              0.64,
+              0.331
+            ],
+            "min_changed": 150
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "authors",
+            "diff_from": "empty",
+            "region": [
+              0.425,
+              0.334,
+              0.84,
+              0.354
+            ],
+            "min_changed": 60
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "rest",
+            "diff_from": "empty",
+            "region": [
+              0.32,
+              0.356,
+              0.68,
+              0.8
+            ],
+            "max_changed": 20
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "top",
+            "diff_from": "empty",
+            "region": [
+              0.32,
+              0.18,
+              0.68,
+              0.29
+            ],
+            "max_changed": 20
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
         }
       ]
     }

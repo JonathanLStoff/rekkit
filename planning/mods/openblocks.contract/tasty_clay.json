@@ -335,7 +335,9 @@
       ],
       "level": 3,
       "covers": [
-        "sends the BOO event only when nasty stuff is allowed (not soSerious; fartTypying or no screen open)"
+        "sends the BOO event only when nasty stuff is allowed (not soSerious; fartTypying or no screen open)",
+        "key mapping openblocks.keybind.drop_brick, default key code 48 (B), category openblocks.keybind.category",
+        "BOO action plays openblocks:best.feature.ever.fart, and when canDropBrick drops one brick with pickup delay 20, achievement and stat +1"
       ],
       "steps": [
         {
@@ -593,6 +595,349 @@
         },
         {
           "command": "scoreboard objectives remove obbricks"
+        },
+        {
+          "settings": {
+            "tomfoolery.weAreSeriousPeople": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "key B held for two seconds drops one brick, and the next press one more",
+      "level": 3,
+      "covers": [
+        "edge triggered: one BOO per press, re-armed when the key is up"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "tomfoolery.weAreSeriousPeople": false
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "key": "b",
+          "action": "down"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "key": "b",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_value": "$b1 == $b0 - 1"
+        },
+        {
+          "key": "b"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "save": {
+            "name": "b2",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$b2 == $b0 - 2"
+        },
+        {
+          "settings": {
+            "tomfoolery.weAreSeriousPeople": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "the bricks inside a player are there after a relog",
+      "level": 3,
+      "covers": [
+        "per-player brickCount saved as Bricks, created on player construction"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "tomfoolery.weAreSeriousPeople": false
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$b0 >= 2"
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$b1 == $b0"
+        },
+        {
+          "settings": {
+            "tomfoolery.weAreSeriousPeople": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "in creative key B drops a brick though there is none inside",
+      "level": 4,
+      "covers": [
+        "creative players drop without taking a brick off the count"
+      ],
+      "steps": [
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "settings": {
+            "tomfoolery.weAreSeriousPeople": false
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "expect": "^(?![\\s\\S]*Bricks\\W+[1-9])"
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "h0",
+            "regex": "(?:openblocks:best\\.feature\\.ever\\.fart\\W+|(?![\\s\\S]*openblocks:best\\.feature\\.ever\\.fart)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "key": "b"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=item,distance=..8,nbt={Item:{id:\"minecraft:brick\",count:1}}]"
+          ],
+          "expect": "passed"
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "h1",
+            "regex": "(?:openblocks:best\\.feature\\.ever\\.fart\\W+|(?![\\s\\S]*openblocks:best\\.feature\\.ever\\.fart)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$h1 - $h0 == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "expect": "^(?![\\s\\S]*Bricks\\W+-?[1-9])"
         },
         {
           "settings": {

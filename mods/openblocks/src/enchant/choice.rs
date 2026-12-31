@@ -156,6 +156,31 @@ mod tests {
     }
 
     #[test]
+    fn each_prank_costs_and_weighs_as_in_the_original() {
+        let table = [
+            ("inventory-shuffle", -50, 100, -50),
+            ("useless-tool", -125, 50, -125),
+            ("bane", -125, 100, -125),
+            ("epic-lore", -10, 100, -10),
+            ("living-rename", -10, 100, -10),
+            ("squid", -75, 50, -75),
+            ("sheep-dye", -5, 50, -5),
+            ("invisible-mobs", -25, 10, -25),
+            ("sound", -5, 150, -5),
+            ("snowballs", -50, 50, -50),
+            ("teleport", -100, 30, -100),
+            ("mount", -150, 25, -150),
+            ("encase", -50, 50, -300),
+            ("creepers", -60, 50, -60),
+            ("disarm", -50, 50, -50),
+            ("effect", -75, 75, -75),
+            ("skyblock", -100, 150, -400),
+        ];
+        let ours = PRANKS.map(|prank| (prank.key, prank.cost, prank.weight, prank.luck));
+        assert_eq!(ours, table);
+    }
+
+    #[test]
     fn luck_decides_what_can_come() {
         assert!(keys(-4, ALL).is_empty());
         assert_eq!(keys(-5, ALL), ["sheep-dye", "sound"]);

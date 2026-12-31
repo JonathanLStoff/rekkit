@@ -55,6 +55,12 @@ pub fn jumps(owner: f64, tied: bool) -> bool {
     !tied && owner >= JUMP_SQUARED
 }
 
+/// Whether a way that was searched from `from` and is at its end at `at` led nowhere. The original's
+/// search gave none then; the game's own gives one that ends where it begins.
+pub fn led_nowhere(from: Option<[f64; 3]>, at: [f64; 3]) -> bool {
+    from.is_some_and(|from| from.map(f64::floor) == at.map(f64::floor))
+}
+
 /// The places it may jump to, in the order it tries them: the rim of the 5 x 5 blocks around the
 /// owner, at the height of the owner's feet.
 pub fn places(owner: [f64; 3]) -> impl Iterator<Item = [i32; 3]> {
@@ -95,6 +101,14 @@ mod tests {
             assert_eq!(task.tick(owner, idle, true), Step::Stop);
             assert_eq!(task, Follow::default());
         }
+    }
+
+    #[test]
+    fn a_way_that_ends_in_its_first_block_is_none() {
+        let at = [0.4, 64.0, -0.5];
+        assert!(led_nowhere(Some([0.9, 64.0, -0.1]), at));
+        assert!(!led_nowhere(Some([0.9, 64.0, 0.1]), at));
+        assert!(!led_nowhere(None, at));
     }
 
     #[test]

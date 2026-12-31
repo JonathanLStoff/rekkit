@@ -748,7 +748,8 @@
       "name": "it stays one when its owner leaves and comes back, and follows him",
       "level": 3,
       "covers": [
-        "entity id 705, name Cartographer, tracking range 64 blocks, update frequency 8, velocity updates on; size 0.2 x 0.2; collidable"
+        "entity id 705, name Cartographer, tracking range 64 blocks, update frequency 8, velocity updates on; size 0.2 x 0.2; collidable",
+        "owner found each server tick by name (player_by_name), cached weakly; no owner: the target is not changed (it keeps hovering where it was)"
       ],
       "steps": [
         {
@@ -2189,7 +2190,9 @@
       "name": "a map of 16 chunks is finished in the 96th tick",
       "level": 3,
       "covers": [
-        "interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner"
+        "interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner",
+        "when in the mapping dimension and mapping, a countdown of 5 ticks runs down; at 0 one chunk is mapped (the job nearest, compared in the original's way) and the countdown resets to 5",
+        "all chunks loaded takes 96 ticks at scale 0, 384 at 1, 1536 at 2, 6144 at 3 and 24576 at 4"
       ],
       "steps": [
         {
@@ -2491,7 +2494,8 @@
       "name": "hit in the middle of its work it goes on where it was",
       "level": 3,
       "covers": [
-        "any hit (not dead yet) drops the item with the whole state (map and progress) 0.5 blocks up and dies; a second hit does nothing; no health"
+        "any hit (not dead yet) drops the item with the whole state (map and progress) 0.5 blocks up and dies; a second hit does nothing; no health",
+        "saved with the entity (isMapping, bits, size, scale, MapItem, Dimension) and resumed on load; the item's use gives the entity back with the same bits"
       ],
       "steps": [
         {
@@ -2633,7 +2637,8 @@
       "name": "taking the map stops the work, giving it again begins anew",
       "level": 3,
       "covers": [
-        "interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner"
+        "interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner",
+        "progress is one bit per chunk (size = chunks per side, 4 x 2^scale); start resets the record at the centre and makes jobs for every chunk; stop clears the jobs and drops the progress (the record stays); the jobs are never null (fixed)"
       ],
       "steps": [
         {
@@ -2817,7 +2822,8 @@
       "name": "its owner dies in the middle of the work and it goes on",
       "level": 3,
       "covers": [
-        "interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner"
+        "interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner",
+        "lost (logged out, other dimension, no name match): not removed, keeps mapping in place if it is in the mapping dimension"
       ],
       "steps": [
         {
@@ -3413,7 +3419,12 @@
       "name": "looked at it shows where a map would begin, and while it maps its chunks",
       "level": 5,
       "covers": [
-        "renders as the cartographer body, base, arms and the eye, with the mapping view or the label when not mapping (see cartographer_drawing)"
+        "renders as the cartographer body, base, arms and the eye, with the mapping view or the label when not mapping (see cartographer_drawing)",
+        "mapping view: a 64 x 64 dynamic texture with one cell per chunk (row x size + column), green 0xFF00FF19 mapped, dark green 0xFF00600B not, drawn as a 0.16 block quad",
+        "not mapping: a 0.25 block quad (cartographer.png uv 0 to 0.5) and the centre text x,z (chunk-aligned), scaled to 12 of 16 units, at most 0.5",
+        "selection overlay when the player looks at it: drawn on 9 frames of 10 (random skip); a 0.09 square and a translucent cyan cone (alpha 0.125) to a 0.25 square",
+        "the owner, position and the sync of changed fields reach every client (the engine's entity sync)",
+        "a map of a loaded area fills in the game (speed one chunk per 5 ticks)"
       ],
       "steps": [
         {

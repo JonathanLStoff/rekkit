@@ -47,7 +47,7 @@
         "L3: forward push added to the player's horizontal motion each such tick: 0.03 blocks a tick normal, 0.1 sneaking, along the head yaw plus 90 degrees (cos and sin)",
         "L3: the player's fall distance is set to 0 on each such tick (no fall damage while gliding)",
         "L3: the gate is the player's own vertical motion below the glider's last target (lastMotionY starts at 0), not a timer",
-        "L4: runs in the player's movement on the owner's client (not a packet) and on the server; the server copy is the authority",
+        "L4: runs in the player's movement on the owner's client alone (not a packet); the server moves the glider after its player and clears the fall distance",
         "L4: horizontal motion is not capped in the Java: the air drag alone holds it at about 0.3 blocks a tick, 1.0 sneaking; the port adds no cap"
       ]
     },
@@ -64,7 +64,7 @@
         "L3: day envelope on worldTime = time % 24000: multiply by min(t/1000, 1) and min(max(12000 - t, 0)/1000, 1): zero at 0, full 1000 to 11000, zero from 12000",
         "L3: overworld only (player dimension 0); in any other dimension the noise is 0",
         "L3: rain (not strong): noise is -0.5 where the biome rains, 0 elsewhere (replaces the value)",
-        "L4: the noise is read by the flight on both sides; the variometer reads the owner's copy only"
+        "L4: the noise is read on the owner's client alone, by the flight and the variometer"
       ]
     },
     {
@@ -79,7 +79,7 @@
         "L3: sink (average <= 0): clamped at -0.32, tone 300 Hz at -0.32 up to 600 Hz at 0, beep rate 0 (continuous tone)",
         "L3: lift (average > 0): clamped at 0.4, tone 600 Hz at 0 up to 2000 Hz at 0.4, beep rate 4 to 24 (the gate is rate/2 per second, half on and half off)",
         "L3: output 44100 Hz, 16-bit signed mono big-endian; each 5512-sample buffer (0.125 s), tone gliding at most 50 Hz per buffer, phase kept across buffers",
-        "L3: amplitude max(volume * master sound, 2): volume 2560 at start, then varioVolume << 8 after a volume key (varioVolume starts at 8, steps 2, range 2 to 20); master 0 is silent",
+        "L3: amplitude max(volume * master sound, 2): volume varioVolume << 8 from the start (varioVolume starts at 8, so 2048; steps 2, range 2 to 20); master 0 is silent",
         "L3: no beeping thread when the audio line cannot open: a warning only, no crash"
       ]
     },

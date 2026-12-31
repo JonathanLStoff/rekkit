@@ -197,6 +197,8 @@ pub static LOOK: AttachmentType<Look> = AttachmentType {
 struct Mind {
     age: i32,
     follow: follow::Follow,
+    /// Where it last found a way to its owner.
+    way_from: Option<[f64; 3]>,
     item: Option<EntityRef>,
     last_steps: i32,
     since_sound: i32,
@@ -492,21 +494,29 @@ impl Walker {
             follow::Step::Nothing => {}
             follow::Step::Stop => {
                 self.mob.stop(host);
+                let nowhere = follow::led_nowhere(mind.way_from.take(), self.at);
+                if let (true, Some(to), Some(far)) = (nowhere, owner, far) {
+                    self.jump(host, to, far);
+                }
             }
             follow::Step::Search => {
                 let (Some(to), Some(far)) = (owner, far) else {
                     return;
                 };
                 let found = self.mob.move_to(host, to, follow::SPEED) && !self.idle(&*host);
-                let tied = self.entity.leash_holder(&*host) != Some(LeashHolder::Unleashed);
-                if !found && follow::jumps(far, tied) {
-                    self.jump(host, to);
+                mind.way_from = found.then_some(self.at);
+                if !found {
+                    self.jump(host, to, far);
                 }
             }
         }
     }
 
-    fn jump(&self, host: &mut dyn ServerHost, owner: [f64; 3]) {
+    fn jump(&self, host: &mut dyn ServerHost, owner: [f64; 3], far: f64) {
+        let tied = self.entity.leash_holder(&*host) != Some(LeashHolder::Unleashed);
+        if !follow::jumps(far, tied) {
+            return;
+        }
         let level = self.level;
         let place = follow::places(owner).find(|&[x, y, z]| {
             let stands =
