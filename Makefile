@@ -325,10 +325,6 @@ art:
 	$(PYTHON) scripts/art.py --mod $(MOD) $(ARGS)
 	$(if $(wildcard mods/$(MOD)/art/gui.json),$(PYTHON) scripts/gui_art.py --mod $(MOD) $(ARGS),)
 
-art-image:
-	$(if $(MOD),,$(error Usage: make art-image MOD=<id> [ONLY=<regex>] [ARGS="--print | --sheet | --accept"]))
-	$(PYTHON) scripts/art_image.py --mod $(MOD) $(if $(ONLY),--only "$(ONLY)",) $(ARGS)
-
 play:
 	$(PYTHON) scripts/play.py $(if $(MOD),--mod "$(MOD)",) $(ARGS)
 
@@ -369,7 +365,7 @@ make all              Download and collect all four modpacks
 make tekkit           Tekkit Classic 1.2.5 (Technic 3.1.2): server pack and client build (the art)
 make direwolf20       Direwolf20 1.4.7 (FTB 5.3.2)
 make agrarian         Agrarian Skies 2 1.7.10 (CurseForge 2.0.6a)
-make voltz            Voltz 1.4.7 (Technic 1.1.4: ICBM, Atomic Science, Assembly Line, Electric Expansion, MFFS, Mekanism)
+make voltz            Voltz 1.4.7 (Technic 1.1.4: RustBM, Atomic Science, Assembly Line, Electric Expansion, MFFS, Mekanism)
 make list             Show pinned sources and versions
 make clean            Remove ./assets and the download cache
 make all FORCE=1      Redownload instead of using cached archives/mods
@@ -416,7 +412,7 @@ make fleet-models [ARGS=--clear]
                       The model chain and which models are resting after a limit (--clear: none)
 make fleet-start MOD=<id>
                       The conductor's first command: claims the mod, creates its stories, checks Horizon
-make fleet-stop       Tell this checkout's fleet agents to stop at the end of their current turn
+make fleet-stop       Tell every fleet agent to stop at the end of its current turn
 make fleet-task BEAD=<id> ROLE=<role>
                       A role subagent's first command: its whole brief; it reports to target/fleet/inbox/<id>.json
 make fleet-tickets MOD=<id> [CHECK=1] / fleet-tickets SCHEMA=1 / spec-merge MOD=<id>
@@ -467,8 +463,6 @@ make token-audit [SAMPLES=s0-start,s3a-full] [N=2] [MODEL=<agy model>]
                       Token-audit samples on agy, compared with the baseline (planning/token_audit/)
 make art MOD=<id>     mods/<id>/art/*.svg|*.pixels -> PNGs at the original size and palette
                       mods/<id>/art/gui.json -> its screens, each drawn from its slots and bars
-make art-image MOD=<id> [ONLY=<regex>] [ARGS="--print|--sheet|--accept"]
-                      New textures from the shared prompts in planning/art-prompts/ (agy images, cleaned to size)
 make check-mods MOD=<id> COMPLETE=1
                       Also fail on any asset Minecraft 26.4.1 needs that the mod lacks
 make play [MOD=<id>]  Open Horizon in a window with the mod (default: all mods) and a showcase world
@@ -490,6 +484,8 @@ make qa-suite MOD=<id> BINS=<dir> [PREFIX=suite] [JOBS=3]
                       Run the full 12-part headless scenario suite once per batch (logs in tmp/qa/)
 make rename-mod MOD=<id>
                       Suggest a Rust-themed name (e.g. RustPower 2) and perform full mod/folder/namespace rename
+make greenlight MOD=<id> [SEND=1] [THEME=auto|oxidized|arcane|grove]
+                      Post-human-test flow: greenlight -> rd-flow-64 (permission mods only) -> new screenshots -> clean repo & release -> permission email (permission mods only)
 make assets-inf [MOD=<id>] [ASSETS_PASSES=0] [DRY_RUN=1]
                       Continuous Claude loop replacing copied original textures/sounds with procedural mods/<id>/art/ assets
 make assets-agy-inf [MOD=<id>] [ASSETS_PASSES=0] [DRY_RUN=1]
@@ -544,7 +540,7 @@ WORKMAX_ASSETS_EFFORT        ?= high
 WORKMAX_ASSETS_MAX_SUBAGENTS ?= 3
 DRY_RUN               ?= 0
 
-.PHONY: overnight overnight-inf swarm-inf swam-inf swarm-max qa-affected qa-suite rename-mod assets-inf assets-agy-inf workit workit-plus workmax workmax-turbo workmax-turbo-stop workmax-rescue
+.PHONY: overnight overnight-inf swarm-inf swam-inf swarm-max qa-affected qa-suite rename-mod greenlight assets-inf assets-agy-inf workit workit-plus workmax workmax-turbo workmax-turbo-stop workmax-rescue
 overnight:
 	@scripts/qa/run-overnight.sh \
 		--stop-hour $(STOP_HOUR) --stop-minute $(STOP_MINUTE) \
@@ -617,6 +613,13 @@ ASSET_TOOL    ?= claude
 
 rename-mod:
 	@$(PYTHON) scripts/rename_mod.py "$(MOD)" $(ARGS)
+
+greenlight:
+	$(if $(MOD),,$(error Usage: make greenlight MOD=<id> [SEND=1] [THEME=auto|oxidized|arcane|grove]))
+	@$(PYTHON) scripts/greenlight_mod.py "$(MOD)" \
+		$(if $(THEME),--theme "$(THEME)",) \
+		$(if $(filter 1 true yes,$(SEND)),--send-permission,) \
+		$(if $(filter 1 true yes,$(DRY_RUN)),--dry-run,) $(ARGS)
 
 assets-inf:
 	@bash scripts/qa/run-assets.sh \

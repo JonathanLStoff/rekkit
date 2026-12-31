@@ -16,7 +16,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import gzip
 import json
 import re
 import shutil
@@ -124,36 +123,6 @@ def write_exact(p: Path, text: str) -> None:
     p.write_bytes(text.encode("utf-8"))
 
 
-def rename_in_structure(path: Path, old_id: str, new_id: str, dry_run: bool) -> bool:
-    """A structure file (.nbt, gzipped or not) names blocks, loot tables and entities of the mod: its strings
-    have their length before them, so an id of another length cannot simply be written over."""
-    raw = path.read_bytes()
-    packed = raw[:2] == b"\x1f\x8b"
-    data = gzip.decompress(raw) if packed else raw
-    old, new = old_id.encode(), new_id.encode()
-    out, i = bytearray(), 0
-    for m in re.finditer(rb"(?<![a-z0-9_])" + re.escape(old) + rb"(?![a-z0-9_])", data):
-        # The string that holds it: the nearest length in front that reaches past it, over printable text only.
-        for start in range(m.start(), max(m.start() - 256, 1), -1):
-            size = int.from_bytes(data[start - 2:start], "big")
-            text = data[start:start + size]
-            if start + size >= m.end() and all(32 <= c < 127 for c in text) and all(32 <= c < 127 for c in data[start:m.start()]):
-                break
-        else:
-            sys.exit(f"{path}: no string around {old_id} at byte {m.start()}")
-        if start - 2 < i:
-            sys.exit(f"{path}: {old_id} twice in one string at byte {m.start()}")
-        text = text.replace(old, new)
-        out += data[i:start - 2] + len(text).to_bytes(2, "big") + text
-        i = start + size
-    if not i:
-        return False
-    out += data[i:]
-    if not dry_run:
-        path.write_bytes(gzip.compress(bytes(out), mtime=0) if packed else bytes(out))
-    return True
-
-
 def undouble(text: str, old_id: str, new_id: str) -> str:
     """`rusty_nether_ores:` already had the new name: replacing `nether_ores:` in it doubled the prefix."""
     prefix = new_id[: -len(old_id)] if new_id.endswith(old_id) else ""
@@ -213,9 +182,6 @@ def replace_in_tree(root: Path, old_id: str, new_id: str, old_display: str, new_
     for p in sorted(root.rglob("*")):
         if not p.is_file() or "target" in p.parts or ".horizon" in p.parts:
             continue
-        if p.suffix.lower() == ".nbt":
-            changed += rename_in_structure(p, old_id, new_id, dry_run)
-            continue
         if p.suffix.lower() not in TEXT_EXTS:
             continue
         try:
@@ -228,8 +194,6 @@ def replace_in_tree(root: Path, old_id: str, new_id: str, old_display: str, new_
         updated = updated.replace(f"{old_id}_hooks", f"{new_id}_hooks")
         updated = updated.replace(f"{old_id}_native", f"{new_id}_native")
         updated = keep_own_name(undouble(re.sub(rf"\b{re.escape(old_id)}\b", new_id, updated), old_id, new_id), old_id, new_id)
-        # The hooks' package is named with hyphens.
-        updated = updated.replace(f"rekkit-{old_id.replace('_', '-')}-hooks", f"rekkit-{new_id.replace('_', '-')}-hooks")
         updated = new_display_name(updated, old_display, new_display, authors)
         if updated != orig:
             changed += 1
@@ -296,7 +260,7 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
         (PLANNING_MODS / f"{old_id}.md", PLANNING_MODS / f"{new_id}.md"),
         (PLANNING_MODS / f"{old_id}.features.json", PLANNING_MODS / f"{new_id}.features.json"),
         *((PLANNING_MODS / f"{old_id}.{part}", PLANNING_MODS / f"{new_id}.{part}")
-          for part in ("contract", "contract_b", "parts", "tickets", "setup.json")),
+          for part in ("contract", "contract_b", "parts", "tickets")),
     ):
         if src.exists() and new_id != old_id and not dst.exists():
             print(f"  mv {src.relative_to(ROOT)} -> {dst.relative_to(ROOT)}")
@@ -319,9 +283,9 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
     self_path = Path(__file__).resolve()
     saved_path = SAVED_NAMES_PATH.resolve()
     repo_changed = 0
-    # A worktree without a branch uses the main checkout's tracker (scripts/checkout.py): only this mod's own
-    # issues change there, and none while another conductor files reports.
-    issues, in_worktree = checkout.TRACKER / "issues", checkout.TRACKER.resolve() != ROOT.resolve()
+    # The tracker is the main checkout's, shared by every worktree (scripts/checkout.py). From a worktree
+    # only this mod's own issues change there, and none while another conductor files reports.
+    issues, in_worktree = checkout.MAIN / "issues", checkout.MAIN.resolve() != ROOT.resolve()
     labels = re.compile(rf"\b(?:mod|for):{re.escape(old_id)}\b(?!-)")
 
     def own_issue(path: Path) -> bool:
@@ -393,7 +357,7 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
         if sr.exists():
             rewrite([sr] if sr.is_file() else sorted(sr.rglob("*")), ROOT)
     with checkout.machine_lock("inbox"):
-        rewrite(own, checkout.TRACKER)
+        rewrite(own, checkout.MAIN)
     print(f"  updated {repo_changed} cross-repo file(s) (crates/, mods/, scripts/, planning/, issues/, README.md, Makefile)")
 
     if not dry_run:
@@ -459,6 +423,7 @@ def main() -> int:
         if not args.dry_run:
             sp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
         print(f"Approved {args.mod_id} for Horizon release ({sp.relative_to(ROOT)}).")
+        print(f"To run the full post-human-test greenlight pipeline: make greenlight MOD={args.mod_id}")
         return 0
 
     saved = load_saved_names()

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Generate 100% original, palette-locked Oxidized Forge textures locally with Retro-Diffusion/rd-flow-64.
+"""Generate 100% original, palette-locked textures locally with Retro-Diffusion/rd-flow-64.
+
+Themes auto-selected by mod category (override with --theme):
+  - oxidized : Industrial & tech mods (Oxidized Forge — dark iron, burnished copper, verdigris patina)
+  - arcane   : Magic & eldritch mods (Arcane Purple — deep twilight plum, gilded bronze, glowing violet runes)
+  - grove    : Nature, flora, bees & farming mods (Undertale Grove — crisp dark-outlined vibrant emerald, storybook wood, sunlit blossoms)
 
 Runs on the local GPU (RTX 3070) using X:\\rd-flow-64\\.venv and X:\\rd-flow-64\\hf_cache (0 cloud AI credits,
 0 GB on C:). Optionally expands item names via a local OpenAI-compatible LLM (LLAMA_HOST / Ollama) or uses
@@ -7,7 +12,8 @@ a fast built-in RD-Flow-64-compliant 130-word caption generator tailored to each
 
 Usage:
   python scripts/qa/rd_flow_retexture.py --mod rusty_nether_ores
-  python scripts/qa/rd_flow_retexture.py --mod inrustrialcraft_2 --flagged-only
+  python scripts/qa/rd_flow_retexture.py --mod thaumrust_4 --theme arcane
+  python scripts/qa/rd_flow_retexture.py --mod forustry --theme grove
   python scripts/qa/rd_flow_retexture.py --all-flagged --size 64
 """
 from __future__ import annotations
@@ -25,9 +31,78 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+import mod_license  # noqa: E402
 RDFLOW_DIR = Path(os.environ.get("REKKIT_RDFLOW_DIR", r"X:\rd-flow-64"))
 RDFLOW_PY = RDFLOW_DIR / ".venv" / "Scripts" / "python.exe"
 PALETTE_PATH = RDFLOW_DIR / "oxidized-forge.hex"
+
+THEMES: dict[str, dict[str, str]] = {
+    "oxidized": {
+        "label": "Oxidized Forge",
+        "palette": "oxidized-forge.hex",
+        "tag": "rd-flow-64-oxidized",
+        "seed_salt": "oxidized-v1",
+        "frame": "chamfered dark iron housing with raised corner rivets and warm oxidized copper-rust patina along the bevels",
+        "base_palette": "dark iron, warm burnished rust, verdigris copper patina",
+        "trim": "riveted dark iron framing, warm oxidized rust, and weathered teal-patina trim",
+        "rock": "dark weathered slate-iron stone cracked with angular foundry strata",
+        "style_tag": "industrial oxidized-forge",
+    },
+    "arcane": {
+        "label": "Arcane Purple",
+        "palette": "arcane-purple.hex",
+        "tag": "rd-flow-64-arcane",
+        "seed_salt": "arcane-v1",
+        "frame": "carved twilight-obsidian stone border inlaid with gilded antique bronze filigree and softly glowing violet runic sigils",
+        "base_palette": "deep twilight purple, dark obsidian plum, gilded antique bronze, and luminous amethyst magenta",
+        "trim": "dark twilight-plum stonework, gilded bronze filigree, and glowing royal amethyst crystal inlays",
+        "rock": "deep twilight purple-obsidian carved stone fractured with luminescent arcane rune fissures",
+        "style_tag": "purple arcane-magic 16-bit retro",
+    },
+    "grove": {
+        "label": "Undertale Grove",
+        "palette": "undertale-grove.hex",
+        "tag": "rd-flow-64-grove",
+        "seed_salt": "grove-v1",
+        "frame": "expressive crisp dark-outlined storybook timber and lush mossy forest stone bordered with curling emerald vines and tiny golden buttercups",
+        "base_palette": "deep forest outline green, vibrant sunlit emerald, warm storybook wood bark, waterfall teal, and blossom gold",
+        "trim": "crisp dark-outlined vibrant emerald moss, carved warm storybook wood, and sunlit golden honey accents",
+        "rock": "rich dark-outlined mossy woodland stone speckled with glowing emerald fern veins and warm earth roots",
+        "style_tag": "vibrant Undertale-inspired retro pixel-art nature grove",
+    },
+}
+
+MAGIC_MODS: set[str] = {
+    "thaumrust_3", "thaumcraft_3", "thaumrust_4", "thaumcraft_4",
+    "thaumrust_tinkerer", "thaumic_tinkerer", "thaumrust_horizons", "thaumic_horizons",
+    "thaumrust_energistics", "thaumic_energistics", "forbidden_rust", "forbidden_magic",
+    "autorusty", "automagy", "rusting_gadgets", "witching_gadgets",
+    "blood_rust", "blood_magic", "equivalent_rust_2", "equivalent_exchange_2",
+    "equivalent_rust_3", "equivalent_exchange_3", "mystic_rust", "mystcraft",
+    "oxidized_shards", "soul_shards", "oxidized_reliquary", "xenos_reliquary",
+    "recall_rustones", "recall_stones", "magical_crops",
+    "thaumrust_bees", "thaumic_bees", "rustic_bees", "magic_bees",
+}
+
+NATURE_MODS: set[str] = {
+    "forustry", "forestry", "ferris_bees", "extra_bees", "genrustry", "gendustry",
+    "rustania", "botania", "twilight_forust", "twilight_forest",
+    "rustybiomes_xl", "extrabiomes_xl", "natura", "pams_harvestcraft",
+    "mariculture", "ex_nihilo", "ex_astris", "extra_utilities",
+}
+
+
+def theme_for_mod(mod_id: str, override: str = "auto") -> str:
+    if override and override != "auto":
+        return override
+    mid = mod_id.lower()
+    if mid in MAGIC_MODS:
+        return "arcane"
+    if mid in NATURE_MODS:
+        return "grove"
+    return "oxidized"
 
 
 def ensure_venv() -> None:
@@ -173,132 +248,197 @@ def accent_for(name: str) -> tuple[str, str]:
     return choices[h % len(choices)]
 
 
-def build_local_caption(rel_tex: str, mod_id: str, label: str, opaque: bool) -> str:
+def build_local_caption(rel_tex: str, mod_id: str, label: str, opaque: bool, theme: str = "oxidized") -> str:
     """Build a 130-165 word RD-Flow-64-compliant plain-English caption unique to each block/item."""
+    tcfg = THEMES.get(theme, THEMES["oxidized"])
     low = f"{rel_tex} {label}".lower()
     colors, mat = accent_for(low)
-    stem = Path(rel_tex).stem.lower()
     mod_clean = mod_id.replace("_", " ")
 
     # Classify subject precisely so every item type has its own distinct silhouette and details
-    if opaque and ("ore" in low or "nether" in mod_id and "hellfish" not in low):
-        rock = "dark volcanic crimson-brown netherrack stratified in rough jagged horizontal fissures" if "nether" in low else "dark weathered slate-iron stone cracked with angular foundry strata"
-        core = (
-            f"A seamless square face of {label} mineral block fills the entire frame edge to edge. "
-            f"The base surface consists of {rock}, shaded in deep charcoal, maroon-brown, and muted rust highlights along chipped stone ridges. "
-            f"Embedded unevenly across the rock face are five distinct {mat} clusters coloured in {colors}, each nestled inside dark recessed cavities with crisp beveled facets catching bright light from the upper left. "
-            f"Small oxidized copper flecks and fine mineral veins connect the larger pockets across the middle and lower corners, giving the stone heavy geological depth and weathered texture. "
-            f"The view is straight-on orthographic front facing, completely flat and tileable across all four borders with no empty margin. "
-            f"Rendering uses dark coloured crevices, crisp stepped shading ramps, strong top-left directional highlights, and a cohesive dark iron, warm rust, and {colors} palette."
+    if opaque and any(k in low for k in ("plank", "wood_plank", "timber")):
+        return (
+            f"A seamless square face of {label} wooden planks fills the entire frame edge to edge. "
+            f"Four horizontal storybook wood planks crafted in {tcfg['style_tag']} style span cleanly across the tile, separated by crisp dark-outlined grooves and tiny offset vertical end seams with pegged wooden dowels. "
+            f"Warm organic wood grain lines, subtle knots, and gentle highlights in {tcfg['base_palette']} and {colors} give each board cozy hand-crafted warmth without any metal plates or rivets. "
+            f"The view is straight-on orthographic front facing, completely flat and seamlessly tileable across all four borders with no empty margin. "
+            f"Rendering uses crisp dark pixel outlines, stepped retro-RPG shading ramps, bright top-left light, and a unified {tcfg['base_palette']}, and {colors} palette."
         )
-        return core
 
-    if opaque and any(k in low for k in ("front", "side", "top", "bottom", "machine", "forge", "furnace", "generator", "macerator", "compressor", "extractor", "batbox", "mfe", "mfsu", "reactor", "transformer", "casing", "frame", "hull", "chest", "block", "tank", "pump", "miner", "quarry", "solar", "battery", "engine", "bench", "table", "alloy", "sorter", "filter", "buffer", "deployer", "breaker", "retriever", "regulator", "relay", "manager", "assembler", "computer", "monitor", "drive")):
-        lit = any(k in low for k in ("lit", "active", "on", "glow", "charged"))
-        face_desc = (
-            "a recessed arched industrial viewport and glowing energy core radiating intense bright light behind vertical iron grate bars"
-            if ("front" in low and lit) else
-            "a recessed dark iron firebox doorway with thick vertical grate bars and an unlit charcoal interior"
-            if "front" in low else
-            "a heavy recessed circular industrial crucible ring with radial bolted steel plates and a glowing center vent"
-            if "top" in low else
-            "heavy crossed diagonal iron reinforcement struts with thick corner bolt heads and dark shadowed recesses"
-            if "bottom" in low else
-            "horizontal riveted boiler plating divided by a recessed oxidized copper seam, slotted ventilation louvers, and an indicator gauge panel"
+    if opaque and any(k in low for k in ("log", "bark", "trunk", "wood")) and not any(k in low for k in ("logic", "analog")):
+        is_end = any(k in low for k in ("top", "end", "bottom", "heart"))
+        if is_end:
+            return (
+                f"A seamless square face of a cut {label} tree log cross-section fills the entire frame edge to edge. "
+                f"An outer ring of rugged dark-outlined tree bark encloses concentric organic growth rings of warm heartwood shaded in {tcfg['base_palette']} and {colors}, with subtle radial wood checks and a cozy hand-drawn storybook grain. "
+                f"There is no metal, no glowing portal, and no machinery — purely natural cut timber. "
+                f"The view is straight-on orthographic top-down, filling the square cleanly edge to edge with no empty margin. "
+                f"Rendering uses crisp dark pixel linework, stepped retro pixel-art shading ramps, top-left lighting, and a unified {tcfg['base_palette']}, and {colors} palette."
+            )
+        return (
+            f"A seamless square face of {label} natural tree bark fills the entire frame edge to edge. "
+            f"Vertical furrowed bark ridges, small mossy knots, and curving organic wood fibers run top to bottom in {tcfg['style_tag']} pixel art, shaded in {tcfg['base_palette']} with delicate accents of {colors}. "
+            f"There is no metal plating or industrial trim — purely tactile natural tree bark. "
+            f"The view is straight-on orthographic front facing, completely flat and tileable across all four borders with no empty margin. "
+            f"Rendering uses crisp dark outlines, stepped retro shading ramps, top-left directional highlights, and a unified {tcfg['base_palette']}, and {colors} palette."
+        )
+
+    if any(k in low for k in ("leaves", "leaf", "foliage", "canopy", "hedge")) and Path(rel_tex).parts and Path(rel_tex).parts[0] == "block":
+        return (
+            f"A dense tileable square canopy of {label} foliage fills the entire frame edge to edge. "
+            f"Overlapping clusters of crisp dark-outlined storybook tree leaves in layered emerald, sunlit lime, deep forest green, and {colors} weave across the full tile with small dappled breathing gaps between leaf sprigs. "
+            f"Every leaf cluster has bright sunlit top-left highlights and deep verdant shadows underneath, creating a lush vibrant Undertale-inspired woodland canopy tile that repeats seamlessly across all four edges. "
+            f"The view is straight-on orthographic, filling the whole square edge to edge cleanly. "
+            f"Rendering uses bold dark pixel outlines, stepped retro shading ramps, and a cohesive {tcfg['base_palette']}, and {colors} palette."
+        )
+
+    if opaque and any(k in low for k in ("soil", "humus", "peat", "bog", "dirt", "loam", "mulch", "turf", "moss", "mycelium", "grass")):
+        return (
+            f"A seamless square tile of natural {label} earth fills the entire frame edge to edge. "
+            f"Rich organic soil clods, tiny roots, scattered pebbles, and vibrant mossy flecks in {tcfg['base_palette']} and {colors} create a cozy hand-drawn storybook ground texture with zero metal or geometric framing. "
+            f"Soft stepped pixel clusters give the loam depth and readable natural variation that tiles seamlessly across all four borders. "
+            f"The view is straight-on orthographic, completely flat edge to edge with no empty margin. "
+            f"Rendering uses crisp dark pixel crevices, stepped retro shading ramps, top-left lighting, and a unified {tcfg['base_palette']}, and {colors} palette."
+        )
+
+    if opaque and any(k in low for k in ("hive", "beehive", "comb_block", "honeycomb")):
+        return (
+            f"A seamless square tile of a natural {label} bee hive fills the entire frame edge to edge. "
+            f"Layered hexagonal golden wax honeycomb cells, warm storybook timber edges, and tiny glistening honey droplets in {tcfg['base_palette']} and {colors} fill the block face cleanly with cozy Undertale-inspired nature charm. "
+            f"Crisp dark outlines define each hexagonal cell with bright sunlit rims and warm amber shadows tucked inside. "
+            f"The view is straight-on orthographic, filling the square cleanly edge to edge with no empty margin. "
+            f"Rendering uses crisp dark outlines, stepped retro shading ramps, and a cohesive {tcfg['base_palette']}, and {colors} palette."
+        )
+
+    if opaque and ("ore" in low or ("nether" in mod_id and "hellfish" not in low)):
+        rock = (
+            "dark volcanic crimson-brown netherrack stratified in rough jagged horizontal fissures"
+            if "nether" in low else tcfg["rock"]
         )
         return (
-            f"A seamless square face of an industrial {label} machine block fills the entire frame edge to edge. "
-            f"The outer perimeter forms a thick chamfered dark iron housing with raised rivets at all four corners and warm rust-copper patina weathering along the bevels. "
-            f"The central section features {face_desc}, accented in {colors} using {mat} fittings and dark steel trim. "
-            f"Fine bolted seams, subtle corrosion streaks in burnt rust and verdigris teal, and metallic scratches break up the flat panels for rugged mechanical realism. "
+            f"A seamless square face of {label} mineral block fills the entire frame edge to edge. "
+            f"The base surface consists of {rock}, shaded with rich stepped pixel clusters along chipped stone ridges. "
+            f"Embedded unevenly across the rock face are five distinct {mat} clusters coloured in {colors}, each nestled inside dark recessed cavities with crisp beveled facets catching bright light from the upper left. "
+            f"Fine mineral veins and thematic accents in {tcfg['base_palette']} connect the larger pockets across the middle and lower corners, giving the tile bold readable depth. "
+            f"The view is straight-on orthographic front facing, completely flat and tileable across all four borders with no empty margin. "
+            f"Rendering uses crisp dark pixel crevices, stepped shading ramps, strong top-left directional highlights, and a cohesive {tcfg['base_palette']}, and {colors} palette."
+        )
+
+    if opaque and any(k in low for k in ("front", "side", "top", "bottom", "machine", "forge", "furnace", "generator", "macerator", "compressor", "extractor", "batbox", "mfe", "mfsu", "reactor", "transformer", "casing", "frame", "hull", "chest", "block", "tank", "pump", "miner", "quarry", "solar", "battery", "engine", "bench", "table", "alloy", "sorter", "filter", "buffer", "deployer", "breaker", "retriever", "regulator", "relay", "manager", "assembler", "computer", "monitor", "drive", "altar", "crucible", "pedestal", "apiary", "alveary", "carpenter", "fermenter", "squeezer", "centrifuge", "still", "bottler")):
+        lit = any(k in low for k in ("lit", "active", "on", "glow", "charged"))
+        face_desc = (
+            "a recessed arched viewport and glowing energy core radiating intense bright light behind crisp dark grate bars"
+            if ("front" in low and lit) else
+            "a recessed dark chamber doorway with thick vertical bars and a deep shadowed interior"
+            if "front" in low else
+            "a heavy recessed circular crucible ring with radial carved plates and a glowing center aperture"
+            if "top" in low else
+            "crossed diagonal reinforcement struts with bold corner fasteners and dark shadowed recesses"
+            if "bottom" in low else
+            "layered structural paneling divided by a recessed decorative seam, carved vents, and an indicator emblem"
+        )
+        return (
+            f"A seamless square face of a {tcfg['style_tag']} {label} block fills the entire frame edge to edge. "
+            f"The outer perimeter forms a thick {tcfg['frame']}. "
+            f"The central section features {face_desc}, accented in {colors} using {mat} fittings and {tcfg['trim']}. "
+            f"Clean carved seams, tactile pixel texture, and bold highlights break up the flat panels for unmistakable retro-game clarity. "
             f"The view is straight-on orthographic front facing, filling the entire square cleanly edge to edge with no empty margin. "
-            f"Rendering uses dark iron linework, crisp stepped metallic shading, bright directional light from the upper left, and a unified oxidized iron, warm rust, teal patina, and {colors} palette."
+            f"Rendering uses crisp dark linework, stepped shading ramps, bright directional light from the upper left, and a unified {tcfg['base_palette']}, and {colors} palette."
         )
 
     if opaque:
         return (
             f"A seamless square tile surface of {label} from {mod_clean} fills the entire frame edge to edge. "
-            f"The surface features layered geometric industrial plates and weathered structural texture crafted from {mat}, richly accented in {colors}. "
-            f"Dark riveted seams, oxidized rust borders, and subtle verdigris patina weathering create a crisp tactile pattern across the entire tile, with beveled highlights along upper-left edges and deep shadows tucked into lower-right grooves. "
+            f"The surface features layered {tcfg['style_tag']} plates and organic or carved texture crafted from {mat}, richly accented in {colors}. "
+            f"Framed with {tcfg['frame']}, crisp stepped shading creates a tactile pattern across the entire tile, with bright highlights along upper-left edges and deep shadows tucked into lower-right grooves. "
             f"Distinct surface markings unique to {label} sit balanced near the center so the block reads clearly from any distance without repeating harsh lines. "
             f"The view is straight-on orthographic, filling every corner cleanly edge to edge with no empty space. "
-            f"Rendering uses crisp dark linework, stepped shading ramps, strong top-left lighting, and a unified weathered iron, warm rust, patina, and {colors} palette."
+            f"Rendering uses crisp dark linework, stepped shading ramps, strong top-left lighting, and a unified {tcfg['base_palette']}, and {colors} palette."
         )
 
-    # Transparent sprites: items, tools, guns, weapons, gems, cages, dusts, wires, cells, circuits
+    # Transparent sprites: items, tools, guns, weapons, gems, cages, dusts, wires, cells, circuits, flora, bees, wands
     if any(k in low for k in ("gun", "launcher", "cannon", "rifle", "musket", "blunderbuss", "bow", "drill", "chainsaw", "laser", "wrench", "taser")):
         subj = (
-            f"A rugged industrial {label} manipulator tool sits angled in side profile across the center of the frame. "
-            f"From left to right, it has a compact riveted dark iron stock and textured angled pistol grip, a thick cylindrical metal barrel wrapped in two oxidized copper induction coils, "
-            f"a recessed central viewport glowing in {colors}, and flared heavy metal emitter prongs projecting forward around a bright energy core. "
-            f"Small bolts, cooling vents, and subtle rust weathering mark the steel casing along its top ridge and lower guard."
+            f"A {tcfg['style_tag']} {label} device sits angled in side profile across the center of the frame. "
+            f"From left to right, it has a compact stock and angled grip built with {tcfg['trim']}, a thick cylindrical barrel wrapped in detailed induction rings, "
+            f"a recessed central chamber glowing in {colors}, and flared emitter prongs projecting forward around a bright energy core."
+        )
+    elif any(k in low for k in ("wand", "staff", "scepter", "rod", "scroll", "tome", "book", "grimoire", "thaumonomicon", "phial", "jar", "vial", "potion", "focus", "amulet", "ring", "bauble")):
+        subj = (
+            f"An ornate {tcfg['style_tag']} {label} relic sits cleanly angled in the center of the frame. "
+            f"Crafted with {tcfg['trim']}, it features delicate gilded accents, a bold unmistakable silhouette tailored to a {label}, and a brilliant glowing focal aura in {colors} radiating soft sparkles."
+        )
+    elif any(k in low for k in ("bee", "comb", "honey", "pollen", "flower", "petal", "sapling", "leaf", "leaves", "vine", "moss", "seed", "fruit", "berry", "crop", "sprout", "mushroom", "butterfly", "tree")):
+        subj = (
+            f"An expressive charming {tcfg['style_tag']} {label} nature icon sits cleanly centred in the frame. "
+            f"Drawn with crisp bold dark outlines in classic indie-RPG pixel art style, it highlights rich organic shapes, soft vibrant shading in {tcfg['base_palette']}, and bright lively focal accents in {colors}."
         )
     elif any(k in low for k in ("sword", "axe", "pickaxe", "shovel", "hoe", "spear", "halberd", "knife", "dagger", "mace", "hammer", "flail", "saber", "sickle", "blade", "shears", "treetap", "scoop")):
         subj = (
-            f"A forged industrial {label} weapon or tool rests diagonally from lower left to upper right, centred in the frame. "
-            f"At the lower left sits a riveted dark iron pommel and leather-wrapped grip leading into a chunky notched bronze-rust crossguard or collar. "
-            f"Extending upward to the upper right is a bold custom-shaped metallic head and blade of {mat}, lined with a glowing inlaid channel in {colors} and beveled cutting edges that gleam brightly on the upper-left side."
+            f"A crafted {tcfg['style_tag']} {label} weapon or tool rests diagonally from lower left to upper right, centred in the frame. "
+            f"At the lower left sits a detailed pommel and wrapped grip leading into a chunky ornate crossguard made with {tcfg['trim']}. "
+            f"Extending upward to the upper right is a bold custom-shaped head and blade of {mat}, lined with a glowing inlaid channel in {colors} and beveled cutting edges that gleam brightly on the upper-left side."
         )
     elif any(k in low for k in ("shard", "crystal", "gem", "emerald", "ruby", "sapphire", "diamond", "nikolite", "pearl", "orb", "star", "core", "lens")):
         subj = (
             f"A faceted hexagonal {label} crystal relic sits upright, centred in the frame. "
-            f"The gem has crisp geometric stepped facets cut in {colors}, framed at the top and bottom by small oxidized copper-bronze claw prongs and dark iron rivets. "
+            f"The gem has crisp geometric stepped facets cut in {colors}, framed at the top and bottom by delicate clasps crafted with {tcfg['trim']}. "
             f"A brilliant luminous inner core glows near the upper-left facet while deeper shadowed planes anchor the lower right, making the silhouette bold and unmistakable."
         )
     elif any(k in low for k in ("ingot", "bar", "plate", "brick", "slab", "alloy", "sheet")):
         subj = (
-            f"A heavy cast-metal {label} foundry bar rests in an isometric three-quarter view at the center of the frame. "
-            f"The beveled rectangular bar is crafted from {mat} in {colors}, featuring chamfered side slopes, a stamped recessed central ridge, tiny forged corner notches, and subtle warm rust-patina shading along its lower rim."
+            f"A heavy cast {label} bar rests in an isometric three-quarter view at the center of the frame. "
+            f"The beveled rectangular bar is crafted from {mat} in {colors}, featuring chamfered side slopes, a stamped recessed central ridge, tiny corner notches, and accents in {tcfg['base_palette']}."
         )
     elif any(k in low for k in ("dust", "powder", "ash", "flour", "crushed", "pile", "sulfur", "salt", "resin", "slag")):
         subj = (
             f"A compact asymmetric mound of granular {label} rests centred in the lower-middle frame. "
-            f"Fine clustered grains and tiny sparkling crystalline flecks in {colors} pile into a rounded peak with a few loose specks scattered right beside the base, shaded dark charcoal underneath and bright along the upper-left crest."
+            f"Fine clustered grains and tiny sparkling crystalline flecks in {colors} pile into a rounded peak with a few loose specks scattered right beside the base, shaded deeply underneath and bright along the upper-left crest."
         )
     elif any(k in low for k in ("essence", "wisp", "soul", "aura", "mana", "flame", "fire", "plasma", "glow")):
         subj = (
             f"A swirling ethereal {label} energy wisp hovers centred in the frame. "
-            f"Curving smoky tendrils in {colors} spiral tightly around a brilliant luminous inner core, with three tiny detached glowing sparks orbiting near the edges against dark shadowy wisps."
+            f"Curving luminous tendrils in {colors} and {tcfg['base_palette']} spiral tightly around a brilliant inner core, with three tiny detached glowing sparks orbiting near the edges."
         )
     elif any(k in low for k in ("cage", "spawner", "grate", "bars", "fence", "gate", "ladder")):
         subj = (
-            f"A square open-lattice {label} forged from heavy riveted dark iron bars fills the center of the frame. "
-            f"Thick corroded corner brackets in oxidized copper patina frame open transparent gaps between crisscrossed vertical and horizontal iron bars, enclosing a glowing inner emblem in {colors} suspended at the center."
+            f"A square open-lattice {label} built with {tcfg['trim']} fills the center of the frame. "
+            f"Bold corner brackets frame open transparent gaps between crisscrossed vertical and horizontal bars, enclosing a glowing inner emblem in {colors} suspended at the center."
         )
     elif any(k in low for k in ("cell", "battery", "pack", "jetpack", "armor", "helmet", "chestplate", "leggings", "boots", "suit", "capacitor", "coil", "circuit", "chip", "board", "module", "card", "upgrade", "cable", "wire", "pipe", "tube")):
         subj = (
-            f"A precision industrial {label} mechanical component sits upright in clean front view, centred in the frame. "
-            f"Built from riveted dark iron housing, oxidized copper terminals, and weathered teal-patina trim, it features distinct geometric conduits, status vents, and glowing energy strips in {colors} tailored to a {label}. "
-            f"Every flange, bolt, and connector has a bold silhouette and crisp stepped shading."
+            f"A precision {tcfg['style_tag']} {label} component sits upright in clean front view, centred in the frame. "
+            f"Built with {tcfg['trim']}, it features distinct geometric conduits, vents, and glowing energy strips in {colors} tailored to a {label}. "
+            f"Every edge and connector has a bold silhouette and crisp stepped shading."
         )
     elif any(k in low for k in ("hellfish", "mob", "entity", "critter", "turret", "missile", "rocket", "grenade", "bomb", "cart", "boat")):
         subj = (
-            f"A distinct stylized {label} entity or ordnance device sits in clean side-three-quarter view, centred in the frame. "
-            f"Constructed with segmented dark iron plates, weathered oxidized rust bands, and vivid glowing markings in {colors}, it shows clear mechanical or creature anatomy with crisp bevels and sharp visual contrast."
+            f"A distinct stylized {tcfg['style_tag']} {label} sits in clean side-three-quarter view, centred in the frame. "
+            f"Constructed with {tcfg['trim']} and vivid focal markings in {colors}, it shows clear silhouette anatomy with crisp outlines and sharp visual contrast."
         )
     else:
         subj = (
-            f"A handcrafted industrial {label} object sits cleanly centred in the frame. "
-            f"Shaped specifically as a recognizable {label} crafted from {mat}, it combines riveted dark iron framing, warm oxidized rust and verdigris copper accents, and vibrant focal details in {colors}. "
-            f"Distinct bevels, fasteners, and stepped highlights define its silhouette from top to bottom."
+            f"A handcrafted {tcfg['style_tag']} {label} object sits cleanly centred in the frame. "
+            f"Shaped specifically as a recognizable {label} crafted from {mat}, it combines {tcfg['trim']} with vibrant focal details in {colors}. "
+            f"Distinct edges, silhouette cutouts, and stepped highlights define its shape from top to bottom."
         )
 
     return (
         f"{subj} "
         f"It faces cleanly forward in a balanced resting view, filling roughly two-thirds of the frame with crisp readable proportions. "
         f"The whole subject is visible with a clear margin on every side and nothing cut off. The background is transparent. "
-        f"A dark outline surrounds the subject, with crisp stepped shading ramps, a strong light source from the upper left, and a unified palette of dark iron, warm rust, copper patina, and {colors}."
+        f"A bold crisp dark outline surrounds the subject, with stepped retro pixel-art shading ramps, a strong light source from the upper left, and a unified palette of {tcfg['base_palette']}, and {colors}."
     )
 
 
-def expand_caption_via_llm(llm_cfg, rel_tex: str, label: str, opaque: bool, palette_hex: list[str]) -> str | None:
+def expand_caption_via_llm(llm_cfg, rel_tex: str, label: str, opaque: bool, palette_hex: list[str], theme: str = "oxidized") -> str | None:
     if not llm_cfg:
         return None
     base, model, hdrs = llm_cfg
+    tcfg = THEMES.get(theme, THEMES["oxidized"])
     try:
         from rdflow.llm import write_caption
-        req = f"industrial oxidized-forge {label} ({'seamless square Minecraft block face tile' if opaque else 'standalone Minecraft item icon'})"
-        # Use rdflow's prompt builder; if custom Basic auth header needed, call directly
+        req = f"{tcfg['style_tag']} {label} ({'seamless square Minecraft block face tile' if opaque else 'standalone Minecraft item icon'})"
         if not hdrs:
             return write_caption(req, base=base, model=model, key="", transparent=not opaque, palette=palette_hex, attempts=2)
     except Exception:
@@ -316,6 +456,9 @@ def is_transparent_texture(rel_tex: str, orig_im) -> bool:
             return alpha.getextrema()[0] < 250
         return True
     if parts and parts[0] == "block":
+        # Leaf blocks keep full tile coverage even when partially cutout; other cutout blocks stay transparent
+        if any(k in low for k in ("leaves", "leaf", "foliage", "canopy")):
+            return False
         # Blocks with cutout transparency (cages, grates, rails, torches, flowers, saplings, bars, wires, glass)
         alpha = orig_im.getchannel("A")
         if alpha.getextrema()[0] < 200:
@@ -359,15 +502,16 @@ def collect_target_textures(mod_id: str, flagged_only: bool) -> list[Path]:
     return [p for p in all_pngs if p.relative_to(tex_root).as_posix() in flagged_rels]
 
 
-def mark_asset_map_rdflow(mod_id: str, updated_rels: set[str]) -> None:
+def mark_asset_map_rdflow(mod_id: str, updated_rels: set[str], theme: str = "oxidized") -> None:
     mod_dir = ROOT / "mods" / mod_id
+    tag = THEMES.get(theme, THEMES["oxidized"])["tag"]
     for cand in (mod_dir / "asset-map.json", ROOT / "planning" / "mod-meta" / mod_id / "asset-map.json"):
         if not cand.is_file():
             continue
         try:
             txt = cand.read_text(encoding="utf-8")
             if "procedural-quantized" in txt:
-                new_txt = txt.replace("procedural-quantized", "rd-flow-64-oxidized")
+                new_txt = txt.replace("procedural-quantized", tag)
                 cand.write_text(new_txt, encoding="utf-8", newline="\n")
         except OSError:
             pass
@@ -505,6 +649,7 @@ def main() -> int:
     ap.add_argument("--all-flagged", action="store_true", help="Retexture all mods containing procedural-quantized entries")
     ap.add_argument("--flagged-only", action="store_true", help="Only regenerate textures currently marked procedural-quantized")
     ap.add_argument("--size", type=int, default=64, choices=(16, 32, 64), help="Square texture resolution (default: 64)")
+    ap.add_argument("--theme", default="auto", choices=("auto", "oxidized", "arcane", "grove"), help="Art palette theme (auto selects by mod category: tech=oxidized, magic=arcane, nature=grove)")
     ap.add_argument("--steps", type=int, default=16, help="RD Flow 64 sampling steps (default: 16)")
     ap.add_argument("--guidance", type=float, default=3.8, help="CFG guidance (default: 3.8)")
     ap.add_argument("--chunk-size", type=int, default=128, help="Captions per 2-phase CUDA chunk (default: 128)")
@@ -513,6 +658,7 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0, help="Stop after N textures (for quick preview tests)")
     ap.add_argument("--out-dir", default="", help="Write copies to this preview directory instead of overwriting mods/<id>/")
     ap.add_argument("--force", action="store_true", help="Regenerate even if recorded in tmp/qa/rdflow-<mod>.json")
+    ap.add_argument("--allow-oss", action="store_true", help="Override guard and retexture open-source mods (default: skipped; keep upstream OSS textures)")
     args = ap.parse_args()
 
     os.environ.setdefault("HF_HOME", str(RDFLOW_DIR / "hf_cache"))
@@ -531,12 +677,22 @@ def main() -> int:
         print("Pass --mod <id> or --all-flagged", file=sys.stderr)
         return 2
 
+    if not args.allow_oss:
+        kept: list[str] = []
+        for mid in mods:
+            if mod_license.is_open_source(mid):
+                up = mod_license.upstream_info(mid) or {}
+                print(f"[SKIP] {mid}: open-source ({up.get('license', 'OSS')}) — keep upstream textures with attribution (pass --allow-oss to override).", flush=True)
+            else:
+                kept.append(mid)
+        mods = kept
+        if not mods:
+            return 0
+
     import torch
     from PIL import Image
     from rdflow import read_palette_file
 
-    palette = read_palette_file(PALETTE_PATH) if PALETTE_PATH.is_file() else None
-    palette_hex = [f"#{int(r):02x}{int(g):02x}{int(b):02x}" for r, g, b in palette] if palette is not None else []
     llm_cfg = discover_local_llm() if args.use_llm else None
     if args.use_llm:
         print(f"[rdflow] local LLM: {llm_cfg[0]} ({llm_cfg[1]})" if llm_cfg else "[rdflow] local LLM unreachable; using built-in rich captions", flush=True)
@@ -546,8 +702,25 @@ def main() -> int:
     text_dev = ("cuda" if has_cuda else "cpu") if args.text_device == "auto" else args.text_device
     print(f"[rdflow] Two-phase mode: text_dev={text_dev}, model_dev={model_dev}, chunk={args.chunk_size}, size={args.size}", flush=True)
 
+    palette_cache: dict[str, tuple] = {}
+
+    def get_palette(theme_key: str):
+        if theme_key not in palette_cache:
+            pfile = RDFLOW_DIR / THEMES[theme_key]["palette"]
+            pal = read_palette_file(pfile) if pfile.is_file() else None
+            phex = [f"#{int(r):02x}{int(g):02x}{int(b):02x}" for r, g, b in pal] if pal is not None else []
+            palette_cache[theme_key] = (pal, phex)
+        return palette_cache[theme_key]
+
     total_done = 0
     for mod_id in mods:
+        if mod_license.is_open_source(mod_id) and not args.allow_oss:
+            up = mod_license.upstream_info(mod_id) or {}
+            print(f"[SKIP] {mod_id}: open-source ({up.get('license', 'OSS')}) — keep upstream textures with attribution (pass --allow-oss to override).", flush=True)
+            continue
+        theme = theme_for_mod(mod_id, args.theme)
+        tcfg = THEMES[theme]
+        palette, palette_hex = get_palette(theme)
         mod_dir = ROOT / "mods" / mod_id
         tex_root = mod_dir / "content" / "assets" / mod_id / "textures"
         targets = collect_target_textures(mod_id, flagged_only=args.flagged_only)
@@ -564,7 +737,7 @@ def main() -> int:
         todo = [p for p in targets if p.relative_to(tex_root).as_posix() not in done_set]
         if args.limit > 0:
             todo = todo[: args.limit]
-        print(f"=== [{mod_id}] {len(todo)}/{len(targets)} textures to generate (size={args.size}) ===", flush=True)
+        print(f"=== [{mod_id}] theme={tcfg['label']} ({theme}) | {len(todo)}/{len(targets)} textures to generate (size={args.size}) ===", flush=True)
         if not todo:
             continue
 
@@ -582,8 +755,11 @@ def main() -> int:
             ow, oh = orig_size
             n_frames = min(oh // ow, 4) if (has_mcmeta and ow > 0 and oh > ow and oh % ow == 0) else 1
             label = friendly_name(rel, mod_id, lang)
-            caption = expand_caption_via_llm(llm_cfg, rel, label, not transparent, palette_hex) or build_local_caption(rel, mod_id, label, opaque=not transparent)
-            seed = int(hashlib.sha256(f"{mod_id}:{rel}:oxidized-v1".encode()).hexdigest()[:8], 16) % (2**31 - 1)
+            caption = (
+                expand_caption_via_llm(llm_cfg, rel, label, not transparent, palette_hex, theme=theme)
+                or build_local_caption(rel, mod_id, label, opaque=not transparent, theme=theme)
+            )
+            seed = int(hashlib.sha256(f"{mod_id}:{rel}:{tcfg['seed_salt']}".encode()).hexdigest()[:8], 16) % (2**31 - 1)
             jobs.append({
                 "tex_path": tex_path,
                 "rel": rel,
@@ -613,10 +789,10 @@ def main() -> int:
             print(f"  [{mod_id}] saved {min(start + len(chunk), len(jobs))}/{len(jobs)} textures", flush=True)
 
         if not args.out_dir and updated_rels:
-            mark_asset_map_rdflow(mod_id, updated_rels)
+            mark_asset_map_rdflow(mod_id, updated_rels, theme=theme)
             subprocess.run([sys.executable, str(ROOT / "scripts" / "update_asset_ledger.py"), "--mod", mod_id], cwd=ROOT, check=False)
 
-    print(f"[rdflow] Complete: generated {total_done} original Oxidized Forge texture(s).", flush=True)
+    print(f"[rdflow] Complete: generated {total_done} original theme-locked texture(s).", flush=True)
     return 0
 
 
