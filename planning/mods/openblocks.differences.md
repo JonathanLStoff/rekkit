@@ -1,0 +1,68 @@
+# OpenBlocks: what the port does otherwise than the original, on purpose or because of the engine
+
+Known and accepted. A difference that is not here is a bug. Tickets are named where a change of the engine would end the difference.
+
+## Decided by the user
+- Wrench recipe `i i` / `iii` / ` i ` (the original's clashes with another recipe).
+- The paint mixer's sliders mix the colour that is shown.
+- The newest 2048 saved inventories are kept.
+
+## General
+- Settings that needed a restart are live: doCraneCollisionCheck, explosiveEnchantGrief, spongeStickUseCount, cursorMaxDistance, weAreSeriousPeople, lightUpWhenWorking, projector cone, brightness and grid, flimFlamEnchantmentId.
+- Two settings of our own: `guide.maxHalfAxis` (64), `golden_eye.structures`.
+- The machines save tank, sides and flags. The big button's time left is saved.
+- 23 blocks turn and mirror with a structure block; directions kept in block data do not (flag and fan angle, cannon aim, projector rotation, canvas paint per side; `openblocks-directions-kept`). A turned guide's top points only up, north or west; mirrored, one direction is wrong.
+- Creative tab: glass canvas and height map are hidden from the search too. The flag is listed once, as in the original.
+- Key B stops the engine's emote wheel where it drops a brick.
+
+## Transport, redstone, simple
+- Rope ladder: mobs always pass it (`horizon-blocks-collision`).
+- Sponge and stick: range capped at 16; a waterlogged block is dried and stays; wooden and golden axes break the sponge fast too.
+- Target: reads its power in its own tick (may move one tick late); strength is a block state cleared after a load; one in an unloaded chunk is left alone.
+- Village highlighter: 15 while in a village, sections in one colour, powers itself on a solid block in a village.
+
+## XP and machines
+- XP orbs are drawn through a following display entity. The XP shower checks its redstone all the time and takes only liquid XP. The tank's light is a block state. `tanks.displayAllFluids` decides about filled tanks in the search only.
+- Vacuum hopper: XP that does not fit stays as an orb. XP bottler and hopper: only whole points; sides and checkboxes switch on press; pressing a tab does not throw the cursor's stack.
+- Breaker: the slot that refuses everything is no container; the recipe takes a worn diamond pickaxe; several updates in a tick count once. The placer leaves a filled bucket full.
+- Auto anvil: today's anvil prices; the counter rests until both slots are filled (always 42 ticks); the tool slot refuses a plain book; torches stand on it (`horizon-block-support`); `/loot insert` and `item replace` can put anything in the tool slot (`horizon-place-item`).
+- Auto enchantment table: shelves, enchantments and chances are today's; Explosive III never appears; state is saved; level held to 1..30 on the server.
+- Sprinkler: a reload keeps counter, tank, flags; bone meal shows the game's sparkle; as water it moistens farmland up to 4 blocks away, hardens lava, is not washed away; it does not grow sugar cane, count as being in water, fill an empty bucket, let sand fall in or spread water sideways; particle setting "decreased" drops every 3rd tick (original 5th); drop texture is ours.
+
+## Gadgets, world, decorations
+- Pointer: main hand only, stores the dimension as id.
+- Sonic glasses: icons last about a second each; player and creeper heads are our drawings; the mapping sound to icon is ours.
+- Donation station: the button is always disabled. `/ob_inventory` and `/luck` show the engine's usage texts.
+- Trophies are drawn with the game's own mob models; the enderman's pearl starts 0.9 above the floor; the mooshroom's grows nothing on lit stone.
+- Flying item: onEntityItemUpdate and the expire event are left out.
+- Info book: the folder button opens the mod's data folder (`horizon-clientfolder-has`); pages only for registered things; no changelog.
+- Radio villager ("Music Merchant"): the jukebox is its job block, so unemployed villagers claim jukeboxes.
+
+## Paint, imaginary, guide
+- Canvas: at most 127 layers a side, unknown stencils skipped; a stencil layer has one light per side; `/setblock` without `destroy` drops no stencil. Extra paintable blocks of other mods left out. The mixer saves whether it works.
+- Imaginary blocks: one rule on both sides, asked with the player's helmet; for up to 3 ticks a client may hold the wrong state; worn crayon glasses use the dye component (`horizon-iclientitemextensions-default`); `imaginary.numberOfUses` reaches only pick block (`openblocks-imaginary-numberofuses`).
+- Guide: half axes capped by the setting. Builder guide: at most 256 free cells a click; a stand-in player places the block at the end of the tick.
+
+## Glider, luggage, sleeping bag
+- Glider: who holds one that is not out within 1.5 blocks of a gliding player is drawn without it (`horizon-items-drawing`); the thermals' day is UTC; a respawned glider has a new identity.
+- Luggage: a creative player with a full inventory leaves it where it stands; `/kill` removes it; built on the engine's wolf.
+- Sleeping bag: the sleeper lies the way they look; Leave Bed shows; the night is skipped after about 100 ticks asleep; a dropped bag does not teleport its next wearer; it cannot replace a chest piece with Curse of Binding except in creative.
+
+## Enchantments and pranks
+- Explosive: the blast comes one tick after the hit; a creative player's hit makes none; the boost waits for the next jump; level 2 at power 28-32 (25-35), level 3 never by cost (`horizon-enchantment-costs`).
+- Last Stand: armour or XP changed in the tick of a hit counts from the next.
+- `/luck` stops at the largest number; with the enchantment off `/flimflam` answers "Invalid flim-flam name"; useless tools get today's enchantments; dead players get no pranks; newer mobs count as mounts except phantoms, glow squids and the like.
+
+## Graves
+- Deaths in the End and the Nether get graves near the bottom; height band -58..313; lava gives way to a grave (as in 1.7.10); equal stacks are not merged; a creative placer's copy includes the off hand; bats count towards the 5 guards; with `requiresGraveInInv` on and no grave carried the items drop as in vanilla (the original deletes them).
+- Store files: times in UTC, off hand saved too; `/ob_inventory restore` moves what lay in a slot instead of overwriting it; a dead player is refused.
+
+## Maps
+- Heights in 16 bits; numbers at most 128000, a missing record is made new; copying needs exactly the two items; if a pipe puts several maps into a projector one stays and the rest pop out.
+- Cartographer: arrows pass through it; explosions hit it anywhere in its box; its owner in another dimension: it stays; coordinates in our own letter shapes.
+- Projector: with ground below height 32 the cone is drawn before the world's water; a map nobody saw for about 10 s is freed and made again.
+
+## Crane, golden eye, golden egg
+- Crane: line clamped to 0.25..10.0 (Java 10.05); the collision check runs on the player's own client; a carried block that breaks drops its contents too; `/kill` of a magnet drops the block, a new magnet appears; carried blocks are always placed or dropped when the magnet ends; the carried block is shown by an unsaved `minecraft:block_display`.
+- Golden eye: rests 20 ticks between learn and throw; a structure more than 16 chunks away can be passed over for a farther one; two eyes with a pearl craft nothing (the original swallows one); `/give` refuses damage 100.
+- Golden egg and Mini Me: a lifted block that falls out of the world returns to its place; protected land is not lifted; only the base skin layer is drawn; skins only from players in the player list; built on the engine's wolf.
