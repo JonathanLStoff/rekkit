@@ -76,7 +76,7 @@ ORIGINAL_NAMES = {
     "buildcraft": "BuildCraft", "carpenters_blocks": "Carpenter's Blocks", "ccrustsensors": "ccSensors",
     "chickenchunks": "ChickenChunks", "computercraft": "ComputerCraft", "enderstorage": "EnderStorage",
     "endertech": "EnderTech", "ex_astris": "Ex Astris", "ex_nihilo": "Ex Nihilo", "extra_tic": "ExtraTiC",
-    "extrabiomes_xl": "ExtrabiomesXL", "hqm": "HQM", "ic2_nuclear_control": "IC2 Nuclear Control",
+    "rustybiomes_xl": "ExtrabiomesXL", "hqm": "HQM", "ic2_nuclear_control": "IC2 Nuclear Control",
     "icbm": "ICBM", "rustbm": "ICBM", "industrialcraft_2": "IndustrialCraft 2", "jabba": "JABBA",
     "mffs": "Modular Force Field System", "minefactory_reloaded": "MineFactory Reloaded",
     "obsidian_pressure_plates": "ObsidiPlates", "omnitools": "OmniTools",
@@ -409,6 +409,14 @@ def load_active_claims(mod_names: dict[str, dict[str, str]]) -> dict[str, dict[s
         claimer = str(meta.get("github_user") or meta.get("name") or "").strip()
         if not claimer:
             continue
+        claimer = {
+            "jonathan stoff": "JonathanLStoff",
+            "jonathanlstoff": "JonathanLStoff",
+            "taylor gratzer": "Nickardson",
+            "nickardson": "Nickardson",
+            "ryan shavell": "Ornamus",
+            "ornamus": "Ornamus",
+        }.get(claimer.lower(), claimer)
         info = {
             "claimer": claimer,
             "claimed_at": str(meta.get("claimed_at") or ""),

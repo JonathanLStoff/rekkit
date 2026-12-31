@@ -257,6 +257,9 @@ PY
   echo "[$TAG]   - Open-source mods keep upstream textures & skip permission emails."
   echo "[$TAG]   - Permission-required mods run rd-flow-64 -> new screenshots -> clean standalone repo -> permission email."
 
+  "$PYTHON" "$ROOT/scripts/mod_claim.py" release "$mod" 2>/dev/null || true
+  [ "$new_mod" != "$mod" ] && "$PYTHON" "$ROOT/scripts/mod_claim.py" release "$new_mod" 2>/dev/null || true
+
   touch "$QA_DIR/swarm-completed.txt"
   for done_id in "$new_mod" "$done_mod"; do
     if [ -n "$done_id" ] && ! grep -Fxq "$done_id" "$QA_DIR/swarm-completed.txt"; then
