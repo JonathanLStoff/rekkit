@@ -226,6 +226,7 @@ impl mod_api::Hooks for OpenBlocks {
     ) -> Flow {
         maps::cartographer::vanilla_game_event(host, event);
         crane::carried::vanilla_game_event(host, event);
+        eye::golden_eye_entity::vanilla_game_event(host, event);
         Flow::Continue
     }
 
@@ -698,6 +699,7 @@ impl mod_api::Hooks for OpenBlocks {
         glider::render::client_tick_post(host);
         guide::shape_draw::client_tick_post();
         maps::cartographer_draw::client_tick_post(host);
+        eye::golden_eye_render::client_tick_post(host);
         maps::hologram::client_tick_post(host);
         maps::data::client_tick_post(host);
         crane::control::client_tick_post(host);
@@ -806,6 +808,7 @@ impl mod_api::Hooks for OpenBlocks {
         decor::sky_draw::register_render_pipelines(event);
         luggage::render::register_render_pipelines(event);
         maps::cartographer_draw::register_render_pipelines(event);
+        eye::golden_eye_render::register_render_pipelines(event);
         maps::projector_draw::register_render_pipelines(event);
         guide::shape_draw::register_render_pipelines(event);
     }
@@ -816,6 +819,7 @@ impl mod_api::Hooks for OpenBlocks {
         decor::sky_draw::resources_loaded(host);
         luggage::render::resources_loaded(host);
         maps::cartographer_draw::resources_loaded(host);
+        eye::golden_eye_render::resources_loaded(host);
         maps::projector_draw::resources_loaded(host);
         guide::shape_draw::resources_loaded(host);
         imaginary::draw::resources_loaded(host);
@@ -831,6 +835,7 @@ impl mod_api::Hooks for OpenBlocks {
         decor::sky_draw::resources_loaded(host);
         luggage::render::resources_loaded(host);
         maps::cartographer_draw::resources_loaded(host);
+        eye::golden_eye_render::resources_loaded(host);
         maps::projector_draw::resources_loaded(host);
         guide::shape_draw::resources_loaded(host);
         imaginary::draw::resources_loaded(host);
@@ -849,6 +854,7 @@ impl mod_api::Hooks for OpenBlocks {
         guide::controls::draw_outline(host, event);
         guide::shape_draw::render_level_stage(event);
         maps::cartographer_draw::render_level_stage(host, event);
+        eye::golden_eye_render::render_level_stage(host, event);
         maps::projector_draw::render_level_stage(host, event);
     }
 
@@ -878,6 +884,7 @@ impl mod_api::Hooks for OpenBlocks {
         paint::canvas_draw::left_the_world();
         luggage::render::left_the_world();
         maps::cartographer_draw::left_the_world();
+        eye::golden_eye_render::left_the_world();
         maps::hologram::left_the_world(host);
         maps::projector_draw::left_the_world();
         maps::data::left_the_world();
