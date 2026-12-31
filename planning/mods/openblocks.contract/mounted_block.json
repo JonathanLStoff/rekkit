@@ -67,9 +67,6 @@
     {
       "name": "a carried chest keeps its apples when its player leaves the world, and is placed on its own",
       "level": 3,
-      "for": [
-        "mounted_block"
-      ],
       "covers": [
         "stores the whole block state and the block entity's data (its NBT, server only; none for a plain block); saved with the chunk as those two; a state that cannot be read is logged and the entity removed (the port's states always exist)"
       ],
@@ -122,7 +119,7 @@
         {
           "expect_container": [
             0,
-            1,
+            0,
             0,
             "minecraft:apple",
             "==3"
@@ -140,9 +137,6 @@
     {
       "name": "a carried furnace facing east is placed facing east when its player leaves the world",
       "level": 3,
-      "for": [
-        "mounted_block"
-      ],
       "covers": [
         "stores the whole block state and the block entity's data (its NBT, server only; none for a plain block); saved with the chunk as those two; a state that cannot be read is logged and the entity removed (the port's states always exist)"
       ],
@@ -187,7 +181,7 @@
         {
           "expect_block": [
             0,
-            1,
+            0,
             0,
             "furnace.*facing[^a-z]+east"
           ]
@@ -197,9 +191,6 @@
     {
       "name": "a carried stone is not placed while it hangs and is placed in its own cell after release",
       "level": 3,
-      "for": [
-        "mounted_block"
-      ],
       "covers": [
         "never placed while riding the magnet; placed by the server's next tick once free: the first air cell of the block's cell, up, north, south, west, east, down; the placed state is fitted to its new neighbours (level_update_from_neighbour_shapes)"
       ],
@@ -263,7 +254,7 @@
         {
           "expect_block": [
             0,
-            1,
+            0,
             0,
             "minecraft:stone(?![a-z_])"
           ]
@@ -280,9 +271,6 @@
     {
       "name": "a carried chest hit by a command is dropped as the chest and its apples",
       "level": 3,
-      "for": [
-        "mounted_block"
-      ],
       "covers": [
         "damage from any source (server): dropped as its item with its contents, then removed; returns no hurt"
       ],
@@ -327,60 +315,12 @@
           "wait": 10
         },
         {
-          "command": "damage @e[type=openblocks:mounted_block,limit=1] 1"
+          "hold": "minecraft:stick"
         },
         {
-          "wait": 10
-        },
-        {
-          "expect_entity": [
-            "openblocks:mounted_block",
-            "==0"
-          ],
-          "radius": 5
-        },
-        {
-          "ctl": [
-            "command",
-            "execute if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:chest\"}}]"
-          ],
-          "expect": "passed"
-        },
-        {
-          "ctl": [
-            "command",
-            "execute if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:apple\"}}]"
-          ],
-          "expect": "passed"
-        }
-      ]
-    },
-    {
-      "name": "a mounted block moved below y -500 is removed without a drop",
-      "level": 3,
-      "for": [
-        "mounted_block"
-      ],
-      "covers": [
-        "removed below y -500 (void)"
-      ],
-      "steps": [
-        {
-          "hold": "openblocks:crane_control"
-        },
-        {
-          "equip": "openblocks:crane_backpack",
-          "slot": "chest"
-        },
-        {
-          "wait": 10
-        },
-        {
-          "setblock": [
+          "look": [
             0,
-            0,
-            0,
-            "minecraft:stone"
+            31
           ]
         },
         {
@@ -397,24 +337,154 @@
           "wait": 10
         },
         {
-          "command": "tp @e[type=openblocks:mounted_block,limit=1] 0 -600 0"
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @e[type=item,distance=..8] @s"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:apple",
+            "==3"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:chest",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=item,distance=..20]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            3,
+            2,
+            3,
+            "minecraft:chest",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a mounted block moved below y -500 is removed without a drop",
+      "level": 3,
+      "covers": [
+        "removed below y -500 (void)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "summon openblocks:mounted_block {x} {y} {z} {Motion:[0.0d,0.0d,0.0d],Fire:0s,Invulnerable:0b,Payload:[B;],PayloadVersion:1s,Rotation:[0.0f,0.0f],UUID:[I;77,1,2,1],\"horizon:attachments\":{openblocks:{mounted_block:{value:{BlockState:{Name:\"minecraft:gold_block\"}}}}}}"
+          ],
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "expect": "Summoned"
         },
         {
           "wait": 10
         },
         {
-          "expect_entity": [
-            "openblocks:mounted_block",
-            "==0"
-          ],
-          "radius": 1000
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            3,
+            4,
+            3,
+            "minecraft:gold_block",
+            "==1"
+          ]
         },
         {
-          "expect_entity": [
-            "minecraft:item",
-            "==0"
+          "ctl": [
+            "command",
+            "summon openblocks:mounted_block {x} -499 {z} {Motion:[0.0d,0.0d,0.0d],Fire:0s,Invulnerable:0b,Payload:[B;],PayloadVersion:1s,Rotation:[0.0f,0.0f],UUID:[I;77,1,2,2],\"horizon:attachments\":{openblocks:{mounted_block:{value:{BlockState:{Name:\"minecraft:gold_block\"}}}}}}"
           ],
-          "radius": 1000
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} -499 {z} if entity @e[type=item,distance=..150]"
+          ],
+          "at": [
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon openblocks:mounted_block {x} -600 {z} {Motion:[0.0d,0.0d,0.0d],Fire:0s,Invulnerable:0b,Payload:[B;],PayloadVersion:1s,Rotation:[0.0f,0.0f],UUID:[I;77,1,2,3],\"horizon:attachments\":{openblocks:{mounted_block:{value:{BlockState:{Name:\"minecraft:diamond_block\"}}}}}}"
+          ],
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=openblocks:mounted_block]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            3,
+            4,
+            3,
+            "minecraft:diamond_block",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=item,nbt={Item:{id:\"minecraft:diamond_block\"}}]"
+          ],
+          "expect": "Test passed"
         }
       ]
     },
@@ -494,10 +564,6 @@
     {
       "name": "a carried chest is released once when the backpack comes off, and its apples are not doubled",
       "level": 4,
-      "for": [
-        "mounted_block",
-        "player_magnet"
-      ],
       "covers": [
         "a carried block is released exactly once when its magnet ends (backpack off, death, logout, dimension change, magnet removed, chunk unload): placed or dropped, never left floating (fix; the Java leaves it floating)"
       ],
@@ -553,7 +619,7 @@
         {
           "expect_block": [
             0,
-            1,
+            0,
             0,
             "minecraft:chest(?![a-z_])"
           ]
@@ -561,7 +627,7 @@
         {
           "expect_container": [
             0,
-            1,
+            0,
             0,
             "minecraft:apple",
             "==3"
@@ -586,10 +652,6 @@
     {
       "name": "no free cell: a carried chest drops as the chest and its apples when the backpack comes off",
       "level": 3,
-      "for": [
-        "mounted_block",
-        "crane_backpack"
-      ],
       "covers": [
         "when no cell is free: dropped as its item at 0.1 speed, the stored contents dropped too (the Java drops none: fix)"
       ],
@@ -644,15 +706,7 @@
         {
           "setblock": [
             0,
-            2,
             0,
-            "minecraft:bedrock"
-          ]
-        },
-        {
-          "setblock": [
-            0,
-            1,
             -1,
             "minecraft:bedrock"
           ]
@@ -660,7 +714,7 @@
         {
           "setblock": [
             0,
-            1,
+            0,
             1,
             "minecraft:bedrock"
           ]
@@ -668,7 +722,7 @@
         {
           "setblock": [
             -1,
-            1,
+            0,
             0,
             "minecraft:bedrock"
           ]
@@ -676,7 +730,7 @@
         {
           "setblock": [
             1,
-            1,
+            0,
             0,
             "minecraft:bedrock"
           ]
@@ -703,21 +757,28 @@
             "openblocks:mounted_block",
             "==0"
           ],
-          "radius": 5
+          "radius": 6
         },
         {
           "ctl": [
             "command",
-            "execute if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:chest\"}}]"
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"minecraft:chest\",count:1}}]"
           ],
-          "expect": "passed"
+          "expect": "[Cc]ount: 1\\b|passed(?!.*[Cc]ount)"
         },
         {
           "ctl": [
             "command",
-            "execute if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:apple\"}}]"
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"minecraft:apple\",count:3}}]"
           ],
-          "expect": "passed"
+          "expect": "[Cc]ount: 1\\b|passed(?!.*[Cc]ount)"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==2"
+          ],
+          "radius": 6
         }
       ]
     },
@@ -785,11 +846,6 @@
     {
       "name": "lifted chest is released by the control's click into its own cell with its apples, none doubled [b]",
       "level": 4,
-      "for": [
-        "mounted_block",
-        "crane_control",
-        "crane_backpack"
-      ],
       "covers": [
         "taking it out of the world reads the state and the block entity's data, removes the block without side effects (no content drop), once; a failed spawn puts the block back; nothing is lost or doubled, the items are counted before, during and after (answer 7)"
       ],
@@ -877,7 +933,7 @@
         {
           "expect_container": [
             0,
-            1,
+            0,
             0,
             "minecraft:apple",
             "==3"
@@ -902,15 +958,16 @@
     {
       "name": "lifted stone is placed once after a death [b]",
       "level": 4,
-      "for": [
-        "mounted_block",
-        "crane_control",
-        "crane_backpack"
-      ],
       "covers": [
         "a carried block is released exactly once when its magnet ends (backpack off, death, logout, dimension change, magnet removed, chunk unload): placed or dropped, never left floating (fix; the Java leaves it floating)"
       ],
       "steps": [
+        {
+          "ctl": [
+            "command",
+            "gamerule immediate_respawn true"
+          ]
+        },
         {
           "hold": "openblocks:crane_control"
         },
@@ -949,6 +1006,16 @@
           "wait": 60
         },
         {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
           "expect_blocks": [
             -1,
             0,
@@ -966,6 +1033,12 @@
             "==0"
           ],
           "radius": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule immediate_respawn false"
+          ]
         }
       ]
     },
@@ -1036,6 +1109,1528 @@
             "==0"
           ],
           "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "a burning furnace burns on and a jukebox keeps its disc through the lift",
+      "level": 4,
+      "covers": [
+        "stores the whole block state and the block entity's data (its NBT, server only; none for a plain block); saved with the chunk as those two; a state that cannot be read is logged and the entity removed (the port's states always exist)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:furnace[facing=west,lit=true]{lit_time_remaining:1000s,lit_total_time:1600s,cooking_total_time:200s,Items:[{Slot:0b,id:\"minecraft:iron_ore\",count:5},{Slot:1b,id:\"minecraft:coal\",count:2}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "furnace.*facing[^a-z]+west"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "furnace.*lit[^a-z]+true"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ore",
+            "==5"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:coal",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} lit_time_remaining"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[89][0-9][0-9]s?\\b"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=item]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:jukebox[has_record=true]{RecordItem:{id:\"minecraft:music_disc_cat\",count:1}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} RecordItem.id"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "music_disc_cat"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "half a double chest is lifted as a single one with its own half of the items",
+      "level": 4,
+      "covers": [
+        "taking it out of the world reads the state and the block entity's data, removes the block without side effects (no content drop), once; a failed spawn puts the block back; nothing is lost or doubled, the items are counted before, during and after (answer 7)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest[facing=north,type=left]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest[facing=north,type=right]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:apple 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:carrot 4"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "chest.*type[^a-z]+single"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:carrot",
+            "==4"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:apple",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "chest.*type[^a-z]+single"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:carrot",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:carrot",
+            "==4"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "a full chest carried 40 up and 20 along holds the same at every step",
+      "level": 4,
+      "covers": [
+        "taking it out of the world reads the state and the block entity's data, removes the block without side effects (no content drop), once; a failed spawn puts the block back; nothing is lost or doubled, the items are counted before, during and after (answer 7)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "attribute @s minecraft:gravity base set 0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:apple 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.26 with minecraft:diamond_sword[damage=7]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:mounted_block,limit=1]"
+          ],
+          "expect": "(?s)(?=.*minecraft:apple)(?=.*diamond_sword).*"
+        },
+        {
+          "tp": [
+            0,
+            40,
+            -2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "tp": [
+            0,
+            40,
+            18
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==1"
+          ],
+          "radius": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:mounted_block,limit=1]"
+          ],
+          "expect": "(?s)(?=.*minecraft:apple)(?=.*diamond_sword).*"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "z0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:mounted_block,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "z1"
+        },
+        {
+          "expect_value": "abs($z1 - $z0 - 2.0) < 0.15"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            40,
+            20,
+            "minecraft:apple",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            40,
+            20,
+            "minecraft:diamond_sword",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "setblock": [
+            0,
+            40,
+            20,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "attribute @s minecraft:gravity base set 0.08"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "two clicks two ticks apart lift a chest once, a third puts it back",
+      "level": 4,
+      "covers": [
+        "taking it out of the world reads the state and the block entity's data, removes the block without side effects (no content drop), once; a failed spawn puts the block back; nothing is lost or doubled, the items are counted before, during and after (answer 7)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:apple 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.26 with minecraft:diamond_sword[damage=7]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick rate 10"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "tick rate 60"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:diamond_sword",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 8
+        }
+      ]
+    },
+    {
+      "name": "killing the magnet with a chest on it drops the chest and all it holds once",
+      "level": 4,
+      "covers": [
+        "a carried block is released exactly once when its magnet ends (backpack off, death, logout, dimension change, magnet removed, chunk unload): placed or dropped, never left floating (fix; the Java leaves it floating)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:apple 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.26 with minecraft:diamond_sword[damage=7]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=openblocks:player_magnet]"
+          ]
+        },
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"minecraft:chest\",count:1}}]"
+          ],
+          "expect": "[Cc]ount: 1\\b|passed(?!.*[Cc]ount)"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"minecraft:apple\",count:3}}]"
+          ],
+          "expect": "[Cc]ount: 1\\b|passed(?!.*[Cc]ount)"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"minecraft:diamond_sword\",count:1}}]"
+          ],
+          "expect": "[Cc]ount: 1\\b|passed(?!.*[Cc]ount)"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==3"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_entity": [
+            "openblocks:player_magnet",
+            "==1"
+          ],
+          "radius": 6
+        }
+      ]
+    },
+    {
+      "name": "a killed or blown up carried chest drops itself and all it holds once",
+      "level": 4,
+      "covers": [
+        "damage from any source (server): dropped as its item with its contents, then removed; returns no hurt"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:apple 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.26 with minecraft:diamond_sword[damage=7]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=openblocks:mounted_block]"
+          ]
+        },
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"minecraft:chest\",count:1}}]"
+          ],
+          "expect": "[Cc]ount: 1\\b|passed(?!.*[Cc]ount)"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"minecraft:apple\",count:3}}]"
+          ],
+          "expect": "[Cc]ount: 1\\b|passed(?!.*[Cc]ount)"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"minecraft:diamond_sword\",count:1}}]"
+          ],
+          "expect": "[Cc]ount: 1\\b|passed(?!.*[Cc]ount)"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==3"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=item,distance=..20]"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill {x} {y} {z} ~3 ~-1 ~6 minecraft:obsidian"
+          ],
+          "at": [
+            -2,
+            -1,
+            -2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:apple 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.26 with minecraft:diamond_sword[damage=7]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "summon": "minecraft:tnt",
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "nbt": "{fuse:10}"
+        },
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"minecraft:chest\",count:1}}]"
+          ],
+          "expect": "[Cc]ount: 1\\b|passed(?!.*[Cc]ount)"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"minecraft:apple\",count:3}}]"
+          ],
+          "expect": "[Cc]ount: 1\\b|passed(?!.*[Cc]ount)"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"minecraft:diamond_sword\",count:1}}]"
+          ],
+          "expect": "[Cc]ount: 1\\b|passed(?!.*[Cc]ount)"
+        }
+      ]
+    },
+    {
+      "name": "a chest carried to a far place and back is there once, with all it holds",
+      "level": 4,
+      "covers": [
+        "a carried block is released exactly once when its magnet ends (backpack off, death, logout, dimension change, magnet removed, chunk unload): placed or dropped, never left floating (fix; the Java leaves it floating)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "attribute @s minecraft:gravity base set 0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:apple 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.26 with minecraft:diamond_sword[damage=7]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~1000 ~60 ~"
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~-1000 ~-60 ~"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s armor.chest with minecraft:air"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:diamond_sword",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "attribute @s minecraft:gravity base set 0.08"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a chest is put down once when its player goes to the nether",
+      "level": 4,
+      "covers": [
+        "a carried block is released exactly once when its magnet ends (backpack off, death, logout, dimension change, magnet removed, chunk unload): placed or dropped, never left floating (fix; the Java leaves it floating)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:apple 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.26 with minecraft:diamond_sword[damage=7]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run tp @s ~ 200 ~"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_entity": [
+            "openblocks:player_magnet",
+            "<=1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:diamond_sword",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_entity": [
+            "openblocks:player_magnet",
+            "==1"
+          ],
+          "radius": 6
+        }
+      ]
+    },
+    {
+      "name": "a chest is put down once with all it holds when its player dies, and when he leaves",
+      "level": 4,
+      "covers": [
+        "a carried block is released exactly once when its magnet ends (backpack off, death, logout, dimension change, magnet removed, chunk unload): placed or dropped, never left floating (fix; the Java leaves it floating)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:apple 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.26 with minecraft:diamond_sword[damage=7]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:diamond_sword",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule keep_inventory true"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule immediate_respawn true"
+          ]
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            3,
+            2,
+            3,
+            "minecraft:chest",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:diamond_sword",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule keep_inventory false"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule immediate_respawn false"
+          ]
         }
       ]
     }

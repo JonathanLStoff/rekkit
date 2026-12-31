@@ -411,27 +411,96 @@
       ],
       "steps": [
         {
+          "ctl": [
+            "command",
+            "gamerule natural_health_regeneration false"
+          ]
+        },
+        {
           "command": "gamemode survival"
         },
         {
-          "damage": 6,
-          "type": "minecraft:mob_attack",
-          "save": "hit_bare"
+          "ctl": [
+            "command",
+            "effect clear @s"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "a"
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @s 6 minecraft:mob_attack"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "b"
         },
         {
           "equip": "openblocks:crane_backpack",
           "slot": "chest"
         },
         {
-          "wait": 5
+          "wait": 30
         },
         {
-          "damage": 6,
-          "type": "minecraft:mob_attack",
-          "save": "hit_worn"
+          "ctl": [
+            "command",
+            "effect clear @s"
+          ]
         },
         {
-          "expect_value": "$hit_worn < $hit_bare"
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "c"
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @s 6 minecraft:mob_attack"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "d"
+        },
+        {
+          "expect_value": "abs($a - $b - 6) < 0.01"
+        },
+        {
+          "expect_value": "$c - $d > 4"
+        },
+        {
+          "expect_value": "$c - $d < 5.5"
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule natural_health_regeneration true"
+          ]
         }
       ]
     },
@@ -510,15 +579,41 @@
           "save": "py"
         },
         {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:player_magnet] run summon minecraft:marker ~ ~ ~ {Tags:[\"pm\"]}"
+          ],
+          "expect": "Summoned"
+        },
+        {
           "data": {
-            "entity": "@e[type=openblocks:player_magnet,limit=1]",
+            "entity": "@e[type=minecraft:marker,tag=pm,limit=1]",
             "path": "Pos[2]"
           },
           "save": "mz"
         },
         {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:player_magnet] run summon minecraft:marker ~ ~ ~ {Tags:[\"pm\"]}"
+          ],
+          "expect": "Summoned"
+        },
+        {
           "data": {
-            "entity": "@e[type=openblocks:player_magnet,limit=1]",
+            "entity": "@e[type=minecraft:marker,tag=pm,limit=1]",
             "path": "Pos[1]"
           },
           "save": "my"
@@ -528,6 +623,12 @@
         },
         {
           "expect_value": "abs(($my - $py) - 1.05) < 0.1"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
         }
       ]
     },
@@ -728,6 +829,130 @@
         },
         {
           "expect_value": "$p2 - $p0 < 0.05"
+        }
+      ]
+    },
+    {
+      "name": "another backpack put on keeps the one magnet and what hangs on it",
+      "level": 4,
+      "covers": [
+        "removing the backpack (or death, logout, dimension change) ends the magnet, and every carried thing is released (see the carried block and the magnet's ends)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:apple 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.26 with minecraft:diamond_sword[damage=7]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s armor.chest with openblocks:crane_backpack[damage=9]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:player_magnet",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:diamond_sword",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 8
         }
       ]
     }

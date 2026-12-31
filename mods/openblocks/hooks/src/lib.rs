@@ -205,6 +205,7 @@ impl mod_api::Hooks for OpenBlocks {
 
     fn attack_entity(&self, host: &mut dyn ServerHost, event: &mut AttackEntityEvent<'_>) -> Flow {
         maps::cartographer::attack_entity(host, event);
+        crane::carried::attack_entity(host, event);
         enchant::luck::attack_entity(host, event);
         Flow::Continue
     }
@@ -215,6 +216,7 @@ impl mod_api::Hooks for OpenBlocks {
         event: &mut ExplosionDetonateEvent<'_>,
     ) {
         maps::cartographer::explosion_detonate(host, event);
+        crane::carried::explosion_detonate(host, event);
     }
 
     fn vanilla_game_event(
@@ -223,6 +225,7 @@ impl mod_api::Hooks for OpenBlocks {
         event: &mut VanillaGameEventEvent<'_>,
     ) -> Flow {
         maps::cartographer::vanilla_game_event(host, event);
+        crane::carried::vanilla_game_event(host, event);
         Flow::Continue
     }
 
@@ -315,6 +318,7 @@ impl mod_api::Hooks for OpenBlocks {
     }
 
     fn player_leaving(&self, host: &mut dyn ServerHost, event: &mut PlayerLeavingEvent<'_>) {
+        crane::magnet::player_leaving(host, event.player);
         if let Some(player) = host.player(event.player) {
             enchant::last_stand::settle(host, player);
             enchant::explosive::left(player.entity().id());
@@ -332,6 +336,8 @@ impl mod_api::Hooks for OpenBlocks {
 
     fn server_stopped(&self, host: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
         maps::data::server_stopped(host);
+        crane::carried::server_stopped();
+        crane::magnet::server_stopped();
         death::drops::server_stopped();
         death::store::server_stopped();
         enchant::explosive::server_stopped();
@@ -372,7 +378,20 @@ impl mod_api::Hooks for OpenBlocks {
             death::drops::level_tick(host, event.level);
             luggage::screen::level_tick(host, event.level);
             machines::sprinkler::level_tick(host, event.level);
+            crane::magnet::level_tick(host, event.level);
         }
+    }
+
+    fn player_tick_post(&self, host: HostSide, event: &mut PlayerTickPostEvent) {
+        crane::backpack::player_tick_post(host, event.player);
+    }
+
+    fn local_player_moved(&self, host: &mut dyn ClientHost, event: &mut LocalPlayerMovedEvent) {
+        crane::backpack::local_player_moved(host, event.player);
+    }
+
+    fn entity_mount(&self, _: &mut dyn ServerHost, event: &mut EntityMountEvent<'_>) -> Flow {
+        crane::magnet::entity_mount(event)
     }
 
     fn block_spread(&self, level: &dyn LevelHost, event: &mut BlockSpreadEvent<'_>) -> Flow {
@@ -667,6 +686,7 @@ impl mod_api::Hooks for OpenBlocks {
         maps::cartographer_draw::client_tick_post(host);
         maps::hologram::client_tick_post(host);
         maps::data::client_tick_post(host);
+        crane::control::client_tick_post(host);
     }
 
     fn screen_opening(
@@ -847,6 +867,8 @@ impl mod_api::Hooks for OpenBlocks {
         maps::hologram::left_the_world(host);
         maps::projector_draw::left_the_world();
         maps::data::left_the_world();
+        crane::backpack::left_the_world();
+        crane::control::left_the_world();
     }
 
     fn register_item_models(
@@ -858,6 +880,7 @@ impl mod_api::Hooks for OpenBlocks {
         glider::hand::register_item_models(event);
         decor::trophy_draw::register_item_models(event);
         imaginary::item::register_item_models(event);
+        crane::control::register_item_models(event);
     }
 
     fn item_model_update(&self, host: &dyn ClientHost, event: &mut ItemModelUpdateEvent<'_>) {
@@ -865,6 +888,7 @@ impl mod_api::Hooks for OpenBlocks {
         glider::hand::item_model_update(event);
         decor::trophy_draw::item_model_update(event);
         imaginary::item::item_model_update(event);
+        crane::control::item_model_update(event);
     }
 
     fn standalone_models(&self, _: &RegistrationContext, event: &mut StandaloneModelsEvent<'_>) {
