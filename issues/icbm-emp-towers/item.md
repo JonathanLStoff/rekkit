@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: the EMP tower's contract scenarios (level 4) need the game run to confirm
+# rustbm: the EMP tower's contract scenarios (level 4) need the game run to confirm
 
 Only clippy and the art check were run; the scenario behaviour in the game was not played.

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block glass_pressure_plate
+# rustbm: block glass_pressure_plate
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item elemental_inscription_tool_dusk
+# blood_rust: item elemental_inscription_tool_dusk
 
 ## Description
 

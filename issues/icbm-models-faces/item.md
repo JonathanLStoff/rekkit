@@ -10,7 +10,7 @@ labels:
 - role:content-author
 ---
 
-# icbm: Machine models, facing states and faces
+# rustbm: Machine models, facing states and faces
 
 ## Description
 

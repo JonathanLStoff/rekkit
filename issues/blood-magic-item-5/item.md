@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item archmages_blood_orb
+# blood_rust: item archmages_blood_orb
 
 ## Description
 

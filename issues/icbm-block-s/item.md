@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block s_mine
+# rustbm: block s_mine
 
 ## Description
 

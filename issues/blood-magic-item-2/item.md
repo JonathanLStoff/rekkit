@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item apprentice_blood_orb
+# blood_rust: item apprentice_blood_orb
 
 ## Description
 

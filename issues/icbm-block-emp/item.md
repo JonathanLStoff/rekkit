@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block emp_explosives
+# rustbm: block emp_explosives
 
 ## Description
 

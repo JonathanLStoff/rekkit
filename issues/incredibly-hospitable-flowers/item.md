@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative sanctus
+# blood_rust: creative sanctus
 
 ## Description
 

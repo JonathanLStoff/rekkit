@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative fragmentation_explosives
+# rustbm: creative fragmentation_explosives
 
 ## Description
 

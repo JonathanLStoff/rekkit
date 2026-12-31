@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative sigil_of_the_phantom_bridge
+# blood_rust: creative sigil_of_the_phantom_bridge
 
 ## Description
 

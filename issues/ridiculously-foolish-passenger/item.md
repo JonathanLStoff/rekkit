@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item ender_shard
+# blood_rust: assets for item ender_shard
 
 ## Description
 

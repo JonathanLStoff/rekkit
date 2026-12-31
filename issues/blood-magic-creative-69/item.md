@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative incense_crucible
+# blood_rust: creative incense_crucible
 
 ## Description
 

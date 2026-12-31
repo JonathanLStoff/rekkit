@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block crystal_cluster
+# blood_rust: block crystal_cluster
 
 ## Description
 

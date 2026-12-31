@@ -1,0 +1,1531 @@
+{
+  "id": "arcane_pressure_plate",
+  "name": "Arcane Pressure Plate",
+  "java": "BlockWoodenDevice (TileArcanePressurePlate) meta 2, 3",
+  "shape": [
+    1,
+    0,
+    1,
+    15,
+    1,
+    15
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "thaumcraft/resources/ss_core.png#55"
+  },
+  "gui": null,
+  "energy": null,
+  "facts": {
+    "a": {},
+    "b": {
+      "face_by_setting": {
+        "0": "thaumcraft/resources/ss_core.png#55",
+        "1": "thaumcraft/resources/ss_core.png#56",
+        "2": "thaumcraft/resources/ss_core.png#57"
+      },
+      "pressed_shape": [
+        1,
+        0,
+        1,
+        15,
+        0.5,
+        15
+      ],
+      "collision": null,
+      "trigger_box": [
+        2,
+        0,
+        2,
+        14,
+        4,
+        14
+      ],
+      "release_check_ticks": 20,
+      "signal": {
+        "weak": "every side",
+        "strong": "only the block below"
+      },
+      "triggers": {
+        "0": "every entity",
+        "1": "living things but the owner and the players on the access list",
+        "2": "the owner and the players on the access list; no mobs or items"
+      },
+      "never_triggers": "an entity that ignores pressure plates (a bat)",
+      "may_change_setting": "the owner, or a player listed with full access (\"1\" and the name)",
+      "hardness": -1,
+      "blast_resistance": 999,
+      "drops": null,
+      "needs_floor": false
+    }
+  },
+  "notes": [
+    "Java: BlockWoodenDevice:83-93 (sprites), :95-139 (hardness, drops), :153-183 (shape), :254-300 (click), :421-435 and :437-504 (trigger), :517-539 (signal); TileOwned:19-43 and TileArcanePressurePlate:18-27 (saved: owner, access, setting).",
+    "Setting 2 looks only for players (BlockWoodenDevice:461), so no mob or item ever presses it.",
+    "hardness -1 and no drops hold while the warding option is on (the default); off, it is 2.0 and drops itself. Only its owner's casting wand takes it up, and only when not pressed (ItemWandCasting:150-161).",
+    "No scenario can use a second player. A plate from /setblock has no owner (TileOwned:11), so the test player is a stranger to it. Unit tests must show: a player on the list as \"0\" cannot change the setting, one as \"1\" can; both are ignored in setting 1 and trigger setting 2; another player triggers setting 1 and not setting 2; a refused click sends no message.",
+    "The click sounds (0.1 at 0.9 on a change, 0.2 at 0.6 pressed, 0.2 at 0.5 released) and the bat: unit tests."
+  ],
+  "scenarios": [
+    {
+      "name": "arcane plate: an item, a pig and a player each press it, and it lets go when they are gone",
+      "level": 4,
+      "covers": [
+        "gives redstone when stepped on by everything"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..20]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_pressure_plate"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],Silent:1b,PersistenceRequired:1b,DeathLootTable:\"minecraft:empty\"}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..20]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane plate: pressed, it powers all four sides, above, and through the block below; it needs no floor",
+      "level": 4,
+      "covers": [
+        "gives redstone when stepped on by everything"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..20]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_pressure_plate"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_pressure_plate"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane plate: its owner's clicks go round the three settings, each with its message",
+      "level": 3,
+      "covers": [
+        "right-click by the owner changes its setting, with a message"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..20]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "P"
+              ]
+            ],
+            "key": {
+              "P": {
+                "item": "thaumrust_3:arcane_pressure_plate",
+                "by_player": true
+              }
+            },
+            "at": [
+              0,
+              1,
+              0
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_pressure_plate"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "It will now trigger on everything except you\\."
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "It will now trigger on just you\\."
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "It will now trigger on everything\\."
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "It will now trigger on everything except you\\."
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        }
+      ]
+    },
+    {
+      "name": "arcane plate: second setting: its owner and items do not press it, a pig does",
+      "level": 4,
+      "covers": [
+        "ignores its owner in the second setting"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..20]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "P"
+              ]
+            ],
+            "key": {
+              "P": {
+                "item": "thaumrust_3:arcane_pressure_plate",
+                "by_player": true
+              }
+            },
+            "at": [
+              0,
+              1,
+              0
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_pressure_plate"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "It will now trigger on everything except you\\."
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],Silent:1b,PersistenceRequired:1b,DeathLootTable:\"minecraft:empty\"}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..20]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane plate: third setting: a pig and an item do not press it, its owner does",
+      "level": 4,
+      "covers": [
+        "reacts only to its owner in the third setting"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..20]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "P"
+              ]
+            ],
+            "key": {
+              "P": {
+                "item": "thaumrust_3:arcane_pressure_plate",
+                "by_player": true
+              }
+            },
+            "at": [
+              0,
+              1,
+              0
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_pressure_plate"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "It will now trigger on just you\\."
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],Silent:1b,PersistenceRequired:1b,DeathLootTable:\"minecraft:empty\"}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..20]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane plate: clicks by a player who does not own it leave it on everything",
+      "level": 3,
+      "covers": [
+        "a stranger cannot change its setting"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..20]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_pressure_plate"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane plate: after a reload it still ignores its owner, who can still change it",
+      "level": 5,
+      "covers": [
+        "keeps its owner and setting when its chunk reloads"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..20]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "P"
+              ]
+            ],
+            "key": {
+              "P": {
+                "item": "thaumrust_3:arcane_pressure_plate",
+                "by_player": true
+              }
+            },
+            "at": [
+              0,
+              1,
+              0
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_pressure_plate"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "It will now trigger on everything except you\\."
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],Silent:1b,PersistenceRequired:1b,DeathLootTable:\"minecraft:empty\"}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..20]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "It will now trigger on just you\\."
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=true"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_lamp\\[.*lit=false"
+          ]
+        }
+      ]
+    }
+  ]
+}

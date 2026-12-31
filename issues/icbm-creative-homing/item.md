@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative homing_missile
+# rustbm: creative homing_missile
 
 ## Description
 

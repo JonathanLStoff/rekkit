@@ -19,12 +19,13 @@ import urllib.request
 from pathlib import Path
 
 import checkout
+import strip_code_comments
 
 REPO = Path(__file__).resolve().parent.parent
 ID = sys.argv[1] if __name__ == "__main__" else ""  # imported (e2e_harness.py): only the helpers are used
 MOD = REPO / "mods" / ID
 HOOKS = MOD / "hooks"
-OUT = Path(os.environ.get("REKKIT_PACKAGE_DIR") or REPO / "target" / "package") / ID
+OUT = REPO / "target" / "package" / ID
 SDK = Path(os.environ["HORIZON_GIT"]) if os.environ.get("HORIZON_GIT") else checkout.shared("horizon")
 MIXINS = "4b21053b491513f3991272cca1898e39889de06c"
 API = ".horizon/sdk/api/crates/horizon-mod-api"
@@ -36,13 +37,25 @@ SHARED = ("serde_core", "serde_derive", "itoa", "memchr", "zmij", "syn", "quote"
 
 
 def resolve_revision(requested_rev: str) -> str:
-    """Resolve requested_rev to a 40-hex commit SHA (local horizon/ first, else verbatim 40-hex SHA)."""
+    """Resolve requested_rev to a 40-hex commit SHA (local horizon/ first, then GitHub API for short SHAs, else git fetch)."""
     if re.fullmatch(r"[0-9a-fA-F]{40}", requested_rev):
         return requested_rev.lower()
     r = subprocess.run(["git", "-C", str(SDK), "rev-parse", "--verify", f"{requested_rev}^{{commit}}"],
                        capture_output=True, text=True)
     if r.returncode == 0 and r.stdout.strip():
         return r.stdout.strip()
+    if re.fullmatch(r"[0-9a-fA-F]{7,39}", requested_rev):
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/horizon-rust/horizon/commits/{requested_rev}",
+            headers={"Accept": "application/vnd.github.sha", "User-Agent": "rekkit-package-hooks"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                sha = resp.read().decode("utf-8").strip()
+                if re.fullmatch(r"[0-9a-fA-F]{40}", sha):
+                    return sha.lower()
+        except Exception:
+            pass
     subprocess.check_call(["git", "-C", str(SDK), "fetch", "--depth", "1", "origin", requested_rev])
     r = subprocess.run(["git", "-C", str(SDK), "rev-parse", "--verify", "FETCH_HEAD^{commit}"],
                        capture_output=True, text=True, check=True)
@@ -175,7 +188,8 @@ def copy_code(source: Path, dest: Path) -> None:
     for path in source.rglob("*.rs"):
         target = dest / path.relative_to(source)
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(inline_bytes(path, path.read_text(encoding="utf-8")), encoding="utf-8")
+        code = inline_bytes(path, path.read_text(encoding="utf-8"))
+        target.write_text(strip_code_comments.strip_rust_comments(code), encoding="utf-8")
 
 
 def code_folders(mod_id: str) -> dict[str, Path]:
@@ -198,13 +212,21 @@ def local_crate(name: str, source: Path, dependencies: str) -> None:
         head = head.replace(f'name = "{name}"', f'name = "{name}_{ID}"', 1)
     dest = OUT / "src" / name
     copy_code(source / "src", dest / "src")
-    (dest / "Cargo.toml").write_text(f"{head}[dependencies]\n{dependencies}", encoding="utf-8")
+    (dest / "Cargo.toml").write_text(
+        strip_code_comments.strip_toml_comments(f"{head}[dependencies]\n{dependencies}"),
+        encoding="utf-8",
+    )
 
 
 def main() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(MOD / "content", OUT)
+    for lic_name in ("LICENSE.txt", "LICENSE"):
+        lic_file = MOD / lic_name
+        if lic_file.is_file():
+            shutil.copy2(lic_file, OUT / lic_name)
+            break
     requested_rev = sys.argv[2] if sys.argv[2:] else os.environ.get("HORIZON_REV", "").strip() or "HEAD"
     revision = resolve_revision(requested_rev)
     manifest = (OUT / "horizon-mod.toml").read_text(encoding="utf-8").rstrip()
@@ -231,10 +253,20 @@ def main() -> None:
     brought = {name: version for name, version in brought.items() if name not in (*KNOWN, *SHARED, *hooks_own)}
     copy_code(HOOKS / "src", OUT / "src")
     # The name the hooks crate calls the mod's own crate by.
-    crates = tomllib.loads((HOOKS / "Cargo.toml").read_text(encoding="utf-8"))["dependencies"]
+    hooks_toml = tomllib.loads((HOOKS / "Cargo.toml").read_text(encoding="utf-8"))
+    mod_pkg = tomllib.loads((MOD / "Cargo.toml").read_text(encoding="utf-8")).get("package", {})
+    hooks_pkg = hooks_toml.get("package", {})
+    crates = hooks_toml["dependencies"]
     alias = next(name for name, spec in crates.items() if isinstance(spec, dict) and spec.get("path") == "..")
+    pkg_authors = hooks_pkg.get("authors") or mod_pkg.get("authors") or []
+    pkg_repo = hooks_pkg.get("repository") or mod_pkg.get("repository") or ""
+    extra_pkg = ""
+    if pkg_authors:
+        extra_pkg += f"authors = {json.dumps(pkg_authors, ensure_ascii=False)}\n"
+    if pkg_repo:
+        extra_pkg += f"repository = {json.dumps(pkg_repo)}\n"
     (OUT / "Cargo.toml").write_text(
-        f'[package]\nname = "{ID}_hooks"\nversion = "0.1.0"\nedition = "2024"\n\n'
+        f'[package]\nname = "{ID}_hooks"\nversion = "0.1.0"\nedition = "2024"\n{extra_pkg}\n'
         "[dependencies]\n"
         f'mod_api = {{ package = "horizon-mod-api", path = "{API}" }}\n'
         + shared("rekkit_hooks", "src")

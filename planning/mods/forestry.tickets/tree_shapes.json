@@ -1,0 +1,233 @@
+{
+  "tickets": [
+    {
+      "key": "tree_shapes-base",
+      "title": "Tree shapes: shared base (trunk, branches, stems, pods, cylinders, replace modes, height and girth)",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 120,
+      "covers": [],
+      "files": [
+        "mods/forestry/src/trees/shapes/base.rs",
+        "mods/forestry/src/trees/shapes/mod.rs"
+      ],
+      "spec": [
+        "Tree Shapes: notation",
+        "Tree Shapes: base"
+      ],
+      "java": [
+        "WorldGenArboriculture#generateTreeTrunk",
+        "WorldGenArboriculture#generateBranches",
+        "WorldGenTree#preGenerate",
+        "GrowthProvider#canGrow"
+      ],
+      "after": [
+        "tree_growth-tree-genome"
+      ],
+      "description": "Write the pure shape rules in base.rs: height from B+rand(V) times the genome height modifier clamped 4..80, girth from the genome, the canGrow room box, the replace modes ALL/SOFT/NONE, the trunk with lean and vines, pods, support stems, branches with the Direction order N,S,W,E, cylinders (adjusted radius + girth), rings, spheres, and getCenteredAt. mod.rs declares the five group modules (columns, spheres, branch_rings, supported, branch_heavy). No engine types: placement goes through a trait the caller implements. Done: the base has unit-level rules that match the notation in the spec; the group tickets build on it; make contract-check clean for the features it covers (none); its scenarios for level 3 pass once a group ticket is in."
+    },
+    {
+      "key": "tree_shapes-columns",
+      "title": "Tree shapes: columns group (Oak, DarkOak, Birch, AcaciaVanilla, Poplar, Date, Larch, Balsa)",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "tree_shapes_columns"
+      ],
+      "files": [
+        "mods/forestry/src/trees/shapes/columns.rs"
+      ],
+      "spec": [
+        "Tree Shapes: columns",
+        "Tree Shapes: base"
+      ],
+      "java": [
+        "WorldGenTree#generate",
+        "WorldGenPoplar#generate",
+        "WorldGenDate#generate",
+        "WorldGenLarch#generate",
+        "WorldGenBalsa#generate"
+      ],
+      "after": [
+        "tree_shapes-base"
+      ],
+      "description": "One function per species in columns.rs that writes the leaf calls and branches of its row in the columns table, using base.rs. Oak, DarkOak, Birch and AcaciaVanilla share the base default layers. Keep each row's call order, the G-adjusted radii, the S and N replace modes, and the H-dependent loop bounds (Balsa H>10, Larch sm). Done: contract-check clean for tree_shapes_columns; its level 1 and 3 scenarios pass; each species' radii and layer heights match the table."
+    },
+    {
+      "key": "tree_shapes-spheres",
+      "title": "Tree shapes: spheres group (Lemon, Plum, Papaya, Ebony, Baobab, Greenheart as Sipiri)",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "tree_shapes_spheres"
+      ],
+      "files": [
+        "mods/forestry/src/trees/shapes/spheres.rs"
+      ],
+      "spec": [
+        "Tree Shapes: spheres",
+        "Tree Shapes: base"
+      ],
+      "java": [
+        "WorldGenLemon#generate",
+        "WorldGenPapaya#generate",
+        "WorldGenEbony#generate",
+        "WorldGenBaobab#generate",
+        "WorldGenGreenheart#generate",
+        "WorldGenPlum#generate"
+      ],
+      "after": [
+        "tree_shapes-base"
+      ],
+      "description": "Write spheres.rs for the six sphere-crown species, following the spheres table row by row. Ebony's column pass (ALL) and its 40 percent base clear come first. Baobab's branch ends and the 0.3 wood top are part of the trunk step. Greenheart is the generator of the Sipiri species. Where Java would throw (Greenheart and Ebony when H is at or below 10 or G is at or above H, Sequoia when H/6 is 0), clamp to 1 and say so in a comment. Done: contract-check clean for tree_shapes_spheres; level 1 and 3 scenarios pass."
+    },
+    {
+      "key": "tree_shapes-branch_rings_a",
+      "title": "Tree shapes: branch rings group, part a (Cherry, Spruce, Chestnut, Lime)",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 70,
+      "covers": [],
+      "files": [
+        "mods/forestry/src/trees/shapes/branch_rings.rs"
+      ],
+      "spec": [
+        "Tree Shapes: branch_rings",
+        "Tree Shapes: base"
+      ],
+      "java": [
+        "WorldGenCherry#generate",
+        "WorldGenSpruce#generate",
+        "WorldGenChestnut#generate",
+        "WorldGenSilverLime#generate"
+      ],
+      "after": [
+        "tree_shapes-base"
+      ],
+      "description": "Write branch_rings.rs (create the file) with the four species Cherry, Spruce, Chestnut and Lime from the branch_rings table: Cherry ring replace NONE, Spruce and Chestnut and Lime as the table says, the half-girth centre for rings, and the Lime 0.25 radius walk. Done: contract-check clean for the species it covers; their level 1 and 3 scenarios pass."
+    },
+    {
+      "key": "tree_shapes-branch_rings_b",
+      "title": "Tree shapes: branch rings group, part b (Teak, Walnut, Wenge, Cocobolo)",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 80,
+      "covers": [
+        "tree_shapes_branch_rings"
+      ],
+      "files": [
+        "mods/forestry/src/trees/shapes/branch_rings.rs"
+      ],
+      "spec": [
+        "Tree Shapes: branch_rings",
+        "Tree Shapes: base"
+      ],
+      "java": [
+        "WorldGenTeak#generate",
+        "WorldGenWalnut#generate",
+        "WorldGenWenge#generate",
+        "WorldGenCocobolo#generate"
+      ],
+      "after": [
+        "tree_shapes-base",
+        "tree_shapes-branch_rings_a"
+      ],
+      "description": "Add Teak, Walnut, Wenge and Cocobolo to branch_rings.rs (edit after part a). Keep the ring replace modes (Walnut and Wenge SOFT), Teak's ring width round(3*lm), the Cocobolo diagonal walk, and the half-girth centre. Done: contract-check clean for tree_shapes_branch_rings; level 1 and 3 scenarios pass for all eight species."
+    },
+    {
+      "key": "tree_shapes-supported",
+      "title": "Tree shapes: supported group (Kapok, Willow, Mahogany, Zebrawood, Sequoia, Giganteum, Jungle)",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 130,
+      "covers": [
+        "tree_shapes_supported"
+      ],
+      "files": [
+        "mods/forestry/src/trees/shapes/supported.rs"
+      ],
+      "spec": [
+        "Tree Shapes: supported",
+        "Tree Shapes: base"
+      ],
+      "java": [
+        "WorldGenKapok#generate",
+        "WorldGenWillow#generate",
+        "WorldGenMahogany#generate",
+        "WorldGenZebrawood#generate",
+        "WorldGenSequoia#generate",
+        "WorldGenJungle#generate"
+      ],
+      "after": [
+        "tree_shapes-base"
+      ],
+      "description": "Write supported.rs for the seven stem-and-vine species. Willow's loop walks y from H-4 to 3 with a branch every sixth level and a ring per level, then three final rings. Sequoia and Giganteum share one function with base 20+r(5) and 35+r(15). Jungle multiplies height by 1.5 at girth 2 or more and does not clamp. Done: contract-check clean for tree_shapes_supported; level 1, 3 and 6 scenarios pass."
+    },
+    {
+      "key": "tree_shapes-branch_heavy",
+      "title": "Tree shapes: branch-heavy group (Maple, Pine, Ipe, Acacia, Padauk, Mahoe)",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 140,
+      "covers": [
+        "tree_shapes_branch_heavy"
+      ],
+      "files": [
+        "mods/forestry/src/trees/shapes/branch_heavy.rs"
+      ],
+      "spec": [
+        "Tree Shapes: branch_heavy",
+        "Tree Shapes: base"
+      ],
+      "java": [
+        "WorldGenMaple#generate",
+        "WorldGenPine#generate",
+        "WorldGenIpe#generate",
+        "WorldGenAcacia#generate",
+        "WorldGenPadauk#generate",
+        "WorldGenMahoe#generate"
+      ],
+      "after": [
+        "tree_shapes-base"
+      ],
+      "description": "Write branch_heavy.rs for the six branch species. Acacia needs the random lean direction, the second trunk at round(H*0.66) on a 50 percent draw, and the two-step canopy per top and per branch end. Padauk's side branches use the world RNG in the port (the Java uses an unseeded Random). Done: contract-check clean for tree_shapes_branch_heavy; level 1 and 3 scenarios pass."
+    },
+    {
+      "key": "tree_shapes-world",
+      "title": "Tree shapes: sapling growth wires the species generator (no natural spawn in the Java)",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 60,
+      "covers": [
+        "tree_shapes_columns",
+        "tree_shapes_spheres",
+        "tree_shapes_branch_rings",
+        "tree_shapes_supported",
+        "tree_shapes_branch_heavy"
+      ],
+      "files": [
+        "mods/forestry/hooks/src/glue/trees.rs"
+      ],
+      "spec": [
+        "Tree Shapes: world generation",
+        "Tree Shapes: species map"
+      ],
+      "java": [
+        "Tree#getTreeGenerator",
+        "Tree#canGrow"
+      ],
+      "after": [
+        "tree_shapes-columns",
+        "tree_shapes-spheres",
+        "tree_shapes-branch_rings_b",
+        "tree_shapes-supported",
+        "tree_shapes-branch_heavy",
+        "tree_growth-items-saplings",
+        "tree_growth-items-tools"
+      ],
+      "description": "Glue only: when a sapling grows (or a bonemeal or command grows it), pick the group generator for the species from the species map and call the shape function with the sapling position. Do not add a biome decorator: the Java has none for trees. Keep the canGrow check. Done: contract-check clean for the five tree_shapes_ features; a sapling grows each of the 35 species to its table shape at level 3."
+    }
+  ]
+}

@@ -95,7 +95,18 @@ def cmd_rescue(wt: pathlib.Path, main: pathlib.Path, mods: set[str]) -> int:
                 if p.is_file():
                     candidates.add(p.relative_to(wt).as_posix())
 
+    # Also skip submodule root entries so graduated mod submodules are never synced as files
+    sub_roots: set[str] = set()
+    gm = main / ".gitmodules"
+    if gm.is_file():
+        for ln in gm.read_text(encoding="utf-8", errors="replace").splitlines():
+            mm = re.match(r"^\s*path\s*=\s*(.+?)\s*$", ln)
+            if mm:
+                sub_roots.add(mm.group(1).replace("\\", "/").strip("/"))
+
     for rel in sorted(candidates):
+        if rel in sub_roots or any(rel.startswith(sr + "/") for sr in sub_roots):
+            continue
         if not rel.startswith(ALLOWED_PREFIXES):
             continue
         if not mod_matches(rel, mods):
@@ -150,9 +161,32 @@ def _target_ref(main: pathlib.Path) -> str:
     return "HEAD"
 
 
+def _normalize_windows_gitdir(wt: pathlib.Path, main: pathlib.Path) -> None:
+    """Convert MSYS2 `/c/...` paths in worktree .git files to `C:/...` so both MSYS2 git and Git for Windows work."""
+    if os.name != "nt":
+        return
+    dot_git = wt / ".git"
+    if not dot_git.is_file():
+        return
+    txt = dot_git.read_text(encoding="utf-8", errors="replace")
+    fixed = re.sub(r"gitdir:\s*/([A-Za-z])/", lambda m: f"gitdir: {m.group(1).upper()}:/", txt)
+    if fixed != txt:
+        dot_git.write_text(fixed, encoding="utf-8", newline="\n")
+    # Also normalize the reverse gitdir pointer under main/.git/worktrees/<name>/gitdir
+    m = re.search(r"gitdir:\s*(.+)", fixed)
+    if m:
+        rev = pathlib.Path(m.group(1).strip()) / "gitdir"
+        if rev.is_file():
+            rtxt = rev.read_text(encoding="utf-8", errors="replace")
+            rfixed = re.sub(r"^/([A-Za-z])/", lambda mm: f"{mm.group(1).upper()}:/", rtxt.strip()) + "\n"
+            if rfixed != rtxt:
+                rev.write_text(rfixed, encoding="utf-8", newline="\n")
+
+
 def cmd_ensure(wt: pathlib.Path, main: pathlib.Path) -> int:
     target = _target_ref(main)
     if wt.is_dir() and (wt / ".git").exists():
+        _normalize_windows_gitdir(wt, main)
         cmd_rescue(wt, main, set())
         # Refresh worktree cleanly to origin/main (or HEAD) after rescuing dirty files.
         r = git(wt, "checkout", "--detach", "--force", target)
@@ -168,7 +202,9 @@ def cmd_ensure(wt: pathlib.Path, main: pathlib.Path) -> int:
         if r.returncode != 0:
             print(f"ERROR: git worktree add failed: {r.stderr.strip()}", file=sys.stderr)
             return 1
+        _normalize_windows_gitdir(wt, main)
         print(f"[sync] created worktree {wt} at {target[:8]} (0 MB on C:)")
+    _normalize_windows_gitdir(wt, main)
 
     # Mirror .env so CARGO_TARGET_DIR stays on X:
     env_src = main / ".env"
@@ -181,6 +217,14 @@ def cmd_ensure(wt: pathlib.Path, main: pathlib.Path) -> int:
     if local_src.is_file():
         local_dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(local_src, local_dst)
+    # Link gitignored assets/ via zero-byte junction/symlink so Java decompiles work in the worktree.
+    assets_src = main / "assets"
+    assets_dst = wt / "assets"
+    if assets_src.is_dir() and not assets_dst.exists():
+        if os.name == "nt":
+            subprocess.run(["cmd", "/c", "mklink", "/J", str(assets_dst), str(assets_src)], capture_output=True)
+        else:
+            assets_dst.symlink_to(assets_src, target_is_directory=True)
     return 0
 
 
@@ -335,11 +379,12 @@ def _load_live_lanes(path: pathlib.Path) -> dict[str, dict]:
 def cmd_lane_claim(main: pathlib.Path, lane: str, pid: int, mods: list[str], worktree: str) -> int:
     sys.path.insert(0, str(main / "scripts"))
     import checkout
+    real_pid = pid if pid > 0 else os.getppid()
     with checkout.machine_lock("lane-claims"):
         path = _lane_claims_path(main)
         live = _load_live_lanes(path)
         if mods:
-            live[lane] = {"pid": pid, "worktree": worktree, "mods": mods, "updated": time.time()}
+            live[lane] = {"pid": real_pid, "worktree": worktree, "mods": mods, "updated": time.time()}
         else:
             live.pop(lane, None)
         path.write_text(json.dumps(live, indent=2) + "\n", encoding="utf-8")
@@ -384,7 +429,7 @@ def main() -> int:
     p_lclaim = sub.add_parser("lane-claim", help="Record or release active mods for a local worktree lane")
     p_lclaim.add_argument("--main", required=True)
     p_lclaim.add_argument("--lane", required=True)
-    p_lclaim.add_argument("--pid", type=int, required=True)
+    p_lclaim.add_argument("--pid", type=int, default=0, help="Owner PID (0 = auto-detect real Win32/POSIX parent PID)")
     p_lclaim.add_argument("--mods", default="")
     p_lclaim.add_argument("--worktree", default="")
 

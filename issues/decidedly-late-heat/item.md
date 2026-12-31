@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative projectile_core
+# blood_rust: creative projectile_core
 
 ## Description
 

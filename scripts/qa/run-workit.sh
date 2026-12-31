@@ -91,6 +91,17 @@ if [ "$MODE" = "workmax" ]; then
   ASSETS_EFFORT="${ASSETS_EFFORT:-high}"
   ASSETS_SUBAGENT_EFFORT="${ASSETS_SUBAGENT_EFFORT:-high}"
   ASSETS_MAX_SUBAGENTS="${ASSETS_MAX_SUBAGENTS:-3}"
+else
+  ORCH_MODEL="${ORCH_MODEL:-claude-opus-5-6}"
+  WORKER_MODEL="${WORKER_MODEL:-haiku}"
+  EFFORT="${EFFORT:-medium}"
+  WORKER_EFFORT="${WORKER_EFFORT:-low}"
+  MAX_WORKERS="${MAX_WORKERS:-4}"
+  CONCURRENT_MODS="${CONCURRENT_MODS:-1}"
+  IDLE_SECONDS="${IDLE_SECONDS:-300}"
+  MAX_COMPACTIONS="${MAX_COMPACTIONS:-2}"
+  MAX_TURNS="${MAX_TURNS:-120}"
+  MAX_MINUTES="${MAX_MINUTES:-120}"
 fi
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -131,34 +142,32 @@ if [ -z "${CARGO_TARGET_DIR:-}" ] && [ -f "$ROOT/.env" ]; then
   [ -n "$env_ctd" ] && export CARGO_TARGET_DIR="$env_ctd"
 fi
 
-# Keep legacy rustpower_2 runtime.rs synced so setup.py's runtime_fresh check never blocks resuming after a swarm pass.
-if [ -f "$ROOT/mods/rustpower_2/native/gen_runtime.py" ]; then
-  "$PYTHON" "$ROOT/mods/rustpower_2/native/gen_runtime.py" --check >/dev/null 2>&1 || \
-    "$PYTHON" "$ROOT/mods/rustpower_2/native/gen_runtime.py" >/dev/null
-fi
+if [ "${REKKIT_SKIP_SETUP:-0}" != "1" ]; then
+  "$PYTHON" "$ROOT/scripts/setup.py" --check --skip-smoke --skip-mod-tests
+  doc_rc=$?
+  case "$doc_rc" in
+    0) echo "[workit] Environment check passed." ;;
+    2) echo "[workit] Environment ready (see any '!' note above)." ;;
+    3)
+      if [ "$DRY_RUN" = 1 ]; then
+        echo "[workit] DRY RUN: setup.py --check --skip-smoke --skip-mod-tests returned 3 (would run setup.py automatically)."
+      else
+        echo "[workit] Running setup.py --skip-smoke --skip-mod-tests to finish machine setup..."
+        "$PYTHON" "$ROOT/scripts/setup.py" --skip-smoke --skip-mod-tests || { echo "ERROR: setup.py failed." >&2; exit 1; }
+      fi
+      ;;
+    *)
+      echo "ERROR: Environment check failed (exit $doc_rc). Fix the '✗' items above before running make workit." >&2
+      exit 1
+      ;;
+  esac
 
-"$PYTHON" "$ROOT/scripts/setup.py" --check --skip-smoke --skip-mod-tests
-doc_rc=$?
-case "$doc_rc" in
-  0) echo "[workit] Environment check passed." ;;
-  2) echo "[workit] Environment ready (see any '!' note above)." ;;
-  3)
-    if [ "$DRY_RUN" = 1 ]; then
-      echo "[workit] DRY RUN: setup.py --check --skip-smoke --skip-mod-tests returned 3 (would run setup.py automatically)."
-    else
-      echo "[workit] Running setup.py --skip-smoke --skip-mod-tests to finish machine setup..."
-      "$PYTHON" "$ROOT/scripts/setup.py" --skip-smoke --skip-mod-tests || { echo "ERROR: setup.py failed." >&2; exit 1; }
-    fi
-    ;;
-  *)
-    echo "ERROR: Environment check failed (exit $doc_rc). Fix the '✗' items above before running make workit." >&2
-    exit 1
-    ;;
-esac
-
-if [ "$DRY_RUN" != 1 ]; then
-  # Always ensure every pinned legacy modpack (tekkit, direwolf20, agrarian, voltz) is downloaded for contributors.
-  "$PYTHON" "$ROOT/scripts/setup.py" --packs-only || echo "[workit] WARNING: some modpack downloads failed; continuing with available packs." >&2
+  if [ "$DRY_RUN" != 1 ]; then
+    # Always ensure every pinned legacy modpack (tekkit, direwolf20, agrarian, voltz) is downloaded for contributors.
+    "$PYTHON" "$ROOT/scripts/setup.py" --packs-only || echo "[workit] WARNING: some modpack downloads failed; continuing with available packs." >&2
+  fi
+else
+  echo "[workit] Secondary worktree lane (REKKIT_SKIP_SETUP=1): skipping duplicate setup.py check."
 fi
 
 build_swarm_args() {
@@ -182,7 +191,21 @@ build_swarm_args() {
       --max-minutes "$MAX_MINUTES"
     )
   else
-    SWARM_ARGS+=(--stop-on-mod-complete)
+    SWARM_ARGS+=(
+      --topology workit
+      --no-agent-teams
+      --orch-model "$ORCH_MODEL"
+      --worker-model "$WORKER_MODEL"
+      --effort "$EFFORT"
+      --worker-effort "$WORKER_EFFORT"
+      --max-workers "$MAX_WORKERS"
+      --concurrent-mods "$CONCURRENT_MODS"
+      --idle-seconds "$IDLE_SECONDS"
+      --max-compactions "$MAX_COMPACTIONS"
+      --max-turns "$MAX_TURNS"
+      --max-minutes "$MAX_MINUTES"
+      --stop-on-mod-complete
+    )
   fi
   [ -n "$REMOTE_ARG" ] && SWARM_ARGS+=("$REMOTE_ARG")
   [ -n "$MOD_ARG" ] && SWARM_ARGS+=(--mod "$MOD_ARG")
@@ -227,51 +250,16 @@ print(old)
 PY
 )"
 
-  echo "=== [$TAG] Stage 3: Replacing copied assets for $new_mod (tool=$ASSET_TOOL, auto-wait ${LIMIT_WAIT_SECONDS}s on usage limit) ==="
-  build_assets_args "$new_mod"
-  bash "$ROOT/scripts/qa/run-assets.sh" "${ASSETS_ARGS[@]}" --stop-on-mod-complete
-  local arc=$?
-  if [ "$arc" -eq 130 ]; then
-    echo "[$TAG] Interrupted by user."
-    exit 130
-  fi
-  if [ "$arc" -eq 42 ]; then
-    echo "[$TAG] Hit usage/rate limit during asset replacement for $new_mod. Stopping."
-    exit 42
-  fi
+  echo "=== [$TAG] Stage 3: Custom texturing (permission mods only; auto-downloads rd-flow-64 if GPU capable) & spec cleanup for $new_mod ==="
+  "$PYTHON" "$ROOT/scripts/qa/rd_flow_retexture.py" --mod "$new_mod" --size 64 --auto-install --skip-if-incapable || echo "[$TAG] WARNING: rd_flow_retexture.py returned non-zero for $new_mod; continuing." >&2
+  "$PYTHON" "$ROOT/scripts/qa/clean_spec.py" --mod "$new_mod" || true
+  echo "[$TAG] $new_mod is ready for human playtest (run: make playtest)."
+  echo "[$TAG] After playtesting, greenlight it with: make greenlight MOD=$new_mod"
+  echo "[$TAG]   - Open-source mods keep upstream textures & skip permission emails."
+  echo "[$TAG]   - Permission-required mods already got custom rd-flow-64 textures; greenlight takes new screenshots -> clean standalone repo -> permission email."
 
-  echo "=== [$TAG] Stage 4: Capturing Horizon screenshots for $new_mod ==="
-  local bin_dir=""
-  if [ -f "$QA_DIR/bins_${new_mod}.txt" ]; then
-    local cand
-    cand="$(tr -d '\r\n' <"$QA_DIR/bins_${new_mod}.txt")"
-    [ -d "$cand" ] && bin_dir="$cand"
-  fi
-  if [ -z "$bin_dir" ] && [ -f "$ROOT/scripts/qa/native_build.sh" ]; then
-    echo "[$TAG] Building Horizon native client for $new_mod screenshots..."
-    if bash "$ROOT/scripts/qa/native_build.sh" --mod "$new_mod" >/dev/null 2>&1; then
-      [ -f "$QA_DIR/bins_${new_mod}.txt" ] && bin_dir="$(tr -d '\r\n' <"$QA_DIR/bins_${new_mod}.txt")"
-    fi
-  fi
-  if "$PYTHON" "$ROOT/scripts/registry_bundle.py" --mod "$new_mod" --ai none ${bin_dir:+--bin-dir "$bin_dir"}; then
-    mkdir -p "$ROOT/mods/$new_mod/screenshots"
-    local copied_shots
-    copied_shots="$("$PYTHON" - "$ROOT/target/registry/$new_mod/screenshots" "$ROOT/mods/$new_mod/screenshots" <<'PY'
-import pathlib, shutil, sys
-src, dst = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-n = 0
-if src.is_dir():
-    for p in sorted(src.iterdir()):
-        if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg") and p.stat().st_size <= 1024 * 1024:
-            shutil.copy2(p, dst / p.name)
-            n += 1
-print(n)
-PY
-)"
-    echo "[$TAG] Saved ${copied_shots:-0} verified screenshot(s) to mods/$new_mod/screenshots/."
-  else
-    echo "[$TAG] WARNING: Automatic screenshot capture for $new_mod did not finish (missing MC 26.4.1 resources or offscreen render failed). Add PNG/JPG <= 1 MiB to mods/$new_mod/screenshots/ before approving."
-  fi
+  "$PYTHON" "$ROOT/scripts/mod_claim.py" release "$done_mod" 2>/dev/null || true
+  [ "$new_mod" != "$done_mod" ] && "$PYTHON" "$ROOT/scripts/mod_claim.py" release "$new_mod" 2>/dev/null || true
 
   touch "$QA_DIR/swarm-completed.txt"
   for done_id in "$new_mod" "$done_mod"; do

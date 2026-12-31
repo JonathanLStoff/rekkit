@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness wind_generator
+# blood_rust: harness wind_generator
 
 ## Description
 

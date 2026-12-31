@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block hypersonic_explosives
+# rustbm: assets for block hypersonic_explosives
 
 ## Description
 

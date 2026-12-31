@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block flammable_spikes
+# rustbm: block flammable_spikes
 
 ## Description
 

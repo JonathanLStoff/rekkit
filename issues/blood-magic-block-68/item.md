@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block stability_glyph
+# blood_rust: block stability_glyph
 
 ## Description
 

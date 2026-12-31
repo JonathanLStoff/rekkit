@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness launcher_control_panel_t1
+# rustbm: harness launcher_control_panel_t1
 
 ## Description
 

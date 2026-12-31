@@ -8,7 +8,7 @@ epic: icbm-5-extract
 closed: 2026-12-28
 ---
 
-# icbm: sounds.json location and format
+# rustbm: sounds.json location and format
 
 written to sounds/sounds.json because only sounds/ is owned; move to assets/icbm/sounds.json if the loader needs it
 

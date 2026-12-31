@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative fragmentation_minecart
+# rustbm: creative fragmentation_minecart
 
 ## Description
 

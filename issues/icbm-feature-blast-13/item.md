@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_frostbite
+# rustbm: feature blast_frostbite
 
 ## Description
 

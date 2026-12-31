@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: platform facing rule when placed without a placer
+# rustbm: platform facing rule when placed without a placer
 
 A platform placed with no player never gets facing, so its build waits forever (build returns false until facing is set). The original defaults a direction; decide the fallback.

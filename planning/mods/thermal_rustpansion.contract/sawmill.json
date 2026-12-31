@@ -1,0 +1,292 @@
+{
+  "id": "sawmill",
+  "name": "Sawmill",
+  "java": "BlockMachine meta 2 (TileSawmill)",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "bottom": "thermalexpansion/textures/blocks/machine/Machine_Bottom.png",
+    "top": "thermalexpansion/textures/blocks/machine/Machine_Top.png",
+    "side": "thermalexpansion/textures/blocks/machine/Machine_Side.png",
+    "front": "thermalexpansion/textures/blocks/machine/Machine_Face_Sawmill.png"
+  },
+  "gui": {
+    "slots": [
+      [
+        56,
+        26
+      ],
+      [
+        116,
+        26
+      ],
+      [
+        134,
+        26
+      ],
+      [
+        116,
+        53
+      ],
+      [
+        8,
+        53
+      ]
+    ]
+  },
+  "scenarios": [
+    {
+      "for": [
+        "sawmill"
+      ],
+      "name": "sawmill cuts 1 chest into 8 planks with RF (3)",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:sawmill{Items:[{Slot:0b,id:\"minecraft:chest\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "wait": 320
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==8"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "sawmill"
+      ],
+      "name": "sawmill without RF cuts nothing (3)",
+      "level": 3,
+      "covers": [
+        "processes its input into a primary and secondary output with the pulverizer's slot layout"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:sawmill{Items:[{Slot:0b,id:\"minecraft:chest\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 320
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:chest",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "sawmill"
+      ],
+      "name": "sawmill keeps its input and its process through a chunk reload (5)",
+      "level": 5,
+      "covers": [
+        "keeps its input through a chunk reload"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:sawmill{Items:[{Slot:0b,id:\"minecraft:chest\",count:16}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:chest",
+            ">=1"
+          ]
+        },
+        {
+          "ctl": [
+            "container",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "before",
+            "count": "minecraft:oak_planks"
+          }
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks",
+            ">$before"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "sawmill"
+      ],
+      "name": "sawmill: input and output sides follow the pulverizer's side states (6)",
+      "level": 6,
+      "covers": [
+        "input and output sides follow the pulverizer's side states"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:sawmill"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:oak_log",
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "sides\\W+3,1,2,2,2,2"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==6"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            -1,
+            0,
+            "thermal_rustpansion:sawdust",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

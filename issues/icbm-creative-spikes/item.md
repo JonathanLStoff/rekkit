@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative spikes
+# rustbm: creative spikes
 
 ## Description
 

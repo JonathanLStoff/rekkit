@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item poison_powder
+# rustbm: item poison_powder
 
 ## Description
 

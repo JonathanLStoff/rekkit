@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_endothermic_frost
+# rustbm: feature blast_endothermic_frost
 
 ## Description
 

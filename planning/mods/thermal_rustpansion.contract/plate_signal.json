@@ -1,0 +1,643 @@
+{
+  "id": "plate_signal",
+  "name": "Signalum Plate",
+  "java": "BlockPlate meta 1 (TilePlateSignal)",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    1,
+    16
+  ],
+  "facing": "all",
+  "gui": {
+    "slots": []
+  },
+  "faces": {
+    "bottom": "thermalexpansion/textures/blocks/plate/Plate_Bottom.png",
+    "top": "thermalexpansion/textures/blocks/plate/Plate_Top_Up.png"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "plate_signal"
+      ],
+      "name": "plate_signal: made by a fluid transposer from a plate frame, 1000 mB of de (2)",
+      "level": 2,
+      "covers": [
+        "made by a fluid transposer from a plate frame, 1000 mB of destabilized redstone and 2000 RF"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:transposer{fluids:[{Fluid:\"thermal_rustpansion:redstone\",Amount:5000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "wait": 450
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "a",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Items:[{Slot:0b,id:\"thermal_rustpansion:plate_frame\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 250
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.2 thermal_rustpansion:plate_signal"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "b",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$a - $b == 2000"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "redstone\\D{0,20}4000\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_signal"
+      ],
+      "name": "plate_signal: keeps its settings when its chunk reloads (5)",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_signal[facing=up]"
+          ]
+        },
+        {
+          "give": "thermal_rustpansion:multimeter",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:multimeter"
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            17,
+            73
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "distance\\W+14\\b"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "distance\\W+14\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_signal"
+      ],
+      "name": "plate_signal: a thin plate on the clicked face with no collision (2)",
+      "level": 2,
+      "covers": [
+        "a thin plate (1/16) that lies on the clicked face, with no collision"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:plate_signal",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:plate_signal[facing=up]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:pig ~0.5 ~ ~0.5 {}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:pig,distance=..2,nbt={OnGround:1b}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_signal"
+      ],
+      "name": "plate_signal: a click in the middle aims up and a wrench steps the direction (2)",
+      "level": 2,
+      "covers": [
+        "aims up when placed at the middle of a face, else at the edge nearest the click, and a wrench steps the direction"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:plate_signal",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:plate_signal[aim=up]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_signal[facing=up,aim=up]"
+          ]
+        },
+        {
+          "give": "thermal_rustpansion:wrench",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:wrench"
+        },
+        {
+          "use": "thermal_rustpansion:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:plate_signal[aim=north]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:plate_signal[facing=up]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_signal"
+      ],
+      "name": "plate_signal: a pig on it makes a signal past its distance for its duration (3)",
+      "level": 3,
+      "covers": [
+        "an entity on it makes a redstone signal in the air at its distance (0-15 blocks past the plate) for its duration after the last touch"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_signal[facing=up]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            16,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:pig ~0.5 ~ ~0.5 {NoAI:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:air_signal[power=15]"
+          ],
+          "at": [
+            0,
+            16,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:redstone_lamp[lit=true]"
+          ],
+          "at": [
+            1,
+            16,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            16,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_signal"
+      ],
+      "name": "plate_signal: its screen's distance button moves where the signal is made (3)",
+      "level": 3,
+      "covers": [
+        "its GUI (opened with a multimeter) sets the distance (0-15), strength (0-15), duration (2-40 ticks) and who sets it off (anything, living things, players, monsters)"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_signal[facing=up]"
+          ]
+        },
+        {
+          "give": "thermal_rustpansion:multimeter",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:multimeter"
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            17,
+            73
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:pig ~0.5 ~ ~0.5 {NoAI:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:air_signal[power=15]"
+          ],
+          "at": [
+            0,
+            15,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        }
+      ]
+    }
+  ]
+}

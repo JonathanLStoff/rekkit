@@ -7,6 +7,6 @@ priority: normal
 epic: achingly-humdrum-wall
 ---
 
-# icbm: camouflage renderer RBYinXing needs its own ticket
+# rustbm: camouflage renderer RBYinXing needs its own ticket
 
 The camouflage look is drawn by render/RBYinXing (824 lines), outside this slice's files.

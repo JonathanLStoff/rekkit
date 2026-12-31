@@ -1,0 +1,187 @@
+{
+  "id": "electrum_shears",
+  "name": "Electrum Shears",
+  "java": "Equipment Electrum (tool.shears)",
+  "note": "ItemShearsAdv#<init> (CoFHCore) takes only the uses of the tool material and the class overrides neither ItemShears' mining speed nor its harvest check, shearing or wear; Equipment#<init> (Thermal Foundation) passes TOOL_MATERIAL.",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/tool/electrum/ElectrumShears.png",
+  "durability": 100,
+  "scenarios": [
+    {
+      "for": [
+        "electrum_shears"
+      ],
+      "name": "electrum_shears has 100 durability (2)",
+      "level": 2,
+      "covers": [
+        "lasts 100 uses"
+      ],
+      "steps": [
+        {
+          "give": "thermal_rustpansion:electrum_shears",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 100\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electrum_shears"
+      ],
+      "name": "electrum_shears has enchantability 30 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 30"
+      ],
+      "steps": [
+        {
+          "give": "thermal_rustpansion:electrum_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:electrum_shears"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_rustpansion:electrum_shears[minecraft:enchantable={value:30}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electrum_shears"
+      ],
+      "name": "electrum_shears mines as vanilla shears do and shears a sheep (2)",
+      "level": 2,
+      "covers": [
+        "shears and mines as vanilla shears do, whatever the metal's own mining speed and harvest level"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thermal_rustpansion:electrum_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:electrum_shears"
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "interact_entity": "minecraft:sheep"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:sheep,distance=..8,nbt={Sheared:1b}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:sheep]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_leaves[persistent=true]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:cobweb"
+          ]
+        },
+        {
+          "hold": "thermal_rustpansion:electrum_shears"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "break": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "tp": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"minecraft:oak_leaves\": 1\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"minecraft:cobweb\": 1\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 97\\b"
+        }
+      ]
+    }
+  ]
+}

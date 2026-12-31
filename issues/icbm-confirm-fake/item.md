@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: confirm the fake multiblock cell block id and that the base is the centre of its 3x3 layer
+# rustbm: confirm the fake multiblock cell block id and that the base is the centre of its 3x3 layer
 
 radar_station's 9-cell test cannot name the cells until the id is known

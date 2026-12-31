@@ -1,0 +1,63 @@
+{
+  "id": "tool_forger",
+  "name": "Tool Forger",
+  "java": "BlockSpellParadigm extends BlockOrientable (registry \"AlchemicalWizardry\"+name, ItemSpellParadigmBlock) (meta 3)",
+  "shape": "custom: TESR draws it",
+  "facing": "none",
+  "faces": {
+    "all": "textures/models/SpellParadigmTool.png"
+  },
+  "gui": null,
+  "energy": null,
+  "notes": "Paradigm block for tool, meta 3. Empty-cast cost is 100 LP from SpellParadigm#getDefaultCost (abstract; per-class value not read). Costs with effects come from SpellParadigm#getTotalCost (SpellParadigm.java:56-67). TESR draws it. Hardness 2.0, resistance 5.0, no harvest tool, light 0, drops the block itself.  open: the attribute needs a spell item or the block data name, not read yet; no scenario proves it in this file.",
+  "scenarios": [
+    {
+      "name": "Tool Forger places as its own block",
+      "level": 1,
+      "covers": [
+        "L1: the block registers and places under blood_rust:tool_forger (existence only)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_rust:tool_forger"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "blood_rust:tool_forger"
+          ]
+        }
+      ],
+      "for": [
+        "blood_rust:tool_forger"
+      ]
+    }
+  ],
+  "attributes": [
+    "L3: paradigm block for tool; server side only; a cast with no effects costs 100 LP; the tool goes into held slot 0",
+    "L3: right-click with a Complex Spell Crystal stores this block's x, y, z and dimension on it; otherwise the orientable rule applies",
+    "L3: ice_tool_default: left click on a living entity gives slow for 200 ticks at amplifier P",
+    "L3: ice_tool_defensive: summon freezes water and places snow over the owner's area (horizontal 2P+2, vertical 3P+2); living entities there get slow for 200 ticks at amplifier 2Q",
+    "L3: wind_tool_defensive: left click pushes the target along the look direction (horizontal 0.5(1+0.8P)) with vertical lift 0.1+0.3Q",
+    "L3: wind_tool_environmental: when a block breaks, item entities within 0.5 + P(P+1)/2 of it are collected by the player (server side)",
+    "L3: wind_tool_offensive: left click gives heavy heart for 100(2P+1)/(Q+1) ticks (0 when Q >= 1); returns a cost of 100(0.5Q+1)(P+1) x 0.85^C (caller not read)",
+    "L3: earth_tool_environmental: on a block hit, breaks a box of half-width P across the face and depth 2Q into the block; returns 0",
+    "L3: earth_tool_offensive: drops filter: keeps only ItemBlock drops not in the mundane list (stone, cobblestone and four others); other drops are removed",
+    "L3: fire_tool_default: drops are replaced by their furnace-smelted result where one exists",
+    "L3: fire_tool_offensive: left click sets the target on fire for 3+4P seconds; returns a cost of 10(1+P) x 0.85^C (caller not read)",
+    "L3: fire_tool_environmental: on block break, in a cube of radius P, listed stone-like blocks are replaced by another block with chance 0.35+0.15Q; returns 250(1-0.1P) x 0.85^C per block changed"
+  ]
+}

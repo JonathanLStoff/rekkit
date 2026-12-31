@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness flammable_spikes
+# rustbm: harness flammable_spikes
 
 ## Description
 

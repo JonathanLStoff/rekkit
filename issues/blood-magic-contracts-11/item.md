@@ -15,13 +15,13 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# blood_magic: Contracts of sigils, writer a
+# blood_rust: Contracts of sigils, writer a
 
 Write planning/mods/blood_magic.contract/<id>.json for each id covered, through the generator mods/blood_magic/gen_contracts_sigils.py: shape, facing, face sprites, GUI slots, sprite, stack size, durability, from the Java and the spec, and one scenario per attribute of the id at its level (planning/mods/blood_magic.features.json). Screens get photo or expect_photo. Quirks of the original stay and are named in the contract (planning/classic-bug-policy.md). Never read the other writer's folder. Save after every 6 ids. Done: contract-check reports nothing about these ids that a contract file can answer. Ids: teleposer, spectral_block, blood_light, spectral_container, mimic_block, bound_blade, lava_crystal, water_sigil, lava_sigil, void_sigil, air_sigil, sigil_of_the_fast_miner, sigil_of_elemental_affinity, sigil_of_haste, sigil_of_holding, divination_sigil, bound_pickaxe, bound_axe, bound_shovel, sigil_of_the_green_grove, unbound_crystal, sigil_of_the_whirlwind, teleposition_focus, enhanced_teleposition_focus, reinforced_teleposition_focus, demonic_teleposition_focus, sigil_of_the_phantom_bridge, sigil_of_magnetism, key_of_binding, sigil_of_the_blood_lamp, sigil_of_supression, sigil_of_ender_severance, fluid_sigil, sigil_of_sight, blood_letters_pack, harvest_goddess_sigil, sigil_of_compression, sigil_of_the_assassin, ender_shard.
 
 Size: ~200k tokens.
 Covers: teleposer, spectral_block, blood_light, spectral_container, mimic_block, bound_blade, lava_crystal, water_sigil, lava_sigil, void_sigil, air_sigil, sigil_of_the_fast_miner, sigil_of_elemental_affinity, sigil_of_haste, sigil_of_holding, divination_sigil, bound_pickaxe, bound_axe, bound_shovel, sigil_of_the_green_grove, unbound_crystal, sigil_of_the_whirlwind, teleposition_focus, enhanced_teleposition_focus, reinforced_teleposition_focus, demonic_teleposition_focus, sigil_of_the_phantom_bridge, sigil_of_magnetism, key_of_binding, sigil_of_the_blood_lamp, sigil_of_supression, sigil_of_ender_severance, fluid_sigil, sigil_of_sight, blood_letters_pack, harvest_goddess_sigil, sigil_of_compression, sigil_of_the_assassin, ender_shard
-Read first: spec blood_magic: block registry (blocks part), blood_magic: item registry (slice: items), Teleposer (TETeleposer, BlockTeleposer), Gap fill: teleposition focus tiers, Gap fill: mimic and spectral blocks
+Read first: spec blood_rust: block registry (blocks part), blood_rust: item registry (slice: items), Teleposer (TETeleposer, BlockTeleposer), Gap fill: teleposition focus tiers, Gap fill: mimic and spectral blocks
 Files: mods/blood_magic/gen_contracts_sigils.py
 
 ## Comments

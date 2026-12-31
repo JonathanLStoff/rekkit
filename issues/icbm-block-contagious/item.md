@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block contagious_explosives
+# rustbm: block contagious_explosives
 
 ## Description
 

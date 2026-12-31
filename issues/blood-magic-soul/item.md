@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@blood-magic-bound', '@blood-magic-scaffold', '@blood-magic-acts', '@blood-magic-core', '@blood-magic-contracts-13', '@blood-magic-contracts-14']
 ---
 
-# blood_magic: Soul armour forge, filled and empty sockets
+# blood_rust: Soul armour forge, filled and empty sockets
 
 Right-click on the server with the forge layout. Every component offset must hold a TESocket, otherwise nothing happens. Each socket is emptied to air (may_change first); an ArmourUpgrade item in a socket is added to the bound piece, other items are lost (kept, it is the original's rule). A lightning bolt strikes 5 above the forge at a random offset within radius 5, and the bound piece for the type drops 1 above the forge. Done: make contract-check clean for the three; the level 1 and 4 scenarios pass.
 

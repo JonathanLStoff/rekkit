@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item sacrificial_knife
+# blood_rust: assets for item sacrificial_knife
 
 ## Description
 

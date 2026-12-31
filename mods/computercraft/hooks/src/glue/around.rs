@@ -1,4 +1,5 @@
-//! What a computer finds at its sides: other computers, disk drives, monitors and modems.
+//! What a computer finds at its sides: other computers, disk drives, monitors and modems, and any
+//! other mod's block that answers `rekkit_hooks::peripheral`.
 
 use super::computers::{self, Place, beside};
 use super::{drive, monitor, printer};
@@ -6,7 +7,10 @@ use cc::computer::{Answer, Attached, Computer, Data, SIDES, World};
 use cc::peripherals::{self, Message, Modem, modem_range};
 use cc::turtle::{MODEM, Room, Turtle, Upgrade, WORKBENCH};
 use mod_api::*;
+use rekkit_core::side::Direction as Side;
 use rekkit_hooks::Game;
+use rekkit_hooks::game::face;
+use rekkit_hooks::peripheral::{self, Caller, Peripheral, Value};
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 
@@ -49,6 +53,31 @@ impl Around<'_, '_> {
         on.filter(|u| u.damage.is_none())
     }
 
+    /// Another mod's peripheral on this side.
+    fn foreign(&mut self, side: usize) -> Option<Capability<dyn Peripheral>> {
+        if self.own(side).is_some() {
+            return None;
+        }
+        let block = self.game.native_block(self.at(side).1);
+        if block.starts_with("computercraft:") || block == "minecraft:crafting_table" {
+            return None;
+        }
+        let to = Side::ALL
+            .into_iter()
+            .find(|to| face(*to) == self.sides[side])?;
+        peripheral::beside(self.game, self.place.1, to)
+    }
+
+    fn caller(&self, computer: &Computer) -> Caller {
+        let [x, y, z] = self.place.1;
+        Caller {
+            id: computer.id.cast_signed(),
+            x,
+            y,
+            z,
+        }
+    }
+
     /// What stands at each side of `computer`.
     pub fn look(&mut self, computer: &Computer) -> [Option<Attached>; 6] {
         std::array::from_fn(|side| {
@@ -64,7 +93,19 @@ impl Around<'_, '_> {
             }
             let place = self.at(side);
             let block = self.game.native_block(place.1);
-            let kind = match block.strip_prefix("computercraft:")? {
+            let Some(name) = block.strip_prefix("computercraft:") else {
+                let found = self.foreign(side)?;
+                if computer.is_on() {
+                    let caller = self.caller(computer);
+                    found.attached(self.game.host, caller);
+                }
+                return Some(Attached {
+                    kind: found.kind(self.game.host),
+                    key: 0,
+                    disk: None,
+                });
+            };
+            let kind = match name {
                 "computer" | "advanced_computer" => "computer",
                 "turtle" => "turtle",
                 "disk_drive" => "drive",
@@ -169,6 +210,9 @@ impl Around<'_, '_> {
 
 impl World for Around<'_, '_> {
     fn methods(&mut self, side: usize) -> Vec<String> {
+        if let Some(found) = self.foreign(side) {
+            return found.methods(self.game.host);
+        }
         let block = match self.own(side) {
             Some(own) => own.item.to_string(),
             None => self.game.native_block(self.at(side).1),
@@ -188,6 +232,15 @@ impl World for Around<'_, '_> {
     }
 
     fn call(&mut self, own: &mut Computer, side: usize, name: &str, args: Vec<Data>) -> Answer {
+        if let Some(found) = self.foreign(side) {
+            let caller = self.caller(own);
+            let args = args.into_iter().map(value).collect();
+            let reply = found.call(self.game.host, caller, name, args);
+            return match reply.error {
+                Some(words) => Err(words),
+                None => Ok(reply.values.into_iter().map(data).collect()),
+            };
+        }
         let (place, block) = match self.own(side) {
             Some(own) if own.name == WORKBENCH => return self.turtle(name, &args),
             Some(own) => (self.place.clone(), own.item.to_string()),
@@ -238,8 +291,41 @@ impl World for Around<'_, '_> {
         }
     }
 
+    fn mounts(&mut self) -> Vec<(String, Vec<u8>)> {
+        let mut files = Vec::new();
+        for side in 0..SIDES.len() {
+            if let Some(found) = self.foreign(side) {
+                let lent = found.mounts(self.game.host);
+                files.extend(lent.into_iter().map(|m| (m.path, m.text.into_bytes())));
+            }
+        }
+        files
+    }
+
     fn turtle(&mut self, _: &mut Computer, name: &str, args: Vec<Data>) -> Answer {
         Around::turtle(self, name, &args)
+    }
+}
+
+fn value(data: Data) -> Value {
+    match data {
+        Data::Nil => Value::Nil,
+        Data::Bool(b) => Value::Bool(b),
+        Data::Num(n) => Value::Num(n),
+        Data::Str(text) => Value::Str(text.to_vec()),
+        Data::List(list) => Value::List(list.into_iter().map(value).collect()),
+        Data::Map(entries) => Value::Map(entries.into_iter().map(|(k, d)| (k, value(d))).collect()),
+    }
+}
+
+fn data(value: Value) -> Data {
+    match value {
+        Value::Nil => Data::Nil,
+        Value::Bool(b) => Data::Bool(b),
+        Value::Num(n) => Data::Num(n),
+        Value::Str(text) => Data::Str(text.into()),
+        Value::List(list) => Data::List(list.into_iter().map(data).collect()),
+        Value::Map(entries) => Data::Map(entries.into_iter().map(|(k, v)| (k, data(v))).collect()),
     }
 }
 

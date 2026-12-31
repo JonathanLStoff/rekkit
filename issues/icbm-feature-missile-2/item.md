@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature missile_launch
+# rustbm: feature missile_launch
 
 ## Description
 

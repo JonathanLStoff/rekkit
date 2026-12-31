@@ -7,7 +7,7 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: confirm container drop on break for the teleposer focus
+# blood_rust: confirm container drop on break for the teleposer focus
 
 ## Description
 

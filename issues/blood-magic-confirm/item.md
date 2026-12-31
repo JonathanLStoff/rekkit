@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: confirm incense item ids (five metas) and add them to the outline
+# blood_rust: confirm incense item ids (five metas) and add them to the outline
 
 the outline has no incense items; the crucible tests use a guessed id

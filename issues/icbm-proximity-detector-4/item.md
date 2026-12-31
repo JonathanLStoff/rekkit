@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: proximity detector GUI size missing
+# rustbm: proximity detector GUI size missing
 
 GuiBase xSize/ySize not read; gui.size omitted from its contract.

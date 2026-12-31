@@ -6,15 +6,15 @@ status: open
 priority: high
 labels:
 - mod
-- mod:thermal_expansion
+- mod:thermal_rustpansion
 - needs:rekkit_core
-- path:mods/thermal_expansion
+- path:mods/thermal_rustpansion
 - tier:Std
 - wave:1
 beads_id: rk-6xj
 ---
 
-# thermal_expansion
+# thermal_rustpansion
 
 spec exists; gap check
 

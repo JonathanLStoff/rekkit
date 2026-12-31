@@ -8,7 +8,7 @@ epic: icbm-5-extract
 closed: 2026-12-28
 ---
 
-# icbm: 13 minecart item sprites missing from the original
+# rustbm: 13 minecart item sprites missing from the original
 
 items.png 135-147 are transparent; find the minecart sprite or draw it in step 6
 

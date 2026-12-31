@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item bound_helmet
+# blood_rust: item bound_helmet
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item enhanced_teleposition_focus
+# blood_rust: assets for item enhanced_teleposition_focus
 
 ## Description
 

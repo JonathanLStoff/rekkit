@@ -1,0 +1,399 @@
+{
+  "type": "item",
+  "id": "habitat_locator",
+  "java": "ItemHabitatLocator",
+  "sprite": "forestry/textures/items/biomefinder.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click: the habitat screen",
+  "scenarios": [
+    {
+      "for": [
+        "habitat_locator"
+      ],
+      "name": "the habitat locator takes a bee (2)",
+      "level": 2,
+      "covers": [
+        "held in a world it searches for its target biome and points once found"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forestry:habitat_locator"
+        },
+        {
+          "give": "forestry:bee_drone_ge",
+          "count": 1
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "expect_slot": [
+            300,
+            "forestry:bee_drone_ge",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "habitat_locator"
+      ],
+      "name": "one honey drop starts the locator's search (2)",
+      "level": 2,
+      "covers": [
+        "held in a world it searches for its target biome and points once found"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forestry:habitat_locator"
+        },
+        {
+          "give": "forestry:bee_drone_ge",
+          "count": 1
+        },
+        {
+          "give": "forestry:honey_drop",
+          "count": 2
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 302
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_slot": [
+            301,
+            "forestry:bee_drone_ge",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "forestry:bee_drone_ge",
+            "==0"
+          ]
+        },
+        {
+          "expect_slot": [
+            302,
+            "forestry:honey_drop",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "habitat_locator"
+      ],
+      "name": "the locator's needle points once its search has found a biome (2)",
+      "level": 2,
+      "covers": [
+        "held in a world it searches for its target biome and points once found"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @p run fillbiome ~-8 ~-8 ~-8 ~8 ~8 ~8 minecraft:desert"
+          ],
+          "expect": "."
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forestry:habitat_locator"
+        },
+        {
+          "give": "forestry:bee_drone_ge",
+          "count": 1
+        },
+        {
+          "give": "forestry:honey_drop",
+          "count": 2
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @p container.* forestry:habitat_locator[minecraft:lodestone_tracker]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 302
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @p container.* forestry:habitat_locator[minecraft:lodestone_tracker]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @p run fillbiome ~-8 ~-8 ~-8 ~8 ~8 ~8 minecraft:plains"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @p container.* forestry:habitat_locator[minecraft:lodestone_tracker]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "habitat_locator"
+      ],
+      "name": "the locator lights its bee's habitats (4)",
+      "level": 4,
+      "covers": [
+        "GUI lights habitat slots matching the bee's biomes"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forestry:habitat_locator"
+        },
+        {
+          "give": "forestry:bee_drone_ge",
+          "count": 1
+        },
+        {
+          "give": "forestry:honey_drop",
+          "count": 2
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "dark",
+            "no_magenta": true
+          }
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 302
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_slot": [
+            301,
+            "forestry:bee_drone_ge",
+            "==1"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "lit",
+            "no_magenta": true,
+            "diff_from": "dark",
+            "region": [
+              0.35,
+              0.25,
+              0.6,
+              0.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "for": [
+        "habitat_locator"
+      ],
+      "name": "the locator's tooltip shows where it is (4)",
+      "level": 4,
+      "covers": [
+        "tooltip shows biome, temperature and humidity"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:stick[item_name=\"Habitat Locator\"]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "locator_name"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with forestry:habitat_locator[item_name=\"Habitat Locator\"]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "locator",
+            "diff_from": "locator_name",
+            "region": [
+              0.36,
+              0.6,
+              0.7,
+              0.95
+            ],
+            "min_changed": 1500
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    }
+  ]
+}

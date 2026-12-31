@@ -1,0 +1,109 @@
+{
+  "id": "rocket_launcher",
+  "name": "Rocket launcher",
+  "java": "rustbm/zhapin/dianqi/ItFaSheQi.java",
+  "use": "right-click fires the first kind 0..12 missile in the inventory for 5000.0 J",
+  "energy": "IC2 electric item, max joules not read",
+  "attributes": [
+    "L1: item rocket_launcher (ItemID12 3911), unlocalised launcher, no c() call so texture index is the default (unsure)",
+    "L2: fires a cruise or missile through its frequency (not read)",
+    "L4: crafted as rcp-rocket-launcher; ItemID 3911 is also used by minecart (see Quirks)",
+    "L1: item, no icon index set, model drawn by RItFaSheQi (RocketLauncher.png); unlocalized name launcher",
+    "L2: right-click fires the first stack of kinds 0..12 in the inventory, costs 5000.0 J of 100000.0 J at 25.0 V",
+    "L2: launch point is 2 blocks ahead of the eye, target 100 blocks along the look vector; the missile is removed unless creative",
+    "L2: protected spot prints \"Region being is protected.\" and the scan continues",
+    "L3: launched missile flies straight (HUO_JIAN) with protection 10 ticks",
+    "L4: no entity interaction",
+    "L5: energy in the item NBT (IC2 electric item)",
+    "L6: no automation",
+    "L7: a missile fired this way is the same EDaoDan as a launcher missile"
+  ],
+  "scenarios": [
+    {
+      "name": "rocket_launcher: 5000 J fires the first missile",
+      "for": [
+        "rocket_launcher",
+        "condensed_missile"
+      ],
+      "level": 2,
+      "covers": [
+        "L5: energy in the item NBT (IC2 electric item)"
+      ],
+      "steps": [
+        {
+          "give": "rustbm:rocket_launcher[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "give": "rustbm:condensed_missile",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:rocket_launcher"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_missile",
+            "==1"
+          ],
+          "radius": 120
+        },
+        {
+          "expect_item": [
+            "rustbm:condensed_missile",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rocket_launcher: 4999 J does not fire",
+      "for": [
+        "rocket_launcher",
+        "condensed_missile"
+      ],
+      "level": 2,
+      "covers": [
+        "L5: energy in the item NBT (IC2 electric item)"
+      ],
+      "steps": [
+        {
+          "give": "rustbm:rocket_launcher[custom_data={joules:4999}]",
+          "count": 1
+        },
+        {
+          "give": "rustbm:condensed_missile",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:rocket_launcher"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_missile",
+            "==0"
+          ],
+          "radius": 120
+        },
+        {
+          "expect_item": [
+            "rustbm:condensed_missile",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

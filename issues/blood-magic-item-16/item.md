@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item demonic_slate
+# blood_rust: item demonic_slate
 
 ## Description
 

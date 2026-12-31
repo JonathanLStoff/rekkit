@@ -1,0 +1,190 @@
+{
+  "kind": "entity",
+  "id": "minor_demon_grunt_guardian",
+  "name": "Demon Grunt Guardian",
+  "java": "WayofTime.alchemicalWizardry.common.demonVillage.demonHoard.demon.EntityMinorDemonGruntGuardian",
+  "attributes": [
+    "L3: health 200, speed 0.3, ranged attack every 40 ticks within 15, under 5 blocks it hits a player instead (chase 1.2), silent but for a wolf's death cry, 1-3 experience; melee 25; shot (HolyProjectile) 20 damage, doubled on undead",
+    "L4: once the player hit it, its melee hit does 25 damage; an unprovoked one leaves them alone"
+  ],
+  "scenarios": [
+    {
+      "name": "minor_demon_grunt_guardian spawns with its untamed health",
+      "level": 3,
+      "covers": [
+        "health 200, speed 0.3, ranged attack every 40 ticks within 15, under 5 blocks it hits a player instead (chase 1.2), silent but for a wolf's death cry, 1-3 experience; melee 25; shot (HolyProjectile) 20 damage, doubled on undead"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "blood_rust:minor_demon_grunt_guardian",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "blood_rust:minor_demon_grunt_guardian",
+            ">=1"
+          ],
+          "radius": 4
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_rust:minor_demon_grunt_guardian,limit=1]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 200"
+        },
+        {
+          "attribute": "minecraft:movement_speed",
+          "target": "@e[type=blood_rust:minor_demon_grunt_guardian,limit=1]",
+          "save": "s"
+        },
+        {
+          "expect_value": "abs($s - 0.3) < 0.001"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@e[type=blood_rust:minor_demon_grunt_guardian,limit=1]",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 0"
+        },
+        {
+          "attribute": "minecraft:follow_range",
+          "target": "@e[type=blood_rust:minor_demon_grunt_guardian,limit=1]",
+          "save": "follow_range"
+        },
+        {
+          "expect_value": "$follow_range == 16"
+        }
+      ]
+    },
+    {
+      "name": "minor_demon_grunt_guardian leaves a player alone until hit, then hits for 25",
+      "level": 4,
+      "covers": [
+        "once the player hit it, its melee hit does 25 damage; an unprovoked one leaves them alone"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 1000"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp0"
+        },
+        {
+          "summon": "blood_rust:minor_demon_grunt_guardian",
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp1"
+        },
+        {
+          "expect_value": "$hp1 == $hp0"
+        },
+        {
+          "command": "data merge entity @e[type=blood_rust:minor_demon_grunt_guardian,limit=1] {NoAI:1b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[type=blood_rust:minor_demon_grunt_guardian,limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "attack": "blood_rust:minor_demon_grunt_guardian"
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hpa"
+        },
+        {
+          "command": "data merge entity @e[type=blood_rust:minor_demon_grunt_guardian,limit=1] {NoAI:0b}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hpb"
+        },
+        {
+          "expect_value": "abs($hpa - $hpb - 25) < 0.1"
+        },
+        {
+          "command": "kill @e[type=blood_rust:minor_demon_grunt_guardian,limit=1]"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    }
+  ],
+  "attributes_values": {
+    "minecraft:max_health": 200
+  }
+}

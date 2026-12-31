@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: the multiblock block id (ZhuYaoZhaPin.bJia) for the flying block's Check
+# rustbm: the multiblock block id (ZhuYaoZhaPin.bJia) for the flying block's Check
 
 The lost-block rule needs the multiblock block's registry id; the planning files name none, so the glue must classify it from the mod's block list.

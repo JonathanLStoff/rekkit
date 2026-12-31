@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item life_shard
+# blood_rust: item life_shard
 
 ## Description
 

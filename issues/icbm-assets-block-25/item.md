@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block endothermic_explosives
+# rustbm: assets for block endothermic_explosives
 
 ## Description
 

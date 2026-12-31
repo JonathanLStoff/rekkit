@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature blood_altar_capacity_syphon
+# blood_rust: feature blood_altar_capacity_syphon
 
 ## Description
 

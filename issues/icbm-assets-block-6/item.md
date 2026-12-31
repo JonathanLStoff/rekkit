@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block proximity_detector
+# rustbm: assets for block proximity_detector
 
 ## Description
 

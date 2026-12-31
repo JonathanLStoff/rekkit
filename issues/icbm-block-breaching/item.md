@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block breaching_explosives
+# rustbm: block breaching_explosives
 
 ## Description
 

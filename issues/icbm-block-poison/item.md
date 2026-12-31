@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block poison_spikes
+# rustbm: block poison_spikes
 
 ## Description
 

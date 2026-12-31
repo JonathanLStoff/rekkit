@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_chemical
+# rustbm: feature blast_chemical
 
 ## Description
 

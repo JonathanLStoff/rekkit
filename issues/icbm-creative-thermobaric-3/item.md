@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative thermobaric_missile
+# rustbm: creative thermobaric_missile
 
 ## Description
 

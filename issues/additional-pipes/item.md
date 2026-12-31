@@ -6,16 +6,16 @@ status: in-progress
 priority: normal
 labels:
 - mod
-- mod:additional_pipes
+- mod:extra_rustpipes
 - needs:buildrust
-- path:mods/additional_pipes
+- path:mods/extra_rustpipes
 - tier:Std
 - wave:2
 beads_id: rk-4hdf
 blocked_by: ['@moderately-holistic-liquid']
 ---
 
-# additional_pipes
+# extra_rustpipes
 
 rk-6hk
 

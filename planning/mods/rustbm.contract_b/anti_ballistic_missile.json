@@ -1,0 +1,64 @@
+{
+  "id": "anti_ballistic_missile",
+  "name": "Anti ballistic missile",
+  "java": "rustbm/zhapin/daodan/ItTeBieDaoDan.java (meta 1)",
+  "sprite": "rustbm/textures/items.png#32",
+  "max_stack": 1,
+  "durability": null,
+  "use": "not fired by the hand-held launcher; see attributes",
+  "attributes": [
+    "L1: special missile meta 4 (DaoDan list 104), name unsure",
+    "L4: crafted as rcp-anti-ballistic-missile; the id is a guess (unsure)",
+    "L1: ItTeBieDaoDan meta 1 = DaoDan 101 (DFanDan)",
+    "L1: drawn with specialModels[0] MissileAntiBallistic",
+    "L3: hunts missiles within 30 blocks and detonates at 6.0 (see Missiles: anti-ballistic)",
+    "L5: the meta is saved with the item stack",
+    "L2: the hand-held launcher does not fire specials (meta 101..104 are not in its scan)",
+    "L7: a banned spot drops the missile back as this item"
+  ],
+  "scenarios": [
+    {
+      "name": "anti_ballistic_missile: a charged launcher does not fire it",
+      "for": [
+        "anti_ballistic_missile",
+        "rocket_launcher"
+      ],
+      "level": 2,
+      "covers": [
+        "L2: the hand-held launcher does not fire specials (meta 101..104 are not in its scan)"
+      ],
+      "steps": [
+        {
+          "give": "rustbm:rocket_launcher[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "give": "rustbm:anti_ballistic_missile",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:rocket_launcher"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_missile",
+            "==0"
+          ],
+          "radius": 120
+        },
+        {
+          "expect_item": [
+            "rustbm:anti_ballistic_missile",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

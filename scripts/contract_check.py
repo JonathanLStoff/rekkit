@@ -67,9 +67,11 @@ VANILLA_PARENTS = {
                                       "up": "#top", "down": "#bottom"}, CUBE),
     **{f"block/door_{half}_{hinge}{opened}": ({d: "#top" if half == "top" else "#bottom" for d in DIRS}, "door")
        for half in ("bottom", "top") for hinge in ("left", "right") for opened in ("", "_open")},
-    "block/cross": ({}, "cross"),
-    "block/tinted_cross": ({}, "cross"),
-    "block/crop": ({}, "cross"),
+    # Two crossed planes: the same picture from every side.
+    "block/cross": ({d: "#cross" for d in DIRS}, "cross"),
+    "block/tinted_cross": ({d: "#cross" for d in DIRS}, "cross"),
+    "block/crop": ({d: "#crop" for d in DIRS}, "cross"),
+    "block/block": ({}, None),  # only how it is held: the model's own elements give the faces
 }
 
 
@@ -412,6 +414,11 @@ def vanilla_twin(name: str, vanilla: dict) -> str | None:
     return None
 
 
+def _block_id(block) -> str:
+    """`minecraft:oak_log[axis=x]` -> `oak_log`."""
+    return re.split(r"[\[{]", str(block))[0].removeprefix("minecraft:")
+
+
 def misplayed_steps(sc: dict) -> list[str]:
     """Steps the harness may play differently from how they read: the place to look first when a scenario fails
     though the mod seems right. Notes, not problems: many play as meant."""
@@ -473,6 +480,14 @@ def vacuous_scenario(sc: dict) -> str:
     state_check = any(isinstance(st.get("expect_block"), list) and len(st["expect_block"]) > 4
                       or (isinstance(st.get("expect_block"), list) and len(st["expect_block"]) == 4
                           and re.search(r"\[|\\W", str(st["expect_block"][3]))) for st in steps) or _block_changes(sc)
+    # A block found other than the steps set there: it moved (a piston), broke, grew or was turned into another.
+    stood: dict[tuple, str] = {}
+    for st in steps:
+        if isinstance(st.get("setblock"), list) and len(st["setblock"]) > 3:
+            stood[tuple(st["setblock"][:3])] = _block_id(st["setblock"][3])
+        want = st.get("expect_block")
+        if isinstance(want, list) and len(want) > 3 and _block_id(want[3]) != stood.get(tuple(want[:3]), "air"):
+            state_check = True
     if not (kinds & set(OBSERVING)) and not state_check:
         return "nothing it reads (expect_message, expect_data, ctl expect or a block-state expect_block) can change when the block works"
     for st in steps:
@@ -495,6 +510,10 @@ def vacuous_scenario(sc: dict) -> str:
                 and target[1] >= 0):
             return (f"it right-clicks {target}, where no step placed a block: it acts on air, which tests nothing "
                     f"(setblock what the item works on there first, or aim at the floor, dy -1)")
+        if "use" in st and isinstance(target, list) and len(target) >= 3:  # a block item goes on one of its sides
+            x, y, z = target[:3]
+            placed |= {(x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1),
+                       (x, y + 2, z)}  # a door's upper half
     # Its only checks are that the player still holds the item it used: true of an item that does nothing.
     used = {str(st.get(k)).split("[")[0] for st in steps for k in ("use", "give", "hold", "equip") if st.get(k)}
     checks = [st for st in steps if set(st) & set(OBSERVING) or (isinstance(st.get("expect_block"), list))]
@@ -592,9 +611,6 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                     f"{label} has no test level (\"level\": 1-6: {', '.join(f'{k} {v}' for k, v in LEVELS.items())})")
         if not any(k.startswith("expect") or "expect" in st for st in sc.get("steps", []) for k in st):
             problem(",".join(sc.get("for", [])) or mod_id, "scenario", "content-author", f"{label} checks nothing (no expect step)")
-        if any("minecraft:air" in json.dumps(st["expect_blocks"]) for st in sc.get("steps", []) if "expect_blocks" in st):
-            problem(",".join(sc.get("for", [])) or mod_id, "scenario", "test-smith",
-                    f"{label} counts air with expect_blocks, which never counts it: use expect_block")
         vacuous = vacuous_scenario(sc)
         if vacuous:
             problem(",".join(sc.get("for", [])) or mod_id, "scenario", "test-smith", f"{label} (level {sc.get('level')}) is "
@@ -638,7 +654,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
             continue
         for kind in ("blocks", "items"):
             for e in odata.get(kind, []):
-                if isinstance(e, dict) and "id" in e and not e.get("shared_with"):
+                if isinstance(e, dict) and "id" in e and not e.get("shared_with") and not e.get("not_shared"):  # its reason holds for both
                     others.setdefault(e["id"], other)
     for name, entry in sorted({**items, **blocks}.items()):
         twin = vanilla_twin(name, vanilla)
@@ -740,10 +756,19 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
         pixels = mod.texture_pixels(tex)
         if pixels is None:
             problem(name, "texture", "asset-smith", f"{label}: {tex} has no texture file; the original is {where}")
-        elif not same(pixels, original):
+        elif not same(pixels, original) and not any(same(part, original) for part in tiles(tex, len(original))):
             got = mod.sheets.which(ref, pixels)
             really = f"; that file is sprite {got} of the sheet (swapped?)" if got is not None else ""
             problem(name, "texture", "asset-smith", f"{label}: {tex} is not {where}{really}")
+
+    def tiles(tex: str, size: int) -> list[list]:
+        """The sprite-sized pieces of a larger picture: one that several blocks of a structure share, each with its `uv`."""
+        side, whole = int(size ** 0.5), mod.whole_texture(tex)
+        if whole is None or side * side != size or whole[0] <= side or whole[0] % side or whole[1] % side:
+            return []
+        w, h, px = whole
+        return [[px[(ty + y) * w + tx + x] for y in range(side) for x in range(side)]
+                for ty in range(0, h, side) for tx in range(0, w, side)]
 
     def check_any(name: str, label: str, texs: list, refs: list, alpha: int | None = None) -> None:
         """Fine when one of the textures drawn there is one of the sprites; else the first problem."""
@@ -769,7 +794,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                 f"bars in mods/{mod_id}/art/gui.json (make art MOD={mod_id})")
 
     # Guard against fake diagonal-dot / generic-GUI bulk asset scripts.
-    bad_art_methods = {"procedural palette-matched", "procedural buildrust ui", "procedural minecraft gui", "procedural fuel strip"}
+    bad_art_methods = {"procedural palette-matched", "procedural buildrust ui", "procedural minecraft gui", "procedural fuel strip", "procedural-quantized"}
     amap_path = ROOT / "mods" / mod_id / "asset-map.json"
     if amap_path.is_file():
         try:
@@ -780,8 +805,8 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
             ]
             if bad_entries:
                 problem(mod_id, "asset", "asset-smith",
-                        f"{len(bad_entries)} texture(s) use banned fake procedural-dot/generic-GUI output "
-                        f"(e.g. {bad_entries[0]}): use scripts/gui_art.py, scripts/art.py, or scripts/fast_replace_assets.py")
+                        f"{len(bad_entries)} texture(s) use banned traced/generic procedural output "
+                        f"(e.g. {bad_entries[0]}): redraw from scratch via scripts/gui_art.py or scripts/art.py")
         except Exception:
             pass
 

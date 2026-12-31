@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item energy_bazooka
+# blood_rust: item energy_bazooka
 
 ## Description
 

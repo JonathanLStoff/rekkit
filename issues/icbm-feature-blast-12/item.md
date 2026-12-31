@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_contagion
+# rustbm: feature blast_contagion
 
 ## Description
 

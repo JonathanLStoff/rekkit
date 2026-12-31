@@ -1,0 +1,1438 @@
+{
+  "id": "defuser",
+  "name": "defuser",
+  "java": "assets/decompiled/RustBM_Explosion_v1.0.6.168: rustbm.zhapin.dianqi.ItJieJa",
+  "sprite": "rustbm/textures/items.png#5",
+  "max_stack": 1,
+  "durability": 100,
+  "use": "left-click an explosive or a cart to defuse it (2000 J)",
+  "scenarios": [
+    {
+      "name": "defuser: with no charge a left-click refuses",
+      "level": 4,
+      "covers": [
+        "refuses with 'Defuser out of electricity!' under 2000 J"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "rustbm:defuser",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:defuser"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attack": "minecraft:pig",
+          "radius": 4
+        },
+        {
+          "expect_message": "Defuser out of electricity!"
+        }
+      ]
+    },
+    {
+      "name": "defuser: with no charge a left-click refuses",
+      "level": 3,
+      "covers": [
+        "out of power prints \"Defuser out of electricity!\""
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "rustbm:defuser",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:defuser"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attack": "minecraft:pig",
+          "radius": 4
+        },
+        {
+          "expect_message": "Defuser out of electricity!"
+        }
+      ]
+    },
+    {
+      "name": "defuser: a left-click on a lit explosive drops its item, removes it and spends 2000 J",
+      "level": 2,
+      "covers": [
+        "left-click on an explosive entity drops its item and removes it, costs 2000 J",
+        "left-click on an entity costs 2000.0 J when above 2000.0 J"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "rustbm:shrapnel_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            -27,
+            27
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:flint_and_steel"
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "give": "rustbm:defuser[custom_data={joules:80000}]",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:defuser"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j0"
+        },
+        {
+          "look": [
+            -27,
+            27
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j1"
+        },
+        {
+          "expect_value": "$j0 - $j1 == 2000"
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:shrapnel_explosives\"}}",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "defuser: its joules are kept in the item",
+      "level": 5,
+      "covers": [
+        "energy in the item NBT (IC2 electric item)"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "give": "rustbm:defuser[custom_data={joules:80000}]",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:defuser"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j"
+        },
+        {
+          "expect_value": "$j == 80000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "defuser"
+      ],
+      "name": "defuser: crafted from its recipe",
+      "level": 4,
+      "covers": [
+        "crafted as rcp-defuser"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with inrustrialcraft_2:insulated_copper_cable"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with buildrust:wrench"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with inrustrialcraft_2:advanced_circuit"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:defuser",
+            "==1"
+          ]
+        }
+      ],
+      "with": [
+        "buildrust",
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "defuser: the item exists and can be given",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "give": "rustbm:defuser",
+          "count": 1
+        },
+        {
+          "expect_item": [
+            "rustbm:defuser",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "defuser: a left-click on a primed TNT drops TNT, removes it and spends 2000 J",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "rustbm:defuser[custom_data={joules:80000}]",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:defuser"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j0"
+        },
+        {
+          "summon": "minecraft:tnt",
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "nbt": "{fuse:200}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            29
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 6
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j1"
+        },
+        {
+          "expect_value": "$j0 - $j1 == 2000"
+        }
+      ]
+    },
+    {
+      "name": "defuser: a left-click on a primed rustbm minecart cuts its fuse and it does not explode",
+      "level": 2,
+      "covers": [
+        "left-click on a cart primes off and cuts its fuse"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "minecraft:rail"
+          ]
+        },
+        {
+          "give": "rustbm:condensed_minecart",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:condensed_minecart"
+        },
+        {
+          "use": "rustbm:condensed_minecart",
+          "on": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "rustbm:defuser[custom_data={joules:80000}]",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:defuser"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j0"
+        },
+        {
+          "look": [
+            0,
+            39
+          ]
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j1"
+        },
+        {
+          "expect_value": "$j0 - $j1 == 2000"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "defuser: lit, primed TNT and cart are each defused in one run",
+      "level": 2,
+      "covers": [
+        "lit explosive: drops its explosive item and is removed; primed TNT: drops TNT and is removed; minecart: setPrimed(false) and setFuse(-1)"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "rustbm:shrapnel_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            -27,
+            27
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:flint_and_steel"
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "give": "rustbm:defuser[custom_data={joules:80000}]",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:defuser"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j0"
+        },
+        {
+          "look": [
+            -27,
+            27
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j1"
+        },
+        {
+          "expect_value": "$j0 - $j1 == 2000"
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:shrapnel_explosives\"}}",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "rustbm:defuser[custom_data={joules:80000}]",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:defuser"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j0"
+        },
+        {
+          "summon": "minecraft:tnt",
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "nbt": "{fuse:200}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            29
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 6
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j1"
+        },
+        {
+          "expect_value": "$j0 - $j1 == 2000"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~6 ~ ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "minecraft:rail"
+          ]
+        },
+        {
+          "give": "rustbm:condensed_minecart",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:condensed_minecart"
+        },
+        {
+          "use": "rustbm:condensed_minecart",
+          "on": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "rustbm:defuser[custom_data={joules:80000}]",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:defuser"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j0"
+        },
+        {
+          "look": [
+            0,
+            39
+          ]
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j1"
+        },
+        {
+          "expect_value": "$j0 - $j1 == 2000"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "defuser: a left-click on a flying missile spends 2000 J and the missile still flies",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~4 ~3 ~3 ~5 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:rocket_launcher[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "give": "rustbm:shrapnel_missile",
+          "count": 1
+        },
+        {
+          "give": "rustbm:defuser[custom_data={joules:80000}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "select",
+            "rustbm:defuser"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j0"
+        },
+        {
+          "ctl": [
+            "select",
+            "rustbm:rocket_launcher"
+          ]
+        },
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 1"
+        },
+        {
+          "ctl": [
+            "use-item"
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "rustbm:defuser"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tp @s ~ ~ ~ 0 25"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 1
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_missile",
+            "==1"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "kill @e[type=minecraft:item_display,tag=icbm_missile]"
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j1"
+        },
+        {
+          "expect_value": "$j0 - $j1 == 2000"
+        }
+      ]
+    },
+    {
+      "name": "defuser: a flying missile survives the defuser click and is stopped only by a region ban on missiles",
+      "level": 4,
+      "covers": [
+        "missiles are stopped only by region protection, never by the defuser"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~4 ~3 ~3 ~5 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:rocket_launcher[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "give": "rustbm:shrapnel_missile",
+          "count": 1
+        },
+        {
+          "give": "rustbm:defuser[custom_data={joules:80000}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "select",
+            "rustbm:defuser"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j0"
+        },
+        {
+          "ctl": [
+            "select",
+            "rustbm:rocket_launcher"
+          ]
+        },
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 1"
+        },
+        {
+          "ctl": [
+            "use-item"
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "rustbm:defuser"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tp @s ~ ~ ~ 0 25"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 1
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_missile",
+            "==1"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "rustbm ban -30000000 -64 -30000000 30000000 319 30000000 missile"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_missile",
+            "==0"
+          ],
+          "radius": 400
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:shrapnel_missile\"}}",
+            "==1"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "rustbm unban -30000000 -64 -30000000 30000000 319 30000000 missile"
+        },
+        {
+          "command": "kill @e[type=minecraft:item_display,tag=icbm_missile]"
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j1"
+        },
+        {
+          "expect_value": "$j0 - $j1 == 2000"
+        }
+      ]
+    },
+    {
+      "name": "defuser: a right-click on a flying missile spends nothing, only a left-click does",
+      "level": 2,
+      "covers": [
+        "a missile clicked with it is charged but not defused (no branch for EDaoDan)"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~4 ~3 ~3 ~5 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:rocket_launcher[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "give": "rustbm:shrapnel_missile",
+          "count": 1
+        },
+        {
+          "give": "rustbm:defuser[custom_data={joules:80000}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "select",
+            "rustbm:defuser"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j0"
+        },
+        {
+          "ctl": [
+            "select",
+            "rustbm:rocket_launcher"
+          ]
+        },
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 1"
+        },
+        {
+          "ctl": [
+            "use-item"
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "rustbm:defuser"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tp @s ~ ~ ~ 0 25"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 1
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_missile",
+            "==1"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "kill @e[type=minecraft:item_display,tag=icbm_missile]"
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:custom_data\".joules"
+          },
+          "save": "j1"
+        },
+        {
+          "expect_value": "$j0 - $j1 == 0"
+        }
+      ]
+    }
+  ]
+}

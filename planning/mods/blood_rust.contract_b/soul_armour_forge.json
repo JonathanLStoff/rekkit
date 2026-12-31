@@ -1,0 +1,865 @@
+{
+  "id": "soul_armour_forge",
+  "name": "Soul Armour Forge",
+  "java": "ArmourForge (registry armourForge)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "textures/blocks/SoulForge.png"
+  },
+  "gui": null,
+  "energy": null,
+  "tile_entity": null,
+  "hardness": 2,
+  "resistance": 3.0,
+  "notes": "ArmourForge.java:32-258. Rows north to south, S filled socket, F forge: helmet SSS/SFS; boots \"S S\"/SFS; plate SFS/SSS/SSS; leggings SSS/SFS/\"S S\". Tried in order plate, leggings, helmet, boots. Each component socket becomes air (ArmourForge.java:125), not an empty socket; an ArmourUpgrade goes into the piece inventory, any other item is lost. Piece drops at y+1, lightning at y+5. The lightning bolt is not checked: it lasts only a few ticks..",
+  "scenarios": [
+    {
+      "name": "the helmet layout forges a bound helmet and clears its sockets",
+      "level": 3,
+      "covers": [
+        "right-click with the sockets laid out in a valid paradigm (plate, leggings, helmet or boots) takes the filled sockets' upgrades and drops a bound armour piece with a lightning bolt",
+        "needs a TESocket at every component offset for the armour type, else nothing happens",
+        "a socketed ArmourUpgrade is added to the bound piece; the sockets are cleared and set to air",
+        "drops the bound piece (plate, leggings, helmet or boots by type) one block above the forge, with a lightning bolt 5 above"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "blood_rust:soul_armour_forge"
+          ]
+        },
+        {
+          "give": "blood_rust:sigil_of_haste",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:sigil_of_haste"
+        },
+        {
+          "use": "blood_rust:sigil_of_haste",
+          "on": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "blood_rust:soul_armour_forge"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "data get entity @e[type=item,limit=1] Item",
+          "expect": "bound_helmet"
+        },
+        {
+          "command": "data get entity @e[type=item,limit=1] Item",
+          "expect": "sigil_of_haste"
+        }
+      ],
+      "area": [
+        6,
+        8
+      ]
+    },
+    {
+      "name": "the forge reads and empties the sockets around it",
+      "level": 4,
+      "covers": [
+        "reads sockets (TESocket) on the paradigm's positions; empties them"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "blood_rust:soul_armour_forge"
+          ]
+        },
+        {
+          "give": "blood_rust:sigil_of_haste",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:sigil_of_haste"
+        },
+        {
+          "use": "blood_rust:sigil_of_haste",
+          "on": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "blood_rust:soul_armour_forge"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "data get entity @e[type=item,limit=1] Item",
+          "expect": "bound_helmet"
+        },
+        {
+          "command": "data get entity @e[type=item,limit=1] Item",
+          "expect": "sigil_of_haste"
+        }
+      ],
+      "area": [
+        6,
+        8
+      ]
+    },
+    {
+      "name": "the boots layout forges a bound boots and clears its sockets",
+      "level": 3,
+      "covers": [
+        "right-click with the sockets laid out in a valid paradigm (plate, leggings, helmet or boots) takes the filled sockets' upgrades and drops a bound armour piece with a lightning bolt",
+        "drops the bound piece (plate, leggings, helmet or boots by type) one block above the forge, with a lightning bolt 5 above"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "blood_rust:soul_armour_forge"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "blood_rust:soul_armour_forge"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "data get entity @e[type=item,limit=1] Item",
+          "expect": "bound_boots"
+        }
+      ],
+      "area": [
+        6,
+        8
+      ]
+    },
+    {
+      "name": "the plate layout forges a bound plate and clears its sockets",
+      "level": 3,
+      "covers": [
+        "right-click with the sockets laid out in a valid paradigm (plate, leggings, helmet or boots) takes the filled sockets' upgrades and drops a bound armour piece with a lightning bolt",
+        "drops the bound piece (plate, leggings, helmet or boots by type) one block above the forge, with a lightning bolt 5 above"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            3,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "blood_rust:soul_armour_forge"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "blood_rust:soul_armour_forge"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "data get entity @e[type=item,limit=1] Item",
+          "expect": "bound_plate"
+        }
+      ],
+      "area": [
+        6,
+        8
+      ]
+    },
+    {
+      "name": "the leggings layout forges a bound leggings and clears its sockets",
+      "level": 3,
+      "covers": [
+        "right-click with the sockets laid out in a valid paradigm (plate, leggings, helmet or boots) takes the filled sockets' upgrades and drops a bound armour piece with a lightning bolt",
+        "drops the bound piece (plate, leggings, helmet or boots by type) one block above the forge, with a lightning bolt 5 above"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "blood_rust:soul_armour_forge"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "blood_rust:soul_armour_forge"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "data get entity @e[type=item,limit=1] Item",
+          "expect": "bound_leggings"
+        }
+      ],
+      "area": [
+        6,
+        8
+      ]
+    },
+    {
+      "name": "a layout missing one socket forges nothing",
+      "level": 3,
+      "covers": [
+        "needs a TESocket at every component offset for the armour type, else nothing happens"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "blood_rust:soul_armour_forge"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            1,
+            "blood_rust:filled_socket"
+          ]
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    "L3: right-click with the sockets laid out in a valid paradigm (plate, leggings, helmet or boots) takes the filled sockets' upgrades and drops a bound armour piece with a lightning bolt",
+    "L4: reads sockets (TESocket) on the paradigm's positions; empties them",
+    "L3: needs a TESocket at every component offset for the armour type, else nothing happens",
+    "L3: a socketed ArmourUpgrade is added to the bound piece; the sockets are cleared and set to air",
+    "L3: drops the bound piece (plate, leggings, helmet or boots by type) one block above the forge, with a lightning bolt 5 above"
+  ]
+}

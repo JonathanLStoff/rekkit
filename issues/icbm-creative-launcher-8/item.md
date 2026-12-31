@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative launcher_support_frame_t2
+# rustbm: creative launcher_support_frame_t2
 
 ## Description
 

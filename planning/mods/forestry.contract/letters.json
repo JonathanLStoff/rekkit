@@ -1,0 +1,193 @@
+{
+  "type": "item",
+  "id": "letters",
+  "java": "ItemLetter (ItemWithGui); meta = size << 4 | state",
+  "sprite": [
+    "forestry/textures/items/mail/letter.0.fresh.png",
+    "forestry/textures/items/mail/letter.0.stamped.png",
+    "forestry/textures/items/mail/letter.0.opened.png",
+    "forestry/textures/items/mail/letter.0.emptied.png",
+    "forestry/textures/items/mail/letter.1.fresh.png",
+    "forestry/textures/items/mail/letter.1.stamped.png",
+    "forestry/textures/items/mail/letter.1.opened.png",
+    "forestry/textures/items/mail/letter.1.emptied.png",
+    "forestry/textures/items/mail/letter.2.fresh.png",
+    "forestry/textures/items/mail/letter.2.stamped.png",
+    "forestry/textures/items/mail/letter.2.opened.png",
+    "forestry/textures/items/mail/letter.2.emptied.png"
+  ],
+  "max_stack": 64,
+  "durability": null,
+  "use": "right-click with a single letter: the letter screen",
+  "scenarios": [
+    {
+      "for": [
+        "letters"
+      ],
+      "name": "one letter opens its screen (2)",
+      "level": 2,
+      "covers": [
+        "right-click with a stack of one opens the letter screen; a larger stack gives chat for.chat.mail.wrongstacksize"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forestry:letters"
+        },
+        {
+          "give": "minecraft:dirt",
+          "count": 1
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-321"
+        }
+      ]
+    },
+    {
+      "for": [
+        "letters"
+      ],
+      "name": "two letters are not one (2)",
+      "level": 2,
+      "covers": [
+        "right-click with a stack of one opens the letter screen; a larger stack gives chat for.chat.mail.wrongstacksize"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "give": "forestry:letters",
+          "count": 2
+        },
+        {
+          "hold": "forestry:letters"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "(?i)one letter at a time|wrongstacksize"
+        }
+      ]
+    },
+    {
+      "for": [
+        "letters"
+      ],
+      "name": "a letter keeps what is in it (5)",
+      "level": 5,
+      "covers": [
+        "the letter is its NBT (PRC, SDR, CRC, RC<i>, TXT, 22 slots); meta holds FRESH 0, STAMPED 1, OPENED 2, EMPTIED 3 and EMPTY 0, SMALL 1, BIG 2"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forestry:letters"
+        },
+        {
+          "give": "minecraft:dirt",
+          "count": 5
+        },
+        {
+          "give": "forestry:stamps_1n",
+          "count": 1
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 318
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:dirt",
+            "==5"
+          ]
+        },
+        {
+          "expect_slot": [
+            318,
+            "forestry:stamps_1n",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

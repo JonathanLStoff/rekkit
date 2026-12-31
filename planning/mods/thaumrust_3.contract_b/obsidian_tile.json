@@ -1,0 +1,152 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "thaumcraft/resources/ss_world.png#41"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "obsidian_tile: mined with a pickaxe drops exactly one of itself",
+      "for": [
+        "obsidian_tile"
+      ],
+      "level": 3,
+      "covers": [
+        "drops itself"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:obsidian_tile"
+          ]
+        },
+        {
+          "give": "minecraft:diamond_pickaxe[enchantments={\"minecraft:efficiency\":5}]",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:diamond_pickaxe[enchantments={\"minecraft:efficiency\":5}]"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:obsidian_tile",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "obsidian_tile: TNT between it and stone destroys only the stone",
+      "for": [
+        "obsidian_tile"
+      ],
+      "level": 3,
+      "covers": [
+        "withstands a TNT explosion"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:obsidian_tile"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "summon": "minecraft:tnt",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "nbt": "{fuse:1}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:obsidian_tile"
+          ]
+        }
+      ]
+    }
+  ],
+  "id": "obsidian_tile",
+  "name": "Obsidian Tile",
+  "java": "BlockCosmeticSolid meta 1"
+}

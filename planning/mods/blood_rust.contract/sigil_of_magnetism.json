@@ -1,0 +1,408 @@
+{
+  "id": "sigil_of_magnetism",
+  "name": "Sigil of Magnetism",
+  "java": "SigilOfMagnetism (SigilOfMagnetism.java:70-89, IHolding, isActive toggle, tickDelay 300)",
+  "sprite": [
+    "textures/items/SigilOfMagnetism_deactivated.png",
+    "textures/items/SigilOfMagnetism_activated.png"
+  ],
+  "max_stack": 1,
+  "durability": null,
+  "use": "Right-click toggles isActive; turning it on syphons getEnergyUsed (sigilMagnetismCost, default 50 per outline) once and sets the damage to 1. While active it pulls items every 300 ticks.",
+  "attributes": [
+    "L2: sprites SigilOfMagnetism_deactivated, SigilOfMagnetism_activated",
+    "L2: right-click toggles active and syphons LP once",
+    "L3: active toggle, pulls items (tickDelay 300)",
+    "L3: getEnergyForTenSeconds 25 (tooltip figure); draws 50 per 300 ticks (sigilMagnetismCost)"
+  ],
+  "notes": "UNTESTED [getEnergyForTenSeconds 25]: the charge figure feeds the energy bar and the tooltip; no step reads it. The pull runs every tick while active (SigilOfMagnetism.java:104-132); only the LP syphon waits for tickDelay 300.",
+  "scenarios": [
+    {
+      "name": "right-click on sigil_of_magnetism syphons LP once [sigil_of_magnetism]",
+      "for": [
+        "sigil_of_magnetism"
+      ],
+      "level": 2,
+      "covers": [
+        "right-click toggles active and syphons LP once"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:sigil_of_magnetism"
+        },
+        {
+          "hold": "blood_rust:sigil_of_magnetism"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a >= 50"
+        }
+      ],
+      "notes": "SigilOfMagnetism.java:78 syphons sigilMagnetismCost 50 on activation. A sigil that does nothing keeps the 5000 LP."
+    },
+    {
+      "name": "active magnetism sigil pulls a dropped iron ingot into the inventory",
+      "for": [
+        "sigil_of_magnetism"
+      ],
+      "level": 3,
+      "covers": [
+        "active toggle, pulls items (tickDelay 300)"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            5,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0.5,
+            6,
+            1.5
+          ]
+        },
+        {
+          "give": "blood_rust:sigil_of_magnetism"
+        },
+        {
+          "hold": "blood_rust:sigil_of_magnetism"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0.5,
+            6.5,
+            -2
+          ],
+          "nbt": "{NoGravity:1b,Item:{id:\"minecraft:iron_ingot\",count:1}}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 6
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_ingot",
+            ">=1"
+          ]
+        }
+      ],
+      "notes": "SigilOfMagnetism.java:104-132 collects EntityItems within 5 blocks each tick while active and calls onCollideWithPlayer, so the ingot 3 blocks away reaches the inventory. Without the sigil the ingot stays on the ground and expect_item fails.",
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "magnetism sigil is given and held",
+      "for": [
+        "sigil_of_magnetism"
+      ],
+      "level": 2,
+      "covers": [
+        "sprites SigilOfMagnetism_deactivated, SigilOfMagnetism_activated"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:sigil_of_magnetism",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:sigil_of_magnetism"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ],
+      "notes": "A held sigil differs from the empty hand; the sprite pair is a pixel compare by contract-check."
+    },
+    {
+      "name": "magnetism sigil draws 50 LP per 300 ticks while active [sigil_of_magnetism]",
+      "for": [
+        "sigil_of_magnetism"
+      ],
+      "level": 3,
+      "covers": [
+        "getEnergyForTenSeconds 25 (tooltip figure); draws 50 per 300 ticks (sigilMagnetismCost)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:sigil_of_magnetism"
+        },
+        {
+          "hold": "blood_rust:sigil_of_magnetism"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 300
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a >= 45"
+        },
+        {
+          "expect_value": "$b - $a < 56"
+        }
+      ],
+      "notes": "Java tickDelay 300 (SigilOfMagnetism.func_77663_a) charges getEnergyUsed(), 50 (Toggle::Magnetism). getEnergyForTenSeconds 25 is the tooltip figure."
+    },
+    {
+      "name": "magnetism sigil draws 50 LP per 300 ticks while active [sigil_of_magnetism]",
+      "for": [
+        "sigil_of_magnetism"
+      ],
+      "level": 3,
+      "covers": [
+        "getEnergyForTenSeconds 25 (tooltip figure); draws 50 per 300 ticks (sigilMagnetismCost)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:sigil_of_magnetism"
+        },
+        {
+          "hold": "blood_rust:sigil_of_magnetism"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 300
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a >= 45"
+        },
+        {
+          "expect_value": "$b - $a < 56"
+        }
+      ],
+      "notes": "Java tickDelay 300 (SigilOfMagnetism.func_77663_a); the charge is getEnergyUsed() = 50 (Toggle::Magnetism). getEnergyForTenSeconds 25 is the tooltip figure."
+    },
+    {
+      "name": "active magnetism sigil leaves an item on pickup delay where it lies [sigil_of_magnetism]",
+      "for": [
+        "sigil_of_magnetism"
+      ],
+      "level": 3,
+      "covers": [
+        "active toggle, pulls items (tickDelay 300)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "blood_rust:sigil_of_magnetism"
+        },
+        {
+          "hold": "blood_rust:sigil_of_magnetism"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoGravity:1b,PickupDelay:600s,Item:{id:\"minecraft:gold_ingot\",count:1}}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:item,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z0"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:item,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z1"
+        },
+        {
+          "expect_value": "abs($z1 - $z0) < 0.5"
+        },
+        {
+          "expect_item": [
+            "minecraft:gold_ingot",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -6,12 +6,12 @@ status: open
 priority: normal
 epic: thermal-expansion
 labels:
-- mod:thermal_expansion
+- mod:thermal_rustpansion
 - step:1
 - story
 ---
 
-# thermal_expansion: 1 Spec
+# thermal_rustpansion: 1 Spec
 
 ## Description
 

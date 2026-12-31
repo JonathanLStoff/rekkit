@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block camouflage
+# rustbm: assets for block camouflage
 
 ## Description
 

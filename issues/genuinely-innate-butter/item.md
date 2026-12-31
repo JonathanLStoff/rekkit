@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item alchemic_router
+# blood_rust: item alchemic_router
 
 ## Description
 

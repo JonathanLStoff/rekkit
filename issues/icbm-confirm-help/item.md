@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: confirm help listing order matches the Java register order
+# rustbm: confirm help listing order matches the Java register order
 
 terminal.rs lists help in spec-table order (get, access, users, destroy); the CommandRegistry register calls were not in the brief. The contract scenario for help will catch a mismatch.

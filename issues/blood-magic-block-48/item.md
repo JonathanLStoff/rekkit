@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block default_spell_modifier
+# blood_rust: block default_spell_modifier
 
 ## Description
 

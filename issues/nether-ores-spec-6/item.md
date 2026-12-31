@@ -9,7 +9,7 @@ closed: 2026-12-27
 closed_by: conductor
 ---
 
-# rusty_nether_ores spec: Saltpeter row lacks thermal_expansion:niter_dust
+# rusty_nether_ores spec: Saltpeter row lacks thermal_rustpansion:niter_dust
 
 The ticket says the port falls back to niter_dust; the spec table 'Drop items from other mods' lists only railcraft:saltpeter. Also the Java takes the first ore dictionary entry registered (Ores.java:196-201), so railcraft-first is a port decision to record.
 

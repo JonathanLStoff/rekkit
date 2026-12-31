@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block spell_table
+# blood_rust: block spell_table
 
 ## Description
 

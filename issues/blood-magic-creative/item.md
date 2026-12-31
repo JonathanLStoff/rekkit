@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative blood_altar
+# blood_rust: creative blood_altar
 
 ## Description
 

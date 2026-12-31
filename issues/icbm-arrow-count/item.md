@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: arrow count on living bodies (setArrowCountInEntity) has no Act
+# rustbm: arrow count on living bodies (setArrowCountInEntity) has no Act
 
 ESuiPian j_ bumps the living entity arrow count on a hit (cosmetic arrows in the model). No Act carries it; left out.

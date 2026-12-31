@@ -55,7 +55,9 @@ CATEGORY_MAP = {
     "technology": "technology",
     "transportation": "transportation",
     "utility": "utility",
-    "world generation": "world-generation",
+    "world generation": "worldgen",
+    "world-generation": "worldgen",
+    "worldgen": "worldgen",
 }
 
 
@@ -83,7 +85,7 @@ def normalize_tags(raw: list[str]) -> list[str]:
         slug = re.sub(r"[^a-z0-9_-]+", "-", t.strip().lower()).strip("-")
         if slug and slug not in out:
             out.append(slug)
-    for extra in ("port", "horizon", "rekkit"):
+    for extra in ("horizon",):
         if extra not in out and len(out) < 10:
             out.append(extra)
     return out[:10]
@@ -184,7 +186,7 @@ def render_new_entry(
     summary_clean = re.sub(r"\s+", " ", summary).strip()[:160]
     desc_clean = description.strip()
     if len(desc_clean) < 50:
-        desc_clean = f"{desc_clean}\n\nPorted to Horizon 26.4.1 as part of the Rekkit project ({source_url})."
+        desc_clean = f"{desc_clean}\n\nNative mod for Horizon 26.4.1 ({source_url})."
     lines = [
         f"id = {toml_str(mod_id)}",
         'kind = "native-mod"',
@@ -331,7 +333,36 @@ def main() -> int:
     pubkey = read_minisign_pubkey(ROOT / "minisign.pub") if signature else None
 
     owner, owner_id = resolve_owner(args.owner, args.owner_id, env)
-    source_url = f"https://github.com/{args.repo}"
+    stamp_early = {}
+    if (ROOT / "mods" / mod_id / "rekkit-release.json").is_file():
+        try:
+            stamp_early = json.loads((ROOT / "mods" / mod_id / "rekkit-release.json").read_text(encoding="utf-8"))
+        except ValueError:
+            stamp_early = {}
+    source_url = str(stamp_early.get("standalone_repo") or f"https://github.com/{owner}/{mod_id}")
+
+    # Merge contributors from rekkit-release.json + meta.authors so every contributor is credited on Horizon
+    merged_authors: list[str] = []
+    seen_auth: set[str] = set()
+    contrib_labels: list[str] = []
+    for c in stamp_early.get("contributors") or []:
+        if isinstance(c, dict) and c.get("name"):
+            label = f"{c['name']} (@{c['login']})" if c.get("login") else str(c["name"])
+            if label.lower() not in seen_auth:
+                seen_auth.add(label.lower())
+                merged_authors.append(label)
+                contrib_labels.append(label)
+    for a in (meta.get("authors") or []):
+        s = str(a).strip()
+        if not s or s.lower() == "rekkit contributors":
+            continue
+        if s.lower() not in seen_auth and not any(s.lower() in x.lower() for x in merged_authors):
+            seen_auth.add(s.lower())
+            merged_authors.append(s)
+    if "rekkit contributors" not in seen_auth:
+        merged_authors.append("Rekkit Contributors")
+    meta["authors"] = merged_authors
+    contributors_line = f"- **Contributors:** {', '.join(contrib_labels or merged_authors)}\n"
     download_url = f"https://github.com/{args.repo}/releases/download/{args.release_tag}/{art.name}"
     published = datetime.date.today().isoformat()
 
@@ -416,21 +447,48 @@ def main() -> int:
         "No file I/O, no network access, no subprocesses, and no `unsafe` code.",
     )
 
-    proof_path = mod_dir / "build-proof.txt"
+    meta_proof = ROOT / "planning" / "mod-meta" / mod_id / "build-proof.txt"
+    proof_path = meta_proof if meta_proof.is_file() else (mod_dir / "build-proof.txt")
     proof_section = ""
     if proof_path.is_file():
         proof_txt = proof_path.read_text(encoding="utf-8").strip()
         if proof_txt:
             proof_section = f"\n## Build proof\n\n{proof_txt}\n"
 
-    rewrite_line = (
-        f"**Clean-room rewrite (not a direct asset/code port):** `{meta.get('name', mod_id)}` is an independent Rust "
-        f"implementation inspired by classic {orig_label}. It contains newly written Rust code and newly created "
-        f"original assets only — zero source code, textures, models, sounds, icons, or language text copied from the "
-        f"original Java mod or from Minecraft/Mojang.\n\n"
-        if orig_label
-        else ""
-    )
+    OPEN_SOURCE_UPSTREAMS = {
+        "buildrust": ("BuildCraft 3.2.0", "SpaceToad and BuildCraft contributors", "MMPL-1.0.1", "https://github.com/BuildCraft/BuildCraft/tree/3.2.0", "https://github.com/BuildCraft/BuildCraft/blob/3.2.0/buildcraft_resources/LICENSE.txt"),
+        "extra_rustpipes": ("Additional Pipes", "Zeldo, DaStormBringer, tcooc, and Additional Pipes contributors", "MMPL-1.0.1", "https://github.com/tcooc/AdditionalPipesBC", "https://github.com/tcooc/AdditionalPipesBC"),
+        "blood_rust": ("Blood Magic", "WayofTime and Blood Magic contributors", "CC-BY-4.0", "https://github.com/WayofTime/BloodMagic", "https://github.com/WayofTime/BloodMagic/blob/1.7.10/LICENSE"),
+        "forustry": ("Forestry", "SirSengir, mezz, and Forestry contributors", "LGPL-3.0-or-later", "https://github.com/ForestryMC/ForestryMC", "https://github.com/ForestryMC/ForestryMC/blob/mc-1.7.10/LICENSE"),
+        "rustbm": ("ICBM-Classic", "Calclavia, DarkGuardsman, and Built Broken Modding", "MIT", "https://github.com/BuiltBrokenModding/ICBM-Classic", "https://github.com/BuiltBrokenModding/ICBM-Classic/blob/development/LICENSE"),
+        "compact_solrust": ("CompactSolars", "cpw and CompactSolars contributors", "GPL-3.0-only", "https://github.com/cpw/compactsolars", "https://github.com/cpw/compactsolars/blob/master/LICENSE"),
+        "compact_rustlars": ("CompactSolars", "cpw and CompactSolars contributors", "GPL-3.0-only", "https://github.com/cpw/compactsolars", "https://github.com/cpw/compactsolars/blob/master/LICENSE"),
+        "rust_chests": ("IronChests", "cpw and IronChests contributors", "GPL-3.0-only", "https://github.com/cpw/ironchest", "https://github.com/cpw/ironchest/blob/master/LICENSE"),
+        "computerrust": ("CC: Tweaked / ComputerCraft", "Dan200, SquidDev, and CC: Tweaked contributors", "CCPL", "https://github.com/cc-tweaked/CC-Tweaked", "https://github.com/cc-tweaked/CC-Tweaked/blob/mc-1.20.x/LICENSE"),
+    }
+    upstream = OPEN_SOURCE_UPSTREAMS.get(mod_id)
+    license_id = str(upstream[2] if upstream else (meta.get("license") or "MIT"))
+    if upstream:
+        u_name, u_auth, u_lic, u_url, u_lic_url = upstream
+        rewrite_line = (
+            f"**License & upstream attribution ({u_lic}):** `{meta.get('name', mod_id)}` is a Rust port of "
+            f"[{u_name}]({u_url}) ({u_auth}), distributed under [{u_lic}]({u_lic_url}) with full `LICENSE` included "
+            f"in both the repository and the `.hmod` package. All textures/assets are newly created with zero Minecraft/Mojang assets.\n\n"
+        )
+        art_check_line = (
+            f"- [x] Upstream {u_name} licence (`{u_lic}`) permits ports/derivatives; full `LICENSE` and upstream attribution are included, and all assets are original (zero Mojang textures).\n"
+        )
+    else:
+        rewrite_line = (
+            f"**Clean-room rewrite:** `{meta.get('name', mod_id)}` is an independent Rust "
+            f"implementation written from gameplay behavior with newly created original assets only — "
+            f"zero source code, textures, models, sounds, icons, or language text copied from any closed-source mod or from Minecraft/Mojang.\n\n"
+            if orig_label
+            else ""
+        )
+        art_check_line = (
+            "- [x] Original Rust implementation with newly created assets (zero copied code, textures, models, sounds, icons, or language text).\n"
+        )
 
     pr_body = (
         f"{'Updates' if is_update else 'Adds'} `{mod_id}` `{version}` (`kind = \"native-mod\"`) for Minecraft `{game}`.\n\n"
@@ -442,9 +500,10 @@ def main() -> int:
         + f"- **Size:** `{len(art_bytes)}` bytes\n"
         + f"- **Pinned SDK:** `native-1/{horizon_pin}/{mixins_pin}`\n"
         + f"- **Screenshots:** `{len(shot_files)}` file(s) (`{', '.join(p.name for p in shot_files) or 'none'}`)\n"
+        + contributors_line
         + f"- **Source:** {source_url}\n\n"
-        + "- [x] I made it, or I am allowed to publish it, under the licence the entry names (`MIT`).\n"
-        + "- [x] Clean-room rewrite with original code and newly created assets (zero copied code, textures, models, sounds, icons, or language text from the original Java mod).\n"
+        + f"- [x] I made it, or I am allowed to publish it, under the licence the entry names (`{license_id}`).\n"
+        + art_check_line
         + "- [x] It has no code, assets or data from Minecraft, Mojang or Microsoft, and nothing that harms players.\n"
         + "- [x] I read and accept the [mod policy](https://github.com/horizon-rust/horizon-mods/blob/main/MOD-POLICY.md): I am this project's author/publisher and responsible for it; the Horizon project is not.\n"
         + "- [x] The `source` link has the code this file was built from.\n"

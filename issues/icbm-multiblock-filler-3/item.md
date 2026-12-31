@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: multiblock filler pick and structure cases
+# rustbm: multiblock filler pick and structure cases
 
 Filler L2 needs a middle-click pick step, L5 needs a built main block to save, L7 needs the radar and launcher contracts from other tickets.

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item bucket_of_life
+# blood_rust: item bucket_of_life
 
 ## Description
 

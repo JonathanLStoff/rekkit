@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: fix contraption.rs tick_block signature so clippy can run on icbm hooks
+# rustbm: fix contraption.rs tick_block signature so clippy can run on rustbm hooks
 
 glue/contraption.rs:56 implements tick_block with ServerHost where the trait expects LevelWriteHost, so cargo clippy -D warnings fails for the whole crate; radar.rs lints are unchecked until fixed.

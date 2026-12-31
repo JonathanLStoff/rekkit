@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative paradigm_plate
+# blood_rust: creative paradigm_plate
 
 ## Description
 

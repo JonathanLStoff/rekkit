@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block spikes
+# rustbm: block spikes
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative sigil_of_the_whirlwind
+# blood_rust: creative sigil_of_the_whirlwind
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block flammable_spikes
+# rustbm: assets for block flammable_spikes
 
 ## Description
 

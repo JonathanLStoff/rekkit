@@ -15,7 +15,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# icbm: Contracts of contraption, writer b
+# rustbm: Contracts of contraption, writer b
 
 Write planning/mods/icbm.contract_b/<id>.json for each id covered, through the generator planning/mods/icbm.contract_b/gen_contraption.py. Spec: planning/mods/icbm.parts/{registry,contraption,base}.md and .features.json (each attribute there gets a scenario). Brief: target/fleet/prompts/icbm-contracts.md. Ids: multiblock_filler, glass_pressure_plate, glass_button, spikes, poison_spikes, flammable_spikes, signal_disrupter, proximity_detector, camouflage, sulfur, poison_powder, antidote, sulfur_ore.
 

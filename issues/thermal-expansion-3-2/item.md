@@ -6,13 +6,13 @@ status: open
 priority: normal
 epic: thermal-expansion
 labels:
-- mod:thermal_expansion
+- mod:thermal_rustpansion
 - step:3
 - story
 blocked_by: ['@thermal-expansion-2-2']
 ---
 
-# thermal_expansion: 3 Code
+# thermal_rustpansion: 3 Code
 
 ## Description
 

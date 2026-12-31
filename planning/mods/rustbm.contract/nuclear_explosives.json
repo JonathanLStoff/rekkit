@@ -1,0 +1,1874 @@
+{
+  "id": "nuclear_explosives",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "bottom": "rustbm/textures/blocks.png#80",
+    "top": "rustbm/textures/blocks.png#81",
+    "side": "rustbm/textures/blocks.png#82"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "nuclear_explosives: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+      "for": [
+        "nuclear_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nuclear_explosives: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+      "for": [
+        "nuclear_explosives"
+      ],
+      "level": 2,
+      "covers": [
+        "item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:nuclear_explosives",
+          "count": 2
+        },
+        {
+          "tp": [
+            1,
+            1,
+            5
+          ]
+        },
+        {
+          "use": "rustbm:nuclear_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+south"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "use": "rustbm:nuclear_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+east"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nuclear_explosives: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+      "for": [
+        "nuclear_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:nuclear_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "nuclear_explosives: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+      "for": [
+        "nuclear_explosives"
+      ],
+      "level": 4,
+      "covers": [
+        "interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nuclear_explosives: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+      "for": [
+        "nuclear_explosives"
+      ],
+      "level": 5,
+      "covers": [
+        "persistence: explosive id saved as tile entity explosiveID; facing kept as metadata"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:nuclear_explosives",
+          "count": 1
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "use": "rustbm:nuclear_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nuclear_explosives: automation and sides: no inventory or energy; redstone input primes it on any face",
+      "for": [
+        "nuclear_explosives"
+      ],
+      "level": 6,
+      "covers": [
+        "automation and sides: no inventory or energy; redstone input primes it on any face"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:nuclear_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "nuclear_explosives: automation and sides: no inventory or energy; redstone input primes it on any face",
+      "for": [
+        "nuclear_explosives"
+      ],
+      "level": 6,
+      "covers": [
+        "automation and sides: no inventory or energy; redstone input primes it on any face"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:nuclear_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "nuclear_explosives: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead; a disabled kind (config) does not spawn",
+      "for": [
+        "nuclear_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead; a disabled kind (config) does not spawn"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:nuclear_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:nuclear_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} nuclear_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:nuclear_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:nuclear_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} nuclear_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:nuclear_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:nuclear_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nuclear_explosives: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+      "for": [
+        "nuclear_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:nuclear_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:nuclear_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} nuclear_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:nuclear_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:nuclear_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} nuclear_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:nuclear_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:nuclear_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nuclear_explosives: placed from nuclear_explosives (BZhaDan ctor, base texture 16)",
+      "for": [
+        "nuclear_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placed from nuclear_explosives (BZhaDan ctor, base texture 16)"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nuclear_explosives: a lit explosive of kind nuclear runs the blast (explosion slice)",
+      "for": [
+        "nuclear_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "a lit explosive of kind nuclear runs the blast (explosion slice)"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 430
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:nuclear_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "for": [
+        "nuclear_explosives"
+      ],
+      "name": "nuclear_explosives: payload of nuclear_missile (grenade and minecart only for the first kinds)",
+      "level": 4,
+      "covers": [
+        "payload of nuclear_missile (grenade and minecart only for the first kinds)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustbm:missile_module"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with rustbm:nuclear_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:nuclear_missile",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nuclear_explosives: placed from nuclear_explosives (BZhaDan ctor, base texture 16)",
+      "for": [
+        "nuclear_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placed from nuclear_explosives (BZhaDan ctor, base texture 16)"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nuclear_explosives: a lit explosive of kind nuclear runs the blast (explosion slice)",
+      "for": [
+        "nuclear_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "a lit explosive of kind nuclear runs the blast (explosion slice)"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 430
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:nuclear_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "for": [
+        "nuclear_explosives"
+      ],
+      "name": "nuclear_explosives: payload of nuclear_missile (grenade and minecart only for the first kinds)",
+      "level": 4,
+      "covers": [
+        "payload of nuclear_missile (grenade and minecart only for the first kinds)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustbm:missile_module"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with rustbm:nuclear_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:nuclear_missile",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nuclear_explosives: a fuse of 200 ticks, then glass 18 blocks off and a cow 20 off are gone, glass 38 off stays",
+      "for": [
+        "nuclear_explosives"
+      ],
+      "level": 3,
+      "covers": [],
+      "area": [
+        44,
+        28
+      ],
+      "steps": [
+        {
+          "setblock": [
+            20,
+            1,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            20,
+            1,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            20,
+            2,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            20,
+            2,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            21,
+            1,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            21,
+            1,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            21,
+            2,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            21,
+            2,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            40,
+            1,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            40,
+            1,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            40,
+            2,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            40,
+            2,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            41,
+            1,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            41,
+            1,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            41,
+            2,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            41,
+            2,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            22,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            2,
+            1,
+            22
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"nuc_near\"]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            20,
+            1,
+            2,
+            21,
+            2,
+            3,
+            "minecraft:glass",
+            "==8"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "rustbm:nuclear_explosives"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==1"
+          ],
+          "radius": 60
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_blocks": [
+            20,
+            1,
+            2,
+            21,
+            2,
+            3,
+            "minecraft:glass",
+            "<=1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:cow,tag=nuc_near",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_blocks": [
+            40,
+            1,
+            2,
+            41,
+            2,
+            3,
+            "minecraft:glass",
+            "==8"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nuclear_explosives: set off by a condensed blast it keeps at least half of its own 200 tick fuse",
+      "for": [
+        "nuclear_explosives"
+      ],
+      "level": 3,
+      "covers": [],
+      "area": [
+        10,
+        10
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "rustbm:nuclear_explosives"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            2,
+            "rustbm:condensed_explosives"
+          ]
+        },
+        {
+          "command": "time query gametime",
+          "save": "before"
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            2,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:tnt,limit=1,sort=nearest]",
+            "path": "fuse"
+          },
+          "save": "fuse"
+        },
+        {
+          "command": "time query gametime",
+          "save": "now"
+        },
+        {
+          "command": "kill @e[type=minecraft:tnt,distance=..40]"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_value": "$fuse + $now - $before >= 100"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 40
+        }
+      ]
+    },
+    {
+      "name": "nuclear_explosives: a boxed pig 54 blocks off becomes a zombified piglin, one 58 off stays a pig",
+      "for": [
+        "nuclear_explosives"
+      ],
+      "level": 3,
+      "covers": [],
+      "area": [
+        64,
+        16
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombified_piglin]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~3 ~2 minecraft:obsidian hollow"
+          ],
+          "at": [
+            55,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~3 ~2 minecraft:obsidian hollow"
+          ],
+          "at": [
+            59,
+            0,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            56,
+            1,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"in_reach\"]}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            60,
+            1,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"out_of_reach\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig,tag=in_reach",
+            "==1"
+          ],
+          "radius": 100
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig,tag=out_of_reach",
+            "==1"
+          ],
+          "radius": 100
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "rustbm:nuclear_explosives"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 420
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig,tag=in_reach",
+            "==0"
+          ],
+          "radius": 100
+        },
+        {
+          "expect_entity": [
+            "minecraft:zombified_piglin",
+            "==1"
+          ],
+          "radius": 100
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig,tag=out_of_reach",
+            "==1"
+          ],
+          "radius": 100
+        },
+        {
+          "command": "kill @e[type=minecraft:zombified_piglin]"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    }
+  ]
+}

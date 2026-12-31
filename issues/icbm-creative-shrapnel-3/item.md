@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative shrapnel_minecart
+# rustbm: creative shrapnel_minecart
 
 ## Description
 

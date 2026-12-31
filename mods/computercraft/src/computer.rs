@@ -147,6 +147,10 @@ pub trait World {
         method: &str,
         args: Vec<Data>,
     ) -> Answer;
+    /// Read-only files the blocks around lend a computer that starts: path (`rom/...`) and contents.
+    fn mounts(&mut self) -> Vec<(String, Vec<u8>)> {
+        Vec::new()
+    }
     /// A function of the `turtle` API (computers have none).
     fn turtle(&mut self, computer: &mut Computer, name: &str, args: Vec<Data>) -> Answer;
 }
@@ -447,7 +451,7 @@ impl Computer {
         match self.starts {
             Some(0) => {
                 self.starts = None;
-                self.start();
+                self.start(world.mounts());
             }
             Some(n) => self.starts = Some(n - 1),
             None => {}
@@ -485,7 +489,8 @@ impl Computer {
         (self.time + 6000).rem_euclid(24_000) as f64 / 1000.0
     }
 
-    fn start(&mut self) {
+    /// `lent`: files that join the ROM until the next start. The ROM's own win over them.
+    fn start(&mut self, lent: Vec<(String, Vec<u8>)>) {
         self.boots = self.boots.wrapping_add(1);
         self.term.reset();
         self.input_changed = false;
@@ -493,9 +498,16 @@ impl Computer {
         if let Some(folder) = &self.folder {
             files.mount("", "hdd", Source::Folder(folder.clone(), self.limit));
         } else {
-            files.mount("", "hdd", Source::Fixed(&[]));
+            files.mount("", "hdd", Source::Fixed(Vec::new()));
         }
-        files.mount("rom", "rom", Source::Fixed(rom::FILES));
+        let own = rom::FILES
+            .iter()
+            .map(|(path, data)| ((*path).into(), (*data).into()));
+        let lent = lent.into_iter().filter_map(|(path, data)| {
+            let path = files::clean(&path);
+            Some((path.strip_prefix("rom/")?.to_string().into(), data.into()))
+        });
+        files.mount("rom", "rom", Source::Fixed(own.chain(lent).collect()));
         let mut vm = Vm::new(MAX_BYTES);
         let mut apis: Vec<(&str, Vec<(&str, u32)>)> = Vec::new();
         for (i, (api, name)) in FUNCTIONS.iter().enumerate() {

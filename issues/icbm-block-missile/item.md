@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block missile_coordinator
+# rustbm: block missile_coordinator
 
 ## Description
 

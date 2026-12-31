@@ -30,7 +30,7 @@ ALIASES = {
     "xenos_reliquary": ["xreliquary"], "applied_energistics": ["appeng"], "balkons_weaponmod": ["weaponmod"],
     "dimensional_anchors": ["dimanchor", "dimensionalanchor"], "iron_chests": ["ironchest"],
     "compact_solars": ["compactsolar"], "mffs": ["mffs", "modularforcefield"], "steves_carts_2": ["stevescarts"],
-    "thaumcraft_3": ["thaumcraft"], "extrabiomes_xl": ["extrabiomes"], "charge_pads": ["chargepad"],
+    "thaumrust_3": ["thaumcraft"], "extrabiomes_xl": ["extrabiomes"], "charge_pads": ["chargepad"],
     "rusty_nether_ores": ["netherores"], "oxidized_shards": ["soulshards"], "misc_peripherals": ["miscperipherals"],
     "icbm": ["^icbm", "ueicbm"], "rustbm": ["^icbm", "ueicbm"],
     "atomic_science": ["atomicscience", "atomic"], "atomic_rust": ["atomicscience", "atomic"],

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative poison_powder
+# rustbm: creative poison_powder
 
 ## Description
 

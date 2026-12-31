@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item armour_inhibitor
+# blood_rust: item armour_inhibitor
 
 ## Description
 

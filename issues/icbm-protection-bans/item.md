@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: protection bans for missiles
+# rustbm: protection bans for missiles
 
 Air::banned returns false; the protection glue must answer Scene::banned for block cells.

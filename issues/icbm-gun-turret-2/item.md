@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: gun turret scans too far up and down
+# rustbm: gun turret scans too far up and down
 
 hooks/src/glue/sentry/turret.rs scan() uses the full range on y; the spec's getTargetingBox is y - 5 to y + 5.

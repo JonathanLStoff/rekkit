@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm registry tickets: add radioactive_block to a ticket's covers
+# rustbm registry tickets: add radioactive_block to a ticket's covers
 
 make fleet-tickets CHECK=1 fails: no ticket covers block radioactive_block

@@ -1,0 +1,295 @@
+{
+  "sprite": "thaumcraft/resources/ss_world.png#178",
+  "max_stack": 64,
+  "durability": null,
+  "use": "eat it when hungry: 10 ticks, 2 food, saturation modifier 0.3 (1.2 points); not when full",
+  "scenarios": [
+    {
+      "name": "pork_nugget B: held for 20 ticks it is eaten and gives 2 food and 1.2 saturation",
+      "level": 2,
+      "covers": [
+        "feeds 2 and is eaten in 10 ticks"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:saturation 1 19"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "effect give @s minecraft:hunger 5 231"
+        },
+        {
+          "wait": 110
+        },
+        {
+          "give": "thaumrust_3:pork_nugget",
+          "count": 1
+        },
+        {
+          "hold": "thaumrust_3:pork_nugget"
+        },
+        {
+          "state": "food",
+          "save": "f0"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s foodSaturationLevel"
+          ],
+          "save": {
+            "name": "s0",
+            "regex": "data: (\\d+(?:\\.\\d+)?)f"
+          }
+        },
+        {
+          "expect_value": "$f0 >= 5"
+        },
+        {
+          "expect_value": "$f0 <= 14"
+        },
+        {
+          "use_item": 1.0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "food",
+          "save": "f1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s foodSaturationLevel"
+          ],
+          "save": {
+            "name": "s1",
+            "regex": "data: (\\d+(?:\\.\\d+)?)f"
+          }
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:pork_nugget",
+            "==0"
+          ]
+        },
+        {
+          "expect_value": "$f1 - $f0 == 2"
+        },
+        {
+          "expect_value": "abs($s1 - $s0 - 1.2) < 0.05"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:saturation 1 19"
+        },
+        {
+          "wait": 25
+        }
+      ]
+    },
+    {
+      "name": "pork_nugget B: let go after 4 ticks it is not eaten",
+      "level": 2,
+      "covers": [
+        "feeds 2 and is eaten in 10 ticks"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:saturation 1 19"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "effect give @s minecraft:hunger 5 231"
+        },
+        {
+          "wait": 110
+        },
+        {
+          "give": "thaumrust_3:pork_nugget",
+          "count": 1
+        },
+        {
+          "hold": "thaumrust_3:pork_nugget"
+        },
+        {
+          "state": "food",
+          "save": "f0"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "food",
+          "save": "f1"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:pork_nugget",
+            "==1"
+          ]
+        },
+        {
+          "expect_value": "$f1 == $f0"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:saturation 1 19"
+        },
+        {
+          "wait": 25
+        }
+      ]
+    },
+    {
+      "name": "pork_nugget B: a full player cannot eat it",
+      "level": 2,
+      "covers": [
+        "feeds 2 and is eaten in 10 ticks"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:saturation 1 19"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "give": "thaumrust_3:pork_nugget",
+          "count": 1
+        },
+        {
+          "hold": "thaumrust_3:pork_nugget"
+        },
+        {
+          "state": "food",
+          "save": "f0"
+        },
+        {
+          "expect_value": "$f0 == 20"
+        },
+        {
+          "use_item": 1.0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:pork_nugget",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pork_nugget B: a wolf eats it",
+      "level": 4,
+      "covers": [],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "summon": "minecraft:wolf",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tc_pork_nugget\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "thaumrust_3:pork_nugget",
+          "count": 2
+        },
+        {
+          "hold": "thaumrust_3:pork_nugget"
+        },
+        {
+          "interact_entity": "minecraft:wolf"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:pork_nugget",
+            "==1"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_pork_nugget,limit=1]",
+            "path": "InLove"
+          },
+          "save": "love"
+        },
+        {
+          "expect_value": "$love > 0"
+        },
+        {
+          "command": "kill @e[tag=tc_pork_nugget]"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "eat it in 10 ticks when hungry: 2 food, 0.3 saturation modifier (1.2 saturation); wolves eat it"
+    }
+  },
+  "id": "pork_nugget",
+  "name": "Pork Nugget",
+  "java": "ItemNuggetEdible (food 2, saturation 0.3, wolf food; c_ gives 10 ticks), icon Config:627"
+}

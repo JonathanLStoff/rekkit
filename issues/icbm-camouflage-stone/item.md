@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: camouflage stone copy does not keep the stack in survival
+# rustbm: camouflage stone copy does not keep the stack in survival
 
 icn3: expect_item stone==1 got 0

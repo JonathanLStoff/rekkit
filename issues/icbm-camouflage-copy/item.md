@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-contracts-contraption', '@icbm-contracts-contraption-2', '@icbm-content-proximity']
 ---
 
-# icbm: Camouflage: copy, texture, colour, collision and EMP
+# rustbm: Camouflage: copy, texture, colour, collision and EMP
 
 Pure Rust in src/camouflage.rs: the copy rule (full cube, render type 0 or 31), the per-side texture (flag, copied block, own texture), the grass colour average and the kept quirk (x passed as z), the collision flag (getCollisionBoundingBoxFromPool null when off; the outline always shows), the EMP reset, and the saved state. Glue in hooks/src/glue/camouflage.rs: the block and tile hooks and the render id, leaving the renderer to its own slice. Done: contract-check is clean for camouflage; its level 1 to 7 scenarios pass.
 

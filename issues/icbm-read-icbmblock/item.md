@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: read ICBMBlock, BlockMachine, TIC2Runnable and GuiBase
+# rustbm: read RustBMBlock, BlockMachine, TIC2Runnable and GuiBase
 
 Detector energy voltage, GUI sizes and the machine block base are still unread (these are the mod's own classes, not vanilla).
 

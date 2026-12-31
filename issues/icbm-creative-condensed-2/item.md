@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative condensed_grenade
+# rustbm: creative condensed_grenade
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item fragmentation_minecart
+# rustbm: item fragmentation_minecart
 
 ## Description
 

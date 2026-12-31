@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: data/icbm/horizon/menu/emp_tower.json menu slots out of range
+# rustbm: data/icbm/horizon/menu/emp_tower.json menu slots out of range
 
-scripts/pack_mod.py --check-only --mod icbm fails: a menu type is menu/<name>.json with "slots" from 1 to 256. Not my file (content-author owns mods/icbm content); I did not edit it.
+scripts/pack_mod.py --check-only --mod rustbm fails: a menu type is menu/<name>.json with "slots" from 1 to 256. Not my file (content-author owns mods/icbm content); I did not edit it.

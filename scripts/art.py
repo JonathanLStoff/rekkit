@@ -19,6 +19,9 @@ content/assets/<id>/:  art/textures/block/lamp.svg -> content/assets/<id>/textur
 Every PNG is then snapped to the mod's palette (every colour in its original textures: the asset-map
 entries whose origin is not generated), with alpha made fully opaque or fully clear unless the
 originals use partial alpha, so new art matches the old (16 px, no anti-aliasing, same colours).
+A mod whose asset-map.json says "art_palette": "own" keeps the colours its sources give: snapping to the originals
+is for art drawn beside them, and as they are replaced fewer and fewer colours are left (Blood Magic got 5).
+Its "art_sizes" gives folders of another size: {"textures/gui/aspects": 32}.
 Size: asset-map.json "resolution" (default 16), but 18 for effect icons (textures/mob_effect/), as
 vanilla's are. Each output is recorded in asset-map.json
 "generated" with origin "generated" and its source, for the human's review.
@@ -204,18 +207,20 @@ def main() -> int:
         print(f"No art sources in {art.relative_to(ROOT)}.")
         return 0
     resolution = int(amap.get("resolution", 16))
-    palette, partial = mod_palette(mod_dir, amap)
+    own = amap.get("art_palette") == "own"
+    palette, partial = ([], True) if own else mod_palette(mod_dir, amap)
+    sizes = {**FIXED_SIZE, **amap.get("art_sizes", {})}
     entries = {g["out"]: g for g in amap.get("generated", [])}
     stale = []
     for src in sources:
         rel = src.relative_to(art).with_suffix(".png")
-        size = next((v for k, v in FIXED_SIZE.items() if rel.as_posix().startswith(k + "/")), resolution)
+        size = next((v for k, v in sizes.items() if rel.as_posix().startswith(k + "/")), resolution)
         out = mod_dir / "content" / "assets" / args.mod / rel
         pixels = from_svg(src, size) if src.suffix == ".svg" else from_pixels(src, size)
         pixels = snap(pixels, palette, partial)
         key = out.relative_to(mod_dir).as_posix()
         entry = {"source": src.relative_to(mod_dir).as_posix(), "out": key, "origin": "generated", "size": size,
-                 "palette": f"{len(palette)} colours from the originals" if palette else "none yet (no original textures)"}
+                 "palette": "its own" if own else f"{len(palette)} colours from the originals" if palette else "none yet (no original textures)"}
         if args.check:
             if not out.is_file() or read_png(out)[2] != pixels or entries.get(key) != entry:
                 stale.append(key)

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item mundane_lengthening_catalyst
+# blood_rust: assets for item mundane_lengthening_catalyst
 
 ## Description
 

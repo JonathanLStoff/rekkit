@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_sphere_island
+# blood_rust: feature ritual_sphere_island
 
 ## Description
 

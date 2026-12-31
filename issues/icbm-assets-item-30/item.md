@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item rocket_launcher
+# rustbm: assets for item rocket_launcher
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature meteor_paradigm
+# blood_rust: feature meteor_paradigm
 
 ## Description
 

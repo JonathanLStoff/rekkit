@@ -1,8 +1,8 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: task
-status: open
+status: done
 priority: normal
 epic: blood-magic-2
 labels:
@@ -12,9 +12,11 @@ labels:
 - step:2
 - ticket
 - needs-split
+closed: 2026-12-29
+closed_by: conductor
 ---
 
-# blood_magic: Contracts of demons, writer a
+# blood_rust: Contracts of demons, writer a
 
 Write planning/mods/blood_magic.contract/<id>.json for each id covered, through the generator mods/blood_magic/gen_contracts_demons.py: shape, facing, face sprites, GUI slots, sprite, stack size, durability, from the Java and the spec, and one scenario per attribute of the id at its level (planning/mods/blood_magic.features.json). Screens get photo or expect_photo. Quirks of the original stay and are named in the contract (planning/classic-bug-policy.md). Never read the other writer's folder. Save after every 6 ids. Done: contract-check reports nothing about these ids that a contract file can answer. Ids: arcane_pedestal, arcane_plinth, demon_portal, demon_chest, demon_crystal, fallen_angel, lower_guardian, bile_demon, winged_fire_demon, small_earth_golem, ice_demon, boulder_fist, shade, minor_demon_grunt, air_elemental, water_elemental, earth_elemental, fire_elemental, shade_elemental, holy_elemental, minor_demon_grunt_fire, minor_demon_grunt_wind, minor_demon_grunt_ice, minor_demon_grunt_earth, minor_demon_grunt_guardian, minor_demon_grunt_guardian_wind, minor_demon_grunt_guardian_fire, minor_demon_grunt_guardian_ice, minor_demon_grunt_guardian_earth, energy_blast_projectile, fire_projectile, ice_projectile, explosion_projectile, holy_projectile, wind_gust_projectile, lightning_bolt_projectile, water_projectile, mud_projectile, teleport_projectile, energy_bazooka_main, energy_bazooka_secondary, blood_light_projectile, meteor.
 
@@ -34,3 +36,15 @@ TESTS: 43 contracts added (generator, all 43 ids in one run, not batched every 6
 ### 2026-12-28T21:50:16Z · @conductor
 
 Two agents could not finish this ticket (or one finished nothing): split it into smaller tickets (a spec-writer in split mode), then close this one.
+
+### 2026-12-30T00:27:51Z · @test-smith
+
+[test-smith] done: All 43 demons-group contracts were checked against the Java; no 'not read' text is left and every listed attribute has a scenario. contract-check: 0 problems; check-mods: OK. No new or changed scenario has been played in the game.
+Files: planning/mods/blood_magic.contract/arcane_pedestal.json, planning/mods/blood_magic.contract/arcane_plinth.json, planning/mods/blood_magic.contract/demon_portal.json, planning/mods/blood_magic.contract/demon_chest.json, planning/mods/blood_magic.contract/demon_crystal.json, planning/mods/blood_magic.contract/fallen_angel.json, planning/mods/blood_magic.contract/lower_guardian.json, planning/mods/blood_magic.contract/bile_demon.json, planning/mods/blood_magic.contract/winged_fire_demon.json, planning/mods/blood_magic.contract/small_earth_golem.json, planning/mods/blood_magic.contract/ice_demon.json, planning/mods/blood_magic.contract/boulder_fist.json, planning/mods/blood_magic.contract/shade.json, planning/mods/blood_magic.contract/minor_demon_grunt.json, planning/mods/blood_magic.contract/air_elemental.json, planning/mods/blood_magic.contract/water_elemental.json, planning/mods/blood_magic.contract/earth_elemental.json, planning/mods/blood_magic.contract/fire_elemental.json, planning/mods/blood_magic.contract/shade_elemental.json, planning/mods/blood_magic.contract/holy_elemental.json, planning/mods/blood_magic.contract/minor_demon_grunt_fire.json, planning/mods/blood_magic.contract/minor_demon_grunt_wind.json, planning/mods/blood_magic.contract/minor_demon_grunt_ice.json, planning/mods/blood_magic.contract/minor_demon_grunt_earth.json, planning/mods/blood_magic.contract/minor_demon_grunt_guardian.json, planning/mods/blood_magic.contract/minor_demon_grunt_guardian_wind.json, planning/mods/blood_magic.contract/minor_demon_grunt_guardian_fire.json, planning/mods/blood_magic.contract/minor_demon_grunt_guardian_ice.json, planning/mods/blood_magic.contract/minor_demon_grunt_guardian_earth.json, planning/mods/blood_magic.contract/energy_blast_projectile.json, planning/mods/blood_magic.contract/fire_projectile.json, planning/mods/blood_magic.contract/ice_projectile.json, planning/mods/blood_magic.contract/explosion_projectile.json, planning/mods/blood_magic.contract/holy_projectile.json, planning/mods/blood_magic.contract/wind_gust_projectile.json, planning/mods/blood_magic.contract/lightning_bolt_projectile.json, planning/mods/blood_magic.contract/water_projectile.json, planning/mods/blood_magic.contract/mud_projectile.json, planning/mods/blood_magic.contract/teleport_projectile.json, planning/mods/blood_magic.contract/energy_bazooka_main.json, planning/mods/blood_magic.contract/energy_bazooka_secondary.json, planning/mods/blood_magic.contract/blood_light_projectile.json, planning/mods/blood_magic.contract/meteor.json
+UNPROVEN FACTS: these stand in the text of a covered attribute, but its scenario does not show them. Mobs: damage numbers, attack intervals and ranges, knock-up, leap, follow/wander, fire immunity, elemental flight and Reciprocation, effect durations, grunts' shot damage and side effects. Blocks: sneaking click on pedestal/plinth; portal break removing its hoard (no reliable way to set up a hoard). Crystal: placing on water, owner taming. Projectiles: fire-immune bonus and blinding variant of mud/water, random teleport of a hit mob, blood light's fire on a living hit, lightning's strike-on branch (unused by the simple spell), bazooka main explosion versus shards (cannot be separated), meteor paradigms other than diamond. LIKELY TO NEED TUNING ON FIRST PLAY: ice grunt shots (occasional ranged AI, 300 ticks), wind and guardian timing samples, iron golem effect checks, wall-shot aim, meteor block counts, taming by interact_entity. Guardian wind's lift could come from the shot alone; earth and holy elemental pig scenarios only check that the pig is gone. The demon crystal's Java tag is demonName; scenarios use the port's own key demon_id. mods/blood_magic/gen_contracts_demons.py was not updated: running it may overwrite these edits. The scripts in the scratch folder are one-shot.
+
+## Resolution
+
+### 2026-12-30T00:27:51Z · @conductor
+
+All 43 demons-group contracts were checked against the Java; no 'not read' text is left and every listed attribute has a scenario. contract-check: 0 problems; check-mods: OK. No new or changed scenari

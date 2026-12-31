@@ -16,7 +16,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# blood_magic: Altar LP tank, buffers, syphon, sacrificial calls
+# blood_rust: Altar LP tank, buffers, syphon, sacrificial calls
 
 src/altar/tank.rs: main tank capacity 10000 x capacityMultiplier (int, clamped); input and output buffers 1000 x capacityMultiplier each. fill accepts only LP up to the input buffer's room. Every max(20 - accelerationUpgrades, 1) ticks: syphonMax = int(20 x dislocationMultiplier); input to main moves min(syphonMax, capacity - main, input); main to output moves min(syphonMax, bufferCap - output, main). Drain takes from the output; an emptied output resets to zero. sacrificialDaggerCall(amount, isSacrifice): mob dagger (true) adds min(room, (1 + sacrificeEff) x amount) to main; self-sacrifice with lockdown > 0 adds min(room, (1 + selfEff) x amount) to the input buffer; otherwise self-sacrifice adds to main. Lockdown: +20 per check for each player within 15 blocks with regeneration 2 or higher (config lockdownAltar), -1 per tick. Done: the numbers match the spec for a test set and the crate builds.
 

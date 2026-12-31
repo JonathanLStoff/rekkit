@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative sigil_of_elemental_affinity
+# blood_rust: creative sigil_of_elemental_affinity
 
 ## Description
 

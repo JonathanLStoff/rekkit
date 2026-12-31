@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item remote_detonator
+# rustbm: assets for item remote_detonator
 
 ## Description
 

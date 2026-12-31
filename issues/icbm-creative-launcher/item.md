@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative launcher_platform_t1
+# rustbm: creative launcher_platform_t1
 
 ## Description
 

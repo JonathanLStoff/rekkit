@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_expulsion
+# blood_rust: feature ritual_expulsion
 
 ## Description
 

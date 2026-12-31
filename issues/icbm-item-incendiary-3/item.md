@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item incendiary_missile
+# rustbm: item incendiary_missile
 
 ## Description
 

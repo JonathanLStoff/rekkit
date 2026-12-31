@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative proximity_detector
+# rustbm: creative proximity_detector
 
 ## Description
 

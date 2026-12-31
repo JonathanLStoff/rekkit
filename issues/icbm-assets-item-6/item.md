@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item anvil_grenade
+# rustbm: assets for item anvil_grenade
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block efficiency_rune
+# blood_rust: block efficiency_rune
 
 ## Description
 

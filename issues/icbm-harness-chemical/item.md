@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness chemical_explosives
+# rustbm: harness chemical_explosives
 
 ## Description
 

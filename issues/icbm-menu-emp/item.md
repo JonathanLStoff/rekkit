@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-5-extract
 ---
 
-# icbm: menu/emp_tower.json slot count fails check-mods (1-256 required)
+# rustbm: menu/emp_tower.json slot count fails check-mods (1-256 required)
 
-make check-mods MOD=icbm fails on data/icbm/horizon/menu/emp_tower.json; the menu directory is outside content-author ownership.
+make check-mods MOD=rustbm fails on data/icbm/horizon/menu/emp_tower.json; the menu directory is outside content-author ownership.

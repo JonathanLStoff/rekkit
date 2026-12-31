@@ -10,7 +10,7 @@ labels:
 - role:test-smith
 ---
 
-# icbm: Contracts of missiles: recipes, stacks and each kind's blast
+# rustbm: Contracts of missiles: recipes, stacks and each kind's blast
 
 ## Description
 

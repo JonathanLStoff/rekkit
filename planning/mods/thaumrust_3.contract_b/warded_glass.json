@@ -1,0 +1,878 @@
+{
+  "id": "warded_glass",
+  "name": "Warded Glass",
+  "java": "BlockCosmeticOpaque meta 2, TileOwned (createNewTileEntity:87-89)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "thaumcraft/resources/ss_world.png#34"
+  },
+  "gui": null,
+  "energy": null,
+  "notes": [
+    "Written for Config.wardedStone on, as the attributes are: hardness -1 (BlockCosmeticOpaque:104-111), resistance 999 (:113-116), no drop (:83-85).",
+    "Owner: only a player who places it becomes it (:91-98). One set by a command has the owner \"\", no player's name, so no wand takes it (ItemWandCasting:150-162).",
+    "Back with its owner on the next world tick unless safeToRemove (:118-127, WorldTicker:76-98); a creative player's break (:129-139) and the owner's wand set that.",
+    "Pistons: hardness -1 and the tile entity both stop them.",
+    "Frame photos: the camera stands 2 to 2.5 blocks north of the face and looks south, so east is on its left. At 16:9 and a field of view of 70 the strip region lies inside the face's left 3 pixels. Plain glass beside it is the control: the strip stays (BlockCosmeticOpaqueRenderer:31-76)."
+  ],
+  "scenarios": [
+    {
+      "name": "warded_glass B: 100 ticks of a netherite pickaxe leave it whole in survival, stone breaks, a creative player removes it for good",
+      "level": 3,
+      "covers": [
+        "a survival player cannot break it"
+      ],
+      "area": [
+        4,
+        3
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "use": "thaumrust_3:warded_glass",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "minecraft:netherite_pickaxe"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..12]"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        }
+      ]
+    },
+    {
+      "name": "warded_glass B: set to air, then to stone, it is back both times, drops nothing, and its owner's wand still takes it",
+      "level": 4,
+      "covers": [
+        "comes back with its owner when something else removes it"
+      ],
+      "steps": [
+        {
+          "use": "thaumrust_3:warded_glass",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:warded_glass",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "warded_glass B: TNT beside it takes the stone and not the glass",
+      "level": 4,
+      "covers": [
+        "comes back with its owner when something else removes it"
+      ],
+      "area": [
+        4,
+        3
+      ],
+      "steps": [
+        {
+          "use": "thaumrust_3:warded_glass",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "summon": "minecraft:tnt",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "nbt": "{fuse:1}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "warded_glass B: its owner's wand gives one back and it stays gone; a stick does nothing, nor the wand on one that is not the player's",
+      "level": 4,
+      "covers": [
+        "only its owner's casting wand takes it back as an item"
+      ],
+      "area": [
+        4,
+        3
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "use": "thaumrust_3:warded_glass",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:warded_glass",
+            "==1"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "warded_glass B: a powered piston moves stone and not the glass",
+      "level": 4,
+      "covers": [
+        "pistons cannot push it"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:piston[facing=east]"
+          ]
+        },
+        {
+          "use": "thaumrust_3:warded_glass",
+          "on": [
+            1,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:piston[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            2,
+            "piston\\[.*extended=true"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "piston\\[.*extended=false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "warded_glass B: after a chunk reload it still comes back and its owner's wand takes it, and still not another's",
+      "level": 5,
+      "covers": [
+        "keeps its owner when its chunk reloads"
+      ],
+      "area": [
+        4,
+        3
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "use": "thaumrust_3:warded_glass",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:warded_glass",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "warded_glass B: the strip on its edge stays beside plain glass and goes beside warded glass; the middle does not change",
+      "level": 4,
+      "covers": [
+        "joins its frame with the warded glass beside it"
+      ],
+      "area": [
+        5,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "CCCC"
+              ],
+              [
+                "CCCC"
+              ],
+              [
+                "CCCC"
+              ]
+            ],
+            "key": {
+              "C": "minecraft:black_concrete"
+            },
+            "at": [
+              0,
+              0,
+              2
+            ]
+          }
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "wg_lone"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "wg_plain",
+            "diff_from": "wg_lone",
+            "region": [
+              0.345,
+              0.42,
+              0.37,
+              0.6
+            ],
+            "max_changed": 20
+          }
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "wg_joined",
+            "diff_from": "wg_plain",
+            "region": [
+              0.345,
+              0.42,
+              0.37,
+              0.6
+            ]
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "wg_joined_mid",
+            "diff_from": "wg_plain",
+            "region": [
+              0.44,
+              0.42,
+              0.6,
+              0.6
+            ],
+            "max_changed": 20
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: contract scenarios for these blocks not run
+# rustbm: contract scenarios for these blocks not run
 
 make contract-check and agent-gate were not run; the brief lists 229 scenarios for the 23 blocks, too large for one ticket: the conductor should split it (placement and wrench, priming causes, persistence).

@@ -7,7 +7,7 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: missile payload attributes (22)
+# rustbm: missile payload attributes (22)
 
 payload lines name missile items owned by the missile slice; they need that slice's contract
 

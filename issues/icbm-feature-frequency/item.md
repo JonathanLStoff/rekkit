@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature frequency_key
+# rustbm: feature frequency_key
 
 ## Description
 

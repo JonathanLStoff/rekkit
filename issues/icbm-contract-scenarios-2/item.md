@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-5-extract
 ---
 
-# icbm: contract scenarios missing for attributes (556 problems)
+# rustbm: contract scenarios missing for attributes (556 problems)
 
-make contract-check MOD=icbm OWNER=content-author reports attributes with no covering scenario; test-smith owns the contracts.
+make contract-check MOD=rustbm OWNER=content-author reports attributes with no covering scenario; test-smith owns the contracts.

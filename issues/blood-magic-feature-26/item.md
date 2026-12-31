@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature spell_cost_formula
+# blood_rust: feature spell_cost_formula
 
 ## Description
 

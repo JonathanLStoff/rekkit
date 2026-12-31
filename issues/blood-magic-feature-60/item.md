@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_stalling
+# blood_rust: feature ritual_stalling
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness demon_chest
+# blood_rust: harness demon_chest
 
 ## Description
 

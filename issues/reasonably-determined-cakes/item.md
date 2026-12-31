@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item potion_flask
+# blood_rust: assets for item potion_flask
 
 ## Description
 

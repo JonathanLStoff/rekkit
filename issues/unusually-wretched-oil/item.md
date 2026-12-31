@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative gusty_core
+# blood_rust: creative gusty_core
 
 ## Description
 

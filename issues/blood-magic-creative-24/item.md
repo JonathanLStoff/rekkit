@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative arcane_plinth
+# blood_rust: creative arcane_plinth
 
 ## Description
 

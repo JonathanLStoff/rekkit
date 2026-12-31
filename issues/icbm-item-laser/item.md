@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item laser_designator
+# rustbm: item laser_designator
 
 ## Description
 

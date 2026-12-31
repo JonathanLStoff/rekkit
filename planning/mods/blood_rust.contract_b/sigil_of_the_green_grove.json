@@ -1,0 +1,127 @@
+{
+  "id": "sigil_of_the_green_grove",
+  "name": "Sigil of the Green Grove",
+  "java": "SigilOfGrowth (reg growthSigil)",
+  "reg": "growthSigil",
+  "sprite": "textures/items/GrowthSigil_deactivated.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "active/passive toggle; every 100 ticks applies bone meal to plants in range; LP sigilGrowthCost",
+  "attributes": [
+    "L2: sprites GrowthSigil_deactivated, GrowthSigil_activated",
+    "L3: applies bone meal to crops every 100 ticks while active",
+    "L3: getEnergyForTenSeconds 50"
+  ],
+  "scenarios": [
+    {
+      "name": "Sigil of the Green Grove: L2: max stack 1",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_rust:sigil_of_the_green_grove",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:sigil_of_the_green_grove",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sigil of the Green Grove: sprite L2: sprites GrowthSigil_deactivated, GrowthSigil_activated",
+      "level": 2,
+      "covers": [
+        "L2: sprites GrowthSigil_deactivated, GrowthSigil_activated"
+      ],
+      "steps": [
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:sigil_of_the_green_grove"
+        },
+        {
+          "hold": "blood_rust:sigil_of_the_green_grove"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "held"
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sigil of the Green Grove: L3: applies bone meal to crops",
+      "level": 3,
+      "covers": [
+        "L3: applies bone meal to crops every 100 ticks while active"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 1000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:wheat[age=0]"
+          ]
+        },
+        {
+          "give": "blood_rust:sigil_of_the_green_grove"
+        },
+        {
+          "hold": "blood_rust:sigil_of_the_green_grove"
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:wheat\\[age=[1-7]\\]"
+          ]
+        }
+      ]
+    }
+  ],
+  "untested": [
+    {
+      "attribute": "L3: getEnergyForTenSeconds 50",
+      "reason": "the passive drain is not measurable"
+    }
+  ],
+  "notes": "Java: SigilOfGrowth applies bone meal on a tickDelay of 100 (per the outline). LP cost is config sigilGrowthCost (not read)."
+}

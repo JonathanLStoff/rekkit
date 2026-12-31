@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative potentia
+# blood_rust: creative potentia
 
 ## Description
 

@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: Virus spread gate uses no region flags (ModFlags shiBaoHu QUAN_BU)
+# rustbm: Virus spread gate uses no region flags (ModFlags shiBaoHu QUAN_BU)
 
 mods/icbm/hooks/src/glue/effects.rs:16-18 sets UNPROTECTED=false, so the spread ignores minecart/missile/grenade/explosive and global ban flags. Needs the flag store the hooks do not keep yet.

@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness filled_socket
+# blood_rust: harness filled_socket
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block self_augmentator
+# blood_rust: assets for block self_augmentator
 
 ## Description
 

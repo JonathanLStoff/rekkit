@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block launcher_control_panel_t3
+# rustbm: block launcher_control_panel_t3
 
 ## Description
 

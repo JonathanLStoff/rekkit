@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: cruise launcher battery slot charges the store (no shared charge helper)
+# rustbm: cruise launcher battery slot charges the store (no shared charge helper)
 
-launchers.md L3: battery in slot 1 charges the store; slot 1 currently takes nothing. Needs a shared battery-charge helper in crates/rekkit_hooks or icbm glue.
+launchers.md L3: battery in slot 1 charges the store; slot 1 currently takes nothing. Needs a shared battery-charge helper in crates/rekkit_hooks or rustbm glue.

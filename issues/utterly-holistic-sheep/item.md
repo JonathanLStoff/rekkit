@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item concentrated_catalyst
+# blood_rust: item concentrated_catalyst
 
 ## Description
 

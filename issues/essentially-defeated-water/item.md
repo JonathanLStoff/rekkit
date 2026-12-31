@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative weak_blood_shard
+# blood_rust: creative weak_blood_shard
 
 ## Description
 

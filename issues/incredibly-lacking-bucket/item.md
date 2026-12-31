@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item quartz_rod
+# blood_rust: assets for item quartz_rod
 
 ## Description
 

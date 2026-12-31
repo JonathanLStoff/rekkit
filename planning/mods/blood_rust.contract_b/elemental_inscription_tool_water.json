@@ -1,0 +1,331 @@
+{
+  "id": "elemental_inscription_tool_water",
+  "name": "Elemental Inscription Tool: Water",
+  "java": "WaterScribeTool (ScribeTool(1))",
+  "sprite": "textures/items/WaterScribeTool.png",
+  "max_stack": 1,
+  "durability": 10,
+  "use": "ink type 1: right-click a Ritual Stone sets its meta to 1 and takes one durability (not creative); right-click air repairs one use",
+  "notes": "RitualStone.java:56-79 (scribe), ScribeTool.java:13-34 (ctor: max damage 10, energyUsed 10 unused on this path; air right-click: checkAndSetItemOwner then damage-1). The outline's '10 LP per scribe' is wrong: the scribe charges durability only. Sprite: contract-check.",
+  "scenarios": [
+    {
+      "name": "scribe sets the stone to ink type 1",
+      "level": 3,
+      "covers": [
+        "L3: ink type water, uses 10 LP per scribe"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "blood_rust:elemental_inscription_tool_water",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:elemental_inscription_tool_water"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_rust:ritual_stone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "blood_rust:elemental_inscription_tool_water",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "blood_rust:ritual_stone\\[meta=1\\]"
+          ]
+        }
+      ],
+      "for": [
+        "blood_rust:ritual_stone",
+        "blood_rust:elemental_inscription_tool_water"
+      ]
+    },
+    {
+      "name": "scribe costs no LP",
+      "level": 3,
+      "covers": [
+        "L3: ink type water, uses 10 LP per scribe"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set {player} 1000"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "give": "blood_rust:elemental_inscription_tool_water",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:elemental_inscription_tool_water"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_rust:ritual_stone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "blood_rust:elemental_inscription_tool_water",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before == $after"
+        }
+      ],
+      "for": [
+        "blood_rust:ritual_stone",
+        "blood_rust:elemental_inscription_tool_water"
+      ]
+    },
+    {
+      "name": "ten scribes wear the tool to durability 10, the eleventh is refused",
+      "level": 2,
+      "covers": [
+        "L2: durability 10"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "blood_rust:elemental_inscription_tool_water",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:elemental_inscription_tool_water"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_rust:ritual_stone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "blood_rust:elemental_inscription_tool_water",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "use": "blood_rust:elemental_inscription_tool_water",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "use": "blood_rust:elemental_inscription_tool_water",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "use": "blood_rust:elemental_inscription_tool_water",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "use": "blood_rust:elemental_inscription_tool_water",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "use": "blood_rust:elemental_inscription_tool_water",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "use": "blood_rust:elemental_inscription_tool_water",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "use": "blood_rust:elemental_inscription_tool_water",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "use": "blood_rust:elemental_inscription_tool_water",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "use": "blood_rust:elemental_inscription_tool_water",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 10"
+        },
+        {
+          "use": "blood_rust:elemental_inscription_tool_water",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 10"
+        }
+      ],
+      "for": [
+        "blood_rust:ritual_stone",
+        "blood_rust:elemental_inscription_tool_water"
+      ]
+    },
+    {
+      "name": "right-click in the air repairs one use",
+      "level": 2,
+      "covers": [
+        "L2: durability 10"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "blood_rust:elemental_inscription_tool_water",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:elemental_inscription_tool_water"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_rust:ritual_stone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "blood_rust:elemental_inscription_tool_water",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 0"
+        }
+      ],
+      "for": [
+        "blood_rust:ritual_stone",
+        "blood_rust:elemental_inscription_tool_water"
+      ]
+    }
+  ],
+  "attributes": [
+    "L2: durability 10",
+    "L3: ink type water, uses 10 LP per scribe"
+  ]
+}

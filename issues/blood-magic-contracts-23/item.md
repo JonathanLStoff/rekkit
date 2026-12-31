@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic contracts: spell_table, conduit and paradigm chain scenarios
+# blood_rust contracts: spell_table, conduit and paradigm chain scenarios
 
 L3 attributes have no scenario; need Blank Spell item id and charge methods read

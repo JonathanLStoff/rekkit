@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: decide getUpgrades loop bug (upgrades never counted)
+# rustbm: decide getUpgrades loop bug (upgrades never counted)
 
 TileEntityTurretPlatform.getUpgrades loops for (i = 12; i < 4; i++), so upgrade modifiers never count; the port keeps it as written, the conductor must choose fix or keep.
 

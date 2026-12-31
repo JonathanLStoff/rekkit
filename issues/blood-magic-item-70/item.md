@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item aether
+# blood_rust: item aether
 
 ## Description
 

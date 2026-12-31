@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative default_output_routing_focus
+# blood_rust: creative default_output_routing_focus
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block antimatter_explosives
+# rustbm: block antimatter_explosives
 
 ## Description
 

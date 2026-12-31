@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item missile_module
+# rustbm: assets for item missile_module
 
 ## Description
 

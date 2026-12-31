@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block demonic_spell_augmentor
+# blood_rust: block demonic_spell_augmentor
 
 ## Description
 

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_green_grove
+# blood_rust: feature ritual_green_grove
 
 ## Description
 

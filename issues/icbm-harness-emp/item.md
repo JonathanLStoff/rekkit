@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness emp_explosives
+# rustbm: harness emp_explosives
 
 ## Description
 

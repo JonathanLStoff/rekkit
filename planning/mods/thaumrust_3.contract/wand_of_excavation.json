@@ -1,0 +1,4273 @@
+{
+  "id": "wand_of_excavation",
+  "name": "Wand of Excavation",
+  "java": "ItemWandExcavation",
+  "sprite": "thaumcraft/resources/ss_core.png#134",
+  "max_stack": 1,
+  "durability": 2000,
+  "use": "hold right-click: digs the block looked at, up to 10 blocks away, with a green beam; stone, grass, dirt and sand quickly, obsidian quickest; 1 wear a block, charged on letting go",
+  "facts": {
+    "a": {
+      "enchantability": 5,
+      "rarity": "rare",
+      "anvil_repair": false,
+      "pull_ticks": 50,
+      "pose": "bow",
+      "range": 10,
+      "speed": {
+        "other": 0.1,
+        "stone_grass_dirt_sand": 1.0,
+        "obsidian": 50
+      },
+      "speed_per_potency": {
+        "other": 0.1,
+        "stone_grass_dirt_sand": 0.25,
+        "obsidian": 5
+      },
+      "needed": "hardness / relative digging speed / 100",
+      "wear_per_block": 1,
+      "charging_interval_ticks": 50,
+      "charging_vis": 1,
+      "charging_wear": 5,
+      "frugal_spared_per_level": 0.2,
+      "beam_color": 65382,
+      "sound": "rumble",
+      "sound_volume": 0.3,
+      "sound_interval_ticks": 24
+    },
+    "b": {
+      "use_text": "hold right-click, 50 ticks a pull: digs the block on the look line within 10 blocks; each tick adds 0.1 + 0.1 x Potency (stone, grass, dirt and sand 1 + 0.25 x Potency, obsidian 50 + 5 x Potency) until (hardness / relative digging speed) / 100"
+    }
+  },
+  "notes": "Unit tests: the rumble sound and its interval, the count kept per player, the wear of a pull that ran its 50 ticks charged at the next pull. By eye: the beam and the crack stages. The first tick on a block only marks it, and a finished pull does not forget the progress (only letting go does), so obsidian (about 52 ticks) goes in the second pull of one hold.",
+  "scenarios": [
+    {
+      "name": "wand_of_excavation: digs a row of dirt out to 10 blocks and no farther",
+      "level": 2,
+      "covers": [
+        "digs the block looked at within 10 blocks while held"
+      ],
+      "java": "ItemWandExcavation#onUsingItemTick:91-157, Utils#getTargetBlock:773-790 (10 blocks from the eye)",
+      "area": [
+        5,
+        14
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~12 minecraft:dirt"
+          ],
+          "at": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            -1,
+            1,
+            0,
+            1,
+            1,
+            12,
+            "minecraft:dirt"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$left <= 31"
+        },
+        {
+          "expect_value": "$left >= 29"
+        },
+        {
+          "expect_blocks": [
+            -1,
+            1,
+            10,
+            1,
+            1,
+            12,
+            "minecraft:dirt",
+            "==9"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_excavation: short pulls on a log start again each time",
+      "level": 2,
+      "covers": [
+        "digs the block looked at within 10 blocks while held"
+      ],
+      "java": "ItemWandExcavation#a:214-217 (letting go forgets the progress); an oak log needs 12 ticks at 0.1",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "oak_log"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "damage\\D+100\\b"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 35
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "damage\\D+101\\b"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_excavation: in 40 ticks digs at least twice as much stone or dirt as wood",
+      "level": 2,
+      "covers": [
+        "digs stone and dirt faster than wood, and obsidian fastest"
+      ],
+      "java": "ItemWandExcavation#onUsingItemTick:117-126 (0.1 a tick; stone, grass, dirt, sand 1.0); needed: dirt 0.075, stone 2.25, log 1.2",
+      "area": [
+        5,
+        14
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~12 minecraft:stone"
+          ],
+          "at": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            -1,
+            1,
+            0,
+            1,
+            1,
+            12,
+            "minecraft:stone"
+          ],
+          "save": "s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~12 minecraft:dirt"
+          ],
+          "at": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            -1,
+            1,
+            0,
+            1,
+            1,
+            12,
+            "minecraft:dirt"
+          ],
+          "save": "d"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~12 minecraft:oak_log"
+          ],
+          "at": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            -1,
+            1,
+            0,
+            1,
+            1,
+            12,
+            "minecraft:oak_log"
+          ],
+          "save": "l"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_value": "$l <= 38"
+        },
+        {
+          "expect_value": "$l >= 35"
+        },
+        {
+          "expect_value": "39 - $s >= (39 - $l) * 2"
+        },
+        {
+          "expect_value": "39 - $d >= (39 - $l) * 2"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_excavation: Potency III digs wood faster",
+      "level": 2,
+      "covers": [
+        "digs stone and dirt faster than wood, and obsidian fastest"
+      ],
+      "java": "ItemWandExcavation#onUsingItemTick:119-120 (0.1 + 0.1 a level)",
+      "area": [
+        5,
+        14
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~12 minecraft:oak_log"
+          ],
+          "at": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            -1,
+            1,
+            0,
+            1,
+            1,
+            12,
+            "minecraft:oak_log"
+          ],
+          "save": "l"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~12 minecraft:oak_log"
+          ],
+          "at": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100,enchantments={\"thaumrust_3:potency\":3}]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            -1,
+            1,
+            0,
+            1,
+            1,
+            12,
+            "minecraft:oak_log"
+          ],
+          "save": "p"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_value": "$l <= 38"
+        },
+        {
+          "expect_value": "39 - $p >= (39 - $l) * 1.6"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_excavation: obsidian goes in one long hold and drops itself, a ten times softer iron block does not",
+      "level": 2,
+      "covers": [
+        "digs stone and dirt faster than wood, and obsidian fastest"
+      ],
+      "java": "ItemWandExcavation#onUsingItemTick:128-130 (obsidian 50 a tick: 2500 in 50 ticks; iron 25 at 0.1: 250 ticks); :148 drops whatever the tool",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "obsidian"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 85
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..8] @s"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "minecraft:obsidian",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "iron_block"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_excavation: stone drops cobblestone",
+      "level": 2,
+      "covers": [
+        "digs the block looked at within 10 blocks while held"
+      ],
+      "java": "ItemWandExcavation#onUsingItemTick:147-149 (dropped as mined, no tool check)",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..8] @s"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_excavation: is not worn while held, then 1 for each block on letting go",
+      "level": 2,
+      "covers": [
+        "wears 1 a block on release"
+      ],
+      "java": "ItemWandExcavation#onUsingItemTick:154 (counted), #a:207-218 (charged)",
+      "area": [
+        5,
+        14
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~12 minecraft:dirt"
+          ],
+          "at": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 18
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "during",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "blocks": [
+            -1,
+            1,
+            0,
+            1,
+            1,
+            12,
+            "minecraft:dirt"
+          ],
+          "save": "mid"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "blocks": [
+            -1,
+            1,
+            0,
+            1,
+            1,
+            12,
+            "minecraft:dirt"
+          ],
+          "save": "left"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$during == 100"
+        },
+        {
+          "expect_value": "$mid < 39"
+        },
+        {
+          "expect_value": "$after - 100 == 39 - $left"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_excavation: with 3 uses left digs 4 blocks and breaks",
+      "level": 2,
+      "covers": [
+        "wears 1 a block on release"
+      ],
+      "java": "ItemWandExcavation#onUsingItemTick:172-174 (stops once more are dug than uses are left), #a:207-211 (charges uses left + 1)",
+      "area": [
+        5,
+        14
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~12 minecraft:dirt"
+          ],
+          "at": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=1997]"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            1,
+            0,
+            1,
+            1,
+            12,
+            "minecraft:dirt",
+            "==35"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wand_of_excavation",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_excavation: Wand Fortune III turns every gravel to flint, a plain wand does not",
+      "level": 2,
+      "covers": [
+        "Wand Fortune raises its drops"
+      ],
+      "java": "ItemWandExcavation#onUsingItemTick:147-148 (getTreasure as fortune; gravel at fortune 3 always gives flint)",
+      "area": [
+        4,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~0 ~1 ~5 minecraft:gravel"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100,enchantments={\"thaumrust_3:wandfortune\":3}]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            5,
+            "minecraft:gravel"
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a <= 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~0 ~1 ~5 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "tp": [
+            0,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "tp": [
+            0,
+            0,
+            4
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "tp": [
+            0,
+            0,
+            5
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..16] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "minecraft:gravel",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:flint",
+            ">=6"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~0 ~1 ~5 minecraft:gravel"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            5,
+            "minecraft:gravel"
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$b <= 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~0 ~1 ~5 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "tp": [
+            0,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "tp": [
+            0,
+            0,
+            4
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "tp": [
+            0,
+            0,
+            5
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..16] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "minecraft:gravel",
+            ">=1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_excavation: bedrock stays, and shields the dirt behind it",
+      "level": 2,
+      "covers": [
+        "leaves unbreakable blocks"
+      ],
+      "java": "ItemWandExcavation#onUsingItemTick:117-118 (hardness below 0)",
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~0 minecraft:bedrock"
+          ],
+          "at": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~0 minecraft:dirt"
+          ],
+          "at": [
+            -1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            "minecraft:bedrock",
+            "==3"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            "minecraft:dirt",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d == 100"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_excavation: Frugal III spares about 60% of the wear, Frugal I about 20%",
+      "level": 2,
+      "covers": [
+        "Frugal spares wear 20% of the time a level"
+      ],
+      "java": "ItemWandBasic#damageWand:47-57, EnchantmentFrugal#doDamage:34-37 (chance 1 - level/5); about 45 blocks each",
+      "area": [
+        7,
+        14
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~0 ~11 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100,enchantments={\"thaumrust_3:frugal\":3}]"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 42
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 42
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 42
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 42
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            4,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 42
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            0,
+            1,
+            0,
+            4,
+            1,
+            11,
+            "minecraft:dirt"
+          ],
+          "save": "n3"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d3",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~0 ~11 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100,enchantments={\"thaumrust_3:frugal\":1}]"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 42
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 42
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 42
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 42
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            4,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 42
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            0,
+            1,
+            0,
+            4,
+            1,
+            11,
+            "minecraft:dirt"
+          ],
+          "save": "n1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d1",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_value": "60 - $n3 >= 35"
+        },
+        {
+          "expect_value": "60 - $n1 >= 35"
+        },
+        {
+          "expect_value": "$d3 - 100 >= (60 - $n3) * 0.12"
+        },
+        {
+          "expect_value": "$d3 - 100 <= (60 - $n3) * 0.68"
+        },
+        {
+          "expect_value": "$d1 - 100 >= (60 - $n1) * 0.55"
+        },
+        {
+          "expect_value": "$d1 - 100 < 60 - $n1"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_excavation: Charging mends 5 every 50 ticks in a bag slot, from a node only",
+      "level": 4,
+      "covers": [
+        "with Charging regains wear from the aura"
+      ],
+      "java": "ItemWandExcavation#a:26-35, AuraManager#decreaseClosestAura:259 (a node within base/4 blocks)",
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 60 60 normal"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "command": "item replace entity @s inventory.4 with thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "plain",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$plain == 100"
+        },
+        {
+          "command": "item replace entity @s inventory.4 with thaumrust_3:wand_of_excavation[damage=100,enchantments={\"thaumrust_3:charging\":1}]"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "damage\\D+(55|50|45)\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "left",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "still",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$still == $left"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_excavation digs a block 8 away while used, none 15 away, and nothing while only held [b]",
+      "level": 2,
+      "covers": [
+        "digs the block looked at within 10 blocks while held"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              6,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              14,
+              "minecraft:dirt"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            6,
+            0,
+            1,
+            6,
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            6,
+            0,
+            1,
+            6,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            14,
+            0,
+            1,
+            14,
+            "minecraft:dirt",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        32
+      ]
+    },
+    {
+      "name": "wand_of_excavation starts the block again after letting go [b]",
+      "level": 2,
+      "covers": [
+        "digs the block looked at within 10 blocks while held"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:obsidian"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 1.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 1.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:obsidian",
+            "==1"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 100"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_excavation digs stone faster than planks [b]",
+      "level": 2,
+      "covers": [
+        "digs stone and dirt faster than wood, and obsidian fastest"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              1,
+              4,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:stone"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 1.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            5,
+            "minecraft:stone"
+          ],
+          "save": "stone"
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:oak_planks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:oak_planks"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:oak_planks"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:oak_planks"
+            ],
+            [
+              0,
+              1,
+              4,
+              "minecraft:oak_planks"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:oak_planks"
+            ]
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 1.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            5,
+            "minecraft:oak_planks"
+          ],
+          "save": "wood"
+        },
+        {
+          "expect_value": "$stone <= 2"
+        },
+        {
+          "expect_value": "$wood >= 3"
+        },
+        {
+          "expect_value": "$wood <= 5"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_excavation digs dirt, grass and sand fast too [b]",
+      "level": 2,
+      "covers": [
+        "digs stone and dirt faster than wood, and obsidian fastest"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:grass_block"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:sand"
+            ],
+            [
+              0,
+              0,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:sand"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 1.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            3,
+            "minecraft:air",
+            "==4"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_excavation digs obsidian within 4 s, but not the softer iron block [b]",
+      "level": 2,
+      "covers": [
+        "digs stone and dirt faster than wood, and obsidian fastest"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:obsidian"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 4
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:obsidian",
+            "==0"
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:iron_block"
+            ]
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 4
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:iron_block",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_excavation wears 1 for each of 6 blocks and drops what they drop, without a pickaxe [b]",
+      "level": 2,
+      "covers": [
+        "wears 1 a block on release"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              1,
+              4,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:stone"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            5,
+            "minecraft:stone",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 106"
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..24] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==6"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_excavation stops and breaks when it has dug more than its uses left [b]",
+      "level": 2,
+      "covers": [
+        "wears 1 a block on release"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              6,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              7,
+              "minecraft:dirt"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=1998]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 2.4
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wand_of_excavation",
+            "==0"
+          ]
+        },
+        {
+          "blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            7,
+            "minecraft:dirt"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$left >= 4"
+        },
+        {
+          "expect_value": "$left <= 6"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_excavation Treasure 3 makes every gravel give flint, a plain wand does not [b]",
+      "level": 2,
+      "covers": [
+        "Wand Fortune raises its drops"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              0,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              0,
+              4,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              0,
+              5,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:gravel"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:gravel"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:gravel"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:gravel"
+            ],
+            [
+              0,
+              1,
+              4,
+              "minecraft:gravel"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:gravel"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[enchantments={\"thaumrust_3:wandfortune\":3},damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            5,
+            "minecraft:gravel",
+            "==0"
+          ]
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..24] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "minecraft:flint",
+            "==6"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:gravel",
+            "==0"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:gravel"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:gravel"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:gravel"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:gravel"
+            ],
+            [
+              0,
+              1,
+              4,
+              "minecraft:gravel"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:gravel"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            5,
+            "minecraft:gravel",
+            "==0"
+          ]
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..24] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "minecraft:gravel",
+            ">=1"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_excavation leaves bedrock and what is behind it [b]",
+      "level": 2,
+      "covers": [
+        "leaves unbreakable blocks"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:bedrock"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:dirt"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 3
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:bedrock",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            1,
+            0,
+            1,
+            1,
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 100"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_excavation with Charging regains wear beside a node, and none without one [b]",
+      "level": 4,
+      "covers": [
+        "with Charging regains wear from the aura"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[enchantments={\"thaumrust_3:charging\":1},damage=100]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "none"
+        },
+        {
+          "expect_value": "$none == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "abs($w - 92.5) == 2.5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_excavation without Charging regains nothing beside a node [b]",
+      "level": 4,
+      "covers": [
+        "with Charging regains wear from the aura"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[damage=100]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_excavation with Charging regains wear in any slot [b]",
+      "level": 4,
+      "covers": [
+        "with Charging regains wear from the aura"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ]
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "command": "item replace entity @s inventory.5 with thaumrust_3:wand_of_excavation[enchantments={\"thaumrust_3:charging\":1},damage=100]"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:wand_of_excavation\"}].components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "abs($w - 92.5) == 2.5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_excavation Frugal 1 spares part of the wear of 40 blocks [b]",
+      "level": 2,
+      "covers": [
+        "Frugal spares wear 20% of the time a level"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[enchantments={\"thaumrust_3:frugal\":1},damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              6,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              7,
+              "minecraft:dirt"
+            ]
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            7,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              6,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              7,
+              "minecraft:dirt"
+            ]
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            7,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              6,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              7,
+              "minecraft:dirt"
+            ]
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            7,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              6,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              7,
+              "minecraft:dirt"
+            ]
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            7,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              6,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              7,
+              "minecraft:dirt"
+            ]
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            7,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w >= 120"
+        },
+        {
+          "expect_value": "$w <= 139"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_excavation Frugal 3 spares part of the wear of 40 blocks [b]",
+      "level": 2,
+      "covers": [
+        "Frugal spares wear 20% of the time a level"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_excavation[enchantments={\"thaumrust_3:frugal\":3},damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              6,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              7,
+              "minecraft:dirt"
+            ]
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            7,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              6,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              7,
+              "minecraft:dirt"
+            ]
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            7,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              6,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              7,
+              "minecraft:dirt"
+            ]
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            7,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              6,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              7,
+              "minecraft:dirt"
+            ]
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            7,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              6,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              7,
+              "minecraft:dirt"
+            ]
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            7,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w >= 105"
+        },
+        {
+          "expect_value": "$w <= 128"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

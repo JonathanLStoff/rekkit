@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness bloodstone_brick
+# blood_rust: harness bloodstone_brick
 
 ## Description
 

@@ -18,4 +18,4 @@ labels:
 
 ## Description
 
-Port Thermal Casting (Agrarian Skies 2) as Thermal Rusting: Tinkers' Construct <-> Thermal Expansion molten metal casting connector.
+Port Thermal Casting (Agrarian Skies 2) as Thermal Rusting: Tinkers' Construct <-> Thermal Rustpansion molten metal casting connector.

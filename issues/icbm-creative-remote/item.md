@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative remote_detonator
+# rustbm: creative remote_detonator
 
 ## Description
 

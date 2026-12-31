@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block teleposer
+# blood_rust: block teleposer
 
 ## Description
 

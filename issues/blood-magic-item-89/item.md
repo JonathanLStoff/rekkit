@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item weak_binding_agent
+# blood_rust: item weak_binding_agent
 
 ## Description
 

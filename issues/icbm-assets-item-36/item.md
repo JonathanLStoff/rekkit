@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item shrapnel_missile
+# rustbm: assets for item shrapnel_missile
 
 ## Description
 

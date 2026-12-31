@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative alchemy_relay
+# blood_rust: creative alchemy_relay
 
 ## Description
 

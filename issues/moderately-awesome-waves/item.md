@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative bucket_of_life
+# blood_rust: creative bucket_of_life
 
 ## Description
 

@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@icbm-explosive-registry', '@icbm-contracts-missiles', '@icbm-contracts-missiles-2']
 ---
 
-# icbm: Missile flight, launch and impact (src/missile.rs)
+# rustbm: Missile flight, launch and impact (src/missile.rs)
 
 Pure flight: pending launch, climb, ballistic gravity, cruise and hand-held straight motion, collision flags and explosion calls through DaoDan kind hooks. No engine types. Done: make contract-check clean for missile; its level 1, 3 and 4 scenarios pass.
 

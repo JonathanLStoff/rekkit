@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block spell_table
+# blood_rust: assets for block spell_table
 
 ## Description
 

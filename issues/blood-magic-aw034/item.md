@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@blood-magic-ritual', '@blood-magic-core', '@blood-magic-acts', '@blood-magic-soul-2', '@blood-magic-contracts-3', '@blood-magic-contracts-4', '@blood-magic-aw033', '@blood-magic-contracts-19', '@blood-magic-contracts-20']
 ---
 
-# blood_magic: AW034: Rhythm of the Beating Anvil
+# blood_rust: AW034: Rhythm of the Beating Anvil
 
 Runs every tick if potentia is present, else every 4 ticks; reads the 3x3 grid from the inventories around the stone (slot by stone direction). A failed craft sets didLastCraftFail. Crafting consumes first, then produces (no duplication): the output takes the whole stack or nothing; container items are replaced, the others lose one per use. Build the Ritual impl(s) in the file named by the ticket (its module exists from scaffold with a register fn; the framework registry calls it). AW034 Rhythm of the Beating Anvil: activation 15000 LP, refresh 10 LP, crystal 1, period every tick if potentia, else every 4 ticks.  Acts only: return Act values (core-acts carries them out); no engine call. Area scans are budgeted per tick and resume next tick; may_change(owner, pos) before any block changes; LP through the network, never EU; the original quirks stay and are named in the contract. Done: make contract-check clean for AW034; their scenarios pass at their levels.
 

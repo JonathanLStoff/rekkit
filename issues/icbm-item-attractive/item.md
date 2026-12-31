@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item attractive_grenade
+# rustbm: item attractive_grenade
 
 ## Description
 

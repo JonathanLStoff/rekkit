@@ -10,7 +10,7 @@ labels:
 - role:test-smith
 ---
 
-# icbm: Contracts of radar, EMP tower, coordinator and hand-held tools, open attributes
+# rustbm: Contracts of radar, EMP tower, coordinator and hand-held tools, open attributes
 
 ## Description
 

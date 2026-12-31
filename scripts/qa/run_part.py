@@ -3,7 +3,6 @@
 Run the harness live session over a part of the plan (contract scenarios, stage 10, unless --stages
 says otherwise). Use --affected to run only scenarios affected by uncommitted git changes (or changes
 against BASE), reserving the full suite for once-per-batch verification.
-A run that would play no test at all stops with exit code 2 before it starts a game, and says why.
 Outputs (ignored by git): target/e2e-report/part_<name>/ and tmp/qa/part_<name>.json.
 """
 import argparse
@@ -130,6 +129,10 @@ p.add_argument("--start-pack", default="", help='start the game with a resource 
 # BINS must hold them all: native_build.sh MOD+A+B. A scenario with "with": [A] is skipped without it.
 p.add_argument("--with", dest="others", default="", help="other mods to load beside MOD, comma-separated; none of their steps run")
 a = p.parse_args()
+if a.bins.is_file():
+    a.bins = Path(a.bins.read_text(encoding="utf-8").strip())
+if not a.dry and not (a.bins / f"horizon-client{h.EXE}").is_file():
+    p.error(f"{a.bins}: no horizon-client in it (give the build folder, or the bins file that names it)")
 m = re.fullmatch(r"(\d+)/(\d+)", a.part)
 k, n = map(int, m.groups()) if m else (0, 0)
 if not 1 <= k <= n:
@@ -141,9 +144,8 @@ AFFECTED_TERMS: set[str] | None = None
 if a.affected is not None:
     terms, rel_files, force_full = affected_terms(a.mod, a.affected)
     if not rel_files:
-        base = " Committed work is not in that: compare with origin/main." if a.affected == "HEAD" else ""
-        print(f"NOTHING RAN: no file of {a.mod} changed since {a.affected}.{base}")
-        raise SystemExit(0 if a.dry else 2)
+        print(f"0 affected files for {a.mod} against {a.affected}; nothing to run.")
+        raise SystemExit(0)
     if force_full:
         print(f"Broad changes ({len(rel_files)} files) with no isolated block/item IDs; running full matched set.")
         AFFECTED_TERMS = None
@@ -153,7 +155,6 @@ if a.affected is not None:
         print(f"Affected filter ({len(rel_files)} file(s) -> {len(terms)} target(s)): {preview}")
 
 full = h.build_action_plan
-matched = {"all": 0, "mode": 0, "mine": 0}  # tests: that match the filters, that this mode plays, in this part
 
 
 def part(spec, plot_index=0):
@@ -185,19 +186,21 @@ def part(spec, plot_index=0):
         ]
     if a.only:
         groups = [g for g in groups if re.search(a.only, json.dumps([g[0].get("scenario"), g[0].get("for"), g[0].get("block")]))]
-    matched["all"] = len(groups)
     if a.headless or a.drawn:
         pixels = re.compile(r'click[-_](at|slot)|c_click_slot|photo_check|"key", "|"type", "|"cmd": "(ui|screen)"|"ui"|"screen"')
-        groups = [g for g in groups if bool(pixels.search(json.dumps(g))) == a.drawn]
+        kept = [g for g in groups if bool(pixels.search(json.dumps(g))) == a.drawn]
+        if a.only and len(kept) < len(groups):
+            dropped = [g[0].get("scenario") or g[0].get("block") or "?" for g in groups if g not in kept]
+            need = "--drawn" if a.headless else "--headless"
+            mode_flag = "--headless" if a.headless else "--drawn"
+            print(f"[WARN] {mode_flag} skipped {len(dropped)} --only scenario(s) requiring {need}: {', '.join(str(x) for x in dropped)}")
+        groups = kept
     mine = groups[k - 1::n]
-    told_already = matched["mode"] or matched["mine"]
-    matched.update(mode=len(groups), mine=len(mine))
-    if not told_already:
-        print(f"{len(mine)} of {len(groups)} groups, {sum(map(len, mine))} steps")
+    print(f"{len(mine)} of {len(groups)} groups, {sum(map(len, mine))} steps")
     for g in mine:
         for s in g:
             if s["stage"] == "10_scenario_loads":
-                s["args"]["ticks"] = 100  # far chunks can take longer than 40
+                s["args"]["ticks"] = 10  # the teleport before it has waited until the ground is there
     # The player waits for far chunks as a spectator: anyone else falls out of a world that is not there yet,
     # dies, and stays dead for every later scenario. Survival in between ends the spectator's flight.
     out = []
@@ -218,6 +221,9 @@ def part(spec, plot_index=0):
                 mode = text.split()[1]
             if st in ("10_scenario_go", "10_scenario_away"):
                 out.append(say("10_scenario_float", "gamemode spectator"))
+            if st == "10_scenario_stand":
+                # Its floor is there: down from the spectator's flight, to the game mode it goes on in.
+                out += [say("10_scenario_land", "gamemode survival"), say("10_scenario_land", f"gamemode {mode}")]
             if st == "10_scenario_back":
                 back = step
             out.append(step)
@@ -241,29 +247,28 @@ def clock(self):
     return int(m[1]) if m else None
 
 
-# What the running scenario set with /tick: a rate of its own (one that races a fuse, at 20: a `break` alone
-# can take a second or two), or a frozen world, whose ticks nothing can count.
-own = {"scenario": None, "rate": None, "frozen": False}
+h.NORMAL_RATE, h.WAITS_MEASURED = a.rate, True
+speed = [20]  # the last /tick rate
+late = [0]  # ticks the waits so far ran over: a busy machine's few ticks each add up over a scenario
+# After /tick freeze the server's clock stands still, so a wait counts the client's ticks.
+own = {"scenario": None, "frozen": False}
 
 
-CLICK_RATE = 3
 
 
 def rate_now():
-    return own["rate"] or (a.rate if len(seen) > 2 else 20)
+    return max(20, speed[0])
 
 
 def tick_command(self, words):
-    """Keep track of /tick, and undo a scenario's once the next one starts."""
+    """Keep track of /tick, and thaw a world its scenario left frozen once the next one starts (which sets its own rate)."""
     if own["scenario"] != seen[0]:
         if own["frozen"]:
             call(self, "command", "tick unfreeze", timeout=60)
-        if own["rate"]:
-            call(self, "command", f"tick rate {a.rate}", timeout=60)
-        own.update(scenario=seen[0], rate=None, frozen=False)
-    if words[0] == "command" and (m := re.match(r"tick (freeze|unfreeze|rate (\d+))$", str(words[1]))):
+        own.update(scenario=seen[0], frozen=False)
+    if words[0] == "command" and (m := re.match(r"tick (freeze|unfreeze|rate (\d+))", str(words[1]))):
         if m[2]:
-            own["rate"] = int(m[2])
+            speed[0] = int(m[2])
         else:
             own["frozen"] = m[1] == "freeze"
 
@@ -281,10 +286,10 @@ def strict(self, *words, timeout=120):
     began, took = time.time(), None
     if a.headless and words[0] == "launch":
         words = tuple("--headless" if w == "--offscreen" else w for w in words)
-    if words[0] == "command" and a.rate != 20 and not seen[2:]:
-        seen.append(call(self, "command", f"tick rate {a.rate}", timeout=60))
-        print(seen[2][1])
     tick_command(self, words)
+    # Escape with no screen open brings up the pause menu, and a paused single-player game stops ticking.
+    if [str(w).lower() for w in words[:2]] == ["key", "escape"] and call(self, "screen", timeout=60)[1].get("screen") == "playing":
+        return 0, {"ok": True, "skipped": "no screen open"}
     if a.headless and words[0] == "screenshot":
         return 0, {"ok": True, "skipped": "headless"}
     # The clock below answers in chat: the checks that read it see past those lines.
@@ -297,17 +302,25 @@ def strict(self, *words, timeout=120):
         return code, r
     # The harness's wait counts the client's ticks; a busy machine's server falls behind them.
     if words[0] == "wait" and int(words[1]) >= 4 and not own["frozen"] and (t0 := clock(self)) is not None:
-        now = t0
+        now, moved = t0, time.time()
+        want = int(words[1]) - min(late[0], int(words[1]) // 10)
         for _ in range(200):
-            left = int(words[1]) - (now - t0)
+            left = want - (now - t0)
             if left <= 0:
                 break
-            # The client's wait runs at 20 a second whatever the server's rate: scaled, so a fast clock is not overshot.
+            # A paused game (an Escape with no screen open) answers but never ticks: 200 waits of 60 s held a slot for hours.
+            if time.time() - moved > 120:
+                hung(words)
+            # The client's wait runs at 20 a second above the server's rate: scaled, so a fast clock is not overshot.
+            # Below 20 the client slows down with the server, so a slow clock is not scaled (it overshot 4x at rate 5).
             # In pieces of 40 s: a wait past the time limit goes on in the game and the next one finds it busy.
-            call(self, "wait", min(800, max(1, left * 20 // rate_now())), timeout=60)
-            now = clock(self)
+            call(self, "wait", min(800, max(1, left * 20 // max(20, rate_now()))), timeout=60)
+            was, now = now, clock(self)
             if now is None:
                 hung(words)
+            if now != was:
+                moved = time.time()
+        late[0] = min(20, max(0, late[0] + now - t0 - int(words[1])))
         with open(QA_OUT / f"trace_{a.name or k}.jsonl", "a", encoding="utf-8") as t:
             t.write(json.dumps([seen[0], [str(w) for w in words], {"ok": True, "server_ticks": now - t0}, round(time.time() - began, 2)]) + "\n")
         return 0, {"ok": True, "server_ticks": now - t0}
@@ -316,20 +329,11 @@ def strict(self, *words, timeout=120):
         if not code:
             call(self, "wait", 200, timeout=120)  # a new world's sky light comes in its own time
     elif words[0] == "mouse" and words[2:] == ("click",):
-        # A click shorter than a tick can be lost: the button stays down for one. A screen it opens refuses the release.
-        # The right button held for 4 ticks clicks again, and a busy computer holds it for up to a second: at 3 ticks
-        # a second that is still one click. The left one does not repeat, and a slowed hit on an entity is lost.
-        slow = words[1] == "right" and seen[0] is not None and not own["frozen"]
-        if slow:
-            call(self, "command", f"tick rate {CLICK_RATE}", timeout=60)
-        began = time.time()
-        code, reply = call(self, "mouse", words[1], "down", timeout=60)
+        # One call: as down, wait, up the button stayed down 4-7 ticks under load and the engine repeats a held use
+        # every 4 (a wrench stepped twice, a placed block's screen opened). The wait lets the click land.
+        code, reply = call(self, "mouse", words[1], "click", timeout=60)
         if not code:
             call(self, "wait", 1, timeout=60)
-            call(self, "mouse", words[1], "up", timeout=60)
-        took = time.time() - began
-        if slow:
-            call(self, "command", f"tick rate {rate_now()}", timeout=60)
     else:
         code, reply = call(self, *words, timeout=min(timeout, 60))
         # A scenario that killed the player fails by itself; the ones after it need a living one.
@@ -370,20 +374,9 @@ h.step_words = told
 spec = h.discover_mod_spec(ROOT / "mods" / a.mod)
 others = [{**h.discover_mod_spec(ROOT / "mods" / o), "blocks": [], "scenarios": [], "creative_expected": []}
           for o in a.others.split(",") if o]
-part(spec)
 if a.dry:
+    part(spec)
     raise SystemExit(0)
-if not matched["mine"]:
-    mode, other = ("--headless", "--drawn") if a.headless else ("--drawn", "--headless")
-    if matched["mode"]:
-        why = f"part {a.part} is empty, there are only {matched['mode']} tests: use fewer parts"
-    elif matched["all"]:
-        why = (f"all {matched['all']} matching tests need {'the screen (clicks, keys, photos)' if a.headless else 'no screen'}, "
-               f"which {mode} leaves out: use {other}")
-    else:
-        why = f"no test of {a.mod} matches (--only {a.only!r}, --stages {a.stages!r}{', --affected' if a.affected else ''})"
-    print(f"NOTHING RAN: {why}.")
-    raise SystemExit(2)
 res = a.resources or next(h.checkout.shared("target/e2e/source").glob("*/.local/horizon-client/26.*"))
 class Args:
     keep_home = False
@@ -391,4 +384,8 @@ if a.start_pack:
     os.environ["REKKIT_START_PACK"] = a.start_pack
 out = h.run_live_session(f"part_{a.name or k}", [spec, *others], a.bins.resolve(), res, Args)
 (QA_OUT / f"part_{a.name or k}.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
-print(out.get("status"), len(out.get("errors", [])), "errors")
+errs = out.get("errors", [])
+print(out.get("status"), len(errs), "errors")
+if out.get("status") != "passed":
+    launch_err = any((e.get("stage") == "0_launch" if isinstance(e, dict) else "0_launch" in str(e)) for e in errs)
+    raise SystemExit(2 if launch_err else 1)

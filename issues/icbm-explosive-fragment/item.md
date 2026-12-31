@@ -7,6 +7,6 @@ priority: normal
 epic: achingly-humdrum-wall
 ---
 
-# icbm: explosive fragment explodes at the last stuck cell
+# rustbm: explosive fragment explodes at the last stuck cell
 
 ESuiPian.explode uses xTile/yTile/zTile; a fragment that hits a mob before sticking explodes at -1,-1,-1. Confirm the original's behaviour and keep or fix.

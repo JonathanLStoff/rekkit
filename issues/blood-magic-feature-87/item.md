@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature omega_glyphs
+# blood_rust: feature omega_glyphs
 
 ## Description
 

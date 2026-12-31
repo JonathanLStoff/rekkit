@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: ExShengBuo and ExChaoShengBuo cast the explosive block tile entity to TZhaDan without a null check
+# rustbm: ExShengBuo and ExChaoShengBuo cast the explosive block tile entity to TZhaDan without a null check
 
 A removed or replaced explosive block would throw in the Java; the port must decide whether to keep the crash or guard it.
 

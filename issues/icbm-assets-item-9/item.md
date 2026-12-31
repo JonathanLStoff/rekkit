@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for item condensed_minecart
+# rustbm: assets for item condensed_minecart
 
 ## Description
 

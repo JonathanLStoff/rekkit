@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item fractured_bone
+# blood_rust: item fractured_bone
 
 ## Description
 

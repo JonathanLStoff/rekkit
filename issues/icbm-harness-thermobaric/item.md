@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness thermobaric_explosives
+# rustbm: harness thermobaric_explosives
 
 ## Description
 

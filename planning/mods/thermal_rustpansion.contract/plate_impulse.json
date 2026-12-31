@@ -1,0 +1,656 @@
+{
+  "id": "plate_impulse",
+  "name": "Impulse Plate",
+  "java": "BlockPlate meta 2 (TilePlateImpulse)",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    1,
+    16
+  ],
+  "facing": "all",
+  "gui": {
+    "slots": []
+  },
+  "faces": {
+    "bottom": "thermalexpansion/textures/blocks/plate/Plate_Bottom.png",
+    "top": "thermalexpansion/textures/blocks/plate/Plate_Top_Up.png"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "plate_impulse"
+      ],
+      "name": "plate_impulse: made by a fluid transposer from a plate frame, 1000 mB of en (2)",
+      "level": 2,
+      "covers": [
+        "made by a fluid transposer from a plate frame, 1000 mB of energized glowstone and 2000 RF"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:transposer{fluids:[{Fluid:\"thermal_rustpansion:glowstone\",Amount:5000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "wait": 450
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "a",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Items:[{Slot:0b,id:\"thermal_rustpansion:plate_frame\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 250
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.2 thermal_rustpansion:plate_impulse"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "b",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$a - $b == 2000"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "glowstone\\D{0,20}4000\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_impulse"
+      ],
+      "name": "plate_impulse: keeps its settings when its chunk reloads (5)",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_impulse[facing=up]"
+          ]
+        },
+        {
+          "give": "thermal_rustpansion:multimeter",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:multimeter"
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            33,
+            73
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "intensity\\W+11\\b"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "intensity\\W+11\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_impulse"
+      ],
+      "name": "plate_impulse: a thin plate on the clicked face with no collision (2)",
+      "level": 2,
+      "covers": [
+        "a thin plate (1/16) that lies on the clicked face, with no collision"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:plate_impulse",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:plate_impulse[facing=up]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:plate_impulse[facing=up,aim=up]{state:'{\"intensity\":0,\"redstone\":\"High\"}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:pig ~0.5 ~ ~0.5 {}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:pig,distance=..2,nbt={OnGround:1b}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_impulse"
+      ],
+      "name": "plate_impulse: a click in the middle aims up and a wrench steps the direction (2)",
+      "level": 2,
+      "covers": [
+        "aims up when placed at the middle of a face, else at the edge nearest the click, and a wrench steps the direction"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:plate_impulse",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:plate_impulse[aim=up]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_impulse[facing=up,aim=up]"
+          ]
+        },
+        {
+          "give": "thermal_rustpansion:wrench",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:wrench"
+        },
+        {
+          "use": "thermal_rustpansion:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:plate_impulse[aim=north]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:plate_impulse[facing=up]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_impulse"
+      ],
+      "name": "plate_impulse: throws a pig up, and landing on it does not hurt (4)",
+      "level": 4,
+      "covers": [
+        "throws an entity on it in its direction with its intensity, and one on the floor aimed up takes no fall damage"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_impulse[facing=up,aim=up]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:pig ~0.5 ~ ~0.5 {attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=minecraft:pig,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} ~ {z} if entity @e[type=minecraft:pig,dx=0,dy=40,dz=0,nbt={Health:10.0f}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:pig ~0.5 ~ ~0.5 {}"
+          ],
+          "at": [
+            2,
+            8,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=minecraft:pig,distance=..4,nbt={Health:10.0f}]"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_impulse"
+      ],
+      "name": "plate_impulse: its screen's intensity button makes it throw higher (3)",
+      "level": 3,
+      "covers": [
+        "its GUI (opened with a multimeter) sets the intensity (0-3.5) and the angle (-15 to 60 degrees)"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_impulse[facing=up,aim=up]"
+          ]
+        },
+        {
+          "give": "thermal_rustpansion:multimeter",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:multimeter"
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            33,
+            73
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "intensity\\W+11\\b"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        }
+      ]
+    }
+  ]
+}

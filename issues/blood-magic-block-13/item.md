@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block ritual_stone
+# blood_rust: block ritual_stone
 
 ## Description
 

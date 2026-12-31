@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_shrapnel
+# rustbm: feature blast_shrapnel
 
 ## Description
 

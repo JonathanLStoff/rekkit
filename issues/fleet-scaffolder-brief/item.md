@@ -9,4 +9,4 @@ epic: nether-ores-2-2
 
 # fleet: the scaffolder brief for nether-ores-2-2 is empty
 
-make fleet-task printed an empty ticket description and no example_mod templates, spec sections or manifest shapes, so the scaffolder had to read example_mod and thermal_expansion itself.
+make fleet-task printed an empty ticket description and no example_mod templates, spec sections or manifest shapes, so the scaffolder had to read example_mod and thermal_rustpansion itself.

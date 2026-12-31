@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness emp_tower
+# rustbm: harness emp_tower
 
 ## Description
 

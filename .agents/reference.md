@@ -51,7 +51,7 @@ The template is [`mods/example_mod/`](../mods/example_mod): `Cargo.toml`, `horiz
 | `make fleet-next [AGENT=…] [MOD=<id>] [FALLBACK=1]` | A headless conductor run on one mod, relaunched until it is complete, on the model the tool is on; a quota stops it (`FALLBACK=1`: on to the next model) |
 | `make fleet-dispatch MOD=<id> [MAX=2] [BUDGET=…] [FALLBACK=1] [CONDUCTOR=1]` | The ticket loop without an LLM: a fresh headless agent per ready ticket, a role's first alone, reports filed, tokens in `target/fleet/usage.jsonl`; exit 2: the conductor is needed, 3: a person |
 | `make fleet-models [ARGS=--clear]` | The `FALLBACK=1` model chain (`.agents/models.json`) and which models are resting after a limit |
-| `make fleet-start MOD=<id>` / `fleet-stop` | Start a mod (claim, stories, Horizon check) / let every fleet agent stop |
+| `make fleet-start MOD=<id>` / `fleet-stop` | Start a mod (claim, stories, Horizon check) / let this checkout's fleet agents stop |
 | `make fleet-task BEAD=<id> ROLE=<role>` / `fleet-inbox` | A subagent takes a bead and gets its whole brief (spec sections, Java members, templates, checks) / the conductor files the reports (a ticket partial twice: labelled needs-split) |
 | `make fleet-flat [MODE=on\|off\|status]` | Flat mode (`REKKIT_FLAT=1` in `.env`): no subagents; the one session does every role itself, ticket by ticket, to save tokens |
 | `make fleet-local [ARGS=...]` | Local models only: how many agents the machine's VRAM (or unified memory, or RAM) holds on the selected model, and the Ollama settings to serve them (`target/fleet/local.json`) |

@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block missile_coordinator
+# rustbm: assets for block missile_coordinator
 
 ## Description
 

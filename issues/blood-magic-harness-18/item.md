@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness empty_socket
+# blood_rust: harness empty_socket
 
 ## Description
 

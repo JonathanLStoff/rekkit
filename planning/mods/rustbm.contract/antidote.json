@@ -1,0 +1,248 @@
+{
+  "id": "antidote",
+  "name": "Antidote",
+  "java": "ItemID3 3902",
+  "sprite": "rustbm/textures/items.png#2",
+  "use": "drink: clears the player's potion effects",
+  "attributes": [
+    "L1: item antidote, texture 2, stack 32, drink action",
+    "L2: right click consumes it and clears the player's potion effects (ItYao#b)",
+    "L4: crafted as rcp-antidote-x6 or rcp-antidote"
+  ],
+  "scenarios": [
+    {
+      "name": "antidote is an item",
+      "for": [
+        "antidote"
+      ],
+      "level": 1,
+      "covers": [
+        "item antidote, texture 2, stack 32, drink action"
+      ],
+      "steps": [
+        {
+          "give": "rustbm:antidote",
+          "count": 1
+        },
+        {
+          "expect_item": [
+            "rustbm:antidote",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "antidote"
+      ],
+      "name": "antidote: crafted from its recipe",
+      "level": 4,
+      "covers": [
+        "crafted as rcp-antidote-x6 or rcp-antidote"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:wheat_seeds"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:wheat_seeds"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:wheat_seeds"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:wheat_seeds"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:wheat_seeds"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:wheat_seeds"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:wheat_seeds"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:wheat_seeds"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:wheat_seeds"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:antidote",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "drinking an antidote clears poison",
+      "for": [
+        "antidote"
+      ],
+      "level": 2,
+      "covers": [
+        "right click consumes it and clears the player's potion effects (ItYao#b)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect give @s minecraft:poison 30 0"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_effect": "poison"
+        },
+        {
+          "give": "rustbm:antidote",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:antidote"
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "1.7"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_effect": "^(?!.*poison)"
+        },
+        {
+          "expect_item": [
+            "minecraft:bucket",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "rustbm:antidote",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ],
+  "max_stack": 32
+}

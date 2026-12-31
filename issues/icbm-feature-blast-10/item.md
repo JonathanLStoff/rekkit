@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_breaching
+# rustbm: feature blast_breaching
 
 ## Description
 

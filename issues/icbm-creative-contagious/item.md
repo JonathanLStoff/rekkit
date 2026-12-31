@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative contagious_explosives
+# rustbm: creative contagious_explosives
 
 ## Description
 

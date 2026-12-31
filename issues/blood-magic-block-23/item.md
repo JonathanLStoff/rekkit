@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block arcane_pedestal
+# blood_rust: block arcane_pedestal
 
 ## Description
 

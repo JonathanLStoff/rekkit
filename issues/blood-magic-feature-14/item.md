@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature spell_fire_burst
+# blood_rust: feature spell_fire_burst
 
 ## Description
 

@@ -1,0 +1,763 @@
+{
+  "id": "dynamo_compression",
+  "name": "Compression Dynamo",
+  "java": "BlockDynamo meta 2 (TileDynamoCompression)",
+  "facing": "all",
+  "shape": "full",
+  "faces": {
+    "all": "thermalexpansion/textures/blocks/dynamo/Dynamo_Compression.png"
+  },
+  "gui": {
+    "slots": []
+  },
+  "scenarios": [
+    {
+      "for": [
+        "dynamo_compression"
+      ],
+      "name": "hand craft: dynamo_compression, crafted from tin gears (2)",
+      "level": 2,
+      "covers": [
+        "crafted from tin gears, tin ingots and redstone dust"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"thermal_rustpansion:power_coil_silver\",count:1},{Slot:3b,id:\"thermal_rustpansion:tin_gear\",count:1},{Slot:4b,id:\"thermal_rustpansion:tin_ingot\",count:1},{Slot:5b,id:\"thermal_rustpansion:tin_gear\",count:1},{Slot:6b,id:\"thermal_rustpansion:tin_ingot\",count:1},{Slot:7b,id:\"minecraft:redstone\",count:1},{Slot:8b,id:\"thermal_rustpansion:tin_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:dynamo_compression",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_compression"
+      ],
+      "name": "dynamo_compression pushes its stored RF into the receiver on its facing side (3)",
+      "level": 3,
+      "covers": [
+        "pushes its stored RF into the energy receiver on its facing side"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_compression{fluids:[{Fluid:\"thermal_rustpansion:coal\",Amount:1000},{Fluid:\"minecraft:water\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "thermal_rustpansion:cell_basic"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            -1,
+            "stored_rf\\W+[1-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_compression"
+      ],
+      "name": "keeps dynamo_compression's RF (5)",
+      "level": 5,
+      "covers": [
+        "keeps dynamo_compression's RF when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_compression{fluids:[{Fluid:\"thermal_rustpansion:coal\",Amount:1000},{Fluid:\"minecraft:water\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+[1-9]"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+[1-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_compression"
+      ],
+      "name": "dynamo_compression burns fuel fluid from its tank: coal, biofuel, oil (3)",
+      "level": 3,
+      "covers": [
+        "burns fuel fluid from its tank: coal 1000000 RF, biofuel 500000 RF, oil 150000 RF"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "tick freeze"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_compression{fluids:[{Fluid:\"thermal_rustpansion:coal\",Amount:1000},{Fluid:\"minecraft:water\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_compression{fluids:[{Fluid:\"thermal_rustpansion:biofuel\",Amount:1000},{Fluid:\"minecraft:water\",Amount:1000}]}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_compression{fluids:[{Fluid:\"thermal_rustpansion:oil\",Amount:1000},{Fluid:\"minecraft:water\",Amount:1000}]}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick step 4"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+950\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "fuel_rf\\W+49[0-9]{3}\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "Amount\\W+950\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "fuel_rf\\W+24[0-9]{3}\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            0,
+            0,
+            "Amount\\W+950\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            0,
+            0,
+            "fuel_rf\\W+7[0-4][0-9]{2}\\D"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick unfreeze"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_compression"
+      ],
+      "name": "dynamo_compression needs coolant from its second tank (3)",
+      "level": 3,
+      "covers": [
+        "needs coolant from its second tank: water 400000 RF, ice 2000000 RF, cryotheum 4000000 RF"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "tick freeze"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_compression{fluids:[{Fluid:\"thermal_rustpansion:coal\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_compression{fluids:[{Fluid:\"thermal_rustpansion:coal\",Amount:1000},{Fluid:\"minecraft:water\",Amount:1000}]}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_compression{fluids:[{Fluid:\"thermal_rustpansion:coal\",Amount:1000},{Fluid:\"minecraft:ice\",Amount:1000}]}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_compression{fluids:[{Fluid:\"thermal_rustpansion:coal\",Amount:1000},{Fluid:\"thermal_rustpansion:cryotheum\",Amount:1000}]}"
+          ],
+          "at": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick step 4"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+1000\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "coolant_rf\\W+19[0-9]{3}\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "Amount\\W+950\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            0,
+            0,
+            "coolant_rf\\W+99[0-9]{3}\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            0,
+            0,
+            "Amount\\W+950\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            6,
+            0,
+            0,
+            "coolant_rf\\W+199[0-9]{3}\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            6,
+            0,
+            0,
+            "Amount\\W+950\\D"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick unfreeze"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_compression"
+      ],
+      "name": "dynamo_compression keeps its RF in the item it drops when broken (2)",
+      "level": 2,
+      "covers": [
+        "keeps its energy and augments in its item NBT when broken"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_compression{fluids:[{Fluid:\"thermal_rustpansion:coal\",Amount:1000},{Fluid:\"minecraft:water\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "dynamo\\W+\\[[1-9][0-9]*,"
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_compression"
+      ],
+      "name": "dynamo_compression: ignores redstone by default (control mode DISABLED); a redst (3)",
+      "level": 3,
+      "covers": [
+        "ignores redstone by default (control mode DISABLED); a redstone-control augment adds a mode"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_compression{fluids:[{Fluid:\"thermal_rustpansion:coal\",Amount:1000},{Fluid:\"minecraft:water\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+[1-9]"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            32,
+            77
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "redstone\\W+Disabled"
+          ]
+        },
+        {
+          "give": "thermal_rustpansion:augment_general_redstone_control",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:augment_general_redstone_control"
+        },
+        {
+          "use": "thermal_rustpansion:augment_general_redstone_control",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            32,
+            77
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "redstone\\W+Low"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "a",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "b",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$b == $a"
+        }
+      ]
+    }
+  ]
+}

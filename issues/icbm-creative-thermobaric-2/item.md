@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative thermobaric_minecart
+# rustbm: creative thermobaric_minecart
 
 ## Description
 

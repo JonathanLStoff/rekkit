@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_feathered_knife
+# blood_rust: feature ritual_feathered_knife
 
 ## Description
 

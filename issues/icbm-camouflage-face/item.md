@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: camouflage face flags and collision keys not in spec
+# rustbm: camouflage face flags and collision keys not in spec
 
 Saved key names for the six face flags and collision flag are not given; the wrench L4 needs the level 7 wrench.

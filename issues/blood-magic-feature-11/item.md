@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature altar_recipes
+# blood_rust: feature altar_recipes
 
 ## Description
 

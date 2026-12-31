@@ -12,7 +12,7 @@ labels:
 blocked_by: ['@blood-magic-4', '@blood-magic-6']
 ---
 
-# blood_magic: 7 Recheck
+# blood_rust: 7 Recheck
 
 ## Description
 

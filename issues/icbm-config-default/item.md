@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: config default ID collision ItemID15 and ItemID12 both 3911
+# rustbm: config default ID collision ItemID15 and ItemID12 both 3911
 
 itChe and itFaSheQi would share an item id unless the config is changed
 

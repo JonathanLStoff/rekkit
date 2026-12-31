@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature explosion_damage_entities
+# rustbm: feature explosion_damage_entities
 
 ## Description
 

@@ -1,0 +1,1346 @@
+{
+  "id": "warding",
+  "facts": {
+    "a": {
+      "warded_blocks": [
+        "warded stone (16 colours)",
+        "warded glass",
+        "arcane door",
+        "arcane pressure plate"
+      ],
+      "access_levels": {
+        "0": "iron key: use",
+        "1": "gold key: use, link iron keys, change a plate's setting"
+      },
+      "saved": {
+        "owner": "the player who placed it, empty if none",
+        "access": "list of {name: level digit + player name}",
+        "setting": "plate only, 0 to 2"
+      },
+      "plate_settings": [
+        "everything",
+        "everything living except the owner and guests",
+        "the owner and guests only"
+      ],
+      "restored": "on the next world tick",
+      "hardness_off": {
+        "stone": 10,
+        "door": 15,
+        "glass": 5
+      },
+      "messages": {
+        "link_door": "The key has been linked to this arcane door.",
+        "link_plate": "The key has been linked to this arcane pressure plate.",
+        "access_door": "You can now open this door.",
+        "access_door_gold": " You can also grant others access.",
+        "access_plate": "You will now trigger this pressure plate as if you were its owner.",
+        "access_plate_gold": " You can also grant others access and change its settings.",
+        "wrong_block": "The key is not linked to this.",
+        "has_access": "You already have access.",
+        "door_refuses": "The door refuses to budge."
+      }
+    },
+    "b": {
+      "owned_blocks": [
+        "warded stone (all colours)",
+        "warded glass",
+        "arcane door",
+        "arcane pressure plate"
+      ],
+      "access_levels": {
+        "0": "iron key: use",
+        "1": "gold key: use, link iron keys, change a plate's setting"
+      },
+      "who_links": "owner: either key; access 1: iron keys only (ItemKey:64)",
+      "linking": "one unlinked key becomes one linked key; a creative player's is not used up (ItemKey:65-74)",
+      "location": "x,y,z of the plate or of the door's lower half (ItemKey:52-60)",
+      "using_a_linked_key": "refused with a message to the owner, to anyone with the same access or access 1, and at another block; else adds access, on both door halves, and is spent outside creative (ItemKey:90-131)",
+      "messages": [
+        "The key has been linked to this arcane door.",
+        "The key has been linked to this arcane pressure plate.",
+        "You can now open this door.",
+        "You will now trigger this pressure plate as if you were its owner.",
+        " You can also grant others access.",
+        " You can also grant others access and change its settings.",
+        "The key is not linked to this.",
+        "You already have access.",
+        "The door refuses to budge."
+      ],
+      "restore": "with wardedStone on, any removal without safeToRemove is put back with its saved data at the end of the world tick (BlockWarded:70-76, BlockArcaneDoor:199-205, BlockCosmeticOpaque:118-124, BlockWoodenDevice:103-110, WorldTicker:76-98)",
+      "safe_to_remove": "a creative player's break and the owner's casting wand; with wardedStone off anyone's wand (BlockWarded:81-87, ItemWandCasting:150-189)"
+    }
+  },
+  "notes": [
+    "The stranger is the same player at a door set by a command, which has no owner; the key was linked at a door the player placed on that spot.",
+    "The scenario that turns allow_warded_stone off turns it on again; one that stops half-way leaves it off for those after it.",
+    "Unit tests: a real second player with each key; the owner and access list saved and read; the messages' purple italic; the key sound's pitch (0.9 linking, 1.1 access). Keys on a plate are in iron_arcane_key and gold_arcane_key."
+  ],
+  "scenarios": [
+    {
+      "name": "warding B: stone, glass, door and plate all come back from air and from stone without a drop; the owner's wand takes each for good",
+      "level": 4,
+      "covers": [
+        "L4: warded blocks come back when something other than their owner removes them"
+      ],
+      "area": [
+        8,
+        4
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:red_warded_stone",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:red_warded_stone"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:warded_glass",
+          "on": [
+            2,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "tp": [
+            4,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:arcane_door",
+          "on": [
+            4,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            0,
+            "thaumrust_3:arcane_door"
+          ]
+        },
+        {
+          "tp": [
+            6,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:arcane_pressure_plate",
+          "on": [
+            6,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            6,
+            0,
+            0,
+            "thaumrust_3:arcane_pressure_plate"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -3
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:red_warded_stone"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            0,
+            "thaumrust_3:arcane_door"
+          ]
+        },
+        {
+          "expect_block": [
+            6,
+            0,
+            0,
+            "thaumrust_3:arcane_pressure_plate"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            0,
+            "thaumrust_3:arcane_door\\[.*half=upper"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:red_warded_stone"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            0,
+            "thaumrust_3:arcane_door"
+          ]
+        },
+        {
+          "expect_block": [
+            6,
+            0,
+            0,
+            "thaumrust_3:arcane_pressure_plate"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            0,
+            "thaumrust_3:arcane_door\\[.*half=upper"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            4,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            6,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            6,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:red_warded_stone",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:warded_glass",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:arcane_door",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:arcane_pressure_plate",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            6,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "warding B: with allow_warded_stone off nothing comes back and any player's wand takes it; on again it comes back",
+      "level": 4,
+      "covers": [
+        "L4: warded blocks come back when something other than their owner removes them"
+      ],
+      "area": [
+        5,
+        4
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 config set allow_warded_stone false"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:white_warded_stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:white_warded_stone"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "thaumrust_3 config set allow_warded_stone true"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:white_warded_stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:white_warded_stone"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:white_warded_stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "thaumrust_3:white_warded_stone"
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "break": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "warding B: a linked key fails at another door, lets a stranger in at its own, and a second use gives nothing and is not spent",
+      "level": 4,
+      "covers": [
+        "L4: a linked key gives another player access once"
+      ],
+      "area": [
+        6,
+        4
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "B"
+              ]
+            ],
+            "key": {
+              "B": {
+                "item": "thaumrust_3:arcane_door",
+                "by_player": true
+              }
+            }
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thaumrust_3:iron_arcane_key"
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:iron_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key has been linked to this arcane door\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_door[half=lower,open=false]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_door[half=upper,open=false]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:arcane_door[half=lower,open=false]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "thaumrust_3:arcane_door[half=upper,open=false]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The door refuses to budge\\."
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "open=false"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:iron_arcane_key",
+          "on": [
+            2,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key is not linked to this\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            2,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "open=false"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:iron_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "You can now open this door\\.(?! You can also)"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:iron_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "You already have access\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "open=true"
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            2,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "open=false"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "warding B: a stranger let in by a gold key links an iron key, which lets the next stranger in and is spent",
+      "level": 4,
+      "covers": [
+        "L4: a gold key lets its user pass access on",
+        "L4: a linked key gives another player access once"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "B"
+              ]
+            ],
+            "key": {
+              "B": {
+                "item": "thaumrust_3:arcane_door",
+                "by_player": true
+              }
+            }
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thaumrust_3:gold_arcane_key"
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key has been linked to this arcane door\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_door[half=lower,open=false]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_door[half=upper,open=false]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The door refuses to budge\\."
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "open=false"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "You can now open this door\\. You can also grant others access\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:gold_arcane_key",
+            "==0"
+          ]
+        },
+        {
+          "give": "thaumrust_3:iron_arcane_key"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:iron_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_door[half=lower,open=false]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_door[half=upper,open=false]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "open=false"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:iron_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "You can now open this door\\.(?! You can also)"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_arcane_key",
+            "==0"
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "open=true"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    }
+  ],
+  "java": "TileOwned:9-43; ItemKey:43-138; ItemWandCasting:150-189; WorldTicker:76-98, 183-223; BlockWarded:20, 53-90; BlockArcaneDoor:162-230, 250-295; BlockWoodenDevice:103-113, 271-293, 437-504; BlockCosmeticOpaque:118-139"
+}

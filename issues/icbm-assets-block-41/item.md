@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block radar_station
+# rustbm: assets for block radar_station
 
 ## Description
 

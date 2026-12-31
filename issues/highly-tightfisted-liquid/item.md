@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item offensa
+# blood_rust: item offensa
 
 ## Description
 

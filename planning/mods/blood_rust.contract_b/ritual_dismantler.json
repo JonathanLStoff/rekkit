@@ -1,0 +1,121 @@
+{
+  "id": "ritual_dismantler",
+  "name": "Ritual Dismantler",
+  "java": "ItemRitualDismantler",
+  "sprite": "textures/items/ritual_dismantler.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click the master stone of a valid ritual: its ritual stones are removed and dropped at the player (no LP when creative)",
+  "notes": "ItemRitualDismantler.java:38-40 (use: checkAndSetItemOwner and breakRitualStoneAtMasterStone), 42-73 (each RitualStone component removed when the syphon of getEnergyUsed succeeds or in creative; drops ritual stone items). The dismantler's own energyUsed (ctor) not read: the LP test only checks a decrease.",
+  "scenarios": [
+    {
+      "name": "dismantling a valid ritual removes its four stones and drops them",
+      "level": 3,
+      "covers": [
+        "L3: dismantles a ritual (use not read)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set {player} 1000"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "S S",
+                " M ",
+                "S S"
+              ]
+            ],
+            "key": {
+              "S": "blood_rust:ritual_stone[meta=1]",
+              "W": "blood_rust:ritual_stone[meta=2]",
+              "M": "blood_rust:master_ritual_stone"
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:ritual_dismantler",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:ritual_dismantler"
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:ritual_dismantler",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            1,
+            3,
+            0,
+            3,
+            "blood_rust:ritual_stone",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "blood_rust:ritual_stone",
+            ">=4"
+          ]
+        },
+        {
+          "expect_value": "$before - $after > 0"
+        }
+      ],
+      "for": [
+        "blood_rust:ritual_dismantler",
+        "blood_rust:master_ritual_stone",
+        "blood_rust:ritual_stone"
+      ]
+    }
+  ],
+  "attributes": [
+    "L2: max stack 1",
+    "L2: sprite ritual_dismantler",
+    "L3: dismantles a ritual (use not read)"
+  ]
+}

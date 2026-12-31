@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item offensive_core
+# blood_rust: assets for item offensive_core
 
 ## Description
 

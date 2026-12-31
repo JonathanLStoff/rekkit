@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_conflagration
+# rustbm: feature blast_conflagration
 
 ## Description
 

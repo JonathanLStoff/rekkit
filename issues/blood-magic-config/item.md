@@ -16,7 +16,7 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# blood_magic: Config: incense colours and gap-fill defaults
+# blood_rust: Config: incense colours and gap-fill defaults
 
 src/config.rs: the BloodMagicConfiguration values with the defaults of the gap-fill section. Incense colour list default "100,f; 80,7; 60,e; 40,6; 25,c; 10,4". Read the other defaults there (lockdown, altar and ritual costs). Unknown keys are ignored on load. Done: the crate builds and a config load gives every default; covers the config feature, which has no contract id.
 

@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: check the Java for a ritual started with no crystal
+# blood_rust: check the Java for a ritual started with no crystal
 
 TEMasterStone#activateRitual is not read for this. The framework passes 0 for no crystal, so tier-1 rituals refuse. If the Java allows no crystal, the activate rule is wrong.

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature spell_frozen_water
+# blood_rust: feature spell_frozen_water
 
 ## Description
 

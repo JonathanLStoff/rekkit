@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative icy_core
+# blood_rust: creative icy_core
 
 ## Description
 

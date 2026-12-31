@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item chemical_grenade
+# rustbm: item chemical_grenade
 
 ## Description
 

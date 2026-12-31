@@ -1,0 +1,360 @@
+{
+  "id": "world_generation",
+  "name": "Trees, ores and structures",
+  "java": "ThaumcraftWorldGenerator:18-250; B: ThaumcraftWorldGenerator#generateSurface:126-215, #generateNether:217-222, #generateSilverwood:229-242, #generateGreatwood:244-250",
+  "facts": {
+    "a": {
+      "order_in_a_chunk": [
+        "silverwood, else greatwood",
+        "cinderpearl patch",
+        "mound, else hilltop stones",
+        "node at a temple or witch hut, else an ordinary node",
+        "cinnabar ore",
+        "amber bearing stone",
+        "infused stone"
+      ],
+      "silverwood": "1 chunk in 100, in a biome with the silverwood flag; with a pure node of 200-399 one above its foot and a patch of shimmerleaf",
+      "greatwood": "1 in 20 of the other chunks, in a biome with the silverwood flag",
+      "cinderpearl": "1 in 30, where the biome's top block is sand and its temperature over 1.0",
+      "mound": "1 chunk in 100, no dark node within 250; dark node of 400-599",
+      "hilltop_stones": "1 in 3 of the other chunks, no unstable node within 250; unstable node of 400-599, 5 up",
+      "flat_worlds": {
+        "never": [
+          "trees",
+          "cinderpearl",
+          "mound",
+          "hilltop stones"
+        ],
+        "still": [
+          "aura nodes",
+          "cinnabar ore",
+          "amber bearing stone",
+          "infused stone"
+        ]
+      },
+      "nether": "aura nodes only",
+      "end": "nothing"
+    },
+    "b": {
+      "order": [
+        "trees",
+        "cinderpearl",
+        "burial mound or hilltop stones",
+        "structure node",
+        "random node",
+        "cinnabar",
+        "amber",
+        "infused stone"
+      ],
+      "silverwood": {
+        "chance_per_chunk": "1 in 100",
+        "needs": "the biome's silverwood flag",
+        "flat_worlds": false
+      },
+      "greatwood": {
+        "chance_per_chunk": "1 in 20 when the silverwood roll failed",
+        "needs": "the biome's silverwood flag",
+        "spider_tree": "1 in 8",
+        "flat_worlds": false
+      },
+      "cinderpearl": {
+        "chance_per_chunk": "1 in 30",
+        "needs": "sand on top and temperature over 1.0",
+        "flat_worlds": false
+      },
+      "burial_mound": {
+        "chance_per_chunk": "1 in 100, seeded with 957234911",
+        "origin": "9 below the surface height",
+        "needs": "no dark node within 250",
+        "node": {
+          "type": "dark",
+          "level": [
+            400,
+            599
+          ],
+          "at": [
+            9,
+            8,
+            9
+          ]
+        },
+        "flat_worlds": false
+      },
+      "hilltop_stones": {
+        "chance_per_chunk": "1 in 3 when no mound was rolled",
+        "needs": "no unstable node within 250",
+        "node": {
+          "type": "unstable",
+          "level": [
+            400,
+            599
+          ],
+          "at": [
+            0,
+            5,
+            0
+          ]
+        },
+        "flat_worlds": false
+      },
+      "structure_node": {
+        "type": "normal",
+        "level": [
+          800,
+          999
+        ],
+        "above_surface": 3,
+        "flat_worlds": true
+      },
+      "random_node": {
+        "flat_worlds": true
+      },
+      "ores": {
+        "flat_worlds": true
+      },
+      "nether": [
+        "random_node"
+      ],
+      "flat_test": "the world's generator name starts with \"flat\""
+    }
+  },
+  "notes": [
+    "The harness world is superflat, taken to be plains, whose silverwood flag is set, so only the flat-world rule keeps the trees out. In 512 new chunks a port without the rule would show no greatwood once in 10^11 runs, and no silverwood once in 170; for a mound it is once in 170 at best, since a near dark node also stops one.",
+    "Each count has one block of the kind set by the test: 1 means nothing else is there, and a search that cannot see the chunks fails. Trunks stand at y -60, the first free y; a mound's skeleton and zombie spawners are 5 above its origin, y -64.",
+    "The greatwood placed first shows that the feature works in this same world.",
+    "Hilltop stones need y 85 or higher, which a default flat world never has: a unit test must show the flat rule for them, and for cinderpearl, which needs a desert.",
+    "Unit tests: every chance above, the order, and that the Nether gets nodes only. The trees, structures and ores have their own contracts, with scenarios that place them."
+  ],
+  "scenarios": [
+    {
+      "name": "world generation B: 512 new flat chunks hold no greatwood, silverwood or burial mound, though a placed greatwood grows",
+      "level": 4,
+      "covers": [
+        "trees and structures stay out of flat worlds"
+      ],
+      "area": [
+        24,
+        24
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~23 ~ ~23 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "place": "feature",
+          "id": "thaumrust_3:greatwood_tree",
+          "at": [
+            11,
+            1,
+            11
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            23,
+            31,
+            23,
+            "thaumrust_3:greatwood_log",
+            ">=24"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~23 ~31 ~23 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "forceload add 40000 0 40255 255"
+        },
+        {
+          "command": "forceload add 40256 0 40511 255"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "setblock 40064 -60 128 thaumrust_3:greatwood_log"
+        },
+        {
+          "command": "fill 40000 -60 0 40127 -60 255 minecraft:air replace thaumrust_3:greatwood_log",
+          "save": {
+            "name": "great0",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$great0 == 1"
+        },
+        {
+          "command": "setblock 40064 -60 128 thaumrust_3:silverwood_log"
+        },
+        {
+          "command": "fill 40000 -60 0 40127 -60 255 minecraft:air replace thaumrust_3:silverwood_log",
+          "save": {
+            "name": "silver0",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$silver0 == 1"
+        },
+        {
+          "command": "setblock 40064 -64 128 minecraft:spawner"
+        },
+        {
+          "command": "fill 40000 -64 0 40127 -64 255 minecraft:bedrock replace minecraft:spawner",
+          "save": {
+            "name": "spawner0",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$spawner0 == 1"
+        },
+        {
+          "command": "setblock 40192 -60 128 thaumrust_3:greatwood_log"
+        },
+        {
+          "command": "fill 40128 -60 0 40255 -60 255 minecraft:air replace thaumrust_3:greatwood_log",
+          "save": {
+            "name": "great1",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$great1 == 1"
+        },
+        {
+          "command": "setblock 40192 -60 128 thaumrust_3:silverwood_log"
+        },
+        {
+          "command": "fill 40128 -60 0 40255 -60 255 minecraft:air replace thaumrust_3:silverwood_log",
+          "save": {
+            "name": "silver1",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$silver1 == 1"
+        },
+        {
+          "command": "setblock 40192 -64 128 minecraft:spawner"
+        },
+        {
+          "command": "fill 40128 -64 0 40255 -64 255 minecraft:bedrock replace minecraft:spawner",
+          "save": {
+            "name": "spawner1",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$spawner1 == 1"
+        },
+        {
+          "command": "setblock 40320 -60 128 thaumrust_3:greatwood_log"
+        },
+        {
+          "command": "fill 40256 -60 0 40383 -60 255 minecraft:air replace thaumrust_3:greatwood_log",
+          "save": {
+            "name": "great2",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$great2 == 1"
+        },
+        {
+          "command": "setblock 40320 -60 128 thaumrust_3:silverwood_log"
+        },
+        {
+          "command": "fill 40256 -60 0 40383 -60 255 minecraft:air replace thaumrust_3:silverwood_log",
+          "save": {
+            "name": "silver2",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$silver2 == 1"
+        },
+        {
+          "command": "setblock 40320 -64 128 minecraft:spawner"
+        },
+        {
+          "command": "fill 40256 -64 0 40383 -64 255 minecraft:bedrock replace minecraft:spawner",
+          "save": {
+            "name": "spawner2",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$spawner2 == 1"
+        },
+        {
+          "command": "setblock 40448 -60 128 thaumrust_3:greatwood_log"
+        },
+        {
+          "command": "fill 40384 -60 0 40511 -60 255 minecraft:air replace thaumrust_3:greatwood_log",
+          "save": {
+            "name": "great3",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$great3 == 1"
+        },
+        {
+          "command": "setblock 40448 -60 128 thaumrust_3:silverwood_log"
+        },
+        {
+          "command": "fill 40384 -60 0 40511 -60 255 minecraft:air replace thaumrust_3:silverwood_log",
+          "save": {
+            "name": "silver3",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$silver3 == 1"
+        },
+        {
+          "command": "setblock 40448 -64 128 minecraft:spawner"
+        },
+        {
+          "command": "fill 40384 -64 0 40511 -64 255 minecraft:bedrock replace minecraft:spawner",
+          "save": {
+            "name": "spawner3",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$spawner3 == 1"
+        },
+        {
+          "command": "forceload remove 40000 0 40255 255"
+        },
+        {
+          "command": "forceload remove 40256 0 40511 255"
+        }
+      ]
+    }
+  ]
+}

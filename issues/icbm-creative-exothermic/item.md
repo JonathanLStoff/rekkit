@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative exothermic_explosives
+# rustbm: creative exothermic_explosives
 
 ## Description
 

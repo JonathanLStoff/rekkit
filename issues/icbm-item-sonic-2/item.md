@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item sonic_missile
+# rustbm: item sonic_missile
 
 ## Description
 

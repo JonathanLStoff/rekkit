@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-2
 ---
 
-# blood_magic: assassin sigil teleport reading
+# blood_rust: assassin sigil teleport reading
 
 Ticket says teleports along the look ray; Java teleports to a hit living entity at 10 blocks (SigilOfTheAssassin.java:63-88). Check the port and the contract agree.

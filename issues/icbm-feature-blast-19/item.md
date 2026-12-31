@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_anti_gravitational
+# rustbm: feature blast_anti_gravitational
 
 ## Description
 

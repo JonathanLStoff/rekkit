@@ -1,0 +1,776 @@
+{
+  "sprite": "thaumcraft/resources/ss_core.png#132",
+  "max_stack": 1,
+  "durability": 2000,
+  "use": "hold right-click: a lightning bolt, up to 50 ticks a pull, that hurts the nearest thing on the look line within 20 blocks",
+  "scenarios": [
+    {
+      "name": "wand_of_lightning hurts the nearest golem in line, not the one behind it, and stops when let go",
+      "level": 2,
+      "covers": [
+        "hurts the nearest thing on the look line within 20 blocks while held"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            4
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"l_near\"]}"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            10
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"l_far\"]}"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_lightning"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=l_near,limit=1]",
+            "path": "Health"
+          },
+          "save": "n0"
+        },
+        {
+          "expect_value": "$n0 == 100"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=l_near,limit=1]",
+            "path": "Health"
+          },
+          "save": "n1"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=l_far,limit=1]",
+            "path": "Health"
+          },
+          "save": "f1"
+        },
+        {
+          "expect_value": "$n1 <= 94"
+        },
+        {
+          "expect_value": "$f1 == 100"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@e[tag=l_near,limit=1]",
+            "path": "Health"
+          },
+          "save": "n2"
+        },
+        {
+          "expect_value": "$n2 == $n1"
+        }
+      ],
+      "area": [
+        16,
+        32,
+        4
+      ]
+    },
+    {
+      "name": "wand_of_lightning reaches a golem 15 blocks away",
+      "level": 2,
+      "covers": [
+        "hurts the nearest thing on the look line within 20 blocks while held"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            14
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"l_15\"]}"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_lightning"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=l_15,limit=1]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h <= 97"
+        }
+      ],
+      "area": [
+        16,
+        32,
+        4
+      ]
+    },
+    {
+      "name": "wand_of_lightning does not reach a golem 27 blocks away",
+      "level": 2,
+      "covers": [
+        "hurts the nearest thing on the look line within 20 blocks while held"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            26
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"l_out\"]}"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_lightning"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "use_item": 1.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=l_out,limit=1]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 100"
+        }
+      ],
+      "area": [
+        16,
+        32,
+        4
+      ]
+    },
+    {
+      "name": "wand_of_lightning Potency 3 hits for 6 instead of 3",
+      "level": 2,
+      "covers": [
+        "Potency adds damage"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            4
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"lightningbare\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "thaumrust_3:wand_of_lightning"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=lightningbare,limit=1]",
+            "path": "Health"
+          },
+          "save": "bare_h"
+        },
+        {
+          "command": "kill @e[tag=lightningbare]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            4
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"lightningpot\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "thaumrust_3:wand_of_lightning[enchantments={\"thaumrust_3:potency\":3}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=lightningpot,limit=1]",
+            "path": "Health"
+          },
+          "save": "pot_h"
+        },
+        {
+          "command": "kill @e[tag=lightningpot]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_value": "100 - $bare_h == 3"
+        },
+        {
+          "expect_value": "100 - $pot_h == 6"
+        }
+      ],
+      "area": [
+        16,
+        32,
+        4
+      ]
+    },
+    {
+      "name": "wand_of_lightning wears nothing at rest and about 20 for a pull let go after 1 s",
+      "level": 2,
+      "covers": [
+        "wears 1 a tick of use"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_lightning[damage=100]"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "idle"
+        },
+        {
+          "expect_value": "$idle == 100"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w - $idle >= 18"
+        },
+        {
+          "expect_value": "$w - $idle <= 22"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_lightning a full pull of 50 ticks wears about 50",
+      "level": 2,
+      "covers": [
+        "wears 1 a tick of use"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_lightning"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 2.5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w >= 46"
+        },
+        {
+          "expect_value": "$w <= 54"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_lightning a pull ends and the wand breaks when the ticks used pass the uses left",
+      "level": 2,
+      "covers": [
+        "wears 1 a tick of use"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_lightning[damage=1990]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wand_of_lightning",
+            "==1"
+          ]
+        },
+        {
+          "use_item": 1.5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wand_of_lightning",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wand_of_lightning hits a golem for 4 and 1 wear",
+      "level": 2,
+      "covers": [
+        "hits for 4 damage"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"l_hit\"]}"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_lightning[damage=100]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "data": {
+            "entity": "@e[tag=l_hit,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "attack": "minecraft:iron_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=l_hit,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$h0 - $h1 == 4"
+        },
+        {
+          "expect_value": "$w == 101"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_lightning with Charging regains 5 wear every 50 ticks beside a node, none without one",
+      "level": 4,
+      "covers": [
+        "with Charging regains wear from the aura"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_lightning[enchantments={\"thaumrust_3:charging\":1},damage=100]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "none"
+        },
+        {
+          "expect_value": "$none == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ]
+        },
+        {
+          "wait": 210
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "fed"
+        },
+        {
+          "expect_value": "$fed >= 70"
+        },
+        {
+          "expect_value": "$fed <= 85"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_lightning Charging takes 1 vis a time: a node with 2 vis gives back 10 wear and then no more",
+      "level": 4,
+      "covers": [
+        "with Charging regains wear from the aura"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 2 100"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_lightning[enchantments={\"thaumrust_3:charging\":1},damage=100]"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w <= 90"
+        },
+        {
+          "expect_value": "$w >= 85"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_lightning without Charging regains nothing beside a node",
+      "level": 4,
+      "covers": [
+        "with Charging regains wear from the aura"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_lightning[damage=100]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 100"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_lightning with Charging regains wear in the inventory, not only in the hand",
+      "level": 4,
+      "covers": [
+        "with Charging regains wear from the aura"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ]
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "command": "item replace entity @s inventory.5 with thaumrust_3:wand_of_lightning[enchantments={\"thaumrust_3:charging\":1},damage=100]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:wand_of_lightning\"}].components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w <= 95"
+        },
+        {
+          "expect_value": "$w >= 80"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_lightning Frugal 1 over two full pulls (100 ticks) wears about 80",
+      "level": 2,
+      "covers": [
+        "Frugal spares wear 20% of the time a level"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_lightning[enchantments={\"thaumrust_3:frugal\":1},damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 2.5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 2.5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w - 100 >= 62"
+        },
+        {
+          "expect_value": "$w - 100 <= 94"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_lightning Frugal 3 over two full pulls (100 ticks) wears about 40",
+      "level": 2,
+      "covers": [
+        "Frugal spares wear 20% of the time a level"
+      ],
+      "steps": [
+        {
+          "command": "tp @s ~ ~ ~ 0 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_lightning[enchantments={\"thaumrust_3:frugal\":3},damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 2.5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 2.5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w - 100 >= 20"
+        },
+        {
+          "expect_value": "$w - 100 <= 60"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "hold right-click, 50 ticks a pull: a lightning bolt at the nearest thing on the look line within 20 blocks, 3 + Potency damage"
+    }
+  },
+  "id": "wand_of_lightning"
+}

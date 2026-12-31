@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# icbm: assets for block multiblock_filler
+# rustbm: assets for block multiblock_filler
 
 ## Description
 

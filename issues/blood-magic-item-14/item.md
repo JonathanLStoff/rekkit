@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item reinforced_slate
+# blood_rust: item reinforced_slate
 
 ## Description
 

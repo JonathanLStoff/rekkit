@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for block rune_of_superior_capacity
+# blood_rust: assets for block rune_of_superior_capacity
 
 ## Description
 

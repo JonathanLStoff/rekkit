@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: block self_augmentator
+# blood_rust: block self_augmentator
 
 ## Description
 

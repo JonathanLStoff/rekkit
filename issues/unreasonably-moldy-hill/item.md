@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item magicales
+# blood_rust: assets for item magicales
 
 ## Description
 

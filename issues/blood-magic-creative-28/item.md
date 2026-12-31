@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative spell_conduit
+# blood_rust: creative spell_conduit
 
 ## Description
 

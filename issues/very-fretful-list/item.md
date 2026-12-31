@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item output_routing_focus_matchnbt
+# blood_rust: item output_routing_focus_matchnbt
 
 ## Description
 

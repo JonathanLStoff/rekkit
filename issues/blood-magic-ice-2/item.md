@@ -14,9 +14,9 @@ labels:
 blocked_by: ['@blood-magic-spell', '@blood-magic-core', '@blood-magic-contracts-21', '@blood-magic-contracts-22']
 ---
 
-# blood_magic: Ice self impacts (4)
+# blood_rust: Ice self impacts (4)
 
-Impact bodies: one function per Java class (impactEffects/<element>/<class>). Each returns core-world Acts (no engine call); P = power enhancements, Q = potency; cost enhancements are not used by impact bodies. Keep the block loops' skips (air and fluids) and the smash and removal order the spec gives. Block changes check may_change(owner, pos) first. Put the functions in the file named in files, keyed by (modifier, paradigm) and registered in impact/mod.rs (already dispatched by spells-chain). Numbers come from the spec section; read the Java only where the spec leaves a detail out. Classes: SelfDefaultIce (upward velocity 0.4P+0.75), SelfDefensiveIce (customPotionIceCloak 300(2P+1) ticks), SelfEnvironmentalIce (strip 5P+3 long, width Q+1), SelfOffensiveIce (up to P+1 entities slowed 60(1+P) ticks). Done: the impact functions compile and the spell scenarios for these classes at L3 pass (contract-check MOD=blood_magic clean for the spell features they serve).
+Impact bodies: one function per Java class (impactEffects/<element>/<class>). Each returns core-world Acts (no engine call); P = power enhancements, Q = potency; cost enhancements are not used by impact bodies. Keep the block loops' skips (air and fluids) and the smash and removal order the spec gives. Block changes check may_change(owner, pos) first. Put the functions in the file named in files, keyed by (modifier, paradigm) and registered in impact/mod.rs (already dispatched by spells-chain). Numbers come from the spec section; read the Java only where the spec leaves a detail out. Classes: SelfDefaultIce (upward velocity 0.4P+0.75), SelfDefensiveIce (customPotionIceCloak 300(2P+1) ticks), SelfEnvironmentalIce (strip 5P+3 long, width Q+1), SelfOffensiveIce (up to P+1 entities slowed 60(1+P) ticks). Done: the impact functions compile and the spell scenarios for these classes at L3 pass (contract-check MOD=blood_rust clean for the spell features they serve).
 
 Size: ~100k tokens.
 Read first: spec Impact bodies: Ice (impactEffects/ice, all 16 read)

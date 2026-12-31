@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item anvil_minecart
+# rustbm: item anvil_minecart
 
 ## Description
 

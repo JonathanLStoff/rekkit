@@ -1,0 +1,580 @@
+{
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "all": "forestry/textures/blocks/engine_tin_base.png",
+    "top": "forestry/textures/blocks/engine_trunk_low.png"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Electrical Engine",
+    "slots": [
+      [
+        84,
+        53
+      ]
+    ],
+    "gauges": [
+      {
+        "at": [
+          74,
+          25
+        ],
+        "from": [
+          176,
+          0
+        ],
+        "size": [
+          4,
+          46
+        ],
+        "grow": "up",
+        "shows": "energy",
+        "full": 10
+      }
+    ]
+  },
+  "energy": {
+    "role": "producer"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "engine_electric"
+      ],
+      "name": "turns to a receiver when placed (1)",
+      "level": 1,
+      "covers": [
+        "placed as an engine, rotates to a receiver or engine on placement"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -1,
+            "forestry:carpenter"
+          ]
+        },
+        {
+          "use": "forestry:engine_electric",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "forestry:engine_electric.*facing\\W+east"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_electric"
+      ],
+      "name": "turns a battery's EU into 4 RF each (2)",
+      "level": 2,
+      "covers": [
+        "a battery item in slot 0 is discharged into the EU sink (15 EU per tick at most)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:engine_electric{Items:[{Slot:0b,id:\"inrustrialcraft_2:re_battery\",count:1,components:{\"minecraft:custom_data\":{charge:10000}}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy\\W+[12]\\d\\d\\d\\b"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "for": [
+        "engine_electric"
+      ],
+      "name": "turns a battery's EU into 4 RF each (3)",
+      "level": 3,
+      "covers": [
+        "an IC2 network feeds it EU; without IC2 it does nothing",
+        "burns 5 EU per tick for 20 RF/t; no RF to EU path"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:engine_electric{Items:[{Slot:0b,id:\"inrustrialcraft_2:re_battery\",count:1,components:{\"minecraft:custom_data\":{charge:10000}}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy\\W+[12]\\d\\d\\d\\b"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "for": [
+        "engine_electric"
+      ],
+      "name": "does nothing without EU (3)",
+      "level": 3,
+      "covers": [
+        "burns 5 EU per tick for 20 RF/t; no RF to EU path"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forestry:engine_electric"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "^(?![\\s\\S]*energy\\W+[1-9])"
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_electric"
+      ],
+      "name": "a right-click opens its battery slot (4)",
+      "level": 4,
+      "covers": [
+        "right-click rotates; the circuit socket takes one electric circuit chip that changes EU/RF/storage"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:engine_electric{Items:[{Slot:0b,id:\"minecraft:stick\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:stick",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_electric"
+      ],
+      "name": "keeps its energy (5)",
+      "level": 5,
+      "covers": [
+        "saves the EU sink, sockets, store and heat"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:engine_electric{energy:1000}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy\\W+1000"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy\\W+1000"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_electric"
+      ],
+      "name": "powers the machine it faces (6)",
+      "level": 6,
+      "covers": [
+        "pushes RF out its facing side into an RF receiver or engine only"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:carpenter{energy:0}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:carpenter{energy:0}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:engine_electric[facing=east]{Items:[{Slot:0b,id:\"inrustrialcraft_2:re_battery\",count:1,components:{\"minecraft:custom_data\":{charge:10000}}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "energy\\W+[1-9]\\d"
+          ]
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "energy\\W+0\\b"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "for": [
+        "engine_electric"
+      ],
+      "name": "gives an MJ machine 1 MJ for 10 RF (6)",
+      "level": 6,
+      "covers": [
+        "pushes MJ into a machine that takes no RF"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildrust:refinery"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:engine_electric[facing=east]{energy:5000}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "mj\\W+[1-9]"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy\\W+(?!5000)\\d+\\b"
+          ]
+        }
+      ],
+      "with": [
+        "buildrust"
+      ]
+    },
+    {
+      "for": [
+        "engine_electric"
+      ],
+      "name": "feeds a wooden power pipe (6)",
+      "level": 6,
+      "covers": [
+        "drives the power pipes of MJ"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildrust:pipe_power_wood"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "buildrust:pipe_power_stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "buildrust:refinery"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:engine_electric[facing=east]{energy:5000}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            0,
+            "mj\\W+[1-9]"
+          ]
+        }
+      ],
+      "with": [
+        "buildrust"
+      ]
+    },
+    {
+      "for": [
+        "engine_electric"
+      ],
+      "name": "gives an RF store its RF (6)",
+      "level": 6,
+      "covers": [
+        "pushes RF into a store of another mod"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thermal_rustpansion:cell_basic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forestry:engine_electric[facing=east]{energy:5000}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "stored_rf\\W+[1-9]"
+          ]
+        }
+      ],
+      "with": [
+        "thermal_rustpansion"
+      ]
+    }
+  ]
+}

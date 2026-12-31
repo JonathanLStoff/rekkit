@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature blast_emp
+# rustbm: feature blast_emp
 
 ## Description
 

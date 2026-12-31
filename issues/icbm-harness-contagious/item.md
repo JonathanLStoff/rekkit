@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness contagious_explosives
+# rustbm: harness contagious_explosives
 
 ## Description
 

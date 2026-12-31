@@ -36,6 +36,9 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+import mod_license  # noqa: E402
 MODS_ROOT = ROOT / "mods"
 VERSION_RE = re.compile(r"^(\d+(?:\.\d+)*)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$")
 CLOSING_STATUSES = {"done", "fixed", "wontfix", "duplicate", "cannot-reproduce", "obsolete", "closed"}
@@ -55,8 +58,10 @@ def version_key(version: str) -> tuple | None:
 
 def original_assets(mod_dir: Path) -> list[str]:
     """PNG/OGG/WAV files under content/assets/ that are still copied originals or unaccounted for."""
+    meta_map = ROOT / "planning" / "mod-meta" / mod_dir.name / "asset-map.json"
+    map_path = meta_map if meta_map.is_file() else (mod_dir / "asset-map.json")
     try:
-        amap = json.loads((mod_dir / "asset-map.json").read_text(encoding="utf-8"))
+        amap = json.loads(map_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         amap = {}
     own = {
@@ -179,12 +184,12 @@ def main() -> int:
         if not brand_approved(mod_dir):
             print(f"  hold {mod_id} {ver}: not renamed/brand-approved yet (run `make rename-mod MOD={mod_id}`)")
             continue
-        orig = original_assets(mod_dir)
-        if orig:
-            print(f"  hold {mod_id} {ver}: {len(orig)} original copied asset(s) remaining "
-                  f"(list them: `make original-assets MOD={mod_id}`; "
-                  f"a person starts the agents that replace them: `make assets-inf MOD={mod_id}`)")
-            continue
+        if not mod_license.is_open_source(mod_id):
+            orig = original_assets(mod_dir)
+            if orig:
+                print(f"  hold {mod_id} {ver}: {len(orig)} original copied asset(s) remaining "
+                      f"(greenlight after human playtest: `make greenlight MOD={mod_id}`)")
+                continue
 
         if args.mode == "rel":
             print(f"  release {mod_id} {ver} -> {release_tag}")

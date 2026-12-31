@@ -7,7 +7,7 @@
 //! - [`inventory`]: [`ItemStack`], fixed-size [`Inventory`], sided slot insertion/extraction, and
 //!   redstone comparator fill signal calculation (`0..=15`).
 //! - [`fluid`]: [`FluidStack`] and millibucket [`FluidTank`] with NBT persistence helpers.
-//! - [`side`]: 6-face [`Direction`], 6-bit [`ConnectionMask`] (`API 32`), and Thermal Expansion
+//! - [`side`]: 6-face [`Direction`], 6-bit [`ConnectionMask`] (`API 32`), and Thermal Rustpansion
 //!   6-color [`SideMode`] / [`SideConfig`].
 //! - [`grid`]: [`BlockPos`], [`UnionFind`], and [`GridGraph`] (connected components + RustPower 2
 //!   Dijkstra pneumatic tube routing with color tags and restrictor weights).
@@ -254,7 +254,7 @@ pub mod energy {
         }
     }
 
-    /// Minecraft Joules (`MJ`) energy buffer for BuildRust, Thermal Expansion, Forestry, and RustyRails.
+    /// Minecraft Joules (`MJ`) energy buffer for BuildRust, Thermal Rustpansion, Forestry, and RustyRails.
     #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
     pub struct MjBuffer {
         pub stored_mj: f64,
@@ -264,7 +264,7 @@ pub mod energy {
     }
 
     impl MjBuffer {
-        /// Thermal Expansion Redstone Energy Conduit fixed 5% transmission loss factor.
+        /// Thermal Rustpansion Redstone Energy Conduit fixed 5% transmission loss factor.
         pub const CONDUIT_EFFICIENCY: f64 = 0.95;
 
         pub fn new(capacity_mj: f64, max_in_mj: f64, max_out_mj: f64) -> Self {
@@ -291,7 +291,7 @@ pub mod energy {
             extracted
         }
 
-        /// Transmit MJ through a Thermal Expansion Redstone Energy Conduit (fixed 5% loss).
+        /// Transmit MJ through a Thermal Rustpansion Redstone Energy Conduit (fixed 5% loss).
         pub fn transmit_via_conduit(&mut self, dest: &mut MjBuffer, max_mj: f64) -> f64 {
             let raw = self.extract(max_mj);
             let delivered = raw * Self::CONDUIT_EFFICIENCY;
@@ -429,7 +429,7 @@ pub mod energy {
     pub enum EnergyUnit {
         /// InrustrialCraft 2 Energy Unit (`1 MJ = 2.5 EU`).
         EU,
-        /// BuildRust / Thermal Expansion / Forestry / RustyRails Minecraft Joule (`1 MJ = 2.5 EU`).
+        /// BuildRust / Thermal Rustpansion / Forestry / RustyRails Minecraft Joule (`1 MJ = 2.5 EU`).
         MJ,
         /// Applied Energistics Unit (`1 EU = 2 AE`, `1 MJ = 5 AE`).
         AE,
@@ -632,6 +632,7 @@ pub mod materials {
 
 pub mod inventory {
     use super::*;
+    use std::collections::BTreeMap;
 
     /// Inventory item stack (mirrors `horizon_client::items::ItemStack`).
     #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -673,6 +674,119 @@ pub mod inventory {
                 && self.damage == other.damage
                 && self.max_stack_size == other.max_stack_size
                 && self.extra == other.extra
+        }
+
+        /// One component out of [`Self::extra`] by its full name (`minecraft:custom_data`).
+        /// None when the stack has none of that name or `extra` is not component text.
+        pub fn component(&self, name: &str) -> Option<NbtTag> {
+            let components = serde_json::from_str(self.extra.as_deref()?).ok()?;
+            NbtTag::read(entry(&components, name)?)
+        }
+
+        /// One tag of the stack's own data by name: an entry of its `minecraft:custom_data`,
+        /// where what an old item kept at the root of its NBT now lives. A tag is equal to
+        /// another only when type and value both are, as in the original's recipes.
+        pub fn tag(&self, name: &str) -> Option<NbtTag> {
+            let components = serde_json::from_str(self.extra.as_deref()?).ok()?;
+            let data = entry(&components, "minecraft:custom_data")?;
+            if data.get(0)?.as_u64()? != NbtTag::COMPOUND {
+                return None;
+            }
+            NbtTag::read(entry(data.get(1)?, name)?)
+        }
+    }
+
+    /// The tag called `name` in a compound written as `[[name, tag], ...]`.
+    fn entry<'a>(compound: &'a serde_json::Value, name: &str) -> Option<&'a serde_json::Value> {
+        compound
+            .as_array()?
+            .iter()
+            .find(|e| e.get(0).and_then(serde_json::Value::as_str) == Some(name))?
+            .get(1)
+    }
+
+    /// A typed NBT value read from [`ItemStack::extra`], where the engine glue
+    /// (`rekkit_hooks::component_text`) writes each tag as `[type id, value]`.
+    #[derive(Debug, Clone, PartialEq)]
+    pub enum NbtTag {
+        End,
+        Byte(i8),
+        Short(i16),
+        Int(i32),
+        Long(i64),
+        Float(f32),
+        Double(f64),
+        ByteArray(Vec<u8>),
+        String(String),
+        List(Vec<NbtTag>),
+        Compound(BTreeMap<String, NbtTag>),
+        IntArray(Vec<i32>),
+        LongArray(Vec<i64>),
+    }
+
+    impl NbtTag {
+        const COMPOUND: u64 = 10;
+
+        fn read(tag: &serde_json::Value) -> Option<Self> {
+            fn of<'a, T: Deserialize<'a>>(tag: &'a serde_json::Value) -> Option<T> {
+                T::deserialize(tag.get(1)?).ok()
+            }
+            Some(match tag.get(0)?.as_u64()? {
+                0 => Self::End,
+                1 => Self::Byte(of(tag)?),
+                2 => Self::Short(of(tag)?),
+                3 => Self::Int(of(tag)?),
+                4 => Self::Long(of(tag)?),
+                // Both are written as their bits, which keeps a NaN.
+                5 => Self::Float(f32::from_bits(of(tag)?)),
+                6 => Self::Double(f64::from_bits(of(tag)?)),
+                7 => Self::ByteArray(of(tag)?),
+                8 => Self::String(of(tag)?),
+                9 => Self::List(
+                    tag.get(1)?
+                        .as_array()?
+                        .iter()
+                        .map(Self::read)
+                        .collect::<Option<_>>()?,
+                ),
+                Self::COMPOUND => Self::Compound(
+                    tag.get(1)?
+                        .as_array()?
+                        .iter()
+                        .map(|e| Some((e.get(0)?.as_str()?.to_owned(), Self::read(e.get(1)?)?)))
+                        .collect::<Option<_>>()?,
+                ),
+                11 => Self::IntArray(of(tag)?),
+                12 => Self::LongArray(of(tag)?),
+                _ => return None,
+            })
+        }
+
+        /// The value of a byte, short, int or long.
+        pub fn as_i64(&self) -> Option<i64> {
+            match *self {
+                Self::Byte(v) => Some(v.into()),
+                Self::Short(v) => Some(v.into()),
+                Self::Int(v) => Some(v.into()),
+                Self::Long(v) => Some(v),
+                _ => None,
+            }
+        }
+
+        /// The value of a float or double.
+        pub fn as_f64(&self) -> Option<f64> {
+            match *self {
+                Self::Float(v) => Some(v.into()),
+                Self::Double(v) => Some(v),
+                _ => None,
+            }
+        }
+
+        pub fn as_str(&self) -> Option<&str> {
+            match self {
+                Self::String(v) => Some(v),
+                _ => None,
+            }
         }
     }
 
@@ -1013,7 +1127,7 @@ pub mod side {
         }
     }
 
-    /// Thermal Expansion / CoFH 6-color side IO role.
+    /// Thermal Rustpansion / CoFH 6-color side IO role.
     #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
     pub enum SideMode {
         /// Grey / Open: no connection.
@@ -1887,6 +2001,26 @@ pub mod util {
             x
         }
 
+        /// A whole number from 0 to `n - 1`, each as likely as the others; 0 when `n` is 0.
+        pub fn below(&mut self, n: u64) -> u64 {
+            if n == 0 {
+                return 0;
+            }
+            // What is left of the 2^64 values after the last whole run of `n`: drawn again.
+            let spare = n.wrapping_neg() % n;
+            loop {
+                let drawn = self.next_u64();
+                if drawn <= u64::MAX - spare {
+                    return drawn % n;
+                }
+            }
+        }
+
+        /// A float from 0 up to but not 1, in the 24 bits an `f32` holds exactly.
+        pub fn unit_f32(&mut self) -> f32 {
+            (self.next_u64() >> 40) as f32 / (1u32 << 24) as f32
+        }
+
         /// Return `true` with probability `1 / one_in_n` (e.g. `one_in(8)` for IC2 Recycler 12.5% scrap).
         pub fn one_in(&mut self, one_in_n: u64) -> bool {
             if one_in_n <= 1 {
@@ -1905,7 +2039,17 @@ pub mod util {
             }
             ((self.next_u64() % 100) as u32) < percent
         }
+
+        pub fn unit(&mut self) -> f64 {
+            (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64
+        }
+
+        pub fn gaussian(&mut self) -> f64 {
+            let radius = (-2.0 * (1.0 - self.unit()).ln()).sqrt();
+            radius * (std::f64::consts::TAU * self.unit()).cos()
+        }
     }
 }
 
+pub mod eu;
 pub mod pipe;

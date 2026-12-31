@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: the missile coordinator's rotation needs a level-6 tool; confirm which rotate tool the original uses
+# rustbm: the missile coordinator's rotation needs a level-6 tool; confirm which rotate tool the original uses
 
 the only rotate tool named is the IC2 wrench, which is level 7 only

@@ -14,7 +14,7 @@ labels:
 blocked_by: ['@blood-magic-scaffold', '@blood-magic-contracts-13', '@blood-magic-contracts-14']
 ---
 
-# blood_magic: Crafting recipes: bound and omega armour, forge, sockets, glyphs, inhibitor
+# blood_rust: Crafting recipes: bound and omega armour, forge, sockets, glyphs, inhibitor
 
 Write the bound armour, soul armour forge, sockets, glyph and armour inhibitor recipes from the spec tables. The transcendent orb in the stability and enchantment glyph recipes is a plain ItemStack (meta 0 only). Omega pieces are not crafted; they come from the bound pieces. Done: contract-check clean for each output in the file; the recipe scenario at level 1 passes.
 

@@ -45,31 +45,23 @@ from pathlib import Path
 from typing import Any
 
 
-def main_checkout() -> Path:
-    """The main checkout, also from a worktree, so every session shares one tracker and inbox."""
-    here = Path(__file__).resolve().parents[2]
-    r = subprocess.run(["git", "-C", str(here), "rev-parse", "--path-format=absolute", "--git-common-dir"],
-                       capture_output=True, text=True)
-    common = r.stdout.strip()
-    if r.returncode == 0 and common:
-        if sys.platform.startswith("win"):
-            common = re.sub(r"^/([A-Za-z])/", r"\1:/", common)  # Git Bash-style /c/... paths, from git on PowerShell
-        return Path(common).parent
-    return here
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import checkout  # noqa: E402 (scripts/, beside this folder)
 
-
-MAIN = main_checkout()
-# This checkout: the planning files a spec-writer writes (outline, tickets) are read where it wrote them,
-# also in a worktree (the tracker, the inbox and the board stay the main checkout's).
+MAIN = checkout.MAIN
+# This checkout: the planning files a spec-writer writes (outline, tickets) are read where it wrote them.
 WORK = Path(__file__).resolve().parents[2]
-ISSUES_DIR = MAIN / "issues"
+# The checkout whose tracker this one works with: its own when it is on a branch, so a mod's tickets and board row
+# are committed with the mod; else the main checkout's.
+HOME = checkout.TRACKER
+ISSUES_DIR = HOME / "issues"
 # The fleet's local state (inbox, journal, prompts, progress notes): each checkout its own, so the agents of the
 # mod worked there share it and another mod's reports never wake its conductor.
 STATE_DIR = WORK / "target" / "fleet"
 INBOX = STATE_DIR / "inbox"
 # Where reports are looked for: agents briefed before each checkout had its own inbox wrote to the main one's.
 STATE_DIRS = (STATE_DIR,) if WORK == MAIN else (STATE_DIR, MAIN / "target" / "fleet")
-BOARD = MAIN / "planning" / "fleet-board.md"
+BOARD = HOME / "planning" / "fleet-board.md"
 STEPS = {1: "Spec", 2: "Scaffold", 3: "Code", 4: "Check", 5: "Extract assets", 6: "New assets",
          7: "Recheck", 8: "Harness", 9: "Package", 10: "Human", 11: "Own art"}
 # Each story waits for these (Extract assets runs beside the code; Own art is the later pass).
@@ -96,8 +88,8 @@ def _exe() -> str:
 
 
 def _run(*args: str) -> str:
-    """Run issuectl at the main checkout. Warnings (stderr on success) are not errors."""
-    r = subprocess.run([_exe(), "--root", str(MAIN), *args], cwd=MAIN, capture_output=True, text=True,
+    """Run issuectl on this checkout's tracker. Warnings (stderr on success) are not errors."""
+    r = subprocess.run([_exe(), "--root", str(HOME), *args], cwd=HOME, capture_output=True, text=True,
                        encoding="utf-8", errors="replace")
     if r.returncode:
         raise TrackerError(f"issuectl {' '.join(args[:2])}: {(r.stderr or r.stdout).strip()[-500:]}")
@@ -425,7 +417,7 @@ def features(mod: str) -> str:
     """Code, Extract assets and Harness features from the spec's feature list."""
     path = WORK / "planning" / "mods" / f"{mod}.features.json"
     if not path.is_file():
-        raise TrackerError(f"{path.relative_to(MAIN)} is missing: the spec-writer writes it at the end of step 1")
+        raise TrackerError(f"{path.relative_to(WORK)} is missing: the spec-writer writes it at the end of step 1")
     spec = json.loads(path.read_text(encoding="utf-8"))
     blocks = [b["id"] for b in spec.get("blocks", [])]
     items = [i["id"] for i in spec.get("items", [])]
@@ -965,7 +957,7 @@ def board() -> str:
     ]
     BOARD.parent.mkdir(parents=True, exist_ok=True)
     BOARD.write_text("\n".join(lines), encoding="utf-8")
-    return f"Wrote {BOARD.relative_to(MAIN)} ({len(rows)} mods)."
+    return f"Wrote {BOARD.relative_to(HOME)} ({len(rows)} mods)."
 
 
 def seed(board_md: Path) -> str:
@@ -1060,8 +1052,6 @@ def main() -> int:
                   "(or one subagent each, its role, `make fleet-task BEAD=<id> ROLE=<role>` first)."
                   if rows else f"No ticket of {args.mod} is ready.")
         elif args.command == "inbox":
-            sys.path.insert(0, str(WORK / "scripts"))
-            import checkout  # conductors in other worktrees file from the same inbox
             with checkout.machine_lock("inbox"):
                 print(inbox(args.mod or checkout_mod()))
         elif args.command == "board":

@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature air_strike_call
+# rustbm: feature air_strike_call
 
 ## Description
 

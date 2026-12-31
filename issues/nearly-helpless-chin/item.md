@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item sigil_of_the_blood_lamp
+# blood_rust: assets for item sigil_of_the_blood_lamp
 
 ## Description
 

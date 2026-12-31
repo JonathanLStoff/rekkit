@@ -14,9 +14,9 @@ labels:
 blocked_by: ['@icbm-flying-block', '@icbm-contracts-missiles', '@icbm-contracts-missiles-2', '@icbm-sonic-hypersonic', '@icbm-thermobaric-ender', '@icbm-blast-core']
 ---
 
-# icbm: Hooks glue: sonic, hypersonic, thermobaric, ender, flying block
+# rustbm: Hooks glue: sonic, hypersonic, thermobaric, ender, flying block
 
-The 26.4.1 Hooks side of these blasts and the flying block: the tick hook calls the pure logic, the world edits, entity motion writes, particles and sounds; the namespace check icbm: on every hook. Never native or mixins. Done: make contract-check MOD=icbm OWNER=hook-engineer clean for the covered ids; their level 3 and 4 scenarios pass.
+The 26.4.1 Hooks side of these blasts and the flying block: the tick hook calls the pure logic, the world edits, entity motion writes, particles and sounds; the namespace check rustbm: on every hook. Never native or mixins. Done: make contract-check MOD=rustbm OWNER=hook-engineer clean for the covered ids; their level 3 and 4 scenarios pass.
 
 Size: ~120k tokens.
 Covers: blast_sonic, blast_hypersonic, blast_thermobaric, blast_ender, flying_block

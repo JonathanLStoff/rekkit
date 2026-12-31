@@ -10,6 +10,6 @@ labels:
 - for:icbm
 ---
 
-# rekkit_core: a numeric 0..=9999 frequency key for ICBM (short frequency, clamped >= 0 by the GUI)
+# rekkit_core: a numeric 0..=9999 frequency key for RustBM (short frequency, clamped >= 0 by the GUI)
 
-ICBM frequencies are a short number, not a dye triad; a shared key type would stop the local alias in mods/icbm/src/frequency.rs.
+RustBM frequencies are a short number, not a dye triad; a shared key type would stop the local alias in mods/icbm/src/frequency.rs.

@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: harness particle_generator
+# blood_rust: harness particle_generator
 
 ## Description
 

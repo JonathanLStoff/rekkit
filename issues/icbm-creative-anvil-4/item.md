@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative anvil_missile
+# rustbm: creative anvil_missile
 
 ## Description
 

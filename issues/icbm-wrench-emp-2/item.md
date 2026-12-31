@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: wrench, EMP and power source not named for scenarios
+# rustbm: wrench, EMP and power source not named for scenarios
 
 Camouflage L4 and L7, proximity L3 and L4 need the wrench, EMP and power-source item ids. Name them so the scenarios can be written.

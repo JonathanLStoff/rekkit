@@ -236,7 +236,10 @@ def show(root: Path, specs: list[str] | str, context: int, max_lines: int = 200)
 
 
 def find(root: Path, text: str, limit: int) -> int:
-    pattern = re.compile(text if any(c in text for c in "\\[]()|*+?^$") else re.escape(text))
+    try:
+        pattern = re.compile(text)
+    except re.error:  # code such as `b(qx`, not a pattern
+        pattern = re.compile(re.escape(text))
     hits = 0
     for path in java_files(root):
         for no, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):

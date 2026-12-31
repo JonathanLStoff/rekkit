@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: block nuclear_explosives
+# rustbm: block nuclear_explosives
 
 ## Description
 

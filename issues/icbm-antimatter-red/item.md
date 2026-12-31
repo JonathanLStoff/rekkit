@@ -15,7 +15,7 @@ blocked_by: ['@icbm-blast-entity', '@icbm-blast-core']
 closed: 2026-12-28
 ---
 
-# icbm: Antimatter and red matter blasts
+# rustbm: Antimatter and red matter blasts
 
 Antimatter clears a cube in one tick; red matter removes up to 6 blocks a tick from the inside out and pushes entities, with the 15 percent end. Done: level 3 scenarios for blast_antimatter and blast_red_matter pass; the red matter end condition matches the Java.
 

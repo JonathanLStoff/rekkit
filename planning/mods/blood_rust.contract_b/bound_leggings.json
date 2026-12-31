@@ -1,0 +1,361 @@
+{
+  "id": "bound_leggings",
+  "name": "Bound Leggings",
+  "java": "BoundArmour(2)",
+  "reg": "boundLeggings",
+  "sprite": "textures/items/BoundLeggings.png",
+  "max_stack": 1,
+  "durability": 1000,
+  "use": "legs slot armour; upgrades in its internal inventory act while worn",
+  "armor_slot": "legs",
+  "notes": "BoundArmour.java: durability 1000, stack 1; sprite textures/items/BoundLeggings.png (passive SheathedItem.png, not tested). getArmorDisplay 6 (:199-209), HUD only. Absorption needs all four bound pieces: 0.225 each, 0.9 total; unblockable x0.9 = 0.81; starvation none; void none unless immune; a lone piece absorbs nothing (:157-197). A damaged worn piece is repaired at once for 75 LP a point, not in creative (:282-289). getIsRepairable false (:141-143); anvil event cancelled for either input. 9-slot inventory (:48, :369-411); upgrades run with a blood shard inside (weak 1, demon 2 active) and no Inhibit effect (:269-313). Filled by the Soul Armour Forge from filled sockets (ArmourForge.java:32-258); water sigil gives Water Breathing (SigilWater.java:164-166).",
+  "scenarios": [
+    {
+      "name": "Bound Leggings: anvil gives no output",
+      "level": 3,
+      "covers": [
+        "cannot be combined on an anvil (any BoundArmour input cancels the anvil)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "command": "experience set @s 46 levels"
+        },
+        {
+          "give": "blood_rust:bound_leggings[damage=500]"
+        },
+        {
+          "give": "blood_rust:bound_leggings[damage=500]"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_slot": [
+            300,
+            "blood_rust:bound_leggings",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            301,
+            "blood_rust:bound_leggings",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            302,
+            "blood_rust:bound_leggings",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bound Leggings: durability 1000, stack 1",
+      "level": 2,
+      "covers": [
+        "durability 1000"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:bound_leggings",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:bound_leggings",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "blood_rust:bound_leggings",
+            "==1"
+          ]
+        },
+        {
+          "command": "execute if items entity @s hotbar.0 *[minecraft:max_damage=1000]",
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "Bound Leggings: sprite",
+      "level": 2,
+      "covers": [
+        "sprite BoundLeggings"
+      ],
+      "steps": [
+        {
+          "wait": 20
+        },
+        {
+          "photo": "empty"
+        },
+        {
+          "give": "blood_rust:bound_leggings"
+        },
+        {
+          "hold": "blood_rust:bound_leggings"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "empty",
+            "min_changed": 300
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bound Leggings: forged with shard and water sigil, worn in legs slot, upgrade acts",
+      "level": 3,
+      "covers": [
+        "legs slot, 9-slot internal inventory"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "blood_rust:soul_armour_forge"
+          ]
+        },
+        {
+          "give": "blood_rust:weak_blood_shard"
+        },
+        {
+          "use": "blood_rust:weak_blood_shard",
+          "on": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "blood_rust:water_sigil"
+        },
+        {
+          "use": "blood_rust:water_sigil",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "execute if items entity @s weapon.mainhand blood_rust:bound_leggings",
+          "expect": "Test passed"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute if items entity @s armor.legs blood_rust:bound_leggings",
+          "expect": "Test passed"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute if data entity @s active_effects[{id:\"minecraft:water_breathing\"}]",
+          "expect": "Test passed"
+        },
+        {
+          "expect_effect": "water_breathing"
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    "L3: cannot be combined on an anvil (any BoundArmour input cancels the anvil)",
+    "L2: durability 1000",
+    "L2: sprite BoundLeggings",
+    "L3: legs slot, 9-slot internal inventory"
+  ]
+}

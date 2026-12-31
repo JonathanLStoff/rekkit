@@ -44,7 +44,7 @@ Checks a hook runs:
 Commands for people and agents:
   claim <id>   what `make fleet-start MOD=<id>` runs first: checks the mod and clears a stop request
   task <bead>  what `make fleet-task BEAD=<id> ROLE=<role>` runs: prints where the report goes
-  stop         what `make fleet-stop` runs: every fleet session may stop at its next turn end
+  stop         what `make fleet-stop` runs: this checkout's fleet sessions may stop at their next turn end
 
 Formats: plain (by hand: `make agent-gate`; exit 1 on a failure), agy (.agents/hooks.json: JSON on
 stdout), claude (.claude/settings.json: exit 2 with the reason on stderr blocks; Claude Code never runs
@@ -79,9 +79,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import version_sync  # noqa: E402 (scripts/, beside this folder)
 
 ROOT = Path(__file__).resolve().parents[2]  # this checkout (a worktree's own files)
-MAIN = tracker.MAIN  # the main checkout: shared state, inbox, stop request
+MAIN = tracker.MAIN  # the main checkout: every checkout's sessions, so the limit on subagents counts them all
 STATE = MAIN / "target" / "agent-gate"
-STOP_FILE = MAIN / "target" / "fleet.stop"
+STOP_FILE = tracker.HOME / "target" / "fleet.stop"  # a worktree's run stops, and starts again, by itself
 ALLOWED_WARNINGS = "planning/harness-allowed-warnings.txt"
 BLOCKED_SHELL = re.compile(
     r"git push|gh release|minisign|git submodule|git reset --hard|--force|rm -rf|horizon[-_]pull|make\s+(?:-[Cf]\s*\S+\s+|-\S+\s+|\w+=\S*\s+)*pull(?![\w-])"
@@ -380,6 +380,11 @@ SLEEP_POLL = re.compile(
     r"|\bwhile\b[^;\n]*\bsleep\s+\d+",
     re.I | re.M,
 )
+DETACHED_CHAIN = re.compile(
+    r"(?:^|[;&|(\n]\s*)(?:setsid|nohup)\b"
+    r"|\btmp[/\\]qa[/\\][^\s'\"]*_chain\.sh\b",
+    re.I | re.M,
+)
 # What a subagent over budget may still do: write its progress notes and its report.
 WRAP_UP = re.compile(r"target/fleet/(?:inbox|progress)/")
 
@@ -498,15 +503,15 @@ def forget_if_compacted(payload: dict, session: "Session") -> None:
 
 
 def over_budget(payload: dict, session: "Session", text: str) -> str | None:
-    """A role subagent (or any workmax subagent, even without `make fleet-task`) past its context,
+    """A role subagent (or any workmax/workit subagent, even without `make fleet-task`) past its context,
     billed-token, or turn cap may only wrap up: notes, then report/return."""
     forget_if_compacted(payload, session)
-    is_workmax_sub = SWARM_TOPOLOGY == "workmax" and bool(payload.get("agent_id")) and not session.fleet
-    if (not session.tasks and not is_workmax_sub) or session.fleet or WRAP_UP.search(text):
+    is_swarm_sub = SWARM_TOPOLOGY in ("workmax", "workit") and bool(payload.get("agent_id")) and not session.fleet
+    if (not session.tasks and not is_swarm_sub) or session.fleet or WRAP_UP.search(text):
         return None
-    if is_workmax_sub and not session.tasks:
+    if is_swarm_sub and not session.tasks:
         agent_type = str(payload.get("agent_type") or session.role or "").strip().lower()
-        is_leaf = agent_type == "sonnet-worker"
+        is_leaf = agent_type in ("sonnet-worker", "haiku-worker") or SWARM_TOPOLOGY == "workit"
         tok_cap = WORKMAX_LEAF_TOKENS if is_leaf else WORKMAX_WORKER_TOKENS
         turn_cap = WORKMAX_LEAF_TURNS if is_leaf else WORKMAX_WORKER_TURNS
         billed_cap = TASK_BILLED if is_leaf else WORKMAX_WORKER_BILLED
@@ -741,10 +746,15 @@ def check_shell(payload: dict) -> str | None:
         session.save()
     if budget := over_budget(payload, session, text):
         return budget
-    if SWARM_TOPOLOGY == "workmax" and payload.get("agent_id") and not session.fleet and SLEEP_POLL.search(text):
-        return ("Refused (sleep/ps/tail polling loop wastes Opus turns): run `scripts/qa/native_build.sh`, "
+    if SWARM_TOPOLOGY in ("workmax", "workit") and DETACHED_CHAIN.search(tracker_text_removed(text) if commands else text):
+        return ("Refused (detached setsid/nohup or tmp/qa/*_chain.sh background chain): detached build chains "
+                "pile up on the single horizon build lock, stall every other mod, and freeze mods/<id>/ behind "
+                "stacked scratch apply scripts. Edit mods/<id>/ directly and run `scripts/qa/native_build.sh`, "
+                "`scripts/qa/run_part.py`, or `scripts/qa/suite.sh` in the foreground (OS locks serialize safely).")
+    if SWARM_TOPOLOGY in ("workmax", "workit") and payload.get("agent_id") and not session.fleet and SLEEP_POLL.search(text):
+        return ("Refused (sleep/ps/tail polling loop wastes worker turns): run `scripts/qa/native_build.sh`, "
                 "`scripts/qa/try.py`, `scripts/qa/run_part.py`, or `python scripts/checkout.py build|quiet -- ...` "
-                "directly in the foreground — OS file locks queue builds and games (REKKIT_GAMES=2) automatically with 0 extra turns.")
+                "directly in the foreground — OS file locks queue builds and games automatically with 0 extra turns.")
     # A session that conducts keeps the conductor's rights even if a subagent shares its id.
     if session.tasks and not session.fleet and ISSUECTL_CMD.search(text):
         return ("Role subagents do not use the issue tracker (not even to read or for --help): your bead and what it needs "
@@ -807,6 +817,15 @@ def check_spawn(payload: dict) -> str | None:
                     "(up to 3 concurrent Opus workers; each opus-worker spawns its own sonnet-worker leaves).")
         if not payload.get("agent_id") and str(args.get("run_in_background", "")).strip().lower() == "false":
             return ("workmax guard: do not set run_in_background=false on opus-worker Agent calls so all 3 slots "
+                    "run as an event-driven sliding window instead of a synchronized foreground wave.")
+    elif SWARM_TOPOLOGY == "workit":
+        if payload.get("agent_id"):
+            return "workit tier guard: haiku-worker subagents are leaf workers and may not spawn nested subagents."
+        if str(role).strip().lower() != "haiku-worker":
+            return (f"workit tier guard: spawn subagent_type='haiku-worker' (up to {MAX_SUBAGENTS} parallel "
+                    "Haiku leaf workers capped at 35 turns / 190k context).")
+        if str(args.get("run_in_background", "")).strip().lower() == "false":
+            return (f"workit guard: do not set run_in_background=false on haiku-worker calls so all {MAX_SUBAGENTS} slots "
                     "run as an event-driven sliding window instead of a synchronized foreground wave.")
     session = Session(payload)
     found = sorted(set(BEAD_ID.findall(prompt)))
@@ -988,6 +1007,11 @@ def run_checks(units: set[str], extra: list[tuple[str, list]] | tuple = ()) -> t
         steps += [(unit, ["cargo", "fmt", "--manifest-path", manifest, "--check"]),
                   (unit, ["cargo", "clippy", "--manifest-path", manifest, "--all-targets", "--", "-D", "warnings"]),
                   (unit, ["cargo", "test", "--manifest-path", manifest])]
+        hooks = f"{unit}/hooks/Cargo.toml"
+        if kind == "mods" and (ROOT / hooks).is_file():  # a mod on the 26.4.1 API: its glue is a crate of its own
+            steps += [(unit, ["cargo", "fmt", "--manifest-path", hooks, "--check"]),
+                      (unit, ["cargo", "clippy", "--locked", "--manifest-path", hooks, "--all-targets", "--", "-D", "warnings"]),
+                      (unit, ["cargo", "test", "--locked", "--manifest-path", hooks])]
         bundle = ROOT / unit / "native" / "mixins" / name
         if kind == "mods" and bundle.is_dir():
             # The mixin helpers only compile inside Horizon (the harness build); rustfmt still parses them.
@@ -1141,8 +1165,9 @@ def gate(payload: dict, units: set[str] | None) -> str | None:
     still_running: list[str] = []
     active_fleets = list(session.fleets)
     if active_fleets:
-        # In workmax, do NOT sleep waiting on 1-2 workers when empty slots and ready work exist — refill first!
-        if SWARM_TOPOLOGY == "workmax" and not payload.get("agent_id"):
+        # In workmax/workit, do NOT sleep waiting on 1-2 workers when empty slots and ready work exist — refill first!
+        if SWARM_TOPOLOGY in ("workmax", "workit") and not payload.get("agent_id"):
+            worker_label = "haiku-worker" if SWARM_TOPOLOGY == "workit" else "opus-worker"
             cur_running = sorted({t for mod in active_fleets for t in running_tasks(mod)})
             cur_waiting = sorted({p.stem for mod in active_fleets for p in tracker.reports(mod)})
             if cur_waiting:
@@ -1160,9 +1185,9 @@ def gate(payload: dict, units: set[str] | None) -> str | None:
                         pass
                 if ready_mods:
                     problems.append(
-                        f"workmax slot-refill guard: only {len(cur_running)}/{MAX_SUBAGENTS} worker slot(s) active "
-                        f"({free_slots} idle). Refill empty slots immediately with fresh opus-worker calls for: "
-                        f"{', '.join(ready_mods)} (or pull the next mod from MOD QUEUE if an active mod is only waiting on a build)."
+                        f"{SWARM_TOPOLOGY} slot-refill guard: only {len(cur_running)}/{MAX_SUBAGENTS} worker slot(s) active "
+                        f"({free_slots} idle). Refill empty slots immediately with fresh {worker_label} calls for: "
+                        f"{', '.join(ready_mods)}."
                     )
         # Where the end of the work wakes the agent by itself, the turn may end while nothing else is due.
         pausing = not problems and bool(wakes_itself(payload))
@@ -1389,7 +1414,8 @@ def main() -> int:
     if args.check == "stop":
         STOP_FILE.parent.mkdir(parents=True, exist_ok=True)
         STOP_FILE.write_text("stop\n", encoding="utf-8")
-        print("Fleet agents may stop at the end of their current turn; headless runs end after it. "
+        print(f"Fleet agents of {tracker.HOME.as_posix()} may stop at the end of their current turn; headless runs end "
+              "after it. Another worktree's run is stopped from that worktree. "
               "`make fleet-start MOD=<id>` clears this.")
         return 0
     payload = read_payload() if args.format != "plain" else {}

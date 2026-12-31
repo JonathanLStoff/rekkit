@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative anvil_grenade
+# rustbm: creative anvil_grenade
 
 ## Description
 

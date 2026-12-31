@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: EMP signal player items need a pure Act and glue, once the inventory API exists
+# rustbm: EMP signal player items need a pure Act and glue, once the inventory API exists
 
 Depends on the horizon follow_up above; mods/icbm/src/blasts/emp.rs EmpSignal has no item act.

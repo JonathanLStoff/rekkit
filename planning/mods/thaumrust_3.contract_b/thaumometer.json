@@ -1,0 +1,130 @@
+{
+  "id": "thaumometer",
+  "name": "Thaumometer",
+  "java": "ItemThaumometer (Config:561)",
+  "sprite": "thaumcraft/resources/ss_core.png#209",
+  "max_stack": 1,
+  "use": "nothing; held, its needle turns to the closest aura node",
+  "notes": "Uncommon, not repairable. Two layers: ss_core.png#209 and over it the needle, ss_core.png#210 (getRenderPasses 2); in the hand the needle is drawn apart and turned. The photos show only that it moves when the closest node changes, not where it points: the angles (HandheldItemRenderer:293-336: atan2 of the offsets, less yaw, plus 90; 1/33 of the way a frame; back to 0 without a node) need a unit test. The nodes stand level with the player, at right angles to the view.",
+  "scenarios": [
+    {
+      "name": "needle turns when a closer node appears on the other side",
+      "level": 4,
+      "covers": [
+        "its needle in the hand turns to the closest aura node"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "hold": "thaumrust_3:thaumometer"
+        },
+        {
+          "look": [
+            0,
+            60
+          ]
+        },
+        {
+          "command": "thaumrust_3 node add ~-20 ~ ~ 100 100 normal"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "photo": "node_right"
+        },
+        {
+          "command": "thaumrust_3 node add ~10 ~ ~ 100 100 normal"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_photo": {
+            "name": "node_left",
+            "diff_from": "node_right",
+            "region": [
+              0.3,
+              0.3,
+              0.6,
+              0.6
+            ],
+            "no_magenta": true
+          }
+        },
+        {
+          "command": "thaumrust_3 node clear ~10 ~ ~"
+        },
+        {
+          "command": "thaumrust_3 node clear ~-20 ~ ~"
+        }
+      ]
+    },
+    {
+      "name": "needle leaves its rest when a node appears",
+      "level": 4,
+      "covers": [
+        "its needle in the hand turns to the closest aura node"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "hold": "thaumrust_3:thaumometer"
+        },
+        {
+          "look": [
+            0,
+            60
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "photo": "at_rest"
+        },
+        {
+          "command": "thaumrust_3 node add ~10 ~ ~ 100 100 normal"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_photo": {
+            "name": "pointing",
+            "diff_from": "at_rest",
+            "region": [
+              0.3,
+              0.3,
+              0.6,
+              0.6
+            ],
+            "no_magenta": true
+          }
+        },
+        {
+          "command": "thaumrust_3 node clear ~10 ~ ~"
+        },
+        {
+          "command": "thaumrust_3 node clear ~-20 ~ ~"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "nothing"
+    }
+  }
+}

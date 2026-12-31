@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item incendiary_minecart
+# rustbm: item incendiary_minecart
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative ritual_diviner
+# blood_rust: creative ritual_diviner
 
 ## Description
 

@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative defensive_core
+# blood_rust: creative defensive_core
 
 ## Description
 

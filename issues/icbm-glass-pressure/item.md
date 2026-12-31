@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: glass_pressure_plate shape missing
+# rustbm: glass_pressure_plate shape missing
 
 setBlockBounds for the glass plate is not in the spec; contract needs a [x1,y1,z1,x2,y2,z2] shape. Read BlockPressurePlate base in the Java.

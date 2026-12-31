@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-2-scaffold
 ---
 
-# icbm: defuser cart and primed TNT summon forms
+# rustbm: defuser cart and primed TNT summon forms
 
 cart and primed branches of defuser L2 cannot be placed in a scenario

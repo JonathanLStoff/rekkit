@@ -16,9 +16,9 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# icbm: EMP and decay blasts
+# rustbm: EMP and decay blasts
 
-Pure logic: the EMP signal (missiles to items, player item rules, explosive block kill) and wave (cube of radius 50 with the per-tick budget, forcefield, IEMPBlock, tile energy zeroing, IDisableable 400 ticks, the no-op drain kept), and the decay sphere of radius 50 (block mapping, random chances, spread over ticks under the budget). Done: make contract-check MOD=icbm OWNER=domain-builder clean for blast_emp and blast_decay; their level 3 scenarios pass.
+Pure logic: the EMP signal (missiles to items, player item rules, explosive block kill) and wave (cube of radius 50 with the per-tick budget, forcefield, IEMPBlock, tile energy zeroing, IDisableable 400 ticks, the no-op drain kept), and the decay sphere of radius 50 (block mapping, random chances, spread over ticks under the budget). Done: make contract-check MOD=rustbm OWNER=domain-builder clean for blast_emp and blast_decay; their level 3 scenarios pass.
 
 Size: ~150k tokens.
 Covers: blast_emp, blast_decay
@@ -34,10 +34,10 @@ Files: mods/icbm/src/blasts/emp.rs, mods/icbm/src/blasts/decay.rs
 Files: mods/icbm/src/blasts/emp.rs, mods/icbm/src/blasts/decay.rs
 STATUS: partial
 FILES: mods/icbm/src/blasts/emp.rs, mods/icbm/src/blasts/decay.rs
-TEST: cargo test -q --manifest-path mods/icbm/Cargo.toml: pass (59); cargo clippy -q --all-targets -- -D warnings: clean; make contract-check MOD=icbm OWNER=domain-builder: matches its contract for domain-builder.
-DEFERRED: EMP signal: missiles turned back into items (dropMissileAsItem), player inventory EMP/electric items, lit explosive entities killed: no Act exists and Body carries no inventory or explosive class. Wave: forcefield weaken, IEMPBlock onEMP and IDisableable onDisable(400) have no Act; Cell has no force-field or EMP flag. Wave drains machines with Act::Drain on every non-air cell in the sphere; the glue must treat a non-machine as a no-op. Decay: the decay block id is a guess (icbm:decay_land), not named in the planning files; the tall grass id is minecraft:short_grass (1.2.5 tallGrass).
+TEST: cargo test -q --manifest-path mods/icbm/Cargo.toml: pass (59); cargo clippy -q --all-targets -- -D warnings: clean; make contract-check MOD=rustbm OWNER=domain-builder: matches its contract for domain-builder.
+DEFERRED: EMP signal: missiles turned back into items (dropMissileAsItem), player inventory EMP/electric items, lit explosive entities killed: no Act exists and Body carries no inventory or explosive class. Wave: forcefield weaken, IEMPBlock onEMP and IDisableable onDisable(400) have no Act; Cell has no force-field or EMP flag. Wave drains machines with Act::Drain on every non-air cell in the sphere; the glue must treat a non-machine as a no-op. Decay: the decay block id is a guess (rustbm:decay_land), not named in the planning files; the tall grass id is minecraft:short_grass (1.2.5 tallGrass).
 CORE-NEEDS: none in rekkit_core. Shared blasts/mod.rs needs Acts (see follow_ups).
-NOTES: wave and decay spread over calls under the cell and block budgets, cursor kept; sphere is tested on integers (same result as the sqrt test). Smoke quirk (round(centre X + y) against centre Y) kept. Forcefield drain stays a no-op (not emitted). Mutation::new(radius) calls contagious::mutate in one call and returns Done. Coordinator: Act::EmpBody added: lit explosives die; dropping missiles comes with the missile entity. Only blocks outside minecraft: are drained. The decay block is icbm:radioactive_block (BlockRadioactive), content in icbm-block-json.
+NOTES: wave and decay spread over calls under the cell and block budgets, cursor kept; sphere is tested on integers (same result as the sqrt test). Smoke quirk (round(centre X + y) against centre Y) kept. Forcefield drain stays a no-op (not emitted). Mutation::new(radius) calls contagious::mutate in one call and returns Done. Coordinator: Act::EmpBody added: lit explosives die; dropping missiles comes with the missile entity. Only blocks outside minecraft: are drained. The decay block is rustbm:radioactive_block (BlockRadioactive), content in icbm-block-json.
 
 ## Resolution
 

@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item thermobaric_minecart
+# rustbm: item thermobaric_minecart
 
 ## Description
 

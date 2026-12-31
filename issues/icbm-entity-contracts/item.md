@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: entity contracts have no generator any more
+# rustbm: entity contracts have no generator any more
 
 missile.json, fragment.json, flying_block.json and light_beam.json were written by an older gen_contracts_missiles.py; the files on disk are now the only source

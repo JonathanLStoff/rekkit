@@ -1,0 +1,500 @@
+{
+  "id": "table",
+  "name": "Table",
+  "java": "BlockTable (TileTable) meta 0",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "all": "thaumcraft/resources/table.png"
+  },
+  "energy": null,
+  "gui": null,
+  "facts": {
+    "a": {},
+    "b": {
+      "hardness": 2.5,
+      "material": "wood",
+      "solid_top": true,
+      "stack_limit": 64,
+      "placed_turn": {
+        "looking_south_or_north": 0,
+        "looking_west_or_east": 1
+      },
+      "model": {
+        "texture_size": [
+          64,
+          32
+        ],
+        "boxes": {
+          "top": [
+            0,
+            12,
+            0,
+            16,
+            16,
+            16
+          ],
+          "leg_1": [
+            10,
+            4,
+            6,
+            14,
+            12,
+            10
+          ],
+          "leg_2": [
+            2,
+            4,
+            6,
+            6,
+            12,
+            10
+          ],
+          "crossbar": [
+            0,
+            0,
+            4,
+            16,
+            4,
+            12
+          ]
+        },
+        "turn_1": "the same, a quarter turn about the vertical"
+      },
+      "partner_order": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "vis_cost": 0
+    }
+  },
+  "notes": [
+    "Outline and collision are the full block (BlockTable sets no bounds); only the model is thinner (ModelTable, TileTableRenderer:12-31).",
+    "The port's name for the two turns is not fixed: the placement scenario compares whole block states with each other.",
+    "Java quirk, no scenario: ItemInkwell:29 refuses only a clicked half of data 6, so tools on the far half of a research table that lies another way (data 7-9) with a plain Table beside it start a second research table.",
+    "The top taking torches and the like (isBlockSolidOnSide UP): unit test."
+  ],
+  "scenarios": [
+    {
+      "name": "B: a table lies one way for a player looking south or north, the other way for west or east",
+      "level": 1,
+      "covers": [
+        "turns two ways as it is placed"
+      ],
+      "area": [
+        9,
+        9
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            -1,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "use": "thaumrust_3:table",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            3,
+            0,
+            2.5
+          ]
+        },
+        {
+          "use": "thaumrust_3:table",
+          "on": [
+            3,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            2.5,
+            0,
+            4
+          ]
+        },
+        {
+          "use": "thaumrust_3:table",
+          "on": [
+            0,
+            -1,
+            4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0.5,
+            0,
+            4
+          ]
+        },
+        {
+          "use": "thaumrust_3:table",
+          "on": [
+            3,
+            -1,
+            4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            4,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            4,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if blocks ~ ~ ~ ~ ~ ~ ~3 ~ ~0 all"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless blocks ~ ~ ~ ~ ~ ~ ~0 ~ ~4 all"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless blocks ~ ~ ~ ~ ~ ~ ~3 ~ ~4 all"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "B: tools make a pair with the south table before the east one, and are used up",
+      "level": 3,
+      "covers": [
+        "scribing tools turn two tables side by side into a research table"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:scribing_tools",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B: a table alone, or beside an arcane worktable, takes no tools",
+      "level": 3,
+      "covers": [
+        "scribing tools turn two tables side by side into a research table"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:scribing_tools",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:arcane_worktable"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:arcane_worktable"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:scribing_tools",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B: a mined table drops one table",
+      "level": 3,
+      "covers": [
+        "drops itself"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=minecraft:item,distance=..16]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:table",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

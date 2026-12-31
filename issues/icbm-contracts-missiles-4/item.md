@@ -10,7 +10,7 @@ labels:
 - role:test-smith
 ---
 
-# icbm: Missile landings, recipes and items, proven in game
+# rustbm: Missile landings, recipes and items, proven in game
 
 ## Description
 

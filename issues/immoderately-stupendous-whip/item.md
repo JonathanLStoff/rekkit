@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item strengthened_catalyst
+# blood_rust: item strengthened_catalyst
 
 ## Description
 

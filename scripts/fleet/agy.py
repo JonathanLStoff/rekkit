@@ -48,13 +48,13 @@ def windows_hooks() -> bool:
 
 
 def command(args: list[str]) -> list[str]:
+    windows_hooks()  # each checkout needs its own: a new worktree has the committed file, whose paths are not its
     return ["agy", "--settings", json.dumps(SETTINGS), *args]
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--install-hooks"]:  # setup: only the hooks swap
         raise SystemExit(0 if windows_hooks() else 1)
-    windows_hooks()
     if not shutil.which("agy"):
         sys.exit("agy is not installed or not on PATH.")
     raise SystemExit(subprocess.call(command(sys.argv[1:])))

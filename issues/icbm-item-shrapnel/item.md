@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# icbm: item shrapnel_grenade
+# rustbm: item shrapnel_grenade
 
 ## Description
 

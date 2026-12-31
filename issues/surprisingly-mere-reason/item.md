@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative sigil_of_supression
+# blood_rust: creative sigil_of_supression
 
 ## Description
 

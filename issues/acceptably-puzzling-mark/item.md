@@ -11,7 +11,7 @@ labels:
 - step:3
 ---
 
-# blood_magic: item livens
+# blood_rust: item livens
 
 ## Description
 

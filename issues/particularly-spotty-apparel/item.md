@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative output_spell_cable
+# blood_rust: creative output_spell_cable
 
 ## Description
 

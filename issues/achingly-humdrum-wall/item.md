@@ -15,8 +15,8 @@ labels:
 - mekanism-companion
 ---
 
-# icbm
+# rustbm
 
 ## Description
 
-Port ICBM (Intercontinental Ballistic Missiles, Voltz / Universal Electricity companion to Mekanism) as RustBM (mods/rustbm): missiles, launchers, radar, EMP, explosives, and power interop with mekanism_horizon.
+Port RustBM (Intercontinental Ballistic Missiles, Voltz / Universal Electricity companion to Mekanism) as RustBM (mods/rustbm): missiles, launchers, radar, EMP, explosives, and power interop with mekanism_horizon.

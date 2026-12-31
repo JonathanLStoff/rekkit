@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative anvil_minecart
+# rustbm: creative anvil_minecart
 
 ## Description
 

@@ -15,13 +15,13 @@ closed: 2026-12-28
 closed_by: conductor
 ---
 
-# blood_magic: Contracts of rituals, writer b
+# blood_rust: Contracts of rituals, writer b
 
 Write planning/mods/blood_magic.contract_b/<id>.json for each id covered, through the generator planning/mods/blood_magic.contract_b/gen_rituals.py: shape, facing, face sprites, GUI slots, sprite, stack size, durability, from the Java and the spec, and one scenario per attribute of the id at its level (planning/mods/blood_magic.features.json). Screens get photo or expect_photo. Quirks of the original stay and are named in the contract (planning/classic-bug-policy.md). Never read the other writer's folder. Save after every 6 ids. Done: contract-check reports nothing about these ids that a contract file can answer. Ids: ritual_stone, master_ritual_stone, imperfect_ritual_stone, schematic_saver, elemental_inscription_tool_water, elemental_inscription_tool_fire, elemental_inscription_tool_earth, elemental_inscription_tool_air, elemental_inscription_tool_dusk, elemental_inscription_tool_dawn, ritual_diviner, ritual_dismantler, input_routing_focus, weak_activation_crystal, awakened_activation_crystal, creative_activation_crystal, default_output_routing_focus, output_routing_focus_moditem, output_routing_focus_ignore_meta, output_routing_focus_matchnbt, output_routing_focus_global.
 
 Size: ~200k tokens.
 Covers: ritual_stone, master_ritual_stone, imperfect_ritual_stone, schematic_saver, elemental_inscription_tool_water, elemental_inscription_tool_fire, elemental_inscription_tool_earth, elemental_inscription_tool_air, elemental_inscription_tool_dusk, elemental_inscription_tool_dawn, ritual_diviner, ritual_dismantler, input_routing_focus, weak_activation_crystal, awakened_activation_crystal, creative_activation_crystal, default_output_routing_focus, output_routing_focus_moditem, output_routing_focus_ignore_meta, output_routing_focus_matchnbt, output_routing_focus_global
-Read first: spec blood_magic: block registry (blocks part), blood_magic: item registry (slice: items), Framework, Registration table (`AlchemicalWizardry#initRituals`, costs from `BloodMagicConfiguration#syncConfig`)
+Read first: spec blood_rust: block registry (blocks part), blood_rust: item registry (slice: items), Framework, Registration table (`AlchemicalWizardry#initRituals`, costs from `BloodMagicConfiguration#syncConfig`)
 Java: AlchemicalWizardry#initRituals
 Files: planning/mods/blood_magic.contract_b/gen_rituals.py
 

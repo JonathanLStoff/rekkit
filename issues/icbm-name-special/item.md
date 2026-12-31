@@ -7,6 +7,6 @@ priority: normal
 epic: achingly-humdrum-wall
 ---
 
-# icbm: name the special missile metas 1 and 4
+# rustbm: name the special missile metas 1 and 4
 
 homing_missile and anti_ballistic_missile are guesses for ItTeBieDaoDan metas 1 and 4; DaoDan.list 101-104 names decide.

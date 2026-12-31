@@ -7,6 +7,6 @@ priority: normal
 epic: icbm-3-code
 ---
 
-# icbm: proximity detector never lights a lamp
+# rustbm: proximity detector never lights a lamp
 
 icn3: all detector scenarios fail; check powered state and redstone output

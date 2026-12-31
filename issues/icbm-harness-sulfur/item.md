@@ -11,7 +11,7 @@ labels:
 - step:8
 ---
 
-# icbm: harness sulfur_ore
+# rustbm: harness sulfur_ore
 
 ## Description
 

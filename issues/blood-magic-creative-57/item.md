@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# blood_magic: creative demon_portal
+# blood_rust: creative demon_portal
 
 ## Description
 

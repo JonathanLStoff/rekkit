@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature ritual_ellipsoid
+# blood_rust: feature ritual_ellipsoid
 
 ## Description
 

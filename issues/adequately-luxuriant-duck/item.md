@@ -11,7 +11,7 @@ labels:
 - step:5
 ---
 
-# blood_magic: assets for item life_shard
+# blood_rust: assets for item life_shard
 
 ## Description
 

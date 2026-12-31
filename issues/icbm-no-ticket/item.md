@@ -8,7 +8,7 @@ epic: achingly-humdrum-wall
 closed: 2026-12-28
 ---
 
-# icbm: no ticket covers entities missile and turret_seat
+# rustbm: no ticket covers entities missile and turret_seat
 
 make fleet-tickets CHECK=1 reports both; owned by other slices, not this one.
 

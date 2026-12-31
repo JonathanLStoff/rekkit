@@ -7,6 +7,6 @@ priority: normal
 epic: blood-magic-3
 ---
 
-# blood_magic: altar upgrades() rune counts and multipliers
+# blood_rust: altar upgrades() rune counts and multipliers
 
 Ticket covers layout only; upgrade counts per rune and the multipliers need the next ticket. layout() already carries UpgradeSlot flags.

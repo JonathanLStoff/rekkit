@@ -12,7 +12,7 @@ labels:
 - step:8
 ---
 
-# icbm: creative multiblock_filler
+# rustbm: creative multiblock_filler
 
 ## Description
 

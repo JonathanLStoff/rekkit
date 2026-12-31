@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# blood_magic: feature spell_holy_blast
+# blood_rust: feature spell_holy_blast
 
 ## Description
 

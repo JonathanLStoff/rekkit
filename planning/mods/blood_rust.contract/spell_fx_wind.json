@@ -1,0 +1,1918 @@
+{
+  "id": "spell_fx_wind",
+  "name": "Wind spell effects",
+  "for": [
+    "particle_generator",
+    "melee_aggregator",
+    "self_augmentator",
+    "tool_forger"
+  ],
+  "notes": "Each scenario builds paradigm (0,0,0) -> effect block (1,0,0) -> modifier (2,0,0), all output east, links the creative crystal, and casts twice (link, cast). Facing is assumed east-output and not verified in the port (UNTESTED). Potions are checked as presence only; target stone at 4,0,0.",
+  "scenarios": [
+    {
+      "name": "wind melee default chain",
+      "level": 3,
+      "covers": [
+        "wind_melee_default: living target is pulled toward the player at speed 0.5+0.7P; non-living target is not affected"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=!player,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "minecraft:oak_boat",
+          "at": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:oak_boat,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "bz0"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Motion[2]"
+          },
+          "save": "cz"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:oak_boat,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "bz1"
+        },
+        {
+          "expect_value": "$cz < -0.3"
+        },
+        {
+          "expect_value": "abs($bz1 - $bz0) < 0.01"
+        }
+      ]
+    },
+    {
+      "name": "wind melee defensive chain",
+      "level": 3,
+      "covers": [
+        "wind_melee_defensive: living target gets upward velocity 0.5+0.5P"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:defensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=!player,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Motion[1]"
+          },
+          "save": "my"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$my > 0.3"
+        }
+      ]
+    },
+    {
+      "name": "wind melee environmental chain",
+      "level": 3,
+      "covers": [
+        "wind_melee_environmental: item entities within radius 5Q+3 of the hit point are collected by the player"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:environmental_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=!player,distance=..16]"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoGravity:1b,Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wind melee offensive chain",
+      "level": 3,
+      "covers": [
+        "wind_melee_offensive: living target is pushed away at speed 1+P with a 0.5 vertical offset"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:melee_aggregator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "kill @e[type=!player,distance=..16]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0}]}"
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z0"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "command": "tick step 3"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$z1 - $z0 > 1.0"
+        },
+        {
+          "command": "execute if entity @e[type=minecraft:cow,distance=..32]",
+          "save": {
+            "name": "n",
+            "regex": "Count: (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$n == 1"
+        }
+      ],
+      "area": [
+        7,
+        6
+      ]
+    },
+    {
+      "name": "wind projectile default chain",
+      "level": 3,
+      "covers": [
+        "wind_projectile_default: entity hit copies the projectile's horizontal velocity to the target; tile hit does nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "kill @e[type=!player,distance=..16]"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "command": "tick step 10"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1,sort=nearest]",
+            "path": "Motion[2]"
+          },
+          "save": "zz"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "expect_value": "$zz > 0.1"
+        }
+      ]
+    },
+    {
+      "name": "wind projectile environmental chain",
+      "level": 3,
+      "covers": [
+        "wind_projectile_environmental: per tick, item entities within horizontal P+1 and vertical Q+1 are collected by the shooter (if a player)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:environmental_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=item,distance=..16]"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "nbt": "{NoGravity:1b,Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wind projectile offensive chain",
+      "level": 3,
+      "covers": [
+        "wind_projectile_offensive: entity hit gives heavy heart for 100(2P+1)/(Q+1) ticks (integer division: 0 when Q >= 1), amplifier Q"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "kill @e[type=!player,distance=..16]"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "command": "tick step 10"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1,sort=nearest]",
+            "path": "active_effects[0].duration"
+          },
+          "save": "hd"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "expect_value": "$hd >= 80 && $hd <= 100"
+        }
+      ]
+    },
+    {
+      "name": "wind self defensive chain",
+      "level": 3,
+      "covers": [
+        "wind_self_defensive: living non-player entities within radius 1.5P+1.5 get heavy heart for 200 ticks at amplifier Q"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:defensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=!player,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            1.0,
+            0,
+            1.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "active_effects[{id:\"blood_rust:heavy_heart\"}].duration"
+          },
+          "save": "hd"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$hd >= 185 && $hd <= 200"
+        }
+      ]
+    },
+    {
+      "name": "wind self environmental chain",
+      "level": 3,
+      "covers": [
+        "wind_self_environmental: living non-player entities within radius 1.5Q+1 of a point 0.7 below the player are pushed away at speed 0.7+0.7P"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:environmental_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=!player,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            1.1,
+            0,
+            1.5
+          ],
+          "nbt": "{PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0}]}"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "x0"
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "x1"
+        },
+        {
+          "expect_value": "$x1 - $x0 > 0.5"
+        }
+      ]
+    },
+    {
+      "name": "wind self offensive chain",
+      "level": 3,
+      "covers": [
+        "wind_self_offensive: player's velocity is the look vector times 1.5+0.4P; fall distance zeroed"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:self_augmentator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "state": "position.2",
+          "save": "pz0"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "state": "position.2",
+          "save": "pz1"
+        },
+        {
+          "expect_value": "$pz1 - $pz0 > 1"
+        }
+      ]
+    },
+    {
+      "name": "wind tool defensive chain",
+      "level": 3,
+      "covers": [
+        "wind_tool_defensive: left click pushes the target along the look direction (horizontal 0.5(1+0.8P)) with vertical lift 0.5(1+0.8P)(0.1+0.3Q)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:tool_forger"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:defensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "kill @e[type=cow,distance=..16]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            2,
+            0,
+            -2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Motion[0]"
+          },
+          "save": "mx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Motion[1]"
+          },
+          "save": "my"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Motion[2]"
+          },
+          "save": "mz"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "($mx*$mx + $mz*$mz) > 1.0 && ($mx*$mx + $mz*$mz) < 1.4"
+        },
+        {
+          "expect_value": "$my > 0.08 && $my < 0.5"
+        }
+      ],
+      "notes": "Java runs the effect twice, before the game's own knock-back and after it: at power 0, potency 0 the push adds 0.5 of the look and 0.05 up each time, the knock-back halves the motion and adds 0.4 away from the attacker (0.45 to 0.5 / 2 + 0.4 + 0.45 to 0.5 across; the lift of the knock-back needs ground under the cow). Read in the frozen tick of the blow.",
+      "area": [
+        7,
+        6
+      ]
+    },
+    {
+      "name": "wind tool environmental chain",
+      "level": 3,
+      "covers": [
+        "wind_tool_environmental: when a block breaks, item entities within 0.5 + P(P+1)/2 of it are collected by the player (server side)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:tool_forger"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:environmental_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            -2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            0.5,
+            -2
+          ],
+          "nbt": "{NoGravity:1b,Item:{id:\"minecraft:cobblestone\",count:1}}"
+        },
+        {
+          "break": [
+            2,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ]
+        },
+        {
+          "command": "clear @s minecraft:cobblestone 0",
+          "save": {
+            "name": "c",
+            "regex": "Found (\\d+) matching"
+          }
+        },
+        {
+          "expect_value": "$c == 1"
+        }
+      ]
+    },
+    {
+      "name": "wind tool offensive chain",
+      "level": 3,
+      "covers": [
+        "wind_tool_offensive: left click gives heavy heart for 100(2P+1)/(Q+1) ticks (0 when Q >= 1); returns a cost of 100(0.5Q+1)(P+1) x 0.85^C (caller not read)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:tool_forger"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "kill @e[type=cow,distance=..16]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            2,
+            0,
+            -2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "active_effects[{id:\"blood_rust:heavy_heart\"}].duration"
+          },
+          "save": "d1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$d1 > 80 && $d1 <= 100"
+        }
+      ],
+      "area": [
+        7,
+        6
+      ]
+    }
+  ]
+}

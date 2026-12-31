@@ -11,7 +11,7 @@ labels:
 - subsystem
 ---
 
-# icbm: feature icbm_command
+# rustbm: feature icbm_command
 
 ## Description
 
