@@ -396,3 +396,8 @@ Outline and grouping: Opus. Simple items: one Haiku writer. Ordinary blocks: two
 ### Review 6 (Opus, read only), 2026-12-31: drawing and models nobody had opened, and the repairs after review 5; 84 calls, 17 minutes, 245k context
 - 0 blockers, 0 major, 7 minor: the paint can's sides, five icons turned the wrong way, the glider in the hand. Nothing wrong in the repairs of 9cb604b9e. The mistakes thin out: 1 blocker and 10 major in the first five reviews, none here.
 - The paint can's sides were wrong in the contract already (Haiku) and taken over by the code (Opus).
+
+### Repairs after review 6 (Opus), 2026-12-31: seven points and three checks, 67 calls, 39 minutes, 258k context; done
+- 5 new trials pass, 27 older ones pass again; the can and icon trials fail on the old build, as they should. It found one more icon (projector) a quarter off.
+- One failed run by a badly chosen measuring spot of its own.
+- The wrong wording stood in the contract, the attribute and the outline; the lead corrected all of them.
