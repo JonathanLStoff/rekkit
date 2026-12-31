@@ -88,7 +88,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("mod_id", help="Mod folder/ID under mods/ (original or renamed)")
     ap.add_argument("--owner", default="JonathanLStoff", help="GitHub owner for standalone repo")
-    ap.add_argument("--theme", default="auto", choices=("auto", "oxidized", "arcane", "grove"), help="Override rd-flow-64 theme (permission-required mods only)")
+    ap.add_argument("--theme", default="auto", choices=("auto", "oxidized", "arcane", "grove", "clockwork", "aperture", "hellforge", "parchment", "cyber"), help="Override rd-flow-64 theme (permission-required mods only)")
     ap.add_argument("--skip-retexture", action="store_true", help="Skip rd-flow-64 even on permission-required mods (e.g. if already retextured)")
     ap.add_argument("--skip-screenshots", action="store_true", help="Skip capturing new screenshots (reuse existing mods/<id>/screenshots/)")
     ap.add_argument("--send-permission", action="store_true", help="Send the permission email immediately (permission-required mods only; default drafts only)")

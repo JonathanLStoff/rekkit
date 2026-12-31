@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Generate 100% original, palette-locked textures locally with Retro-Diffusion/rd-flow-64.
 
-Themes auto-selected by mod category (override with --theme):
-  - oxidized : Industrial & tech mods (Oxidized Forge — dark iron, burnished copper, verdigris patina)
-  - arcane   : Magic & eldritch mods (Arcane Purple — deep twilight plum, gilded bronze, glowing violet runes)
-  - grove    : Nature, flora, bees & farming mods (Undertale Grove — crisp dark-outlined vibrant emerald, storybook wood, sunlit blossoms)
+Themes auto-selected by mod category (override with --theme; open-source mods are ALWAYS skipped):
+  - oxidized  : Industrial & tech fallback (Oxidized Forge — dark iron, burnished copper, verdigris patina)
+  - arcane    : Eldritch magic mods (Arcane Purple — deep twilight plum, gilded bronze, glowing violet runes)
+  - grove     : Non-OSS nature, bees & biome mods (Undertale Grove — crisp dark-outlined vibrant emerald, storybook wood, blossoms)
+  - clockwork : Rail, steam & gearworks mods (Brass Clockwork — Victorian brass, walnut, ivory gauges, crimson steam)
+  - aperture  : Portal, gravity & high-tech lab mods (Aperture Lab — clean ceramic white, titanium, safety orange & portal cyan)
+  - hellforge : Nether, thermal & soul-flame mods (Nether Obsidian & Magma — basalt, molten lava orange, sulfur gold)
+  - parchment : Alchemy & dimensional book mods (Gilded Parchment — warm cream, sepia ink, gold leaf, sapphire/emerald)
+  - cyber     : Sensors, peripherals & circuit mods (Neon Synth-Cyber — midnight indigo PCB, phosphor cyan, lime & magenta)
 
 Runs on the local GPU (RTX 3070) using X:\\rd-flow-64\\.venv and X:\\rd-flow-64\\hf_cache (0 cloud AI credits,
 0 GB on C:). Optionally expands item names via a local OpenAI-compatible LLM (LLAMA_HOST / Ollama) or uses
@@ -12,8 +17,8 @@ a fast built-in RD-Flow-64-compliant 130-word caption generator tailored to each
 
 Usage:
   python scripts/qa/rd_flow_retexture.py --mod rusty_nether_ores
-  python scripts/qa/rd_flow_retexture.py --mod thaumrust_4 --theme arcane
-  python scripts/qa/rd_flow_retexture.py --mod forustry --theme grove
+  python scripts/qa/rd_flow_retexture.py --mod rustyrails --theme clockwork
+  python scripts/qa/rd_flow_retexture.py --mod gravrust_gun --theme aperture
   python scripts/qa/rd_flow_retexture.py --all-flagged --size 64
 """
 from __future__ import annotations
@@ -72,25 +77,126 @@ THEMES: dict[str, dict[str, str]] = {
         "rock": "rich dark-outlined mossy woodland stone speckled with glowing emerald fern veins and warm earth roots",
         "style_tag": "vibrant Undertale-inspired retro pixel-art nature grove",
     },
+    "clockwork": {
+        "label": "Brass Clockwork",
+        "palette": "brass-clockwork.hex",
+        "tag": "rd-flow-64-clockwork",
+        "seed_salt": "clockwork-v1",
+        "frame": "polished Victorian brass bezel and oiled dark walnut timber bordered with riveted cast-iron plates, ivory pressure gauges, and crimson steam valves",
+        "base_palette": "polished warm brass gold, oiled dark walnut brown, cast-iron charcoal, ivory cream dial, and crimson boiler red",
+        "trim": "burnished brass gears, dark walnut trim, cast-iron corner rivets, and crimson steam pressure fittings",
+        "rock": "dark soot-stained railway basalt and ironstone veined with warm brass and iron mineral seams",
+        "style_tag": "Victorian steampunk brass-clockwork",
+    },
+    "aperture": {
+        "label": "Aperture Lab Sci-Fi",
+        "palette": "aperture-lab.hex",
+        "tag": "rd-flow-64-aperture",
+        "seed_salt": "aperture-v1",
+        "frame": "clean beveled ceramic lab-white housing and brushed titanium plates divided by matte dark-slate expansion seams and crisp portal-cyan and safety-orange status strips",
+        "base_palette": "crisp ceramic lab white, brushed titanium silver, matte dark slate, electric portal cyan, and high-visibility safety orange",
+        "trim": "clean white ceramic panels, brushed titanium rails, matte slate seams, and glowing portal-cyan and safety-orange strips",
+        "rock": "clean dark laboratory concrete-slate tiles fractured with glowing cyan and safety-orange testing conduits",
+        "style_tag": "clean Aperture-inspired high-tech sci-fi lab",
+    },
+    "hellforge": {
+        "label": "Nether Obsidian & Magma",
+        "palette": "nether-hellforge.hex",
+        "tag": "rd-flow-64-hellforge",
+        "seed_salt": "hellforge-v1",
+        "frame": "charred volcanic basalt and carved obsidian casing cracked with glowing molten lava-orange seams, sulfur-gold sparks, and dark crimson forge iron",
+        "base_palette": "charred volcanic obsidian black, deep basalt maroon, incandescent lava orange, sulfur gold, and blood-ember crimson",
+        "trim": "jagged dark obsidian plating, charred basalt ribs, and glowing molten magma and ember cracks",
+        "rock": "charred volcanic netherrack and fractured black basalt glowing from within with molten lava fissures",
+        "style_tag": "volcanic Nether obsidian and molten magma hellforge",
+    },
+    "parchment": {
+        "label": "Gilded Parchment & Alchemy",
+        "palette": "gilded-parchment.hex",
+        "tag": "rd-flow-64-parchment",
+        "seed_salt": "parchment-v1",
+        "frame": "illuminated antique parchment and carved oak-sepia framing adorned with burnished leaf-gold filigree and faceted emerald and sapphire alchemical glass",
+        "base_palette": "warm antique parchment cream, deep sepia ink outline, burnished leaf gold, alchemical emerald green, and royal sapphire blue",
+        "trim": "warm sepia-outlined carved wood, antique parchment inlay, burnished leaf-gold trim, and faceted emerald-sapphire glass",
+        "rock": "warm carved sandstone and aged parchment-toned masonry inlaid with leaf-gold runes and emerald-sapphire gems",
+        "style_tag": "illustrated storybook RPG gilded parchment and alchemy",
+    },
+    "cyber": {
+        "label": "Neon Synth-Cyber",
+        "palette": "neon-cyber.hex",
+        "tag": "rd-flow-64-cyber",
+        "seed_salt": "cyber-v1",
+        "frame": "midnight indigo circuit-board chassis etched with crisp phosphor-cyan and electric-lime PCB traces, beveled cobalt heatsinks, and glowing magenta telemetry nodes",
+        "base_palette": "deep midnight indigo, electric cobalt slate, phosphor neon cyan, circuit-trace lime green, and vivid synth magenta",
+        "trim": "midnight indigo circuit housing, glowing phosphor-cyan PCB traces, electric lime nodes, and neon magenta telemetry LEDs",
+        "rock": "deep midnight-indigo crystalline basalt laced with geometric phosphor-cyan and electric-lime digital veins",
+        "style_tag": "retro-futuristic neon synth-cyber circuit",
+    },
 }
 
-MAGIC_MODS: set[str] = {
-    "thaumrust_3", "thaumcraft_3", "thaumrust_4", "thaumcraft_4",
-    "thaumrust_tinkerer", "thaumic_tinkerer", "thaumrust_horizons", "thaumic_horizons",
-    "thaumrust_energistics", "thaumic_energistics", "forbidden_rust", "forbidden_magic",
-    "autorusty", "automagy", "rusting_gadgets", "witching_gadgets",
-    "blood_rust", "blood_magic", "equivalent_rust_2", "equivalent_exchange_2",
-    "equivalent_rust_3", "equivalent_exchange_3", "mystic_rust", "mystcraft",
-    "oxidized_shards", "soul_shards", "oxidized_reliquary", "xenos_reliquary",
-    "recall_rustones", "recall_stones", "magical_crops",
-    "thaumrust_bees", "thaumic_bees", "rustic_bees", "magic_bees",
-}
-
-NATURE_MODS: set[str] = {
-    "forustry", "forestry", "ferris_bees", "extra_bees", "genrustry", "gendustry",
-    "rustania", "botania", "twilight_forust", "twilight_forest",
-    "rustybiomes_xl", "extrabiomes_xl", "natura", "pams_harvestcraft",
-    "mariculture", "ex_nihilo", "ex_astris", "extra_utilities",
+# Explicit permission-required mod -> theme assignments (open-source mods are ALWAYS skipped by mod_license.is_open_source).
+THEME_MODS: dict[str, set[str]] = {
+    "clockwork": {
+        "rustyrails", "railcraft",
+        "ferris_carts_2", "steves_carts_2",
+        "ferris_weaponry", "balkons_weaponmod",
+        "rustorization", "factorization",
+    },
+    "aperture": {
+        "gravrust_gun", "gravity_gun",
+        "portal_rust", "portal_gun",
+        "modular_rustsuits", "modular_powersuits",
+        "rustitation_suite", "gravitation_suite",
+        "mrfs", "mffs",
+        "wireless_ruststone", "wireless_redstone_cbe",
+    },
+    "hellforge": {
+        "rusty_nether_ores", "nether_ores",
+        "thermal_rustpansion", "thermal_expansion",
+        "thermal_rustdation", "thermal_foundation",
+        "thermal_rustnamics", "thermal_dynamics",
+        "thermal_rusting", "thermal_casting",
+        "ruststone_arsenal", "redstone_arsenal",
+        "oxidized_shards", "soul_shards",
+    },
+    "parchment": {
+        "equivalent_rust_2", "equivalent_exchange_2",
+        "equivalent_rust_3", "equivalent_exchange_3",
+        "mystic_rust", "mystcraft",
+        "oxidized_reliquary", "xenos_reliquary",
+    },
+    "cyber": {
+        "ccrustsensors", "ccsensors",
+        "ferrisperipherals", "misc_peripherals",
+        "xyrust", "xycraft",
+        "power_conrustors", "power_converters",
+        "advanced_rustchines", "advanced_machines",
+        "electric_rustpansion", "electric_expansion",
+        "atomic_rust", "atomic_science",
+        "rusty_assembly_line", "assembly_line",
+        "basic_rustponents", "basic_components",
+    },
+    "arcane": {
+        "thaumrust_3", "thaumcraft_3",
+        "thaumrust_4", "thaumcraft_4",
+        "thaumrust_tinkerer", "thaumic_tinkerer",
+        "thaumrust_horizons", "thaumic_horizons",
+        "thaumrust_energistics", "thaumic_energistics",
+        "forbidden_rust", "forbidden_magic",
+        "autorusty", "automagy",
+        "rusting_gadgets", "witching_gadgets",
+        "thaumrust_bees", "thaumic_bees",
+        "rustic_bees", "magic_bees",
+        "magical_crops",
+    },
+    "grove": {
+        "ferris_bees", "extra_bees",
+        "genrustry", "gendustry",
+        "rustania", "botania",
+        "twilight_forust", "twilight_forest",
+        "rustybiomes_xl", "extrabiomes_xl",
+        "extra_utilities",
+    },
 }
 
 
@@ -98,10 +204,10 @@ def theme_for_mod(mod_id: str, override: str = "auto") -> str:
     if override and override != "auto":
         return override
     mid = mod_id.lower()
-    if mid in MAGIC_MODS:
-        return "arcane"
-    if mid in NATURE_MODS:
-        return "grove"
+    cid = mod_license.canonical_mod_id(mid)
+    for theme_key, members in THEME_MODS.items():
+        if mid in members or cid in members:
+            return theme_key
     return "oxidized"
 
 
@@ -649,7 +755,7 @@ def main() -> int:
     ap.add_argument("--all-flagged", action="store_true", help="Retexture all mods containing procedural-quantized entries")
     ap.add_argument("--flagged-only", action="store_true", help="Only regenerate textures currently marked procedural-quantized")
     ap.add_argument("--size", type=int, default=64, choices=(16, 32, 64), help="Square texture resolution (default: 64)")
-    ap.add_argument("--theme", default="auto", choices=("auto", "oxidized", "arcane", "grove"), help="Art palette theme (auto selects by mod category: tech=oxidized, magic=arcane, nature=grove)")
+    ap.add_argument("--theme", default="auto", choices=("auto", *THEMES.keys()), help="Art palette theme (auto selects per permission-required mod; open-source mods are skipped)")
     ap.add_argument("--steps", type=int, default=16, help="RD Flow 64 sampling steps (default: 16)")
     ap.add_argument("--guidance", type=float, default=3.8, help="CFG guidance (default: 3.8)")
     ap.add_argument("--chunk-size", type=int, default=128, help="Captions per 2-phase CUDA chunk (default: 128)")
