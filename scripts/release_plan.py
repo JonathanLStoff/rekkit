@@ -185,6 +185,9 @@ def main() -> int:
         if not brand_approved(mod_dir):
             print(f"  hold {mod_id} {ver}: not renamed/brand-approved yet (run `make rename-mod MOD={mod_id}`)")
             continue
+        if copied := (mod_license.credit(mod_id) or {}).get("copied"):
+            print(f"  hold {mod_id} {ver}: {copied}")
+            continue
         if orig := original_assets(mod_dir):
             if not mod_license.keeps_art(mod_id):
                 print(f"  hold {mod_id} {ver}: {len(orig)} original copied asset(s) remaining "
