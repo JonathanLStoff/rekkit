@@ -65,7 +65,7 @@ BOARD = HOME / "planning" / "fleet-board.md"
 STEPS = {1: "Spec", 2: "Scaffold", 3: "Code", 4: "Check", 5: "Extract assets", 6: "New assets",
          7: "Recheck", 8: "Harness", 9: "Package", 10: "Human", 11: "Own art"}
 # Each story waits for these (Extract assets runs beside the code; Own art is the later pass).
-STEP_DEPS = {2: [1], 3: [2], 4: [3], 5: [1], 6: [3, 5], 7: [4, 6], 8: [7], 9: [8], 10: [9], 11: [10]}
+STEP_DEPS = {2: [1], 3: [2], 4: [3], 5: [1], 6: [4, 5], 7: [4, 6], 8: [7], 9: [8], 10: [9], 11: [10]}
 # The agent's part ends with Package; Human is the person's, Own art comes later.
 AGENT_STEPS = range(1, 10)
 MARK = {"closed": "✓", "in_progress": "▶", "blocked": "✗", "deferred": "—", "open": "·"}

@@ -155,6 +155,9 @@ def main() -> int:
         print(f"\n=== [greenlight] Capturing fresh screenshots for {mod_id} ===", flush=True)
         capture_screenshots(mod_id)
 
+    if not args.dry_run:
+        run_step([sys.executable, str(ROOT / "scripts" / "final_tests.py"), mod_id, "--after-art"], f"Final tests that need the new art for {mod_id}")
+
     # 4. Create / update clean standalone GitHub repository and release
     pub_cmd = [sys.executable, str(ROOT / "scripts" / "publish_clean_mod_repo.py"), "--mod", mod_id, "--owner", args.owner]
     if args.dry_run:
