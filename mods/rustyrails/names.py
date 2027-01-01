@@ -1,4 +1,4 @@
-"""Every id of the mod and its English name, from the original's en_US.lang. All generators and the glue use these ids.
+"""Every id of the mod and its English name. All generators and the glue use these ids.
 
 BLOCKS and ITEMS map id -> name; KEY maps the original's lang key -> id. A block's item has the block's id.
 """

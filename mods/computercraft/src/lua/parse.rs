@@ -35,7 +35,7 @@ pub struct Parser<'a> {
 
 type Res<T> = Result<T, String>;
 
-/// Reads a chunk named `name`; the error text is the original's (`[string "name"]:line: message`).
+/// Reads a chunk named `name`; the error text is (`[string "name"]:line: message`).
 pub fn parse(src: &[u8], name: &str) -> Res<Func> {
     let mut parser = Parser {
         lexer: Lexer::new(src),

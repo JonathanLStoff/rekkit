@@ -248,7 +248,9 @@ summary = "{description}"
 description = \"\"\"
 # {TITLE}
 
-Rust port of **Additional Pipes** (2.1.3) for the Horizon engine: item, liquid and power teleport pipes, the
+Based on [Additional Pipes](https://github.com/tcooc/AdditionalPipesBC) by Zeldo, DaStormBringer and tcooc.
+
+Item, liquid and power teleport pipes, the
 distribution, advanced wooden, advanced insertion and redstone pipes for BuildRust, and the Teleport Tether.
 \"\"\"
 authors = ["Rekkit Contributors"]

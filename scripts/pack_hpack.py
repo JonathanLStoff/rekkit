@@ -302,6 +302,21 @@ def fetch_registry_index(url: str) -> dict | None:
         return None
 
 
+def listed_mods(mods: list[dict[str, str]], game: str, index_url: str) -> list[dict[str, str]]:
+    """Our mods as Horizon lists them. The launcher installs a pack only when every mod, version and hash in it is listed."""
+    index = fetch_registry_index(index_url) or {}
+    newest: dict[str, dict[str, str]] = {}
+    for project in index.get("projects", []):
+        versions = [v for v in project.get("versions", []) if v.get("game") == game]
+        if versions:
+            top = max(versions, key=lambda v: version_key(str(v["version"])))
+            newest[project["id"]] = {"id": project["id"], "version": str(top["version"]), "sha256": top["file"]["sha256"].lower()}
+    for mod in mods:
+        if mod["id"] not in newest:
+            print(f"  left out {mod['id']}: Horizon does not list it yet")
+    return [newest[mod["id"]] for mod in mods if mod["id"] in newest]
+
+
 def resolve_external_mods(external_ids: list[str], game: str, index_url: str | None) -> list[dict[str, str]]:
     index = fetch_registry_index(index_url) if index_url else None
     by_id: dict[str, dict] = {}
@@ -328,6 +343,7 @@ def resolve_external_mods(external_ids: list[str], game: str, index_url: str | N
                     "id": pid,
                     "version": str(top["version"]),
                     "sha256": str(top["file"]["sha256"]).lower(),
+                    "url": str(top["file"]["url"]),
                 }
         if chosen:
             print(f"  registry {pid}: {chosen['version']} ({chosen['sha256'][:12]}) [live]")
@@ -410,6 +426,8 @@ def main() -> int:
 
     print(f"=== Building pack '{args.pack}' ({pack_id}) ===")
     rekkit_mods = read_hmods(args.hmods_dir, allow=profile["rekkit_allow"])
+    if args.registry_index_url:
+        rekkit_mods = listed_mods(rekkit_mods, args.game, args.registry_index_url)
     for m in rekkit_mods:
         print(f"  rekkit   {m['id']}: {m['version']} ({m['sha256'][:12]})")
 

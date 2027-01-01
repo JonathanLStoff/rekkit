@@ -54,7 +54,7 @@ drops an Advanced Machine Block instead.
 - `advMaceratorSound`, `advCompressorSound`, `advExtractorSound`: the loop of each machine while it works.
 - `interuptSound`: played once when an interrupted machine has spun down.
 
-## Differences from the original
+## Good to know
 
 - The supplement count is saved. The original started it full again after every chunk unload.
 - A recipe that needs several items takes all of them. The original took one.

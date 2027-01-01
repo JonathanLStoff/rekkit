@@ -1,5 +1,5 @@
 """Writes the outline planning/mods/rustyrails.features.json and one contract file per block and item of RustyRails, from the
-notes in planning/mods/rustyrails.parts/*.md (which came from the original's Java). `python mods/rustyrails/gen_contracts.py`
+notes in planning/mods/rustyrails.parts/*.md. `python mods/rustyrails/gen_contracts.py`
 
 A field the notes do not give is left out, so contract_check reports it as missing; nothing is copied from the port.
 Contract files keep the `scenarios` and `attributes` keys that gen_scenarios.py writes into them."""
@@ -272,7 +272,7 @@ EXTRA = {
 
 
 
-# Faces and bounds from the original's Java (the class named in each java field). All of these draw rustyrails.png.
+# Faces and bounds of each block. All of these draw rustyrails.png.
 ALL_SHEET = "rustyrails/client/textures/rustyrails.png"
 CONTAINERS = "rustyrails/client/textures/containers.png"
 CUBE_TEXTURE = {"concrete_block": 103, "steel_block": 180, "infernal_brick": 215, "crushed_obsidian": 227,
@@ -311,7 +311,7 @@ def detector_fields(contracts):
                                 "java": f"BlockDetector: texture[{meta}] = {row}; no setBlockBounds"})
 
 
-# Icon indexes from the Java (rustyrails.png unless noted): c(n) in each item's constructor.
+# Icon indexes (rustyrails.png unless noted).
 ITEM_ICON = {"charcoal_dust": 167, "obsidian_dust": 182, "saltpeter": 18, "sulfur": 2,  # ItemDust.b(damage)
              "steam_locomotive": 0, "tunnel_bore": 7,  # EnumCart LOCO_STEAM icon 0; ItemTunnelBore c(7)
              "steel_sword": 0, "steel_axe": 48, "steel_pickaxe": 32, "steel_shovel": 16, "steel_hoe": 64,
