@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Make an internal test copy of a packaged .hmod that wears the original mod's textures.
+
+python scripts/original_art.py <mod> <in.hmod> <out.hmod>
+python scripts/original_art.py <mod> --check     list our textures that still look like an original one; exit 1 if there are any
+
+The archives come from REKKIT_JARS, see qa/item_assets.py. The test copy holds other authors' artwork: it is for comparing our mod with the original, never for a registry or a mod's own repo.
+"""
+import io
+import json
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "scripts" / "qa")]
+import item_assets  # noqa: E402
+import mod_license  # noqa: E402
+
+LIMIT = .9
+FACES = {"all": "north", "side": "west", "end": "up", "top": "up", "bottom": "down", "front": "north", "cross": "north"}
+
+
+def block_sprites(mod):
+    """Block texture -> (block, sprite) for each face whose contract names an original picture."""
+    models, found = ROOT / "mods" / mod / "content" / "assets" / mod / "models" / "block", {}
+    for folder in sorted((ROOT / "planning" / "mods").glob(mod + ".contract*")):
+        for path in sorted(folder.glob("*.json")):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for key, end in (("faces", ""), ("active_faces", "_active")):
+                model = models / f"{path.stem}{end}.json"
+                faces = data.get(key) if isinstance(data, dict) else None
+                if not isinstance(faces, dict) or not model.is_file():
+                    continue
+                for slot, texture in json.loads(model.read_text(encoding="utf-8")).get("textures", {}).items():
+                    sprite = faces.get(FACES.get(slot, slot)) or faces.get("all")
+                    if isinstance(sprite, str) and ".png" in sprite and str(texture).startswith(f"{mod}:block/"):
+                        found.setdefault(texture.split("/", 1)[1], (path.stem, sprite))
+    return found
+
+
+def original_textures(mod):
+    """Path inside the .hmod -> original picture."""
+    base = f"assets/{mod}/textures/"
+    return {f"{base}{kind}/{name}.png": art for kind, wanted in (("item", None), ("block", block_sprites(mod)))
+            for name, (_, art) in item_assets.originals(mod, wanted).items()}
+
+
+def near_copies(mod):
+    """Our textures whose light and dark pattern matches a picture (or a tile of a sheet) in the original's archives."""
+    import numpy as np
+    from PIL import Image
+
+    def pattern(image):
+        flat = Image.new("RGBA", image.size, "#808080")
+        flat.alpha_composite(image)
+        grey = np.asarray(flat.convert("L"), float).ravel()
+        return None if grey.std() < 1 else (grey - grey.mean()) / (grey.std() * grey.size**.5)
+
+    by_size, sheets = {}, {}
+    for archive in dict.fromkeys(item_assets.archives(mod)[0]):
+        with zipfile.ZipFile(archive) as z:
+            for name in z.namelist():
+                if name.lower().endswith(".png"):
+                    image = Image.open(io.BytesIO(z.read(name))).convert("RGBA")
+                    sheets.setdefault(Path(name).stem.lower(), image)
+                    if max(image.size) <= 256 and (seen := pattern(image)) is not None:
+                        by_size.setdefault(image.size, []).append(seen)
+    if not sheets:
+        sys.exit(f"{mod}: no original archive found under {item_assets.JARS / 'assets'}, so its textures cannot be checked")
+    by_size = {size: np.array(rows) for size, rows in by_size.items()}
+    textures, near = ROOT / "mods" / mod / "content" / "assets" / mod / "textures", []
+    for path in sorted(textures.rglob("*.png")):
+        image = Image.open(path).convert("RGBA")
+        ours, tile = pattern(image), re.fullmatch(r"(.+)_(\d{3})", path.stem)
+        if ours is None:
+            continue
+        likeness = float((by_size[image.size] @ ours).max()) if image.size in by_size else 0
+        sheet = sheets.get(tile[1].lower()) if tile else None
+        if sheet and sheet.width % 256 == 0 and image.width == image.height:
+            side, index = sheet.width // 16, int(tile[2])
+            x, y = index % 16 * side, index // 16 * side
+            theirs = pattern(sheet.crop((x, y, x + side, y + side)).resize(image.size, Image.Resampling.NEAREST))
+            likeness = max(likeness, float(theirs @ ours) if theirs is not None else 0)
+        if likeness > LIMIT:
+            near.append(path.relative_to(textures).as_posix())
+    return near
+
+
+def main():
+    if sys.argv[2:] == ["--check"]:
+        if mod_license.is_open_source(sys.argv[1]):
+            return print(f"{sys.argv[1]}: the original's licence allows its textures")
+        near = near_copies(sys.argv[1])
+        print("\n".join(near) or "none")
+        sys.exit(bool(near))
+    mod, source, target = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+    swaps, done, ours = original_textures(mod), 0, 0
+    with zipfile.ZipFile(source) as old, zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as new:
+        names = set(old.namelist())
+        for info in old.infolist():
+            data = old.read(info)
+            ours += info.filename.startswith(f"assets/{mod}/textures/") and info.filename.endswith(".png")
+            if info.filename in swaps and info.filename + ".mcmeta" not in names:
+                out = io.BytesIO()
+                swaps[info.filename].save(out, "PNG")
+                data, done = out.getvalue(), done + 1
+            new.writestr(info, data)
+    print(f"{target.name}: {done} of {ours} textures are the original ones")
+    if not done:
+        target.unlink()
+        sys.exit(f"{mod}: no original picture found under {item_assets.JARS / 'assets'}")
+
+
+if __name__ == "__main__":
+    main()
