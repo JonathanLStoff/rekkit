@@ -278,6 +278,7 @@ def keeps_art(mod_id: str) -> bool:
 
 def shapes_wait(mod_id: str) -> str:
     """What the mod still copies from the original, while its textures have not been through drawing kit version 3."""
-    copied = (credit(mod_id) or {}).get("copied", "")
+    entry = credit(mod_id) or {}
+    copied = "" if entry.get("shapes_ok") else entry.get("copied", "")
     working = json.loads(ASSET_VERSIONS_PATH.read_text(encoding="utf-8"))["mods"].get(mod_id, {}).get("working")
     return "" if isinstance(working, (int, float)) and working >= 3 else copied
