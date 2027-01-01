@@ -52,5 +52,4 @@ None. The original's config file is not read; the mod plays by its defaults.
 
 ## Licence
 
-The upstream mod names no author or licence and is treated as All Rights Reserved: this is an independent
-implementation of its gameplay behaviour under the MIT licence, with no upstream code and with all art drawn new.
+MMPL-1.0.1, the licence of Additional Pipes: see `LICENSE.txt`.
