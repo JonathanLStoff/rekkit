@@ -33,7 +33,7 @@ A mod reaches a full release only through its **11 Own art** story (deferred unt
 `scripts/publish_registry_pr.py` holds a new or update PR until all of this is on record:
 
 - **Is the original MIT?** `mod_license.is_mit` asks GitHub for the licence of the original's repository. No repository means not MIT. An MIT original passes.
-- **Is anything copied from the original** (model shapes, translated code, text)? A `"copied"` line in `planning/mod-credits.json` holds the mod until it is made new and the line is removed. Not needed where the original's licence allows copies with credit.
+- **Is anything copied from the original** (model shapes, text)? Translated code does not count. A `"copied"` line in `planning/mod-credits.json` holds the mod until it is made new and the line is removed. Not needed where the original's licence allows copies with credit.
 - **Did Horizon accept the mod already?** It keeps the textures and sounds it was accepted with: no art tool repaints it, and original art does not hold its updates. The credit is still required.
 - **If it is not MIT and not accepted yet**, every image and sound must be replaced or edited (`release_plan.original_assets` is empty, and the texture check finds no near copy), and its makers must be in `planning/mod-credits.json`. Permission is not checked here: authors are asked after the pull request is opened.
 - **The credit**: the page links the original (added from `mod-credits.json` when missing, on updates too). A ported mod ships the licence text as `LICENSE.txt` and the original's copyright lines in `NOTICE`; both go into the `.hmod`.
