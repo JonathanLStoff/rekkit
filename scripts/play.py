@@ -192,8 +192,8 @@ def main() -> int:
             import rd_flow_retexture as rdf  # noqa: E402
             print(f"Mods in playtest phase ({len(playtest_ids)}):")
             for mid in playtest_ids:
-                if mod_license.is_open_source(mid):
-                    status = "open-source (upstream art)"
+                if mod_license.is_mit(mid):
+                    status = "MIT (upstream art)"
                 else:
                     tex_state = "art to redraw (make contract-check)" if mod_needs_retexture(mid) else "custom art ready"
                     status = f"permission-required · {tex_state}"
