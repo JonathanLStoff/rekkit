@@ -368,11 +368,16 @@ def active_mod() -> str | None:
     return next((m for m in active if m != CORE), active[0] if active else None)
 
 
+def queue_key(e: dict) -> tuple:
+    """Priority, then age; epics labelled `last` come after all others."""
+    return "last" in e.get("labels", []), e.get("priority", 2), e.get("created_at", "")
+
+
 def next_mod() -> str | None:
-    """The first ready epic: open, every epic it needs closed (priority, then age)."""
+    """The first ready epic: open, every epic it needs closed (see queue_key)."""
     core_sync()  # rekkit_core is ready only while core work is pending
     ready_ids = {i["id"] for i in ready_list() if i["issue_type"] == "epic"}
-    canonical = sorted(epics().items(), key=lambda kv: (kv[1]["priority"], kv[1]["created_at"], kv[0]))
+    canonical = sorted(epics().items(), key=lambda kv: (*queue_key(kv[1]), kv[0]))
     return next((mod for mod, e in canonical if e["id"] in ready_ids and mod != CORE), None)
 
 
@@ -908,7 +913,7 @@ def board() -> str:
         if mod:
             by_mod.setdefault(mod, []).append(i)
     rows = []
-    order = sorted(epics().values(), key=lambda e: (e.get("priority", 2), e.get("created_at", "")))
+    order = sorted(epics().values(), key=queue_key)
     for n, e in enumerate(order, start=1):
         mod = label_value(e, "mod")
         family = by_mod.get(mod, [])

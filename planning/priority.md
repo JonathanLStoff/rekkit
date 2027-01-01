@@ -12,31 +12,27 @@ Goal: finish every mod that affects **chunk/world generation, structures, and du
 | 3 | mystcraft | Age dimensions, villagers, library structures, and dungeon pages |
 | 4 | tconstruct | Overworld/Nether/gravel ores, slime islands, village smelteries, oreberry bushes, dungeon loot |
 | 5 | thermal_foundation | Core worldgen ores (copper, tin, silver, lead, nickel, platinum) and elemental mobs |
-| 6 | xycraft | Xychorium crystal veins, aluminum ore, quartz crystals, and corn crops |
-| 7 | factorization | Dark Iron ore, Silver ore, Colossus structures, and dungeon loot |
-| 8 | minefactory_reloaded | Rubber trees, sewage/sludge/oil lakes, sacred rubber trees, village loot |
-| 9 | botania | Mystical flowers and underground mushrooms across every Overworld chunk + dungeon loot |
-| 10 | extra_bees | Worldgen bee hives (Water, Rock, Nether, Marble) |
-| 11 | magic_bees | Worldgen arcane bee hives across Overworld/Nether/End |
-| 12 | thaumic_bees | Worldgen Thaumcraft-aligned bee hives |
-| 13 | atomic_science | Uranium ore and radioactive worldgen |
-| 14 | basic_components | Shared Universal Electricity Copper & Tin worldgen ores |
-| 15 | electric_expansion | Silver/Lead/Copper UE ore generation |
-| 16 | mrfs | Monazit / Forcicium ore generation |
-| 17 | forbidden_magic | Nether shard worldgen and dungeon loot |
-| 18 | thaumic_horizons | Worldgen pocket/eldritch structures and infused nodes/mobs |
+| 6 | factorization | Dark Iron ore, Silver ore, Colossus structures, and dungeon loot |
+| 7 | minefactory_reloaded | Rubber trees, sewage/sludge/oil lakes, sacred rubber trees, village loot |
+| 8 | extra_bees | Worldgen bee hives (Water, Rock, Nether, Marble) |
+| 9 | magic_bees | Worldgen arcane bee hives across Overworld/Nether/End |
+| 10 | thaumic_bees | Worldgen Thaumcraft-aligned bee hives |
+| 11 | atomic_science | Uranium ore and radioactive worldgen |
+| 12 | basic_components | Shared Universal Electricity Copper & Tin worldgen ores |
+| 13 | electric_expansion | Silver/Lead/Copper UE ore generation |
+| 14 | mrfs | Monazit / Forcicium ore generation |
+| 15 | forbidden_magic | Nether shard worldgen and dungeon loot |
+| 16 | thaumic_horizons | Worldgen pocket/eldritch structures and infused nodes/mobs |
 
 ## Tier 2 — Dungeon, Village & Stronghold Chest Loot (Finish Before Exploring Chunks)
 
 | Priority | Mod | Why it matters |
 |---|---|---|
-| 19 | portal_gun | Dungeon & stronghold chest loot (Portal Gun, records, turret parts) |
-| 20 | xenos_reliquary | Dungeon chest relics and mob-drop talismans |
-| 21 | steves_carts_2 | Village & abandoned mineshaft chest loot |
-| 22 | witching_gadgets | Village/dungeon chest loot and Thaumcraft curios |
-| 23 | thaumic_tinkerer | Dungeon/stronghold loot and Bedrock Dimension endgame |
-| 24 | automagy | Dungeon loot and Thaumcraft automation |
-| 25 | travellers_gear | Village/dungeon wearable gear loot |
+| 17 | portal_gun | Dungeon & stronghold chest loot (Portal Gun, records, turret parts) |
+| 18 | witching_gadgets | Village/dungeon chest loot and Thaumcraft curios |
+| 19 | thaumic_tinkerer | Dungeon/stronghold loot and Bedrock Dimension endgame |
+| 20 | automagy | Dungeon loot and Thaumcraft automation |
+| 21 | travellers_gear | Village/dungeon wearable gear loot |
 
 > **WORLD-START MILESTONE:** Once Tiers 1 and 2 are complete, generate and start playing the world — every tier below can be added safely to an existing save.
 
@@ -44,46 +40,53 @@ Goal: finish every mod that affects **chunk/world generation, structures, and du
 
 | Priority | Mod | Why it matters |
 |---|---|---|
-| 26 | special_ai | Modifies natural wild mob AI and elite behaviors (no terrain changes) |
+| 22 | special_ai | Modifies natural wild mob AI and elite behaviors (no terrain changes) |
 
 ## Tier 4 — Pure Crafting, Machines, Storage & Add-ons (Vanilla / Existing-Mod Recipes Only)
 
 | Priority | Mod | Why it matters |
 |---|---|---|
-| 27 | oxidized_chests | Pure crafting upgraded chests (GPL-3.0) |
-| 28 | storage_drawers | Pure crafting bulk storage drawers |
-| 29 | jabba | Pure crafting barrels and dollies |
-| 30 | refined_relocation | Pure crafting sorting storage & filters |
-| 31 | compact_storage | Pure crafting modular chests and backpacks |
-| 32 | bagginses | Pure crafting color-coded bags |
-| 33 | thermal_dynamics | Pure crafting item/fluid/flux ducts |
-| 34 | redstone_arsenal | Pure crafting flux-infused tools & armor |
-| 35 | endertech | Pure crafting RF tanks and exchangers |
-| 36 | chickenchunks | Pure crafting chunk loaders |
-| 37 | dimensional_anchors | Pure crafting chunk loaders |
-| 38 | wireless_redstone_cbe | Pure crafting wireless redstone transmitters/receivers |
-| 39 | power_converters | Pure crafting EU/MJ/RF power bridges |
-| 40 | solar_flux | Pure crafting tiered RF solar panels |
-| 41 | rf_windmill | Pure crafting RF windmills |
-| 42 | simply_jetpacks | Pure crafting RF jetpacks |
-| 43 | modular_powersuits | Pure crafting modular armor & tinker table |
-| 44 | gravitation_suite | Pure crafting IC2 endgame jetpacks/armor |
-| 45 | charge_pads | Pure crafting IC2 charging pressure pads |
-| 46 | ic2_nuclear_control | Pure crafting reactor monitors and alarms |
-| 47 | omnitools | Pure crafting universal wrenches and lexicons |
-| 48 | recall_stones | Pure crafting warp/recall stones |
-| 49 | carpenters_blocks | Pure crafting custom slopes and doors |
-| 50 | tubestuff | Pure crafting buffers, automatic crafting tables, duplicators |
-| 51 | autopackager | Pure crafting auto-compacting machines |
-| 52 | ae2_stuff | Pure crafting AE2 crystal growth & wireless connectors |
-| 53 | misc_peripherals | Pure crafting ComputerCraft peripherals |
-| 54 | assembly_line | Pure crafting conveyor belts and robotic arms |
-| 55 | fluid_mechanics | Pure crafting Voltz pipes and tanks |
-| 56 | gendustry | Pure crafting Forestry bee/tree genetics machines |
-| 57 | extra_tic | Pure crafting Tinkers' Construct material compat |
-| 58 | iguana_tinker_tweaks | Tinkers' Construct tool leveling and progression tweaks |
-| 59 | thermal_casting | Pure crafting Tinkers' + Thermal casting recipes |
-| 60 | thaumic_energistics | Pure crafting Thaumcraft + AE2 essentia bridge |
+| 23 | oxidized_chests | Pure crafting upgraded chests (GPL-3.0) |
+| 24 | jabba | Pure crafting barrels and dollies |
+| 25 | refined_relocation | Pure crafting sorting storage & filters |
+| 26 | compact_storage | Pure crafting modular chests and backpacks |
+| 27 | bagginses | Pure crafting color-coded bags |
+| 28 | thermal_dynamics | Pure crafting item/fluid/flux ducts |
+| 29 | redstone_arsenal | Pure crafting flux-infused tools & armor |
+| 30 | endertech | Pure crafting RF tanks and exchangers |
+| 31 | chickenchunks | Pure crafting chunk loaders |
+| 32 | dimensional_anchors | Pure crafting chunk loaders |
+| 33 | wireless_redstone_cbe | Pure crafting wireless redstone transmitters/receivers |
+| 34 | power_converters | Pure crafting EU/MJ/RF power bridges |
+| 35 | solar_flux | Pure crafting tiered RF solar panels |
+| 36 | rf_windmill | Pure crafting RF windmills |
+| 37 | simply_jetpacks | Pure crafting RF jetpacks |
+| 38 | modular_powersuits | Pure crafting modular armor & tinker table |
+| 39 | gravitation_suite | Pure crafting IC2 endgame jetpacks/armor |
+| 40 | charge_pads | Pure crafting IC2 charging pressure pads |
+| 41 | ic2_nuclear_control | Pure crafting reactor monitors and alarms |
+| 42 | omnitools | Pure crafting universal wrenches and lexicons |
+| 43 | recall_stones | Pure crafting warp/recall stones |
+| 44 | carpenters_blocks | Pure crafting custom slopes and doors |
+| 45 | tubestuff | Pure crafting buffers, automatic crafting tables, duplicators |
+| 46 | autopackager | Pure crafting auto-compacting machines |
+| 47 | ae2_stuff | Pure crafting AE2 crystal growth & wireless connectors |
+| 48 | misc_peripherals | Pure crafting ComputerCraft peripherals |
+| 49 | assembly_line | Pure crafting conveyor belts and robotic arms |
+| 50 | fluid_mechanics | Pure crafting Voltz pipes and tanks |
+| 51 | gendustry | Pure crafting Forestry bee/tree genetics machines |
+| 52 | extra_tic | Pure crafting Tinkers' Construct material compat |
+| 53 | iguana_tinker_tweaks | Tinkers' Construct tool leveling and progression tweaks |
+| 54 | thermal_casting | Pure crafting Tinkers' + Thermal casting recipes |
+| 55 | thaumic_energistics | Pure crafting Thaumcraft + AE2 essentia bridge |
+
+## Tier 5 — Last (After Everything Else)
+
+| Priority | Mod | Why it is last |
+|---|---|---|
+| 56 | steves_carts_2 | Modular automated minecarts, village & mineshaft chest loot. Horizon's `stevescarts` is an early alpha, so ours stays planned |
+| 57 | botania | Mystical flowers, mana machines and dungeon loot. Horizon's `botania` has only the basic mana loop, so ours stays planned |
+| 58 | flans_mod | All parts: guns, attachments and grenades; planes, vehicles and mechas; teams and game modes; paintjobs; Apocalypse; every content pack. The hardest mod on the list. Before starting, settle the licence: CC BY-NC-SA 3.0, and its README asks for jamioflan's permission |
 
 ## Provided by Horizon Registry (Do Not Port)
 
@@ -102,6 +105,9 @@ These mods are already ported on [playhorizon.dev/mods](https://playhorizon.dev/
 | BiblioCraft | `bibliocraft` (Bibliocraft Legacy) | Agrarian, Combined | Direct native Horizon port (26.4.1) |
 | WAILA | `waila` (Waila) | Agrarian, Combined | Direct native Horizon port (26.4.1) |
 | FastLeafDecay | `accelerateddecay` (Accelerated Decay) | Agrarian, Combined | Native Horizon fast leaf decay port (26.4.1) |
+| XyCraft | `xycraft_core`, `xycraft_world`, `xycraft_machines`, `xycraft_override` | Direwolf20, Combined | Put off: alpha on Horizon (26.4.1) |
+| Xeno's Reliquary | `reliquary` (Reliquary Reincarnations) | Direwolf20, Agrarian, Combined | Put off: alpha on Horizon (26.4.1) |
+| Storage Drawers | `storagedrawers` | Agrarian, Combined | Put off: only for 26.3 so far; the packs take it once Horizon lists a 26.4.1 build |
 
 ## Planned for Later
 

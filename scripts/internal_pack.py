@@ -47,16 +47,26 @@ def horizon_build(mods):
 
 
 def theirs(ids, until):
-    """Mod id -> (version, data) of other people's mods, from Horizon's registry, as they were on the day `until`."""
+    """Mod id -> (version, data) of other people's mods, from Horizon's registry, as they were on the day `until`.
+
+    A mod first published after that day still fits when it was made for a Horizon build from that day or before."""
+    def listed(*until):
+        return {m["id"]: m for m in pack_hpack.resolve_external_mods(ids, GAME, pack_hpack.REGISTRY_INDEX_URL, *until)}
+    newest, dated = listed(), listed(until)
     found = {}
-    for mod in pack_hpack.resolve_external_mods(ids, GAME, pack_hpack.REGISTRY_INDEX_URL, until):
+    for mod_id, mod in newest.items():
+        first_after = "url" not in dated.get(mod_id, {})
+        mod = mod if first_after else dated[mod_id]
         if "url" not in mod:
             sys.exit(f"Horizon's index has no {mod['id']} for Minecraft {GAME}, or could not be read")
         with urllib.request.urlopen(mod["url"], timeout=60) as answer:
             data = answer.read()
         if hashlib.sha256(data).hexdigest() != mod["sha256"]:
             sys.exit(f"{mod['id']} {mod['version']}: the download does not match the registry's sha256")
-        found[mod["id"]] = mod["version"], data
+        if first_after and horizon_build({mod_id: (mod["version"], data)})[1] > until:
+            print(f"left out {mod_id} {mod['version']}: it needs a newer Horizon build than our mods")
+            continue
+        found[mod_id] = mod["version"], data
     return found
 
 

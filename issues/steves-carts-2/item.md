@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2027-01-01
 type: epic
 status: open
 priority: low
@@ -11,6 +11,7 @@ labels:
 - path:mods/steves_carts_2
 - tier:Hard
 - wave:3
+- last
 beads_id: rk-h93n
 ---
 

@@ -1,9 +1,9 @@
 ---
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2027-01-01
 type: epic
 status: open
-priority: normal
+priority: low
 labels:
 - mod
 - mod:botania
@@ -12,6 +12,7 @@ labels:
 - tier:Big
 - wave:3
 - agrarian
+- last
 ---
 
 # botania
