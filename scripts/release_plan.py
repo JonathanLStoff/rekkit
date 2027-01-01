@@ -185,9 +185,8 @@ def main() -> int:
         if not brand_approved(mod_dir):
             print(f"  hold {mod_id} {ver}: not renamed/brand-approved yet (run `make rename-mod MOD={mod_id}`)")
             continue
-        if not mod_license.is_open_source(mod_id):
-            orig = original_assets(mod_dir)
-            if orig:
+        if orig := original_assets(mod_dir):
+            if not mod_license.keeps_art(mod_id):
                 print(f"  hold {mod_id} {ver}: {len(orig)} original copied asset(s) remaining "
                       f"(greenlight after human playtest: `make greenlight MOD={mod_id}`)")
                 continue
