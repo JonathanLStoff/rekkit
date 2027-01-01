@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MOD_NAMES_PATH = ROOT / "planning" / "mod-names.json"
 CREDITS_PATH = ROOT / "planning" / "mod-credits.json"
+ASSET_VERSIONS_PATH = ROOT / "planning" / "asset-versions.json"
 HORIZON_KEY = "RWSnKDTLhdxmTapChKxH2f9JUbqpW+gJfH+QqrVcnVYq822xUpJB3G9Z"
 
 OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
@@ -48,13 +49,6 @@ OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
         "license": "LGPL-3.0-or-later",
         "url": "https://github.com/ForestryMC/ForestryMC",
         "license_url": "https://github.com/ForestryMC/ForestryMC/blob/mc-1.7.10/LICENSE",
-    },
-    "rustbm": {
-        "orig_name": "ICBM-Classic",
-        "authors": "Calclavia, DarkGuardsman, and Built Broken Modding",
-        "license": "MIT",
-        "url": "https://github.com/BuiltBrokenModding/ICBM-Classic",
-        "license_url": "https://github.com/BuiltBrokenModding/ICBM-Classic/blob/development/LICENSE",
     },
     "compact_solrust": {
         "orig_name": "CompactSolars",
@@ -280,3 +274,10 @@ def accepted_by_horizon(mod_id: str) -> bool:
 def keeps_art(mod_id: str) -> bool:
     """An MIT original, or a mod Horizon accepted, keeps the textures and sounds it has."""
     return is_mit(mod_id) or accepted_by_horizon(mod_id)
+
+
+def shapes_wait(mod_id: str) -> str:
+    """What the mod still copies from the original, while its textures have not been through drawing kit version 3."""
+    copied = (credit(mod_id) or {}).get("copied", "")
+    working = json.loads(ASSET_VERSIONS_PATH.read_text(encoding="utf-8"))["mods"].get(mod_id, {}).get("working")
+    return "" if isinstance(working, (int, float)) and working >= 3 else copied

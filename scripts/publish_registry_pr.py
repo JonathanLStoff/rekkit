@@ -250,8 +250,8 @@ def check_horizon_release_gates(mod_id: str) -> tuple[bool, list[str], list[Path
         reasons.append(f"brand_approved is not true in mods/{mod_id}/rekkit-release.json (run `make rename-mod MOD={mod_id}`)")
     if not stamp.get("human_approved"):
         reasons.append(f"human_approved is not true in mods/{mod_id}/rekkit-release.json (playtest then run `python scripts/rename_mod.py {mod_id} --approve`)")
-    if copied := (mod_license.credit(mod_id) or {}).get("copied"):
-        reasons.append(f"copied from the original of {mod_id}: {copied}; make it new, then remove \"copied\" from planning/mod-credits.json")
+    if copied := mod_license.shapes_wait(mod_id):
+        reasons.append(f"copied from the original of {mod_id}: {copied}; put its textures through the drawing kit (scripts/qa/item_assets.py --draw {mod_id})")
     if not mod_license.is_mit(mod_id):
         if not mod_license.keeps_art(mod_id) and (left := release_plan.original_assets(mod_dir)):
             reasons.append(f"the original of {mod_id} is not MIT and {len(left)} of its images or sounds are not replaced: {', '.join(left[:3])}")
@@ -494,6 +494,9 @@ def main() -> int:
             f"**Textures:** new pictures; ones with cut-outs, model sheets and screens keep the layout the model or screen code needs.\n\n"
         )
         origin_check = "- [x] The textures are new pictures; the page credits the original's authors and links it.\n"
+
+    if copied := (mod_license.credit(mod_id) or {}).get("copied"):
+        origin_block += f"**Kept from the original:** {copied}.\n\n"
 
     if edited := sounds.entries(mod_id, "derived"):
         origin_block += f"**Sounds:** {len(edited)} sounds are {orig_label}'s own, edited (saturation, low shelf, stereo width); they are not new recordings.\n\n"
