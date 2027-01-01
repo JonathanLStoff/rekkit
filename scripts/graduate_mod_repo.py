@@ -464,6 +464,7 @@ MOD_ONLY_FILES = {
     "LICENSE",
     "LICENSE.txt",
     "NOTICE",
+    "gate_looks.json",
     "horizon-registry.toml",
     "rekkit-release.json",
 }
