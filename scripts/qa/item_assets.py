@@ -200,7 +200,7 @@ def main():
     if args.mark:
         import sounds
 
-        if sounds.waiting(args.mark) or not mod_license.is_mit(args.mark) and sprites(args.mark):
+        if sounds.waiting(args.mark) or not mod_license.keeps_art(args.mark) and sprites(args.mark):
             set_status(args.mark, "pending")
             print(f"[item-assets] {args.mark} queued for item textures and sounds")
     elif args.draw:

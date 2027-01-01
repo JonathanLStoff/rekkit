@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MOD_NAMES_PATH = ROOT / "planning" / "mod-names.json"
 CREDITS_PATH = ROOT / "planning" / "mod-credits.json"
+HORIZON_KEY = "RWSnKDTLhdxmTapChKxH2f9JUbqpW+gJfH+QqrVcnVYq822xUpJB3G9Z"
 
 OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
     "buildrust": {
@@ -265,3 +266,17 @@ def is_mit(mod_id: str) -> bool:
     except (OSError, subprocess.TimeoutExpired):
         return False
     return r.returncode == 0 and r.stdout.strip() == "MIT"
+
+
+@functools.lru_cache(maxsize=None)
+def accepted_by_horizon(mod_id: str) -> bool:
+    """Whether Horizon's registry lists the mod under our signing key; others use some of the same ids. Stops when Horizon does not answer, so an accepted mod is never repainted."""
+    r = subprocess.run(["gh", "api", f"repos/horizon-rust/horizon-mods/contents/mods/{mod_id}.toml", "-H", "Accept: application/vnd.github.raw"], capture_output=True, text=True, encoding="utf-8", timeout=30)
+    if r.returncode and "HTTP 404" not in r.stderr:
+        raise RuntimeError(f"cannot ask Horizon whether {mod_id} is accepted: {r.stderr.strip()}")
+    return r.returncode == 0 and HORIZON_KEY in r.stdout
+
+
+def keeps_art(mod_id: str) -> bool:
+    """An MIT original, or a mod Horizon accepted, keeps the textures and sounds it has."""
+    return is_mit(mod_id) or accepted_by_horizon(mod_id)

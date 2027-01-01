@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Edit the original sounds of a mod whose original is not MIT with atome: saturation at 30% mix, +3 dB low shelf at 159 Hz, iZotope Ozone Imager 2 with Stereoize at 50% width.
+"""Edit the original sounds of a mod whose original is not MIT and that Horizon has not accepted with atome: saturation at 30% mix, +3 dB low shelf at 159 Hz, iZotope Ozone Imager 2 with Stereoize at 50% width.
 
 python scripts/qa/sounds.py --setup    download atome and build the tool (make workit does this)
 python scripts/qa/sounds.py <mod>      edit every sound the asset map still calls original
@@ -39,7 +39,7 @@ def entries(mod, origin):
 
 
 def waiting(mod):
-    return {} if mod_license.is_mit(mod) else entries(mod, "original")
+    return {} if mod_license.keeps_art(mod) else entries(mod, "original")
 
 
 def originals(mod, wanted):

@@ -251,7 +251,7 @@ def check_horizon_release_gates(mod_id: str) -> tuple[bool, list[str], list[Path
     if not stamp.get("human_approved"):
         reasons.append(f"human_approved is not true in mods/{mod_id}/rekkit-release.json (playtest then run `python scripts/rename_mod.py {mod_id} --approve`)")
     if not mod_license.is_mit(mod_id):
-        if left := release_plan.original_assets(mod_dir):
+        if not mod_license.keeps_art(mod_id) and (left := release_plan.original_assets(mod_dir)):
             reasons.append(f"the original of {mod_id} is not MIT and {len(left)} of its images or sounds are not replaced: {', '.join(left[:3])}")
         if not mod_license.credit_line(mod_id):
             reasons.append(f"the original of {mod_id} is not MIT and nobody is credited for the original of {mod_id}: add it to planning/mod-credits.json")

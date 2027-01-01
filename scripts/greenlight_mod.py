@@ -114,8 +114,8 @@ def main() -> int:
             rel = json.loads(rel_path.read_text(encoding="utf-8")) if rel_path.is_file() else {}
 
     oss = mod_license.is_open_source(mod_id)
-    mit = mod_license.is_mit(mod_id)
-    track = f"OPEN-SOURCE ({'upstream' if mit else 'new'} textures, no permission email)" if oss else "PERMISSION-REQUIRED (rd-flow-64 art -> new screenshots -> clean repo -> permission email)"
+    keep = mod_license.keeps_art(mod_id)
+    track = f"OPEN-SOURCE ({'upstream' if keep else 'new'} textures, no permission email)" if oss else "PERMISSION-REQUIRED (rd-flow-64 art -> new screenshots -> clean repo -> permission email)"
     print(f"=== [greenlight] {mod_id} :: {track} ===", flush=True)
 
     # Stamp human_approved = true (Greenlight)
@@ -128,9 +128,9 @@ def main() -> int:
         rel_path.write_text(json.dumps(rel, indent=2) + "\n", encoding="utf-8")
         print(f"[greenlight] Stamped human_approved=true on mods/{mod_id}/rekkit-release.json", flush=True)
 
-    # 2. Assets: retexture every mod whose original is not MIT
-    if mit:
-        print("[greenlight] The original is MIT: keeping upstream textures untouched.", flush=True)
+    # 2. Assets: retexture a mod whose original is not MIT, until Horizon accepts it
+    if keep:
+        print("[greenlight] The original is MIT or Horizon accepted the mod: keeping its textures.", flush=True)
     elif args.skip_retexture:
         print(f"[greenlight] Skipping rd-flow-64 retexture (--skip-retexture).", flush=True)
     else:

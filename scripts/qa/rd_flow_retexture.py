@@ -241,7 +241,7 @@ THEMES: dict[str, dict[str, str]] = {
     },
 }
 
-# Explicit permission-required mod -> theme assignments (mods whose original is MIT are skipped by mod_license.is_mit).
+# Explicit permission-required mod -> theme assignments (MIT originals and mods Horizon accepted are skipped by mod_license.keeps_art).
 THEME_MODS: dict[str, set[str]] = {
     "clockwork": {
         "rustyrails", "railcraft",
@@ -653,7 +653,7 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0, help="Stop after N textures (for quick preview tests)")
     ap.add_argument("--out-dir", default="", help="Write copies to this preview directory instead of overwriting mods/<id>/")
     ap.add_argument("--force", action="store_true", help="Regenerate even if recorded in tmp/qa/rdflow-<mod>.json")
-    ap.add_argument("--allow-oss", action="store_true", help="Override guard and retexture mods whose original is MIT (default: skipped; keep upstream OSS textures)")
+    ap.add_argument("--allow-oss", action="store_true", help="Override guard and retexture MIT originals and mods Horizon accepted (default: skipped; keep upstream OSS textures)")
     ap.add_argument("--auto-install", action="store_true", help="Automatically download and install Retro-Diffusion/rd-flow-64 if missing")
     ap.add_argument("--skip-if-incapable", action="store_true", help="Exit 0 cleanly instead of failing if this machine lacks a capable GPU or rd-flow-64")
     args = ap.parse_args()
@@ -677,8 +677,8 @@ def main() -> int:
     if not args.allow_oss:
         kept: list[str] = []
         for mid in mods:
-            if mod_license.is_mit(mid):
-                print(f"[SKIP] {mid}: the original is MIT — keep upstream textures with attribution (pass --allow-oss to override).", flush=True)
+            if mod_license.keeps_art(mid):
+                print(f"[SKIP] {mid}: the original is MIT or Horizon accepted the mod — keep its textures (pass --allow-oss to override).", flush=True)
             else:
                 kept.append(mid)
         mods = kept
@@ -723,8 +723,8 @@ def main() -> int:
 
     total_done = 0
     for mod_id in mods:
-        if mod_license.is_mit(mod_id) and not args.allow_oss:
-            print(f"[SKIP] {mod_id}: the original is MIT — keep upstream textures with attribution (pass --allow-oss to override).", flush=True)
+        if mod_license.keeps_art(mod_id) and not args.allow_oss:
+            print(f"[SKIP] {mod_id}: the original is MIT or Horizon accepted the mod — keep its textures (pass --allow-oss to override).", flush=True)
             continue
         mod_dir = ROOT / "mods" / mod_id
         subjects = load_subjects(mod_dir)
