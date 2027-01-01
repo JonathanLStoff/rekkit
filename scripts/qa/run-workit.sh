@@ -165,6 +165,7 @@ if [ "${REKKIT_SKIP_SETUP:-0}" != "1" ]; then
   if [ "$DRY_RUN" != 1 ]; then
     # Always ensure every pinned legacy modpack (tekkit, direwolf20, agrarian, voltz) is downloaded for contributors.
     "$PYTHON" "$ROOT/scripts/setup.py" --packs-only || echo "[workit] WARNING: some modpack downloads failed; continuing with available packs." >&2
+    "$PYTHON" "$ROOT/scripts/qa/sounds.py" --setup || echo "[workit] WARNING: atome did not build; original sounds stay unedited." >&2
   fi
 else
   echo "[workit] Secondary worktree lane (REKKIT_SKIP_SETUP=1): skipping duplicate setup.py check."

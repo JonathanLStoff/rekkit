@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make an internal test copy of a packaged .hmod that wears the original mod's textures.
+"""Make an internal test copy of a packaged .hmod that wears the original mod's textures and sounds.
 
 python scripts/original_art.py <mod> <in.hmod> <out.hmod>
 python scripts/original_art.py <mod> --check     list our textures that still look like an original one; exit 1 if there are any
@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "scripts" / "qa")]
 import item_assets  # noqa: E402
 import mod_license  # noqa: E402
+import sounds  # noqa: E402
 
 LIMIT = .9
 FACES = {"all": "north", "side": "west", "end": "up", "top": "up", "bottom": "down", "front": "north", "cross": "north"}
@@ -113,6 +114,7 @@ def main():
         sys.exit(bool(near))
     mod, source, target = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
     swaps, done, ours = original_textures(mod), 0, 0
+    heard = {out.removeprefix("content/"): data for out, data in sounds.originals(mod, sounds.entries(mod, "derived")).items()}
     with zipfile.ZipFile(source) as old, zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as new:
         names = set(old.namelist())
         for info in old.infolist():
@@ -122,11 +124,11 @@ def main():
                 out = io.BytesIO()
                 swaps[info.filename].save(out, "PNG")
                 data, done = out.getvalue(), done + 1
-            new.writestr(info, data)
-    print(f"{target.name}: {done} of {ours} textures are the original ones")
-    if not done:
+            new.writestr(info, heard.get(info.filename, data))
+    print(f"{target.name}: {done} of {ours} textures and {len(heard)} sounds are the original ones")
+    if not done and not heard:
         target.unlink()
-        sys.exit(f"{mod}: no original picture found under {item_assets.JARS / 'assets'}")
+        sys.exit(f"{mod}: no original picture or sound found under {item_assets.JARS / 'assets'}")
 
 
 if __name__ == "__main__":
