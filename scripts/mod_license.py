@@ -47,7 +47,7 @@ OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
         "authors": "SirSengir, mezz, and Forestry contributors",
         "license": "LGPL-3.0-or-later",
         "url": "https://github.com/ForestryMC/ForestryMC",
-        "license_url": "https://github.com/ForestryMC/ForestryMC/blob/mc-1.7.10/LICENSE",
+        "license_url": "https://github.com/ForestryMC/ForestryMC/blob/mc-1.7.10/LICENSE.txt",
     },
     "compact_solrust": {
         "orig_name": "CompactSolars",
