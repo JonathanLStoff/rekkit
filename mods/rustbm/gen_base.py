@@ -76,6 +76,7 @@ SHAPES["glass_button"] = {
                for powered in (False, True)},
 }
 # Walked through, as an arrow passes into them: the original gives them no collision box.
+FULL_CUBES = {"sulfur_ore", "radioactive_block", "proximity_detector", "turret_platform"}  # the rest must not hide the ground beside them
 NO_COLLISION = {"spikes", "poison_spikes", "flammable_spikes", "glass_button", "glass_pressure_plate"}
 
 # Item id -> template (the native behaviour's vanilla stand-in); missiles share one.
@@ -272,6 +273,8 @@ def main():
         if template in ("minecraft:stone", "minecraft:iron_block"):
             # Those templates drop only to a pickaxe; the original's machine, cactus and TNT materials drop to a bare hand.
             props = {"requires_tool": False, **props}
+            if bid not in FULL_CUBES:
+                props = {"occludes": False, **props}
         block = {"template": template, "properties": props, "item": True, **facing_state(bid)}
         if bid in SHAPES:
             block["shapes"] = SHAPES[bid]
