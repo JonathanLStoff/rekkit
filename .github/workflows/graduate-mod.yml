@@ -104,13 +104,15 @@ jobs:
           git checkout --detach origin/main --quiet
           for mid in $GRADUATED_MODS; do
             git submodule update --init --recursive "mods/$mid" || true
-            if ! gh release view "$mid" --repo "$REKKIT_REPO" >/dev/null 2>&1; then
-              echo "No GitHub release '$mid' yet; release-mods.yml will open the Horizon PR once packaged."
+            rel_repo="${REKKIT_REPO%%/*}/$mid"
+            rel_tag="$(gh release view --repo "$rel_repo" --json tagName --jq .tagName 2>/dev/null || true)"
+            if [ -z "$rel_tag" ]; then
+              echo "No release on $rel_repo yet; release-mods.yml will open the Horizon PR once packaged."
               continue
             fi
             dl_dir="/tmp/grad-hmods/$mid"
             rm -rf "$dl_dir" && mkdir -p "$dl_dir"
-            gh release download "$mid" --repo "$REKKIT_REPO" -p "${mid}-*.hmod" -p "${mid}-*.hmod.minisig" -D "$dl_dir" --clobber || true
+            gh release download "$rel_tag" --repo "$rel_repo" -p "${mid}-*.hmod" -p "${mid}-*.hmod.minisig" -p "${mid}-*.hmod.proof.txt" -D "$dl_dir" --clobber || true
             art=$(ls "$dl_dir"/${mid}-*.hmod 2>/dev/null | head -n 1 || true)
             if [ -z "$art" ]; then
               echo "Release '$mid' has no .hmod asset yet; skipping PR refresh."
@@ -119,8 +121,8 @@ jobs:
             python3 scripts/publish_registry_pr.py \
               --mod "$mid" \
               --artifact "$art" \
-              --release-tag "$mid" \
-              --repo "$REKKIT_REPO" \
+              --release-tag "$rel_tag" \
+              --repo "$rel_repo" \
               --open-pr \
               --ready
           done

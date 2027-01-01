@@ -34,6 +34,6 @@ A mod reaches a full release only through its **11 Own art** story (deferred unt
 
 - **The right to publish**, one of: the original in `scripts/mod_license.py` (name, authors, licence, link), checked against its repository; `permission_url` and `original_url` in `rekkit-release.json`; or `"clean_room": true` there, only when nobody used the original's code (decompiled too) or art.
 - **The credit**: the page links the original (added from `mod_license.py` when missing, on updates too). A ported mod ships the licence text as `LICENSE.txt` and the original's copyright lines in `NOTICE`; both go into the `.hmod`.
-- **The build proof** for this version in `planning/mod-meta/<id>/build-proof.txt`.
+- **The build proof**: `<id>-<version>.hmod.proof.txt`, which names the file's SHA-256. The release workflow makes it by building the package with Horizon's launcher before it signs anything; a package that does not build is never signed, uploaded or sent to Horizon.
 
 Until then, test builds live on the repository's GitHub releases page as pre-releases.
