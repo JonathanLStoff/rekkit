@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# native_build.sh MOD [TAG]: build MOD's 26.4.1 package with the launcher, in a launcher home of its own
+# native_build.sh MOD [TAG|COMMIT]: build MOD's 26.4.1 package with the launcher, in a launcher home of its own
 # MOD may be several joined with + (rustpower_2+buildrust): one game with all of them.
 # (X:/rekkit-build/launcher), so the player's Horizon and its instances are never touched.
 # A worktree uses the main checkout's launcher home, and one build runs at a time on the machine, beside the games
@@ -23,6 +23,12 @@ L="$BUILD_ROOT/horizon-target/debug/horizon-launcher$EXE"
 # The launcher is a workspace of its own (horizon/launcher); its build goes outside horizon/, which stays untouched.
 [ -x "$L" ] || t cargo build --locked --manifest-path "$("$PY" scripts/checkout.py path horizon)/launcher/Cargo.toml" -p horizon-launcher --target-dir "$BUILD_ROOT/horizon-target" || exit 1
 mkdir -p $HORIZON_LAUNCHER_HOME $HORIZON_HOME tmp/qa
+# A full commit means the published nightly made from it: a release is pinned to a commit.
+if [[ "$TAG" =~ ^[0-9a-f]{40}$ ]]; then
+  REV="$TAG"
+  TAG=$({ "$L" versions --installed; "$L" versions; } 2>/dev/null | grep -oE "nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}-${REV:0:7}" | head -n 1)
+  [ -n "$TAG" ] || { echo "native_build: Horizon has no published nightly for $REV, so players could not build this mod"; exit 1; }
+fi
 "$L" versions --installed | grep "$TAG" > /dev/null || t "$L" install "$TAG" || exit 1
 [ -f $HORIZON_LAUNCHER_HOME/prepared-$TAG ] || { t "$L" prepare --version "$TAG" && touch $HORIZON_LAUNCHER_HOME/prepared-$TAG; } || exit 1
 SET_KEY="$MOD"

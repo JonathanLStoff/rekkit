@@ -153,7 +153,7 @@ def art(mod_id: str) -> list[tuple]:
     if named:
         found.append((mod_id, "creator name", "asset-smith", f"{named[0]} is named after the original's creator: "
                       "name the folder for what it holds, or delete it if nothing loads it"))
-    if mod_license.is_open_source(mod_id):
+    if mod_license.keeps_art(mod_id):
         return found
     read = lambda p: json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
     subjects, uses = rd_flow_retexture.load_subjects(mod_dir), rd_flow_retexture.block_uses(mod_dir, mod_id)
