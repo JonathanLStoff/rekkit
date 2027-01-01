@@ -98,7 +98,8 @@ def facing_state(bid):
 
 def block_data(bid):
     # Template for the explosive's behaviour is the native hook's (priming, placement); hardness and sound from BZhaDan.
-    return {"template": "minecraft:stone", "properties": BLOCK_PROPERTIES, "item": True, **facing_state(bid)}
+    props = {"occludes": False, **BLOCK_PROPERTIES} if bid == "s_mine" else BLOCK_PROPERTIES
+    return {"template": "minecraft:stone", "properties": props, "item": True, **facing_state(bid)}
 
 
 def block_recipe(bid, pattern, key, count):

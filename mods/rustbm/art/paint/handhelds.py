@@ -212,20 +212,28 @@ def signal_disrupter(c):
 
 
 def tracker(c, turn=None):
-    c.disc(7.5, 8.5, 6.6, "#5a606a"); c.disc(7, 8, 6, "#b9c0c8"); c.disc(7.5, 8.5, 5.3, "#8b929c")
-    c.disc(7.5, 8.5, 4.5, "#145028"); c.disc(7.5, 8.5, 4.5, "#208038", r_in=3.6)
-    c.rect(7, 1, 9, 2, "#e0b020")
-    if turn is not None:  # the needle: `turn` 32nds clockwise from straight ahead
-        s, a = math.sin(turn * math.pi / 16), -math.cos(turn * math.pi / 16)
-        for k in range(-9, 17):
-            x, y = 7.5 + s * k / 4, 8.5 + a * k / 4
-            c.px(math.floor(x + 0.5 + s * 1e-6), math.floor(y + 0.5 + a * 1e-6), "#ff4030" if k > 0 else "#e8eef4")
+    mx, my = 15.5, 16.5
+    c.rect(13, 0, 19, 4, "#b08818"); c.rect(14, 1, 18, 2, "#f0d060")
+    c.disc(mx, my, 13.6, "#5a606a"); c.disc(mx - 0.5, my - 0.5, 12.9, "#b9c0c8"); c.disc(mx, my, 11.8, "#8b929c")
+    c.disc(mx, my, 10.6, "#145028"); c.disc(mx, my, 10.6, "#208038", r_in=9.4)
+    for x, y in ((15, 7), (15, 25), (6, 16), (24, 16)):
+        c.rect(x, y, x + 2, y + 2, "#58c070")
+    if turn is not None:  # one needle, rotated: `turn` 32nds clockwise from straight ahead
+        s, a = math.sin(turn * math.pi / 16), math.cos(turn * math.pi / 16)
+        for y in range(c.h):
+            for x in range(c.w):
+                dx, dy = x - mx, y - my
+                along, across = dx * s - dy * a, dx * a + dy * s
+                if abs(across) <= 2.9 * (1 - abs(along) / 10.5):
+                    lit = across < 0
+                    c.px(x, y, ("#ff5a40" if lit else "#b81c18") if along > 0 else ("#f4f8fc" if lit else "#a4acb8"))
+        c.rect(15, 16, 17, 18, "#2a2e34")
     c.outline()
 
 
-tex("item/tracker", 16)(tracker)
+tex("item/tracker")(tracker)
 for _turn in range(32):
-    tex(f"item/tracker_{_turn:02}", 16)(lambda c, turn=_turn: tracker(c, turn))
+    tex(f"item/tracker_{_turn:02}")(lambda c, turn=_turn: tracker(c, turn))
 
 
 @tex("item/poison_powder")
