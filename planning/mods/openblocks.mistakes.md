@@ -424,3 +424,12 @@ Outline and grouping: Opus. Simple items: one Haiku writer. Ordinary blocks: two
 - Sample on the merged build (native-050b304-8b38fa38c6d2): about 175 scenarios from nearly every block and item, each passed at least once; no fault of the mod. Mended on the way: 8 creative tab scenarios that hung on the tab an earlier one left open (now they click the tab), and the relog step, which main's rule on Escape had blocked. Two failures only with three or four games beside each other (/reload over 10 s, death screen late).
 - main was repaired the same day (8cc850e50) and is merged up to 89d561daa. On that build (native-050b304-f5bdc8a4b5c3) 95 scenarios played, each passed at least once; 3 failed first with three games beside each other (/reload, death screen late, the washed-away rope ladder's item missing: being repeated).
 - main's new look_checks.py wants Pillow, so agent-gate, check-mods, contract-check and the harness stop without it. With an empty placeholder in its place the contract check names about 39 points in this mod.
+
+### main's look checks met, 2026-12-31 (two Opus agents: 189 calls, 154 minutes, 304k context; 100 calls, 123 minutes, 358k context)
+
+- 39 points became 0. Most were missing contract fields and photo scenarios; none was a fault a player sees with this mod alone.
+- **29 photo checks had never compared anything.** They used a key, `same_as`, that no script read, so they always passed. The harness reads it now, and the contract check refuses a key no script reads. Of the 18 scenarios 10 then failed, all on things that may move (a blinking icon, swaying arms, dark picture edges), none on the mod.
+- The sleeping bag's photo check passed without a bag: its limit was below the picture's own movement. A new photo check is played once with the thing left out.
+- The washed away rope ladder, the glider and the cartographer were unsteady scenarios: an item carried out of the searched area, sped up waits, clicks ignored after a change of dimension.
+- Lead: merging scenarios, a wrong `for` from the agent's file was kept out only because the old entry was compared. Compare before replacing.
+- Lead: two starts lost because `try.py` matches names inside a longer text, so `^` never fits. Names go in a file: `@file`.
