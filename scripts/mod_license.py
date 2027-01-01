@@ -12,6 +12,7 @@ from __future__ import annotations
 import functools
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -20,6 +21,15 @@ MOD_NAMES_PATH = ROOT / "planning" / "mod-names.json"
 CREDITS_PATH = ROOT / "planning" / "mod-credits.json"
 ASSET_VERSIONS_PATH = ROOT / "planning" / "asset-versions.json"
 HORIZON_KEY = "RWSnKDTLhdxmTapChKxH2f9JUbqpW+gJfH+QqrVcnVYq822xUpJB3G9Z"
+MIT_TEXT = (
+    "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to "
+    "deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or "
+    "sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above "
+    "copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED \"AS IS\", "
+    "WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND "
+    "NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF "
+    "CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+)
 
 OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
     "buildrust": {
@@ -255,27 +265,54 @@ def is_open_source(mod_id: str) -> bool:
     return upstream_info(mod_id) is not None
 
 
+def _github(path: str) -> tuple[int, str]:
+    """GitHub's answer for a public API path, as (HTTP status, body): from `gh`, or from `curl` where gh is not installed. Status 0 means no answer."""
+    accept = "Accept: application/vnd.github.raw+json"
+    if shutil.which("gh"):
+        r = subprocess.run(["gh", "api", path, "-H", accept], capture_output=True, text=True, encoding="utf-8", timeout=30)
+        code = re.search(r"HTTP (\d{3})", r.stderr)
+        return (200 if r.returncode == 0 else int(code[1]) if code else 0), r.stdout
+    r = subprocess.run(["curl", "-sSL", "-m", "25", "-H", accept, "-w", "\n%{http_code}", f"https://api.github.com/{path}"],
+                       capture_output=True, text=True, encoding="utf-8", timeout=30)
+    body, _, code = r.stdout.rpartition("\n")
+    return (int(code) if r.returncode == 0 and code.isdigit() else 0), body
+
+
+def is_mit_text(text: str) -> bool:
+    """Whether a licence file is the whole MIT licence and nothing else. Only a sentence saying what "Software" is may stand before it: GitHub then
+    cannot name the licence. Any other word, such as MIT for the code only, is a no."""
+    text = " ".join(text.split())
+    text = re.sub(r'^The "Software" refers to [\w\' -]+\. (?:-{3,} )?', "", text)
+    text = re.sub(r"^(?:The )?MIT License(?: \(MIT\))? ", "", text)
+    text = re.sub(r"^Copyright \(c\) [\d, -]+ (?:[\w\'.&-]+,? ){1,4}(?=Permission is hereby granted)", "", text)
+    return text == MIT_TEXT
+
+
 @functools.lru_cache(maxsize=None)
 def is_mit(mod_id: str) -> bool:
-    """Whether GitHub says the original's repository is MIT. No repository, no answer or any other licence is a no."""
+    """Whether the original's repository is MIT: GitHub says so, or cannot name the licence and its file is the MIT text. No repository, no answer or any other licence is a no."""
     url = (upstream_info(mod_id) or credit(mod_id) or {}).get("url", "")
     repo = re.match(r"https?://github\.com/([^/]+/[^/#?]+)", url)
     if not repo:
         return False
     try:
-        r = subprocess.run(["gh", "api", f"repos/{repo[1]}", "-q", ".license.spdx_id"], capture_output=True, text=True, timeout=30)
-    except (OSError, subprocess.TimeoutExpired):
+        status, body = _github(f"repos/{repo[1]}")
+        name = ((json.loads(body) if status == 200 else {}).get("license") or {}).get("spdx_id")
+        if name == "NOASSERTION":
+            status, body = _github(f"repos/{repo[1]}/license")
+            return status == 200 and is_mit_text(body)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
         return False
-    return r.returncode == 0 and r.stdout.strip() == "MIT"
+    return name == "MIT"
 
 
 @functools.lru_cache(maxsize=None)
 def accepted_by_horizon(mod_id: str) -> bool:
     """Whether Horizon's registry lists the mod under our signing key; others use some of the same ids. Stops when Horizon does not answer, so an accepted mod is never repainted."""
-    r = subprocess.run(["gh", "api", f"repos/horizon-rust/horizon-mods/contents/mods/{mod_id}.toml", "-H", "Accept: application/vnd.github.raw"], capture_output=True, text=True, encoding="utf-8", timeout=30)
-    if r.returncode and "HTTP 404" not in r.stderr:
-        raise RuntimeError(f"cannot ask Horizon whether {mod_id} is accepted: {r.stderr.strip()}")
-    return r.returncode == 0 and HORIZON_KEY in r.stdout
+    status, body = _github(f"repos/horizon-rust/horizon-mods/contents/mods/{mod_id}.toml")
+    if status not in (200, 404):
+        raise RuntimeError(f"cannot ask Horizon whether {mod_id} is accepted: GitHub answered {status or 'nothing'}")
+    return status == 200 and HORIZON_KEY in body
 
 
 def keeps_art(mod_id: str) -> bool:
