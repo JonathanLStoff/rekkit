@@ -1,8 +1,8 @@
 ---
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2027-01-01
 type: epic
-status: open
+status: deferred
 priority: normal
 labels:
 - mod
@@ -19,3 +19,9 @@ labels:
 ## Description
 
 Port Storage Drawers (Agrarian Skies 2) as Rust Drawers: modular bulk drawers, trim, drawer controller/slave, storage/void/redstone upgrades, and Natura wood variants.
+
+## Comments
+
+### 2027-01-01T18:38:25Z · @conductor
+
+Put off: the packs take Horizon's storagedrawers once it has a 26.4.1 build.

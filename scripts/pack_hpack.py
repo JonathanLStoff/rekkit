@@ -98,6 +98,36 @@ EXTERNAL_REGISTRY_MODS: dict[str, dict[str, str]] = {
         "sha256": "e4997a06c0e373a57349b2bfb5aebb256beaff2935d573a24fa4e13192ba6452",
         "game": "26.4.1",
     },
+    "xycraft_core": {
+        "id": "xycraft_core",
+        "version": "0.1.0-alpha.1",
+        "sha256": "c53def1ca904d9d737f197b93cf4f380fef43b8be3e8a3686b82a84387dcf03c",
+        "game": "26.4.1",
+    },
+    "xycraft_world": {
+        "id": "xycraft_world",
+        "version": "0.1.0-alpha.1",
+        "sha256": "6a0f0619efd4d315102180b9b99becb8a59f34131c29418680a058fb543211ff",
+        "game": "26.4.1",
+    },
+    "xycraft_machines": {
+        "id": "xycraft_machines",
+        "version": "0.1.0-alpha.1",
+        "sha256": "4ad387d83cd4a431285346cc04574b12e200bc463d568ce9e6be28a31017fd33",
+        "game": "26.4.1",
+    },
+    "xycraft_override": {
+        "id": "xycraft_override",
+        "version": "0.1.0-alpha.1",
+        "sha256": "aef66506106a20f08e646708cd5435d9370b878a67b9f66b71143b2544c7a401",
+        "game": "26.4.1",
+    },
+    "reliquary": {
+        "id": "reliquary",
+        "version": "0.1.0-alpha.1",
+        "sha256": "73c77c1c27ef0e42ff86889915ff46f76beaf9eef3a54cfd72855a104b3ef787",
+        "game": "26.4.1",
+    },
 }
 
 TEKKIT_REKKIT_MODS: frozenset[str] = frozenset({
@@ -213,14 +243,16 @@ PACK_PROFILES: dict[str, dict] = {
         "name": "Rekkit: Direwolf20",
         "description": "Direwolf20 1.4.7 mods ported to Horizon plus official Horizon registry companions (EnderStorage, CC: Tweaked, JEI, AE2, Chunk Map).",
         "rekkit_allow": DIREWOLF20_REKKIT_MODS,
-        "external_ids": ["enderstorage", "computercraft", "jei_horizon", "ae2_horizon", "chunkmap"],
+        "external_ids": ["enderstorage", "computercraft", "jei_horizon", "ae2_horizon", "chunkmap",
+                         "xycraft_core", "xycraft_world", "xycraft_machines", "xycraft_override", "reliquary"],
     },
     "agrarian": {
         "pack_id": "rekkit_agrarian",
         "name": "Rekkit: Agrarian Skies",
         "description": "Agrarian Skies 2 skyblock mods ported to Horizon plus official Horizon registry companions (AE2, JEI, Extreme Reactors, Chisel, Chunk Map).",
         "rekkit_allow": AGRARIAN_REKKIT_MODS,
-        "external_ids": ["ae2_horizon", "jei_horizon", "bigreactors", "chisel", "chunkmap", "bibliocraft", "waila", "accelerateddecay"],
+        "external_ids": ["ae2_horizon", "jei_horizon", "bigreactors", "chisel", "chunkmap", "bibliocraft", "waila", "accelerateddecay",
+                         "reliquary", "storagedrawers"],
     },
     "all": {
         "pack_id": "rekkit",
@@ -239,6 +271,9 @@ PACK_PROFILES: dict[str, dict] = {
             "bibliocraft",
             "waila",
             "accelerateddecay",
+            "xycraft_core", "xycraft_world", "xycraft_machines", "xycraft_override",
+            "reliquary",
+            "storagedrawers",  # joins by itself once Horizon lists a 26.4.1 build
             # Planned for Combined pack only once updated from 26.3 -> 26.4.1+:
             # "horizon_ultimine",
         ],
@@ -315,7 +350,7 @@ def resolve_external_mods(external_ids: list[str], game: str, index_url: str | N
 
     resolved: list[dict[str, str]] = []
     for pid in external_ids:
-        fallback = EXTERNAL_REGISTRY_MODS[pid]
+        fallback = EXTERNAL_REGISTRY_MODS.get(pid)
         chosen = None
         proj = by_id.get(pid)
         if proj:
@@ -335,6 +370,8 @@ def resolve_external_mods(external_ids: list[str], game: str, index_url: str | N
         if chosen:
             print(f"  registry {pid}: {chosen['version']} ({chosen['sha256'][:12]}) [live]")
             resolved.append(chosen)
+        elif fallback is None:
+            print(f"  left out {pid}: Horizon has no build of it for Minecraft {game} yet")
         else:
             print(f"  registry {pid}: {fallback['version']} ({fallback['sha256'][:12]}) [pinned]")
             resolved.append({"id": pid, "version": fallback["version"], "sha256": fallback["sha256"]})
