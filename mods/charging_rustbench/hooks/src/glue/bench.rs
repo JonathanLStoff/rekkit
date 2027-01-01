@@ -3,13 +3,13 @@ use super::{grid, screen, wrench};
 use charging_rustbench::bench::{SLOTS, SOURCE, UPGRADES, accepts, pipes_take, shift_click_slots};
 use charging_rustbench::{BENCHES, Bench};
 use mod_api::*;
-use rekkit_hooks::{Entity, Game, eu_machine};
+use rekkit_hooks::{Entity, Game, detonation, eu_machine};
 use std::ops::Range;
 
 const MENU: &str = "charging_rustbench:charging_bench";
 
 pub fn register(r: &mut dyn Registrar, ic2: bool) {
-    eu_machine::register(r);
+    detonation::register_burst(r);
     r.menu_part(MENU, SlotRules);
     for (name, bench) in BENCHES {
         let entity = r.block_entity_type(name).blocks(&[name]).build();

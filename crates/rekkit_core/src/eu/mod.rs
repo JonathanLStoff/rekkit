@@ -2,7 +2,7 @@
 //! energy a machine holds, the lists its machines work from and its explosion. EU only: RF and MJ
 //! are in `energy`.
 
-pub mod blast;
+pub mod detonation;
 pub mod electric_item;
 pub mod recipes;
 

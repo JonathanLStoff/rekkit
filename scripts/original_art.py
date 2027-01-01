@@ -44,8 +44,13 @@ def block_sprites(mod):
 def original_textures(mod):
     """Path inside the .hmod -> original picture."""
     base = f"assets/{mod}/textures/"
-    return {f"{base}{kind}/{name}.png": art for kind, wanted in (("item", None), ("block", block_sprites(mod)))
-            for name, (_, art) in item_assets.originals(mod, wanted).items()}
+    # A sheet drawn with a model of our own shape: the original picture would not fit its boxes.
+    meta = ROOT / "planning" / "mod-meta" / mod / "asset-map.json"
+    own = set(re.findall(r'"out": "content/([^"]+)",\s*"origin": "generated",\s*"method": "drawn by art/shapes\.py',
+                         meta.read_text(encoding="utf-8"))) if meta.is_file() else set()
+    found = {f"{base}{kind}/{name}.png": art for kind, wanted in (("item", None), ("block", block_sprites(mod)))
+             for name, (_, art) in item_assets.originals(mod, wanted).items()}
+    return {path: art for path, art in found.items() if path not in own}
 
 
 def near_copies(mod):

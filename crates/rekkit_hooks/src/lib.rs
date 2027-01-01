@@ -6,6 +6,7 @@ pub mod clicks;
 pub mod component_text;
 pub mod conduit;
 pub mod creative_cube;
+pub mod detonation;
 pub mod energies;
 pub mod eu;
 pub mod eu_machine;
