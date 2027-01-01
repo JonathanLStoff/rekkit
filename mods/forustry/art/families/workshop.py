@@ -208,11 +208,11 @@ def candle(part, lit):
     """2x2x8 stick at u 7..9, v 8..16, and its wick or flame at v 6..8; the caps read v 14..16 and 8..10."""
     c = Canvas()
     if part == "stump":
-        for y in range(8, 16):
-            c.px(7, y, "#ffffff"), c.px(8, y, "#cccccc")
-        c.px(8, 10, "#e8e8e8"), c.px(7, 12, "#dddddd"), c.px(8, 13, "#e8e8e8"), c.px(7, 15, "#b8b8b8"), c.px(8, 15, "#a0a0a0")
+        rows = (("b0b0b0", "e4e4e4"), ("c8c8c8", "fafafa"), ("fafafa", "dadada"), ("bebebe", "f4f4f4"), ("b2b2b2", "fcfcfc"), ("f2f2f2", "c4c4c4"), ("c2c2c2", "eeeeee"), ("dadada", "fafafa"))
         if lit:
-            c.px(7, 8, "#ffffff"), c.px(8, 8, "#ffffff"), c.px(8, 9, "#ececec")
+            rows = (("f0f0f0", "fcfcfc"), ("d6d6d6", "fcfcfc")) + rows[2:]
+        for y, (left, right) in enumerate(rows, 8):
+            c.px(7, y, "#" + left), c.px(8, y, "#" + right)
     else:
         c.px(7, 7, "#3a2c20" if not lit else "#f08020"), c.px(8, 7, "#5a4836" if not lit else "#ffd040")
         c.px(7, 14, "#3a2c20"), c.px(8, 14, "#3a2c20"), c.px(7, 15, "#3a2c20"), c.px(8, 15, "#3a2c20")
