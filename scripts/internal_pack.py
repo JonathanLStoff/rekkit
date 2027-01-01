@@ -39,11 +39,14 @@ def horizon_build(mods):
     days = {}
     for _, data in mods.values():
         with zipfile.ZipFile(io.BytesIO(data)) as package:
-            commit = tomllib.loads(package.read("horizon-mod.toml").decode("utf-8"))["native"]["horizon"]
+            native = tomllib.loads(package.read("horizon-mod.toml").decode("utf-8")).get("native")
+        if not native:  # a sandboxed mod is not tied to one Horizon build
+            continue
+        commit = native["horizon"]
         if commit not in days:
             with urllib.request.urlopen(f"https://api.github.com/repos/horizon-rust/horizon/commits/{commit}", timeout=60) as answer:
                 days[commit] = json.load(answer)["commit"]["committer"]["date"][:10]
-    return max(days.items(), key=lambda item: item[1])
+    return max(days.items(), key=lambda item: item[1], default=("", ""))
 
 
 def theirs(ids, until):

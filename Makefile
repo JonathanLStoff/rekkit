@@ -79,7 +79,7 @@ pack-mods:
 	$(PYTHON) scripts/pack_mod.py $(if $(MOD),--mod "$(MOD)",)
 
 # The mod with its hooks/ code, as Horizon builds it and the release zips it: target/package/<id>.
-.PHONY: package-mod original-assets share-pack
+.PHONY: package-mod original-assets share-pack external
 package-mod:
 	$(if $(MOD),,$(error Usage: make package-mod MOD=<id>))
 	$(PYTHON) scripts/package_hooks.py "$(MOD)"
@@ -87,6 +87,10 @@ package-mod:
 # Every mod of the internal draft release in one .zip for the launcher, to share privately: make share-pack [ZIP=file.zip]
 share-pack:
 	$(PYTHON) scripts/share_pack.py "$(or $(ZIP),target/rekkit-internal.zip)"
+
+# The source of other people's mods in our packs, for fixes we send them (external/README.md): make external
+external:
+	git submodule update --init --checkout $(addprefix external/,$(shell git config -f .gitmodules --get-regexp "^submodule.external/.*path" | sed "s|.*external/||"))
 
 original-assets:
 	$(if $(MOD),,$(error Usage: make original-assets MOD=<id>))
