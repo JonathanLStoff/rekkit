@@ -47,22 +47,22 @@ def theirs(ids):
     return found
 
 
-def main():
-    folder, out = Path(sys.argv[1]), Path(sys.argv[2])
+def pack(folder, out):
     mods = ours(folder)
     if not mods:
         sys.exit(f"no .hmod files in {folder}")
     mods |= theirs([i for i in pack_hpack.PACK_PROFILES["all"]["external_ids"] if i not in mods])
     index = {"formatVersion": 1, "game": "minecraft", "versionId": "1", "name": NAME, "summary": f"{len(mods)} mods",
              "files": [], "dependencies": {"minecraft": GAME}}
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as pack:
-        pack.writestr("modrinth.index.json", json.dumps(index, indent=2))
-        pack.writestr("overrides/horizon-mods.txt", "".join(f"mod.{i}:true\n" for i in sorted(mods)))
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as file:
+        file.writestr("modrinth.index.json", json.dumps(index, indent=2))
+        file.writestr("overrides/horizon-mods.txt", "".join(f"mod.{i}:true\n" for i in sorted(mods)))
         for mod_id, (version, data) in sorted(mods.items()):
-            pack.writestr(f"overrides/horizon-mods/{mod_id}-{version}.hmod", data, zipfile.ZIP_STORED)
+            file.writestr(f"overrides/horizon-mods/{mod_id}-{version}.hmod", data, zipfile.ZIP_STORED)
             print(f"{mod_id} {version}")
     print(f"{out.name}: {len(mods)} mods, {out.stat().st_size >> 20} MiB")
+    return len(mods)
 
 
 if __name__ == "__main__":
-    main()
+    pack(Path(sys.argv[1]), Path(sys.argv[2]))
