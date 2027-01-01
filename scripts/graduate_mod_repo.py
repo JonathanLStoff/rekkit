@@ -459,6 +459,7 @@ def render_standalone_readme(
 
 
 MOD_ONLY_FILES = {
+    ".gitattributes",
     "Cargo.toml",
     "Cargo.lock",
     "LICENSE",
