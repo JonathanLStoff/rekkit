@@ -32,7 +32,8 @@ A mod reaches a full release only through its **11 Own art** story (deferred unt
 
 `scripts/publish_registry_pr.py` holds a new or update PR until all of this is on record:
 
-- **The original's authors**: an entry in `planning/mod-credits.json` (original, authors, link, and where the names come from). Permission is not checked here: authors are asked after the pull request is opened, and its text says so until `permission_url` is in `rekkit-release.json`.
+- **Is the original MIT?** `mod_license.is_mit` asks GitHub for the licence of the original's repository. No repository means not MIT. An MIT original passes.
+- **If it is not MIT**, every image and sound must be replaced or edited (`release_plan.original_assets` is empty, and the texture check finds no near copy), and its makers must be in `planning/mod-credits.json`. Permission is not checked here: authors are asked after the pull request is opened.
 - **The credit**: the page links the original (added from `mod-credits.json` when missing, on updates too). A ported mod ships the licence text as `LICENSE.txt` and the original's copyright lines in `NOTICE`; both go into the `.hmod`.
 - **The build proof**: `<id>-<version>.hmod.proof.txt`, which names the file's SHA-256. The release workflow makes it by building the package with Horizon's launcher before it signs anything; a package that does not build is never signed, uploaded or sent to Horizon.
 

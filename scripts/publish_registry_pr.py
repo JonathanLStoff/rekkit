@@ -36,6 +36,7 @@ import zipfile
 from pathlib import Path
 
 import mod_license
+import release_plan
 
 sys.path.insert(1, str(Path(__file__).resolve().parent / "qa"))
 import sounds  # noqa: E402
@@ -249,8 +250,11 @@ def check_horizon_release_gates(mod_id: str) -> tuple[bool, list[str], list[Path
         reasons.append(f"brand_approved is not true in mods/{mod_id}/rekkit-release.json (run `make rename-mod MOD={mod_id}`)")
     if not stamp.get("human_approved"):
         reasons.append(f"human_approved is not true in mods/{mod_id}/rekkit-release.json (playtest then run `python scripts/rename_mod.py {mod_id} --approve`)")
-    if not mod_license.credit_line(mod_id):
-        reasons.append(f"nobody is credited for the original of {mod_id}: add it to planning/mod-credits.json")
+    if not mod_license.is_mit(mod_id):
+        if left := release_plan.original_assets(mod_dir):
+            reasons.append(f"the original of {mod_id} is not MIT and {len(left)} of its images or sounds are not replaced: {', '.join(left[:3])}")
+        if not mod_license.credit_line(mod_id):
+            reasons.append(f"the original of {mod_id} is not MIT and nobody is credited for the original of {mod_id}: add it to planning/mod-credits.json")
     shots = collect_mod_screenshots(mod_id)
     if not shots:
         reasons.append(f"no screenshots (<=1 MiB PNG/JPG) found in mods/{mod_id}/screenshots/ (run `make workit` or `scripts/registry_bundle.py --mod {mod_id}`)")

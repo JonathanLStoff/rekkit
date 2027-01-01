@@ -9,7 +9,10 @@ greenlight flow: human test -> greenlight -> art check -> new screenshots
 """
 from __future__ import annotations
 
+import functools
 import json
+import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,20 +76,6 @@ OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
         "url": "https://github.com/cc-tweaked/CC-Tweaked",
         "license_url": "https://github.com/cc-tweaked/CC-Tweaked/blob/mc-1.20.x/LICENSE",
     },
-    "dimensional_rustanchors": {
-        "orig_name": "Dimensional Anchors",
-        "authors": "immibis",
-        "license": "MIT",
-        "url": "https://github.com/immibis/dimensional-anchors",
-        "license_url": "https://github.com/immibis/dimensional-anchors",
-    },
-    "rusttubes": {
-        "orig_name": "TubeStuff",
-        "authors": "immibis",
-        "license": "MIT",
-        "url": "https://github.com/immibis/tubestuff",
-        "license_url": "https://github.com/immibis/tubestuff",
-    },
     "tinkers_ruststruct": {
         "orig_name": "Tinkers' Construct",
         "authors": "mDiyo, boni, KnightMiner, and SlimeKnights",
@@ -94,47 +83,12 @@ OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
         "url": "https://github.com/SlimeKnights/TinkersConstruct",
         "license_url": "https://github.com/SlimeKnights/TinkersConstruct/blob/master/LICENSE",
     },
-    "extra_rusttic": {
-        "orig_name": "ExtraTiC",
-        "authors": "Glassmaker and JeanGlassmaker",
-        "license": "MIT",
-        "url": "https://github.com/JeanGlassmaker/ExtraTiC",
-        "license_url": "https://github.com/JeanGlassmaker/ExtraTiC",
-    },
-    "iguana_rust_tweaks": {
-        "orig_name": "Iguana Tinker Tweaks",
-        "authors": "boni and iguana_man",
-        "license": "MIT",
-        "url": "https://github.com/SlimeKnights/IguanaTinkerTweaks",
-        "license_url": "https://github.com/SlimeKnights/IguanaTinkerTweaks",
-    },
     "rust_drawers": {
         "orig_name": "Storage Drawers",
         "authors": "jaquadro",
         "license": "MIT",
         "url": "https://github.com/jaquadro/StorageDrawers",
         "license_url": "https://github.com/jaquadro/StorageDrawers/blob/master/LICENSE",
-    },
-    "jarra": {
-        "orig_name": "JABBA",
-        "authors": "ProfMobius",
-        "license": "Apache-2.0",
-        "url": "https://github.com/ProfMobius/JABBA",
-        "license_url": "https://github.com/ProfMobius/JABBA",
-    },
-    "ex_nihilo": {
-        "orig_name": "Ex Nihilo",
-        "authors": "Erasmus Crowley",
-        "license": "MIT",
-        "url": "https://github.com/ErasmusCrowley/Ex-Nihilo",
-        "license_url": "https://github.com/ErasmusCrowley/Ex-Nihilo",
-    },
-    "ex_astris": {
-        "orig_name": "Ex Astris",
-        "authors": "LoveHoly and insaneau",
-        "license": "MIT",
-        "url": "https://github.com/LoveHoly/Ex-Astris",
-        "license_url": "https://github.com/LoveHoly/Ex-Astris",
     },
     "natura": {
         "orig_name": "Natura",
@@ -150,13 +104,6 @@ OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
         "url": "https://github.com/joshiejack/Mariculture",
         "license_url": "https://github.com/joshiejack/Mariculture",
     },
-    "pams_harvestcraft": {
-        "orig_name": "Pam's HarvestCraft",
-        "authors": "MatrexsVigil (Pam)",
-        "license": "MIT",
-        "url": "https://github.com/MatrexsVigil/harvestcraft",
-        "license_url": "https://github.com/MatrexsVigil/harvestcraft",
-    },
     "hqm": {
         "orig_name": "Hardcore Questing Mode",
         "authors": "Vswe, LordDusk, and Newcastlegeek",
@@ -170,13 +117,6 @@ OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
         "license": "LGPL-3.0-only",
         "url": "https://github.com/Dynious/RefinedRelocation",
         "license_url": "https://github.com/Dynious/RefinedRelocation",
-    },
-    "compact_rustorage": {
-        "orig_name": "CompactStorage",
-        "authors": "TattySeal",
-        "license": "MIT",
-        "url": "https://github.com/TattySeal/CompactStorage",
-        "license_url": "https://github.com/TattySeal/CompactStorage",
     },
     "rustinses": {
         "orig_name": "Bagginses",
@@ -192,13 +132,6 @@ OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
         "url": "https://github.com/bdew/ae2stuff",
         "license_url": "https://github.com/bdew/ae2stuff",
     },
-    "autorustager": {
-        "orig_name": "AutoPackager",
-        "authors": "smbarbour",
-        "license": "MIT",
-        "url": "https://github.com/smbarbour/AutoPackager",
-        "license_url": "https://github.com/smbarbour/AutoPackager",
-    },
     "solar_rustflux": {
         "orig_name": "Solar Flux",
         "authors": "Nauktis",
@@ -212,27 +145,6 @@ OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
         "license": "GPL-3.0-only",
         "url": "https://github.com/PiePenguin1995/RFWindmill",
         "license_url": "https://github.com/PiePenguin1995/RFWindmill",
-    },
-    "enderrustech": {
-        "orig_name": "EnderTech",
-        "authors": "voxelcarrot and Drayshak",
-        "license": "MIT",
-        "url": "https://github.com/EnderTech/EnderTech",
-        "license_url": "https://github.com/EnderTech/EnderTech",
-    },
-    "recall_rustones": {
-        "orig_name": "Recall Stones",
-        "authors": "Vanhal",
-        "license": "MIT",
-        "url": "https://github.com/Vanhal/RecallStones",
-        "license_url": "https://github.com/Vanhal/RecallStones",
-    },
-    "rustellers_gear": {
-        "orig_name": "Traveller's Gear",
-        "authors": "BluSunrize",
-        "license": "MIT",
-        "url": "https://github.com/BluSunrize/TravellersGear",
-        "license_url": "https://github.com/BluSunrize/TravellersGear",
     },
     "rustenters_blocks": {
         "orig_name": "Carpenter's Blocks",
@@ -339,3 +251,17 @@ def with_credit(mod_id: str, description: str) -> str:
 
 def is_open_source(mod_id: str) -> bool:
     return upstream_info(mod_id) is not None
+
+
+@functools.lru_cache(maxsize=None)
+def is_mit(mod_id: str) -> bool:
+    """Whether GitHub says the original's repository is MIT. No repository, no answer or any other licence is a no."""
+    url = (upstream_info(mod_id) or credit(mod_id) or {}).get("url", "")
+    repo = re.match(r"https?://github\.com/([^/]+/[^/#?]+)", url)
+    if not repo:
+        return False
+    try:
+        r = subprocess.run(["gh", "api", f"repos/{repo[1]}", "-q", ".license.spdx_id"], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return r.returncode == 0 and r.stdout.strip() == "MIT"

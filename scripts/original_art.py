@@ -107,8 +107,8 @@ def near_copies(mod):
 
 def main():
     if sys.argv[2:] == ["--check"]:
-        if mod_license.is_open_source(sys.argv[1]):
-            return print(f"{sys.argv[1]}: the original's licence allows its textures")
+        if mod_license.is_mit(sys.argv[1]):
+            return print(f"{sys.argv[1]}: the original is MIT, so its textures may be used")
         near = near_copies(sys.argv[1])
         print("\n".join(near) or "none")
         sys.exit(bool(near))
