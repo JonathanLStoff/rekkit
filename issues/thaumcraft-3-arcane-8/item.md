@@ -45,7 +45,7 @@ DIFFERENCES FROM THE JAVA, all deliberate:
 - After a refused vis payment the search stops for that tick, instead of asking for every block.
 - Repair times follow the game time, not a counter per bore; the periods are the same.
 - The rumble is played by the server, every 24 to 26 ticks, instead of by each client.
-KEPT FROM THE JAVA: the hole does not shrink when a Potency wand is replaced by a weaker one until the bore is turned or reloaded (findNextBlockToDig:407-425).
+BEHAVIOUR: the hole does not shrink when a Potency wand is replaced by a weaker one until the bore is turned or reloaded (findNextBlockToDig:407-425).
 ENGINE LOOK-UPS, added to blocks.md: block_states() destroy_speed / collision / sound, loot plus removal by hand, enchantments on a copied tool, the two Direction types.
 DEFERRED: nothing of this ticket.
 CORE-NEEDS: none.

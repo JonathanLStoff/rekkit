@@ -2,14 +2,10 @@
 """Plan repo-versioned GitHub releases for Rekkit mods (26.4.1 single-package .hmod).
 
 Release model:
-  1. Push to `rel-<version>` (e.g. `rel-0.1.0`):
-     Creates GitHub release `v<version>` (or updates it if it already exists) and builds EVERY
-     complete mod, uploading `<id>-<version>.hmod` + `.minisig`.
-  2. Push to `main`:
-     Finds the current repository release (latest `v*` release via `gh release list` / git tags),
-     compares each complete mod's current version against the `<id>-<ver>.hmod` asset already on
-     that release, and outputs ONLY mods whose version was bumped (or newly completed) so CI
-     uploads the updated `.hmod` + `.minisig` directly to the existing release.
+  1. Push to `rel-<version>` (e.g. `rel-0.1.0`): builds EVERY complete mod; release `v<version>` holds the modpacks.
+  2. Push to `main`: outputs ONLY mods whose version is newer than every build of it so far: the older `v*`
+     releases of this repo, the internal draft, and the releases of the mod's own repo.
+  The workflow puts each `.hmod` on the mod's own repo and an original-texture copy on the internal draft.
 
 A mod is eligible for release ONLY when ALL THREE gates pass:
   - Complete: has `hooks/` (26.4.1 single-package) and `content/horizon-mod.toml` (and step 9
@@ -40,6 +36,7 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 import mod_license  # noqa: E402
 MODS_ROOT = ROOT / "mods"
+INTERNAL_DRAFT = "internal-original-art"
 VERSION_RE = re.compile(r"^(\d+(?:\.\d+)*)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$")
 CLOSING_STATUSES = {"done", "fixed", "wontfix", "duplicate", "cannot-reproduce", "obsolete", "closed"}
 
@@ -120,24 +117,28 @@ def latest_repo_release() -> tuple[str, dict[str, str]]:
             if re.match(r"^v?\d+\.\d+", ln.strip()):
                 tag = ln.strip()
                 break
-    if tag and shutil.which("gh"):
-        r = subprocess.run(
-            ["gh", "release", "view", tag, "--json", "assets"],
-            cwd=ROOT, capture_output=True, text=True,
-        )
-        if r.returncode == 0 and r.stdout.strip():
-            try:
-                assets = json.loads(r.stdout).get("assets", [])
-                for a in assets:
-                    name = a.get("name", "")
-                    m = re.fullmatch(r"([a-z0-9_]+)-(\d+(?:\.\d+)*(?:-[0-9A-Za-z.-]+)?)\.hmod", name)
-                    if m:
-                        mid, ver = m.group(1), m.group(2)
-                        prev = uploaded.get(mid)
-                        if prev is None or (version_key(ver) or ()) > (version_key(prev) or ()):
-                            uploaded[mid] = ver
-            except ValueError:
-                pass
+    owners = {"": [tag, INTERNAL_DRAFT] if tag else [INTERNAL_DRAFT]}
+    own_repo = set()
+    for stamp in sorted(MODS_ROOT.glob("*/rekkit-release.json")):
+        try:
+            url = json.loads(stamp.read_text(encoding="utf-8")).get("standalone_repo") or ""
+        except (OSError, ValueError):
+            continue
+        if url:
+            own_repo.add(stamp.parent.name)
+            owners[url.removeprefix("https://github.com/").rstrip("/").removesuffix(".git")] = [""]
+    for repo, tags in owners.items() if shutil.which("gh") else ():
+        for release in tags:
+            r = subprocess.run(
+                ["gh", "release", "view", *([release] if release else []), *(["--repo", repo] if repo else []), "--json", "assets"],
+                cwd=ROOT, capture_output=True, text=True,
+            )
+            for a in json.loads(r.stdout).get("assets", []) if r.returncode == 0 and r.stdout.strip() else []:
+                m = re.fullmatch(r"([a-z0-9_]+)-(\d+(?:\.\d+)*(?:-[0-9A-Za-z.-]+)?)\.hmod", a.get("name", "").replace("-original-art.hmod", ".hmod"))
+                if m and release == INTERNAL_DRAFT and m[1] in own_repo:
+                    continue  # released only once it is on its own repo
+                if m and (m[1] not in uploaded or (version_key(m[2]) or ()) > (version_key(uploaded[m[1]]) or ())):
+                    uploaded[m[1]] = m[2]
     return tag, uploaded
 
 
@@ -184,9 +185,8 @@ def main() -> int:
         if not brand_approved(mod_dir):
             print(f"  hold {mod_id} {ver}: not renamed/brand-approved yet (run `make rename-mod MOD={mod_id}`)")
             continue
-        if not mod_license.is_open_source(mod_id):
-            orig = original_assets(mod_dir)
-            if orig:
+        if orig := original_assets(mod_dir):
+            if not mod_license.keeps_art(mod_id):
                 print(f"  hold {mod_id} {ver}: {len(orig)} original copied asset(s) remaining "
                       f"(greenlight after human playtest: `make greenlight MOD={mod_id}`)")
                 continue
@@ -195,9 +195,6 @@ def main() -> int:
             print(f"  release {mod_id} {ver} -> {release_tag}")
             matrix.append({"id": mod_id, "version": ver, "release_tag": release_tag})
         else:
-            if not release_tag:
-                print(f"  hold {mod_id} {ver}: no existing repo release yet (push a rel-<version> branch first)")
-                continue
             prev_ver = uploaded_versions.get(mod_id)
             if prev_ver is None or (version_key(ver) or ()) > (version_key(prev_ver) or ()):
                 print(f"  update {mod_id} {prev_ver or '<new>'} -> {ver} on {release_tag}")

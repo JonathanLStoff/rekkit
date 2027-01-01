@@ -3,7 +3,7 @@ use mod_api::*;
 use rekkit_core::eu::Injected;
 use rekkit_core::side::Direction as Side;
 use rekkit_hooks::eu::{self, EU, EuTile};
-use rekkit_hooks::{Game, eu_machine};
+use rekkit_hooks::{Game, detonation, eu_machine};
 
 struct Joined {
     at: BlockSide,
@@ -45,7 +45,7 @@ impl EuTile for Joined {
             None => packet,
             Some(Injected::Took { left }) => left,
             Some(Injected::Explodes) => {
-                eu_machine::explode_machine(&mut game, self.at.pos);
+                detonation::overload(&mut game, self.at.pos);
                 0
             }
         }

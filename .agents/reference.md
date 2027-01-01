@@ -40,6 +40,7 @@ The template is [`mods/example_mod/`](../mods/example_mod): `Cargo.toml`, `horiz
 | `make fleet-contract MOD=<id>` | File each contract difference (static and the last harness run's GUI, shape and scenario failures) as a bug under its step, reopening what it touches |
 | `make pack-mods [MOD=<id>]` | Build a deterministic `.hmod` (content only) in `target/mods/<id>/horizon-mod/`, and a `.hnmod` for a mod with `native/` |
 | `make package-mod MOD=<id>` | The mod with its `hooks/` code in `target/package/<id>`, which the release zips into the one `.hmod` it publishes |
+| `make share-pack [ZIP=<file>]` | Put every mod of the internal draft release in one .zip for the launcher to import; share it privately |
 | `make original-assets MOD=<id>` | List the original textures and sounds a mod still ships; starts nothing |
 | `make e2e-setup` / `e2e-mod` / `e2e-all-mods` / `integration-test` | The harness: build Horizon with the mods' mixins, then boot it and run the action plans (exit 3: only Horizon's own problems) |
 | `make horizon-baseline` / `horizon-status` | Build and run Horizon alone at the pinned revision / show whether it is healthy |

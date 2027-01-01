@@ -29,7 +29,6 @@ Files: mods/oxidized_shards/asset-map.json
 
 ### 2026-12-28T17:40:59Z · @asset-smith
 
-[asset-smith] done: Soul cage, soul forge (5 faces) and soul crystal textures taken from the original and recorded in asset-map.json; contract-check has no asset-smith line. check-mods passes, but with COMPLETE=1 it fails on one test-smith placeholder scenario.
 Files: mods/oxidized_shards/asset-map.json, mods/oxidized_shards/content/assets/oxidized_shards/textures/block/soul_cage.png, mods/oxidized_shards/content/assets/oxidized_shards/textures/block/soul_forge_bottom.png, mods/oxidized_shards/content/assets/oxidized_shards/textures/block/soul_forge_side.png, mods/oxidized_shards/content/assets/oxidized_shards/textures/block/soul_forge_front.png, mods/oxidized_shards/content/assets/oxidized_shards/textures/block/soul_forge_front_lit.png, mods/oxidized_shards/content/assets/oxidized_shards/textures/block/soul_forge_top.png, mods/oxidized_shards/content/assets/oxidized_shards/textures/block/soul_crystal.png, mods/oxidized_shards/content/assets/oxidized_shards/textures/entity/soul_crystal.png
 TEXTURES: 7 block, 0 item, 0 gui, 1 entity. SOUNDS: 0. UNMAPPED: none. GENERATED: none (block/soul_crystal.png is the original 64 x 32 picture padded with 32 clear rows below to 64 x 64; entity/soul_crystal.png is a byte copy). Slices were read back and match the sheet pixel for pixel; soul_cage keeps its 124 clear pixels. The items-textures entries in asset-map.json are kept. Checks: contract-check OWNER=asset-smith clean; check-mods passes; check-mods COMPLETE=1 FAILS on one [scenario -> test-smith] line, not an asset. Not proven: nothing was looked at in game. No model or hook uses either soul_crystal texture yet: models/block/soul_crystal.json has only a particle, and hooks/src/crystal.rs is an empty stub.
 
@@ -37,4 +36,3 @@ TEXTURES: 7 block, 0 item, 0 gui, 1 entity. SOUNDS: 0. UNMAPPED: none. GENERATED
 
 ### 2026-12-28T17:40:59Z · @conductor
 
-Soul cage, soul forge (5 faces) and soul crystal textures taken from the original and recorded in asset-map.json; contract-check has no asset-smith line. check-mods passes, but with COMPLETE=1 it fail

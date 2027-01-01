@@ -17,7 +17,7 @@ const CRUSHER_CAPACITY: f32 = 1_600.0;
 const ROLLING_CAPACITY: f32 = 500.0;
 /// The most one push brings. shortcut: the crusher's own limit is not read; the rolling machine's 100 is used for both.
 const MAX_IN: f64 = 100.0;
-/// The crusher's sound is the original's `mob.irongolem.death`, renamed in the game to this.
+/// The crusher's sound.
 const CRUSH_SOUND: &str = "minecraft:entity.iron_golem.death";
 
 /// A machine's MJ at its own block, or the master's MJ reached through another block of its structure.

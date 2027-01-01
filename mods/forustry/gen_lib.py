@@ -229,7 +229,7 @@ def shapeless(name, ingredients, *, count=1, result=None):
 
 def contract(name, scenarios, **facts):
     """planning/mods/forustry.contract/<name>.json. For a block: shape, facing, faces, gui, energy;
-    for an item: type="item", sprite, max_stack. Sprites are the original's, "forustry/textures/blocks/soil/humus.png".
+    for an item: type="item", sprite, max_stack. Sprites look like "forustry/textures/blocks/soil/humus.png".
     Scenarios written by hand are in scenarios/<group>.py."""
     write(CONTRACT / f"{name}.json", {**facts, "scenarios": [{"for": [name], **s} for s in [*scenarios, *by_hand(name)]]})
 

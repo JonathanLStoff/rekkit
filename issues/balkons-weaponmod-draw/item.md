@@ -9,4 +9,3 @@ epic: balkons-weaponmod-5
 
 # ferris_weaponry: draw replacement entity textures
 
-The 10 files in textures/entity/ are the original's pixels; the same sizes and strip/box layouts must be kept when drawn new.

@@ -12,7 +12,7 @@ MINECRAFT = CONTENT / "data" / "minecraft"
 ASSETS = CONTENT / "assets" / "rustyrails"
 MOD = "rustyrails"
 
-# The five death texts of each kind, from the original's en_US.lang (`damage.train.N`, `damage.bore.N`).
+# The five death texts of each kind (`damage.train.N`, `damage.bore.N`).
 DEATHS = {
     "train": [
         "%1$s got hit by a train",

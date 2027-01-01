@@ -35,6 +35,11 @@ import tomllib
 import zipfile
 from pathlib import Path
 
+import mod_license
+import release_plan
+
+sys.path.insert(1, str(Path(__file__).resolve().parent / "qa"))
+
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM_REPO = "horizon-rust/horizon-mods"
 CATEGORY_MAP = {
@@ -244,10 +249,28 @@ def check_horizon_release_gates(mod_id: str) -> tuple[bool, list[str], list[Path
         reasons.append(f"brand_approved is not true in mods/{mod_id}/rekkit-release.json (run `make rename-mod MOD={mod_id}`)")
     if not stamp.get("human_approved"):
         reasons.append(f"human_approved is not true in mods/{mod_id}/rekkit-release.json (playtest then run `python scripts/rename_mod.py {mod_id} --approve`)")
+    if not mod_license.is_mit(mod_id):
+        if not mod_license.keeps_art(mod_id) and (left := release_plan.original_assets(mod_dir)):
+            reasons.append(f"the original of {mod_id} is not MIT and {len(left)} of its images or sounds are not replaced: {', '.join(left[:3])}")
+        if not mod_license.credit_line(mod_id):
+            reasons.append(f"the original of {mod_id} is not MIT and nobody is credited for the original of {mod_id}: add it to planning/mod-credits.json")
     shots = collect_mod_screenshots(mod_id)
     if not shots:
         reasons.append(f"no screenshots (<=1 MiB PNG/JPG) found in mods/{mod_id}/screenshots/ (run `make workit` or `scripts/registry_bundle.py --mod {mod_id}`)")
     return len(reasons) == 0, reasons, shots
+
+
+def refresh_credit(existing_toml: str, mod_id: str) -> str:
+    """Add the original's credit and licence to a listed page that lacks its link; leave any other page text alone."""
+    entry = tomllib.loads(existing_toml)
+    old = str(entry.get("description") or "")
+    new = mod_license.with_credit(mod_id, old)
+    if new == old:
+        return existing_toml
+    head, sep, versions = existing_toml.partition("[[versions]]")
+    head = re.sub(r'(?ms)^description = (?:""".*?"""|"[^\n]*")[ \t]*$', lambda _: f"description = {toml_multiline(new)}", head, count=1)
+    head = re.sub(r"(?m)^license = .*$", lambda _: f"license = {toml_str(mod_license.port_license(mod_id))}", head, count=1)
+    return head + sep + versions
 
 
 def merge_version_into_existing(existing_toml: str, version: str, sha256: str, version_block: str) -> tuple[str, bool]:
@@ -325,7 +348,6 @@ def main() -> int:
     bundle_dir = ROOT / "target" / "registry" / mod_id
     meta = json.loads((bundle_dir / "metadata.json").read_text(encoding="utf-8"))
     description = (bundle_dir / "description.md").read_text(encoding="utf-8").strip()
-    changelog = (bundle_dir / "what-changed.md").read_text(encoding="utf-8").strip()
     icon_src = bundle_dir / "icon.png"
 
     sig_path = Path(f"{art}.minisig")
@@ -366,10 +388,7 @@ def main() -> int:
     download_url = f"https://github.com/{args.repo}/releases/download/{args.release_tag}/{art.name}"
     published = datetime.date.today().isoformat()
 
-    if not changelog:
-        changelog = f"Release {version} for Minecraft {game} (SDK {horizon_pin[:12]} / mixins {mixins_pin[:8]})."
-    elif horizon_pin and horizon_pin[:7] not in changelog:
-        changelog = f"{changelog}\n\nPinned to Horizon `{horizon_pin[:12]}` / mixins `{mixins_pin[:8]}` for Minecraft {game} (sha256 `{sha256}`)."
+    changelog = f"Release {version} for Minecraft {game}."
 
     version_block = render_version_block(
         version=version,
@@ -381,21 +400,23 @@ def main() -> int:
         signature=signature,
     )
 
+    upstream = mod_license.upstream_info(mod_id)
+    license_id = mod_license.port_license(mod_id, str(meta.get("license") or "MIT"))
     existing = fetch_upstream_entry(mod_id, env)
     is_update = existing is not None
     if existing is not None:
-        toml_text, changed = merge_version_into_existing(existing, version, sha256, version_block)
+        toml_text, changed = merge_version_into_existing(refresh_credit(existing, mod_id), version, sha256, version_block)
     else:
         changed = True
         toml_text = render_new_entry(
             mod_id=mod_id,
             name=str(meta.get("name") or manifest.get("name") or mod_id),
             summary=str(meta.get("summary") or manifest.get("description") or f"{mod_id} for Horizon."),
-            description=description,
+            description=mod_license.with_credit(mod_id, description),
             authors=list(meta.get("authors") or manifest.get("authors") or ["Rekkit Contributors"]),
             owner=owner,
             owner_id=owner_id,
-            license_id=str(meta.get("license") or "MIT"),
+            license_id=license_id,
             source_url=source_url,
             categories=normalize_categories(list(meta.get("categories") or ["Technology"])),
             tags=normalize_tags(list(meta.get("tags") or [])),
@@ -424,13 +445,8 @@ def main() -> int:
             stamp = json.loads((mod_dir / "rekkit-release.json").read_text(encoding="utf-8"))
         except ValueError:
             stamp = {}
-    orig_id = str(stamp.get("original_id") or "")
-    orig_label = {
-        "buildcraft": "BuildCraft (SpaceToad and contributors)",
-        "equivalent_exchange_2": "Equivalent Exchange 2 (x3n0ph0b3 and Pahimar)",
-        "industrialcraft_2": "IndustrialCraft 2 (Alblaka and the IC2 team)",
-        "redpower_2": "RedPower 2 (Eloraam)",
-    }.get(orig_id, orig_id.replace("_", " ").title() if orig_id else "")
+    credit = mod_license.credit_line(mod_id)
+    orig_label = (mod_license.credit(mod_id) or {}).get("original") or "the original mod"
 
     io_notes = {
         "buildrust": (
@@ -448,52 +464,32 @@ def main() -> int:
     )
 
     meta_proof = ROOT / "planning" / "mod-meta" / mod_id / "build-proof.txt"
-    proof_path = meta_proof if meta_proof.is_file() else (mod_dir / "build-proof.txt")
+    proof_path = next((p for p in (Path(f"{art}.proof.txt"), meta_proof) if p.is_file()), mod_dir / "build-proof.txt")
     proof_section = ""
     if proof_path.is_file():
         proof_txt = proof_path.read_text(encoding="utf-8").strip()
         if proof_txt:
             proof_section = f"\n## Build proof\n\n{proof_txt}\n"
+    if sha256 not in proof_section:
+        gates_ok = False
+        gate_reasons.append(f"no native-build proof names this exact file ({sha256}); the release workflow makes one beside the .hmod")
 
-    OPEN_SOURCE_UPSTREAMS = {
-        "buildrust": ("BuildCraft 3.2.0", "SpaceToad and BuildCraft contributors", "MMPL-1.0.1", "https://github.com/BuildCraft/BuildCraft/tree/3.2.0", "https://github.com/BuildCraft/BuildCraft/blob/3.2.0/buildcraft_resources/LICENSE.txt"),
-        "extra_rustpipes": ("Additional Pipes", "Zeldo, DaStormBringer, tcooc, and Additional Pipes contributors", "MMPL-1.0.1", "https://github.com/tcooc/AdditionalPipesBC", "https://github.com/tcooc/AdditionalPipesBC"),
-        "blood_rust": ("Blood Magic", "WayofTime and Blood Magic contributors", "CC-BY-4.0", "https://github.com/WayofTime/BloodMagic", "https://github.com/WayofTime/BloodMagic/blob/1.7.10/LICENSE"),
-        "forustry": ("Forestry", "SirSengir, mezz, and Forestry contributors", "LGPL-3.0-or-later", "https://github.com/ForestryMC/ForestryMC", "https://github.com/ForestryMC/ForestryMC/blob/mc-1.7.10/LICENSE"),
-        "rustbm": ("ICBM-Classic", "Calclavia, DarkGuardsman, and Built Broken Modding", "MIT", "https://github.com/BuiltBrokenModding/ICBM-Classic", "https://github.com/BuiltBrokenModding/ICBM-Classic/blob/development/LICENSE"),
-        "compact_solrust": ("CompactSolars", "cpw and CompactSolars contributors", "GPL-3.0-only", "https://github.com/cpw/compactsolars", "https://github.com/cpw/compactsolars/blob/master/LICENSE"),
-        "compact_rustlars": ("CompactSolars", "cpw and CompactSolars contributors", "GPL-3.0-only", "https://github.com/cpw/compactsolars", "https://github.com/cpw/compactsolars/blob/master/LICENSE"),
-        "rust_chests": ("IronChests", "cpw and IronChests contributors", "GPL-3.0-only", "https://github.com/cpw/ironchest", "https://github.com/cpw/ironchest/blob/master/LICENSE"),
-        "computerrust": ("CC: Tweaked / ComputerCraft", "Dan200, SquidDev, and CC: Tweaked contributors", "CCPL", "https://github.com/cc-tweaked/CC-Tweaked", "https://github.com/cc-tweaked/CC-Tweaked/blob/mc-1.20.x/LICENSE"),
-    }
-    upstream = OPEN_SOURCE_UPSTREAMS.get(mod_id)
-    license_id = str(upstream[2] if upstream else (meta.get("license") or "MIT"))
     if upstream:
-        u_name, u_auth, u_lic, u_url, u_lic_url = upstream
-        rewrite_line = (
-            f"**License & upstream attribution ({u_lic}):** `{meta.get('name', mod_id)}` is a Rust port of "
-            f"[{u_name}]({u_url}) ({u_auth}), distributed under [{u_lic}]({u_lic_url}) with full `LICENSE` included "
-            f"in both the repository and the `.hmod` package. All textures/assets are newly created with zero Minecraft/Mojang assets.\n\n"
-        )
-        art_check_line = (
-            f"- [x] Upstream {u_name} licence (`{u_lic}`) permits ports/derivatives; full `LICENSE` and upstream attribution are included, and all assets are original (zero Mojang textures).\n"
-        )
+        origin_block = f"**Original mod and licence:** `{meta.get('name', mod_id)}` is based on {credit} This mod is listed under `{license_id}`.\n\n"
+        origin_check = f"- [x] The licence of {orig_label} (`{upstream['license']}`) allows ports; the page credits its authors and links it.\n"
+    elif stamp.get("permission_url"):
+        origin_block = f"**Original mod and permission:** based on {credit} Published with its authors' written permission: {stamp['permission_url']}\n\n"
+        origin_check = "- [x] The original's authors gave written permission (linked above); the page credits and links the original.\n"
     else:
-        rewrite_line = (
-            f"**Clean-room rewrite:** `{meta.get('name', mod_id)}` is an independent Rust "
-            f"implementation written from gameplay behavior with newly created original assets only — "
-            f"zero source code, textures, models, sounds, icons, or language text copied from any closed-source mod or from Minecraft/Mojang.\n\n"
-            if orig_label
-            else ""
+        origin_block = (
+            f"**Original mod:** `{meta.get('name', mod_id)}` is based on {credit}\n\n"
         )
-        art_check_line = (
-            "- [x] Original Rust implementation with newly created assets (zero copied code, textures, models, sounds, icons, or language text).\n"
-        )
+        origin_check = "- [x] The textures are new pictures; the page credits the original's authors and links it.\n"
 
     pr_body = (
         f"{'Updates' if is_update else 'Adds'} `{mod_id}` `{version}` (`kind = \"native-mod\"`) for Minecraft `{game}`.\n\n"
         f"Release file: {download_url}\n\n"
-        + rewrite_line
+        + origin_block
         + f"**Multiplayer:** `side = \"both\"` content + native gameplay mod; mechanics only run in worlds/servers where the host installs this mod.\n\n"
         + f"**Files, network, and safety:** {io_notes}\n\n"
         + f"- **SHA-256:** `{sha256}`\n"
@@ -503,7 +499,7 @@ def main() -> int:
         + contributors_line
         + f"- **Source:** {source_url}\n\n"
         + f"- [x] I made it, or I am allowed to publish it, under the licence the entry names (`{license_id}`).\n"
-        + art_check_line
+        + origin_check
         + "- [x] It has no code, assets or data from Minecraft, Mojang or Microsoft, and nothing that harms players.\n"
         + "- [x] I read and accept the [mod policy](https://github.com/horizon-rust/horizon-mods/blob/main/MOD-POLICY.md): I am this project's author/publisher and responsible for it; the Horizon project is not.\n"
         + "- [x] The `source` link has the code this file was built from.\n"

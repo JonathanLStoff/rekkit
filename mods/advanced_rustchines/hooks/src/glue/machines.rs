@@ -4,7 +4,7 @@ use advanced_rustchines::{MACHINES, Machine};
 use mod_api::*;
 use rekkit_core::eu::Buffer;
 use rekkit_core::inventory::ItemStack as Item;
-use rekkit_hooks::{Entity, Game, bridge, eu_machine};
+use rekkit_hooks::{Entity, Game, bridge, detonation, eu_machine};
 use std::collections::HashMap;
 use std::ops::Range;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
@@ -16,7 +16,7 @@ const SUPPLEMENT: &str = "supplement_left";
 const PICKUP_ALL: i32 = 6;
 
 pub fn register(r: &mut dyn Registrar) {
-    eu_machine::register(r);
+    detonation::register_burst(r);
     for (name, machine) in MACHINES {
         let entity = r.block_entity_type(name).blocks(&[name]).build();
         if let Err(error) = r.block_entity_part(&entity, MachineBlock(machine)) {
@@ -26,7 +26,7 @@ pub fn register(r: &mut dyn Registrar) {
             r,
             &entity,
             eu_machine::everywhere,
-            eu_machine::explode_machine,
+            detonation::overload,
             demand,
         );
         let id = format!("advanced_rustchines:{name}");

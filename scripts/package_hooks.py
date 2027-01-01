@@ -261,6 +261,8 @@ def main() -> None:
         if lic_file.is_file():
             shutil.copy2(lic_file, OUT / lic_name)
             break
+    if (MOD / "NOTICE").is_file():
+        shutil.copy2(MOD / "NOTICE", OUT / "NOTICE")
     requested_rev = sys.argv[2] if sys.argv[2:] else os.environ.get("HORIZON_REV", "").strip() or "HEAD"
     revision = resolve_revision(requested_rev)
     manifest = (OUT / "horizon-mod.toml").read_text(encoding="utf-8").rstrip()

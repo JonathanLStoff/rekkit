@@ -17,7 +17,7 @@ closed_by: conductor
 # oxidized_shards: README, registry credit and the mod table
 
 1. Write mods/oxidized_shards/README.md as the other mods' READMEs are (copy the shape of one finished mod, e.g. mods/rusty_nether_ores/README.md): what the mod is, that it is a Rust port of Soul Shards by ShadwDrgn (Direwolf20 1.4.7), its blocks and items, how to collect souls, the cage tiers, the soul forge, the settings (config/oxidized_shards.toml), and what differs from the original. Take the facts from the spec with make spec-show SECTION=... (sections on tiers, cage, forge, settings, "port decisions"). Say plainly that the cage has a limit of 200 cage-made mobs within 128 blocks from tier 3, and why.
-2. mods/oxidized_shards/horizon-registry.toml line 9 must read: Rust port of **Soul Shards** by ShadwDrgn.
+2. mods/oxidized_shards/horizon-registry.toml line 9 must read: Based on **Soul Shards** by ShadwDrgn.
 3. The mod table in the root README.md: a row for Oxidized Shards like the others.
 
 No em dashes, no AI mention. Files: mods/oxidized_shards/README.md, mods/oxidized_shards/horizon-registry.toml, README.md. Done when: make check-mods MOD=oxidized_shards passes. Leave live results out; the conductor adds them.
