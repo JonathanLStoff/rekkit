@@ -8,6 +8,7 @@ the original-texture builds: a .mrpack without a mod loader, which the launcher 
 It holds other authors' artwork and mods: for the internal draft release only.
 """
 import hashlib
+import io
 import json
 import sys
 import tomllib
@@ -33,10 +34,22 @@ def ours(folder):
     return found
 
 
-def theirs(ids):
-    """Mod id -> (version, data) of other people's mods, from Horizon's registry."""
+def horizon_build(mods):
+    """The newest Horizon commit our mods are built for, and its day."""
+    days = {}
+    for _, data in mods.values():
+        with zipfile.ZipFile(io.BytesIO(data)) as package:
+            commit = tomllib.loads(package.read("horizon-mod.toml").decode("utf-8"))["native"]["horizon"]
+        if commit not in days:
+            with urllib.request.urlopen(f"https://api.github.com/repos/horizon-rust/horizon/commits/{commit}", timeout=60) as answer:
+                days[commit] = json.load(answer)["commit"]["committer"]["date"][:10]
+    return max(days.items(), key=lambda item: item[1])
+
+
+def theirs(ids, until):
+    """Mod id -> (version, data) of other people's mods, from Horizon's registry, as they were on the day `until`."""
     found = {}
-    for mod in pack_hpack.resolve_external_mods(ids, GAME, pack_hpack.REGISTRY_INDEX_URL):
+    for mod in pack_hpack.resolve_external_mods(ids, GAME, pack_hpack.REGISTRY_INDEX_URL, until):
         if "url" not in mod:
             sys.exit(f"Horizon's index has no {mod['id']} for Minecraft {GAME}, or could not be read")
         with urllib.request.urlopen(mod["url"], timeout=60) as answer:
@@ -51,7 +64,8 @@ def pack(folder, out):
     mods = ours(folder)
     if not mods:
         sys.exit(f"no .hmod files in {folder}")
-    mods |= theirs([i for i in pack_hpack.PACK_PROFILES["all"]["external_ids"] if i not in mods])
+    commit, day = horizon_build(mods)
+    mods |= theirs([i for i in pack_hpack.PACK_PROFILES["all"]["external_ids"] if i not in mods], day)
     index = {"formatVersion": 1, "game": "minecraft", "versionId": "1", "name": NAME, "summary": f"{len(mods)} mods",
              "files": [], "dependencies": {"minecraft": GAME}}
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as file:
@@ -60,7 +74,7 @@ def pack(folder, out):
         for mod_id, (version, data) in sorted(mods.items()):
             file.writestr(f"overrides/horizon-mods/{mod_id}-{version}.hmod", data, zipfile.ZIP_STORED)
             print(f"{mod_id} {version}")
-    print(f"{out.name}: {len(mods)} mods, {out.stat().st_size >> 20} MiB")
+    print(f"{out.name}: {len(mods)} mods, {out.stat().st_size >> 20} MiB, for Horizon nightly-{day}-{commit[:7]}")
     return len(mods)
 
 
