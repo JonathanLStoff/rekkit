@@ -98,7 +98,7 @@ The test world has hills. A scenario that needs a superflat one says `"world": "
 | `{"expect_value": "$boots >= $bare * 2"}` | arithmetic and comparisons over saved names (`abs`, `min`, `max`, `sqrt`) |
 | `{"expect_item": [item, ">=1"]}`, `{"expect_entity": [type, "==0"], "radius": r}`, `{"expect_container": [dx,dy,dz,item,">=1"]}`, `{"expect_slot": [slot, item_regex, "==1"]}`, `{"expect_blocks": [x1,y1,z1,x2,y2,z2,block,">=3"]}`, `{"expect_effect": regex}` | counts (`5`, `">=3"`, `"<$before"`, `"~2.5"` within 5%) |
 | `{"expect_message": regex}`, `{"expect_block": [dx,dy,dz,regex]}`, `{"expect_data": [dx,dy,dz,regex]}`, `{"ctl": [words], "at": [..], "expect": regex}` | chat, a block's state, its data, any horizon-ctl reply |
-| `{"photo": name}`, `{"expect_photo": {"name": n, "diff_from": photo, "region": [x0,y0,x1,y1], "min_changed": px, "mean": {"g": [90, 256], "from": photo}}}` | a screenshot kept as `photo_<name>.png`; one that is checked: no magenta, not blank (`min_colors`), changed from an earlier photo by at least `min_changed` or at most `max_changed` pixels, a `gauge`'s fill, or the region's `mean` red, green and blue (`from`: their change since that photo; `[lowest, highest]` each). `region` is in fractions of the picture |
+| `{"photo": name}`, `{"expect_photo": {"name": n, "diff_from": photo, "region": [x0,y0,x1,y1], "min_changed": px, "mean": {"g": [90, 256], "from": photo}}}` | a screenshot kept as `photo_<name>.png`; one that is checked: no magenta, not blank (`min_colors`), changed from an earlier photo by at least `min_changed` or at most `max_changed` pixels, the same as one (`"same_as": photo`, at most `max_changed` pixels off), a `gauge`'s fill, or the region's `mean` red, green and blue (`from`: their change since that photo; `[lowest, highest]` each). `region` is in fractions of the picture |
 
 ### Steps that do not play as they read
 
@@ -108,6 +108,9 @@ A scenario with one of these fails, or passes by chance, though the mod is right
 - `tp` and `summon` add 0.5 to x and z themselves: `[2, 1, 2]` is the middle of the block, `[2.5, 1, 2.5]` its edge.
 - `area` ([width, depth], default [6, 6]) decides the floor: x from -2 to width-3, z from -2 to max(3, depth-3). A block or mob beyond it stands over a hole, and its drops fall out of the plot.
 - `execute if items entity @e[...]` answers "No entity was found" when no entity matches, and "Test failed" only when one matches without the item. Expect `"Test failed|No entity was found"`.
+- Waits of 60 ticks or more are sped up for the world, but the player's own movement (flying, gliding, falling) stays near 20 ticks a second. A scenario that measures it needs `"real_time": true`.
+- After a change of dimension the game ignores clicks for about 60 ticks: wait 200 before the next one.
+- A mob that follows its owner has moved when the click lands: hit one that stands still, or give it no owner.
 - Many vanilla sound events carry their own volume and pitch in sounds.json; playing one with the original's raw numbers applies them twice. The harness runs without audio, so a person checks sounds.
 
 ### What makes a scenario fail by itself

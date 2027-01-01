@@ -363,6 +363,9 @@ ACTING = ("interact", "use", "command", "wait", "ctl", "reload_chunk", "give", "
 OBSERVING = ("expect_message", "expect_data", "expect", "expect_value", "expect_item", "expect_entity",
              "expect_container", "expect_slot", "expect_blocks", "expect_effect", "expect_photo", "expect_tooltip",
              "expect_dimension")
+# What an `expect_photo` may ask for. Any other key would be ignored and its check would always pass.
+PHOTO_KEYS = ("name", "diff_from", "same_as", "gauge", "size", "fill", "grow", "region", "min_changed", "max_changed",
+              "no_magenta", "min_colors", "mean", "tries")
 
 
 def vanilla_registry() -> dict:
@@ -628,6 +631,11 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                     f"{label} has no test level (\"level\": 1-6: {', '.join(f'{k} {v}' for k, v in LEVELS.items())})")
         if not any(k.startswith("expect") or "expect" in st for st in sc.get("steps", []) for k in st):
             problem(",".join(sc.get("for", [])) or mod_id, "scenario", "content-author", f"{label} checks nothing (no expect step)")
+        unknown = sorted({k for st in sc.get("steps", []) if isinstance(st.get("expect_photo"), dict)
+                          for k in st["expect_photo"] if k not in PHOTO_KEYS})
+        if unknown:
+            problem(",".join(sc.get("for", [])) or mod_id, "scenario", "test-smith", f"{label}: no script reads "
+                    f"{', '.join(unknown)} in expect_photo, so that check always passes (known: {', '.join(PHOTO_KEYS)})")
         vacuous = vacuous_scenario(sc)
         if vacuous:
             problem(",".join(sc.get("for", [])) or mod_id, "scenario", "test-smith", f"{label} (level {sc.get('level')}) is "

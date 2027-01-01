@@ -2087,6 +2087,7 @@ def gauge_problem(shots: Path, cfg: dict, w: int, h: int, after: list) -> str | 
 def photo_problem(shots: Path, cfg: dict) -> str | None:
     """Verify a contract scenario's `expect_photo` screenshot: checks for missing magenta textures,
     optional pixel diff against a `diff_from` baseline photo (catches invisible items/plans/slots),
+    a `same_as` photo the picture must still equal (at most `max_changed` pixels differ),
     and optional `min_colors` non-blank region checks."""
     sys.path.insert(0, str(ROOT / "scripts"))
     if "tooltip" in cfg:
@@ -2138,11 +2139,11 @@ def photo_problem(shots: Path, cfg: dict) -> str | None:
                         f"{' against photo_' + want['from'] + '.png' if want.get('from') else ''}, not {low} to {high}")
     if cfg.get("gauge"):
         return gauge_problem(shots, cfg, w, h, after)
-    if diff_from:
+    for other in [o for o in (cfg.get("same_as"), diff_from) if o]:
         try:
-            w2, h2, before = read_png(shots / f"photo_{diff_from}.png")
+            w2, h2, before = read_png(shots / f"photo_{other}.png")
         except (OSError, ValueError) as exc:
-            return f"photo check ({name}): missing baseline photo_{diff_from}.png ({exc})"
+            return f"photo check ({name}): missing baseline photo_{other}.png ({exc})"
         if (w, h) != (w2, h2):
             return f"photo check ({name}): size mismatch ({w}x{h} vs {w2}x{h2})"
         changed = 0
@@ -2153,15 +2154,20 @@ def photo_problem(shots: Path, cfg: dict) -> str | None:
                 br, bg, bb, _ = before[row + x]
                 if abs(r - br) + abs(g - bg) + abs(b - bb) > 30:
                     changed += 1
-        if "max_changed" in cfg:  # the picture must stay as it was
-            most = int(cfg["max_changed"])
-            return None if changed <= most else (f"photo check ({name}): region {reg} changed in {changed} of {total} pixels vs "
-                                                 f"photo_{diff_from}.png (at most {most} may)")
+        same = other == cfg.get("same_as")
+        if same or "max_changed" in cfg and not cfg.get("same_as"):  # the picture must stay as it was
+            most = int(cfg.get("max_changed", max(20, total // 8000)))
+            if changed > most:
+                return (f"photo check ({name}): region {reg} changed in {changed} of {total} pixels vs "
+                        f"photo_{other}.png (at most {most} may)")
+            if same:
+                continue
+            return None
         min_changed = int(cfg.get("min_changed", max(20, total // 8000)))
         if changed < min_changed:
             return (f"photo check ({name}): region {reg} only changed in {changed} of {total} pixels vs "
-                    f"photo_{diff_from}.png (need >= {min_changed}; expected drawn item/widget/change is missing)")
-    min_colors = int(cfg.get("min_colors", 0 if diff_from else 2))
+                    f"photo_{other}.png (need >= {min_changed}; expected drawn item/widget/change is missing)")
+    min_colors = int(cfg.get("min_colors", 0 if diff_from or cfg.get("same_as") else 2))
     if min_colors and len(colors) < min_colors:
         return (f"photo check ({name}): region {reg} looks blank/flat ({len(colors)} quantized color(s), "
                 f"need >= {min_colors}, photo_{name}.png)")

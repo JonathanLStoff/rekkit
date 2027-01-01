@@ -2235,6 +2235,98 @@
           "command": "gamerule natural_health_regeneration true"
         }
       ]
+    },
+    {
+      "name": "the blast of the enchantment is seen as an explosion cloud",
+      "for": [
+        "explosive"
+      ],
+      "level": 5,
+      "covers": [
+        "blast sound and particles are the explosion's own (not checked here)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s instant_health 1 9"
+        },
+        {
+          "command": "attribute @s minecraft:explosion_knockback_resistance base set 1"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 1
+        },
+        {
+          "equip": "minecraft:iron_boots[enchantments={\"openblocks:explosive\":1}]",
+          "slot": "feet"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            30
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "sn_ex_before"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "tp": [
+            0,
+            7,
+            -2
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "tick step 3"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_photo": {
+            "name": "sn_ex_blast",
+            "diff_from": "sn_ex_before",
+            "region": [
+              0,
+              0.25,
+              0.6,
+              0.72
+            ],
+            "min_changed": 60000
+          }
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==0"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "attribute @s minecraft:explosion_knockback_resistance base set 0"
+        }
+      ]
     }
   ]
 }
