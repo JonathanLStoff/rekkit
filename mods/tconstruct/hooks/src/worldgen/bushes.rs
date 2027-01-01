@@ -132,15 +132,15 @@ impl BlockPart for Bush {
         let metal = game.native_block_property(pos, "metal").unwrap_or_default();
         game.native_set_block_property(pos, "stage", "2");
         let count = yield_count(game.game_time());
-        game.pop_resource(
-            pos,
-            Stack {
-                item: berry(&metal).to_string(),
-                count,
-                damage: 0,
-                extra: None,
-            },
-        );
+        let stack = Stack {
+            item: berry(&metal).to_string(),
+            count,
+            damage: 0,
+            extra: None,
+        };
+        if !game.give_whole(&stack) {
+            game.pop_resource(pos, stack);
+        }
         Some(InteractionResult::Success)
     }
 }
@@ -189,16 +189,12 @@ impl ItemPart for EssenceUse {
         let [x, y, z] = game.feet()?;
         let seed = ORB_SEED.fetch_add(0x9E37_79B9_7F4A_7C15, Ordering::Relaxed);
         let value = 6 + XorShift64::new(seed).next_u64() % 14;
-        let spawn = EntitySpawn::new(SpawnBody::General);
-        let orb = game.level.spawn_entity(
-            game.host,
-            "minecraft:experience_orb",
-            [x, y + 1.0, z],
-            &spawn,
-        )?;
-        let mut nbt = Compound::default();
-        nbt.insert("Value".into(), Tag::Short(value as i16));
-        let _ = orb.merge_nbt(game.host, nbt);
+        if !game
+            .level
+            .award_experience(game.host, x, y + 1.0, z, value as u32)
+        {
+            return None;
+        }
         game.consume_held();
         Some(InteractionResult::Success)
     }

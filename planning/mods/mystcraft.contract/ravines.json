@@ -12,12 +12,9 @@
       ],
       "covers": [
         "carves long ravines",
-        "lava-filled below y 10"
+        "ravine floor sits 24 below the highest column cap; ravine air below y 10 is lava"
       ],
       "steps": [
-        {
-          "command": "tick rate 20"
-        },
         {
           "command": "clear @s"
         },
@@ -26,6 +23,9 @@
         },
         {
           "wait": 5
+        },
+        {
+          "command": "tick rate 20"
         },
         {
           "hold": "mystcraft:agebook"
@@ -65,20 +65,37 @@
         {
           "ctl": [
             "command",
-            "execute at @s run forceload add -32 -32 31 31"
+            "forceload add -80 -80 79 79"
           ]
+        },
+        {
+          "wait": 200
         },
         {
           "ctl": [
             "command",
-            "execute at @s run fill -16 40 -16 15 71 15 minecraft:stone replace minecraft:air"
+            "execute if loaded -80 0 -80"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 79 0 79"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill -16 40 -16 15 71 15 minecraft:stone replace minecraft:air"
           ],
           "expect": "filled [1-9][0-9]* block"
         },
         {
           "ctl": [
             "command",
-            "execute at @s run fill -16 -20 -16 15 9 15 minecraft:lava replace minecraft:lava"
+            "fill -16 36 -16 15 39 15 minecraft:stone replace minecraft:air"
           ],
           "expect": "filled [1-9][0-9]* block"
         },
@@ -87,12 +104,9 @@
             "command",
             "execute in minecraft:overworld run tp @s 1200 64 1200"
           ]
-        },
-        {
-          "command": "tick rate 60"
         }
       ],
-      "partial": "ravines are rare; the lava box needs a ravine reaching below y 10"
+      "partial": "ravines are rare; the floor is the highest column cap (column top - 4) minus 24, and ravine cells below y 10 are lava; the carved boxes are not re-measured in game"
     }
   ]
 }

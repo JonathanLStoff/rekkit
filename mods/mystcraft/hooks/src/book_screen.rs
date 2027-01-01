@@ -1,6 +1,6 @@
 use std::ops::Range;
-use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, Ordering};
+use std::sync::{Mutex, OnceLock};
 
 use crate::holders;
 use crate::items::{linking, notebook_menu};
@@ -13,6 +13,7 @@ use rekkit_hooks::page::Page;
 mod link_lightning;
 
 pub static DISARM: AtomicBool = AtomicBool::new(false);
+static SOURCE: Mutex<Option<(u128, u32)>> = Mutex::new(None);
 pub const MENU: &str = "mystcraft:book";
 pub const NOTEBOOK: &str = "mystcraft:notebook";
 const SIZE: [f32; 2] = [256.0, 180.0];
@@ -178,6 +179,19 @@ pub fn client_tick(host: &mut dyn ClientHost) {
 }
 
 fn travel(host: &mut dyn ServerHost, player: u128) {
+    if let Some(entity) = source_entity(player) {
+        match crate::entities::linkbook_entity::opened_book(host, player, entity) {
+            Some(book) => {
+                linking::travel_from(host, player, &book);
+            }
+            None => {
+                log::warn!(
+                    "mystcraft: book travel refused: the book entity that player {player} opened is gone or out of reach"
+                );
+            }
+        }
+        return;
+    }
     let held = Game::new(host)
         .map(|game| game.with_player(player, None))
         .and_then(|game| {
@@ -199,7 +213,27 @@ fn travel(host: &mut dyn ServerHost, player: u128) {
     }
 }
 
+pub fn from_entity(player: u128, entity: u32) {
+    if let Ok(mut source) = SOURCE.lock() {
+        *source = Some((player, entity));
+    }
+}
+
+pub fn clear_source() {
+    if let Ok(mut source) = SOURCE.lock() {
+        *source = None;
+    }
+}
+
+fn source_entity(player: u128) -> Option<u32> {
+    let source = *SOURCE.lock().ok()?;
+    source
+        .filter(|(opened, _)| *opened == player)
+        .map(|(_, entity)| entity)
+}
+
 pub fn open(host: &mut dyn ServerHost, player: u128, menu_id: &str, title: &str) -> Option<i32> {
+    clear_source();
     let found = host.player(player)?;
     let Some(menu) = host
         .menu_keys()

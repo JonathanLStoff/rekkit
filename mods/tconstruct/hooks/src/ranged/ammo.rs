@@ -74,11 +74,12 @@ fn amount(game: &Game<'_>, stack: &Stack) -> u32 {
 
 fn with_amount(game: &Game<'_>, stack: &Stack, amount: u32) -> Option<Stack> {
     let mut engine = game.engine(stack)?;
+    let stackable = game.host.max_stack_size(engine.item()).unwrap_or(1) > 1;
     let mut entries = custom_data(&engine);
     entries.insert(AMOUNT_KEY.to_owned(), amount.to_string());
     set_custom_data(&mut engine, &entries, None);
     Some(Stack {
-        count: amount.max(1),
+        count: if stackable { amount.max(1) } else { 1 },
         ..game.stack(&engine)
     })
 }
@@ -125,11 +126,13 @@ pub fn take(game: &mut Game<'_>, ammo: Ammo) -> Option<Stack> {
         }
         let rest = with_amount(game, &found, left - 1)?;
         game.set_slot(slot, Some(&rest));
+        let mut thrown = game.engine(&found)?;
+        let mut entries = custom_data(&thrown);
+        entries.remove(AMOUNT_KEY);
+        set_custom_data(&mut thrown, &entries, None);
         return Some(Stack {
-            item: id.to_string(),
             count: 1,
-            damage: 0,
-            extra: None,
+            ..game.stack(&thrown)
         });
     }
     None

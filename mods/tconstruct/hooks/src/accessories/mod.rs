@@ -17,6 +17,7 @@ const MENU: &str = "tconstruct:accessories";
 const KEY: &str = "accessories";
 pub const SLOTS: usize = 7;
 pub const HEARTS: usize = 6;
+const QUICK_MOVE: i32 = 1;
 const ACCESSORIES: [(usize, &str); 4] = [
     (1, "travel_glove"),
     (2, "knapsack"),
@@ -259,13 +260,50 @@ fn open(host: &mut dyn ServerHost, player: u128) -> Option<()> {
     Some(())
 }
 
-pub fn clicked(host: &mut dyn ServerHost, uuid: u128, window: i32) {
+fn quick_move(host: &mut dyn ServerHost, player: u128, menu: MenuRef, slot: usize) {
+    let from = ItemPlace::MenuSlot { menu, slot };
+    let Some(stack) = from.stack(&mut *host) else {
+        return;
+    };
+    let resource = ItemResource::of(&stack);
+    let count = stack.count();
+    let targets: Vec<ItemPlace> = if slot < SLOTS {
+        (0..36)
+            .map(|slot| ItemPlace::PlayerSlot { player, slot })
+            .collect()
+    } else {
+        (0..SLOTS)
+            .map(|slot| ItemPlace::MenuSlot { menu, slot })
+            .collect()
+    };
+    let _: Result<(), ()> = host.transaction(|host, tx| {
+        if from.extract(host, tx, &resource, count) != count {
+            return Err(());
+        }
+        let mut left = count;
+        for target in &targets {
+            if left == 0 {
+                break;
+            }
+            left -= target.insert(host, tx, &resource, left).min(left);
+        }
+        if left == 0 { Ok(()) } else { Err(()) }
+    });
+}
+
+pub fn clicked(host: &mut dyn ServerHost, uuid: u128, window: i32, slot: i32, mode: i32) {
     if lock(&OPEN).get(&uuid) != Some(&window) {
         return;
     }
     let Some(menu) = host.menu(uuid, window) else {
         return;
     };
+    if mode == QUICK_MOVE
+        && let Ok(clicked) = usize::try_from(slot)
+        && clicked < SLOTS + 36
+    {
+        quick_move(host, uuid, menu, clicked);
+    }
     for slot in 0..SLOTS {
         let now = ItemPlace::MenuSlot { menu, slot }
             .stack(&mut *host)

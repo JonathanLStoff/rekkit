@@ -1,11 +1,14 @@
 use ex::age::spec::{AgeSpec, Rain};
-use ex::client::render_sky::{Quad, moon_quads, rainbow_quads, star_quads, sun_quads};
+use ex::client::render_sky::{
+    Quad, background_quads, moon_quads, rainbow_quads, star_quads, sun_quads,
+};
 use ex::world::sky::{cloud, fog, time_of_day};
 use mod_api::*;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
 const SKY: &str = "mystcraft:sky";
+const SKY_QUAD_BUDGET: usize = 2500;
 
 #[derive(PayloadCodec)]
 struct Sky {
@@ -14,6 +17,7 @@ struct Sky {
 
 static TO_CLIENT: OnceLock<ToClient<Sky>> = OnceLock::new();
 static SPEC: Mutex<Option<Arc<AgeSpec>>> = Mutex::new(None);
+static RAINBOW: Mutex<Vec<Quad>> = Mutex::new(Vec::new());
 static DAY_TIME: AtomicI64 = AtomicI64::new(6000);
 
 fn lock<T>(of: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -28,9 +32,13 @@ pub fn register(r: &mut dyn Registrar) {
     let mut payloads = r.payload_handlers();
     let mut version = payloads.registrar("1");
     let to_client = version.play_to_client_typed::<Sky>(PayloadId(SKY.into()), |sky, _| {
-        *lock(&SPEC) = ::serde_json::from_str::<AgeSpec>(&sky.spec)
+        let spec = ::serde_json::from_str::<AgeSpec>(&sky.spec)
             .ok()
             .map(Arc::new);
+        *lock(&RAINBOW) = spec
+            .as_ref()
+            .map_or_else(Vec::new, |s| rainbow_quads(&s.sky));
+        *lock(&SPEC) = spec;
         Ok(())
     });
     let _ = TO_CLIENT.set(to_client);
@@ -85,16 +93,23 @@ pub fn render_level_stage(host: &dyn ClientHost, event: &mut RenderLevelStageEve
         return;
     };
     let time = DAY_TIME.load(Ordering::Relaxed);
-    let quads: Vec<WorldQuad> = [
+    let mut quads: Vec<WorldQuad> = [
+        background_quads(&spec.sky, time),
         sun_quads(&spec.sky, time),
         moon_quads(&spec.sky, time),
         star_quads(&spec.sky, time),
-        rainbow_quads(&spec.sky),
     ]
     .into_iter()
     .flatten()
     .map(|quad| world_quad(quad, camera.position))
     .collect();
+    quads.extend(
+        lock(&RAINBOW)
+            .iter()
+            .cloned()
+            .map(|quad| world_quad(quad, camera.position)),
+    );
+    quads.truncate(SKY_QUAD_BUDGET);
     if !quads.is_empty() {
         let _ = event.draw.quads(&quads);
     }

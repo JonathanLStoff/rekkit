@@ -1,0 +1,293 @@
+{
+  "id": "aerotheum",
+  "name": "Aerotheum (fluid)",
+  "type": "fluid",
+  "java": "BlockFluid Aerotheum",
+  "block": "thermal_foundation:aerotheum",
+  "bucket": "thermal_foundation:aerotheum_bucket",
+  "attributes": [
+    "L1: places as the aerotheum fluid block",
+    "L2: invisibility and water breathing pulses for living entities in the fluid",
+    "L2: horizontal speed of a living entity is capped at 0.1 inside the fluid"
+  ],
+  "scenarios": [
+    {
+      "name": "thermal_foundation:aerotheum: places as a fluid block of its own",
+      "level": 1,
+      "covers": [
+        "places as the aerotheum fluid block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_foundation:aerotheum_bucket",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "thermal_foundation:aerotheum",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "aerotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:aerotheum: invisibility and water breathing pulses for living entities in the fluid",
+      "level": 2,
+      "covers": [
+        "invisibility and water breathing pulses for living entities in the fluid"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:aerotheum"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "minecraft:invisibility"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "aerotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:aerotheum: horizontal speed of a living entity is capped at 0.1 inside the fluid",
+      "level": 2,
+      "covers": [
+        "horizontal speed of a living entity is capped at 0.1 inside the fluid"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:aerotheum"
+          ]
+        },
+        {
+          "command": "effect give @s minecraft:speed 10 5"
+        },
+        {
+          "walk_speed": 2,
+          "save": "aero_speed"
+        },
+        {
+          "expect_value": "$aero_speed <= 2.5"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "aerotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:aerotheum: rises as a gas through air",
+      "level": 2,
+      "covers": [
+        "rises as a gas through air"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:aerotheum"
+          ]
+        },
+        {
+          "summon": [
+            "minecraft:pig",
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_blocks": [
+            -4,
+            2,
+            -4,
+            4,
+            6,
+            4,
+            "thermal_foundation:aerotheum",
+            ">=1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "aerotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:aerotheum: contact gives invisibility to a living entity in the fluid",
+      "level": 2,
+      "covers": [
+        "contact gives invisibility to a living entity in the fluid"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:aerotheum"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:invisibility\"}]}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "aerotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:aerotheum: contact gives water_breathing to a living entity in the fluid",
+      "level": 2,
+      "covers": [
+        "contact gives water_breathing to a living entity in the fluid"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:aerotheum"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:water_breathing\"}]}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "aerotheum"
+      ]
+    }
+  ],
+  "decisions": [
+    "Effects are written from the behaviour spec parts/fluids.md; numbers not in the spec are not tested."
+  ]
+}

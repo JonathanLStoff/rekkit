@@ -139,6 +139,8 @@ def break_steps(item, block):
         {"ctl": ["mouse", "left", "up"]},
         {"wait": 5},
         {"expect_block": [0, 1, 0, "minecraft:air(\\[.*\\])?"]},
+        {"tp": [0, 1, 0]},
+        {"wait": 20},
         {"expect_item": [f"tconstruct:{item}", "==1"]},
     ]
 
@@ -247,11 +249,11 @@ def main():
             item = f"tconstruct:{key}" if n == 0 else f"tconstruct:{key}_{n}"
             pools.append({
                 "rolls": 1,
-                "conditions": [{
-                    "condition": "minecraft:block_state_property",
+                "condition": {
+                    "type": "minecraft:block_state_property",
                     "block": f"tconstruct:{key}",
                     "properties": {"variant": str(n)},
-                }],
+                },
                 "entries": [{"type": "minecraft:item", "name": item}],
             })
         dump(CONTENT / f"data/tconstruct/loot_table/blocks/{key}.json", {

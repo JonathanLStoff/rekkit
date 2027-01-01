@@ -62,6 +62,8 @@ impl mod_api::Hooks for MystcraftHooks {
     fn register(&self, r: &mut dyn Registrar, _ctx: &RegistrationContext) {
         logging::register();
         ages::register(r);
+        entities::meteor::register(r);
+        entities::linkbook_entity::register(r);
         blocks::register(r);
         book_screen::register(r);
         holders::register(r);
@@ -198,6 +200,13 @@ impl mod_api::Hooks for MystcraftHooks {
         if let Some(player) = host.player(event.player) {
             sky::send(host, player, ages::spec(0).as_deref());
         }
+        travel::rejoin(host, event.player);
+    }
+
+    fn level_tick_pre(&self, host: HostSide, event: &mut LevelTickPreEvent) {
+        if let HostSide::Server(host) = host {
+            travel::land(host, event.level);
+        }
     }
 
     fn player_changed_dimension(
@@ -241,14 +250,31 @@ impl mod_api::Hooks for MystcraftHooks {
         loot::loot_table_load(event);
     }
 
+    fn entity_tick_listened(&self, _: &mut dyn ServerHost, event: &mut EntityTickListenedEvent) {
+        event.listened = true;
+    }
+
     fn entity_tick_pre(
         &self,
         host: &mut dyn ServerHost,
         event: &mut EntityTickPreEvent<'_>,
     ) -> Flow {
-        entities::tick(host, event);
         portal::step(host, event);
         Flow::Continue
+    }
+
+    fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
+        entities::meteor::client_tick(host);
+        entities::linkbook_entity::client_tick(host);
+    }
+
+    fn register_entity_renderers(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterEntityRenderersEvent<'_>,
+    ) {
+        entities::meteor::register_renderers(event);
+        entities::linkbook_entity::register_renderers(event);
     }
 
     fn entity_interact(
@@ -256,6 +282,9 @@ impl mod_api::Hooks for MystcraftHooks {
         host: HostSide,
         event: &mut EntityInteractEvent<'_>,
     ) -> Option<InteractionResult> {
+        if event.kind == entities::linkbook_entity::KIND {
+            return entities::linkbook_entity::interact(host, event);
+        }
         if let HostSide::Server(host) = host {
             villager::interact(host, event);
         }

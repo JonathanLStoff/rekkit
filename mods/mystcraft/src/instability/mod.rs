@@ -9,7 +9,7 @@ pub mod tuning;
 
 use crate::age::spec::Effect;
 
-use player_status::Status;
+use player_status::{Audience, Status};
 use tuning::ACCEL_TICKS_PER_SECTION;
 
 pub const SECTIONS: usize = 8;
@@ -22,6 +22,7 @@ pub trait World {
     fn is_fluid(&self, id: &str) -> bool;
     fn is_solid(&self, pos: [i32; 3]) -> bool;
     fn has_tile_entity(&self, pos: [i32; 3]) -> bool;
+    fn tagged(&self, pos: [i32; 3], tag: &str) -> bool;
     fn raining(&self) -> bool;
     fn thundering(&self) -> bool;
 }
@@ -41,7 +42,7 @@ pub enum EntityEffect {
         status: Status,
         duration: i32,
         amplifier: i32,
-        non_player: bool,
+        audience: Audience,
     },
 }
 

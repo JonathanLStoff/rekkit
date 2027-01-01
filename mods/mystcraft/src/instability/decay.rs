@@ -76,14 +76,14 @@ pub fn populate(
     match kind {
         Kind::Black => {
             let mut y = random(DECAY_BLACK_HEIGHT) as i32;
-            while {
+            while y >= DECAY_MIN && {
                 let id = world.block([x, y, z]);
                 id == AIR || world.is_fluid(id)
             } {
                 y -= 1;
-                if y < 0 {
-                    return;
-                }
+            }
+            if y < DECAY_MIN {
+                return;
             }
             out.push(Action::Place {
                 pos: [x, y, z],

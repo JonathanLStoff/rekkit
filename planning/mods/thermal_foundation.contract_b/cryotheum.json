@@ -1,0 +1,154 @@
+{
+  "id": "cryotheum",
+  "name": "Cryotheum (fluid)",
+  "type": "fluid",
+  "java": "BlockFluid Cryotheum",
+  "block": "thermal_foundation:fluid_cryotheum",
+  "bucket": "thermal_foundation:bucket_cryotheum",
+  "attributes": [
+    "L1: places as the cryotheum fluid block",
+    "L2: zombies in the fluid become snow golems",
+    "L2: a living entity in the fluid takes 2 damage"
+  ],
+  "scenarios": [
+    {
+      "name": "thermal_foundation:fluid_cryotheum: places as a fluid block of its own",
+      "level": 1,
+      "covers": [
+        "places as the cryotheum fluid block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_foundation:bucket_cryotheum",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "thermal_foundation:fluid_cryotheum",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "cryotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:fluid_cryotheum: zombies in the fluid become snow golems",
+      "level": 2,
+      "covers": [
+        "zombies in the fluid become snow golems"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:fluid_cryotheum"
+          ]
+        },
+        {
+          "summon": [
+            "minecraft:zombie",
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:zombie",
+            "==0"
+          ],
+          "radius": 8
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "cryotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:fluid_cryotheum: a living entity in the fluid takes 2 damage",
+      "level": 2,
+      "covers": [
+        "a living entity in the fluid takes 2 damage"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:fluid_cryotheum"
+          ]
+        },
+        {
+          "state": "health",
+          "save": "cry_hp_before"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "health",
+          "save": "cry_hp_after"
+        },
+        {
+          "expect_value": "$cry_hp_after < $cry_hp_before"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "cryotheum"
+      ]
+    }
+  ],
+  "decisions": [
+    "Effects are written from the behaviour spec parts/fluids.md; numbers not in the spec are not tested."
+  ]
+}

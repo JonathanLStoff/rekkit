@@ -296,6 +296,7 @@ impl BlockPart for Holder {
         }
         let stack = game.held()?.clone();
         let mut held = Held::of(&stack);
+        held.count = 1;
         held.owner = Some(event.click.player.to_string());
         store(&mut game, pos, Some(held));
         game.consume_held();

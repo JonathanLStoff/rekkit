@@ -35,6 +35,10 @@ impl mod_api::Hooks for TconstructHooks {
         book::register(r);
     }
 
+    fn entity_tick_listened(&self, _: &mut dyn ServerHost, event: &mut EntityTickListenedEvent) {
+        event.listened = true;
+    }
+
     fn entity_tick_pre(
         &self,
         host: &mut dyn ServerHost,
@@ -123,7 +127,7 @@ impl mod_api::Hooks for TconstructHooks {
     }
 
     fn menu_clicked(&self, host: &mut dyn ServerHost, event: &mut MenuClickedEvent) {
-        accessories::clicked(host, event.uuid, event.window);
+        accessories::clicked(host, event.uuid, event.window, event.slot, event.mode);
     }
 
     fn menu_closed(&self, _: &mut dyn ServerHost, event: &mut MenuClosedEvent) {

@@ -2,7 +2,7 @@
 created: 2026-12-31
 updated: 2026-12-31
 type: task
-status: open
+status: done
 priority: normal
 epic: mystcraft-3-code
 labels:
@@ -11,6 +11,8 @@ labels:
 - role:test-smith
 - step:3
 - ticket
+closed: 2026-12-31
+closed_by: conductor
 ---
 
 # mystcraft: Contracts A: colour modifiers, sunset, sky, night sky, fog and block descriptor (first)
@@ -21,3 +23,9 @@ Size: ~60k tokens.
 Covers: color_modifiers, color_sunset, color_sky, color_sky_night, color_fog, block_descriptor_push
 Read first: spec 2. Systems
 Files: planning/mods/mystcraft.contract/color_modifiers.json, planning/mods/mystcraft.contract/color_sunset.json, planning/mods/mystcraft.contract/color_sky.json, planning/mods/mystcraft.contract/color_sky_night.json, planning/mods/mystcraft.contract/color_fog.json, planning/mods/mystcraft.contract/block_descriptor_push.json
+
+## Resolution
+
+### 2026-12-31T20:44:32Z · @conductor
+
+Every contract file named here exists with scenarios, and make contract-check MOD=mystcraft reports 0 problems. The scenarios are played in the harness step.

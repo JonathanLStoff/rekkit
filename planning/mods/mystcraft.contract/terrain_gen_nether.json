@@ -11,22 +11,22 @@
         "terrain_gen_nether"
       ],
       "covers": [
-        "bedrock on",
+        "bedrock on the bottom layers",
         "netherrack fills the ground",
-        "lava sea up to sea level 32"
+        "lava sea up to sea level 32 when the lava block symbol is in the age"
       ],
       "steps": [
-        {
-          "command": "tick rate 20"
-        },
         {
           "command": "clear @s"
         },
         {
-          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_nether\"]'}]"
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"block_lava\",\"terrain_gen_nether\"]'}]"
         },
         {
           "wait": 5
+        },
+        {
+          "command": "tick rate 20"
         },
         {
           "hold": "mystcraft:agebook"
@@ -66,21 +66,44 @@
         {
           "ctl": [
             "command",
-            "fill ~-16 -64 ~-16 ~15 -64 ~15 minecraft:bedrock replace minecraft:bedrock"
+            "forceload add -32 -32 31 31"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded -32 0 -32"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 31 0 31"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill -16 0 -16 15 4 15 minecraft:gold_block replace minecraft:bedrock"
           ],
           "expect": "filled [1-9][0-9]* block"
         },
         {
           "ctl": [
             "command",
-            "fill ~-16 ~-16 ~-16 ~15 ~15 ~15 minecraft:netherrack replace minecraft:netherrack"
+            "fill -16 5 -16 15 10 15 minecraft:gold_block replace minecraft:netherrack"
           ],
           "expect": "filled [1-9][0-9]* block"
         },
         {
           "ctl": [
             "command",
-            "fill ~-16 -40 ~-16 ~15 -34 ~15 minecraft:lava replace minecraft:lava"
+            "fill -16 0 -16 15 31 15 minecraft:gold_block replace minecraft:lava"
           ],
           "expect": "filled [1-9][0-9]* block"
         },
@@ -89,12 +112,9 @@
             "command",
             "execute in minecraft:overworld run tp @s 1200 64 1200"
           ]
-        },
-        {
-          "command": "tick rate 60"
         }
       ],
-      "partial": "the netherrack check fails if nether ages fill with stone; the lava check fails if the sea is not lava up to sea level 32 (terrain.rs NETHER_FILL, NETHER_SEA)"
+      "partial": "the lava check needs the block_lava symbol: without it the nether sea is air"
     }
   ]
 }

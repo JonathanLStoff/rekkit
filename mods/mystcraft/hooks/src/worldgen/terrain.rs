@@ -12,6 +12,20 @@ const NETHER_FILL: &str = "minecraft:netherrack";
 const END_FILL: &str = "minecraft:end_stone";
 const DEFAULT_SEA: &str = "minecraft:water";
 const BEDROCK_SALT: i64 = 0x0BED_0C4B;
+const LAVA_BELOW: i32 = 10;
+const SURFACE_DEPTH: i32 = 3;
+pub const SURFACE_BLOCKS: &[&str] = &[
+    "minecraft:grass_block",
+    "minecraft:dirt",
+    "minecraft:sand",
+    "minecraft:sandstone",
+    "minecraft:red_sand",
+    "minecraft:terracotta",
+    "minecraft:mycelium",
+    "minecraft:gravel",
+    "minecraft:podzol",
+    "minecraft:snow",
+];
 
 static KEYS: RwLock<BTreeMap<String, BlockKey>> = RwLock::new(BTreeMap::new());
 
@@ -39,6 +53,7 @@ pub fn remember(host: &dyn ServerHost, spec: &AgeSpec) {
         super::star_fissure::BLOCKS,
         super::dungeons::BLOCKS,
         super::library::BLOCKS,
+        SURFACE_BLOCKS,
     ];
     let feature_ids = features.into_iter().flat_map(|list| list.iter().copied());
     for id in ids.into_iter().flatten().chain(feature_ids) {
@@ -169,6 +184,73 @@ pub fn clear(chunk: &mut dyn ChunkAccess, pos: [i32; 3]) {
     put(chunk, key(AIR), pos);
 }
 
+pub fn hollow(chunk: &mut dyn ChunkAccess, pos: [i32; 3]) {
+    let id = if pos[1] < LAVA_BELOW {
+        "minecraft:lava"
+    } else {
+        AIR
+    };
+    put(chunk, key(id), pos);
+}
+
+pub fn column_floor(spec: &AgeSpec, world: i64, x: i32, z: i32) -> i32 {
+    shape(spec.terrain, seed(world, spec.seed), x, z, ground(spec)).floor
+}
+
+fn snowy(biome: &str) -> bool {
+    ["snowy", "ice", "frozen"].iter().any(|w| biome.contains(w))
+}
+
+fn cover(biome: &str, wet: bool) -> (&'static str, &'static str) {
+    if biome.contains("desert") || biome.contains("beach") {
+        ("minecraft:sand", "minecraft:sandstone")
+    } else if biome.contains("badlands") {
+        ("minecraft:red_sand", "minecraft:terracotta")
+    } else if biome.contains("mushroom") {
+        ("minecraft:mycelium", "minecraft:dirt")
+    } else if wet && biome.contains("ocean") {
+        ("minecraft:gravel", "minecraft:gravel")
+    } else if wet && biome.contains("river") {
+        ("minecraft:sand", "minecraft:sand")
+    } else if biome.contains("stony") {
+        ("minecraft:stone", "minecraft:stone")
+    } else if wet {
+        ("minecraft:dirt", "minecraft:dirt")
+    } else if biome.contains("old_growth") && biome.contains("taiga") {
+        ("minecraft:podzol", "minecraft:dirt")
+    } else {
+        ("minecraft:grass_block", "minecraft:dirt")
+    }
+}
+
+fn surface(spec: &AgeSpec, chunk: &mut dyn ChunkAccess, noise_seed: u64, ground: i32) {
+    let pos = chunk.pos();
+    let biomes: [String; 16] = std::array::from_fn(|i| {
+        let at = [
+            pos.x * 16 + (i / 4) as i32 * 4,
+            ground,
+            pos.z * 16 + (i % 4) as i32 * 4,
+        ];
+        chunk.biome_at(at).unwrap_or_default()
+    });
+    for dx in 0..16 {
+        for dz in 0..16 {
+            let (wx, wz) = (pos.x * 16 + dx, pos.z * 16 + dz);
+            let floor = shape(spec.terrain, noise_seed, wx, wz, ground).floor;
+            let biome = biomes[((dx / 4) * 4 + dz / 4) as usize].as_str();
+            let wet = floor < spec.sea;
+            let (top, filler) = cover(biome, wet);
+            put(chunk, key(top), [wx, floor, wz]);
+            for y in floor - SURFACE_DEPTH..floor {
+                put(chunk, key(filler), [wx, y, wz]);
+            }
+            if snowy(biome) && !wet {
+                put(chunk, key("minecraft:snow"), [wx, floor + 1, wz]);
+            }
+        }
+    }
+}
+
 fn default_fill(kind: Terrain) -> &'static str {
     match kind {
         Terrain::Nether => NETHER_FILL,
@@ -231,6 +313,13 @@ pub fn build(spec: &AgeSpec, chunk: &mut dyn ChunkAccess) {
             }
         }
     }
+    let plain_fill = spec
+        .fill_block
+        .as_ref()
+        .is_none_or(|b| b.id == DEFAULT_FILL);
+    if plain_fill && matches!(kind, Terrain::Vanilla | Terrain::Normal | Terrain::Flat) {
+        surface(spec, chunk, noise_seed, ground);
+    }
 }
 
 fn qualify(id: &str) -> String {
@@ -245,9 +334,12 @@ fn pick(names: &[String], index: u64) -> Cow<'static, str> {
     Cow::Owned(names[(index % names.len() as u64) as usize].clone())
 }
 
+const DEFAULT_BIOME: &str = "minecraft:plains";
+
 pub fn biomes(spec: &AgeSpec, chunk: &mut dyn ChunkBiomes) {
     let names: Vec<String> = spec.biomes.iter().map(|b| qualify(b)).collect();
-    if names.is_empty() {
+    if names.is_empty() || matches!(spec.layout, Layout::Vanilla) {
+        chunk.fill_biomes_from_noise(&mut |_| pick(&[DEFAULT_BIOME.to_owned()], 0));
         return;
     }
     let noise_seed = seed(chunk.seed(), spec.seed);

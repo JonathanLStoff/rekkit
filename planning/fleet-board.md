@@ -67,7 +67,7 @@ State: `queued` · `active` · `blocked` · `done`. Steps: `·` todo · `▶` in
 | 57 | thaumic_tinkerer | `mods/thaumic_tinkerer` | 3 | Big | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | thaumic-tinkerer |
 | 58 | thermal_casting | `mods/thermal_casting` | 3 | Small | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | thermal-casting |
 | 59 | thermal_dynamics | `mods/thermal_dynamics` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | thermal-dynamics |
-| 60 | thermal_foundation | `mods/thermal_foundation` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | thermal-foundation |
+| 60 | thermal_foundation | `mods/thermal_foundation` | 3 | Std | rekkit_core | active | · | · | · 19/351 | · | · 0/224 | · 0/6 | · | · 0/242 | · | · | — | ## Description | thermal-foundation |
 | 61 | travellers_gear | `mods/travellers_gear` | 3 | Small | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | travellers-gear |
 | 62 | gendustry | `mods/gendustry` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | very-talented-copy |
 | 63 | witching_gadgets | `mods/witching_gadgets` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | witching-gadgets |
@@ -86,7 +86,7 @@ State: `queued` · `active` · `blocked` · `done`. Steps: `·` todo · `▶` in
 | 76 | modular_powersuits | `mods/modular_powersuits` | 3 | Hard | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-1rc | modular-powersuits |
 | 77 | oxidized_pressure_plates | `mods/oxidized_pressure_plates` | 3 | Std | rekkit_core | active | ✓ | ✓ 4/4 | ✓ 17/17 | ✓ | ✓ 9/9 | ✓ | ✓ | ✓ 16/16 | ✓ | · | — | rk-dy0 | obsidian-pressure-plates |
 | 78 | portal_gun | `mods/portal_gun` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-0hi | portal-gun |
-| 79 | mystcraft | `mods/mystcraft` | 3 | Hard | rekkit_core | active | · 2/14 | · 0/37 | · 0/124 | · | · | · | · | · | · | · | — | rk-x8u | pretty-right-country |
+| 79 | mystcraft | `mods/mystcraft` | 3 | Hard | rekkit_core | active | · 12/14 | · 23/37 | · 56/124 | · | · | · | · | · | · | · | — | rk-x8u | pretty-right-country |
 | 80 | oxidized_shards | `mods/oxidized_shards` | 3 | Std | rekkit_core | deferred | ✓ | ✓ 17/17 | ✓ 59/59 | ✓ 9/9 | ✓ 12/12 | ✓ | ✓ 4/4 | ✓ 24/24 | ✓ 2/2 | · | — | rk-3d4 | soul-shards |
 | 81 | thaumrust_3 | `mods/thaumrust_3` | 3 | Hard | rekkit_core | deferred | ✓ 1/1 | ✓ 135/135 | ✓ 466/509 | ✓ | ✓ 210/210 | ✓ | ✓ | ✓ 0/290 | ✓ | · | — | rk-hic | thaumcraft-3 |
 | 82 | thaumic_bees | `mods/thaumic_bees` | 3 | Std | forestry | queued | · | · | · | · | · | · | · | · | · | · | · | rk-4be | thaumic-bees |

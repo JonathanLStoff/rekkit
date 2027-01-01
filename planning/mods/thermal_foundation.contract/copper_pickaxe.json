@@ -1,0 +1,347 @@
+{
+  "id": "copper_pickaxe",
+  "name": "Copper Pickaxe",
+  "java": "Equipment Copper (tool.pickaxe)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/tool/copper/CopperPickaxe.png",
+  "durability": 175,
+  "attack_damage": 0.75,
+  "mining_speed": 4.0,
+  "mining_level": 1,
+  "enchantability": 6,
+  "repair": "#c:ingots/copper",
+  "slot": "mainhand",
+  "scenarios": [
+    {
+      "for": [
+        "copper_pickaxe"
+      ],
+      "name": "copper_pickaxe has 175 durability",
+      "level": 2,
+      "covers": [
+        "durability 175"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:copper_pickaxe",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 175\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_pickaxe"
+      ],
+      "name": "copper_pickaxe has enchantability 6",
+      "level": 2,
+      "covers": [
+        "enchantability 6"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:copper_pickaxe",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:copper_pickaxe"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:copper_pickaxe[minecraft:enchantable={value:6}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_pickaxe"
+      ],
+      "name": "copper_pickaxe crafted from its recipe",
+      "level": 2,
+      "covers": [
+        "crafted from its recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"minecraft:copper_ingot\",count:1},{Slot:1b,id:\"minecraft:copper_ingot\",count:1},{Slot:2b,id:\"minecraft:copper_ingot\",count:1},{Slot:4b,id:\"minecraft:stick\",count:1},{Slot:7b,id:\"minecraft:stick\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:copper_pickaxe",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_pickaxe"
+      ],
+      "name": "copper_pickaxe digs stone in a timed break",
+      "level": 2,
+      "covers": [
+        "timed dig of stone"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "thermal_foundation:copper_pickaxe",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:copper_pickaxe"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block 0 1 0 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 9
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block 0 1 0 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block 0 1 0 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_pickaxe"
+      ],
+      "name": "tf-cover: copper_pickaxe level 1 attributes",
+      "level": 1,
+      "covers": [
+        "durability 175",
+        "attack speed 4.0",
+        "attack damage 0.75",
+        "enchantability 6",
+        "repaired with ore dictionary ingotCopper",
+        "stack size 1"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "bare_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "bare_dmg"
+        },
+        {
+          "give": "thermal_foundation:copper_pickaxe",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:copper_pickaxe"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:copper_pickaxe[minecraft:max_damage=175,minecraft:enchantable={value:6},minecraft:repairable={items:\"#c:ingots/copper\"},minecraft:max_stack_size=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "worn_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "worn_dmg"
+        },
+        {
+          "expect_value": "abs($worn_spd - $bare_spd - 4.0) < 0.01"
+        },
+        {
+          "expect_value": "abs($worn_dmg - $bare_dmg - 0.75) < 0.01"
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_pickaxe"
+      ],
+      "name": "tf-cover: copper_pickaxe mines by its harvest level",
+      "level": 2,
+      "covers": [
+        "harvest level 1"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:copper_pickaxe",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:copper_pickaxe"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ore"
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:raw_iron",
+            ">=1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:diamond_ore"
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

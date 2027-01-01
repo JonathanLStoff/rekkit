@@ -54,7 +54,7 @@ impl ChunkGenerator for AgeGenerator {
 
     fn vanilla_stages(&self) -> VanillaStages {
         VanillaStages {
-            surface: true,
+            surface: false,
             structures: false,
             ..VanillaStages::default()
         }
@@ -65,8 +65,9 @@ impl ChunkGenerator for AgeGenerator {
     }
 
     fn stages_at(&self, level: &str, _seed: i64, _pos: ChunkPos) -> VanillaStages {
+        let slot = ages::slot_of(level);
         VanillaStages {
-            structures: ages::slot_of(level).is_some_and(ages::wants_structures),
+            structures: slot.is_some_and(ages::wants_structures),
             ..self.vanilla_stages()
         }
     }

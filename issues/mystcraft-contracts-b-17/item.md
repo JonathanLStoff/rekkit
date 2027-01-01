@@ -2,7 +2,7 @@
 created: 2026-12-31
 updated: 2026-12-31
 type: task
-status: open
+status: done
 priority: normal
 epic: mystcraft-1-spec
 labels:
@@ -11,6 +11,7 @@ labels:
 - role:test-smith
 - step:1
 - ticket
+closed: 2026-12-31
 ---
 
 # mystcraft: Contracts B: Potion and block symbols: blindness, confusion, enemy regeneration, crumble, erosion
@@ -21,3 +22,9 @@ Size: ~60k tokens.
 Covers: effect_blindness, effect_confusion, effect_enemy_regeneration, effect_crumble, effect_erosion
 Read first: spec Environmental effects
 Files: planning/mods/mystcraft.contract_b/effect_blindness.json, planning/mods/mystcraft.contract_b/effect_confusion.json, planning/mods/mystcraft.contract_b/effect_enemy_regeneration.json, planning/mods/mystcraft.contract_b/effect_crumble.json, planning/mods/mystcraft.contract_b/effect_erosion.json
+
+## Resolution
+
+### 2026-12-31T22:32:08Z · @issuectl
+
+Every file the ticket names exists and make contract-check MOD=mystcraft reports none missing. Scenario results in the running game are tracked in tmp/qa/swarm-journal.md, not by this ticket.

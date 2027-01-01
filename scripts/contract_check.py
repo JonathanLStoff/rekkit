@@ -362,6 +362,9 @@ ACTING = ("interact", "use", "command", "wait", "ctl", "reload_chunk", "give", "
 OBSERVING = ("expect_message", "expect_data", "expect", "expect_value", "expect_item", "expect_entity",
              "expect_container", "expect_slot", "expect_blocks", "expect_effect", "expect_photo", "expect_tooltip",
              "expect_dimension")
+STEP_KEYS = set(ACTING) | set(OBSERVING) | {"setblock", "relog", "settings", "block_tag", "resource_pack", "expect_block", "expect_json",
+    "expect_match", "expect_screen", "expect_hit", "expect_gui", "expect_no_menu", "expect_drop", "expect_drop_any",
+    "check", "render_check", "photo_check", "tp", "look", "key", "use_item", "walk_speed", "smelt", "craft", "place"}
 
 
 def vanilla_registry() -> dict:
@@ -602,6 +605,10 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                     f"{label} has no test level (\"level\": 1-6: {', '.join(f'{k} {v}' for k, v in LEVELS.items())})")
         if not any(k.startswith("expect") or "expect" in st for st in sc.get("steps", []) for k in st):
             problem(",".join(sc.get("for", [])) or mod_id, "scenario", "content-author", f"{label} checks nothing (no expect step)")
+        for st in sc.get("steps", []):
+            if not set(st) & STEP_KEYS:
+                problem(",".join(sc.get("for", [])) or mod_id, "scenario", "content-author",
+                        f"{label} has a step the harness does not know ({', '.join(st)})")
         vacuous = vacuous_scenario(sc)
         if vacuous:
             problem(",".join(sc.get("for", [])) or mod_id, "scenario", "test-smith", f"{label} (level {sc.get('level')}) is "

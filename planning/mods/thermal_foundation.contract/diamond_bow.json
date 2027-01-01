@@ -1,0 +1,491 @@
+{
+  "id": "diamond_bow",
+  "name": "Diamond Bow",
+  "java": "VanillaEquipment Diamond (tool.bow)",
+  "max_stack": 1,
+  "repair": "minecraft:diamond",
+  "slot": "mainhand",
+  "scenarios": [
+    {
+      "for": [
+        "diamond_bow"
+      ],
+      "name": "diamond_bow crafted from its recipe (2)",
+      "level": 2,
+      "covers": [
+        "crafted from its recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"minecraft:diamond\",count:1},{Slot:2b,id:\"minecraft:string\",count:1},{Slot:3b,id:\"minecraft:stick\",count:1},{Slot:5b,id:\"minecraft:string\",count:1},{Slot:7b,id:\"minecraft:diamond\",count:1},{Slot:8b,id:\"minecraft:string\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:diamond_bow",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "diamond_bow"
+      ],
+      "name": "diamond_bow shot hurts a target (2)",
+      "level": 2,
+      "covers": [
+        "an arrow from a full draw hurts a target"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thermal_foundation:diamond_bow",
+          "count": 1
+        },
+        {
+          "give": "minecraft:arrow",
+          "count": 8
+        },
+        {
+          "hold": "thermal_foundation:diamond_bow"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            2,
+            -2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1]",
+            "path": "Health"
+          },
+          "save": "hp0"
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "1.5"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1]",
+            "path": "Health"
+          },
+          "save": "hp1"
+        },
+        {
+          "expect_value": "$hp1 < $hp0"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        }
+      ],
+      "area": [
+        10,
+        10
+      ]
+    },
+    {
+      "for": [
+        "diamond_bow"
+      ],
+      "name": "diamond_bow draw too short fires nothing (2)",
+      "level": 2,
+      "covers": [
+        "under 0.1 power fires no arrow"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thermal_foundation:diamond_bow",
+          "count": 1
+        },
+        {
+          "give": "minecraft:arrow",
+          "count": 8
+        },
+        {
+          "hold": "thermal_foundation:diamond_bow"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "0.05"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=minecraft:arrow,distance=..10]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "diamond_bow"
+      ],
+      "name": "tf-bowrod: diamond_bow level 1 attributes",
+      "level": 1,
+      "covers": [
+        "durability 1561",
+        "attack speed 8.0",
+        "attack damage 3.0",
+        "enchantability 10",
+        "repaired with ore dictionary `gemDiamond`",
+        "stack size 1"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "bare_dmg"
+        },
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "bare_spd"
+        },
+        {
+          "give": "thermal_foundation:diamond_bow",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:diamond_bow"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:diamond_bow[minecraft:max_damage=1561,minecraft:enchantable={value:10},minecraft:max_stack_size=1,minecraft:repairable={items:\"minecraft:diamond\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "worn_dmg"
+        },
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "worn_spd"
+        },
+        {
+          "expect_value": "abs($worn_dmg - $bare_dmg - 3.0) < 0.01"
+        },
+        {
+          "expect_value": "abs($worn_spd - $bare_spd - 8.0) < 0.01"
+        }
+      ]
+    },
+    {
+      "for": [
+        "diamond_bow"
+      ],
+      "name": "tf-bowrod: diamond_bow arrow speed",
+      "level": 1,
+      "covers": [
+        "arrow speed 1.0"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "give": "minecraft:bow",
+          "count": 1
+        },
+        {
+          "give": "minecraft:arrow",
+          "count": 8
+        },
+        {
+          "hold": "minecraft:bow"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "1.0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:arrow,limit=1]",
+            "path": "Motion[1]"
+          },
+          "save": "vanilla_up"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "give": "thermal_foundation:diamond_bow",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:diamond_bow"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "1.0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:arrow,limit=1]",
+            "path": "Motion[1]"
+          },
+          "save": "item_up"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "expect_value": "abs($item_up / $vanilla_up - 1.0) < 0.05 * 1.0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "diamond_bow"
+      ],
+      "name": "tf-bowrod: diamond_bow draw power",
+      "level": 2,
+      "covers": [
+        "draw power v = (p^2 + 2p) / 3 with p = ticks / 20, capped at 1"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "give": "thermal_foundation:diamond_bow",
+          "count": 1
+        },
+        {
+          "give": "minecraft:arrow",
+          "count": 8
+        },
+        {
+          "hold": "thermal_foundation:diamond_bow"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "0.25"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:arrow,limit=1]",
+            "path": "Motion[1]"
+          },
+          "save": "low"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "1.0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:arrow,limit=1]",
+            "path": "Motion[1]"
+          },
+          "save": "full"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "expect_value": "abs($low - 0.5625) < 0.0763"
+        },
+        {
+          "expect_value": "abs($full - 3.0) < 0.32"
+        }
+      ]
+    },
+    {
+      "for": [
+        "diamond_bow"
+      ],
+      "name": "tf-bowrod: diamond_bow arrow damage multiplier",
+      "level": 1,
+      "covers": [
+        "arrow damage multiplier 1.375"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "give": "thermal_foundation:diamond_bow",
+          "count": 1
+        },
+        {
+          "give": "minecraft:arrow",
+          "count": 8
+        },
+        {
+          "hold": "thermal_foundation:diamond_bow"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "1.5"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:arrow,limit=1]",
+            "path": "damage"
+          },
+          "save": "dmg"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "expect_value": "abs($dmg - 2.75) < 0.01"
+        }
+      ]
+    }
+  ],
+  "sprite": "thermalfoundation/textures/items/tool/diamond/DiamondBow.png"
+}

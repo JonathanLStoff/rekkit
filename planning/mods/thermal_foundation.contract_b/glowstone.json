@@ -1,0 +1,114 @@
+{
+  "id": "glowstone",
+  "name": "Glowstone (fluid)",
+  "type": "fluid",
+  "java": "BlockFluid Glowstone",
+  "block": "thermal_foundation:fluid_glowstone",
+  "bucket": "thermal_foundation:bucket_glowstone",
+  "attributes": [
+    "L1: places as the glowstone fluid block",
+    "L2: speed and jump boost pulses for living entities in the fluid"
+  ],
+  "scenarios": [
+    {
+      "name": "thermal_foundation:fluid_glowstone: places as a fluid block of its own",
+      "level": 1,
+      "covers": [
+        "places as the glowstone fluid block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_foundation:bucket_glowstone",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "thermal_foundation:fluid_glowstone",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "glowstone"
+      ]
+    },
+    {
+      "name": "thermal_foundation:fluid_glowstone: speed and jump boost pulses for living entities in the fluid",
+      "level": 2,
+      "covers": [
+        "speed and jump boost pulses for living entities in the fluid"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:fluid_glowstone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "minecraft:speed"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "glowstone"
+      ]
+    }
+  ],
+  "decisions": [
+    "Effects are written from the behaviour spec parts/fluids.md; numbers not in the spec are not tested."
+  ]
+}

@@ -11,6 +11,7 @@ labels:
 - role:test-smith
 - step:1
 - ticket
+- needs-split
 ---
 
 # mystcraft: Contracts B: Client effects: link panel, link particle, textures, sound loader
@@ -21,3 +22,13 @@ Size: ~60k tokens.
 Covers: link_panel_disarm, link_particle, texture_liquid_fx, texture_portal_fx, sound_loader
 Read first: spec Client
 Files: planning/mods/mystcraft.contract_b/link_panel_disarm.json, planning/mods/mystcraft.contract_b/link_particle.json, planning/mods/mystcraft.contract_b/texture_liquid_fx.json, planning/mods/mystcraft.contract_b/texture_portal_fx.json, planning/mods/mystcraft.contract_b/sound_loader.json
+
+## Comments
+
+### 2026-12-31T20:41:09Z · @test-smith
+
+[test-smith] partial: No files edited. Every scenarios list stays empty. Files with a stated reason (not_observable/no_scenario) were kept as written. Not verified against the spec. contract-check MOD=mystcraft: 0 problems. Open: vial.json, liquid.json, linkbook_entity.json and network_packets.json (contract_b) state no reason for empty scenarios; scenario steps not written because the step vocabulary was not read in this slice.
+
+### 2026-12-31T20:41:09Z · @conductor
+
+Two agents could not finish this ticket (or one finished nothing): split it into smaller tickets (a spec-writer in split mode), then close this one.

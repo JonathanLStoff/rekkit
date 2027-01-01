@@ -2,7 +2,7 @@
 created: 2026-12-31
 updated: 2026-12-31
 type: task
-status: open
+status: done
 priority: normal
 epic: mystcraft-3-code
 labels:
@@ -11,6 +11,8 @@ labels:
 - role:test-smith
 - step:3
 - ticket
+closed: 2026-12-31
+closed_by: conductor
 ---
 
 # mystcraft: Contracts A: north, south, west, noon, rising and setting modifiers (first)
@@ -21,3 +23,9 @@ Size: ~60k tokens.
 Covers: mod_north, mod_south, mod_west, mod_noon, mod_rising, mod_setting
 Read first: spec 2. Systems
 Files: planning/mods/mystcraft.contract/mod_north.json, planning/mods/mystcraft.contract/mod_south.json, planning/mods/mystcraft.contract/mod_west.json, planning/mods/mystcraft.contract/mod_noon.json, planning/mods/mystcraft.contract/mod_rising.json, planning/mods/mystcraft.contract/mod_setting.json
+
+## Resolution
+
+### 2026-12-31T20:44:33Z · @conductor
+
+Every contract file named here exists with scenarios, and make contract-check MOD=mystcraft reports 0 problems. The scenarios are played in the harness step.

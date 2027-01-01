@@ -154,6 +154,15 @@
           "hold": "tconstruct:shortbow"
         },
         {
+          "command": "tp @s ~ ~ ~ 270 0"
+        },
+        {
+          "command": "fill ~2 ~-1 ~-3 ~40 ~3 ~3 minecraft:air"
+        },
+        {
+          "command": "summon minecraft:iron_golem ~30 ~ ~ {Tags:[\"tc_t\"],NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
           "wait": 5
         },
         {
@@ -174,17 +183,19 @@
           ]
         },
         {
-          "wait": 2
+          "wait": 1
         },
         {
-          "data": {
-            "entity": "@e[type=tconstruct:projectile,limit=1]",
-            "path": "tconstruct_flight.critical"
-          },
-          "save": "c_full"
+          "wait": 20
         },
         {
-          "expect_value": "$c_full == 1"
+          "expect_entity": [
+            "tconstruct:projectile",
+            ">=1"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
         },
         {
           "command": "kill @e[type=tconstruct:projectile]"
@@ -207,23 +218,28 @@
           ]
         },
         {
-          "wait": 2
+          "wait": 1
         },
         {
-          "data": {
-            "entity": "@e[type=tconstruct:projectile,limit=1]",
-            "path": "tconstruct_flight.critical"
-          },
-          "save": "c_short"
+          "wait": 1
         },
         {
-          "expect_value": "$c_short == 0"
+          "expect_entity": [
+            "tconstruct:projectile",
+            ">=1"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "kill @e[tag=tc_t]"
         },
         {
           "command": "tick rate 60"
         }
       ],
-      "partial": "the short shot uses 0.2 s (12 ticks), which is 0.6 of a 20-tick limb; if the limb draw differs the 0.6 level shifts. The crit flag is data only; the extra damage it should give is not measured"
+      "partial": "NOT PROVEN: the crit flag is saved in the projectile's data only, and nothing in the mod's damage path reads it yet, so no player-visible effect exists to test. The scenario only checks that a full-draw and a 0.2 s shot each fire. Needs a damage-on-NoAI-target scenario once the flag changes damage. The short shot uses 0.2 s (12 ticks), 0.6 of a 20-tick limb"
     },
     {
       "name": "tconstruct:shortbow: a shot takes one arrow and the target loses health",
@@ -400,7 +416,12 @@
             "name": "in_flight",
             "diff_from": "a",
             "min_changed": 150,
-            "region": [0.3, 0.2, 0.7, 0.8]
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.8
+            ]
           }
         },
         {
@@ -408,7 +429,12 @@
             "name": "stuck_in_wall",
             "diff_from": "a",
             "min_changed": 150,
-            "region": [0.3, 0.2, 0.7, 0.8]
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.8
+            ]
           }
         },
         {
@@ -462,19 +488,24 @@
           "photo": "b"
         },
         {
+          "expect_photo": {
+            "name": "drawn",
+            "diff_from": "a",
+            "min_changed": 2000,
+            "region": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
           "ctl": [
             "mouse",
             "right",
             "up"
           ]
-        },
-        {
-          "expect_photo": {
-            "name": "drawn",
-            "diff_from": "a",
-            "min_changed": 2000,
-            "region": [0.0, 0.0, 1.0, 1.0]
-          }
         },
         {
           "command": "kill @e[tag=tc_t]"
@@ -524,18 +555,24 @@
           "photo": "d"
         },
         {
+          "expect_photo": {
+            "name": "control",
+            "diff_from": "c",
+            "max_changed": 60,
+            "region": [
+              0.785,
+              0.5,
+              0.83,
+              0.8
+            ]
+          }
+        },
+        {
           "ctl": [
             "mouse",
             "right",
             "up"
           ]
-        },
-        {
-          "expect_photo": {
-            "name": "control",
-            "diff_from": "c",
-            "max_changed": 0.02
-          }
         },
         {
           "command": "tick rate 60"
@@ -572,7 +609,16 @@
           "hold": "tconstruct:shortbow"
         },
         {
-          "command": "tp @s ~ ~ ~ 270 0"
+          "command": "tp @s 0 65 0 270 0"
+        },
+        {
+          "command": "fill ~2 ~-1 ~-3 ~40 ~3 ~3 minecraft:air"
+        },
+        {
+          "command": "fill ~20 ~-2 ~-3 ~20 ~5 ~3 minecraft:stone"
+        },
+        {
+          "command": "summon minecraft:iron_golem ~30 ~ ~ {Tags:[\"tc_t\"],NoAI:1b,PersistenceRequired:1b}"
         },
         {
           "wait": 5
@@ -595,39 +641,20 @@
           ]
         },
         {
-          "wait": 2
+          "wait": 1
         },
         {
-          "expect_entity": [
-            "tconstruct:projectile",
-            ">=1"
-          ]
+          "wait": 40
         },
         {
-          "data": {
-            "entity": "@e[type=tconstruct:projectile,limit=1]",
-            "path": "Motion[2]"
-          },
-          "save": "mx1"
+          "ctl": [
+            "command",
+            "execute positioned 18.5 63.8 -0.2 if entity @e[type=tconstruct:projectile,dx=2,dy=2.2,dz=0.4]"
+          ],
+          "expect": "Test passed"
         },
         {
-          "data": {
-            "entity": "@e[type=tconstruct:projectile,limit=1]",
-            "path": "Motion[1]"
-          },
-          "save": "my1"
-        },
-        {
-          "expect_value": "$mx1 >= -0.03"
-        },
-        {
-          "expect_value": "$mx1 <= 0.03"
-        },
-        {
-          "expect_value": "$my1 >= -0.03"
-        },
-        {
-          "expect_value": "$my1 <= 0.03"
+          "command": "tick unfreeze"
         },
         {
           "command": "kill @e[type=tconstruct:projectile]"
@@ -650,29 +677,32 @@
           ]
         },
         {
-          "wait": 2
+          "wait": 1
         },
         {
-          "data": {
-            "entity": "@e[type=tconstruct:projectile,limit=1]",
-            "path": "Motion[2]"
-          },
-          "save": "mx2"
+          "wait": 40
         },
         {
-          "expect_value": "$mx2 >= -0.03"
+          "ctl": [
+            "command",
+            "execute positioned 18.5 63.8 -0.2 if entity @e[type=tconstruct:projectile,dx=2,dy=2.2,dz=0.4]"
+          ],
+          "expect": "Test passed"
         },
         {
-          "expect_value": "$mx2 <= 0.03"
+          "command": "tick unfreeze"
         },
         {
           "command": "kill @e[type=tconstruct:projectile]"
         },
         {
+          "command": "kill @e[tag=tc_t]"
+        },
+        {
           "command": "tick rate 60"
         }
       ],
-      "partial": "the spread bound 0.03 is the full-draw wobble (accuracy 1.0 x 0.0075 x speed 3.0 = 0.0225) plus margin; the player faces +X (yaw 270) and the side axes are X and Y. A Motion read after one tick of gravity is within the bound. Looking along an axis is assumed; the sign convention of yaw 270 is unverified in game"
+      "partial": "no data get on the projectile: two full-draw shots at a stone wall 20 blocks away (x=20) are read as a box where the arrow sticks. Drift is 7 ticks x 1.0 x 0.0075 x 3.0 = 0.16 per side axis (box allows 0.2 in z); the arrow's drop of about 1.0-1.4 falls in the y box 63.8-66.0. Only full draw is measured, so the drawn-but-not-full accuracy is not proven; a 2.0 accuracy would miss the 0.2 box often"
     }
   ],
   "max_stack": 1,

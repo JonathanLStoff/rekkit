@@ -1,0 +1,234 @@
+{
+  "id": "invar_chestplate",
+  "name": "Invar Chestplate",
+  "java": "Equipment Invar (armor.plate)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/armor/invar/InvarChestplate.png",
+  "durability": 336,
+  "armor": 7,
+  "armor_slot": "chest",
+  "toughness": 0,
+  "enchantability": 16,
+  "repair": "thermal_foundation:invar_ingot",
+  "slot": "chest",
+  "scenarios": [
+    {
+      "for": [
+        "invar_chestplate"
+      ],
+      "name": "invar_chestplate has 336 durability (2)",
+      "level": 2,
+      "covers": [
+        "lasts 336 uses"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:invar_chestplate",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 336\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_chestplate"
+      ],
+      "name": "invar_chestplate has enchantability 16 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 16"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:invar_chestplate",
+          "count": 1
+        },
+        {
+          "equip": "thermal_foundation:invar_chestplate",
+          "slot": "chest"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.chest thermal_foundation:invar_chestplate[minecraft:enchantable={value:16}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_chestplate"
+      ],
+      "name": "invar_chestplate crafted from its recipe (2)",
+      "level": 2,
+      "covers": [
+        "crafted from its recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_foundation:invar_ingot\",count:1},{Slot:2b,id:\"thermal_foundation:invar_ingot\",count:1},{Slot:3b,id:\"thermal_foundation:invar_ingot\",count:1},{Slot:4b,id:\"thermal_foundation:invar_ingot\",count:1},{Slot:5b,id:\"thermal_foundation:invar_ingot\",count:1},{Slot:6b,id:\"thermal_foundation:invar_ingot\",count:1},{Slot:7b,id:\"thermal_foundation:invar_ingot\",count:1},{Slot:8b,id:\"thermal_foundation:invar_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:invar_chestplate",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_chestplate"
+      ],
+      "name": "invar_chestplate gives 7 armour when worn (2)",
+      "level": 2,
+      "covers": [
+        "worn armour 7"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:invar_chestplate",
+          "count": 1
+        },
+        {
+          "equip": "thermal_foundation:invar_chestplate",
+          "slot": "chest"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 7"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_chestplate"
+      ],
+      "name": "tf-cover: invar_chestplate level 1 attributes",
+      "level": 1,
+      "covers": [
+        "durability 336",
+        "enchantability 16",
+        "repaired with ore dictionary ingotInvar",
+        "toughness 0",
+        "stack size 1"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:armor_toughness",
+          "target": "@s",
+          "save": "bare_tough"
+        },
+        {
+          "give": "thermal_foundation:invar_chestplate",
+          "count": 1
+        },
+        {
+          "equip": "thermal_foundation:invar_chestplate",
+          "slot": "chest"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.chest thermal_foundation:invar_chestplate[minecraft:max_damage=336,minecraft:enchantable={value:16},minecraft:repairable={items:\"thermal_foundation:invar_ingot\"},minecraft:max_stack_size=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:armor_toughness",
+          "target": "@s",
+          "save": "worn_tough"
+        },
+        {
+          "expect_value": "abs($worn_tough - $bare_tough - 0.0) < 0.01"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_chestplate"
+      ],
+      "name": "tf-cover: invar_chestplate level 2 attributes",
+      "level": 2,
+      "covers": [
+        "defence 7"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "bare_defence"
+        },
+        {
+          "give": "thermal_foundation:invar_chestplate",
+          "count": 1
+        },
+        {
+          "equip": "thermal_foundation:invar_chestplate",
+          "slot": "chest"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "worn_defence"
+        },
+        {
+          "expect_value": "abs($worn_defence - $bare_defence - 7) < 0.01"
+        }
+      ]
+    }
+  ]
+}

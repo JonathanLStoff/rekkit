@@ -13,7 +13,6 @@ fn drawn(b: &mut AgeBuilder) -> Body {
     let (wavelength, angle) = wavelength_angle(b);
     let phase = match b.take_value(Key::Phase) {
         Some(phase) => phase,
-        None if wavelength == 0.0 => b.unit() / 2.0 + 0.25,
         None => b.unit(),
     };
     Body::Drawn(Celestial {

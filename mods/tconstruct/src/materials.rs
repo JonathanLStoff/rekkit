@@ -604,6 +604,8 @@ pub const ARROW_SHAFTS: &[ArrowShaft] = &[
 pub const ITEMS: &[(&str, &str, u32)] = &[
     ("minecraft:iron_ingot", "iron", 2),
     ("minecraft:iron_nugget", "iron", 1),
+    ("minecraft:stone", "stone", 2),
+    ("minecraft:cobblestone", "stone", 2),
     ("minecraft:flint", "flint", 2),
     ("minecraft:slime_ball", "slime", 2),
     ("minecraft:paper", "paper", 2),

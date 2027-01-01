@@ -1,4 +1,4 @@
-use super::bow::{SPREAD, limb_of, unit, usable};
+use super::bow::{SPREAD, attack_of, limb_of, unit, usable, wears};
 use super::{ammo, projectile};
 use crate::tool_data;
 use ex::materials::BowLimb;
@@ -99,7 +99,8 @@ fn shoot(
     for axis in &mut vel {
         *axis += (unit(game) * 2.0 - 1.0) * wobble;
     }
-    let damage = ranged::damage(progress, kind.base_attack as f32, tool.attack(), true, 1.0);
+    let base = kind.base_attack as f32;
+    let damage = ranged::damage(progress, base, attack_of(tool, base), true, 1.0);
     let flight = projectile::Flight {
         critical: progress >= 1.0,
         ..projectile::arrow_flight(bolt, Some(player), damage)
@@ -159,7 +160,7 @@ impl ItemPart for Crossbow {
                 return;
             }
             set_loaded(&mut held_stack, None);
-            if !game.is_creative() && costs_wear(&mut game, &tool) {
+            if !game.is_creative() && wears(&tool) && costs_wear(&mut game, &tool) {
                 tool.damage += 1;
                 if tool.damage >= tool.durability() {
                     tool.broken = true;

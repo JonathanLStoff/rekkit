@@ -43,7 +43,16 @@
           "hold": "tconstruct:longbow"
         },
         {
-          "command": "tp @s ~ ~ ~ 270 0"
+          "command": "tp @s 0 65 0 270 0"
+        },
+        {
+          "command": "fill 2 64 -3 40 68 3 minecraft:air"
+        },
+        {
+          "command": "fill 20 63 -3 20 70 3 minecraft:stone"
+        },
+        {
+          "command": "summon minecraft:iron_golem ~30 ~ ~ {Tags:[\"tc_t\"],NoAI:1b,PersistenceRequired:1b}"
         },
         {
           "wait": 5
@@ -66,29 +75,32 @@
           ]
         },
         {
-          "wait": 2
+          "wait": 1
         },
         {
-          "data": {
-            "entity": "@e[type=tconstruct:projectile,limit=1]",
-            "path": "Motion[2]"
-          },
-          "save": "mx"
+          "wait": 40
         },
         {
-          "expect_value": "$mx >= -0.1"
+          "ctl": [
+            "command",
+            "execute positioned 18.5 63.5 -0.6 if entity @e[type=tconstruct:projectile,dx=2,dy=3,dz=1.2]"
+          ],
+          "expect": "Test passed"
         },
         {
-          "expect_value": "$mx <= 0.1"
+          "command": "tick unfreeze"
         },
         {
           "command": "kill @e[type=tconstruct:projectile]"
         },
         {
+          "command": "kill @e[tag=tc_t]"
+        },
+        {
           "command": "tick rate 60"
         }
       ],
-      "partial": "only the full-draw side spread is read: the bound 0.1 is 3.33 x 0.0075 x speed with the default top speed 3.0 (about 0.075), so it is certain only while the limb's max speed is 4 or less. The 7.5 start value and the early-release spread are not measured; they need the limb table in ranged.rs, which is not owned here"
+      "partial": "no data get on the projectile: a full-draw shot at a stone wall 20 blocks away (x=20) is read as a box where the arrow sticks. Flight is about 7 ticks at speed 3.0, so the sideways drift is 7 x 3.33 x 0.0075 x 3.0 = 0.52 at full draw, and the box allows 0.6 (dz 1.2). The 7.5 start value is not measured (a tap shot would also change speed); the 0.6 box misses a 7.5 shot about half the time"
     },
     {
       "name": "tconstruct:longbow: a shot takes one arrow and the target loses health",
@@ -236,19 +248,24 @@
           "photo": "b"
         },
         {
+          "expect_photo": {
+            "name": "drawn",
+            "diff_from": "a",
+            "min_changed": 2000,
+            "region": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
           "ctl": [
             "mouse",
             "right",
             "up"
           ]
-        },
-        {
-          "expect_photo": {
-            "name": "drawn",
-            "diff_from": "a",
-            "min_changed": 2000,
-            "region": [0.0, 0.0, 1.0, 1.0]
-          }
         },
         {
           "command": "kill @e[tag=tc_t]"
@@ -298,18 +315,24 @@
           "photo": "d"
         },
         {
+          "expect_photo": {
+            "name": "control",
+            "diff_from": "c",
+            "max_changed": 60,
+            "region": [
+              0.785,
+              0.5,
+              0.83,
+              0.8
+            ]
+          }
+        },
+        {
           "ctl": [
             "mouse",
             "right",
             "up"
           ]
-        },
-        {
-          "expect_photo": {
-            "name": "control",
-            "diff_from": "c",
-            "max_changed": 0.02
-          }
         },
         {
           "command": "tick rate 60"

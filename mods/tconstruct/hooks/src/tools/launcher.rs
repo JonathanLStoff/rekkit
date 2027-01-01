@@ -1,8 +1,8 @@
 use mod_api::*;
-use rekkit_hooks::bridge::{custom_data, set_custom_data};
+use rekkit_hooks::bridge::{custom_data, remove_custom_data, set_custom_data};
 use rekkit_hooks::{Game, Stack};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 const ITEM: &str = "tconstruct:potion_launcher";
 const SPLASH: &str = "minecraft:splash_potion";
@@ -46,10 +46,8 @@ fn loaded_potion(stack: &ItemStack) -> Option<Stack> {
 }
 
 fn clear_loaded(stack: &mut ItemStack) {
-    let mut entries = custom_data(stack);
-    entries.remove(LOADED_ITEM);
-    entries.remove(LOADED_EXTRA);
-    set_custom_data(stack, &entries, None);
+    remove_custom_data(stack, LOADED_ITEM);
+    remove_custom_data(stack, LOADED_EXTRA);
 }
 
 fn fire(game: &mut Game<'_>, stack: &ItemStack) {

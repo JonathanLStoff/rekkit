@@ -1,0 +1,137 @@
+{
+  "id": "silver_dust",
+  "name": "Silver Dust",
+  "java": "ItemBase meta 34 (ore dict dustSilver)",
+  "max_stack": 64,
+  "sprite": "thermalfoundation/textures/items/material/DustSilver.png",
+  "rarity": "common",
+  "tags": [
+    "c:dusts/silver"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "silver_dust"
+      ],
+      "name": "silver_dust smelts into silver_ingot in a furnace (3)",
+      "level": 3,
+      "covers": [
+        "smelted into an ingot (0 xp)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:furnace{Items:[{Slot:0b,id:\"thermal_foundation:silver_dust\",count:1},{Slot:1b,id:\"minecraft:coal\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 240
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:silver_ingot",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "silver_dust"
+      ],
+      "name": "tf-material: silver_dust common rarity",
+      "level": 1,
+      "covers": [
+        "common rarity"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:silver_dust",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:silver_dust"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:silver_dust[minecraft:rarity=common]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:silver_dust[minecraft:rarity=epic]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "silver_dust"
+      ],
+      "name": "tf-material: silver_dust ore dictionary dustSilver",
+      "level": 1,
+      "covers": [
+        "ore dictionary dustSilver"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:silver_dust",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:silver_dust"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand #c:dusts/silver"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand #c:dusts/silver"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    }
+  ]
+}

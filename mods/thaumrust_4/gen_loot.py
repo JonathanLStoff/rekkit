@@ -25,7 +25,7 @@ def entries(tier):
 def pool(tier, rolls, condition=None):
     data = {"rolls": {"min": rolls[0], "max": rolls[1]}, "entries": entries(tier)}
     if condition:
-        data["conditions"] = [condition]
+        data["condition"] = condition
     return data
 
 
@@ -35,7 +35,7 @@ def table(name, pools):
 
 
 def rarity_is(rarity):
-    return {"condition": "minecraft:block_state_property", "block": f"{MOD}:abandoned_crate",
+    return {"type": "minecraft:block_state_property", "block": f"{MOD}:abandoned_crate",
             "properties": {"rarity": str(rarity)}}
 
 

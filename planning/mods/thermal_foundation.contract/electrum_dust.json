@@ -1,0 +1,191 @@
+{
+  "id": "electrum_dust",
+  "name": "Electrum Dust",
+  "java": "ItemBase meta 39 (ore dict dustElectrum)",
+  "max_stack": 64,
+  "sprite": "thermalfoundation/textures/items/material/DustElectrum.png",
+  "rarity": "common",
+  "tags": [
+    "c:dusts/electrum"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "electrum_dust"
+      ],
+      "name": "electrum_dust smelts into electrum_ingot in a furnace (3)",
+      "level": 3,
+      "covers": [
+        "smelted into an ingot (0 xp)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:furnace{Items:[{Slot:0b,id:\"thermal_foundation:electrum_dust\",count:1},{Slot:1b,id:\"minecraft:coal\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 240
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:electrum_ingot",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "electrum_dust"
+      ],
+      "name": "electrum_dust mixes from its ingredients (x2)",
+      "level": 2,
+      "covers": [
+        "shapeless mix, 2 dust (alloy)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_foundation:gold_dust\",count:1},{Slot:1b,id:\"thermal_foundation:silver_dust\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:electrum_dust",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "electrum_dust"
+      ],
+      "name": "tf-material: electrum_dust common rarity",
+      "level": 1,
+      "covers": [
+        "common rarity"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:electrum_dust",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:electrum_dust"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:electrum_dust[minecraft:rarity=common]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:electrum_dust[minecraft:rarity=epic]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electrum_dust"
+      ],
+      "name": "tf-material: electrum_dust ore dictionary dustElectrum",
+      "level": 1,
+      "covers": [
+        "ore dictionary dustElectrum"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:electrum_dust",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:electrum_dust"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand #c:dusts/electrum"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand #c:dusts/electrum"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    }
+  ]
+}

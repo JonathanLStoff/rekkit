@@ -175,8 +175,19 @@ pub(crate) fn broken(host: &mut dyn ServerHost, pos: [i32; 3]) {
     let Some(mut game) = Game::new(host) else {
         return;
     };
-    if game.native_block(pos) == MINE {
-        spill(&mut game, pos);
+    if game.native_block(pos) != MINE {
+        return;
+    }
+    spill(&mut game, pos);
+    let item = match game.native_block_property(pos, "trigger").as_deref() {
+        Some("mobs") => "tconstruct:landmine_mobs",
+        Some("players") => "tconstruct:landmine_players",
+        Some("redstone") => "tconstruct:landmine_redstone",
+        _ => "tconstruct:landmine",
+    };
+    if let Some(key) = game.key(item) {
+        let drop = game.stack(&ItemStack::of(key));
+        game.pop_resource(pos, drop);
     }
 }
 

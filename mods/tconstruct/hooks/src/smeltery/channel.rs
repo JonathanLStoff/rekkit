@@ -140,7 +140,7 @@ impl BlockPart for ChannelUse {
         let held = event.click.stack?;
         let mut game = Game::new(host)?;
         if game.stack(held).item == CHANNEL {
-            return Some(InteractionResult::Pass);
+            return None;
         }
         cycle(&mut game, event.click.pos);
         Some(InteractionResult::Success)
@@ -151,6 +151,11 @@ impl BlockPart for ChannelUse {
         host: &mut dyn ServerHost,
         event: &mut UseWithoutItemEvent<'_>,
     ) -> Option<InteractionResult> {
+        log::info!(
+            "{CHANNEL}: use_without_item at {:?} held={}",
+            event.click.pos,
+            event.click.stack.is_some()
+        );
         if event.click.stack.is_some_and(|held| held.count() > 0) {
             return None;
         }
