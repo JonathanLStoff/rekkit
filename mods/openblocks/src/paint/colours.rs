@@ -31,19 +31,11 @@ impl Colour {
         Self(number & 15)
     }
 
-    pub fn of_block(number: u8) -> Self {
-        Self(!number & 15)
-    }
-
     pub fn nearest(rgb: u32) -> Option<Self> {
         let far = |colour: &Self| distance(colour.rgb(), rgb);
         Self::all()
             .min_by_key(far)
             .filter(|found| far(found) < 3 * TOLERANCE * TOLERANCE)
-    }
-
-    pub fn dye_number(self) -> u8 {
-        self.0
     }
 
     pub fn block_number(self) -> u8 {
@@ -88,8 +80,7 @@ mod tests {
         assert_eq!(ends[3].rgb(), 0xF0_F0F0);
         assert_eq!(Colour::of_dye(16), ends[0]);
         for colour in Colour::all() {
-            assert_eq!(Colour::of_dye(colour.dye_number()), colour);
-            assert_eq!(Colour::of_block(colour.block_number()), colour);
+            assert_eq!(Colour::of_dye(15 - colour.block_number()), colour);
         }
         assert_eq!(Colour::of_dye(7).dyes(), "c:dyes/light_gray");
     }

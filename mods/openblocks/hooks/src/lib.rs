@@ -283,9 +283,10 @@ impl mod_api::Hooks for OpenBlocks {
 
     fn player_container_open(
         &self,
-        _: &mut dyn ServerHost,
+        host: &mut dyn ServerHost,
         event: &mut PlayerContainerOpenEvent<'_>,
     ) {
+        rekkit_hooks::clicks::menu_opened(host, event);
         enchant::pranks::items::menu_opened(event.player);
     }
 
@@ -606,7 +607,7 @@ impl mod_api::Hooks for OpenBlocks {
 
     fn right_click_item(&self, host: HostSide, event: &mut RightClickItemEvent<'_>) -> Flow {
         decor::flag::right_click_item(&host, event);
-        Flow::Continue
+        rekkit_hooks::clicks::block_goes_first(host, event)
     }
 
     fn modify_default_components(

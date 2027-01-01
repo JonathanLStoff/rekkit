@@ -379,7 +379,7 @@ mod tests {
     fn the_palette_has_two_columns() {
         let last = swatches().last().map(|(_, at)| at);
         assert_eq!(last, Some([117.0, 60.0, 5.0, 5.0]));
-        assert_eq!(swatch([121.9, 64.9]).map(Colour::dye_number), Some(15));
+        assert_eq!(swatch([121.9, 64.9]), Some(Colour::of_dye(15)));
         assert!(swatch([122.0, 30.0]).is_none());
     }
 

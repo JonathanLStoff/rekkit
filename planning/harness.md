@@ -181,6 +181,7 @@ Measure against the same thing without the item, so the test holds whatever the 
 - **Structures.** A block that is part of one is built by a scenario or a `"multiblocks"` entry, or says `"not_multiblock": "why"`.
 - **Clicks.** A mod with a `use_item` calls `rekkit_hooks::clicks` so a block's screen opens before the held item acts; `on_item_use_first` needs its reason in `scripts/qa/use_first.json`.
 - **Lit explosives.** A mod that summons `minecraft:tnt` as its own block draws it with `rekkit_hooks::lit`.
+- **Ground beside a block.** A block whose model is not a full cube has `"occludes": false`. One that must hide the faces beside it says why: `"hides_ground": "why"`.
 
 Art: draw a mod's textures with a script in `mods/<id>/art/` (`mods/forustry/art/render.py`, `mods/compact_solrust/art/gen_textures.py` and `mods/inrustrialcraft_2/art/gen_textures.py` are the examples to follow). The local model (`scripts/qa/rd_flow_retexture.py`) never paints over those, over screens, or over entity and armour skins. What it does draw, it draws from `mods/<id>/art/subjects.json`: `{"style": "factory", "drawn": ["block/"], "items": {"wrench": "what it looks like, in one or two plain sentences"}}`. A texture nothing describes is not painted, and it never paints a block: blocks are drawn 16x16 by the mod's script, plain material with one clear feature a machine. `make contract-check` (`[art]`), `make play-completed LIST=1` and `make greenlight` all refuse a 64x64 block or undescribed item that no script draws.
 
