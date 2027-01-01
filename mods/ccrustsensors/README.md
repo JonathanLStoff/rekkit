@@ -55,7 +55,7 @@ In the `[general]` table of the mod's config file:
 - `max_channels` (10): how many channels the controllers may give out, up to 10.
 - `max_sensor_range` (10): how far a sensor looks at most, in blocks, from 1 to 10.
 
-## Differences from the original
+## Good to know
 
 - A sensor or controller removed without being broken by a player (`/fill`, an explosion) frees its channel at the next
   tick.

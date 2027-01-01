@@ -1,6 +1,6 @@
 """Shared look for this mod's own textures: metal ramps, the machine plate, pixel grids and the asset-map ledger.
 
-Every art/gen/*.py draws its textures from code (never from the original's pixels) and ends with finish(__file__).
+Every art/gen/*.py draws its textures from code and ends with finish(__file__).
 """
 import json
 import os

@@ -1,5 +1,7 @@
 # Extra RustPipes (`extra_rustpipes`)
 
+Based on [Additional Pipes](https://github.com/tcooc/AdditionalPipesBC) by Zeldo, DaStormBringer and tcooc.
+
 Eight more pipes for BuildRust and a chunk loader, for Minecraft 26.4.1 on Horizon. It needs `buildrust`. The
 behaviour outline is `planning/mods/extra_rustpipes.md`.
 
@@ -40,7 +42,7 @@ frequency.
 
 None. The original's config file is not read; the mod plays by its defaults.
 
-## Differences from the original
+## Good to know
 
 - MJ sent to a receiver with several pipes beside it is split between them. The original gave each pipe the whole share.
 - The nine filter slots of the Advanced Wooden Transport Pipe hold pictures of items, so no item is used up or lost.

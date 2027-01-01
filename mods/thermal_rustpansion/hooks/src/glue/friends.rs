@@ -57,7 +57,7 @@ pub fn register_commands(commands: &mut Vec<Command>) {
     commands.push(Command::new("cofh friend list"));
 }
 
-/// Runs `/cofh friend`; false for another command. The answers are the original's (`info.cofh.command.friend`).
+/// Runs `/cofh friend`; false for another command. The answers are `info.cofh.command.friend`.
 pub fn run_command(host: &mut dyn ServerHost, command: &CommandInvocation) -> bool {
     let words: Vec<&str> = command.literals.iter().map(String::as_str).collect();
     let ["cofh", "friend", action] = words[..] else {

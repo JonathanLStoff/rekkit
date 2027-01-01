@@ -1,6 +1,6 @@
 # Not Enough Items (`not_enough_items`) for Horizon
 
-A port of ChickenBones' Not Enough Items to Rust, on Minecraft 26.4.1 and the Horizon engine. It adds no blocks or items of its own: everything is drawn over the container screen that is open.
+Based on [Not Enough Items](https://github.com/Chicken-Bones/NotEnoughItems) by ChickenBones. It adds no blocks or items of its own: everything is drawn over the container screen that is open.
 
 ## What it does
 
@@ -12,7 +12,7 @@ A port of ChickenBones' Not Enough Items to Rust, on Minecraft 26.4.1 and the Ho
 - **Overlays:** F7 marks where monsters can spawn, F9 shows chunk borders.
 - **Options:** the button at the bottom left; saved in `not_enough_items.json`.
 
-## Differences from the original
+## Good to know
 
 - The item groups are the game's creative tabs.
 - The options window has two settings: NEI on or off, and the mode.

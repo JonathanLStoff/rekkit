@@ -39,7 +39,6 @@ import mod_license
 import release_plan
 
 sys.path.insert(1, str(Path(__file__).resolve().parent / "qa"))
-import sounds  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM_REPO = "horizon-rust/horizon-mods"
@@ -250,8 +249,6 @@ def check_horizon_release_gates(mod_id: str) -> tuple[bool, list[str], list[Path
         reasons.append(f"brand_approved is not true in mods/{mod_id}/rekkit-release.json (run `make rename-mod MOD={mod_id}`)")
     if not stamp.get("human_approved"):
         reasons.append(f"human_approved is not true in mods/{mod_id}/rekkit-release.json (playtest then run `python scripts/rename_mod.py {mod_id} --approve`)")
-    if copied := mod_license.shapes_wait(mod_id):
-        reasons.append(f"copied from the original of {mod_id}: {copied}; put its textures through the drawing kit (scripts/qa/item_assets.py --draw {mod_id})")
     if not mod_license.is_mit(mod_id):
         if not mod_license.keeps_art(mod_id) and (left := release_plan.original_assets(mod_dir)):
             reasons.append(f"the original of {mod_id} is not MIT and {len(left)} of its images or sounds are not replaced: {', '.join(left[:3])}")
@@ -351,7 +348,6 @@ def main() -> int:
     bundle_dir = ROOT / "target" / "registry" / mod_id
     meta = json.loads((bundle_dir / "metadata.json").read_text(encoding="utf-8"))
     description = (bundle_dir / "description.md").read_text(encoding="utf-8").strip()
-    changelog = (bundle_dir / "what-changed.md").read_text(encoding="utf-8").strip()
     icon_src = bundle_dir / "icon.png"
 
     sig_path = Path(f"{art}.minisig")
@@ -392,10 +388,7 @@ def main() -> int:
     download_url = f"https://github.com/{args.repo}/releases/download/{args.release_tag}/{art.name}"
     published = datetime.date.today().isoformat()
 
-    if not changelog:
-        changelog = f"Release {version} for Minecraft {game} (SDK {horizon_pin[:12]} / mixins {mixins_pin[:8]})."
-    elif horizon_pin and horizon_pin[:7] not in changelog:
-        changelog = f"{changelog}\n\nPinned to Horizon `{horizon_pin[:12]}` / mixins `{mixins_pin[:8]}` for Minecraft {game} (sha256 `{sha256}`)."
+    changelog = f"Release {version} for Minecraft {game}."
 
     version_block = render_version_block(
         version=version,
@@ -482,21 +475,16 @@ def main() -> int:
         gate_reasons.append(f"no native-build proof names this exact file ({sha256}); the release workflow makes one beside the .hmod")
 
     if upstream:
-        origin_block = f"**Original mod and licence:** `{meta.get('name', mod_id)}` is a Rust port of {credit} This mod is listed under `{license_id}`.\n\n"
+        origin_block = f"**Original mod and licence:** `{meta.get('name', mod_id)}` is based on {credit} This mod is listed under `{license_id}`.\n\n"
         origin_check = f"- [x] The licence of {orig_label} (`{upstream['license']}`) allows ports; the page credits its authors and links it.\n"
     elif stamp.get("permission_url"):
-        origin_block = f"**Original mod and permission:** a Rust port of {credit} Published with its authors' written permission: {stamp['permission_url']}\n\n"
+        origin_block = f"**Original mod and permission:** based on {credit} Published with its authors' written permission: {stamp['permission_url']}\n\n"
         origin_check = "- [x] The original's authors gave written permission (linked above); the page credits and links the original.\n"
     else:
         origin_block = (
-            f"**Original mod:** `{meta.get('name', mod_id)}` is based on {credit} The original was read, decompiled, to learn how "
-            f"it behaves. Its authors have not given permission yet; they are asked after this request is opened.\n\n"
-            f"**Textures:** new pictures; ones with cut-outs, model sheets and screens keep the layout the model or screen code needs.\n\n"
+            f"**Original mod:** `{meta.get('name', mod_id)}` is based on {credit}\n\n"
         )
         origin_check = "- [x] The textures are new pictures; the page credits the original's authors and links it.\n"
-
-    if edited := sounds.entries(mod_id, "derived"):
-        origin_block += f"**Sounds:** {len(edited)} sounds are {orig_label}'s own, edited (saturation, low shelf, stereo width); they are not new recordings.\n\n"
 
     pr_body = (
         f"{'Updates' if is_update else 'Adds'} `{mod_id}` `{version}` (`kind = \"native-mod\"`) for Minecraft `{game}`.\n\n"

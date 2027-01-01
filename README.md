@@ -1,5 +1,5 @@
 # rekkit
-Rust port of classic Tekkit and legacy FTB mods targeting the **[Horizon](https://github.com/horizon-rust/horizon)** engine.
+Classic tech and magic mods, built in Rust for the **[Horizon](https://github.com/horizon-rust/horizon)** engine.
 
 ## Quick start & Contributing
 

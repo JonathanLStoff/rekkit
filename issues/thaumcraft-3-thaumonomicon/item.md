@@ -57,7 +57,7 @@ HOW IT WORKS
 - page() -> Option<&'static Entry> names the research whose pages are open. While it is Some, this module draws nothing and leaves the mouse alone, and Escape or E goes back to the map, from here. The pages tickets draw when page() is Some; until they do, a click on a finished research shows an empty screen.
 - icon_item(host, entry) -> Option<ItemStack> gives an entry's icon item, falling back to c:nuggets/<metal>, then c:ingots/<metal>, when the named mod's item is not there (thaumcraft-3-tin-5). The entries come from glue::research::list, which already asks metal_found.
 
-DECISIONS AND QUIRKS KEPT FROM THE JAVA
+DECISIONS AND QUIRKS
 - The drag area starts 8 pixels left of the view (GuiResearchWindow:100). A locked research's box is as wide as its hidden popup text (:375). A finished research without its parents has a bright frame, a dark icon and 'Missing research'. The map closes to a whole cell, but comes back from the pages at the exact place.
 - Different from the Java: a click is tested against the map as it is at the click, not against the last drawn frame. The map area is cut with a clip instead of the depth trick.
 - Assumed, not seen: that the engine draws no background of its own behind a mod screen, so the module draws the old dimming gradient itself.

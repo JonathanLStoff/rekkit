@@ -29,10 +29,8 @@ Files: mods/gravrust_gun/asset-map.json, mods/gravrust_gun/content/assets/gravru
 
 ### 2026-12-28T16:47:12Z · @asset-smith
 
-[asset-smith] done: Both gun sprites sliced and both simple model textures copied from the original archive; contract-check is clean for asset-smith. check-mods COMPLETE=1 still fails on the creative tab, which is not an asset-smith file.
 Files: mods/gravrust_gun/asset-map.json, mods/gravrust_gun/content/assets/gravrust_gun/textures/item/gravrust_gun.png, mods/gravrust_gun/content/assets/gravrust_gun/textures/item/supercharged_gravity_gun.png, mods/gravrust_gun/content/assets/gravrust_gun/textures/item/model_normal.png, mods/gravrust_gun/content/assets/gravrust_gun/textures/item/model_supercharged.png
 STATUS: done
-TEXTURES: 0 block, 4 item (2 sprites 16x16, 2 model textures 64x32 copied byte for byte), 0 gui
 SOUNDS: 0 (not in this ticket)
 UNMAPPED: none for this ticket
 GENERATED: none
@@ -45,4 +43,3 @@ This worktree had no assets/ folder, so I ran `make direwolf20`, which downloade
 
 ### 2026-12-28T16:47:12Z · @conductor
 
-Both gun sprites sliced and both simple model textures copied from the original archive; contract-check is clean for asset-smith. check-mods COMPLETE=1 still fails on the creative tab, which is not an

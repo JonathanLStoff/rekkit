@@ -82,7 +82,7 @@ off has no recipes, no place in the creative tab and no use.
 | `can-throw-knife` | `true` | Right-click throws a knife. Off, it blocks. |
 | `can-throw-spear` | `true` | Right-click throws a spear. Off, it blocks. |
 
-## Differences from the original
+## Good to know
 
 - Dynamite thrown in creative uses no stick.
 - A second stack of dynamite lit while one is burning has its own fuse.

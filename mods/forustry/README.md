@@ -1,6 +1,6 @@
 # Forustry (`forustry`)
 
-Rekkit port of Forestry (Tekkit Classic 1.2.5) for the Horizon engine.
+Based on [Forestry](https://github.com/ForestryMC/ForestryMC) by SirSengir.
 
 - `src/`: pure Rust rules, one folder per part.
 - `hooks/`: Horizon 26.4.1 `mod_api::Hooks` glue (namespace `forustry:`).
