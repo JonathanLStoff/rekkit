@@ -381,15 +381,11 @@ def render_contributors_md(
         "",
     ]
     lines.extend(bullet(c) for c in (mod_contribs or repo_contribs))
-    upstream = mod_license.upstream_info(mod_id)
-    if upstream or upstream_credits:
-        lines.extend(["", "## Upstream / Original Mod Attribution", ""])
-        if upstream:
-            lines.append(
-                f"- **[{upstream['orig_name']}]({upstream['url']})** by {upstream['authors']} "
-                f"([{upstream['license']}]({upstream['license_url']}))"
-            )
-        lines.extend(f"- {u}" for u in upstream_credits if not (upstream and upstream["orig_name"].lower() in u.lower()))
+    original = mod_license.credit_line(mod_id)
+    others = [u for u in upstream_credits if u.rpartition("(")[2].rstrip(")").replace(" ", "").lower() not in original.replace(" ", "").lower()]
+    if original or others:
+        lines.extend(["", "## Original Mod", ""])
+        lines.extend(f"- {u}" for u in [original, *others] if u)
     lines.append("")
     return "\n".join(lines)
 
@@ -421,7 +417,6 @@ def render_standalone_readme(
 ) -> str:
     name = str(meta.get("name") or mod_id)
     summary = str(meta.get("summary") or "").strip()
-    upstream = mod_license.upstream_info(mod_id)
     lic = mod_license.port_license(mod_id, str(meta.get("license") or "MIT"))
     desc = sanitize_mod_description(str(meta.get("description") or "").strip(), name, summary, lic, mod_id=mod_id)
     body = desc if desc else f"# {name}\n\n{summary}"
@@ -433,13 +428,8 @@ def render_standalone_readme(
         imgs = "\n".join(f"![{Path(s).stem}]({s})" for s in shots[:4])
         shot_block = f"\n## Screenshots\n\n{imgs}\n"
 
-    upstream_block = ""
-    if upstream:
-        upstream_block = (
-            "\n## Upstream Credit\n\n"
-            f"Based on **[{upstream['orig_name']}]({upstream['url']})** by {upstream['authors']}, "
-            f"used under [{upstream['license']}]({upstream['license_url']}).\n"
-        )
+    original = mod_license.credit_line(mod_id)
+    upstream_block = f"\n## Original Mod\n\nBased on {original}\n" if original and "## Original mod" not in body else ""
 
     contribs_list = mod_contribs or repo_contribs or []
     contrib_block = ""
@@ -551,6 +541,9 @@ def graduate_one(
     lic = mod_license.port_license(mod_id, str(meta.get("license") or "MIT"))
     if lic != "MIT" and not any((mod_dir / n).is_file() for n in ("LICENSE.txt", "LICENSE")):
         print(f"ERROR: {mod_id} is {lic} but mods/{mod_id} has no LICENSE.txt with that licence's text.", file=sys.stderr)
+        return False
+    if not mod_license.credit_line(mod_id):
+        print(f"ERROR: nobody is credited for the original of {mod_id}: add it to planning/mod-credits.json.", file=sys.stderr)
         return False
     version = str(meta.get("version") or "0.1.0")
 

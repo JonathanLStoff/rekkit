@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MOD_NAMES_PATH = ROOT / "planning" / "mod-names.json"
+CREDITS_PATH = ROOT / "planning" / "mod-credits.json"
 
 OPEN_SOURCE_UPSTREAMS: dict[str, dict[str, str]] = {
     "buildrust": {
@@ -296,6 +297,24 @@ def canonical_mod_id(mod_id: str) -> str:
     return mid
 
 
+def credit(mod_id: str) -> dict | None:
+    """Who made the original: planning/mod-credits.json, one entry for each folder under mods/."""
+    credits = json.loads(CREDITS_PATH.read_text(encoding="utf-8"))
+    mid = mod_id.strip().lower()
+    return credits.get(mid) or credits.get(canonical_mod_id(mid))
+
+
+def credit_line(mod_id: str) -> str:
+    """`[Original](link) by its authors, under [licence](link). Note`, in Markdown; empty without a credit entry."""
+    who, info = credit(mod_id), upstream_info(mod_id)
+    if not who:
+        return f"[{info['orig_name']}]({info['url']}) by {info['authors']}, under [{info['license']}]({info['license_url']})." if info else ""
+    names = who["authors"]
+    by = names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+    licence = f", under [{info['license']}]({info['license_url']})" if info else ""
+    return f"[{who['original']}]({who['url']}) by {by}{licence}." + (f" {who['note']}" if who.get("note") else "")
+
+
 def upstream_info(mod_id: str) -> dict[str, str] | None:
     mid = mod_id.strip().lower()
     if mid in OPEN_SOURCE_UPSTREAMS:
@@ -312,11 +331,10 @@ def port_license(mod_id: str, default: str = "MIT") -> str:
 
 def with_credit(mod_id: str, description: str) -> str:
     """`description`, naming and linking the original when it does not yet."""
-    info = upstream_info(mod_id)
-    if not info or info["url"].lower() in description.lower():
+    line = credit_line(mod_id)
+    if not line or line.split("](")[1].split(")")[0].lower() in description.lower():
         return description
-    return (f"{description.rstrip()}\n\n## Original mod\n- [{info['orig_name']}]({info['url']}) by {info['authors']}, "
-            f"under [{info['license']}]({info['license_url']}).")
+    return f"{description.rstrip()}\n\n## Original mod\n- {line}"
 
 
 def is_open_source(mod_id: str) -> bool:
