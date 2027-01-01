@@ -471,16 +471,15 @@ def main() -> int:
     )
 
     meta_proof = ROOT / "planning" / "mod-meta" / mod_id / "build-proof.txt"
-    proof_path = meta_proof if meta_proof.is_file() else (mod_dir / "build-proof.txt")
+    proof_path = next((p for p in (Path(f"{art}.proof.txt"), meta_proof) if p.is_file()), mod_dir / "build-proof.txt")
     proof_section = ""
     if proof_path.is_file():
         proof_txt = proof_path.read_text(encoding="utf-8").strip()
         if proof_txt:
             proof_section = f"\n## Build proof\n\n{proof_txt}\n"
-    if version not in proof_section:
+    if sha256 not in proof_section:
         gates_ok = False
-        gate_reasons.append(f"planning/mod-meta/{mod_id}/build-proof.txt has no native-build output for {version} "
-                            f"(scripts/qa/native_build.sh {mod_id} keeps it in tmp/qa/native_build_{mod_id}.log)")
+        gate_reasons.append(f"no native-build proof names this exact file ({sha256}); the release workflow makes one beside the .hmod")
 
     if upstream:
         origin_block = (
