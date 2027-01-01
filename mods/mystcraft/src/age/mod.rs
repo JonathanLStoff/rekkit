@@ -15,5 +15,6 @@ pub fn build(symbols: &[&str], seed: i64) -> AgeSpec {
             builder.spec.symbols.push(id.to_string());
         }
     }
+    crate::symbols::biomes::fill_controller(&mut builder);
     builder.finish()
 }

@@ -1,8 +1,8 @@
 ---
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-31
 type: epic
-status: open
+status: in-progress
 priority: normal
 labels:
 - mod

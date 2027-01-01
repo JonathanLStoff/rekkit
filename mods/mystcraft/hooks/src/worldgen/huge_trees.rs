@@ -1,6 +1,6 @@
 use super::crystals::line;
 use super::huge_tree_crown::{crown, leaves, put};
-use super::terrain::{chunk_state, ground, key, roll};
+use super::terrain::{chunk_state, column_floor, key, roll};
 use ex::age::AgeSpec;
 use ex::age::spec::Feature;
 use mod_api::*;
@@ -20,7 +20,6 @@ pub fn place(spec: &AgeSpec, chunk: &mut dyn ChunkAccess, _random: &mut dyn FnMu
         return;
     };
     let pos = chunk.pos();
-    let surface = ground(spec) + 1;
     let (left, top) = (pos.x * 16, pos.z * 16);
     for ox in pos.x - REACH..=pos.x + REACH {
         for oz in pos.z - REACH..=pos.z + REACH {
@@ -33,6 +32,7 @@ pub fn place(spec: &AgeSpec, chunk: &mut dyn ChunkAccess, _random: &mut dyn FnMu
             if z + CANOPY < top || z - CANOPY > top + 15 {
                 continue;
             }
+            let surface = column_floor(spec, chunk.seed(), x, z) + 1;
             let mut random = |n: u32| roll(&mut state, n);
             grow(chunk, [x, surface, z], log, leaf, &mut random);
         }

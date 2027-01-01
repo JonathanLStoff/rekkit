@@ -1,0 +1,234 @@
+{
+  "id": "copper_boots",
+  "name": "Copper Boots",
+  "java": "Equipment Copper (armor.boots)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/armor/copper/CopperBoots.png",
+  "durability": 78,
+  "armor": 1,
+  "armor_slot": "feet",
+  "toughness": 0,
+  "enchantability": 6,
+  "repair": "#c:ingots/copper",
+  "slot": "feet",
+  "scenarios": [
+    {
+      "for": [
+        "copper_boots"
+      ],
+      "name": "copper_boots has 78 durability",
+      "level": 2,
+      "covers": [
+        "durability 78"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:copper_boots",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 78\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_boots"
+      ],
+      "name": "copper_boots has enchantability 6",
+      "level": 2,
+      "covers": [
+        "enchantability 6"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:copper_boots",
+          "count": 1
+        },
+        {
+          "equip": "thermal_foundation:copper_boots",
+          "slot": "feet"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.feet thermal_foundation:copper_boots[minecraft:enchantable={value:6}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_boots"
+      ],
+      "name": "copper_boots crafted from its recipe",
+      "level": 2,
+      "covers": [
+        "crafted from its recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"minecraft:copper_ingot\",count:1},{Slot:2b,id:\"minecraft:copper_ingot\",count:1},{Slot:3b,id:\"minecraft:copper_ingot\",count:1},{Slot:5b,id:\"minecraft:copper_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:copper_boots",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_boots"
+      ],
+      "name": "copper_boots gives 1 armour when worn",
+      "level": 2,
+      "covers": [
+        "worn armour 1"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:copper_boots",
+          "count": 1
+        },
+        {
+          "equip": "thermal_foundation:copper_boots",
+          "slot": "feet"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 1"
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_boots"
+      ],
+      "name": "tf-cover: copper_boots level 1 attributes",
+      "level": 1,
+      "covers": [
+        "durability 78",
+        "enchantability 6",
+        "repaired with ore dictionary ingotCopper",
+        "toughness 0",
+        "stack size 1"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:armor_toughness",
+          "target": "@s",
+          "save": "bare_tough"
+        },
+        {
+          "give": "thermal_foundation:copper_boots",
+          "count": 1
+        },
+        {
+          "equip": "thermal_foundation:copper_boots",
+          "slot": "feet"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.feet thermal_foundation:copper_boots[minecraft:max_damage=78,minecraft:enchantable={value:6},minecraft:repairable={items:\"#c:ingots/copper\"},minecraft:max_stack_size=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:armor_toughness",
+          "target": "@s",
+          "save": "worn_tough"
+        },
+        {
+          "expect_value": "abs($worn_tough - $bare_tough - 0.0) < 0.01"
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_boots"
+      ],
+      "name": "tf-cover: copper_boots level 2 attributes",
+      "level": 2,
+      "covers": [
+        "defence 1"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "bare_defence"
+        },
+        {
+          "give": "thermal_foundation:copper_boots",
+          "count": 1
+        },
+        {
+          "equip": "thermal_foundation:copper_boots",
+          "slot": "feet"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "worn_defence"
+        },
+        {
+          "expect_value": "abs($worn_defence - $bare_defence - 1) < 0.01"
+        }
+      ]
+    }
+  ]
+}

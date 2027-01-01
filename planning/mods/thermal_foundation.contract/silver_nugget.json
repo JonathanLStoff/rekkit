@@ -1,0 +1,129 @@
+{
+  "id": "silver_nugget",
+  "name": "Silver Nugget",
+  "java": "ItemBase meta 98 (ore dict nuggetSilver)",
+  "max_stack": 64,
+  "sprite": "thermalfoundation/textures/items/material/NuggetSilver.png",
+  "rarity": "common",
+  "tags": [
+    "c:nuggets/silver"
+  ],
+  "scenarios": [
+    {
+      "name": "silver_nugget: nine nuggets make an ingot",
+      "for": [
+        "silver_nugget"
+      ],
+      "level": 2,
+      "covers": [
+        "nine nuggets make an ingot"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_foundation:silver_nugget\",count:1},{Slot:1b,id:\"thermal_foundation:silver_nugget\",count:1},{Slot:2b,id:\"thermal_foundation:silver_nugget\",count:1},{Slot:3b,id:\"thermal_foundation:silver_nugget\",count:1},{Slot:4b,id:\"thermal_foundation:silver_nugget\",count:1},{Slot:5b,id:\"thermal_foundation:silver_nugget\",count:1},{Slot:6b,id:\"thermal_foundation:silver_nugget\",count:1},{Slot:7b,id:\"thermal_foundation:silver_nugget\",count:1},{Slot:8b,id:\"thermal_foundation:silver_nugget\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:silver_ingot",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "silver_nugget: is in its shared nugget tag",
+      "for": [
+        "silver_nugget"
+      ],
+      "level": 1,
+      "covers": [
+        "ore dictionary nuggetSilver"
+      ],
+      "steps": [
+        {
+          "hold": "thermal_foundation:silver_nugget"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @p weapon.mainhand #c:nuggets/silver"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "silver_nugget"
+      ],
+      "name": "tf-material: silver_nugget common rarity",
+      "level": 1,
+      "covers": [
+        "common rarity"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:silver_nugget",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:silver_nugget"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:silver_nugget[minecraft:rarity=common]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:silver_nugget[minecraft:rarity=epic]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    }
+  ]
+}

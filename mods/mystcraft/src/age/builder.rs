@@ -209,6 +209,14 @@ impl AgeBuilder {
         std::mem::take(&mut self.biomes)
     }
 
+    pub fn biome_count(&self) -> usize {
+        self.biomes.len()
+    }
+
+    pub fn keep_biomes(&mut self, count: usize) {
+        self.biomes.truncate(count);
+    }
+
     pub fn clear_modifiers(&mut self) {
         self.colour = None;
         self.gradient = None;

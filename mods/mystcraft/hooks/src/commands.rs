@@ -211,7 +211,10 @@ fn spawn_meteor(host: &mut dyn ServerHost, command: &CommandInvocation) -> bool 
     };
     let (bottom, height) = Game::at(&mut *host, level).native_world_height();
     let pos = ex::commands::meteor_start(at, bottom + height);
-    meteor::spawn(host, level, pos.map(|v| v as f32), [0.0, -1.0, 0.0]);
+    if !meteor::summon(host, level, pos.map(|v| v as f32), [0.0, -1.0, 0.0]) {
+        say(host, "The meteor could not be spawned here.");
+        return true;
+    }
     say(
         host,
         format!("Meteor spawned at {} {} {}.", pos[0], pos[1], pos[2]),

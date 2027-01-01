@@ -1,0 +1,56 @@
+{
+  "id": "rainbow",
+  "name": "Rainbow symbol",
+  "java": "symbol_DoodadRainbow, SymbolData",
+  "version": "0.10.1.00",
+  "attributes": {
+    "angle": "pops angle and shows a rainbow at it",
+    "rain": "rain fade computed but not applied to the rainbow"
+  },
+  "scenarios": [
+    {
+      "name": "rainbow: in clear weather looking straight up, the rainbow age shows an arc that the no-symbol control age does not",
+      "level": 4,
+      "for": ["rainbow"],
+      "covers": ["angle"],
+      "partial": "the arc's drawing is checked by render_rainbow; the arc's compass angle is seed-rolled, so the zenith look is a best guess and the arc may sit outside the centre region",
+      "steps": [
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "weather clear"},
+        {"command": "time set 6000"},
+        {"look": [0, -90]},
+        {"wait": 40},
+        {"expect_photo": {"name": "rainbow_control_zenith"}},
+        {"command": "execute in minecraft:overworld run tp @s 0 64 0"},
+        {"wait": 40},
+        {"ctl": ["command", "execute if entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"rainbow\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "weather clear"},
+        {"command": "time set 6000"},
+        {"look": [0, -90]},
+        {"wait": 40},
+        {"expect_photo": {"name": "rainbow_zenith", "region": [0.375, 0.375, 0.625, 0.625], "diff_from": "rainbow_control_zenith", "min_changed": 300}}
+      ],
+      "proves": ["photo_diff"]
+    }
+  ],
+  "not_observable": {
+    "rain fade": "kept as read: the rainbow is not faded in rain, so no step checks a fade"
+  }
+}

@@ -15,9 +15,6 @@
       ],
       "steps": [
         {
-          "command": "tick rate 20"
-        },
-        {
           "command": "clear @s"
         },
         {
@@ -25,6 +22,9 @@
         },
         {
           "wait": 5
+        },
+        {
+          "command": "tick rate 20"
         },
         {
           "hold": "mystcraft:agebook"
@@ -64,27 +64,48 @@
         {
           "ctl": [
             "command",
-            "forceload add -32 -32 31 31"
+            "forceload add -80 -80 79 79"
           ]
+        },
+        {
+          "wait": 200
         },
         {
           "ctl": [
             "command",
-            "fill ~-16 ~-24 ~-16 ~15 ~7 ~15 minecraft:stone_bricks replace minecraft:stone_bricks"
+            "execute if loaded -80 0 -80"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 79 0 79"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-16 ~-24 ~-16 ~15 ~7 ~15 minecraft:gold_block replace minecraft:stone_bricks"
           ],
           "expect": "filled [1-9][0-9]* block"
         },
         {
           "ctl": [
             "command",
-            "execute in minecraft:overworld run tp @s 1200 64 1200"
-          ]
+            "locate structure minecraft:stronghold"
+          ],
+          "expect": "The nearest minecraft:stronghold is at"
         },
         {
-          "command": "tick rate 60"
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
         }
       ],
-      "partial": "rare; a 32x32x32 box may miss the strongholds"
+      "partial": "located with the vanilla locate command, which searches structure starts beyond the loaded chunks"
     }
   ]
 }

@@ -25,9 +25,9 @@ def count_entry(name, low, high, weight):
         "type": "minecraft:item",
         "name": name,
         "weight": weight,
-        "functions": [
+        "modifier": [
             {
-                "function": "minecraft:set_count",
+                "type": "minecraft:set_count",
                 "count": {"type": "minecraft:uniform", "min": low, "max": high},
             }
         ],
@@ -39,9 +39,9 @@ def page_entry(symbol_id, weight):
         "type": "minecraft:item",
         "name": "mystcraft:page",
         "weight": weight,
-        "functions": [
+        "modifier": [
             {
-                "function": "minecraft:set_components",
+                "type": "minecraft:set_components",
                 "components": {"minecraft:custom_data": {"mystcraft_symbol": symbol_id}},
             }
         ],
@@ -53,9 +53,9 @@ def notebook_entry(spread, weight):
         "type": "minecraft:item",
         "name": "mystcraft:notebook",
         "weight": weight,
-        "functions": [
+        "modifier": [
             {
-                "function": "minecraft:set_components",
+                "type": "minecraft:set_components",
                 "components": {"minecraft:custom_data": {"mystcraft_random": spread}},
             }
         ],

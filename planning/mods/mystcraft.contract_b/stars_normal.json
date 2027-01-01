@@ -1,0 +1,48 @@
+{
+  "id": "stars_normal",
+  "name": "stars normal",
+  "java": "symbol_StarsNormal, SymbolData",
+  "scenarios": [
+    {
+      "name": "stars normal: at noon looking up, the age shows a star field the flat base does not",
+      "level": 3,
+      "covers": [
+        "draws a star field in the sky, white by default"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 18000"},
+        {"look": [0, -45]},
+        {"wait": 40},
+        {"expect_photo": {"name": "flat_night"}},
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"stars_normal\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 18000"},
+        {"look": [0, -45]},
+        {"wait": 40},
+        {"expect_photo": {"name": "stars_night", "diff_from": "flat_night", "min_changed": 50}}
+      ],
+      "proves": ["photo_diff"],
+      "partial": "the photo shows that stars appear against the flat base at the same spot and time; their count, size and tint are not read off the image. Changed, not seen in game."
+    }
+  ],
+  "not_observable": {
+    "star tint from the gradient at time and the period of wavelength x 240000 ticks": "the tint and period are not printed by any command; only the photo shows the stars",
+    "1500 seeded candidates kept at squared length 0.01 to 1 and rain fade on brightness": "the seeded point set and rain fade are not reported by any command"
+  }
+}

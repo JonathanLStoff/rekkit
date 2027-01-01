@@ -57,9 +57,13 @@ const CRUMBLE_GEM_AND_DUST: [&str; 6] = [
     "glowstone",
 ];
 
-fn crumbles(block: &str) -> bool {
+const CRUMBLE_TAGS: [&str; 3] = ["c:ores", "c:gems", "c:dusts"];
+
+fn crumbles(world: &dyn World, pos: [i32; 3], block: &str) -> bool {
     let id = block.rsplit(':').next().unwrap_or(block);
-    id.ends_with("_ore") || CRUMBLE_GEM_AND_DUST.contains(&id)
+    id.ends_with("_ore")
+        || CRUMBLE_GEM_AND_DUST.contains(&id)
+        || CRUMBLE_TAGS.iter().any(|tag| world.tagged(pos, tag))
 }
 
 pub fn crumble(
@@ -73,7 +77,7 @@ pub fn crumble(
     }
     let (x, z) = column(chunk, random);
     let pos = [x, random(128) as i32, z];
-    if crumbles(world.block(pos)) && !world.has_tile_entity(pos) {
+    if crumbles(world, pos, world.block(pos)) && !world.has_tile_entity(pos) {
         out.push(Action::Place {
             pos,
             block: "stone".to_string(),

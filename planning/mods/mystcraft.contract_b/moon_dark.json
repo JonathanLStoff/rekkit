@@ -1,0 +1,53 @@
+{
+  "id": "moon_dark",
+  "name": "Dark Moon symbol",
+  "java": "symbol_MoonDark, SymbolData",
+  "version": "0.10.1.00",
+  "attributes": {
+    "sky": "the age shows no moon"
+  },
+  "scenarios": [
+    {
+      "name": "moon_dark: at midnight looking straight up, the dark-moon age shows no moon where the moon-normal control age does",
+      "level": 4,
+      "for": ["moon_dark"],
+      "covers": ["sky"],
+      "steps": [
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"moon_normal\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 18000"},
+        {"look": [0, -90]},
+        {"wait": 40},
+        {"expect_photo": {"name": "moon_dark_control_zenith"}},
+        {"command": "execute in minecraft:overworld run tp @s 0 64 0"},
+        {"wait": 40},
+        {"ctl": ["command", "execute if entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"moon_dark\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 18000"},
+        {"look": [0, -90]},
+        {"wait": 40},
+        {"expect_photo": {"name": "moon_dark_zenith", "region": [0.375, 0.375, 0.625, 0.625], "diff_from": "moon_dark_control_zenith", "min_changed": 300}}
+      ],
+      "proves": ["photo_diff"],
+      "partial": "the photo shows the centre of the sky loses the moon against the moon-normal control at the same time and look. Changed, not seen in game."
+    }
+  ],
+  "not_observable": {
+    "symbol registration": "the symbol list is not printed by any command, so only the sky is checked"
+  }
+}

@@ -77,8 +77,8 @@ DESK_SIDE = "writing_desk"
 LECTERN_BOXES = [[0, 0, 0, 1, 0.125, 1], [0.25, 0.125, 0.25, 0.75, 0.4375, 0.75]]
 STAND_BOXES = [[0.125, 0, 0.125, 0.875, 0.125, 0.875], [0.25, 0.125, 0.25, 0.75, 0.75, 0.75]]
 PLATE = {"north": [0, 0, 0, 1, 1, 0.375], "east": [0.625, 0, 0, 1, 1, 1], "south": [0, 0, 0.625, 1, 1, 1],
-         "west": [0, 0, 0, 0.375, 1, 1], "up": [0, 0.625, 0, 1, 1, 1]}
-RECEPT_ROT = {"north": {"x": 0, "y": 0}, "east": {"x": 0, "y": 90}, "south": {"x": 0, "y": 180}, "west": {"x": 0, "y": 270}, "up": {"x": 270, "y": 0}}
+         "west": [0, 0, 0, 0.375, 1, 1], "up": [0, 0, 0, 1, 0.375, 1]}
+RECEPT_ROT = {"north": {"x": 0, "y": 0}, "east": {"x": 0, "y": 90}, "south": {"x": 0, "y": 180}, "west": {"x": 0, "y": 270}, "up": {"x": 90, "y": 0}}
 OCT = ["north", "north_east", "east", "south_east", "south", "south_west", "west", "north_west"]
 DECAY = ["black", "red", "blue", "purple", "white"]
 KIND_TEX = {"0": "black", "1": "red", "2": "blue", "3": "purple", "4": "white", "6": "grey"}
@@ -89,7 +89,7 @@ BLOCKS = [
     dict(id="bookbinder", name="Book Binder", template="minecraft:oak_planks", hard=2.0, blast=2.0, sound="minecraft:wood", tool=True),
     dict(id="linkmodder", name="Link Modifier", template="minecraft:stone", hard=2.0, blast=2.0, sound="minecraft:stone", tool=True),
     dict(id="lectern", name="Lectern", template="minecraft:oak_planks", hard=2.0, blast=2.0, sound="minecraft:wood", tool=True, occ=False),
-    dict(id="bookstand", name="Book Stand", template="minecraft:oak_planks", hard=2.0, blast=2.0, sound="minecraft:wood", tool=True, occ=False),
+    dict(id="bookstand", name="Book Stand", template="minecraft:oak_planks", hard=2.0, blast=2.0, sound="minecraft:wood", tool=False, occ=False),
     dict(id="receptacle", name="Book Receptacle", template="minecraft:glass", hard=1.0, blast=1.0, sound="minecraft:glass", tool=True, occ=False),
     dict(id="crystal", name="Crystal", template="minecraft:glass", hard=1.0, blast=0.5, sound="minecraft:glass", tool=True),
     dict(id="linkportal", name="Link Portal", template="minecraft:glass", hard=-1.0, blast=3600000.0, sound="minecraft:glass", tool=False, occ=False),

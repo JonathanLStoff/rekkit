@@ -31,6 +31,18 @@ pub(super) fn limb_of(tool: &Tool) -> Option<BowLimb> {
         .copied()
 }
 
+pub(super) fn attack_of(tool: &Tool, base: f32) -> f32 {
+    if tool.materials.is_empty() {
+        base
+    } else {
+        tool.attack()
+    }
+}
+
+pub(super) fn wears(tool: &Tool) -> bool {
+    !tool.materials.is_empty()
+}
+
 pub(super) fn unit(game: &mut Game<'_>) -> f64 {
     game.level
         .with_random(&mut *game.host, |random| random.next_double())
@@ -104,8 +116,8 @@ impl ItemPart for Bow {
         for axis in &mut vel {
             *axis += (unit(&mut game) * 2.0 - 1.0) * wobble;
         }
-        let total = tool.attack();
         let base = self.kind.base_attack as f32;
+        let total = attack_of(&tool, base);
         let damage = ranged::damage(progress, base, total, true, 1.0);
         let flight = projectile::Flight {
             critical: progress >= 1.0,
@@ -127,9 +139,11 @@ impl ItemPart for Bow {
         if !costs {
             return;
         }
-        tool.damage += 1;
-        if tool.damage >= tool.durability() {
-            tool.broken = true;
+        if wears(&tool) {
+            tool.damage += 1;
+            if tool.damage >= tool.durability() {
+                tool.broken = true;
+            }
         }
         let mut held_stack = event.stack.clone();
         tool_data::write(&mut held_stack, &tool);

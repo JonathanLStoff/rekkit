@@ -56,6 +56,8 @@ pub fn known_key(id: &str) -> Option<ItemKey> {
 /// When each player's click on a block was last answered by the item in hand.
 static ANSWERED: Mutex<BTreeMap<u128, i64>> = Mutex::new(BTreeMap::new());
 
+const MAIN_SLOTS: usize = 36;
+
 /// Vanilla's dust, from when the mod registered.
 pub static DUST: OnceLock<ParticleKey> = OnceLock::new();
 
@@ -689,6 +691,14 @@ impl<'a> Game<'a> {
         };
         let new = stack.and_then(|s| self.engine(s));
         let old = place.stack(&mut *self.host);
+        if let (Some(old), Some(new)) = (&old, &new)
+            && old.item() == new.item()
+            && slot < MAIN_SLOTS
+            && let Some(player) = self.player.and_then(|uuid| self.host.player(uuid))
+            && player.update_inventory_slot(self.host, slot as u32, new.clone()).is_ok()
+        {
+            return;
+        }
         let done = self.host.transaction(|host, tx| {
             if let Some(old) = &old {
                 let was = ItemResource::of(old);

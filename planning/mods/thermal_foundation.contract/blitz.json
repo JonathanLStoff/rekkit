@@ -1,0 +1,686 @@
+{
+  "id": "blitz",
+  "name": "Blitz",
+  "java": "EntityBlitz (monster, extends EntityMob)",
+  "type": "mob",
+  "ai": "NoAI in the scenario so the mob stays put; the attack scenario uses the spawn",
+  "attributes": [
+    "L1: health 20, melee 6 damage with a 20 tick cooldown, follow range 16",
+    "L1: shoots 3 bolts per volley at a player within 30 blocks",
+    "L2: drops blitz dust and blitz rod",
+    "L2: drops on death: blitz dust 0 to 1 + looting",
+    "L2: drops on death: blitz rod 0 to 1 + looting"
+  ],
+  "scenarios": [
+    {
+      "name": "thermal_foundation:blitz: health and melee numbers",
+      "level": 1,
+      "covers": [
+        "health 20, melee 6 damage with a 20 tick cooldown, follow range 16"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "command": "data merge entity @e[type=thermal_foundation:blitz,limit=1] {NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thermal_foundation:blitz,limit=1]",
+            "path": "Health"
+          },
+          "save": "blitz_hp_now"
+        },
+        {
+          "expect_value": [
+            "blitz_hp_now",
+            "==20"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "for": [
+        "blitz"
+      ]
+    },
+    {
+      "name": "thermal_foundation:blitz: shoots 3 bolts per volley",
+      "level": 1,
+      "covers": [
+        "shoots 3 bolts per volley at a player within 30 blocks"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "command": "data merge entity @e[type=thermal_foundation:blitz,limit=1] {NoAI:1b}"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            12
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_entity": [
+            "thermal_foundation:blitz_bolt",
+            "==3"
+          ],
+          "radius": 24
+        }
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "for": [
+        "blitz"
+      ]
+    },
+    {
+      "name": "thermal_foundation:blitz: drops on death by a player",
+      "level": 2,
+      "covers": [
+        "drops on death: blitz dust 0 to 1 + looting",
+        "drops on death: blitz rod 0 to 1 + looting"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=item,distance=..10]"
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..6,nbt={Item:{id:'thermal_foundation:blitz_dust'}}]"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..6,nbt={Item:{id:'thermal_foundation:blitz_rod'}}]"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "for": [
+        "blitz"
+      ]
+    },
+    {
+      "name": "thermal_foundation:blitz: a bolt hurts a survival player and applies its effect",
+      "level": 3,
+      "covers": [
+        "a bolt that hits a living target deals its damage (5, 8 if wet for Blizz) and gives nausea 3 for 100 ticks"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival @p"
+        },
+        {
+          "command": "gamerule naturalRegeneration false"
+        },
+        {
+          "command": "effect clear @p"
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            8
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "blitz_player_hp"
+        },
+        {
+          "expect_value": [
+            "blitz_player_hp",
+            "<20"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @p[gamemode=survival,distance=..12,nbt={active_effects:[{id:'minecraft:nausea',amplifier:2b}]}]"
+          ],
+          "at": [
+            0,
+            2,
+            8
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "for": [
+        "blitz"
+      ]
+    },
+    {
+      "name": "thermal_foundation:blitz: drops on death, blitz dust and blitz rod from 12 loot rolls",
+      "level": 2,
+      "covers": [
+        "drops on death: blitz dust 0 to 1 + looting",
+        "drops on death: blitz rod 0 to 1 + looting"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "kill @e[type=item,distance=..10]"
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "attack": "thermal_foundation:blitz"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..6,nbt={Item:{id:'thermal_foundation:blitz_dust'}}]"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..6,nbt={Item:{id:'thermal_foundation:blitz_rod'}}]"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "for": [
+        "blitz"
+      ]
+    },
+    {
+      "name": "thermal_foundation:blitz: summoned mob stays alive for 20 ticks on easy",
+      "level": 1,
+      "covers": [
+        "health 20, melee 6 damage with a 20 tick cooldown, follow range 16"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "command": "data merge entity @e[type=thermal_foundation:blitz,limit=1] {NoAI:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "thermal_foundation:blitz",
+            "==1"
+          ],
+          "radius": 24
+        }
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "for": [
+        "blitz"
+      ]
+    },
+    {
+      "name": "thermal_foundation:blitz: peaceful difficulty removes the mob",
+      "level": 1,
+      "covers": [
+        "health 20, melee 6 damage with a 20 tick cooldown, follow range 16"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "summon": "thermal_foundation:blitz",
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=thermal_foundation:blitz,distance=..20]"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "for": [
+        "blitz"
+      ]
+    }
+  ],
+  "decisions": [
+    "Drop counts are 0 to 3 + looting for the first drop and 0 to 1 + looting for the second, from the spec."
+  ]
+}

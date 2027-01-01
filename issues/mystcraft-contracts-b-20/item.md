@@ -2,7 +2,7 @@
 created: 2026-12-31
 updated: 2026-12-31
 type: task
-status: open
+status: done
 priority: normal
 epic: mystcraft-1-spec
 labels:
@@ -11,6 +11,8 @@ labels:
 - role:test-smith
 - step:1
 - ticket
+closed: 2026-12-31
+closed_by: conductor
 ---
 
 # mystcraft: Contracts B: Admin commands: agebook, create, permissions, meteor, time, downfall
@@ -21,3 +23,9 @@ Size: ~60k tokens.
 Covers: cmd_agebook, cmd_create_dim, cmd_permissions, cmd_spawn_meteor, cmd_time, cmd_toggle_downfall
 Read first: spec Commands
 Files: planning/mods/mystcraft.contract_b/cmd_agebook.json, planning/mods/mystcraft.contract_b/cmd_create_dim.json, planning/mods/mystcraft.contract_b/cmd_permissions.json, planning/mods/mystcraft.contract_b/cmd_spawn_meteor.json, planning/mods/mystcraft.contract_b/cmd_time.json, planning/mods/mystcraft.contract_b/cmd_toggle_downfall.json
+
+## Resolution
+
+### 2026-12-31T20:44:31Z · @conductor
+
+Every contract file named here exists with scenarios, and make contract-check MOD=mystcraft reports 0 problems. The scenarios are played in the harness step.

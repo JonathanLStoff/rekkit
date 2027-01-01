@@ -1,0 +1,121 @@
+{
+  "id": "iron_dust",
+  "name": "Pulverized Iron",
+  "java": "ItemBase meta 0 (ore dict dustIron)",
+  "max_stack": 64,
+  "sprite": "thermalfoundation/textures/items/material/DustIron.png",
+  "rarity": "common",
+  "tags": [
+    "c:dusts/iron"
+  ],
+  "scenarios": [
+    {
+      "name": "iron_dust: smelts into an ingot",
+      "for": [
+        "iron_dust"
+      ],
+      "level": 2,
+      "covers": [
+        "smelts into an ingot"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:furnace[facing=north]{Items:[{Slot:0b,id:\"thermal_foundation:iron_dust\",count:1},{Slot:1b,id:\"minecraft:coal\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 260
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "iron_dust: name on the tooltip",
+      "for": [
+        "iron_dust"
+      ],
+      "level": 2,
+      "covers": [
+        "name on the tooltip"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s thermal_foundation:iron_dust 1"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_tooltip": {
+            "slot": 0,
+            "lines": 1,
+            "text": "Pulverized Iron"
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "iron_dust: max stack size 64",
+      "for": [
+        "iron_dust"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack size 64"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s thermal_foundation:iron_dust 65"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "thermal_foundation:iron_dust",
+            "==64"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "thermal_foundation:iron_dust",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

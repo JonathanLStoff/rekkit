@@ -1,6 +1,51 @@
 use crate::age::spec::Layout;
 use crate::age::AgeBuilder;
+use crate::instability::tuning::{BIOME_EXTRA_PENALTY, MISSING_BIOME, MISSING_CONTROLLER};
 use crate::symbols::Symbol;
+
+const MISSING_KINDS: [&str; 7] = [
+    "biocon_single",
+    "biocon_tiled",
+    "biocon_tiny",
+    "biocon_small",
+    "biocon_medium",
+    "biocon_large",
+    "biocon_huge",
+];
+
+fn biome_bounds(id: &str) -> (usize, usize) {
+    match id {
+        "biocon_single" => (1, 1),
+        "biocon_tiled" => (2, 2),
+        _ => (3, 1000),
+    }
+}
+
+pub fn fill_controller(b: &mut AgeBuilder) {
+    if b.spec.symbols.iter().any(|id| id.starts_with("biocon_")) || b.biome_count() == 0 {
+        return;
+    }
+    let id = MISSING_KINDS[b.below(MISSING_KINDS.len() as u32) as usize];
+    b.add_instability(MISSING_CONTROLLER);
+    let (min, max) = biome_bounds(id);
+    let randoms: Vec<&Symbol> = SYMBOLS
+        .iter()
+        .filter(|s| s.id.starts_with("biome_") && s.rarity > 0.0)
+        .collect();
+    while b.biome_count() < min {
+        let symbol = randoms[b.below(randoms.len() as u32) as usize];
+        (symbol.apply)(b);
+        b.add_instability(MISSING_BIOME);
+    }
+    let extra = b.biome_count().saturating_sub(max);
+    if extra > 0 {
+        b.add_instability(BIOME_EXTRA_PENALTY * extra as i32);
+        b.keep_biomes(max);
+    }
+    if let Some(symbol) = crate::symbols::find(id) {
+        (symbol.apply)(b);
+    }
+}
 
 fn sized_layout(b: &mut AgeBuilder, zoom: u8) {
     b.spec.biomes = b.take_biomes();

@@ -2,11 +2,7 @@
 """Generate 100% original, palette-locked textures locally with Retro-Diffusion/rd-flow-64.
 
 Themes auto-selected by mod category (override with --theme; open-source mods are ALWAYS skipped):
-<<<<<<< HEAD
   - factory   : Industrial & tech fallback (Clean Factory — plain grey steel, one clear accent colour)
-=======
-  - oxidized  : Industrial & tech fallback (Oxidized Forge — dark iron, burnished copper, verdigris patina)
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
   - arcane    : Eldritch magic mods (Arcane Purple — deep twilight plum, gilded bronze, glowing violet runes)
   - grove     : Non-OSS nature, bees & biome mods (Undertale Grove — crisp dark-outlined vibrant emerald, storybook wood, blossoms)
   - clockwork : Rail, steam & gearworks mods (Brass Clockwork — Victorian brass, walnut, ivory gauges, crimson steam)
@@ -54,19 +50,11 @@ def _default_rdflow_dir() -> Path:
 
 RDFLOW_DIR = _default_rdflow_dir()
 RDFLOW_PY = RDFLOW_DIR / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-<<<<<<< HEAD
 PALETTE_PATH = RDFLOW_DIR / "clean-factory.hex"
 MIN_VRAM_MB = 6000
 
 EMBEDDED_PALETTES: dict[str, list[str]] = {
     "clean-factory.hex": ["101216","1e2228","30353d","464c56","5f6671","7d8590","9ca4ae","bcc3cb","dde2e7","ffffff","5a1414","a81e1e","e03a2e","ff7d5c","7a3a12","c8702c","f0a050","ffd9a0","8a6a0c","dcae1e","ffe25a","1c5a26","36a03c","8ae85a","0c4a5e","1c9ab8","7ae6f4","1c3a86","3f76dc","5a2478","b03cc8","5e4024"],
-=======
-PALETTE_PATH = RDFLOW_DIR / "oxidized-forge.hex"
-MIN_VRAM_MB = 6000
-
-EMBEDDED_PALETTES: dict[str, list[str]] = {
-    "oxidized-forge.hex": ["120e14","1c1818","2e2828","463e3c","6a5e58","9e928a","d2c8c0","4a1c0e","7c3016","b04e22","e07c3a","f5b86e","14423b","246b5e","40a68e","84e6ca","3b1616","5c2222","7d302c","b82626","f25c54","8c6214","d49a24","ffe066","1a5c9e","34c6f6","baf4ff","248c46","64e080","4c1878","9c38e0","e49eff"],
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
     "arcane-purple.hex": ["110a1a","1d132b","2e1e45","4b336b","725299","a688cc","e2d4f5","3c0f66","6b1fa8","a236e0","d946ef","f5a6ff","ffdefc","4a2c0e","8a5c1c","c79238","f5cf6e","fff0b3","103854","1d6e99","38bdf8","a6f0ff","420e24","85183e","d42c5c","ff7aa0","242038","3f395c","6c678a","9d99b8","cfc9e0","f7f2ff"],
     "undertale-grove.hex": ["0e1714","162920","214231","1b5e36","2c8a47","49b856","7ee068","bdf58c","e8ffbd","3d1e12","6b361e","9e572b","cf843a","f2ba5a","ffe494","144559","1f7a94","3ec4d4","9bf2f5","4d2666","8c4bb8","d48ef5","b52b42","f25c66","ff9eb5","2e3836","4f5e59","7c8f87","b2c4ba","e0ede3","f5f8f2","ffffff"],
     "brass-clockwork.hex": ["17110d","241913","332319","473020","5e3f27","785232","9c6c32","ba8736","d9a441","ebb854","f7d97e","fff2bd","f5ebd6","d6c9b2","24282e","3b4047","545b63","6e747d","949ca6","c4cad4","54110e","8c1d18","b82b24","e04338","ff7a6b","16423e","2a6e66","48a89c","8ae0d3","3b2e26","594538","7a604e"],
@@ -163,7 +151,6 @@ def ensure_installed() -> bool:
         return False
 
 THEMES: dict[str, dict[str, str]] = {
-<<<<<<< HEAD
     "factory": {
         "label": "Clean Factory",
         "palette": "clean-factory.hex",
@@ -174,18 +161,6 @@ THEMES: dict[str, dict[str, str]] = {
         "trim": "plain grey steel",
         "rock": "plain medium grey stone with a few soft cracks",
         "style_tag": "clean simple industrial",
-=======
-    "oxidized": {
-        "label": "Oxidized Forge",
-        "palette": "oxidized-forge.hex",
-        "tag": "rd-flow-64-oxidized",
-        "seed_salt": "oxidized-v1",
-        "frame": "chamfered dark iron housing with raised corner rivets and warm oxidized copper-rust patina along the bevels",
-        "base_palette": "dark iron, warm burnished rust, verdigris copper patina",
-        "trim": "riveted dark iron framing, warm oxidized rust, and weathered teal-patina trim",
-        "rock": "dark weathered slate-iron stone cracked with angular foundry strata",
-        "style_tag": "industrial oxidized-forge",
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
     },
     "arcane": {
         "label": "Arcane Purple",
@@ -340,11 +315,7 @@ def theme_for_mod(mod_id: str, override: str = "auto") -> str:
     for theme_key, members in THEME_MODS.items():
         if mid in members or cid in members:
             return theme_key
-<<<<<<< HEAD
     return "factory"
-=======
-    return "oxidized"
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 
 
 def ensure_venv() -> None:
@@ -360,7 +331,6 @@ def ensure_venv() -> None:
         raise SystemExit(subprocess.call([str(RDFLOW_PY), str(Path(__file__).resolve()), *sys.argv[1:]], env=env))
 
 
-<<<<<<< HEAD
 def block_uses(mod_dir: Path, mod_id: str) -> dict[str, list[tuple[str, str]]]:
     """Texture (block/x, no .png) -> the (model, face) pairs that draw it, from the mod's own models."""
     uses: dict[str, list[tuple[str, str]]] = {}
@@ -439,75 +409,6 @@ def is_sheet(rel: str, size: tuple[int, int], has_mcmeta: bool) -> bool:
     if has_mcmeta and h % max(w, 1) == 0:
         return False
     return w != h or w > 64 or rel.split("/")[0] in ("entity", "armor", "models")
-=======
-def load_lang(mod_dir: Path, mod_id: str) -> dict[str, str]:
-    p = mod_dir / "content" / "assets" / mod_id / "lang" / "en_us.json"
-    if not p.is_file():
-        return {}
-    try:
-        data = json.loads(p.read_text(encoding="utf-8", errors="ignore"))
-        return {k: str(v) for k, v in data.items() if isinstance(v, str)}
-    except ValueError:
-        return {}
-
-
-def friendly_name(rel_tex: str, mod_id: str, lang: dict[str, str]) -> str:
-    stem = Path(rel_tex).stem
-    kind = Path(rel_tex).parts[0] if Path(rel_tex).parts else "item"
-    for prefix in (f"{kind}.{mod_id}.{stem}", f"block.{mod_id}.{stem}", f"item.{mod_id}.{stem}"):
-        if prefix in lang:
-            return lang[prefix]
-    # Strip trailing face/state words cleanly while keeping them descriptive
-    return re.sub(r"[_-]+", " ", stem).strip().title()
-
-
-def discover_local_llm() -> tuple[str, str, dict[str, str]] | None:
-    """Return (base_v1_url, model_name, headers) for a reachable local LLM, or None."""
-    env_url = os.environ.get("RDFLOW_LLM_BASE_URL", "").strip().rstrip("/")
-    env_model = os.environ.get("RDFLOW_LLM_MODEL", "").strip()
-    if env_url and env_model:
-        return env_url, env_model, {}
-
-    sec = Path.home() / ".config" / "env" / "secrets"
-    vals: dict[str, str] = {}
-    if sec.is_file():
-        for ln in sec.read_text(encoding="utf-8", errors="ignore").splitlines():
-            if "=" in ln and not ln.lstrip().startswith("#"):
-                k, v = ln.split("=", 1)
-                if k.strip().startswith("LLAMA_"):
-                    vals[k.strip()] = v.strip().strip("\r")
-
-    headers: dict[str, str] = {}
-    if vals.get("LLAMA_USER") and vals.get("LLAMA_PASS"):
-        tok = base64.b64encode(f"{vals['LLAMA_USER']}:{vals['LLAMA_PASS']}".encode()).decode()
-        headers["Authorization"] = f"Basic {tok}"
-
-    bases: list[tuple[str, dict[str, str]]] = [("http://127.0.0.1:11434", {})]
-    host = vals.get("LLAMA_HOST", "").strip().rstrip("/")
-    if host:
-        if host.startswith(("http://", "https://")):
-            bases.append((host, headers))
-        else:
-            bases.append((f"http://{host}", headers))
-            bases.append((f"http://{host}:8080", headers))
-            bases.append((f"http://{host}:11434", headers))
-
-    preferred = ("qwen3.5:4b", "ministral-3:8b", "phi4-mini:latest", "gemma4:e2b")
-    for base, hdrs in bases:
-        try:
-            req = urllib.request.Request(base + "/v1/models", headers=hdrs)
-            with urllib.request.urlopen(req, timeout=2) as r:
-                d = json.loads(r.read().decode("utf-8", errors="ignore"))
-                models = [str(m["id"]) for m in (d.get("data") or []) if isinstance(m, dict) and m.get("id")]
-                if models:
-                    for pref in preferred:
-                        if pref in models:
-                            return base + "/v1", pref, hdrs
-                    return base + "/v1", models[0], hdrs
-        except Exception:
-            continue
-    return None
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 
 
 MINERAL_COLORS: list[tuple[str, str, str]] = [
@@ -552,226 +453,6 @@ MINERAL_COLORS: list[tuple[str, str, str]] = [
 ]
 
 
-<<<<<<< HEAD
-=======
-def accent_for(name: str) -> tuple[str, str]:
-    low = name.lower()
-    for key, colors, mat in MINERAL_COLORS:
-        if key in low:
-            return colors, mat
-    # Deterministic distinct accent by hash so unknown items never look identical
-    h = int(hashlib.sha256(low.encode()).hexdigest()[:8], 16)
-    choices = [
-        ("warm burnished copper and bright rust orange", "riveted copper-iron"),
-        ("weathered teal patina and pale seafoam", "oxidized bronze"),
-        ("glowing amber orange and warm golden yellow", "heated foundry metal"),
-        ("bright electric cyan and deep steel blue", "energized steel"),
-        ("royal violet and pale lilac highlights", "arcane infused iron"),
-        ("deep crimson red and bright coral glow", "crimson forge alloy"),
-        ("vivid emerald green and cool verdigris", "patina crystalline metal"),
-    ]
-    return choices[h % len(choices)]
-
-
-def build_local_caption(rel_tex: str, mod_id: str, label: str, opaque: bool, theme: str = "oxidized") -> str:
-    """Build a 130-165 word RD-Flow-64-compliant plain-English caption unique to each block/item."""
-    tcfg = THEMES.get(theme, THEMES["oxidized"])
-    low = f"{rel_tex} {label}".lower()
-    colors, mat = accent_for(low)
-    mod_clean = mod_id.replace("_", " ")
-
-    # Classify subject precisely so every item type has its own distinct silhouette and details
-    if opaque and any(k in low for k in ("plank", "wood_plank", "timber")):
-        return (
-            f"A seamless square face of {label} wooden planks fills the entire frame edge to edge. "
-            f"Four horizontal storybook wood planks crafted in {tcfg['style_tag']} style span cleanly across the tile, separated by crisp dark-outlined grooves and tiny offset vertical end seams with pegged wooden dowels. "
-            f"Warm organic wood grain lines, subtle knots, and gentle highlights in {tcfg['base_palette']} and {colors} give each board cozy hand-crafted warmth without any metal plates or rivets. "
-            f"The view is straight-on orthographic front facing, completely flat and seamlessly tileable across all four borders with no empty margin. "
-            f"Rendering uses crisp dark pixel outlines, stepped retro-RPG shading ramps, bright top-left light, and a unified {tcfg['base_palette']}, and {colors} palette."
-        )
-
-    if opaque and any(k in low for k in ("log", "bark", "trunk", "wood")) and not any(k in low for k in ("logic", "analog")):
-        is_end = any(k in low for k in ("top", "end", "bottom", "heart"))
-        if is_end:
-            return (
-                f"A seamless square face of a cut {label} tree log cross-section fills the entire frame edge to edge. "
-                f"An outer ring of rugged dark-outlined tree bark encloses concentric organic growth rings of warm heartwood shaded in {tcfg['base_palette']} and {colors}, with subtle radial wood checks and a cozy hand-drawn storybook grain. "
-                f"There is no metal, no glowing portal, and no machinery — purely natural cut timber. "
-                f"The view is straight-on orthographic top-down, filling the square cleanly edge to edge with no empty margin. "
-                f"Rendering uses crisp dark pixel linework, stepped retro pixel-art shading ramps, top-left lighting, and a unified {tcfg['base_palette']}, and {colors} palette."
-            )
-        return (
-            f"A seamless square face of {label} natural tree bark fills the entire frame edge to edge. "
-            f"Vertical furrowed bark ridges, small mossy knots, and curving organic wood fibers run top to bottom in {tcfg['style_tag']} pixel art, shaded in {tcfg['base_palette']} with delicate accents of {colors}. "
-            f"There is no metal plating or industrial trim — purely tactile natural tree bark. "
-            f"The view is straight-on orthographic front facing, completely flat and tileable across all four borders with no empty margin. "
-            f"Rendering uses crisp dark outlines, stepped retro shading ramps, top-left directional highlights, and a unified {tcfg['base_palette']}, and {colors} palette."
-        )
-
-    if any(k in low for k in ("leaves", "leaf", "foliage", "canopy", "hedge")) and Path(rel_tex).parts and Path(rel_tex).parts[0] == "block":
-        return (
-            f"A dense tileable square canopy of {label} foliage fills the entire frame edge to edge. "
-            f"Overlapping clusters of crisp dark-outlined storybook tree leaves in layered emerald, sunlit lime, deep forest green, and {colors} weave across the full tile with small dappled breathing gaps between leaf sprigs. "
-            f"Every leaf cluster has bright sunlit top-left highlights and deep verdant shadows underneath, creating a lush vibrant Undertale-inspired woodland canopy tile that repeats seamlessly across all four edges. "
-            f"The view is straight-on orthographic, filling the whole square edge to edge cleanly. "
-            f"Rendering uses bold dark pixel outlines, stepped retro shading ramps, and a cohesive {tcfg['base_palette']}, and {colors} palette."
-        )
-
-    if opaque and any(k in low for k in ("soil", "humus", "peat", "bog", "dirt", "loam", "mulch", "turf", "moss", "mycelium", "grass")):
-        return (
-            f"A seamless square tile of natural {label} earth fills the entire frame edge to edge. "
-            f"Rich organic soil clods, tiny roots, scattered pebbles, and vibrant mossy flecks in {tcfg['base_palette']} and {colors} create a cozy hand-drawn storybook ground texture with zero metal or geometric framing. "
-            f"Soft stepped pixel clusters give the loam depth and readable natural variation that tiles seamlessly across all four borders. "
-            f"The view is straight-on orthographic, completely flat edge to edge with no empty margin. "
-            f"Rendering uses crisp dark pixel crevices, stepped retro shading ramps, top-left lighting, and a unified {tcfg['base_palette']}, and {colors} palette."
-        )
-
-    if opaque and any(k in low for k in ("hive", "beehive", "comb_block", "honeycomb")):
-        return (
-            f"A seamless square tile of a natural {label} bee hive fills the entire frame edge to edge. "
-            f"Layered hexagonal golden wax honeycomb cells, warm storybook timber edges, and tiny glistening honey droplets in {tcfg['base_palette']} and {colors} fill the block face cleanly with cozy Undertale-inspired nature charm. "
-            f"Crisp dark outlines define each hexagonal cell with bright sunlit rims and warm amber shadows tucked inside. "
-            f"The view is straight-on orthographic, filling the square cleanly edge to edge with no empty margin. "
-            f"Rendering uses crisp dark outlines, stepped retro shading ramps, and a cohesive {tcfg['base_palette']}, and {colors} palette."
-        )
-
-    if opaque and ("ore" in low or ("nether" in mod_id and "hellfish" not in low)):
-        rock = (
-            "dark volcanic crimson-brown netherrack stratified in rough jagged horizontal fissures"
-            if "nether" in low else tcfg["rock"]
-        )
-        return (
-            f"A seamless square face of {label} mineral block fills the entire frame edge to edge. "
-            f"The base surface consists of {rock}, shaded with rich stepped pixel clusters along chipped stone ridges. "
-            f"Embedded unevenly across the rock face are five distinct {mat} clusters coloured in {colors}, each nestled inside dark recessed cavities with crisp beveled facets catching bright light from the upper left. "
-            f"Fine mineral veins and thematic accents in {tcfg['base_palette']} connect the larger pockets across the middle and lower corners, giving the tile bold readable depth. "
-            f"The view is straight-on orthographic front facing, completely flat and tileable across all four borders with no empty margin. "
-            f"Rendering uses crisp dark pixel crevices, stepped shading ramps, strong top-left directional highlights, and a cohesive {tcfg['base_palette']}, and {colors} palette."
-        )
-
-    if opaque and any(k in low for k in ("front", "side", "top", "bottom", "machine", "forge", "furnace", "generator", "macerator", "compressor", "extractor", "batbox", "mfe", "mfsu", "reactor", "transformer", "casing", "frame", "hull", "chest", "block", "tank", "pump", "miner", "quarry", "solar", "battery", "engine", "bench", "table", "alloy", "sorter", "filter", "buffer", "deployer", "breaker", "retriever", "regulator", "relay", "manager", "assembler", "computer", "monitor", "drive", "altar", "crucible", "pedestal", "apiary", "alveary", "carpenter", "fermenter", "squeezer", "centrifuge", "still", "bottler")):
-        lit = any(k in low for k in ("lit", "active", "on", "glow", "charged"))
-        face_desc = (
-            "a recessed arched viewport and glowing energy core radiating intense bright light behind crisp dark grate bars"
-            if ("front" in low and lit) else
-            "a recessed dark chamber doorway with thick vertical bars and a deep shadowed interior"
-            if "front" in low else
-            "a heavy recessed circular crucible ring with radial carved plates and a glowing center aperture"
-            if "top" in low else
-            "crossed diagonal reinforcement struts with bold corner fasteners and dark shadowed recesses"
-            if "bottom" in low else
-            "layered structural paneling divided by a recessed decorative seam, carved vents, and an indicator emblem"
-        )
-        return (
-            f"A seamless square face of a {tcfg['style_tag']} {label} block fills the entire frame edge to edge. "
-            f"The outer perimeter forms a thick {tcfg['frame']}. "
-            f"The central section features {face_desc}, accented in {colors} using {mat} fittings and {tcfg['trim']}. "
-            f"Clean carved seams, tactile pixel texture, and bold highlights break up the flat panels for unmistakable retro-game clarity. "
-            f"The view is straight-on orthographic front facing, filling the entire square cleanly edge to edge with no empty margin. "
-            f"Rendering uses crisp dark linework, stepped shading ramps, bright directional light from the upper left, and a unified {tcfg['base_palette']}, and {colors} palette."
-        )
-
-    if opaque:
-        return (
-            f"A seamless square tile surface of {label} from {mod_clean} fills the entire frame edge to edge. "
-            f"The surface features layered {tcfg['style_tag']} plates and organic or carved texture crafted from {mat}, richly accented in {colors}. "
-            f"Framed with {tcfg['frame']}, crisp stepped shading creates a tactile pattern across the entire tile, with bright highlights along upper-left edges and deep shadows tucked into lower-right grooves. "
-            f"Distinct surface markings unique to {label} sit balanced near the center so the block reads clearly from any distance without repeating harsh lines. "
-            f"The view is straight-on orthographic, filling every corner cleanly edge to edge with no empty space. "
-            f"Rendering uses crisp dark linework, stepped shading ramps, strong top-left lighting, and a unified {tcfg['base_palette']}, and {colors} palette."
-        )
-
-    # Transparent sprites: items, tools, guns, weapons, gems, cages, dusts, wires, cells, circuits, flora, bees, wands
-    if any(k in low for k in ("gun", "launcher", "cannon", "rifle", "musket", "blunderbuss", "bow", "drill", "chainsaw", "laser", "wrench", "taser")):
-        subj = (
-            f"A {tcfg['style_tag']} {label} device sits angled in side profile across the center of the frame. "
-            f"From left to right, it has a compact stock and angled grip built with {tcfg['trim']}, a thick cylindrical barrel wrapped in detailed induction rings, "
-            f"a recessed central chamber glowing in {colors}, and flared emitter prongs projecting forward around a bright energy core."
-        )
-    elif any(k in low for k in ("wand", "staff", "scepter", "rod", "scroll", "tome", "book", "grimoire", "thaumonomicon", "phial", "jar", "vial", "potion", "focus", "amulet", "ring", "bauble")):
-        subj = (
-            f"An ornate {tcfg['style_tag']} {label} relic sits cleanly angled in the center of the frame. "
-            f"Crafted with {tcfg['trim']}, it features delicate gilded accents, a bold unmistakable silhouette tailored to a {label}, and a brilliant glowing focal aura in {colors} radiating soft sparkles."
-        )
-    elif any(k in low for k in ("bee", "comb", "honey", "pollen", "flower", "petal", "sapling", "leaf", "leaves", "vine", "moss", "seed", "fruit", "berry", "crop", "sprout", "mushroom", "butterfly", "tree")):
-        subj = (
-            f"An expressive charming {tcfg['style_tag']} {label} nature icon sits cleanly centred in the frame. "
-            f"Drawn with crisp bold dark outlines in classic indie-RPG pixel art style, it highlights rich organic shapes, soft vibrant shading in {tcfg['base_palette']}, and bright lively focal accents in {colors}."
-        )
-    elif any(k in low for k in ("sword", "axe", "pickaxe", "shovel", "hoe", "spear", "halberd", "knife", "dagger", "mace", "hammer", "flail", "saber", "sickle", "blade", "shears", "treetap", "scoop")):
-        subj = (
-            f"A crafted {tcfg['style_tag']} {label} weapon or tool rests diagonally from lower left to upper right, centred in the frame. "
-            f"At the lower left sits a detailed pommel and wrapped grip leading into a chunky ornate crossguard made with {tcfg['trim']}. "
-            f"Extending upward to the upper right is a bold custom-shaped head and blade of {mat}, lined with a glowing inlaid channel in {colors} and beveled cutting edges that gleam brightly on the upper-left side."
-        )
-    elif any(k in low for k in ("shard", "crystal", "gem", "emerald", "ruby", "sapphire", "diamond", "nikolite", "pearl", "orb", "star", "core", "lens")):
-        subj = (
-            f"A faceted hexagonal {label} crystal relic sits upright, centred in the frame. "
-            f"The gem has crisp geometric stepped facets cut in {colors}, framed at the top and bottom by delicate clasps crafted with {tcfg['trim']}. "
-            f"A brilliant luminous inner core glows near the upper-left facet while deeper shadowed planes anchor the lower right, making the silhouette bold and unmistakable."
-        )
-    elif any(k in low for k in ("ingot", "bar", "plate", "brick", "slab", "alloy", "sheet")):
-        subj = (
-            f"A heavy cast {label} bar rests in an isometric three-quarter view at the center of the frame. "
-            f"The beveled rectangular bar is crafted from {mat} in {colors}, featuring chamfered side slopes, a stamped recessed central ridge, tiny corner notches, and accents in {tcfg['base_palette']}."
-        )
-    elif any(k in low for k in ("dust", "powder", "ash", "flour", "crushed", "pile", "sulfur", "salt", "resin", "slag")):
-        subj = (
-            f"A compact asymmetric mound of granular {label} rests centred in the lower-middle frame. "
-            f"Fine clustered grains and tiny sparkling crystalline flecks in {colors} pile into a rounded peak with a few loose specks scattered right beside the base, shaded deeply underneath and bright along the upper-left crest."
-        )
-    elif any(k in low for k in ("essence", "wisp", "soul", "aura", "mana", "flame", "fire", "plasma", "glow")):
-        subj = (
-            f"A swirling ethereal {label} energy wisp hovers centred in the frame. "
-            f"Curving luminous tendrils in {colors} and {tcfg['base_palette']} spiral tightly around a brilliant inner core, with three tiny detached glowing sparks orbiting near the edges."
-        )
-    elif any(k in low for k in ("cage", "spawner", "grate", "bars", "fence", "gate", "ladder")):
-        subj = (
-            f"A square open-lattice {label} built with {tcfg['trim']} fills the center of the frame. "
-            f"Bold corner brackets frame open transparent gaps between crisscrossed vertical and horizontal bars, enclosing a glowing inner emblem in {colors} suspended at the center."
-        )
-    elif any(k in low for k in ("cell", "battery", "pack", "jetpack", "armor", "helmet", "chestplate", "leggings", "boots", "suit", "capacitor", "coil", "circuit", "chip", "board", "module", "card", "upgrade", "cable", "wire", "pipe", "tube")):
-        subj = (
-            f"A precision {tcfg['style_tag']} {label} component sits upright in clean front view, centred in the frame. "
-            f"Built with {tcfg['trim']}, it features distinct geometric conduits, vents, and glowing energy strips in {colors} tailored to a {label}. "
-            f"Every edge and connector has a bold silhouette and crisp stepped shading."
-        )
-    elif any(k in low for k in ("hellfish", "mob", "entity", "critter", "turret", "missile", "rocket", "grenade", "bomb", "cart", "boat")):
-        subj = (
-            f"A distinct stylized {tcfg['style_tag']} {label} sits in clean side-three-quarter view, centred in the frame. "
-            f"Constructed with {tcfg['trim']} and vivid focal markings in {colors}, it shows clear silhouette anatomy with crisp outlines and sharp visual contrast."
-        )
-    else:
-        subj = (
-            f"A handcrafted {tcfg['style_tag']} {label} object sits cleanly centred in the frame. "
-            f"Shaped specifically as a recognizable {label} crafted from {mat}, it combines {tcfg['trim']} with vibrant focal details in {colors}. "
-            f"Distinct edges, silhouette cutouts, and stepped highlights define its shape from top to bottom."
-        )
-
-    return (
-        f"{subj} "
-        f"It faces cleanly forward in a balanced resting view, filling roughly two-thirds of the frame with crisp readable proportions. "
-        f"The whole subject is visible with a clear margin on every side and nothing cut off. The background is transparent. "
-        f"A bold crisp dark outline surrounds the subject, with stepped retro pixel-art shading ramps, a strong light source from the upper left, and a unified palette of {tcfg['base_palette']}, and {colors}."
-    )
-
-
-def expand_caption_via_llm(llm_cfg, rel_tex: str, label: str, opaque: bool, palette_hex: list[str], theme: str = "oxidized") -> str | None:
-    if not llm_cfg:
-        return None
-    base, model, hdrs = llm_cfg
-    tcfg = THEMES.get(theme, THEMES["oxidized"])
-    try:
-        from rdflow.llm import write_caption
-        req = f"{tcfg['style_tag']} {label} ({'seamless square Minecraft block face tile' if opaque else 'standalone Minecraft item icon'})"
-        if not hdrs:
-            return write_caption(req, base=base, model=model, key="", transparent=not opaque, palette=palette_hex, attempts=2)
-    except Exception:
-        pass
-    return None
-
-
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 def is_transparent_texture(rel_tex: str, orig_im) -> bool:
     parts = Path(rel_tex).parts
     low = rel_tex.lower()
@@ -828,7 +509,6 @@ def collect_target_textures(mod_id: str, flagged_only: bool) -> list[Path]:
     return [p for p in all_pngs if p.relative_to(tex_root).as_posix() in flagged_rels]
 
 
-<<<<<<< HEAD
 def mark_asset_map_rdflow(mod_id: str, updated_rels: set[str], theme: str = "factory") -> None:
     """Record what the model painted, so the art check can tell it from drawn art."""
     tag = THEMES.get(theme, THEMES["factory"])["tag"]
@@ -840,21 +520,6 @@ def mark_asset_map_rdflow(mod_id: str, updated_rels: set[str], theme: str = "fac
         amap["generated"] = [e for e in amap.get("generated", []) if e.get("out") not in outs]
         amap["generated"] += [{"source": "art/subjects.json", "out": o, "origin": "generated", "method": tag} for o in sorted(outs)]
         cand.write_text(json.dumps(amap, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-=======
-def mark_asset_map_rdflow(mod_id: str, updated_rels: set[str], theme: str = "oxidized") -> None:
-    mod_dir = ROOT / "mods" / mod_id
-    tag = THEMES.get(theme, THEMES["oxidized"])["tag"]
-    for cand in (mod_dir / "asset-map.json", ROOT / "planning" / "mod-meta" / mod_id / "asset-map.json"):
-        if not cand.is_file():
-            continue
-        try:
-            txt = cand.read_text(encoding="utf-8")
-            if "procedural-quantized" in txt:
-                new_txt = txt.replace("procedural-quantized", tag)
-                cand.write_text(new_txt, encoding="utf-8", newline="\n")
-        except OSError:
-            pass
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 
 
 def format_output(gen_im, orig_size: tuple[int, int], target_square: int, has_mcmeta: bool, extra_frames=None):
@@ -878,19 +543,6 @@ def format_output(gen_im, orig_size: tuple[int, int], target_square: int, has_mc
             strip.paste(f_im, (0, i * fw))
         return strip
 
-<<<<<<< HEAD
-=======
-    # Non-square entity/model/GUI UV atlas: preserve exact original aspect ratio & dimensions cleanly
-    if ow != oh:
-        canvas = Image.new("RGBA", (ow, oh), (0, 0, 0, 0))
-        tile_h = oh
-        tile_w = min(ow, oh)
-        tile = gen_im.resize((tile_w, tile_h), Image.NEAREST)
-        for x in range(0, ow, tile_w):
-            canvas.paste(tile.crop((0, 0, min(tile_w, ow - x), tile_h)), (x, 0))
-        return canvas
-
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
     return gen_im.resize((target_square, target_square), Image.NEAREST)
 
 
@@ -992,19 +644,12 @@ def main() -> int:
     ap.add_argument("--all-flagged", action="store_true", help="Retexture all mods containing procedural-quantized entries")
     ap.add_argument("--flagged-only", action="store_true", help="Only regenerate textures currently marked procedural-quantized")
     ap.add_argument("--size", type=int, default=64, choices=(16, 32, 64), help="Square texture resolution (default: 64)")
-<<<<<<< HEAD
     ap.add_argument("--only", action="append", default=[], help="Only textures whose path starts with this (item/, block/block_0_)")
-=======
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
     ap.add_argument("--theme", default="auto", choices=("auto", *THEMES.keys()), help="Art palette theme (auto selects per permission-required mod; open-source mods are skipped)")
     ap.add_argument("--steps", type=int, default=16, help="RD Flow 64 sampling steps (default: 16)")
     ap.add_argument("--guidance", type=float, default=3.8, help="CFG guidance (default: 3.8)")
     ap.add_argument("--chunk-size", type=int, default=128, help="Captions per 2-phase CUDA chunk (default: 128)")
     ap.add_argument("--text-device", default="auto", choices=("auto", "cuda", "cpu"), help="Text encoder device (auto=cuda in 2-phase mode)")
-<<<<<<< HEAD
-=======
-    ap.add_argument("--use-llm", action="store_true", help="Expand captions via local LLAMA_HOST/Ollama if reachable")
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
     ap.add_argument("--limit", type=int, default=0, help="Stop after N textures (for quick preview tests)")
     ap.add_argument("--out-dir", default="", help="Write copies to this preview directory instead of overwriting mods/<id>/")
     ap.add_argument("--force", action="store_true", help="Regenerate even if recorded in tmp/qa/rdflow-<mod>.json")
@@ -1061,12 +706,6 @@ def main() -> int:
     from PIL import Image
     from rdflow import read_palette_file
 
-<<<<<<< HEAD
-=======
-    llm_cfg = discover_local_llm() if args.use_llm else None
-    if args.use_llm:
-        print(f"[rdflow] local LLM: {llm_cfg[0]} ({llm_cfg[1]})" if llm_cfg else "[rdflow] local LLM unreachable; using built-in rich captions", flush=True)
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 
     has_cuda = torch.cuda.is_available()
     model_dev = "cuda" if has_cuda else "cpu"
@@ -1089,7 +728,6 @@ def main() -> int:
             up = mod_license.upstream_info(mod_id) or {}
             print(f"[SKIP] {mod_id}: open-source ({up.get('license', 'OSS')}) — keep upstream textures with attribution (pass --allow-oss to override).", flush=True)
             continue
-<<<<<<< HEAD
         mod_dir = ROOT / "mods" / mod_id
         subjects = load_subjects(mod_dir)
         theme = subjects["style"] if args.theme == "auto" and subjects.get("style") else theme_for_mod(mod_id, args.theme)
@@ -1100,15 +738,6 @@ def main() -> int:
         uses = block_uses(mod_dir, mod_id)
         if args.only:
             targets = [p for p in targets if p.relative_to(tex_root).as_posix().startswith(tuple(args.only))]
-=======
-        theme = theme_for_mod(mod_id, args.theme)
-        tcfg = THEMES[theme]
-        palette, palette_hex = get_palette(theme)
-        mod_dir = ROOT / "mods" / mod_id
-        tex_root = mod_dir / "content" / "assets" / mod_id / "textures"
-        targets = collect_target_textures(mod_id, flagged_only=args.flagged_only)
-        lang = load_lang(mod_dir, mod_id)
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
         state_file = ROOT / "tmp" / "qa" / f"rdflow-{mod_id}.json"
         state_file.parent.mkdir(parents=True, exist_ok=True)
         done_set: set[str] = set()
@@ -1127,7 +756,6 @@ def main() -> int:
 
         # Prepare job metadata without keeping images open
         jobs: list[dict] = []
-<<<<<<< HEAD
         first: dict[str, dict] = {}
         nameless: list[str] = []
         sheets = by_script = 0
@@ -1138,17 +766,10 @@ def main() -> int:
                 by_script += 1
                 continue
             has_mcmeta = Path(str(tex_path) + ".mcmeta").is_file()
-=======
-        for tex_path in todo:
-            rel = tex_path.relative_to(tex_root).as_posix()
-            if rel.startswith("gui/") and not args.flagged_only:
-                continue
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
             with Image.open(tex_path) as raw_im:
                 orig_im = raw_im.convert("RGBA")
                 orig_size = orig_im.size
                 transparent = is_transparent_texture(rel, orig_im)
-<<<<<<< HEAD
                 pixels = hashlib.sha256(orig_im.tobytes() + repr((orig_size, has_mcmeta)).encode()).hexdigest()
             if is_sheet(rel, orig_size, has_mcmeta):
                 sheets += 1
@@ -1168,18 +789,6 @@ def main() -> int:
                 "what": what,
                 "fill": transparent,
                 "also": [],
-=======
-            has_mcmeta = Path(str(tex_path) + ".mcmeta").is_file()
-            ow, oh = orig_size
-            n_frames = min(oh // ow, 4) if (has_mcmeta and ow > 0 and oh > ow and oh % ow == 0) else 1
-            label = friendly_name(rel, mod_id, lang)
-            caption = (
-                expand_caption_via_llm(llm_cfg, rel, label, not transparent, palette_hex, theme=theme)
-                or build_local_caption(rel, mod_id, label, opaque=not transparent, theme=theme)
-            )
-            seed = int(hashlib.sha256(f"{mod_id}:{rel}:{tcfg['seed_salt']}".encode()).hexdigest()[:8], 16) % (2**31 - 1)
-            jobs.append({
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
                 "tex_path": tex_path,
                 "rel": rel,
                 "orig_size": orig_size,
@@ -1189,7 +798,6 @@ def main() -> int:
                 "seed": seed,
                 "n_frames": n_frames,
             })
-<<<<<<< HEAD
             first.setdefault(pixels, jobs[-1])
         if by_script:
             print(f"  [{mod_id}] left alone: {by_script} textures drawn by the scripts in mods/{mod_id}/art/", flush=True)
@@ -1198,8 +806,6 @@ def main() -> int:
         if nameless:
             print(f"  [{mod_id}] NOT PAINTED: {len(nameless)} ({', '.join(nameless[:5])}...). Draw blocks with "
                   f"mods/{mod_id}/art/gen_textures.py, and items there too or describe them in art/subjects.json", flush=True)
-=======
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 
         updated_rels: set[str] = set()
         for start in range(0, len(jobs), args.chunk_size):
@@ -1207,7 +813,6 @@ def main() -> int:
             rendered = run_two_phase_chunk(chunk, palette, args.steps, args.guidance, args.size, text_dev, model_dev)
             for j, imgs in rendered:
                 final_im = format_output(imgs[0], j["orig_size"], args.size, j["has_mcmeta"], extra_frames=imgs[1:])
-<<<<<<< HEAD
                 if j["fill"]:
                     final_im = fill_slot(final_im)
                 for tex_path, rel in [(j["tex_path"], j["rel"]), *j["also"]]:
@@ -1218,28 +823,16 @@ def main() -> int:
                     total_done += 1
                     if not args.out_dir:
                         done_set.add(rel)
-=======
-                out_path = (Path(args.out_dir) / mod_id / j["rel"]) if args.out_dir else j["tex_path"]
-                out_path.parent.mkdir(parents=True, exist_ok=True)
-                final_im.save(out_path, format="PNG")
-                updated_rels.add(j["rel"])
-                total_done += 1
-                if not args.out_dir:
-                    done_set.add(j["rel"])
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
             if not args.out_dir:
                 state_file.write_text(json.dumps(sorted(done_set), indent=1), encoding="utf-8")
             print(f"  [{mod_id}] saved {min(start + len(chunk), len(jobs))}/{len(jobs)} textures", flush=True)
 
         if not args.out_dir and updated_rels:
             mark_asset_map_rdflow(mod_id, updated_rels, theme=theme)
-<<<<<<< HEAD
             scripts = [[str(ROOT / "scripts" / "gui_art.py"), "--mod", mod_id]] if (mod_dir / "art" / "gui.json").is_file() else []
             scripts.append([str(ROOT / "scripts" / "port_marks.py"), "--mod", mod_id])
             for script in scripts:
                 subprocess.run([sys.executable, *script], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
-=======
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
             subprocess.run([sys.executable, str(ROOT / "scripts" / "update_asset_ledger.py"), "--mod", mod_id], cwd=ROOT, check=False)
 
     print(f"[rdflow] Complete: generated {total_done} original theme-locked texture(s).", flush=True)

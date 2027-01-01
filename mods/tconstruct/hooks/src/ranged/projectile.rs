@@ -82,7 +82,9 @@ impl Flight {
                         _ => None,
                     })
                     .collect();
-                <[u64; 3]>::try_from(bits).ok().map(|b| b.map(f64::from_bits))
+                <[u64; 3]>::try_from(bits)
+                    .ok()
+                    .map(|b| b.map(f64::from_bits))
             }
             _ => None,
         };
@@ -251,6 +253,19 @@ fn hit_at(
         })
 }
 
+fn travel(
+    host: &dyn ServerHost,
+    level: LevelRef,
+    pos: [f64; 3],
+    vel: [f64; 3],
+) -> ([f64; 3], bool) {
+    let end = [0, 1, 2].map(|axis| pos[axis] + vel[axis]);
+    level
+        .clip(host, pos, end, ClipBlock::Collider, ClipFluid::None)
+        .filter(|hit| !hit.miss)
+        .map_or((end, false), |hit| (hit.location, true))
+}
+
 fn breaks(host: &mut dyn ServerHost, level: LevelRef, percent: f32) -> bool {
     let chance = f64::from(ranged::break_chance(percent));
     level
@@ -313,31 +328,44 @@ fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
     };
     let from = flight.prev.unwrap_or(pos);
     flight.prev = Some(pos);
-    if let Some(target) = hit_target(&*host, level, entity, flight.shooter, from, pos) {
+    let (at, stopped) = travel(&*host, level, pos, vel);
+    let _ = entity.teleport_to(host, at, None);
+    if let Some(target) = hit_target(&*host, level, entity, flight.shooter, from, at) {
         let cause = if flight.thrown {
             "minecraft:thrown"
         } else {
             "minecraft:arrow"
         };
-        let _ = target.hurt(host, cause, flight.damage, None, None);
+        let mut damage = flight.damage;
+        if flight.critical {
+            let bonus = level
+                .with_random(host, |random| random.next_double())
+                .unwrap_or(0.0);
+            damage += (bonus * f64::from(flight.damage / 2.0 + 2.0)).floor() as f32;
+        }
+        if target.hurt(host, cause, damage, None, None) != Some(true) {
+            log::warn!("tconstruct: a projectile's hit on a target was refused");
+        }
         flight.stuck = Some(0);
         let _ = entity.set_velocity(host, [0.0; 3]);
-    } else if entity.on_ground(host) == Some(true) {
+    } else if stopped || entity.on_ground(host) == Some(true) {
         flight.stuck = Some(0);
         let _ = entity.set_velocity(host, [0.0; 3]);
-        if flight.burning {
+        let speed = vel.iter().map(|v| v * v).sum::<f64>().sqrt().max(1.0e-6);
+        let struck = [0, 1, 2].map(|axis| (at[axis] + vel[axis] / speed * 0.1).floor() as i32);
+        if flight.burning && !slime_tnt::strike(host, level, struck) {
             let below = [
-                pos[0].floor() as i32,
-                pos[1].floor() as i32 - 1,
-                pos[2].floor() as i32,
+                at[0].floor() as i32,
+                at[1].floor() as i32 - 1,
+                at[2].floor() as i32,
             ];
             slime_tnt::ignite(host, level, below, slime_tnt::LIT_FUSE);
         }
     } else {
         let ahead = [
-            (pos[0] + vel[0]).floor() as i32,
-            (pos[1] + vel[1]).floor() as i32,
-            (pos[2] + vel[2]).floor() as i32,
+            (at[0] + vel[0]).floor() as i32,
+            (at[1] + vel[1]).floor() as i32,
+            (at[2] + vel[2]).floor() as i32,
         ];
         if flight.burning && slime_tnt::strike(host, level, ahead) {
             flight.stuck = Some(0);
@@ -447,6 +475,10 @@ impl ItemPart for Thrown {
             prev: None,
         };
         if launch(game.host, game.level, sight[0], vel, flight).is_none() {
+            log::warn!(
+                "tconstruct: a thrown {} could not be launched",
+                self.kind.id
+            );
             return;
         }
         if game.is_creative() {

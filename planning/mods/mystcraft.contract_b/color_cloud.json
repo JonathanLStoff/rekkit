@@ -1,0 +1,47 @@
+{
+  "id": "color_cloud",
+  "name": "color cloud",
+  "java": "symbol_CloudColor",
+  "scenarios": [
+    {
+      "name": "cloud colour: at a sunset-free noon the clouds of a cloud colour age are tinted, unlike the white clouds of the flat base",
+      "level": 3,
+      "covers": [
+        "tints clouds with the gradient colour, white by default"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"look": [0, -30]},
+        {"wait": 40},
+        {"expect_photo": {"name": "flat_clouds"}},
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"color_cloud\", \"terrain_gen_flat\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"look": [0, -30]},
+        {"wait": 40},
+        {"expect_photo": {"name": "cloud_colour", "diff_from": "flat_clouds", "min_changed": 200}}
+      ],
+      "proves": ["photo_diff"],
+      "partial": "the photo shows the clouds changed against the flat base; the exact tint from the gradient is not read off the image. Changed, not seen in game."
+    }
+  ],
+  "not_observable": {
+    "cloud colour equals the gradient at world time": "the colour value is not printed by any command; only the photo shows the tint"
+  }
+}

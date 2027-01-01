@@ -1,4 +1,4 @@
-use super::terrain::{ground, key};
+use super::terrain::{column_floor, key};
 use ex::age::AgeSpec;
 use ex::age::spec::Terrain;
 use ex::symbols;
@@ -99,7 +99,7 @@ pub fn place(spec: &AgeSpec, chunk: &mut dyn ChunkAccess) {
     }
     let base = [
         pos.x * 16 + 8 - SIZE / 2,
-        ground(spec) + 1,
+        column_floor(spec, chunk.seed(), pos.x * 16 + 8, pos.z * 16 + 8) + 1,
         pos.z * 16 + 8 - SIZE / 2,
     ];
     let library_seed = mix(seed ^ SALT, hash) as i64;

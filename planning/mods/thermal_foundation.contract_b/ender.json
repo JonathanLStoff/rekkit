@@ -1,0 +1,126 @@
+{
+  "id": "ender",
+  "name": "Ender (fluid)",
+  "type": "fluid",
+  "java": "BlockFluid Ender",
+  "block": "thermal_foundation:fluid_ender",
+  "bucket": "thermal_foundation:bucket_ender",
+  "attributes": [
+    "L1: places as the ender fluid block",
+    "L2: entity in the fluid is teleported to a random solid point within 8 blocks"
+  ],
+  "scenarios": [
+    {
+      "name": "thermal_foundation:fluid_ender: places as a fluid block of its own",
+      "level": 1,
+      "covers": [
+        "places as the ender fluid block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_foundation:bucket_ender",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "thermal_foundation:fluid_ender",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "ender"
+      ]
+    },
+    {
+      "name": "thermal_foundation:fluid_ender: entity in the fluid is teleported to a random solid point within 8 blocks",
+      "level": 2,
+      "covers": [
+        "entity in the fluid is teleported to a random solid point within 8 blocks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:fluid_ender"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "state": "position.0",
+          "save": "ender_x0"
+        },
+        {
+          "state": "position.2",
+          "save": "ender_z0"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "state": "position.0",
+          "save": "ender_x1"
+        },
+        {
+          "state": "position.2",
+          "save": "ender_z1"
+        },
+        {
+          "expect_value": "abs($ender_x1 - $ender_x0) + abs($ender_z1 - $ender_z0) > 0.5"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "ender"
+      ]
+    }
+  ],
+  "decisions": [
+    "Effects are written from the behaviour spec parts/fluids.md; numbers not in the spec are not tested."
+  ]
+}

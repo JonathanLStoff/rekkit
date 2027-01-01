@@ -4,7 +4,7 @@
   "java": "ProviderEnemyRegeneration",
   "scenarios": [
     {
-      "name": "effect_enemy_regeneration: a hurt zombie under a roof heals in an age with the effect",
+      "name": "effect_enemy_regeneration: a hurt creeper under open sky heals in an age with the effect",
       "level": 3,
       "covers": [
         "enemy regeneration: cost and max level from the effect table"
@@ -23,31 +23,26 @@
           "command": "difficulty easy"
         },
         {
-          "command": "myst-create 62"
+          "command": "myst-create 57"
         },
         {
-          "command": "myst-toggleworldinstability true mystcraft:age_62"
+          "command": "myst-toggleworldinstability true mystcraft:age_57"
         },
         {
-          "command": "execute in mystcraft:age_62 run forceload add 992 1022 998 1027"
+          "command": "execute in mystcraft:age_57 run forceload add 992 1022 998 1027"
         },
         {
-          "command": "execute in mystcraft:age_62 run tp @s 994.5 100 1022.5"
+          "command": "execute in mystcraft:age_57 run tp @s 994.5 100 1022.5"
         },
         {
-          "wait": 20
-        },
-        {
-          "ctl": [
-            "command",
-            "setblock ~-5 ~3 ~-5 minecraft:stone"
-          ]
+          "wait": 60
         },
         {
           "ctl": [
             "command",
-            "summon minecraft:zombie ~-5 ~ ~-5 {NoAI:1b,Health:5.0f}"
-          ]
+            "summon minecraft:creeper ~-2 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,Health:5.0f}"
+          ],
+          "expect": "Summoned new Creeper"
         },
         {
           "wait": 200
@@ -55,12 +50,19 @@
         {
           "ctl": [
             "command",
-            "execute if entity @e[type=zombie,distance=..10,nbt=!{Health:5.0f}]"
+            "execute if entity @e[type=creeper,distance=..120]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=creeper,distance=..120,nbt=!{Health:5.0f}]"
           ],
           "expect": "Test passed"
         }
       ],
-      "partial": "the zombie is NoAI under stone so only the regeneration effect can change its Health from 5.0; a zombie that stays at 5.0 fails the check. Mobs get the effect only from the age's instability score."
+      "partial": "the creeper is NoAI and stands in open sky, so only the regeneration effect can change its Health from 5.0; undead mobs ignore regeneration in the game, so a zombie cannot show it. Mobs get the effect only from the age's instability score."
     }
   ],
   "not_observable": {}

@@ -5,7 +5,8 @@ AGES = 64
 GATES = {
     "minecraft:villages": "village_gate",
     "minecraft:mineshafts": "mineshaft_gate",
-    "minecraft:nether_complexes": "nether_gate",
+    "minecraft:nether_complexes": "sealed",
+    "mystcraft:nether_forts": "nether_gate",
     **{
         name: "sealed"
         for name in (
@@ -27,7 +28,7 @@ for slot in range(AGES):
         "generator": {
             "type": "mystcraft:age",
             "settings": "mystcraft:age",
-            "biome_source": {"type": "minecraft:fixed", "biome": "minecraft:plains"},
+            "biome_source": {"type": "minecraft:fixed", "biome": "mystcraft:age"},
             "horizon:structure_candidates": GATES,
         },
     }

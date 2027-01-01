@@ -366,7 +366,7 @@
       ]
     },
     {
-      "name": "receptacle: an item dropped on the plate rests at y + 0.375",
+      "name": "receptacle: an item dropped on the upward plate rests at y + 0.375",
       "level": 1,
       "covers": [
         "its plate is 6/16 thick on the attached face"
@@ -375,9 +375,17 @@
         {
           "setblock": [
             0,
+            -1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
             0,
             0,
-            "mystcraft:receptacle"
+            0,
+            "mystcraft:receptacle[facing=up]"
           ]
         },
         {
@@ -414,6 +422,99 @@
         }
       ],
       "partial": "the receptacle may need a crystal behind it to stay placed; the guard fails if it pops"
+    },
+    {
+      "name": "receptacle: a player walking into a north wall plate stops 0.675 from its face",
+      "level": 1,
+      "covers": [
+        "its plate is 6/16 thick on the attached face",
+        "a wall plate is not walkable: the body stops at the plate face plus 0.3"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:receptacle[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0.5,
+            0,
+            3.5
+          ]
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "w",
+          "action": "down"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "w",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @p[x=-1,dx=2,y=-1,dy=3,z=0.62,dz=0.1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "the stop point is checked after a held forward key; the walking path itself is not read back"
     }
   ],
   "id": "receptacle",
@@ -430,6 +531,7 @@
   "hardness": 1.0,
   "notes": [
     "Java ctor box 1 x 1 x 0.375: the plate is 6/16 thick on the attached face",
+    "boxes per facing (content shape, same as the original's per-meta boxes): up [0,0,0,1,0.375,1] (rest height y+0.375, entities rest on it); down: not a state (refused); north [0,0,0,1,1,0.375]; south [0,0,0.625,1,1,1]; east [0.625,0,0,1,1,1]; west [0,0,0,0.375,1,1] (walls: no rest, the body stops at the face plus 0.3)",
     "the plate thickness is not observable by a scenario (collision and outline are not read back); open"
   ]
 }

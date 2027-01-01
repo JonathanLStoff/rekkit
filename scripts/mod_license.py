@@ -2,15 +2,9 @@
 """Canonical open-source vs permission-required classification for Rekkit mods.
 
 Open-source mods use their upstream open-source textures (with attribution and
-<<<<<<< HEAD
 license compliance) and do NOT get redrawn or emailed for
 permission. Permission-required (ARR / ND / unlicensed) mods go through the
 greenlight flow: human test -> greenlight -> art check -> new screenshots
-=======
-license compliance) and do NOT get retextured with rd-flow-64 or emailed for
-permission. Permission-required (ARR / ND / unlicensed) mods go through the
-greenlight flow: human test -> greenlight -> rd-flow-64 assets -> new screenshots
->>>>>>> 6ccf0edea45b27c5e63b0b3263f44ea5c1152819
 -> clean standalone repo & release -> permission email.
 """
 from __future__ import annotations

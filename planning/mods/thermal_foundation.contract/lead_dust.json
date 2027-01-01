@@ -1,0 +1,138 @@
+{
+  "id": "lead_dust",
+  "name": "Lead Dust",
+  "java": "ItemBase meta 35 (ore dict dustLead)",
+  "max_stack": 64,
+  "sprite": "thermalfoundation/textures/items/material/DustLead.png",
+  "rarity": "common",
+  "tags": [
+    "c:dusts/lead"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "lead_dust"
+      ],
+      "name": "lead_dust smelts into lead_ingot in a furnace (3)",
+      "level": 3,
+      "covers": [
+        "smelted into an ingot (0 xp)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:furnace{Items:[{Slot:0b,id:\"thermal_foundation:lead_dust\",count:1},{Slot:1b,id:\"minecraft:coal\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 240
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:lead_ingot",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "lead_dust"
+      ],
+      "name": "tf-material: lead_dust common rarity",
+      "level": 1,
+      "covers": [
+        "common rarity"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:lead_dust",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:lead_dust"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:lead_dust[minecraft:rarity=common]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:lead_dust[minecraft:rarity=epic]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "lead_dust"
+      ],
+      "name": "tf-material: lead_dust ore dictionary dustLead",
+      "level": 1,
+      "covers": [
+        "ore dictionary dustLead"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:lead_dust",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:lead_dust"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand #c:dusts/lead"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand #c:dusts/lead"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    }
+  ],
+  "creative_only": "creative_only: no survival recipe, drop or worldgen source was found for it in the spec, so it is given by the creative tab only"
+}

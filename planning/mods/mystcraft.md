@@ -525,10 +525,10 @@ These are the instability tuning tables. They are not a config file; values are 
 
 | constant | default | used for |
 |---|---|---|
-| extra.sun | 25 * 4 = 100 | added score when the age has no sun symbol |
-| extra.moon | 25 * 4 = 100 | added score when the age has no moon symbol |
-| extra.biome | 25 * 4 = 100 | added score when the age has no biome symbol |
-| extra.controller | 50 * 4 = 200 | added score when the age has no controller |
+| extra.sun | 25 * 4 = 100 | not used for a missing sun: that adds missing.sun |
+| extra.moon | 25 * 4 = 100 | not used for a missing moon: that adds missing.moon |
+| extra.biome | 25 * 4 = 100 | not used for a missing biome: that adds missing.biome (25); this is added for each biome over the controller's maximum |
+| extra.controller | 50 * 4 = 200 | not used for a missing controller: that adds missing.controller |
 | missing.* | 25 / 25 / 25 / 50 | base values behind the extra.* entries above |
 | symbol.accelerated | 250 | instability cost of the accelerated environment symbol |
 | symbol.denseores | 600 | instability cost of the dense ores symbol |

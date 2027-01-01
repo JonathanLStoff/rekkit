@@ -2,7 +2,7 @@
 created: 2026-12-31
 updated: 2026-12-31
 type: task
-status: open
+status: done
 priority: normal
 epic: mystcraft-2-scaffold
 labels:
@@ -11,6 +11,8 @@ labels:
 - role:test-smith
 - step:2
 - ticket
+closed: 2026-12-31
+closed_by: conductor
 ---
 
 # mystcraft: Contracts A: decay block, flowing and still myst lava, volcano controller
@@ -30,3 +32,9 @@ Files: planning/mods/mystcraft.contract/unstable.json, planning/mods/mystcraft.c
 [test-smith] partial: Decay and lava A contracts written; volcano controller written.
 Files: planning/mods/mystcraft.contract/unstable.json, planning/mods/mystcraft.contract/lavaflow.json, planning/mods/mystcraft.contract/lavastill.json, planning/mods/mystcraft.contract/volcanocontroller.json
 faces left as UNRESOLVED placeholders: the terrain sheet path for decay handler indices 32-38 and the lava/volcano texture sheets are not found in the outline or asset-map, so contract-check will fail until resolved. Lava face texture assumed vanilla lava. Scenario names for the decay per-handler hardness are not in the outline.
+
+## Resolution
+
+### 2026-12-31T20:44:32Z · @conductor
+
+Every contract file named here exists with scenarios, and make contract-check MOD=mystcraft reports 0 problems. The scenarios are played in the harness step.

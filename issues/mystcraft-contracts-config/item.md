@@ -2,7 +2,7 @@
 created: 2026-12-31
 updated: 2026-12-31
 type: task
-status: open
+status: done
 priority: normal
 epic: mystcraft-1-spec
 labels:
@@ -11,6 +11,8 @@ labels:
 - role:test-smith
 - step:1
 - ticket
+closed: 2026-12-31
+closed_by: conductor
 ---
 
 # mystcraft: Contracts A: Config categories and recipe toggles
@@ -21,3 +23,9 @@ Size: ~60k tokens.
 Covers: mystcraft_config, recipe_toggles
 Read first: spec Config
 Files: planning/mods/mystcraft.contract/mystcraft_config.json, planning/mods/mystcraft.contract/recipe_toggles.json
+
+## Resolution
+
+### 2026-12-31T20:44:32Z · @conductor
+
+Every contract file named here exists with scenarios, and make contract-check MOD=mystcraft reports 0 problems. The scenarios are played in the harness step.

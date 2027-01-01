@@ -1,4 +1,4 @@
-use super::terrain::{ground, key};
+use super::terrain::{column_floor, key};
 use ex::age::AgeSpec;
 use ex::age::spec::Feature;
 use mod_api::*;
@@ -27,16 +27,17 @@ pub fn place(spec: &AgeSpec, chunk: &mut dyn ChunkAccess, random: &mut dyn FnMut
     };
     let base = chunk.min_y();
     let top = base.saturating_add(chunk.height());
-    let y0 = ground(spec).saturating_sub(DEPTH_BELOW_GROUND);
+    let pos = chunk.pos();
+    let x0 = pos.x * 16 + random(10) as i32;
+    let z0 = pos.z * 16 + random(10) as i32;
+    let floor = column_floor(spec, chunk.seed(), x0 + WIDTH / 2, z0 + WIDTH / 2);
+    let y0 = floor.saturating_sub(DEPTH_BELOW_GROUND);
     if y0 <= spec.sea.saturating_add(1)
         || y0 < base.saturating_add(2)
         || y0.saturating_add(HEIGHT) > top
     {
         return;
     }
-    let pos = chunk.pos();
-    let x0 = pos.x * 16 + random(10) as i32;
-    let z0 = pos.z * 16 + random(10) as i32;
     for dx in 0..WIDTH {
         for dz in 0..WIDTH {
             for dy in 0..HEIGHT {

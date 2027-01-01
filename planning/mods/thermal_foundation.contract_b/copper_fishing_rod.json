@@ -1,0 +1,161 @@
+{
+  "id": "copper_fishing_rod",
+  "name": "Copper Fishing Rod",
+  "type": "item",
+  "java": "Equipment Copper (tool.fishing_rod)",
+  "shape": "item",
+  "faces": {
+    "all": "thermalfoundation/textures/items/tool/copper/CopperFishingRod.png"
+  },
+  "stack_size": 1,
+  "max_stack": 1,
+  "durability": null,
+  "attributes": [
+    "L2: casts a bobber",
+    "L2: reeling in costs 1 durability"
+  ],
+  "scenarios": [
+    {
+      "name": "copper_fishing_rod: casts a bobber for free, reeling in costs 1 durability",
+      "level": 2,
+      "covers": [
+        "casts a bobber",
+        "reeling in costs 1 durability"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:fishing_bobber]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-3 0 ~-6 ~3 0 ~3 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "thermal_foundation:copper_fishing_rod",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:copper_fishing_rod"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            30
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "d0",
+            "regex": "\"damage\": (\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:fishing_bobber",
+            ">=1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "dc",
+            "regex": "\"damage\": (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$dc == $d0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:fishing_bobber",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "d1",
+            "regex": "\"damage\": (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d1 - $d0 >= 1"
+        }
+      ],
+      "for": [
+        "copper_fishing_rod"
+      ]
+    }
+  ],
+  "partial": "durability value not in spec output; reeling cost is the hook return value, not read in the spec; scenario checks at least 1"
+}

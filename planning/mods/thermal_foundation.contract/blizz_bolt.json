@@ -1,0 +1,48 @@
+{
+  "id": "blizz_bolt",
+  "name": "Blizz Bolt",
+  "type": "entity",
+  "java": "ThermalFoundation EntityBlizzBolt (EntityThrowable)",
+  "shape": "item",
+  "gravity": 0.005,
+  "light": 15,
+  "attributes": [
+    "L3: a hit on a living entity deals 5 damage (8 if it is wet) and gives it Slowness 3 for 100 ticks",
+    "L3: a hit on a block places a snow layer in the air in front of that face"
+  ],
+  "scenarios": [
+    {
+      "for": ["blizz_bolt"],
+      "name": "blizz bolt hitting a pig gives it Slowness 3 (3)",
+      "level": 3,
+      "covers": ["a hit on a living entity deals 5 damage (8 if it is wet) and gives it Slowness 3 for 100 ticks"],
+      "steps": [
+        {"command": "difficulty easy"},
+        {"summon": "minecraft:pig", "at": [0, 1, 2], "nbt": "{NoAI:1b,Tags:[\"te_bolt_pig\"]}"},
+        {"summon": "thermal_foundation:blizz_bolt", "at": [0, 1, 0], "nbt": "{Motion:[0.0d,0.0d,0.5d]}"},
+        {"wait": 3},
+        {"expect_entity": ["thermal_foundation:blizz_bolt", "==1"], "radius": 3},
+        {"wait": 30},
+        {"ctl": ["command", "execute positioned {x} {y} {z} if entity @e[type=pig,tag=te_bolt_pig,distance=..4,nbt={active_effects:[{id:\"minecraft:slowness\",amplifier:2b}]}]"], "at": [0, 1, 2], "expect": "Test passed"},
+        {"command": "kill @e[tag=te_bolt_pig]"}
+      ],
+      "area": [6, 6]
+    },
+    {
+      "for": ["blizz_bolt"],
+      "name": "blizz bolt hitting a wall leaves a snow layer in front of it (3)",
+      "level": 3,
+      "covers": ["a hit on a block places a snow layer in the air in front of that face"],
+      "steps": [
+        {"command": "difficulty easy"},
+        {"setblock": [0, 0, 2, "minecraft:stone"]},
+        {"setblock": [0, 1, 2, "minecraft:stone"]},
+        {"setblock": [0, 0, 1, "minecraft:stone"]},
+        {"summon": "thermal_foundation:blizz_bolt", "at": [0, 1, 0], "nbt": "{Motion:[0.0d,0.0d,0.5d]}"},
+        {"wait": 30},
+        {"expect_block": [0, 1, 1, "minecraft:snow\\b.*"]}
+      ],
+      "area": [6, 6]
+    }
+  ]
+}
