@@ -495,9 +495,6 @@ def main() -> int:
         )
         origin_check = "- [x] The textures are new pictures; the page credits the original's authors and links it.\n"
 
-    if copied := (mod_license.credit(mod_id) or {}).get("copied"):
-        origin_block += f"**Kept from the original:** {copied}.\n\n"
-
     if edited := sounds.entries(mod_id, "derived"):
         origin_block += f"**Sounds:** {len(edited)} sounds are {orig_label}'s own, edited (saturation, low shelf, stereo width); they are not new recordings.\n\n"
 
