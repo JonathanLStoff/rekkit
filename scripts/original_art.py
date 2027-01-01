@@ -56,8 +56,10 @@ def near_copies(mod):
         """Whether two pictures also match where both are solid: a shared cut-out shape alone is the model's, not the art's."""
         a, b = (np.asarray(i, float) for i in (a, b))
         both = (a[..., 3] > 127) & (b[..., 3] > 127)
-        if both.all() or both.sum() < 9:
-            return bool(both.any())
+        if both.sum() < 9:
+            return False
+        if both.all():
+            return True
         a, b = a[both][:, :3], b[both][:, :3]
         x, y = a.mean(1), b.mean(1)
         alike = np.corrcoef(x, y)[0, 1] if x.std() > 1 and y.std() > 1 else 0
@@ -69,33 +71,34 @@ def near_copies(mod):
         grey = np.asarray(flat.convert("L"), float).ravel()
         return None if grey.std() < 1 else (grey - grey.mean()) / (grey.std() * grey.size**.5)
 
-    by_size, sheets = {}, {}
+    by_size, sheets = {}, []
     for archive in dict.fromkeys(item_assets.archives(mod)[0]):
         with zipfile.ZipFile(archive) as z:
             for name in z.namelist():
                 if name.lower().endswith(".png"):
                     image = Image.open(io.BytesIO(z.read(name))).convert("RGBA")
-                    sheets.setdefault(Path(name).stem.lower(), image)
+                    sheets.append(image)
                     if max(image.size) <= 256 and (seen := pattern(image)) is not None:
                         by_size.setdefault(image.size, []).append((seen, image))
     if not sheets:
         sys.exit(f"{mod}: no original archive found under {item_assets.JARS / 'assets'}, so its textures cannot be checked")
+    for sheet in sheets:
+        if sheet.width % 256 == 0 and sheet.height % 256 == 0:
+            side = sheet.width // 16
+            for y in range(0, sheet.height, side):
+                for x in range(0, sheet.width, side):
+                    cell = sheet.crop((x, y, x + side, y + side))
+                    if (seen := pattern(cell)) is not None:
+                        by_size.setdefault(cell.size, []).append((seen, cell))
     by_size = {size: (np.array([r[0] for r in rows]), [r[1] for r in rows]) for size, rows in by_size.items()}
     textures, near = ROOT / "mods" / mod / "content" / "assets" / mod / "textures", []
     for path in sorted(textures.rglob("*.png")):
         image = Image.open(path).convert("RGBA")
-        ours, tile = pattern(image), re.fullmatch(r"(.+)_(\d{3})", path.stem)
+        ours = pattern(image)
         if ours is None:
             continue
         rows, pictures = by_size.get(image.size, (np.zeros((0, ours.size)), []))
         alike = [pictures[i] for i in np.flatnonzero(rows @ ours > LIMIT)]
-        sheet = sheets.get(tile[1].lower()) if tile else None
-        if sheet and sheet.width % 256 == 0 and image.width == image.height:
-            side, index = sheet.width // 16, int(tile[2])
-            x, y = index % 16 * side, index // 16 * side
-            cell = sheet.crop((x, y, x + side, y + side)).resize(image.size, Image.Resampling.NEAREST)
-            theirs = pattern(cell)
-            alike += [cell] if theirs is not None and float(theirs @ ours) > LIMIT else []
         if any(same_inside(image, other) for other in alike):
             near.append(path.relative_to(textures).as_posix())
     return near

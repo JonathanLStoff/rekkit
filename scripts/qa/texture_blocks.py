@@ -58,6 +58,24 @@ def box(a, x0, y0, x1, y1, colour, edge=None):
         a[y0 + 1:y1, x0 + 1:x1] = rgb(colour)
 
 
+def mean_colour(image):
+    a = np.asarray(image.convert("RGBA"))
+    return "".join(f"{int(v):02x}" for v in a[a[..., 3] > 0][:, :3].mean(0))
+
+
+def track(key, accent, rail="a8b0bc"):
+    """Rails on sleepers, with a coloured strip down the middle."""
+    a, (y, x) = np.zeros((16, 16, 4), np.uint8), np.mgrid[:16, :16]
+    sleeper = (y % 5 < 2) & (x > 0) & (x < 15)
+    a[sleeper] = [*rgb("5c4430"), 255]
+    a[sleeper & (y % 5 == 0)] = [*rgb("80603c"), 255]
+    strip = (x > 6) & (x < 9) & (y % 5 > 1)
+    a[strip] = [*rgb(accent), 255]
+    for at, colour in ((3, rail), (4, "5c6470"), (11, rail), (12, "5c6470")):
+        a[:, at] = [*rgb(colour), 255]
+    return a
+
+
 def lens(a, colour, rim="3c4048"):
     """A diamond-shaped sensor eye."""
     y, x = np.mgrid[:16, :16]
@@ -86,6 +104,23 @@ DETECTORS = {13: ("item", "plank", "a87c4c"), 29: ("any", "noise", "8c8e94"), 45
 
 
 def rustyrails(draw, old):
+    for name, accent in (("buffer_stop_track_85", "d84040"), ("elevator_track_85", "d8b040"), ("reinforced_boost_track_164", "8050c8"), ("reinforced_boost_track_165", "c070ff"),
+                         ("speed_boost_track_21", "f0a030"), ("speed_transition_track_33", "a06820"), ("speed_transition_track_35", "ffc040")):
+        draw(f"block/{name}", track(name, accent))
+    for name in ("machines_115", "machines_122", "machines_138", "machines_186", "machines_3"):
+        draw(f"block/{name}", material("metal", mean_colour(old(f"block/{name}")), name))
+    for name, colour in (("cart_track_relayer_light_on", "f0b030"), ("cart_undercutter_light_on", "f0b030"), ("railcraft_60", "3c4860"), ("railcraft_76", "3c4860")):
+        a = inside(old(f"block/{name}"), "noise", colour, name, False)
+        y, x = np.mgrid[:a.shape[0], :a.shape[1]]
+        a[..., :3] = tone(colour, 1 + (x + y) % 3)
+        draw(f"block/{name}", a)
+    draw("block/railcraft_88", inside(old("block/railcraft_88"), "metal", "6c7480", "signal box"))
+    for name, colour, gem in (("cart_energy_top", "7c8490", "e83828"), ("cart_tank_top", "8c4038", "a8d0e8")):
+        a = inside(old(f"block/{name}"), "brick", colour, name)
+        top = a[..., :3].copy()
+        lens(top, gem)
+        a[..., :3] = top
+        draw(f"block/{name}", a)
     for first, (name, style, colour) in DETECTORS.items():
         for at, eye in ((first, None), (first + 1, "50545c"), (first + 2, "f03020")):
             a = material(style, colour, name)
@@ -129,6 +164,9 @@ SCREENS = dict(black="3c4454", blue="3880d8", brown="a06c40", green="48b048", re
 
 
 def applied_energistics(draw, old):
+    a = material("cobble", "6c7c9c", "containment wall")
+    lens(a, "58b0f0")
+    draw("block/containment_wall", a)
     y, x = np.mgrid[:16, :16]
 
     def case(key):
@@ -198,6 +236,8 @@ def thermal_rustpansion(draw, old):
             a[(turn <= 5) & (x + y < 15), :3] = ramp(port)[3]
             a[turn <= 2, :3] = ramp(colour)[4 if where.startswith("top") else 0]
             draw(f"block/tank_{tier}_{where}", a)
+    for tier in ("hardened", "reinforced"):
+        draw(f"block/cell_{tier}_inner", inside(old(f"block/cell_{tier}_inner"), "brick", TIERS[tier], tier, False))
     draw("block/machine_top", material("panel", "8894a0", "machine top"))
     a = inside(old("block/machine_frame_top"), "metal", "8894a0", "frame", False)
     a[(ring > 6) & ((x + y) % 4 == 0), :3] = rgb("5c6874")
@@ -250,11 +290,63 @@ def dark_frame(image, colour):
 
 
 def computercraft(draw, old):
+    folder = ROOT / "mods/computercraft/content/assets/computercraft/textures/block"
+    for path in sorted(folder.glob("*.png")):
+        name = path.stem
+        colour = "c09434" if name.startswith("advanced") else "6c7888"
+        image = old(f"block/{name}")
+        a = np.asarray(image).copy()
+        if re.match(r"(advanced_)?monitor_front", name):
+            new, (y, x) = dark_frame(image, "7c5c18" if name.startswith("advanced") else "4c5260"), np.mgrid[:16, :16]
+            new[(new[..., 3] > 0) & ((x + y) % 4 < 2), :3] = rgb("90701c" if name.startswith("advanced") else "5c6474")
+            draw(f"block/{name}", new)
+        elif re.match(r"(advanced_)?(monitor_(back|side|top)|computer_(side|top))|(disk_drive|printer)_(side|top)$", name):
+            grey = a[..., :3].astype(int).mean(2)
+            body = grey[4:9, 4:12].mean()
+            new = material("metal", colour, "case")
+            if "top" not in name:
+                new[3:9:2, 4:12] = ramp(colour)[0]
+            for edge, at in ((grey[0], np.s_[0]), (grey[-1], np.s_[-1]), (grey[:, 0], np.s_[:, 0]), (grey[:, -1], np.s_[:, -1])):
+                if np.median(edge) < body * .7:
+                    new[at] = ramp(colour)[4]
+            draw(f"block/{name}", new)
+    for name, kind in (("turtle_modem", "waves"), ("turtle_workbench", "grid"), ("wireless_modem_off", "waves"), ("wireless_modem_on", "waves"), ("wireless_modem_on_side", None), ("advanced_monitor_item", "screen"), ("monitor_item", "screen")):
+        a = inside(old(f"block/{name}"), "metal", "c09434" if name.startswith("advanced") else "6c7888", name)
+        lit = "f05040" if "_on" in name else "c8e0f0"
+        y, x = np.mgrid[:16, :16]
+        solid = a[..., 3] > 0
+        if kind == "waves":
+            d = np.hypot(x - 7.5, y - 12)
+            a[solid & ((abs(d - 4) < .6) | (abs(d - 7.5) < .6)) & (y < 11) & (abs(x - 7.5) < 12 - y), :3] = rgb(lit)
+            a[11:13, 7:9, :3] = rgb(lit)
+        elif kind == "grid":
+            a[3:13, 3:13, :3] = rgb("8c6038")
+            a[(x >= 3) & (x < 13) & (y >= 3) & (y < 13) & ((x == 6) | (x == 9) | (y == 6) | (y == 9)), :3] = rgb("4c3018")
+        elif kind == "screen":
+            a[2:12, 2:14, :3] = rgb("14202c")
+            a[4, 4:9, :3] = a[6, 4:12, :3] = a[8, 4:7, :3] = rgb("58e088")
+        draw(f"block/{name}", a)
     draw("gui/corners", dark_frame(old("gui/corners"), "4c5260"))
     draw("gui/corners_advanced", dark_frame(old("gui/corners_advanced"), "7c5c18"))
 
 
 def ccrustsensors(draw, old):
+    for k in range(12):
+        name = f"block/remote_sensor_tip_{k}"
+        a = material("metal", "7c8694", "tip")
+        colour = ("f0f0f4", "d83030", "f0a0b0", "38a050", "3858e0", "40d0e0", "50d040", "a050d0", "f08828", "30343c", "f0d040", "207848")[k]
+        try:
+            edge = np.asarray(old(name))[2, 2, :3]
+            colour = "".join(f"{v:02x}" for v in edge)
+        except FileNotFoundError:
+            continue
+        lens(a, colour)
+        draw(name, a)
+    for name, lamp in (("remote_sensor_head", "58c8e8"), ("remote_sensor_particle", "58c8e8"), ("sensor_controller_side", "c84040"), ("sensor_controller_side_attached", "50d070")):
+        a = inside(old(f"block/{name}"), "metal", "7c8694", "sensor")
+        a[3:12:2, 3:10, :3] = rgb("4c5664")
+        a[3:5, 12:14, :3] = rgb(lamp)
+        draw(f"block/{name}", a)
     for name in ("remote_sensor", "sensor_controller"):
         image = old(f"gui/{name}")
         black = (np.asarray(image)[..., :3].max(2) < 9) & (np.asarray(image)[..., 3] > 0)
@@ -268,6 +360,37 @@ WIRES = "white orange magenta light_blue yellow lime pink gray light_gray cyan p
 
 def rustpower_2(draw, old):
     y, x = np.mgrid[:16, :16]
+    for name in WIRES:
+        for state, shift in (("off", -1.2), ("on", 1)):
+            for kind in ("cage_lamp_end", "fixture_end"):
+                draw(f"block/{kind}_{name}_{state}", tone(COLOURS[name], 2 + shift + (((x - 8) * (y - 8)) % 5 == 0) * 1.))
+            for kind in ("cage_lamp_side", "fixture_side"):
+                draw(f"block/{kind}_{name}_{state}", tone(COLOURS[name], 2 + shift + (x % 3 == 0) * 1. - (y % 6 == 5)))
+    for name, style in (("base1_017", "cobble"), ("block_silver", "panel"), ("control1_016", "wool"), ("logic1_001", "brick")):
+        draw(f"block/{name}", material(style, {"block_silver": "c8d4e4", "logic1_001": "3c4450"}.get(name) or mean_colour(old(f"block/{name}")), name))
+    a = material("brick", "3c5c68", "accelerator")
+    lens(a, "40d8e8")
+    draw("block/machine1_017", a)
+    for name, colour in (("machine1_065", "e0a838"), ("machine1_075", "e05030"), ("redpower1_006", "b05838"), ("redpower1_007", "90887c")):
+        a = inside(old(f"block/{name}"), "wool", "5c6470", name)
+        ring = np.maximum(abs(x - 7.5), abs(y - 7.5))
+        a[(ring < 5) & (ring > 3) & ((x + y) % 3 > 0), :3] = ramp(colour)[3]
+        a[ring < 2, :3] = ramp(colour)[1]
+        draw(f"block/{name}", a)
+    a = tone("2c4c98", 1 + ((x + y) % 6 < 2) * 1. + ((x % 8 == 0) | (y % 8 == 0)) * 2.)
+    draw("block/machine1_085", a)
+    for path in sorted((ROOT / "mods/rustpower_2/content/assets/rustpower_2/textures/block").glob("*_paint_*_end.png")):
+        colour = COLOURS[re.match(r"(?:tube|restrictor)_paint_(.+)_end", path.stem)[1]]
+        draw(f"block/{path.stem}", inside(old(f"block/{path.stem}"), "wool", colour, "paint", False))
+    for name, core, cover in (("ribbon_cable", "d8b048", "5878a8"), ("wire_bundled", "f0f0f4", "34343c"), ("wire_insulated", "d83020", "e4e4ec"), ("wire_jacketed", "d83020", "6c7078"), ("wire_red_alloy", "d83020", None)):
+        draw(f"item/{name}", coil(core, cover))
+    plant = np.zeros((16, 16, 4), np.uint8)
+    plant[6:15, 7:9] = [*rgb("6c4c34"), 255]
+    leaf = (np.hypot((x - 7.5) * .9, y - 4.5) < 4.2) | (np.hypot(x - 3.5, y - 8.5) < 2.3) | (np.hypot(x - 11.5, y - 9.5) < 2.3)
+    plant[leaf, :3], plant[leaf, 3] = tone("488c50", 2 + ((x * 3 + y * 5) % 7 < 2) * 1. - (y % 5 == 4))[leaf], 255
+    draw("block/rubber_sapling", plant)
+    draw("item/rubber_sapling", plant)
+    draw("block/tube_capsule", inside(old("block/tube_capsule"), "log", "a8c8d8", "capsule", False))
     for k, name in enumerate(WIRES):
         colour = COLOURS[name]
         top = tone(colour, 2 + (y % 4 == 0) * 1. - (y % 4 == 3) + (x % 8 == 1) * .6)
@@ -326,7 +449,7 @@ def rustpower_2(draw, old):
         draw(f"block/control1_{at:03d}", a)
 
     for at, colour, style in ((16, "5c84b4", "metal"), (17, "4ca0c0", "metal"), (18, "58d0f0", "metal"), (19, "44505c", "wool"), (20, "40c0f0", "wool"), (21, "44505c", "metal"),
-                              (22, "5c84b4", "brick"), (23, "5c84b4", "panel"), (24, "4c5c74", "cobble"), (25, "8ca8c8", "metal"), (26, "e0a030", "log")):
+                              (22, "5c84b4", "brick"), (23, "5c84b4", "wool"), (24, "4c5c74", "cobble"), (25, "8ca8c8", "metal"), (26, "e0a030", "log")):
         draw(f"block/compat1_{at:03d}", inside(old(f"block/compat1_{at:03d}"), style, colour, at))
     draw("block/compat1_000", material("metal", "5c84b4", "engine"))
     for at in (34, 35, 36, 37):
@@ -346,6 +469,28 @@ def rustpower_2(draw, old):
     draw("block/vawt", a)
 
 
+CABLES = {112: ("c87840", "26262c"), 113: ("d8803c", None), 114: ("f4cc3c", None), 115: ("f4cc3c", "26262c"), 116: ("f4cc3c", "4c4c58"), 117: ("b0b8c4", None), 118: ("b0b8c4", "26262c"),
+          119: ("b0b8c4", "4c4c58"), 120: ("b0b8c4", "70707c"), 121: ("a0f0f4", "d8ecf0"), 122: ("c8d4dc", None), 123: ("e03830", "a8c0c8"), 124: ("4058c8", "a8c0c8")}
+
+
+def coil(core, cover):
+    """A loop of cable with a bare end."""
+    y, x = np.mgrid[:16, :16]
+    a, d = np.zeros((16, 16, 4), np.uint8), np.hypot(x - 7.5, y - 7)
+    loop = (abs(d - 4.5) < 1.6) | ((x > 9) & (x < 15) & (abs(y - 12.5) < 1.6))
+    a[loop, :3], a[loop, 3] = tone(cover or core, 2 + ((x + 2 * y) % 5 == 0) * 1. - (d > 5.3))[loop], 255
+    a[11:14, 14] = [*rgb(core), 255]
+    if cover:
+        a[loop & ((x + y) % 6 == 0), :3] = rgb(core)
+    return a
+
+
+def inrustrialcraft_2(draw, old):
+    for at, (core, cover) in CABLES.items():
+        draw(f"item/item_{at}", coil(core, cover))
+    draw("item/item_162", item("toolbox_packed"))
+
+
 def glow(size, frame, arms, colour, spread=.33, twist=0., core=.12):
     """A soft light with `arms` arms, fading from near white to `colour`."""
     y, x = (np.mgrid[:size, :size] - (size - 1) / 2) / (size / 2)
@@ -357,6 +502,11 @@ def glow(size, frame, arms, colour, spread=.33, twist=0., core=.12):
 
 
 def thaumrust_4(draw, old):
+    a = material("cobble", "e8a030", "arcane lamp")
+    lens(a, "fff0a0", "b06818")
+    draw("block/arcane_lamp_lit", a)
+    wisp = old("entity/wisp")
+    draw("entity/wisp", glow(wisp.width, 0, 6, "b0c8f8", .6, 2, .2) if wisp.width == wisp.height else inside(wisp, "wool", "b0c8f8", "wisp", False))
     for name, colour, gem in (("essentia_mirror_frame", "9c74c8", "60e0c8"), ("magic_mirror_frame", "d89c34", "9050e0")):
         y, x = np.mgrid[:16, :16]
         image = old(f"block/{name}").convert("RGBA")
@@ -414,7 +564,7 @@ def main(mod):
         if path.is_file():
             Image.fromarray(np.asarray(a).astype(np.uint8)).save(path)
             count += 1
-        elif not re.search("terminal|monitor", name):
+        elif not re.search("terminal|monitor|(cage_lamp|fixture)_|/(wire_|ribbon|rubber|modem)", name):
             sys.exit(f"{path} is missing")
 
     globals()[mod](draw, lambda name: Image.open(folder / f"{name}.png").convert("RGBA"))
