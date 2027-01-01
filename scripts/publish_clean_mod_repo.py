@@ -150,20 +150,8 @@ def render_readme(meta: dict[str, str], shots: list[str], repo_url: str) -> str:
     shot_md = ""
     if shots:
         shot_md = "\n## Screenshots\n\n" + "\n".join(f"![{Path(s).stem}](screenshots/{s})" for s in shots[:4]) + "\n"
-    if upstream:
-        credit = (
-            f"Built in Rust for **[Horizon]({HORIZON_REPO})** (Minecraft 26.4.1), based on "
-            f"**[{upstream['orig_name']}]({upstream['url']})** by {upstream['authors']} "
-            f"([{upstream['license']}]({upstream['license_url']})).\n"
-        )
-        lic = upstream["license"]
-    else:
-        orig_note = f" Inspired by classic **{meta['original']}**." if meta.get("original") else ""
-        credit = (
-            f"Built in Rust for **[Horizon]({HORIZON_REPO})** (Minecraft 26.4.1) with newly created original assets."
-            f"{orig_note}\n"
-        )
-        lic = "MIT"
+    credit = f"Built in Rust for **[Horizon]({HORIZON_REPO})** (Minecraft 26.4.1), based on {mod_license.credit_line(meta['id'])}\n"
+    lic = upstream["license"] if upstream else "MIT"
     return (
         f"# {meta['name']}\n\n"
         f"{meta['summary']}\n\n"
@@ -181,11 +169,7 @@ def render_readme(meta: dict[str, str], shots: list[str], repo_url: str) -> str:
 def render_registry_toml(meta: dict[str, str]) -> str:
     upstream = mod_license.upstream_info(meta["id"])
     lic = upstream["license"] if upstream else "MIT"
-    extra = (
-        f"Based on {upstream['orig_name']} by {upstream['authors']} ({upstream['license']})."
-        if upstream else
-        "Built in Rust for Horizon (26.4.1) with newly created original assets."
-    )
+    extra = f"Based on {mod_license.credit_line(meta['id'])}"
     return (
         f'name = {json.dumps(meta["name"])}\n'
         f'summary = {json.dumps(meta["summary"])}\n'

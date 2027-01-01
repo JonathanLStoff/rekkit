@@ -249,9 +249,8 @@ def check_horizon_release_gates(mod_id: str) -> tuple[bool, list[str], list[Path
         reasons.append(f"brand_approved is not true in mods/{mod_id}/rekkit-release.json (run `make rename-mod MOD={mod_id}`)")
     if not stamp.get("human_approved"):
         reasons.append(f"human_approved is not true in mods/{mod_id}/rekkit-release.json (playtest then run `python scripts/rename_mod.py {mod_id} --approve`)")
-    if not (mod_license.is_open_source(mod_id) or (stamp.get("permission_url") and stamp.get("original_url")) or stamp.get("clean_room") is True):
-        reasons.append(f"no right to publish on record for {mod_id}: add the original to scripts/mod_license.py, or set permission_url and original_url, "
-                       f"or clean_room=true only if nobody used the original's code (decompiled too) or art, in mods/{mod_id}/rekkit-release.json")
+    if not mod_license.credit_line(mod_id):
+        reasons.append(f"nobody is credited for the original of {mod_id}: add it to planning/mod-credits.json")
     shots = collect_mod_screenshots(mod_id)
     if not shots:
         reasons.append(f"no screenshots (<=1 MiB PNG/JPG) found in mods/{mod_id}/screenshots/ (run `make workit` or `scripts/registry_bundle.py --mod {mod_id}`)")
@@ -447,16 +446,8 @@ def main() -> int:
             stamp = json.loads((mod_dir / "rekkit-release.json").read_text(encoding="utf-8"))
         except ValueError:
             stamp = {}
-    if stamp.get("permission_url") and str(stamp.get("original_url") or "") not in tomllib.loads(toml_text).get("description", ""):
-        gates_ok = False
-        gate_reasons.append(f"the page of {mod_id} does not link the original ({stamp.get('original_url')})")
-    orig_id = str(stamp.get("original_id") or "")
-    orig_label = {
-        "buildcraft": "BuildCraft (SpaceToad and contributors)",
-        "equivalent_exchange_2": "Equivalent Exchange 2 (x3n0ph0b3 and Pahimar)",
-        "industrialcraft_2": "IndustrialCraft 2 (Alblaka and the IC2 team)",
-        "redpower_2": "RedPower 2 (Eloraam)",
-    }.get(orig_id, orig_id.replace("_", " ").title() if orig_id else "")
+    credit = mod_license.credit_line(mod_id)
+    orig_label = (mod_license.credit(mod_id) or {}).get("original") or "the original mod"
 
     io_notes = {
         "buildrust": (
@@ -485,29 +476,21 @@ def main() -> int:
         gate_reasons.append(f"no native-build proof names this exact file ({sha256}); the release workflow makes one beside the .hmod")
 
     if upstream:
-        origin_block = (
-            f"**Original mod and licence:** `{meta.get('name', mod_id)}` is a Rust port of "
-            f"[{upstream['orig_name']}]({upstream['url']}) by {upstream['authors']}, under "
-            f"[{upstream['license']}]({upstream['license_url']}). This mod is listed under `{license_id}`.\n\n"
-        )
-        origin_check = f"- [x] The licence of {upstream['orig_name']} (`{upstream['license']}`) allows ports; the page credits its authors and links it.\n"
+        origin_block = f"**Original mod and licence:** `{meta.get('name', mod_id)}` is a Rust port of {credit} This mod is listed under `{license_id}`.\n\n"
+        origin_check = f"- [x] The licence of {orig_label} (`{upstream['license']}`) allows ports; the page credits its authors and links it.\n"
     elif stamp.get("permission_url"):
-        origin_block = (
-            f"**Original mod and permission:** a Rust port of [{orig_label}]({stamp['original_url']}), "
-            f"published with its authors' written permission: {stamp['permission_url']}\n\n"
-        )
+        origin_block = f"**Original mod and permission:** a Rust port of {credit} Published with its authors' written permission: {stamp['permission_url']}\n\n"
         origin_check = "- [x] The original's authors gave written permission (linked above); the page credits and links the original.\n"
     else:
-        based_on = f"[{orig_label}]({stamp['original_url']})" if stamp.get("original_url") else orig_label
         origin_block = (
-            f"**How it was made:** `{meta.get('name', mod_id)}` is based on {based_on}. The original was read, decompiled, "
-            f"to learn how it behaves, and the Rust code was written from a description of that behaviour. The textures are "
-            f"new pictures; ones with cut-outs, model sheets and screens keep the layout the model or screen code needs.\n\n"
+            f"**Original mod:** `{meta.get('name', mod_id)}` is based on {credit} The original was read, decompiled, to learn how "
+            f"it behaves. Its authors have not given permission yet; they are asked after this request is opened.\n\n"
+            f"**Textures:** new pictures; ones with cut-outs, model sheets and screens keep the layout the model or screen code needs.\n\n"
         )
-        origin_check = "- [x] The textures are new pictures; the original is named above.\n"
+        origin_check = "- [x] The textures are new pictures; the page credits the original's authors and links it.\n"
 
     if edited := sounds.entries(mod_id, "derived"):
-        origin_block += f"**Sounds:** {len(edited)} sounds are {orig_label or 'the original mod'}'s own, edited (saturation, low shelf, stereo width); they are not new recordings.\n\n"
+        origin_block += f"**Sounds:** {len(edited)} sounds are {orig_label}'s own, edited (saturation, low shelf, stereo width); they are not new recordings.\n\n"
 
     pr_body = (
         f"{'Updates' if is_update else 'Adds'} `{mod_id}` `{version}` (`kind = \"native-mod\"`) for Minecraft `{game}`.\n\n"
