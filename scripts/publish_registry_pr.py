@@ -475,10 +475,10 @@ def main() -> int:
         gate_reasons.append(f"no native-build proof names this exact file ({sha256}); the release workflow makes one beside the .hmod")
 
     if upstream:
-        origin_block = f"**Original mod and licence:** `{meta.get('name', mod_id)}` is a Rust port of {credit} This mod is listed under `{license_id}`.\n\n"
+        origin_block = f"**Original mod and licence:** `{meta.get('name', mod_id)}` is based on {credit} This mod is listed under `{license_id}`.\n\n"
         origin_check = f"- [x] The licence of {orig_label} (`{upstream['license']}`) allows ports; the page credits its authors and links it.\n"
     elif stamp.get("permission_url"):
-        origin_block = f"**Original mod and permission:** a Rust port of {credit} Published with its authors' written permission: {stamp['permission_url']}\n\n"
+        origin_block = f"**Original mod and permission:** based on {credit} Published with its authors' written permission: {stamp['permission_url']}\n\n"
         origin_check = "- [x] The original's authors gave written permission (linked above); the page credits and links the original.\n"
     else:
         origin_block = (
