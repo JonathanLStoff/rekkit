@@ -169,6 +169,12 @@ jobs:
           fi
           echo "Pinning native mod package to Horizon revision: $HORIZON_REV"
           bash scripts/qa/native_build.sh "$ID" "$HORIZON_REV"
+          # A cached build prints no build output to show as proof, so make it again.
+          if ! grep -q "Your mods are built" "tmp/qa/native_build_${ID}.log"; then
+            built="$(basename "$(cat "tmp/qa/bins_${ID}.txt")")"
+            case "$built" in native-?*) rm -rf "${REKKIT_BUILD_ROOT:?}/launcher/versions/$built" ;; *) echo "::error::Unexpected build name: $built"; exit 1 ;; esac
+            bash scripts/qa/native_build.sh "$ID" "$HORIZON_REV"
+          fi
           mkdir -p target/release-artifacts
           python - "$ID" "$VERSION" "$HORIZON_REV" <<'PY'
           import hashlib, sys, zipfile

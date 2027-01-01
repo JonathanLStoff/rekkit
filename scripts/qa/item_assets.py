@@ -154,6 +154,7 @@ def originals(mod, wanted=None):
 def process(mod):
     from PIL import Image
 
+    import sounds
     import texture_kit
 
     wanted = {texture: item for texture, (item, _) in sprites(mod).items()}
@@ -168,6 +169,7 @@ def process(mod):
     mark_generated(mod, {f"content/assets/{mod}/textures/item/{t}.png" for t in drawn}
                    | {p.relative_to(ROOT / "mods" / mod).as_posix() for p, art in ores.items() if art is not None})
     record_version(mod)
+    sounds.edit(mod)
     set_status(mod, "ready")
     subprocess.run([sys.executable, str(ROOT / "scripts" / "update_asset_ledger.py"), "--mod", mod])
     subprocess.run([sys.executable, str(ROOT / "scripts" / "qa" / "stage_mod.py"), mod])
@@ -196,9 +198,11 @@ def main():
     group.add_argument("--draw", metavar="MOD", help="draw one mod's items now")
     args = parser.parse_args()
     if args.mark:
-        if not mod_license.is_open_source(args.mark) and sprites(args.mark):
+        import sounds
+
+        if sounds.waiting(args.mark) or not mod_license.is_open_source(args.mark) and sprites(args.mark):
             set_status(args.mark, "pending")
-            print(f"[item-assets] {args.mark} queued for item textures")
+            print(f"[item-assets] {args.mark} queued for item textures and sounds")
     elif args.draw:
         process(args.draw)
     else:

@@ -37,6 +37,9 @@ from pathlib import Path
 
 import mod_license
 
+sys.path.insert(1, str(Path(__file__).resolve().parent / "qa"))
+import sounds  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM_REPO = "horizon-rust/horizon-mods"
 CATEGORY_MAP = {
@@ -502,6 +505,9 @@ def main() -> int:
             f"new pictures; ones with cut-outs, model sheets and screens keep the layout the model or screen code needs.\n\n"
         )
         origin_check = "- [x] The textures are new pictures; the original is named above.\n"
+
+    if edited := sounds.entries(mod_id, "derived"):
+        origin_block += f"**Sounds:** {len(edited)} sounds are {orig_label or 'the original mod'}'s own, edited (saturation, low shelf, stereo width); they are not new recordings.\n\n"
 
     pr_body = (
         f"{'Updates' if is_update else 'Adds'} `{mod_id}` `{version}` (`kind = \"native-mod\"`) for Minecraft `{game}`.\n\n"

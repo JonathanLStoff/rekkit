@@ -118,12 +118,14 @@ def latest_repo_release() -> tuple[str, dict[str, str]]:
                 tag = ln.strip()
                 break
     owners = {"": [tag, INTERNAL_DRAFT] if tag else [INTERNAL_DRAFT]}
+    own_repo = set()
     for stamp in sorted(MODS_ROOT.glob("*/rekkit-release.json")):
         try:
             url = json.loads(stamp.read_text(encoding="utf-8")).get("standalone_repo") or ""
         except (OSError, ValueError):
             continue
         if url:
+            own_repo.add(stamp.parent.name)
             owners[url.removeprefix("https://github.com/").rstrip("/").removesuffix(".git")] = [""]
     for repo, tags in owners.items() if shutil.which("gh") else ():
         for release in tags:
@@ -132,7 +134,9 @@ def latest_repo_release() -> tuple[str, dict[str, str]]:
                 cwd=ROOT, capture_output=True, text=True,
             )
             for a in json.loads(r.stdout).get("assets", []) if r.returncode == 0 and r.stdout.strip() else []:
-                m = re.fullmatch(r"([a-z0-9_]+)-(\d+(?:\.\d+)*(?:-[0-9A-Za-z.-]+?)?)(?:-original-art)?\.hmod", a.get("name", ""))
+                m = re.fullmatch(r"([a-z0-9_]+)-(\d+(?:\.\d+)*(?:-[0-9A-Za-z.-]+)?)\.hmod", a.get("name", "").replace("-original-art.hmod", ".hmod"))
+                if m and release == INTERNAL_DRAFT and m[1] in own_repo:
+                    continue  # released only once it is on its own repo
                 if m and (m[1] not in uploaded or (version_key(m[2]) or ()) > (version_key(uploaded[m[1]]) or ())):
                     uploaded[m[1]] = m[2]
     return tag, uploaded
