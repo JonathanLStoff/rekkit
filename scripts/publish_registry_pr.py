@@ -495,11 +495,13 @@ def main() -> int:
         )
         origin_check = "- [x] The original's authors gave written permission (linked above); the page credits and links the original.\n"
     else:
+        based_on = f"[{orig_label}]({stamp['original_url']})" if stamp.get("original_url") else orig_label
         origin_block = (
-            f"**Clean-room rewrite:** `{meta.get('name', mod_id)}` was written from gameplay behaviour, without the "
-            f"original's source, decompiled code, textures, models, sounds or language text.\n\n"
+            f"**How it was made:** `{meta.get('name', mod_id)}` is based on {based_on}. The original was read, decompiled, "
+            f"to learn how it behaves, and the Rust code was written from a description of that behaviour. The textures are "
+            f"new pictures; ones with cut-outs, model sheets and screens keep the layout the model or screen code needs.\n\n"
         )
-        origin_check = "- [x] New code and new assets only; nothing is copied or ported from the original.\n"
+        origin_check = "- [x] The textures are new pictures; the original is named above.\n"
 
     pr_body = (
         f"{'Updates' if is_update else 'Adds'} `{mod_id}` `{version}` (`kind = \"native-mod\"`) for Minecraft `{game}`.\n\n"
