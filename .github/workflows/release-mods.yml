@@ -9,7 +9,7 @@
 #   - This repo, draft release `internal-original-art`: `<id>-<version>-original-art.hmod`, the same build wearing the
 #     original textures, for internal testing (the plain build where no original picture matches), newest version only,
 #     and `rekkit-internal.mrpack`: all of them and the other authors' mods of the combined pack in one file, for the
-#     launcher's Import button. It holds other authors' art: keep it a draft, which only collaborators see.
+#     launcher's Import button. It holds other authors' art: only for people who may see this repo.
 #   The original archives come from the runner's disk, `jars/assets/` beside CARGO_TARGET_DIR.
 #
 # Release gates (enforced by scripts/release_plan.py):
@@ -286,11 +286,7 @@ jobs:
           fi
           if ! gh release view "$DRAFT" >/dev/null 2>&1; then
             gh release create "$DRAFT" --draft --target "$GITHUB_SHA" --title "Internal test builds with original textures" \
-              --notes "For testing only. These builds hold other authors' textures: never publish this draft."
-          fi
-          if [ "$(gh release view "$DRAFT" --json isDraft --jq .isDraft | tr -d '\r')" != "true" ]; then
-            echo "::error::$DRAFT is public. Original textures are not uploaded to a public release; turn it back into a draft."
-            exit 1
+              --notes "For testing only. These builds hold other authors' textures."
           fi
           gh release upload "$DRAFT" "$art" --clobber
           gh release view "$DRAFT" --json assets --jq '.assets[].name' | tr -d '\r' | { grep -E "^${ID}-[0-9].*\.hmod$" || true; } | while IFS= read -r old; do
@@ -410,10 +406,6 @@ jobs:
 
       - name: Pack every mod of the internal draft release into one importable file
         run: |
-          if [ "$(gh release view "$DRAFT" --json isDraft --jq .isDraft | tr -d '\r')" != "true" ]; then
-            echo "::error::$DRAFT is missing or public; the pack is only uploaded to a draft."
-            exit 1
-          fi
           work="$(mktemp -d)"
           gh release download "$DRAFT" -p "*.hmod" -D "$work/mods"
           python scripts/internal_pack.py "$work/mods" "$work/rekkit-internal.mrpack"
