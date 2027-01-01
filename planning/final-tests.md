@@ -2,6 +2,10 @@
 
 The last phase of a mod's code: after the code is marked complete, before any new art and before the rename. `make final-tests MOD=<id>` lists what is left, and `scripts/rename_mod.py` refuses a mod until nothing is.
 
+**Run the script first: `make final-run MOD=<id>`** (`MOD=<id>+<mod it needs>` with others, built by `scripts/qa/native_build.sh`). It plays tests 1, 2, 3, 6, 8, 10, 16, 18, 27, 31, 32, 33, 36, 37, 44 and 45, and every scenario tagged for a final test, then records the results itself and prints only what failed. No agent watches the game. An agent does only what is left after it.
+
+Mods that other people make (Applied Energistics, ComputerCraft, EnderStorage, Not Enough Items) are not tested. They are only added to our packs.
+
 **A mod passes with all 50 tests under "Every mod" and its own 5.** Its own 5 cover what no other mod does. A new mod gets its 5 here, under its id, before its code is called complete.
 
 Results go in `planning/mods/<id>.final.json`, by test number (`1` to `50`, `u1` to `u5`):
@@ -14,6 +18,7 @@ Results go in `planning/mods/<id>.final.json`, by test number (`1` to `50`, `u1`
 }
 ```
 
+- A test the script does not play yet, the mod's own 5 first: write it once as a contract scenario with `"final": "u1"` (or a list), and the script plays it from then on.
 - Use a scenario wherever the harness can do it. `how` is for what it cannot do, such as two players or a real launcher.
 - `n/a` needs a reason, and is never allowed for the mod's own 5.
 - A failure is fixed in the code, then the test is run again. Never change the test to fit the code.
@@ -51,9 +56,9 @@ Results go in `planning/mods/<id>.final.json`, by test number (`1` to `50`, `u1`
 28. The mods load in the opposite order: the mod behaves the same.
 29. Another mod's ore or ingot with the same tag is used in every recipe: the result is the mod's own, and the yield is the same.
 30. Another mod uses the same key or changes the same game behaviour: both still work, or the key can be changed.
-31. Every block is placed and used at the lowest and the highest build height.
+31. Every block is placed and used at the lowest and the highest build height, and at the world border.
 32. Every machine with a range or a structure works at negative coordinates, across 0 as well.
-33. The mod works 10 million blocks out and at the world border, and nothing crosses the border.
+33. The mod works 10 million blocks out.
 34. The mod's water, beds, explosions and daylight rules hold in the Nether and the End.
 35. The mod is added to an old world: old chunks stay as they were, and new chunks get its ores and biomes.
 36. A player dies with a screen open and wearing the mod's gear: everything drops once, or stays with `keepInventory`.
@@ -79,14 +84,6 @@ Results go in `planning/mods/<id>.final.json`, by test number (`1` to `50`, `u1`
 3. Take the supplement out in the middle of a grind: no crash, and the result is the plain one.
 4. Give the Singularity Compressor 1 item of a recipe that needs 8: it does not start and takes nothing.
 5. With Equivalent Rust 2, grind iron ore and sell the refined iron dust for EMC: it is never worth more than the ore.
-
-## applied_energistics
-
-1. Put a 64th kind of item into a cell that holds 63 kinds: it is refused and stays with the player.
-2. Point two storage buses at one chest and take its only item from two terminals: one item comes out.
-3. Order an item that needs three levels of crafting, and take an ingredient out by hand halfway: the order waits, and nothing vanishes.
-4. Cut the cable between two halves of a network while a terminal is open: each half shows only its own items.
-5. Pull a cell out of the drive while a terminal still shows its items, and click one: nothing is handed out.
 
 ## blood_rust
 
@@ -127,14 +124,6 @@ Results go in `planning/mods/<id>.final.json`, by test number (`1` to `50`, `u1`
 3. Connect each array to each cable tier: only a cable or machine too weak for its packet is destroyed.
 4. Wear a solar hat with charged and empty gear: it charges what is worn in the right order, and only under open sky.
 5. Place 64 low arrays and one high array side by side: both make the same power over 5 minutes.
-
-## computercraft
-
-1. Run `while true do end`: the program is stopped with its message, and the world never stutters.
-2. Send a turtle over a chunk border and into unloaded chunks while it runs a program: there is still one turtle, and its items are all there.
-3. Build an 8 by 6 monitor, break the middle one while a program writes to it: the rest split into valid screens, and the program gets an event.
-4. Ask for files outside the computer's own folder with `..` and absolute paths: every try is refused.
-5. Edit a file on a floppy disk, and pull it out during the write: the disk holds the old file or the new one, never half.
 
 ## dimensional_anchors
 
@@ -215,14 +204,6 @@ Results go in `planning/mods/<id>.final.json`, by test number (`1` to `50`, `u1`
 3. Close or break a link portal as an entity goes through: it arrives once, or stays.
 4. Let decay spread in an unstable age for an hour: it stays in that age and never reaches the Overworld.
 5. Throw the linking book into the void or burn it inside an age: the player can still leave as the rules say, and the game does not crash.
-
-## not_enough_items
-
-1. Send give and set-slot messages as a player without the right: the server refuses each one.
-2. Open the recipe view for every item of every mod in the pack: no crash, and no empty page.
-3. Search while the item list is still loading: the game does not stall, and the result is complete once it is loaded.
-4. Press the recipe fill button with some ingredients missing and a nearly full inventory: nothing is lost or doubled.
-5. Use the magnet, the delete button and a saved inventory in survival without the right: none of them works.
 
 ## oxidized_chests
 

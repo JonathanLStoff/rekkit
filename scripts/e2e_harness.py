@@ -578,11 +578,13 @@ def stock_plan(spec: dict, plot_index: int = 0) -> list[dict]:
 
     # Stage 10: the contract's behaviour scenarios (what the original does: a solar panel at noon charges,
     # a voltmeter reads it, quantum boots jump higher), each on its own patch of the mod's scenario row.
-    ox = base_x
+    # REKKIT_SCENARIOS_AT "x,z": somewhere else in the world (scripts/final_run.py: across 0, far out).
+    at_x, at_z = map(int, os.environ.get("REKKIT_SCENARIOS_AT", "0,1024").split(","))
+    ox = base_x + at_x
     for scenario in spec.get("scenarios", []):
         width, depth, _ = probes.scenario_area(scenario)
         ox += probes.scenario_low(scenario)[0] - 2
-        steps += scenario_steps(scenario, ox, base_y, 1024 + plot_index * 128, depth, mod_id, setup=scenario_setup(mod_id, scenario))
+        steps += scenario_steps(scenario, ox, base_y, at_z + plot_index * 128, depth, mod_id, setup=scenario_setup(mod_id, scenario))
         ox += width + 4
     if spec.get("only"):  # --only: the chosen contract scenarios, on a peaceful world
         steps = [s for s in steps if str(s.get("stage", "")).startswith(("10_", "2_peace", "2_no_"))]

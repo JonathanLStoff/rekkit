@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TESTS = ROOT / "planning" / "final-tests.md"
 MODS = ROOT / "mods"
 COMMON, OWN = 50, 5
+# Other people's mods: never tested, only added to our packs (scripts/pack_hpack.py).
+THEIRS = {"applied_energistics", "computercraft", "enderstorage", "not_enough_items"}
 AFTER_ART = {"50"}
 
 
@@ -80,6 +82,9 @@ def main() -> int:
         print(__doc__)
         return 2
     mod = args[0]
+    if mod in THEIRS:
+        print(f"{mod} is not ours: it is not tested, only added to the packs.")
+        return 0
     if not (MODS / mod / "Cargo.toml").is_file() and not renamed(mod):
         print(f"No such mod: {mod}")
         return 2

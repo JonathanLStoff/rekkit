@@ -28,7 +28,7 @@ COMPLETE ?= 0
 
 export CURSEFORGE_API_KEY
 
-.PHONY: claims claim unclaim coord-sheet contract-compare gui-gauges test-gaps final-tests fleet-flat fleet-local contract-check fleet-contract fleet-parts fleet-tickets fleet-ready setup doctor all tekkit direwolf20 agrarian voltz list clean help extract-jar extract-assets test-mods check-mods pack-mods e2e-setup e2e-mod e2e-all-mods integration-test agents agents-check agent-gate fleet-next fleet-models agy omp omporch ompm365 ompstop fleet-start fleet-resume tasks watch board-html board-live tickets-live fleet-stop \
+.PHONY: claims claim unclaim coord-sheet contract-compare gui-gauges test-gaps final-tests final-run fleet-flat fleet-local contract-check fleet-contract fleet-parts fleet-tickets fleet-ready setup doctor all tekkit direwolf20 agrarian voltz list clean help extract-jar extract-assets test-mods check-mods pack-mods e2e-setup e2e-mod e2e-all-mods integration-test agents agents-check agent-gate fleet-next fleet-models agy omp omporch ompm365 ompstop fleet-start fleet-resume tasks watch board-html board-live tickets-live fleet-stop \
 	fleet-task fleet-inbox fleet-features fleet-gaps core-need version-sync fleet-status fleet-context spec-toc spec-show board decompile java-outline java-show java-find hook-find hook-show hooks-cargo art play horizon-baseline horizon-status horizon-pull pull \
 	fleet-dispatch content-gen e2e-gen skill-toc skill-show conductor-step spec-merge token-audit registry-bundle
 
@@ -134,6 +134,9 @@ test-gaps:
 
 final-tests:
 	$(PYTHON) scripts/final_tests.py "$(MOD)" $(ARGS)
+
+final-run:
+	$(PYTHON) scripts/final_run.py "$(MOD)" $(ARGS)
 
 contract-compare:
 	$(PYTHON) scripts/qa/contract_compare.py "$(MOD)" $(ARGS)
@@ -478,6 +481,8 @@ make contract-compare MOD=<id> [ARGS=--merge]
                       The two test writers' contracts against each other; merged once the Java settled every difference
 make gui-gauges MOD=<id> / test-gaps MOD=<id> [ARGS=--names]
                       Gauges that miss their well, against the original's sheets / machines no scenario proves
+make final-run MOD=<id>[+<id>] [ARGS="--only 16,u1"]
+                      Plays the final tests a script can play and records them; prints only failures
 make final-tests MOD=<id> [ARGS=--after-art]
                       The final tests still left, after the code and before the rename and new art (planning/final-tests.md)
 make contract-check MOD=<id> [OWNER=<role>] [VERBOSE=1] / contract-check SCHEMA=1
