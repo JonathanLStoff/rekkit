@@ -267,6 +267,20 @@ def write(path, obj):
     path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
 
 
+def spike_models():
+    """Four rows of upright pictures each way: as a box, the picture would also lie flat on top and the middle be empty."""
+    def row(at, x):
+        face = {"texture": "#all", "uv": [0, 8, 16, 16]}
+        return {"from": [at, 0, 0] if x else [0, 0, at], "to": [at, 8, 16] if x else [16, 8, at],
+                "faces": {side: face for side in (("east", "west") if x else ("north", "south"))}}
+
+    for bid in ("spikes", "poison_spikes", "flammable_spikes"):
+        picture = f"{NS}:block/{bid}_all"
+        write(CONTENT / "assets" / NS / "models" / "block" / f"{bid}.json",
+              {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": {"all": picture, "particle": picture},
+               "elements": [row(at, x) for x in (False, True) for at in (2, 6, 10, 14)]})
+
+
 def main():
     data = CONTENT / "data" / NS
     for bid, (template, props) in BLOCKS.items():
@@ -313,6 +327,7 @@ def main():
 
     names = list(BLOCKS) + list(ITEMS)
     subprocess.run(["make", "content-gen", f"MOD={NS}", f"NAME={','.join(names)}"], cwd=ROOT, check=True)
+    spike_models()
 
 
 if __name__ == "__main__":
