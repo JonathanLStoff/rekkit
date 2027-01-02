@@ -23,6 +23,9 @@ run() {
 export -f part run
 export PYTHON MOD BINS PREFIX ONLY="${ONLY:-}" WITH="${WITH:-}"
 seq 12 | xargs -P "$JOBS" -I{} bash -c "run {}" || true  # the report says what failed
+# What passed for the first time is played again without its key action, and has to fail (scripts/played.py).
+seq 3 | xargs -P "$JOBS" -I{} bash -c '"$PYTHON" scripts/qa/run_part.py "$MOD" "$BINS" "{}/3" --control --headless --rate 60 ${WITH:+--with "$WITH"} --name "${PREFIX}control{}" > "tmp/qa/${PREFIX}control{}.log" 2>&1' || true
+tail -qn +1 "tmp/qa/${PREFIX}"control[123].log | grep 'WEAK\|without' || true
 for i in $(seq 12); do
   grep -H '^  FAIL\|hangs\|Traceback\|actions run' "tmp/qa/${PREFIX}${i}.log" | cut -c1-380 || true
 done

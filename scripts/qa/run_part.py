@@ -20,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import e2e_harness as h
+import played
 
 QA_OUT = ROOT / "tmp" / "qa"
 QA_OUT.mkdir(parents=True, exist_ok=True)
@@ -125,6 +126,7 @@ p.add_argument("--drawn", action="store_true", help="only the scenarios that --h
 # Ticks a second: the waits count the server's ticks, so a faster clock changes none of them.
 p.add_argument("--resources", type=Path, help="prepared resources of the build in BINS (default: the harness's own)")
 p.add_argument("--rate", type=int, default=20)
+p.add_argument("--control", action="store_true", help="play each scenario that newly passed once more without its key action: it must fail")
 p.add_argument("--start-pack", default="", help='start the game with a resource pack of plain textures: \'{"minecraft:block/obsidian": "#00ff00"}\'')
 # BINS must hold them all: native_build.sh MOD+A+B. A scenario with "with": [A] is skipped without it.
 p.add_argument("--with", dest="others", default="", help="other mods to load beside MOD, comma-separated; none of their steps run")
@@ -357,6 +359,9 @@ h.Ctl.__call__ = strict
 builtins.print = functools.partial(print, flush=True)
 words_of = h.step_words
 seen = [None, time.time()]
+if a.control:  # every scenario is meant to fail here: only the count at the end is news
+    say_all = builtins.print
+    builtins.print = lambda *w, **k: None
 
 
 def told(step, shots):
@@ -369,6 +374,11 @@ def told(step, shots):
 h.step_words = told
 (QA_OUT / f"trace_{a.name or k}.jsonl").write_text("", encoding="utf-8")
 spec = h.discover_mod_spec(ROOT / "mods" / a.mod)
+if a.control:
+    spec["scenarios"] = [played.without_action(s) for s in played.needs_control(a.mod)]
+    if not spec["scenarios"]:
+        say_all(f"{a.mod}: no new scenario to play without its action")
+        raise SystemExit(0)
 others = [{**h.discover_mod_spec(ROOT / "mods" / o), "blocks": [], "scenarios": [], "creative_expected": []}
           for o in a.others.split(",") if o]
 if a.dry:
@@ -382,7 +392,16 @@ if a.start_pack:
 out = h.run_live_session(f"part_{a.name or k}", [spec, *others], a.bins.resolve(), res, Args)
 (QA_OUT / f"part_{a.name or k}.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 errs = out.get("errors", [])
-print(out.get("status"), len(errs), "errors")
-if out.get("status") != "passed":
+found = played.results(a.mod, out, a.control)
+played.write(a.mod, found)
+if a.control:
+    names = {played.key(a.mod, s): s["name"] for s in played.scenarios(a.mod)}
+    weak = sorted(names[k] for k, v in found.items() if v.startswith("weak"))
+    say_all(f"{len(found)} scenarios played without their key action: {len(weak)} pass all the same and prove nothing")
+    for name in weak:
+        say_all(f"  WEAK {name}")
+    raise SystemExit(1 if weak or not found else 0)
+print(out.get("status"), len([e for e in errs if not e.get("horizon")]), "errors")
+if out.get("status") not in ("ok", "horizon"):
     launch_err = any((e.get("stage") == "0_launch" if isinstance(e, dict) else "0_launch" in str(e)) for e in errs)
     raise SystemExit(2 if launch_err else 1)

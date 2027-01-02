@@ -2585,14 +2585,15 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                     continue
                 text = log_file.read_text(encoding="utf-8", errors="replace")
                 (shots / log_file.name).write_text(text, encoding="utf-8")
-                for line in log_errors(text, allow):
+                # Each line once: one tag nothing fills was logged 6 times a run, and every repeat is read and paid for.
+                for line in {normalize_log_line(line): line for line in reversed(log_errors(text, allow))}.values():
                     if ctl and ctl.repeated and "the server thread did not answer within" in line:
                         continue  # a busy computer; the harness asked again and it did
                     entry = {"stage": "8_game_log", "file": log_file.name, "error": line.strip()}
                     if normalize_log_line(line) in baseline:
                         entry["horizon"] = True  # Horizon logs it with no mods loaded too
                     errors.append(entry)
-            bad_log = sum(1 for e in errors if e["stage"] == "8_game_log")
+            bad_log = sum(1 for e in errors if e["stage"] == "8_game_log" and not e.get("horizon"))
             if bad_log:
                 print(f"  FAIL game log: {bad_log} error line(s); logs copied to {shots}")
         if args.keep_home:
@@ -2647,11 +2648,12 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
         print(f"[{session_name}] level {n} {lv['name']}: {lv['ok']}/{lv['total']} ok")
     # The failures themselves, short: what an agent needs without reading summary.json (each line it
     # reads is paid again on every later turn).
-    for e in errors[:FAILURES_SHOWN]:
+    shown = [e for e in errors if not e.get("horizon")]  # what Horizon logs without mods is no news
+    for e in shown[:FAILURES_SHOWN]:
         what = " ".join(f"{k}={e[k]}" for k in ("block", "item", "entity", "feature", "recipe", "scenario") if e.get(k))
         print(f"[{session_name}] FAIL {e.get('stage', '?')} {what}: {str(e.get('error', ''))[:200]}".rstrip(": "))
-    if len(errors) > FAILURES_SHOWN:
-        print(f"[{session_name}] ... {len(errors) - FAILURES_SHOWN} more in {REPORT_DIR / 'summary.json'} "
+    if len(shown) > FAILURES_SHOWN:
+        print(f"[{session_name}] ... {len(shown) - FAILURES_SHOWN} more in {REPORT_DIR / 'summary.json'} "
               "(search it for one block or scenario; do not read it whole)")
     return {"session": session_name, "mods": [s["id"] for s in specs], "status": status, "blocks": blocks,
             "creative": creative, "levels": levels, **subjects,

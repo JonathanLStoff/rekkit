@@ -20,6 +20,7 @@ LOOKS = re.compile(r"\b(needles?|glows?|glowing|animat\w+|spins?|turns? (?:red|g
                    r"overlay|particles?|beam|looks? like|renders?|hud)\b", re.I)
 SEEING = ("expect_photo", "expect_tooltip")
 GAME = {"minecraft", "neoforge", "forge", "c", "horizon"}
+GAME_TAGS = {line for line in (ROOT / "scripts/qa/game_tags.txt").read_text(encoding="utf-8").split("\n") if line.startswith("c:")}
 
 
 def _json(path: Path) -> dict:
@@ -273,12 +274,51 @@ def ungettable(mod_id: str, sources: list, contract_items: dict) -> list[tuple]:
             and not any(s.fullmatch(name) for s in shapes) and not contract_items.get(name, {}).get("creative_only")]
 
 
+@lru_cache(maxsize=None)
+def _tags(mod_id: str) -> dict[str, list]:
+    """The item tags a mod of ours adds to: the tag's id and its entries."""
+    out: dict[str, list] = {}
+    for p in (ROOT / "mods" / mod_id / "content/data").glob("*/tags/item/**/*.json"):
+        rel = p.relative_to(ROOT / "mods" / mod_id / "content/data").with_suffix("").as_posix().split("/")
+        out.setdefault(f"{rel[0]}:{'/'.join(rel[3:])}", []).extend(_json(p).get("values", []))
+    return out
+
+
+def filled(tag: str, mods: tuple, seen: frozenset = frozenset()) -> bool:
+    """Whether an item tag holds anything in a game with these mods only. One of somebody else's mods counts as filling
+    every c: tag: its files are not here."""
+    if tag in seen:
+        return False
+    if tag.startswith("minecraft:") or tag in GAME_TAGS or any(not (ROOT / "mods" / m / "content").is_dir() for m in mods):
+        return True
+    for entry in (e for m in mods for e in _tags(m).get(tag, [])):
+        ident = entry if isinstance(entry, str) else entry.get("id", "")
+        if filled(ident[1:], mods, seen | {tag}) if ident.startswith("#") else ident.split(":")[0] in ("minecraft", *mods):
+            return True
+    return False
+
+
+def obtainable(part: object, mods: tuple, every: bool = True) -> bool:
+    """Whether a recipe's ingredients exist: all of a grid's or a list's, any one of an ingredient's alternatives."""
+    if isinstance(part, dict):
+        tag = part.get("tag")
+        return (not isinstance(tag, str) or filled(tag, mods)) and all(
+            obtainable(v, mods, k in ("ingredients", "inputs")) for k, v in part.items() if k != "tag")
+    if isinstance(part, list):
+        return not part or (all if every else any)(obtainable(v, mods, False) for v in part)
+    return not (isinstance(part, str) and part.startswith("#")) or filled(part[1:], mods)
+
+
 def usable_alone(recipe: dict, mod: str, beside: tuple = ()) -> bool:
     """Whether a recipe loads, and can be made, with no mod but this one (and the ones in `beside`)."""
+    mods = (mod, *beside)
+
     def holds(c: dict) -> bool:
         kind = str(c.get("type", "")).split(":")[-1]
         if kind == "mod_loaded":
-            return c.get("modid") in (mod, "minecraft", *beside)
+            return c.get("modid") in (*mods, "minecraft")
+        if kind == "tag_empty":
+            return not filled(str(c.get("tag", "")), mods)
         if kind == "not":
             return not holds(c.get("value") or {})
         if kind in ("and", "or"):
@@ -286,8 +326,9 @@ def usable_alone(recipe: dict, mod: str, beside: tuple = ()) -> bool:
         return True
     if not all(holds(c) for c in recipe.get("neoforge:conditions") or []):
         return False
-    parts = json.dumps({k: v for k, v in recipe.items() if k not in ("type", "result", "results", "neoforge:conditions")})
-    return all(space in ("minecraft", "c", "neoforge", mod, *beside) for space in re.findall(r'"#?([a-z0-9_.-]+):[a-z0-9_./-]+"', parts))
+    parts = {k: v for k, v in recipe.items() if k not in ("type", "result", "results", "neoforge:conditions", "pattern", "group", "category")}
+    return obtainable(parts, mods) and all(
+        space in ("minecraft", "c", "neoforge", *mods) for space in re.findall(r'"#?([a-z0-9_.-]+):[a-z0-9_./-]+"', json.dumps(parts)))
 
 
 def textures(model: str, mod: str) -> set[str]:
@@ -351,7 +392,7 @@ def not_alone(mod_id: str, sources: list) -> list[tuple]:
         item = (result.get("id") or result.get("item")) if isinstance(result, dict) else result
         if isinstance(item, str) and item.startswith(f"{mod_id}:"):
             made[item] = made.get(item, False) or usable_alone(recipe, mod_id, beside)
-    return found + [(i.split(":")[1], "needs another mod", "content-author", "every recipe of it uses another mod's items: give it one that works alone, "
+    return found + [(i.split(":")[1], "needs another mod", "content-author", "every recipe of it needs another mod's items, or a c: tag nothing fills: give it one that works alone, "
                      'or say "needs_mod": why in its contract ("needs_mods": [ids] in the outline for an add-on)') for i, ok in sorted(made.items()) if not ok and not meant(mod_id, i.split(":")[1], "needs_mod")]
 
 
@@ -379,8 +420,118 @@ def plain(mod_id: str) -> list[tuple]:
     return [f for f in out if not meant(mod_id, f[0], "vanilla_look")]
 
 
+def _pixels(texture: str) -> list[tuple]:
+    """A block texture's visible pixels, ours or the game's; [] when it has no file."""
+    from PIL import Image
+
+    import contract_check
+    space, _, name = texture.rpartition(":")
+    reg = contract_check.vanilla_registry() if (space or "minecraft") == "minecraft" else None
+    base = Path(reg["root"]) / "assets/minecraft" if reg else ROOT / "mods" / space / "content/assets" / space
+    path = base / "textures" / f"{name}.png"
+    if not path.is_file():
+        return []
+    with Image.open(path) as img:
+        return [p[:3] for p in img.convert("RGBA").getdata() if p[3] > 16]
+
+
+def _tinted(model: str, mod_id: str) -> set[str]:
+    """The textures a block model draws on faces that wait for a colour (tintindex), its parents' faces included."""
+    import contract_check
+    reg = contract_check.vanilla_registry()
+    names: dict[str, str] = {}
+    elements = None
+    for _ in range(12):
+        space, _, rel = model.rpartition(":")
+        space = space or "minecraft"
+        base = ROOT / "mods" / space / "content/assets" / space if space != "minecraft" else Path(reg["root"]) / "assets/minecraft" if reg else None
+        data = _json(base / "models" / f"{rel}.json") if base else {}
+        for key, value in (data.get("textures") or {}).items():
+            names.setdefault(key, value if isinstance(value, str) else value.get("sprite", ""))
+        elements = elements if elements is not None else data.get("elements")
+        model = data.get("parent", "")
+        if not model:
+            break
+    out = set()
+    for face in (f for e in elements or [] for f in e.get("faces", {}).values() if f.get("tintindex", -1) >= 0):
+        value = str(face.get("texture", ""))
+        for _ in range(8):
+            value = names.get(value[1:], "") if value.startswith("#") else value
+        out |= {value} - {""}
+    return out
+
+
+def grey(mod_id: str, sources: list) -> list[tuple]:
+    """Blocks that stay grey: a grey picture that waits for a colour (leaves, grass), and no code of the mod colours it."""
+    colouring = "\n".join(t for _, t in sources if re.search(r"tint", t, re.I))
+    out = []
+    for p in sorted((ROOT / "mods" / mod_id / "content/data").glob("*/horizon/block/*.json")):
+        # Names the code puts together (`format!("{wood}_leaves")`) count by their first word.
+        if re.search(rf"\b{re.escape(p.stem.split('_')[0])}", colouring):
+            continue
+        look = _json(ROOT / "mods" / mod_id / "content/assets" / p.parents[2].name / "blockstates" / p.name)
+        for texture in sorted(set().union(*(_tinted(m, mod_id) for m in re.findall(r'"model": "([^"]+)"', json.dumps(look))), set())):
+            dots = _pixels(texture)
+            if dots and sum(max(d) - min(d) for d in dots) / len(dots) < 12:
+                out.append((p.stem, "drawn grey", "hook-engineer", f"{texture} is grey and waits for a colour, and no code of the mod gives {p.stem} one: "
+                            "register its tint (RegisterBlockTintSourcesEvent, and the item's \"tints\"), or draw it in colour"))
+                break
+    return out
+
+
+def crossed(mod_id: str, blocks: dict) -> list[tuple]:
+    """Slots with something drawn over their edge: an arrow, a bar or a frame that the screen's picture puts across a slot."""
+    from PIL import Image
+
+    out = []
+    for name, entry in sorted(blocks.items()):
+        gui = entry.get("gui")
+        sheet = ROOT / "mods" / mod_id / "content/assets" / mod_id / "textures/gui" / f"{gui.get('sheet', name)}.png" if isinstance(gui, dict) else None
+        if sheet is None or not sheet.is_file():
+            continue
+        with Image.open(sheet) as img:
+            img = img.convert("RGBA")
+        k = max(1, img.width // 256)
+        for x, y in (s[:2] for s in gui.get("slots") or [] if isinstance(s, list)):
+            def at(i: int, j: int) -> tuple:
+                i, j = (x + i) * k, (y + j) * k
+                return img.getpixel((i, j)) if 0 <= i < img.width and 0 <= j < img.height else (0, 0, 0, 0)
+            inside = Counter(at(i, j) for i in range(16) for j in range(16)).most_common(1)[0][0]
+            ring = Counter(at(*q) for i in range(16) for q in ((i, -1), (i, 16), (-1, i), (16, i)))
+            frame = {c for c, n in ring.items() if n >= 16} | {inside}  # the slot's own border is a side long at least
+            lines = [((i, 1), (i, 0), (i, -1), (i, -2)) for i in range(16)] + [((i, 14), (i, 15), (i, 16), (i, 17)) for i in range(16)] \
+                + [((1, i), (0, i), (-1, i), (-2, i)) for i in range(16)] + [((14, i), (15, i), (16, i), (17, i)) for i in range(16)]
+            if sum(len(c := {at(*q) for q in line}) == 1 and not c & frame for line in lines) >= 2:
+                out.append((name, "art over a slot", "asset-smith", f"{sheet.name}: something is drawn across the edge of the slot at {x}, {y}"))
+    return out
+
+
+def misread(mod_id: str, blocks: dict, sources: list) -> list[tuple]:
+    """Screens the contract denies and the mod has: one of the two read the original wrong."""
+    named = set(re.findall(rf'"{mod_id}:([a-z0-9_/]+)"', " ".join(re.findall(r'(?:\bmenu: Some\(|\bmenu_part\(\s*)"[^"]+"|const \w*MENU\w*: &str =\s*"[^"]+"',
+                                                                              "\n".join(t for _, t in sources)))))
+    named |= {i.split(":")[1] for i in _ids(ROOT / "mods" / mod_id / "content", ("menu",))}
+    return [(name, "screen denied", "test-smith", 'its contract says "gui": null and the mod gives it a screen: read the original\'s right-click again, '
+             "and correct the one that is wrong (a screen that is not the block's: \"no_screen\": why)") for name, entry in sorted(blocks.items()) if "gui" in entry and entry["gui"] is None
+            and name in named and not entry.get("no_screen")]
+
+
+def unsure(blocks: dict, items: dict) -> list[tuple]:
+    """Facts the writer could not read ("unsure": {"faces": "the class was not in the brief"}): a guess is no fact."""
+    return [(name, "not read", "test-smith", f"{fact} is a guess ({why}): read it in the original, correct it, and take it out of \"unsure\"")
+            for name, entry in sorted({**blocks, **items}.items()) for fact, why in sorted((entry.get("unsure") or {}).items())]
+
+
+def unsourced(mod_id: str) -> list[tuple]:
+    """"vanilla_look" without the line of the original that says so (grey rubber leaves were waved through by one)."""
+    return [(p.stem, "no source", "test-smith", '"vanilla_look" must name where the original draws it so, as "why (Class.java:12)", a "Class meta 3" or its picture')
+            for p in sorted((ROOT / "planning/mods" / f"{mod_id}.contract").glob("*.json"))
+            if (why := _json(p).get("vanilla_look")) and not re.search(r"\w+\.java:\d+|\w+ meta \d+|\w\.png", str(why))]
+
+
 # What a player would notice at once: a mod with one of these is not released (release_plan.py).
-SERIOUS = {"needs another mod", "looks vanilla", "never opens", "names nothing", "no picture", "no words", "silent sound", "no such state", "no drops"}
+SERIOUS = {"needs another mod", "looks vanilla", "never opens", "names nothing", "no picture", "no words", "silent sound", "no such state", "no drops",
+           "drawn grey", "art over a slot", "screen denied", "not read", "no source"}
 
 
 def serious(mod_id: str) -> list[str]:
@@ -396,7 +547,8 @@ def problems(mod_id: str, blocks: dict, items: dict, scenarios: list[dict]) -> l
     sources = _sources(mod_id)
     return (looks(mod_id, scenarios) + hollow(mod_id, scenarios) + unpressed(mod_id, sources, scenarios) + stateless(mod_id) + dropless(mod_id) + words(mod_id, sources) + sounds(mod_id, sources) + nothing(mod_id, sources) + closed(mod_id, sources) + blank(mod_id, sources)
             + forgets(mod_id, blocks, scenarios) + ungettable(mod_id, sources, {**blocks, **items})
-            + not_alone(mod_id, sources) + plain(mod_id) + unopened(scenarios))
+            + not_alone(mod_id, sources) + plain(mod_id) + unopened(scenarios) + grey(mod_id, sources) + crossed(mod_id, blocks)
+            + misread(mod_id, blocks, sources) + unsure(blocks, items) + unsourced(mod_id))
 
 
 def main() -> int:

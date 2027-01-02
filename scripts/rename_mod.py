@@ -263,7 +263,7 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
         (PLANNING_MODS / f"{old_id}.md", PLANNING_MODS / f"{new_id}.md"),
         (PLANNING_MODS / f"{old_id}.features.json", PLANNING_MODS / f"{new_id}.features.json"),
         *((PLANNING_MODS / f"{old_id}.{part}", PLANNING_MODS / f"{new_id}.{part}")
-          for part in ("contract", "contract_b", "parts", "tickets", "final.json")),
+          for part in ("contract", "contract_b", "parts", "tickets", "final.json", "played.json")),
     ):
         if src.exists() and new_id != old_id and not dst.exists():
             print(f"  mv {src.relative_to(ROOT)} -> {dst.relative_to(ROOT)}")

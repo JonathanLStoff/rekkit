@@ -28,7 +28,7 @@ COMPLETE ?= 0
 
 export CURSEFORGE_API_KEY
 
-.PHONY: claims claim unclaim coord-sheet contract-compare gui-gauges test-gaps final-tests final-run fleet-flat fleet-local contract-check fleet-contract fleet-parts fleet-tickets fleet-ready setup doctor all tekkit direwolf20 agrarian voltz list clean help extract-jar extract-assets test-mods check-mods pack-mods e2e-setup e2e-mod e2e-all-mods integration-test agents agents-check agent-gate fleet-next fleet-models agy omp omporch ompm365 ompstop fleet-start fleet-resume tasks watch board-html board-live tickets-live fleet-stop \
+.PHONY: claims claim unclaim coord-sheet contract-compare gui-gauges test-gaps played known-faults final-tests final-run fleet-flat fleet-local contract-check fleet-contract fleet-parts fleet-tickets fleet-ready setup doctor all tekkit direwolf20 agrarian voltz list clean help extract-jar extract-assets test-mods check-mods pack-mods e2e-setup e2e-mod e2e-all-mods integration-test agents agents-check agent-gate fleet-next fleet-models agy omp omporch ompm365 ompstop fleet-start fleet-resume tasks watch board-html board-live tickets-live fleet-stop \
 	fleet-task fleet-inbox fleet-features fleet-gaps core-need version-sync fleet-status fleet-context spec-toc spec-show board decompile java-outline java-show java-find hook-find hook-show hooks-cargo art play horizon-baseline horizon-status horizon-pull pull \
 	fleet-dispatch content-gen e2e-gen skill-toc skill-show conductor-step spec-merge token-audit registry-bundle
 
@@ -73,6 +73,7 @@ test-mod/%:
 
 # COMPLETE=1 also fails on any asset 26.4.1 needs that the mod lacks (the New assets and Recheck steps).
 check-mods:
+	$(PYTHON) scripts/qa/known_faults.py
 	$(PYTHON) scripts/pack_mod.py --check-only $(if $(filter 1,$(COMPLETE)),--complete,) $(if $(MOD),--mod "$(MOD)",)
 
 pack-mods:
@@ -131,6 +132,14 @@ gui-gauges:
 
 test-gaps:
 	$(PYTHON) scripts/qa/test_gaps.py "$(MOD)" $(ARGS)
+
+# Which scenarios were really played, and how each went (planning/mods/<id>.played.json; a release waits for all).
+played:
+	$(PYTHON) scripts/played.py "$(MOD)" $(ARGS)
+
+# The checks against faults they once let through: each must be found, and its repaired twin left alone.
+known-faults:
+	$(PYTHON) scripts/qa/known_faults.py
 
 final-tests:
 	$(PYTHON) scripts/final_tests.py "$(MOD)" $(ARGS)
