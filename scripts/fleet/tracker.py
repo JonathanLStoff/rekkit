@@ -70,6 +70,7 @@ STEP_DEPS = {2: [1], 3: [2], 4: [3], 5: [1], 6: [4, 5], 7: [4, 6], 8: [7], 9: [8
 AGENT_STEPS = range(1, 10)
 MARK = {"closed": "✓", "in_progress": "▶", "blocked": "✗", "deferred": "—", "open": "·"}
 CORE = "rekkit_core"
+FIX_FIRST = "fix-first"
 SETTLED = ("closed", "deferred")
 
 
@@ -194,6 +195,13 @@ def ready_list(*labels: str) -> list[dict]:
            if i["status"] == "open" and all(l in i["labels"] for l in labels)
            and all(by_id.get(b, {"status": "closed"})["status"] == "closed" for b in i["blocked_by"])]
     return sorted(out, key=lambda i: (i["priority"], i["created_at"], i["id"]))
+
+
+def fix_first() -> list[str]:
+    """Mods with an open ticket labelled `fix-first`: a fault in a mod that may be finished already, which the swarm
+    takes before all other work. A ticket set to needs-info or deferred no longer counts."""
+    todo = issues("--label", FIX_FIRST, "--status", "in_progress") + ready_list(FIX_FIRST)
+    return list(dict.fromkeys(m for m in (label_value(i, "mod") for i in todo) if m))
 
 
 def label_value(issue: dict, prefix: str) -> str | None:
@@ -1007,7 +1015,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["status", "start", "features", "gaps", "contract", "tickets",
                                             "tickets-check", "tickets-schema", "ready", "inbox", "board", "seed",
-                                            "core-need", "core-sync"])
+                                            "core-need", "core-sync", "fix-first"])
     parser.add_argument("mod", nargs="?")
     parser.add_argument("--title", help="core-need: what core needs")
     parser.add_argument("--why", default="", help="core-need: which mod feature needs it, and why it is shared")
@@ -1061,6 +1069,8 @@ def main() -> int:
             if not args.title:
                 raise TrackerError("core-need needs TITLE=\"<what core needs>\"")
             print(core_need(args.mod, args.title, args.why))
+        elif args.command == "fix-first":
+            print("\n".join(fix_first()))
         elif args.command == "core-sync":
             print(core_sync())
         elif args.command == "seed":

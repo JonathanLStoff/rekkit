@@ -64,6 +64,7 @@ The only commands you need (`issuectl` keeps its own help: run `issuectl <comman
 - See: `make fleet-context MOD=<id>`, `issuectl show <slug>`, `issuectl ls --epic <slug> --all` (a mod's tasks), `issuectl ls "label:horizon" --all` (engine gaps).
 - Work: `issuectl update <slug> --status in-progress`; `issuectl close <slug> --as conductor` (`done`, or `fixed` for a bug); `issuectl note <slug> --as conductor --message "<text>"`.
 - A finding: `issuectl create --type bug --title "<title>" --epic <mod slug> -l step:<n> --body-file <file>` (an engine gap also `-l horizon`).
+- A fault in a mod that is finished: the same with `-l mod:<id> -l ticket -l role:<role> -l fix-first` (the id of its folder in `mods/`). `make workit` skips finished mods, and takes one again only for an open `fix-first` ticket.
 - Blocked: `issuectl update <epic> --status deferred`, then `issuectl note <epic> --as conductor --message "<what the person must do>"`.
 - Reports and the board: `make fleet-inbox`, `make board`.
 - The ready tasks: `make fleet-ready MOD=<id>`; the state: `make fleet-context MOD=<id>`.
