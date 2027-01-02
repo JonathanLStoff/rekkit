@@ -1,0 +1,29 @@
+{
+  "id": "sprinkler",
+  "name": "Sprinkler",
+  "java": "BlockSprinkler (extends OpenBlock, material water, not opaque, not replaceable, placeable on top of a solid block; TESR_ONLY render; TWO_DIRECTIONS rotation); TileEntitySprinkler; GuiSprinkler 176x167; ContainerSprinkler. Rendered by the tile entity only (ModelSprinkler, texture openblocks/textures/models/sprinkler.png), no block model. Box 0.3 to 0.7 across, 0 to 0.3 tall, 0 to 1 long, mapped by the block's orientation (BlockSprinkler#func_149719_a). Metadata 0 is ZN_YP, the first valid orientation of TWO_DIRECTIONS (BlockRotationMode constructor), whose block z maps to world x: the box is long along x, so the default state is axis=x and the shape above is that state. A player placing it looks east or west to get ZN_YP (axis=x), north or south for XP_YP (axis=z) (TWO_DIRECTIONS#getPlacementOrientationFromEntity). Tank (TileEntitySprinkler#createSyncedFields): one SyncableTank of Config.sprinklerInternalTank (50 mB), fluids water and xpJuice, the first one put in sets the fluid, canDrain false. Each server tick (TileEntitySprinkler#func_145845_h): if the tank is empty it fills from below (fillFromSide DOWN) first; then when ticks % 600 == 0 one bonemeal is taken from the inventory; when ticks % 20 == 0 it drains 1 mB and sets enabled to whether something was drained; then ticks goes up by one. ticks starts at 0 when the block entity is created, so the bonemeal check runs at 0, 600, 1200 and the drain at 0, 20, 40. Inventory: 9 slots (TileEntityInventory 'sprinkler'); only bonemeal (item damage 15) is valid in a slot (isItemValidForSlot). Fertilise (server, while enabled): each tick a chance of 1 in 500 (1 in 200 while hasBonemeal); x and z are drawn from -4 to 4 (selectFromRange(4)) and y from y-1 to y+1 with ItemDye.applyBonemeal, stopping at the first cell that takes it. Recipe (Config): shaped 'ifi', 'iri', 'ifi': i iron ingot, f iron bars, r redstone torch. Settings (base table): sprinkler/fertilizeChance 500, bonemealFertilizeChance 200, effectiveRange 4, bonemealConsumeRate 600, waterConsumeRate 20.",
+  "use": "client only, a person looks: while enabled and holding fluid, particle setting 0 draws the spray every tick, 1 on ticks divisible by 5, 2 on ticks divisible by 20 (jet spacing 0.2, 0.25, 0.5 blocks; the sprite is the tank's fluid; FXLiquidSpray, scale 0.3, gravity 0.7); setting 3 draws nothing. The nozzle swings by sin(ticks x 0.02) x 30 degrees while enabled. No sound. No step sees particles or the swing.",
+  "shape": [0, 0, 4.8, 16, 4.8, 11.2],
+  "facing": "horizontal",
+  "faces": {
+    "all": "openblocks/textures/models/sprinkler.png"
+  },
+  "gui": {
+    "size": [176, 167],
+    "title": "Sprinkler",
+    "slots": [[62, 18], [80, 18], [98, 18], [62, 36], [80, 36], [98, 36], [62, 54], [80, 54], [98, 54]],
+    "gauges": []
+  },
+  "energy": null,
+  "attributes": [
+    "L1: registered (OpenBlocks.java 479), two-direction rotation, on top of a solid block, TESR-only render, water material",
+    "L3: 9-slot bonemeal inventory (3 x 3 grid), stock GUI with no tank bar",
+    "L4: fills its 50 mB tank from the block below (water or xpJuice) when empty",
+    "L4: drains 1 mB every 20 ticks while watered; the spray runs while enabled and the nozzle swings by sin(ticks x 0.02) x 30 degrees",
+    "L4: every 600 ticks takes one bonemeal from the inventory; fertilises a random cell in a 9 x 9 square with chance 1/500 (1/200 with bonemeal), y -1 to +1",
+    "L3: client spray particles FXLiquidSpray, spacing and fill by particle setting 0 to 2",
+    "L5: saves the 9-slot inventory; tank, enabled flag and counter must be saved too",
+    "L3: recipe shaped iron, iron bars, redstone torch"
+  ],
+  "scenarios": []
+}

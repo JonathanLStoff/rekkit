@@ -1,0 +1,472 @@
+{
+  "id": "ladder",
+  "name": "Jaded Ladder",
+  "java": "BlockLadder extends BlockTrapDoor, no getIcon (the trapdoor icon of ladder.png on every side). Hardness 3.0 (func_149711_c), wood step sound (func_149672_a with field_149766_f = wood), creative tab tabOpenBlocks. Not opaque: isOpaqueCube (func_149662_c) and isNormalCube (func_149686_d) return false. Render type func_149645_b returns 0 (normal). isLadder is true only while metadata bit 4 (open) is set. Shape from func_150117_b: open = metadata & 4, on top = metadata & 8, facing = metadata & 3 (0 = +z south, 1 = -z north, 2 = +x east, 3 = -x west). Open facing 0 [0,0,14,16,16,16]; open facing 1 [0,0,0,16,16,2]; open facing 2 [14,0,0,16,16,16]; open facing 3 [0,0,0,2,16,16]; closed top [0,14,0,16,16,16]; closed bottom [0,0,0,16,2,16]. Metadata 0 (what /setblock gives without state) is facing south, closed, bottom.",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    2,
+    16
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "all": "openblocks/textures/blocks/ladder.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 3.0,
+  "not_vanilla": "Jaded Ladder (lang tile.openblocks.ladder.name): a trapdoor with an open and a closed state that climbs only while open; minecraft:ladder is always climbable and has no open state (BlockLadder extends BlockTrapDoor, isLadder = metadata bit 4)",
+  "use": "Right click toggles it open and closed as a trapdoor (inherited from BlockTrapDoor). Sound wood, not opaque and normal render are facts no step can read: a person checks them against the java line.",
+  "scenarios": [
+    {
+      "name": "ladder is placed on a block face and is in the creative tab",
+      "level": 1,
+      "covers": [
+        "registered, placeable on a face, creative tab"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "openblocks:ladder",
+          "count": 1
+        },
+        {
+          "use": "openblocks:ladder",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            -1,
+            -1,
+            -1,
+            1,
+            1,
+            1,
+            "openblocks:ladder",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "creative_tabs"
+          ],
+          "expect": "openblocks:ladder"
+        }
+      ]
+    },
+    {
+      "name": "ladder panel stands on its facing side in all four directions, closed plate at the bottom or the top",
+      "level": 3,
+      "covers": [
+        "metadata shape: open panel on the facing side (4 facings), closed plate at top or bottom"
+      ],
+      "steps": [
+        {
+          "state": "position.0",
+          "save": "sx"
+        },
+        {
+          "state": "position.2",
+          "save": "sz"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:ladder[facing=south,half=bottom,open=true]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "key": "w",
+          "seconds": 1
+        },
+        {
+          "state": "position.2",
+          "save": "south_z1"
+        },
+        {
+          "expect_value": "($south_z1 - $sz - 1.5) > 0.2 and ($south_z1 - $sz - 1.5) < 1"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:ladder[facing=north,half=bottom,open=true]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "key": "w",
+          "seconds": 1
+        },
+        {
+          "state": "position.2",
+          "save": "north_z1"
+        },
+        {
+          "expect_value": "($north_z1 - $sz - 1.5) < 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:ladder[facing=east,half=bottom,open=true]"
+          ]
+        },
+        {
+          "tp": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            270,
+            0
+          ]
+        },
+        {
+          "key": "w",
+          "seconds": 1
+        },
+        {
+          "state": "position.0",
+          "save": "east_x1"
+        },
+        {
+          "expect_value": "($east_x1 - $sx + 0.5) > 0.2 and ($east_x1 - $sx + 0.5) < 1"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:ladder[facing=west,half=bottom,open=true]"
+          ]
+        },
+        {
+          "tp": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "w",
+          "seconds": 1
+        },
+        {
+          "state": "position.0",
+          "save": "west_x1"
+        },
+        {
+          "expect_value": "($west_x1 - $sx + 0.5) < 0"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:ladder[facing=south,half=top,open=false]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "key": "w",
+          "seconds": 1
+        },
+        {
+          "state": "position.2",
+          "save": "top_z1"
+        },
+        {
+          "expect_value": "($top_z1 - $sz - 1.5) < 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:ladder[facing=south,half=bottom,open=false]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "key": "w",
+          "seconds": 1
+        },
+        {
+          "state": "position.2",
+          "save": "plate_z1"
+        },
+        {
+          "expect_value": "($plate_z1 - $sz - 1.5) > 1.5"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "open ladder column is climbed by jumping, closed one is not",
+      "level": 3,
+      "covers": [
+        "climbable only while open (is_ladder = bit 4)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:ladder[facing=south,half=bottom,open=true]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:ladder[facing=south,half=bottom,open=true]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:ladder[facing=south,half=bottom,open=true]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "openblocks:ladder[facing=south,half=bottom,open=true]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "state": "position.1",
+          "save": "open_0"
+        },
+        {
+          "key": "space",
+          "seconds": 1
+        },
+        {
+          "state": "position.1",
+          "save": "open_1"
+        },
+        {
+          "expect_value": "$open_1 - $open_0 > 2"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:ladder[facing=south,half=bottom,open=false]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:ladder[facing=south,half=bottom,open=false]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:ladder[facing=south,half=bottom,open=false]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "openblocks:ladder[facing=south,half=bottom,open=false]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "state": "position.1",
+          "save": "shut_0"
+        },
+        {
+          "key": "space",
+          "seconds": 1
+        },
+        {
+          "state": "position.1",
+          "save": "shut_1"
+        },
+        {
+          "expect_value": "$shut_1 - $shut_0 < 1.5"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "right click toggles a ladder between open and closed",
+      "level": 3,
+      "covers": [
+        "right click toggles open/closed as a trapdoor (inherited from BlockTrapDoor)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:ladder[facing=south,half=bottom,open=false]"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "open[^a-z]+true"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "open[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ladder destroy speed is its hardness 3.0",
+      "level": 3,
+      "covers": [
+        "hardness 3.0, wood step sound, not opaque, normal render"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "block_state_destroy_speed",
+            "openblocks:ladder"
+          ],
+          "expect": "3"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,527 @@
+{
+  "id": "scaffolding",
+  "name": "Scaffolding",
+  "java": "BlockScaffolding extends OpenBlock, default full-cube shape. Hardness 0.1 (func_149711_c). No step sound set, so Block's stone default (func_149769_e). Not opaque: isOpaqueCube (func_149662_c) returns false. setTickRandomly (func_149675_a true). No isLadder override: not climbable. Random tick (func_149674_a): if Config.scaffoldingDespawnRate <= 0 or random.nextInt(rate) == 0, it drops the block item (func_149697_b) and removes itself (func_147468_f). Default rate 4 (planning/mods/openblocks.parts/base.md, scaffolding/despawnRate). Face culling (func_149646_a): a face against another scaffolding is not drawn (block != this). Fuel: Config.java 638-646 registerFuelHandler returns 100 for the item.",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "openblocks/textures/blocks/scaffolding.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 0.1,
+  "not_vanilla": "decays on random ticks and drops one item (BlockScaffolding#updateTick): a different block from the vanilla scaffolding, which climbs and does not decay",
+  "use": "No right-click effect of its own (BlockScaffolding has none): it places like any block. Not opaque and stone sound are facts no step can read: a person checks them against the java line.",
+  "scenarios": [
+    {
+      "name": "scaffolding is in the inventory and placed",
+      "level": 1,
+      "covers": [
+        "registered, not opaque, hardness 0.1"
+      ],
+      "steps": [
+        {
+          "give": "openblocks:scaffolding",
+          "count": 1
+        },
+        {
+          "expect_item": [
+            "openblocks:scaffolding",
+            ">=1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:scaffolding"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "openblocks:scaffolding"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "at rate 0 every scaffolding goes on its first random tick and drops an item",
+      "level": 3,
+      "covers": [
+        "random tick: drops one item and removes itself with chance 1/scaffoldingDespawnRate (0 breaks at once)"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "settings": {
+            "scaffolding.despawnRate": 0
+          }
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "command": "gamerule random_tick_speed 4096"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "openblocks:scaffolding"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            15,
+            0,
+            15,
+            "openblocks:scaffolding",
+            "==256"
+          ]
+        },
+        {
+          "command": "tick step 30"
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            15,
+            0,
+            15,
+            "openblocks:scaffolding",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=150"
+          ],
+          "radius": 30
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "settings": {
+            "scaffolding.despawnRate": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "at the default rate 4 each random tick breaks a quarter, so about 121 of 256 scaffoldings stand after 3 ticks of about one random tick each",
+      "level": 3,
+      "covers": [
+        "random tick: drops one item and removes itself with chance 1/scaffoldingDespawnRate (0 breaks at once)"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "scaffolding.despawnRate": 4
+          }
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "command": "gamerule random_tick_speed 4096"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "openblocks:scaffolding"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "command": "tick step 3"
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            15,
+            0,
+            15,
+            "openblocks:scaffolding",
+            ">=89"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            15,
+            0,
+            15,
+            "openblocks:scaffolding",
+            "<=153"
+          ]
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS",
+                "SSSSSSSSSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:air"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "settings": {
+            "scaffolding.despawnRate": 4
+          }
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "a player walking into a scaffolding column does not climb it",
+      "level": 3,
+      "covers": [
+        "not climbable"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:scaffolding"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:scaffolding"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:scaffolding"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "state": "position.1",
+          "save": "y_0"
+        },
+        {
+          "key": "w",
+          "seconds": 1
+        },
+        {
+          "state": "position.1",
+          "save": "y_1"
+        },
+        {
+          "expect_value": "$y_1 - $y_0 < 0.5"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "a scaffolding burns for 100 ticks in a furnace",
+      "level": 3,
+      "covers": [
+        "fuel: burns for 100 ticks (cooking-fuel burn time of the item)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:furnace[facing=north,lit=false]"
+          ]
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:scaffolding 2"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "tick step 5"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:scaffolding",
+            "==1"
+          ]
+        },
+        {
+          "command": "tick step 85"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:scaffolding",
+            "==1"
+          ]
+        },
+        {
+          "command": "tick step 20"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:scaffolding",
+            "==0"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "two scaffoldings beside each other draw no face between them",
+      "level": 3,
+      "covers": [
+        "a face is not drawn against another scaffolding"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:scaffolding"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:red_concrete"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            35
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "scaf_one"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:scaffolding"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "scaf_two",
+            "diff_from": "scaf_one",
+            "min_changed": 200,
+            "region": [
+              0.37,
+              0.12,
+              0.63,
+              0.66
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

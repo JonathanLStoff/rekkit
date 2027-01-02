@@ -48,6 +48,9 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import checkout  # noqa: E402 (scripts/, beside this folder)
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "qa"))
+import contract_compare  # noqa: E402 (scripts/qa/)
+
 MAIN = checkout.MAIN
 # This checkout: the planning files a spec-writer writes (outline, tickets) are read where it wrote them.
 WORK = Path(__file__).resolve().parents[2]
@@ -676,10 +679,10 @@ def ticket_plan(mod: str) -> tuple[list[dict], list[str]]:
         outline = json.loads(outline_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         outline = {}
-    # A block or item with nothing above level 1 (a gear, an ingot) does nothing two writers could read differently.
-    simple = {e.get("id") for kind in ("blocks", "items") for e in outline.get(kind, [])
-              if e.get("attributes") and all(str(a).startswith("L1") for a in e["attributes"])}
     # Tests before code, for a mod whose spec was written in passes (scripts/fleet/parts.py); older plans had none.
+    # What the outline calls simple, or gives nothing above level 1 (a gear, an ingot), does nothing two writers could
+    # read differently: it has one writer (.agents/at-scale.md).
+    simple = contract_compare.simple(outline)
     if any(t["_file"].startswith("blocks") for t in tickets):
         tests: dict[str, dict[str, str]] = {}  # what is tested -> the writer's folder -> its ticket
         for t in tickets:
@@ -690,9 +693,13 @@ def ticket_plan(mod: str) -> tuple[list[dict], list[str]]:
             if t.get("role") in ("content-author", "domain-builder", "domain-builder-pro", "hook-engineer"):
                 for c in t.get("covers", []):
                     writers = set(tests.get(c, {}).values())
-                    if len(writers) < (1 if c in simple else 2) or not writers <= before(t["key"]):
-                        problems.append(f"{t['_file']}: {t['key']} builds {c}, which needs " + ("a test-smith ticket before it" if c in simple else "two test-smith tickets before "
-                                        f"it, one for .contract/{c}.json and another for .contract_b/{c}.json"))
+                    if c in simple:
+                        if "contract" not in tests.get(c, {}) or not writers <= before(t["key"]):
+                            problems.append(f"{t['_file']}: {t['key']} builds {c}, which needs a test-smith ticket before "
+                                            f"it for .contract/{c}.json")
+                    elif len(writers) < 2 or not writers <= before(t["key"]):
+                        problems.append(f"{t['_file']}: {t['key']} builds {c}, which needs two test-smith tickets before "
+                                        f"it, one for .contract/{c}.json and another for .contract_b/{c}.json")
     covered = {c for t in tickets for c in t.get("covers", [])}
     for kind in ("blocks", "items", "entities", "features"):
         for e in outline.get(kind, []):

@@ -1,0 +1,145 @@
+{
+  "blocks": [],
+  "items": [
+    {
+      "id": "crane_control",
+      "name": "Crane Control",
+      "java": "openblocks.common.item.ItemCraneControl",
+      "attributes": [
+        "L1: registered as crane_control, stack size 1, creative tab tabOpenBlocks, sprite manipulator_idle",
+        "L1: recipe (Config.java 690-696): shaped rows ili / grg / iri; i c:ingots/iron, g c:nuggets/gold, l c:dusts/glowstone, r c:dusts/redstone; result 1",
+        "L1: icon sprites manipulator_down, manipulator_up, manipulator_locked, manipulator_detected (client): down or up while held by extending or retracting, locked while carrying, detected when something is under the magnet, else idle; only when the holder wears the backpack",
+        "L1: canHarvestBlock false: a block that needs a tool (stone) drops nothing when broken with it in the hand",
+        "L3: held right click (server and client, the press): sets the direction (shift control on: sneaking at the click means extend; off: every click flips it) and starts a use of 72000 ticks",
+        "L3: held right click on the server, each tick, wearing the backpack: the line lengthens or shortens by 0.1 blocks, between 0.25 and 10.0 (the port clamps exactly; the Java overshoots to 10.05)",
+        "L3: left click (swing, debounced: ignored within 5 ticks of the last accepted one) toggles the magnet: picks up when empty, drops when carrying",
+        "L3: left click on an entity does not attack it (onLeftClickEntity returns true)",
+        "L4: a pick or drop works only while the backpack is worn (the magnet exists only then); the magnet is the holder's own"
+      ]
+    },
+    {
+      "id": "crane_backpack",
+      "name": "Crane Backpack",
+      "java": "openblocks.common.item.ItemCraneBackpack",
+      "attributes": [
+        "L1: registered as crane_backpack, armour in the chest slot only (ItemArmor, iron material, armour type 1), creative tab tabOpenBlocks, sprite crane_backpack",
+        "L1: armour texture openblocks:textures/models/crane.png; worn model ModelCraneBackpack (body 8x12x8, tower 2x24x2, arm 2x2x42 that follows the head yaw; crouch moves the arm)",
+        "L1: recipe (Config.java 698-709): shapeless, crane_engine, crane_magnet, beam, beam, line, line, line, minecraft:leather; result 1",
+        "L1: no speed or movement effect in the Java; protection and durability from the iron material (vanilla, not checked)",
+        "L3: while worn, each player tick: creates the player's crane data (length 0.25) on both sides; the server makes the player's magnet when none is valid",
+        "L3: while worn, the magnet follows 2.0 blocks in front of the player, its top the crane length below the head top",
+        "L3: with Config.doCraneCollisionCheck on (default off): three probes at 2.0, 1.3333, 0.6667 blocks ahead, at eye height + 0.2; any hit puts the player back to the last clear yaw and place, motion zeroed",
+        "L4: removing the backpack (or death, logout, dimension change) ends the magnet, and every carried thing is released (see the carried block and the magnet's ends)"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "player_magnet",
+      "name": "Player Magnet",
+      "java": "openblocks.common.entity.EntityMagnet$PlayerBound",
+      "attributes": [
+        "L1: registered as entity id 708, tracking range 64, update frequency 1, velocity updates on; size 0.5 x 0.5, grown to fit one rider (width max(0.5, rider width), height 0.5 + rider height)",
+        "L1: spawn data: the owner's entity id (int, -1 for none) and isMagic (false); the client binds the magnet to the player when the player's entity loads",
+        "L1: not saved: no data; a loaded magnet has no owner and removes itself on its first server tick",
+        "L3: exists only while the owner wears the backpack in the owner's world and is alive; created by the armour tick (server) when missing or invalid; removed when invalid",
+        "L3: server target: 2.0 blocks ahead of the player (yaw + 90), y = player top minus the crane length, minus its own height",
+        "L3: follow each tick (server: damp 0.5, cutoff 5.0 blocks, snap at 128 blocks or 0.01 minimal; client: damp 0.25, cutoff 1.0, snap at 8 blocks): at most 2.5 blocks a tick on the server, collision-resolved",
+        "L3: one rider at a time; the rider is mounted and riding is refused by the magnet (no sitting, no dismount in water, the rider cannot use it)",
+        "L4: picks and carries entities and blocks through the control; the carried thing moves with the magnet (see the features)"
+      ]
+    },
+    {
+      "id": "mounted_block",
+      "name": "Mounted Block",
+      "java": "openblocks.common.entity.EntityMountedBlock",
+      "attributes": [
+        "L1: registered as entity id 704, tracking range 64, update frequency 1, velocity updates on; size 0.925, gravity off, air factor 0.98 a tick on each motion axis",
+        "L1: the server keeps the block's state (an attachment); every client sees it through a minecraft:block_display that follows the block; no hasGravity and no payload is sent",
+        "L1: drawn as an item-style cube of its carried block state at (x, y + 0.5, z), as bright as its place, terrain atlas; a half chest is drawn as a single chest",
+        "L3: stores the whole block state and the block entity's data (its NBT, server only; none for a plain block); saved with the chunk as those two; a state that cannot be read is logged and the entity removed (the port's states always exist)",
+        "L3: never placed while riding the magnet; placed by the server's next tick once free: the first air cell of the block's cell, up, north, south, west, east, down; the placed state is fitted to its new neighbours (level_update_from_neighbour_shapes)",
+        "L3: when no cell is free: dropped as its item at 0.1 speed, the stored contents dropped too (the Java drops none: fix)",
+        "L3: damage from any source (server): dropped as its item with its contents, then removed; returns no hurt",
+        "L4: fire and lava do nothing to a carried or floating block and to what it holds; of the blocks it touches only a cactus breaks it",
+        "L3: removed below y -500 (void)",
+        "L4: taking it out of the world reads the state and the block entity's data, removes the block without side effects (no content drop), once; a failed spawn puts the block back; nothing is lost or doubled, the items are counted before, during and after (answer 7)",
+        "L4: a carried block is released exactly once when its magnet ends (backpack off, death, logout, dimension change, magnet removed, chunk unload): placed or dropped, never left floating (fix; the Java leaves it floating)"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "crane_length",
+      "name": "Crane length (CraneRegistry.Data, server side only)",
+      "java": "openblocks.common.CraneRegistry$Data",
+      "attributes": [
+        "L1: per player per side: length 0.25 at start, isExtending, previous yaw and place (for the collision check); weak-key map, re-made on login",
+        "L3: each server tick the right click is held (player wearing the backpack): +0.1 when extending and length below 10.0, -0.1 when retracting and length above 0.25",
+        "L3: the port clamps to [0.25, 10.0] exactly (the Java reaches 10.05; decision 3)",
+        "L3: not saved; the client keeps 0.25 and draws from the server's magnet position"
+      ]
+    },
+    {
+      "id": "crane_magnet_pick_drop",
+      "name": "Magnet pick and drop (EntityMagnet.toggleMagnet, server pick, both sides release)",
+      "java": "openblocks.common.entity.EntityMagnet",
+      "attributes": [
+        "L3: release (carrying): canRelease asked of IMagnetAware carried things (a block: its cell must be air); players and mobs always release; the thing keeps its height and leaves the magnet",
+        "L3: pick (server, empty): an entity first when Config.canMagnetPickEntities (default true), else a block when Config.canMagnetPickBlocks (default true)",
+        "L3: entity pick box: the magnet's box grown 0.25 blocks in x and z, its bottom 1 block lower; the first matching entity",
+        "L3: block pick cell: floor(x), floor(y - 0.5), floor(z); the block must pass the block whitelist; the block is taken out of the world and carried as an entity (answer 7)",
+        "L3: isAboveTarget (icon and detected state): an entity is in the pick box and canMagnetPickEntities is true; blocks never count",
+        "L4: a carried block or entity is released through the control; the release of a block is refused while its cell is not air"
+      ]
+    },
+    {
+      "id": "magnet_whitelists",
+      "name": "Magnet whitelists (MagnetWhitelists, built at preInit after the entity registrations)",
+      "java": "openblocks.common.MagnetWhitelists",
+      "attributes": [
+        "L1: entities: EntityItem, EntityBoat, EntityMinecart (and subclasses) are accepted; plus every EntityLivingBase (the selector, other players included as in the original: answer 1); the owner of a player magnet is excluded",
+        "L1: blocks, in order: hardness below 0 refused (bedrock, command block); render type 0 accepted, which the port reads as a full collision shape or a listed kind (answer 4: leaves, slabs, wool and moss carpets, trapdoors, pressure plates, buttons, snow layers, farmland, path, soul sand, mud, honey, cake), but not the kinds with a render type of their own (logs, hay, quartz block, chiselled quartz and pillar, pistons, the mod's own blocks except its ladder); sand and gravel, stairs (minecraft:stairs), fences (minecraft:fences), fence gates (minecraft:fence_gates) and cactus accepted (cactus by identity)",
+        "L1: containers (any block with a tile entity): the tile entity must be one of Beacon, BrewingStand, Chest, Dispenser, EnchantmentTable, EnderChest, Furnace, Hopper, Note, Jukebox (the Java's command block is refused by hardness); the blocks added since that extend these kinds (trapped chest, dropper, blast furnace, smoker, copper chests) are accepted; any other container is refused (no fall-through)",
+        "L1: entity and block register events are posted (no other mod adds here); the tile entity list has no register event",
+        "L3: the first ACCEPT or REJECT wins; no answer means not liftable; a subclass matches (isAssignableFrom)"
+      ]
+    },
+    {
+      "id": "crane_drawing",
+      "name": "Crane drawing (backpack, first-person arm, line, magnet)",
+      "java": "openblocks.client.model.ModelCraneBackpack",
+      "attributes": [
+        "L1: the backpack model is the chest armour of every player wearing it; the arm (2 x 2 x 42) follows the head yaw plus pi; crouch moves the arm to z -0.15, y -0.125",
+        "L1: first-person arm (own view, third-person setting 0): rotate -yaw, translate (0, 1.6, -1), scale 0.0625, lighting off",
+        "L1: third-person line: from the arm tip (standing: 0.45 back, 0.65 up, 2.4 along the head yaw; sneaking: 0.7 up, 2.0 along the head yaw; other players +1.62 y) to the magnet's top minus 0.1; yellow stipple 1365 then black and yellow dashed pass; width 2.0",
+        "L1: first-person line: from the magnet top minus 0.05 to 1.9 blocks ahead, 0.6 above the eyes",
+        "L1: magnet model: three plates 6x1x6, 4x1x4, 2x2x2 boxes (texture 32x32, scale 0.125), drawn at height minus 0.4, rotated by the yaw",
+        "L3: the line and the arm are drawn for every player whose magnet this client knows",
+        "L3: no sound and no particles in the crane (isMagic false for the player magnet)"
+      ]
+    },
+    {
+      "id": "crane_collision_check",
+      "name": "Crane collision check (Config.doCraneCollisionCheck, default off)",
+      "java": "openblocks.common.item.ItemCraneBackpack",
+      "attributes": [
+        "L3: probes at 2.0, 1.3333333333333333, 0.6666666666666666 blocks in the facing direction, at eye height + 0.2, boxes of half-width 0.1; a hit restores yaw and position and zeroes the motion",
+        "L3: off by default; not on-line modifiable in the Java"
+      ]
+    },
+    {
+      "id": "crane_sync_save",
+      "name": "Crane sync and save (what is sent and kept)",
+      "java": "openblocks.common.entity.EntityMagnet",
+      "attributes": [
+        "L1: magnet: position and motion by entity tracking; owner id and isMagic in the spawn data; nothing saved",
+        "L1: carried block: no hasGravity and no payload, the client sees a block display; the block state and block entity data saved with the chunk (server)",
+        "L1: the click direction is toggled on both sides by the same click; the length is server only",
+        "L3: on load, the carried block is free (no link) and is placed by its own tick; a magnet with no owner removes itself",
+        "L4: each carried thing ends exactly once (see the ends table in crane.md): no duplication, no loss, no floating block"
+      ]
+    }
+  ],
+  "multiblocks": []
+}

@@ -59,7 +59,12 @@ def tank_problem(sheet: Path, tank: list) -> str | None:
     return None
 
 
-def screens(mod_id: str, blocks: dict) -> list[tuple]:
+def photographed(name: str, scenario: str, scenarios: list[dict]) -> bool:
+    """A screen put together by code has no sheet to look at, so a photo of the running game stands in for it."""
+    return any(s.get("name") == scenario and name in (s.get("for") or []) and '"expect_photo"' in json.dumps(s) for s in scenarios)
+
+
+def screens(mod_id: str, blocks: dict, scenarios: list[dict]) -> list[tuple]:
     from PIL import Image
 
     found = []
@@ -82,6 +87,11 @@ def screens(mod_id: str, blocks: dict) -> list[tuple]:
                           '"tanks": [[x, y, w, h]] (where the screen draws each fluid; [] with "no_tanks": "why")'))
         if tanks == [] and not gui.get("no_tanks"):
             found.append((name, "screen", "content-author", 'an empty "tanks" needs "no_tanks": "why"'))
+        if tanks and gui.get("drawn"):
+            if not photographed(name, gui["drawn"], scenarios):
+                found.append((name, "screen", "test-smith", f'"drawn" names "{gui["drawn"]}", which is no scenario of this block with an '
+                              'expect_photo: name the one that shows the tank filling'))
+            continue
         if tanks and not sheet.is_file():
             found.append((name, "screen", "content-author", f'no sheet textures/gui/{sheet.name}: name it in "gui": {{"sheet": ...}}'))
             continue
@@ -115,7 +125,8 @@ def answers(mod_id: str) -> list[tuple]:
         if "fn on_item_use_first" in text and path not in allowed:
             found.append((mod_id, "clicks", "hook-engineer", f"{path} acts before the clicked block (on_item_use_first): use use_on, "
                           "or say why it must be first in scripts/qa/use_first.json"))
-    if '"block_state"' in every and '"minecraft:tnt"' in every and "lit::draw" not in every:
+    lit = any('"block_state"' in text and '"minecraft:tnt"' in text for text in texts.values())
+    if lit and "lit::draw" not in every:
         found.append((mod_id, "look", "hook-engineer", "its lit explosives look like vanilla TNT (the engine ignores block_state): "
                       "use rekkit_hooks::lit (register, tell, draw, forget)"))
     return found
@@ -184,19 +195,22 @@ def fills_block(mod_id: str, model: str, depth: int = 0) -> bool:
     return "parent" in data and depth < 8 and fills_block(mod_id, data["parent"], depth + 1)
 
 
-def holes(mod_id: str) -> list[tuple]:
-    """Blocks smaller than a cube on a solid template: without `occludes: false` the ground beside them is not drawn."""
+def holes(mod_id: str, blocks: dict) -> list[tuple]:
+    """Blocks smaller than a cube on a solid template: without `occludes: false` the ground beside them is not drawn.
+    A block meant to hide it says why in its contract: "hides_ground": "why"."""
     found = []
     for path in sorted((ROOT / "mods" / mod_id / "content" / "data").glob("*/horizon/block/*.json")):
         block, namespace = read_json(path), path.parents[2].name
         if not SOLID_TEMPLATES.search(block["template"]) or block["properties"].get("occludes") is False:
+            continue
+        if str(blocks.get(path.stem, {}).get("hides_ground") or "").strip():
             continue
         state = json.dumps(read_json(ROOT / "mods" / mod_id / "content" / "assets" / namespace / "blockstates" / path.name))
         models = set(re.findall(r'"model": "([^"]+)"', state))
         if '"multipart"' in state or not models or not all(fills_block(mod_id, m) for m in models):
             found.append((path.stem, "see-through ground", "content-author",
                           "is not a full cube but hides the faces beside it, so players see through the ground: "
-                          'set "occludes": false in its properties'))
+                          'set "occludes": false in its properties, or say why it must hide them in its contract\'s "hides_ground"'))
     return found
 
 
@@ -249,5 +263,5 @@ def tooltips(mod_id: str, scenarios: list[dict]) -> list[tuple]:
 
 def problems(mod_id: str, blocks: dict, scenarios: list[dict]) -> list[tuple[str, str, str, str]]:
     """(block or mod, kind, owner, why)"""
-    return (screens(mod_id, blocks) + sides(mod_id, blocks) + answers(mod_id) + structures(blocks, scenarios) + art(mod_id) + holes(mod_id)
+    return (screens(mod_id, blocks, scenarios) + sides(mod_id, blocks) + answers(mod_id) + structures(blocks, scenarios) + art(mod_id) + holes(mod_id, blocks)
             + tooltips(mod_id, scenarios) + buckets(mod_id) + names(mod_id) + power_map.problems(mod_id) + reach.problems(mod_id))

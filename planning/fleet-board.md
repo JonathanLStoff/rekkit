@@ -71,28 +71,29 @@ State: `queued` · `active` · `blocked` · `done`. Steps: `·` todo · `▶` in
 | 61 | travellers_gear | `mods/travellers_gear` | 3 | Small | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | travellers-gear |
 | 62 | gendustry | `mods/gendustry` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | very-talented-copy |
 | 63 | witching_gadgets | `mods/witching_gadgets` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | witching-gadgets |
-| 64 | factorization | `mods/factorization` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-m41 | absolutely-wanting-sail |
-| 65 | agrarian_skies_2_triage | `planning/agrarianskies2_triage.md` | 4 | — | forestry | queued | · | · | · | · | · | · | · | · | · | · | · | rk-ivw | agrarian-skies-2 |
-| 66 | charge_pads | `mods/charge_pads` | 3 | Std | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-be1 | charge-pads |
-| 67 | xycraft | `mods/xycraft` | 3 | Std | rekkit_core | deferred | · | · | · | · | · | · | · | · | · | · | · | rk-doz | downright-obtainable-carpenter |
-| 68 | equivalent_exchange_3 | `mods/equivalent_exchange_3` | 3 | Std | rekkit_core | deferred | · | · | · | · | · | · | · | · | · | · | · | rk-ryo | equivalent-exchange-3 |
-| 69 | chickenchunks | `mods/chickenchunks` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · |  | essentially-bawdy-note |
-| 70 | omnitools | `mods/omnitools` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · |  | essentially-faded-organization |
-| 71 | extra_bees | `mods/extra_bees` | 3 | Std | forestry | queued | · | · | · | · | · | · | · | · | · | · | · | rk-eh9 | extra-bees |
-| 72 | extrabiomes_xl | `mods/extrabiomes_xl` | 3 | Std | rekkit_core | active | · | · | · | · | · | · | · | · | · | · | — | rk-0ud | extrabiomes-xl |
-| 73 | gravitation_suite | `mods/gravitation_suite` | 3 | Std | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-azt | gravitation-suite |
-| 74 | gravrust_gun | `mods/gravrust_gun` | 3 | Std | rekkit_core | active | ✓ | ✓ 20/20 | ✓ 52/52 | ✓ 1/1 | ✓ 7/7 | ✓ | ✓ | ✓ 2/2 | ✓ | · | — | rk-8po | gravity-gun |
-| 75 | misc_peripherals | `mods/misc_peripherals` | 3 | Std | computercraft | queued | · | · | · | · | · | · | · | · | · | · | · | rk-k4p | misc-peripherals |
-| 76 | modular_powersuits | `mods/modular_powersuits` | 3 | Hard | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-1rc | modular-powersuits |
-| 77 | oxidized_pressure_plates | `mods/oxidized_pressure_plates` | 3 | Std | rekkit_core | active | ✓ | ✓ 4/4 | ✓ 17/17 | ✓ | ✓ 9/9 | ✓ | ✓ | ✓ 16/16 | ✓ | · | — | rk-dy0 | obsidian-pressure-plates |
-| 78 | portal_gun | `mods/portal_gun` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-0hi | portal-gun |
-| 79 | mystcraft | `mods/mystcraft` | 3 | Hard | rekkit_core | active | · 12/14 | · 23/37 | · 56/124 | · | · | · | · | · | · | · | — | rk-x8u | pretty-right-country |
-| 80 | oxidized_shards | `mods/oxidized_shards` | 3 | Std | rekkit_core | deferred | ✓ | ✓ 17/17 | ✓ 59/59 | ✓ 9/9 | ✓ 12/12 | ✓ | ✓ 4/4 | ✓ 24/24 | ✓ 2/2 | · | — | rk-3d4 | soul-shards |
-| 81 | thaumrust_3 | `mods/thaumrust_3` | 3 | Hard | rekkit_core | deferred | ✓ 1/1 | ✓ 135/135 | ✓ 466/509 | ✓ | ✓ 210/210 | ✓ | ✓ | ✓ 0/290 | ✓ | · | — | rk-hic | thaumcraft-3 |
-| 82 | thaumic_bees | `mods/thaumic_bees` | 3 | Std | forestry | queued | · | · | · | · | · | · | · | · | · | · | · | rk-4be | thaumic-bees |
-| 83 | twilight_forest | `mods/twilight_forest` | 3 | Hard | rekkit_core | active | · | · | · | · | · | · | · | · | · | · | — | rk-dha | twilight-forest |
-| 84 | xenos_reliquary | `mods/xenos_reliquary` | 3 | Std | rekkit_core | deferred | · | · | · | · | · | · | · | · | · | · | · | rk-c59 | xenos-reliquary |
-| 85 | tconstruct | `mods/tconstruct` | 3 | Big | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | — | ## Description | peculiarly-free-hands |
-| 86 | steves_carts_2 | `mods/steves_carts_2` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-aip | steves-carts-2 |
-| 87 | botania | `mods/botania` | 3 | Big | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | unusually-addicted-bite |
-| 88 | flans_mod | `mods/flans_mod` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | flans-mod |
+| 64 | openblocks | `mods/openblocks` | 4 | Hard | rekkit_core | active | · 1/1 | ✓ 156/156 | · 268/475 | · | · 82/82 | · | · | · 0/120 | · | · | — | OpenBlocks 1.6 (1.7.10), Agrarian Skies 2. Needs only its library OpenModsLib. Groups and their order: planning/mods/openblocks.groups.md on branch feat/openblocks. | open-blocks |
+| 65 | factorization | `mods/factorization` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-m41 | absolutely-wanting-sail |
+| 66 | agrarian_skies_2_triage | `planning/agrarianskies2_triage.md` | 4 | — | forestry | queued | · | · | · | · | · | · | · | · | · | · | · | rk-ivw | agrarian-skies-2 |
+| 67 | charge_pads | `mods/charge_pads` | 3 | Std | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-be1 | charge-pads |
+| 68 | xycraft | `mods/xycraft` | 3 | Std | rekkit_core | deferred | · | · | · | · | · | · | · | · | · | · | · | rk-doz | downright-obtainable-carpenter |
+| 69 | equivalent_exchange_3 | `mods/equivalent_exchange_3` | 3 | Std | rekkit_core | deferred | · | · | · | · | · | · | · | · | · | · | · | rk-ryo | equivalent-exchange-3 |
+| 70 | chickenchunks | `mods/chickenchunks` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · |  | essentially-bawdy-note |
+| 71 | omnitools | `mods/omnitools` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · |  | essentially-faded-organization |
+| 72 | extra_bees | `mods/extra_bees` | 3 | Std | forestry | queued | · | · | · | · | · | · | · | · | · | · | · | rk-eh9 | extra-bees |
+| 73 | extrabiomes_xl | `mods/extrabiomes_xl` | 3 | Std | rekkit_core | active | · | · | · | · | · | · | · | · | · | · | — | rk-0ud | extrabiomes-xl |
+| 74 | gravitation_suite | `mods/gravitation_suite` | 3 | Std | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-azt | gravitation-suite |
+| 75 | gravrust_gun | `mods/gravrust_gun` | 3 | Std | rekkit_core | active | ✓ | ✓ 20/20 | ✓ 52/52 | ✓ 1/1 | ✓ 7/7 | ✓ | ✓ | ✓ 2/2 | ✓ | · | — | rk-8po | gravity-gun |
+| 76 | misc_peripherals | `mods/misc_peripherals` | 3 | Std | computercraft | queued | · | · | · | · | · | · | · | · | · | · | · | rk-k4p | misc-peripherals |
+| 77 | modular_powersuits | `mods/modular_powersuits` | 3 | Hard | inrustrialcraft_2 | queued | · | · | · | · | · | · | · | · | · | · | · | rk-1rc | modular-powersuits |
+| 78 | oxidized_pressure_plates | `mods/oxidized_pressure_plates` | 3 | Std | rekkit_core | active | ✓ | ✓ 4/4 | ✓ 17/17 | ✓ | ✓ 9/9 | ✓ | ✓ | ✓ 16/16 | ✓ | · | — | rk-dy0 | obsidian-pressure-plates |
+| 79 | portal_gun | `mods/portal_gun` | 3 | Std | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-0hi | portal-gun |
+| 80 | mystcraft | `mods/mystcraft` | 3 | Hard | rekkit_core | active | · 12/14 | · 23/37 | · 56/124 | · | · | · | · | · | · | · | — | rk-x8u | pretty-right-country |
+| 81 | oxidized_shards | `mods/oxidized_shards` | 3 | Std | rekkit_core | deferred | ✓ | ✓ 17/17 | ✓ 59/59 | ✓ 9/9 | ✓ 12/12 | ✓ | ✓ 4/4 | ✓ 24/24 | ✓ 2/2 | · | — | rk-3d4 | soul-shards |
+| 82 | thaumrust_3 | `mods/thaumrust_3` | 3 | Hard | rekkit_core | deferred | ✓ 1/1 | ✓ 135/135 | ✓ 466/509 | ✓ | ✓ 210/210 | ✓ | ✓ | ✓ 0/290 | ✓ | · | — | rk-hic | thaumcraft-3 |
+| 83 | thaumic_bees | `mods/thaumic_bees` | 3 | Std | forestry | queued | · | · | · | · | · | · | · | · | · | · | · | rk-4be | thaumic-bees |
+| 84 | twilight_forest | `mods/twilight_forest` | 3 | Hard | rekkit_core | active | · | · | · | · | · | · | · | · | · | · | — | rk-dha | twilight-forest |
+| 85 | xenos_reliquary | `mods/xenos_reliquary` | 3 | Std | rekkit_core | deferred | · | · | · | · | · | · | · | · | · | · | · | rk-c59 | xenos-reliquary |
+| 86 | tconstruct | `mods/tconstruct` | 3 | Big | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | — | ## Description | peculiarly-free-hands |
+| 87 | steves_carts_2 | `mods/steves_carts_2` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | rk-aip | steves-carts-2 |
+| 88 | botania | `mods/botania` | 3 | Big | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | unusually-addicted-bite |
+| 89 | flans_mod | `mods/flans_mod` | 3 | Hard | rekkit_core | queued | · | · | · | · | · | · | · | · | · | · | · | ## Description | flans-mod |

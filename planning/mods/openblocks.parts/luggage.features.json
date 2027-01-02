@@ -1,0 +1,114 @@
+{
+  "blocks": [],
+  "items": [
+    {
+      "id": "luggage",
+      "name": "Luggage",
+      "java": "openblocks.common.item.ItemLuggage",
+      "attributes": [
+        "L1: registered, stack size 1, creative tab",
+        "L1: recipe (Config.java 653-654): shaped sds / scs / sss, s = c:rods/wooden, d = c:gems/diamond, c = c:chests/wooden",
+        "L1: item drawn as the 3D bag in every place (no flat icon); the special look follows the contents' size (not checked)",
+        "L3: right click in the air (server only) spawns the mob 2 blocks ahead of the player, owned by the player, with the stack's contents, tag and name; the stack loses one",
+        "L4: the spawned mob is the luggage_mob entity; mob to item and back keeps contents, extra tag, name and special form"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "luggage_mob",
+      "name": "Luggage",
+      "java": "openblocks.common.entity.EntityLuggage",
+      "attributes": [
+        "L1: registered as a mob with tracking range 64, update every tick, velocity sent (id 702)",
+        "L1: size 0.5 x 0.5, AI move speed 0.7, no breeding",
+        "L3: inventory 27 slots normal, 54 special; synced to the client by its size; usable by a player within 8 blocks",
+        "L3: never despawns (persistence required); damage does not lower its health; no drops",
+        "L3: plain click opens its screen (sound random.chestopen); a name tag in hand passes through to naming",
+        "L3: sneak click gives the item (contents, tag, name) to the player and removes the mob only when the whole item fits; plays random.pop either way; creative middle-click copies the item and keeps the mob",
+        "L3: lightning (once per strike) makes it special: 54 slots, the special texture, blue body tint, creeper overlay on pass 1 when it has an owner (a name is not asked)",
+        "L3: saved as shiny (special), the inventory and ItemTag; load sets special before the contents",
+        "L3: walk sound openblocks:luggage.walk on each step (volume 0.3, pitch 0.7 to 1.2)",
+        "L4: follows its owner (speed 0.7; start 10 blocks, stop 2 blocks), swims, and collects items within 11 blocks (see the features)"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "luggage_screen",
+      "name": "Luggage screen (GuiLuggage, ContainerLuggage)",
+      "java": "openblocks.client.gui.GuiLuggage",
+      "attributes": [
+        "L1: opens from the mob's plain click, on the server through the GUI handler case luggage, with the entity id",
+        "L3: 9 columns at (8, 18) for the mob's inventory; player inventory at y 85 (27 slots) or 139 (54 slots)",
+        "L3: screen 176 wide; 167 high (27 slots) or 221 high (54 slots)",
+        "L3: title is the custom name, else the lang key openblocks.gui.luggage",
+        "L3: valid while the mob is alive and the player is within 8 blocks"
+      ]
+    },
+    {
+      "id": "luggage_collect_items",
+      "name": "Luggage collects dropped items (EntityAICollectItem)",
+      "java": "openblocks.common.entity.ai.EntityAICollectItem",
+      "attributes": [
+        "L1: task at priority 3",
+        "L3: starts only when the navigator is idle; searches 11 blocks each way for alive, grounded, not-in-water item entities the inventory takes part of; the closest wins",
+        "L3: moves to the item at path speed 0.4; within 1.0 block, inserts what fits (partial allowed); removes the item when empty",
+        "L3: eat sound openblocks:luggage.eat.food for food, openblocks:luggage.eat.item otherwise, at most once per 15 ticks",
+        "L4: takes any item, including another luggage item; bounded to one search per tick"
+      ]
+    },
+    {
+      "id": "luggage_follow_owner",
+      "name": "Luggage follows its owner (vanilla follow task, priority 2)",
+      "java": "openblocks.common.entity.EntityLuggage",
+      "attributes": [
+        "L1: task at priority 2 with move speed 0.7, start distance 10 blocks, stop distance 2 blocks",
+        "L3: follows the owner by its UUID from the start (the constructor's flag is tamed, not sitting)",
+        "L4: teleport when far: the vanilla rule, not checked in this dump"
+      ]
+    },
+    {
+      "id": "luggage_drop",
+      "name": "Luggage item never despawns on the ground (LuggageDropHandler)",
+      "java": "openblocks.common.LuggageDropHandler",
+      "attributes": [
+        "L1: active only when the luggage item exists",
+        "L3: a dropped luggage item with a tag is made invulnerable when it joins the world (entity_join_level, entity_set_invulnerable)",
+        "L3: it never expires (the original adds 19880127 ticks at each expiry; the port sets its Age to -32768 when it joins the world)",
+        "L3: a recipe luggage has no tag and expires as any item; a mob's luggage always has one"
+      ]
+    },
+    {
+      "id": "luggage_special_form",
+      "name": "Luggage special form (lightning)",
+      "java": "openblocks.common.entity.EntityLuggage",
+      "attributes": [
+        "L3: a lightning strike sets the special flag: inventory becomes 54 slots, the texture changes, the body tints blue",
+        "L3: the special form stays on save and load, and on the item it takes back (size above 27)",
+        "L4: the special look shows on the mob's model and the item's model alike"
+      ]
+    },
+    {
+      "id": "luggage_item_form",
+      "name": "Luggage mob and item change form (convertToItem, restoreFromStack)",
+      "java": "openblocks.common.entity.EntityLuggage",
+      "attributes": [
+        "L3: mob to item: a new luggage with the inventory, the ItemTag and the name; always carries a tag",
+        "L3: item to mob: the inventory from the tag, special above 27 slots, the rest of the tag as ItemTag, the stack's name as the mob's name",
+        "L4: round trip keeps contents, extra tag, name and special form"
+      ]
+    },
+    {
+      "id": "luggage_sneak_pickup",
+      "name": "Luggage sneak click picks it up",
+      "java": "openblocks.common.entity.EntityLuggage",
+      "attributes": [
+        "L3: sneak click (server): the item goes to the player's inventory only when it all fits; the mob is then removed",
+        "L3: client sneak click: 50 portal particles at the top of the mob",
+        "L4: the item form is the same whichever way it came back (use or pick up): no duplicate, no loss"
+      ]
+    }
+  ],
+  "multiblocks": []
+}

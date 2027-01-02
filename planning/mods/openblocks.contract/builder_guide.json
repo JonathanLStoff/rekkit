@@ -1,0 +1,1259 @@
+{
+  "id": "builder_guide",
+  "name": "Enhanced Building Guide",
+  "java": "BlockBuilderGuide (extends BlockGuide, 36 lines; registry builder_guide; block item ItemGuide, so the held item is openblocks:builder_guide). Same shape, faces, render, light 0.6 and no GUI as guide (see guide.json): top and bottom guide_top_new, sides guide_side_new, the marker openblocks/textures/blocks/guide.png, the centre cube with guide_center_ender on all six faces (getCenterIconName, BlockBuilderGuide.java:17-19). areButtonsActive (BlockBuilderGuide.java:22-25): false while the held item is an ItemBlock, so a block clicked on the guide is placed, not used as a button. Display ticks (BlockBuilderGuide.java:29-34): smoke at y + 0.8, flame at y + 0.7 coloured (0, 1, 1). TileEntityBuilderGuide: shape cells are those with max(|x|,|y|,|z|) > 1 (canAddCoord, TileEntityBuilderGuide.java:59-61), so the 3x3x3 centre is left out. onItemUse (TileEntityBuilderGuide.java:25-42) acts only while active (powered; redstone 0 never updates active, so it never places): with an ItemBlock held, creative (player.capabilities.isCreativeMode) and an obsidian block directly above (y + 1): creativeReplaceBlocks sets every shape cell to the held block with flag 3, no cost, and no load check beyond the world's own (TileEntityBuilderGuide.java:52-56); otherwise survivalPlaceBlocks (lines 63-79): the shape cells in sorted order (y, then angle, then distance, see TileEntityGuide COORD_COMPARATOR), the first one that is loaded and air gets the held block through the player's interaction manager (one item, creative costs none), then a trail is sent (blockdust particles, line 72). Renderer: pass 0 draws three orbiting cubes (side 0.06, orbit radius 0.4, glColor (6, 35, 32), TileEntityBuilderGuideRenderer.java:26-96), pass 1 draws the shape markers while powered (shouldRenderInPass, TileEntityBuilderGuide.java:20-22). Chat and Color and sizes as guide.",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "top": "openblocks/textures/blocks/guide_top_new.png",
+    "bottom": "openblocks/textures/blocks/guide_top_new.png",
+    "side": "openblocks/textures/blocks/guide_side_new.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 1.0,
+  "attributes": [
+    "L1: registered as builder_guide with its tile entity, block item ItemGuide, same render and shape as guide, centre icon guide_center_ender",
+    "L1: buttons inactive while the held item is a block, so a block can be clicked into the guide",
+    "L3: the shape is the guide's shape with the 3x3x3 centre left out (cells where max(|x|,|y|,|z|) > 1 only)",
+    "L3: places only while powered; with guideRedstone 0 it never places (kept from the original)",
+    "L3: draws three orbiting cubes (side 0.06, orbit radius 0.4, colour 6, 35, 32) in pass 0 and the shape in pass 1",
+    "L3: display particles: smoke at y + 0.8, cyan flame at y + 0.7",
+    "L4: creative with obsidian directly above: every shape cell becomes the held block (no cost); cells not loaded are skipped",
+    "L4: survival: the first loaded air cell in sorted order gets the held block through the player's normal placement, one item per block, then the placement trail is sent to clients",
+    "L4: no block lost or doubled: survival costs exactly the one item each placement uses; creative costs none"
+  ],
+  "scenarios": [
+    {
+      "name": "with a block in hand a mouse click on the copy button does nothing, with an empty hand it copies posY into negY",
+      "level": 1,
+      "covers": [
+        "buttons inactive while the held item is a block, so a block can be clicked into the guide"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:builder_guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {PosY:3}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "look": [
+            0,
+            -2.58
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "NegY\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "NegY\\W+3(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "survival: the lowest shape layer gets exactly one stone from the stack, the stack loses exactly one",
+      "level": 4,
+      "area": [
+        6,
+        6,
+        8
+      ],
+      "covers": [
+        "survival: the first loaded air cell in sorted order gets the held block through the player's normal placement, one item per block, then the placement trail is sent to clients",
+        "no block lost or doubled: survival costs exactly the one item each placement uses; creative costs none",
+        "survival: walks the sorted shape, places on the first loaded air cell through the player's normal use, one block per run, then the trigger to clients"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "openblocks:builder_guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:2,NegY:2,NegZ:2,PosX:2,PosY:2,PosZ:2}"
+          ],
+          "at": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            4,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "command": "give @s minecraft:stone 4"
+        },
+        {
+          "interact": [
+            0,
+            4,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            -2,
+            2,
+            -2,
+            2,
+            2,
+            2,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==4"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "builder guide placed on the floor is a tile entity with its default sizes [b]",
+      "level": 1,
+      "covers": [
+        "registered as builder_guide with its tile entity, block item ItemGuide, same render and shape as guide, centre icon guide_center_ender"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:builder_guide"
+        },
+        {
+          "use": "openblocks:builder_guide",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "builder_guide"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "PosX\\W+8(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "builder guide shows its marker, ender centre and side textures, no magenta [b]",
+      "level": 1,
+      "covers": [
+        "registered as builder_guide with its tile entity, block item ItemGuide, same render and shape as guide, centre icon guide_center_ender"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:builder_guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "faces",
+            "min_colors": 16
+          }
+        }
+      ]
+    },
+    {
+      "name": "a block clicked on a powered builder guide is placed, the guide's buttons are not used [b]",
+      "level": 1,
+      "area": [
+        6,
+        6,
+        6
+      ],
+      "covers": [
+        "buttons inactive while the held item is a block, so a block can be clicked into the guide"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:builder_guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:2,NegY:2,NegZ:2,PosX:2,PosY:2,PosZ:2}"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "interact": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            2,
+            4,
+            2,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            2,
+            0,
+            "NegX\\W+2(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "builder guide's shape is the guide's shell of sizes 2 with the 3x3x3 centre left out [b]",
+      "level": 3,
+      "area": [
+        6,
+        6,
+        6
+      ],
+      "covers": [
+        "the shape is the guide's shape with the 3x3x3 centre left out (cells where max(|x|,|y|,|z|) > 1 only)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:builder_guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:1,NegY:1,NegZ:1,PosX:1,PosY:1,PosZ:1}"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "interact": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            2,
+            4,
+            2,
+            "minecraft:stone",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:2,NegY:2,NegZ:2,PosX:2,PosY:2,PosZ:2}"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            2,
+            4,
+            2,
+            "minecraft:stone",
+            "==54"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -1,
+            1,
+            -1,
+            1,
+            3,
+            1,
+            "minecraft:stone",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "builder guide places only while powered, and never with guideRedstone 0 [b]",
+      "level": 3,
+      "area": [
+        6,
+        6,
+        6
+      ],
+      "covers": [
+        "places only while powered; with guideRedstone 0 it never places (kept from the original)",
+        "a powered builder guide draws and places; the same guide with guideRedstone 0 never places (original rule kept, comment in the setting)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:builder_guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:2,NegY:2,NegZ:2,PosX:2,PosY:2,PosZ:2}"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "settings": {
+            "guide.redstoneSensitivity": 0
+          }
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "interact": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            2,
+            4,
+            2,
+            "minecraft:stone",
+            "==0"
+          ]
+        },
+        {
+          "settings": {
+            "guide.redstoneSensitivity": 1
+          }
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            2,
+            4,
+            2,
+            "minecraft:stone",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            2,
+            4,
+            2,
+            "minecraft:stone",
+            "==54"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "builder guide with guideRedstone -1 still places while powered [b]",
+      "level": 3,
+      "area": [
+        6,
+        6,
+        6
+      ],
+      "covers": [
+        "places only while powered; with guideRedstone 0 it never places (kept from the original)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:builder_guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:2,NegY:2,NegZ:2,PosX:2,PosY:2,PosZ:2}"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "settings": {
+            "guide.redstoneSensitivity": -1
+          }
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "interact": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            2,
+            4,
+            2,
+            "minecraft:stone",
+            "==54"
+          ]
+        },
+        {
+          "settings": {
+            "guide.redstoneSensitivity": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "builder guide draws its shape in pass 1 only while powered [b]",
+      "level": 3,
+      "area": [
+        6,
+        6,
+        6
+      ],
+      "covers": [
+        "draws three orbiting cubes (side 0.06, orbit radius 0.4, colour 6, 35, 32) in pass 0 and the shape in pass 1"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:builder_guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "orbit"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "shape",
+            "diff_from": "orbit",
+            "min_changed": 300,
+            "region": [
+              0.25,
+              0.2,
+              0.68,
+              0.88
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "creative with obsidian above fills every shape cell with the held block and costs nothing [b]",
+      "level": 4,
+      "area": [
+        6,
+        6,
+        6
+      ],
+      "covers": [
+        "creative with obsidian directly above: every shape cell becomes the held block (no cost); cells not loaded are skipped",
+        "no block lost or doubled: survival costs exactly the one item each placement uses; creative costs none",
+        "creative with obsidian directly above (y + 1): every shape cell set to the held block and metadata with flag 3, no cost"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:builder_guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:2,NegY:2,NegZ:2,PosX:2,PosY:2,PosZ:2}"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "interact": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            2,
+            4,
+            2,
+            "minecraft:stone",
+            "==54"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the three small cubes of an unpowered builder guide move around its centre [b]",
+      "level": 3,
+      "area": [
+        6,
+        6,
+        6
+      ],
+      "covers": [
+        "draws three orbiting cubes (side 0.06, orbit radius 0.4, colour 6, 35, 32) in pass 0 and the shape in pass 1",
+        "drawn in pass 0 (always); the axis mapping is open question 3 of the part"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "openblocks:builder_guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "below"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "below2",
+            "diff_from": "below",
+            "min_changed": 300,
+            "region": [
+              0.35,
+              0.15,
+              0.65,
+              0.85
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "smoke and a cyan flame rise from a builder guide",
+      "level": 3,
+      "covers": [
+        "display particles: smoke at y + 0.8, cyan flame at y + 0.7"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "s0",
+            "regex": "(?:\\\"smoke\\\"\\W+|(?![\\s\\S]*\\\"smoke\\\")[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:builder_guide"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "s1",
+            "regex": "(?:\\\"smoke\\\"\\W+|(?![\\s\\S]*\\\"smoke\\\")[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "flame",
+            "no_magenta": false
+          }
+        },
+        {
+          "expect_value": "$s1 - $s0 >= 5"
+        }
+      ]
+    },
+    {
+      "name": "a block the builder guide places leaves a trail of portal sparks",
+      "level": 4,
+      "covers": [
+        "the trigger draws a line from the guide to the cell: per cell 5 portal and 5 block-dust particles, jitter 0.3 per axis"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "openblocks:builder_guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:2,NegY:2,NegZ:2,PosX:2,PosY:2,PosZ:2}"
+          ],
+          "at": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            4,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "p0",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"portal\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"portal\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"block\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"block\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "interact": [
+            0,
+            4,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "p1",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"portal\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"portal\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"block\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"block\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$p1 - $p0 >= 5"
+        },
+        {
+          "expect_value": "($p1 - $p0) % 5 == 0"
+        },
+        {
+          "expect_value": "$b1 - $b0 >= 5"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a builder guide's button with torches in the off hand changes the size and places no torch",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:builder_guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {PosY:3}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -2.58
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "NegY\\W+3(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "the trail from a builder guide to the block it set is seen",
+      "for": [
+        "builder_guide"
+      ],
+      "level": 4,
+      "covers": [
+        "the trigger draws a line from the guide to the cell: per cell 5 portal and 5 block-dust particles, jitter 0.3 per axis"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "openblocks:builder_guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:2,NegY:2,NegZ:2,PosX:2,PosY:2,PosZ:2}"
+          ],
+          "at": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            4,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            4,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "tick step 5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -2,
+            2,
+            -2,
+            2,
+            6,
+            2,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "photo": "sn_bg_trail"
+        },
+        {
+          "command": "tick step 120"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "sn_bg_gone",
+            "diff_from": "sn_bg_trail",
+            "region": [
+              0.4,
+              0.2,
+              0.62,
+              0.65
+            ],
+            "min_changed": 6000
+          }
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    }
+  ]
+}

@@ -27,8 +27,10 @@ def sessions() -> list[dict]:
     out = []
     for f in sorted(guard.STATE.glob("*.json")) if guard.STATE.is_dir() else []:
         try:
-            data = json.loads(f.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+            data = guard.read_record(f)
+        except OSError:
+            continue
+        if data is None:
             continue
         data["id"] = f.stem
         data["last_seen"] = data.get("last_seen") or f.stat().st_mtime

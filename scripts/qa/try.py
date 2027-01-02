@@ -30,14 +30,16 @@ def why(name, only=""):
         raise SystemExit(f"No run is called {name}.")
     log = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in logs)
     traces = [p for p in sorted(QA.glob(f"trace_{name}*.jsonl")) if re.fullmatch(rf"trace_{re.escape(name)}{parts}[a-z]?", p.stem)]
-    trace = {}
+    trace, held = {}, {}
     for line in (line for p in traces for line in p.read_text(encoding="utf-8").splitlines()):
         try:
-            scenario, words, reply = json.loads(line)[:3]
+            scenario, words, reply, *secs = json.loads(line)
         except ValueError:
             continue  # the last line of a run that was cut off
         if scenario:
             trace.setdefault(scenario, []).append((" ".join(words), reply))
+            if words[:2] == ["mouse", "right"] and words[-1] == "click" and secs and secs[0] > 1.2:
+                held.setdefault(scenario, secs[0])
     failed, current = {}, None
     for line in log.splitlines():
         if m := re.match(r"  \[ *\d+ s\] \[.*?\] (.*)$", line):
@@ -48,6 +50,8 @@ def why(name, only=""):
     failed = {k: v for k, v in failed.items() if re.search(only, k or "")}
     for scenario, lines in list(failed.items())[:SHOWN]:
         print(f"\nFAILED: {scenario}")
+        if scenario in held:  # the game uses an item again every 4 ticks (run_part.CLICK_RATE) while the button is down
+            print(f"  ? a click was held {held[scenario]:.2f} s (busy computer) and may have counted twice: play it again alone")
         for line in lines[:4]:
             print("  !", line)
         for words, reply in trace.get(scenario, []):
@@ -106,6 +110,11 @@ with open(log, "w", encoding="utf-8") as out:
             game.kill()
             subprocess.run(["pkill", "-f", f"horizon-client.*--world E2E_part_{name}"], capture_output=True)
 bad = why(name)
+# A step that hangs ends the game, and what comes after it is never played: no failure is printed for it.
+played = {json.loads(line)[0] for p in QA.glob(f"trace_{name}.jsonl") for line in p.read_text(encoding="utf-8").splitlines() if line.endswith("]")}
+if len(played - {None}) < int(count[1]):
+    print(f"NOT A PASS: only {len(played - {None})} of the {count[1]} scenarios were played; the last one began and may not have ended.")
+    bad = bad or 1
 text = log.read_text(encoding="utf-8", errors="replace")
 if not re.search(r"^done|errors$", text, re.M):
     print(f"The run did not end by itself ({code}); the last lines:\n{text[-500:]}")

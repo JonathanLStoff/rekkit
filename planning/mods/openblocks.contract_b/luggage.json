@@ -1,0 +1,105 @@
+{
+  "id": "luggage",
+  "name": "Luggage",
+  "original": "luggage",
+  "java": "ItemLuggage (extends Item): creative tab OpenBlocks, stack size 1, no max damage. Recipe (Config.java 653-654): shaped sds / scs / sss, s = stickWood, d = gemDiamond, c = chestWood. ItemRendererLuggage draws the EntityLuggage model in every place, with the inventory size of the stack's tag: over 27 slots the special texture openblocks/textures/models/luggage_special.png and the blue tint; textures/items/luggage.png is never drawn. LuggageDropHandler: a dropped luggage with any tag cannot be hurt and never expires (each expiry adds 19880127 ticks; the port sets Age -32768).",
+  "use": "Right click in the air (server): a luggage_mob appears at x = player x + 2 * look x + 0.5, y = the player's feet, z = player z + 2 * look z + 0.5, tamed and owned by the player. Its inventory comes from the stack's tag (size, Items; over 27 slots makes it special), the rest of the tag becomes its ItemTag, a custom name its name. The stack loses one. No sound.",
+  "sprite": "openblocks/textures/models/luggage.png",
+  "max_stack": 1,
+  "durability": null,
+  "energy": null,
+  "attributes": ["L1: registered, stack size 1, creative tab", "L1: recipe (Config.java 653-654): shaped sds / scs / sss, s = c:rods/wooden, d = c:gems/diamond, c = c:chests/wooden", "L1: item drawn as the 3D bag in every place (no flat icon); the special look follows the contents' size (not checked)", "L3: right click in the air (server only) spawns the mob 2 blocks ahead of the player, owned by the player, with the stack's contents, tag and name; the stack loses one", "L4: the spawned mob is the luggage_mob entity; mob to item and back keeps contents, extra tag, name and special form"],
+  "scenarios": [
+    {
+      "name": "the stack's own tag and name go to the mob",
+      "level": 2,
+      "covers": ["right click in the air (server only) spawns the mob 2 blocks ahead of the player, owned by the player, with the stack's contents, tag and name; the stack loses one"],
+      "steps": [
+        {"command": "gamemode survival"},
+        {"hold": "openblocks:luggage[custom_name=\"Bob\",custom_data={Note:7}]"},
+        {"use_item": true},
+        {"wait": 5},
+        {"expect_item": ["openblocks:luggage", "==0"]},
+        {"ctl": ["command", "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"], "expect": "Note[^0-9]+7(?![0-9])"},
+        {"ctl": ["command", "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"], "expect": "CustomName[^A-Za-z]+Bob"}
+      ]
+    },
+    {
+      "name": "item to mob to item to mob: an apple in slot 53, the extra tag, the name and the special form all come along",
+      "level": 4,
+      "covers": ["the spawned mob is the luggage_mob entity; mob to item and back keeps contents, extra tag, name and special form"],
+      "steps": [
+        {"command": "gamemode survival"},
+        {"hold": "openblocks:luggage[custom_name=\"Bob\",custom_data={size:54,Note:7}]"},
+        {"use_item": true},
+        {"wait": 5},
+        {"expect_item": ["openblocks:luggage", "==0"]},
+        {"ctl": ["command", "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"], "expect": "shiny[^a-z0-9]+1b"},
+        {"hold": "minecraft:apple"},
+        {"interact_entity": "openblocks:luggage_mob"},
+        {"wait": 5},
+        {"ctl": ["screen"], "expect": "\\\"screen\\\"\\W+(container|station|mod|book)\\b"},
+        {"click_slot": 0},
+        {"click_slot": 353},
+        {"ctl": ["close"]},
+        {"wait": 5},
+        {"expect_item": ["minecraft:apple", "==0"]},
+        {"key": "shift", "action": "down"},
+        {"wait": 5},
+        {"interact_entity": "openblocks:luggage_mob"},
+        {"wait": 5},
+        {"key": "shift", "action": "up"},
+        {"wait": 5},
+        {"expect_entity": ["openblocks:luggage_mob", "==0"], "radius": 8},
+        {"expect_item": ["openblocks:luggage", "==1"]},
+        {"ctl": ["inventory"], "expect": "size[^0-9]+54(?![0-9])"},
+        {"ctl": ["inventory"], "expect": "Note[^0-9]+7(?![0-9])"},
+        {"ctl": ["inventory"], "expect": "apple"},
+        {"ctl": ["inventory"], "expect": "Bob"},
+        {"use_item": true},
+        {"wait": 5},
+        {"expect_item": ["openblocks:luggage", "==0"]},
+        {"expect_entity": ["openblocks:luggage_mob", "==1"], "radius": 8},
+        {"ctl": ["command", "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"], "expect": "shiny[^a-z0-9]+1b"},
+        {"ctl": ["command", "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"], "expect": "size[^0-9]+54(?![0-9])"},
+        {"ctl": ["command", "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"], "expect": "Note[^0-9]+7(?![0-9])"},
+        {"ctl": ["command", "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"], "expect": "apple"},
+        {"ctl": ["command", "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"], "expect": "Slot[^0-9]+53b"},
+        {"ctl": ["command", "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"], "expect": "CustomName[^A-Za-z]+Bob"}
+      ]
+    },
+    {
+      "name": "two luggage dropped into lava: the one without a tag burns, the one with a tag is not hurt",
+      "for": ["luggage_drop", "luggage"],
+      "level": 3,
+      "covers": ["a dropped luggage item with a tag is made invulnerable when it joins the world (entity_join_level, entity_set_invulnerable)"],
+      "steps": [
+        {"setblock": [0, 0, 1, "minecraft:stone"]},
+        {"setblock": [2, 0, 1, "minecraft:stone"]},
+        {"setblock": [1, 0, 0, "minecraft:stone"]},
+        {"setblock": [1, 0, 2, "minecraft:stone"]},
+        {"setblock": [1, 0, 1, "minecraft:lava"]},
+        {"summon": "minecraft:item", "at": [1, 1, 1], "nbt": "{Item:{id:\"openblocks:luggage\",count:1}}"},
+        {"summon": "minecraft:item", "at": [1, 1, 1], "nbt": "{Item:{id:\"openblocks:luggage\",count:1,components:{\"minecraft:custom_data\":{Note:7}}}}"},
+        {"wait": 100},
+        {"expect_entity": ["minecraft:item", "==1"], "radius": 10},
+        {"ctl": ["command", "execute if entity @e[type=item,limit=1,sort=nearest,nbt={Item:{components:{\"minecraft:custom_data\":{Note:7}}}}]"], "expect": "Test passed"}
+      ]
+    },
+    {
+      "name": "two luggage dropped 10 ticks before they expire: the one without a tag goes, the one with a tag stays with Age -32768",
+      "for": ["luggage_drop", "luggage"],
+      "level": 3,
+      "covers": ["it never expires (the original adds 19880127 ticks at each expiry; the port sets its Age to -32768 when it joins the world)", "a recipe luggage has no tag and expires as any item; a mob's luggage always has one"],
+      "steps": [
+        {"summon": "minecraft:item", "at": [1, 1, 1], "nbt": "{Age:5990s,Item:{id:\"openblocks:luggage\",count:1}}"},
+        {"summon": "minecraft:item", "at": [2, 1, 2], "nbt": "{Age:5990s,Item:{id:\"openblocks:luggage\",count:1,components:{\"minecraft:custom_data\":{Note:7}}}}"},
+        {"wait": 40},
+        {"expect_entity": ["minecraft:item", "==1"], "radius": 10},
+        {"ctl": ["command", "execute if entity @e[type=item,limit=1,sort=nearest,nbt={Item:{components:{\"minecraft:custom_data\":{Note:7}}}}]"], "expect": "Test passed"},
+        {"data": {"entity": "@e[type=item,limit=1,sort=nearest,nbt={Item:{components:{\"minecraft:custom_data\":{Note:7}}}}]", "path": "Age"}, "save": "age"},
+        {"expect_value": "$age == -32768"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,339 @@
+{
+  "id": "mob_blacklist",
+  "name": "Mob blacklist",
+  "java": "EntityEventHandler (19-90), Config.disableMobNames (additional/disableMobNames, default empty)",
+  "scenarios": [
+    {
+      "name": "a listed mob never enters the world, another one does, by its name of today and by the original's name",
+      "level": 3,
+      "covers": [
+        "entities whose class or registered name matches an entry of additional/disableMobNames are removed on join and the join is cancelled",
+        "the list is rebuilt when additional/disableMobNames changes"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "settings": {
+            "additional.disableMobNames": [
+              "minecraft:pig"
+            ]
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:pig {x} {y} {z} {NoAI:1b,PersistenceRequired:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:cow {x} {y} {z} {NoAI:1b,PersistenceRequired:1b}"
+          ],
+          "at": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_entity": [
+            "minecraft:cow",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "settings": {
+            "additional.disableMobNames": [
+              "PigZombie"
+            ]
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:zombified_piglin {x} {y} {z} {NoAI:1b,PersistenceRequired:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:pig {x} {y} {z} {NoAI:1b,PersistenceRequired:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:zombified_piglin",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "settings": {
+            "additional.disableMobNames": []
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:zombified_piglin {x} {y} {z} {NoAI:1b,PersistenceRequired:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:zombified_piglin",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    },
+    {
+      "name": "the original's names of its own entities and of what is no mob keep them out",
+      "level": 3,
+      "covers": [
+        "entities whose class or registered name matches an entry of additional/disableMobNames are removed on join and the join is cancelled"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "settings": {
+            "additional.disableMobNames": [
+              "OpenBlocks.Luggage",
+              "PrimedTnt",
+              "net.minecraft.entity.item.EntityMinecartEmpty"
+            ]
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "summon openblocks:luggage_mob {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:tnt {x} {y} {z} {fuse:400}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:chest_minecart {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:luggage_mob",
+            "==0"
+          ],
+          "radius": 7
+        },
+        {
+          "expect_entity": [
+            "minecraft:minecart",
+            "==0"
+          ],
+          "radius": 7
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 7
+        },
+        {
+          "expect_entity": [
+            "minecraft:chest_minecart",
+            "==1"
+          ],
+          "radius": 7
+        },
+        {
+          "settings": {
+            "additional.disableMobNames": [
+              "openblocks.common.entity.EntityMiniMe"
+            ]
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "summon openblocks:luggage_mob {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon openblocks:mini_me {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:luggage_mob",
+            "==1"
+          ],
+          "radius": 7
+        },
+        {
+          "expect_entity": [
+            "openblocks:mini_me",
+            "==0"
+          ],
+          "radius": 7
+        },
+        {
+          "settings": {
+            "additional.disableMobNames": []
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "summon openblocks:mini_me {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:mini_me",
+            "==1"
+          ],
+          "radius": 7
+        },
+        {
+          "command": "kill @e[type=openblocks:luggage_mob]"
+        },
+        {
+          "command": "kill @e[type=openblocks:mini_me]"
+        },
+        {
+          "command": "kill @e[type=minecraft:chest_minecart]"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    }
+  ]
+}

@@ -47,7 +47,7 @@ The template is [`mods/example_mod/`](../mods/example_mod): `Cargo.toml`, `horiz
 | `make play [MOD=<id>]` | Open Horizon in a window with the mod (default: all) and a world with every block placed |
 | `make decompile JAR=<archive>` | The original's Java in `assets/decompiled/` (spec-writer, reviewer) |
 | `make art MOD=<id>` | New art from `mods/<id>/art/` at the original's size and palette |
-| `make agent-gate [MOD=<id>]` | rustfmt, clippy `-D warnings`, tests, check-mods and dry run of what you changed (what the stop gate runs) |
+| `make agent-gate [MOD=<id>]` | rustfmt, clippy `-D warnings`, tests, check-mods and dry run of what you changed (what the stop gate of a main session runs; a Claude Code subagent's checks only the format of the files it wrote) |
 | `make agents` / `make agents-check` | Regenerate / check each tool's copy of `.agents/` |
 | `make fleet-next [AGENT=…] [MOD=<id>] [FALLBACK=1]` | A headless conductor run on one mod, relaunched until it is complete, on the model the tool is on; a quota stops it (`FALLBACK=1`: on to the next model) |
 | `make fleet-dispatch MOD=<id> [MAX=2] [BUDGET=…] [FALLBACK=1] [CONDUCTOR=1]` | The ticket loop without an LLM: a fresh headless agent per ready ticket, a role's first alone, reports filed, tokens in `target/fleet/usage.jsonl`; exit 2: the conductor is needed, 3: a person |

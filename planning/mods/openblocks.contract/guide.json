@@ -1,0 +1,2886 @@
+{
+  "id": "guide",
+  "name": "Building Guide",
+  "java": "BlockGuide (extends OpenBlock; ctor: setLightLevel 0.6 = light 9 of 15, THREE_FOUR_DIRECTIONS, SURFACE placement; no setHardness so OpenBlock's 1.0; isOpaqueCube false, renderAsNormalBlock true, getRenderType 1, no setBlockBounds so a full cube) with TileEntityGuide (NBT PosX PosY PosZ NegX NegY NegZ default 8 each; Mode is an int, the GuideShape ordinal (Sphere 0, Cylinder 1, Cuboid 2, FullCuboid 3, Dome 4, Triangle 5, Pentagon 6, Hexagon 7, Octagon 8, Axes 9, Planes 10; ItemGuide.java:56-63 reads it with getInt), default 0; Color default 16777215; active = redstone power, not stored). Orientations: THREE_FOUR_DIRECTIONS (BlockRotationMode.java:259-272) lists 12; the second name of each Orientation is its up(), so the valid states are facing up, north and west (up() = YP, ZN, XN), each with four turns 0 to 3. A north-face click gives facing=north (directionToOrientation NORTH = XP_ZN). Surface: top and bottom guide_top_new, the four sides guide_side_new (BlockGuide.java:159-163). Centre cube 0.375..0.625 on all six faces with the centre icon guide_center_normal (BlockGuideRenderer.java:25, getCenterIconName). Each shape cell is a marker cube 0.05..0.95 with texture openblocks/textures/blocks/guide.png, tinted by Color, blended (TileEntityGuideRenderer.java:24-31, 64-66). Buttons: 12 per side and 4 on top and bottom (BlockGuide.java:85-131); the central 6..10 x 6..10 texture area of the four sides has none, so a click there is the onItemUse of a dye. Button boxes: addButton (BlockGuide.java:79-83), texture (u, v) to world by BlockTextureTransform.textureCoordsToWorldVec (OpenModsLib BlockTextureTransform.java:69-116): on the north face the world point is (u, 1 - v, 0) in block units with the block's default orientation. Copy POS_Y on the north face, top strip (6,4,4,2): centre (0.5, 1.6875, 0); from the player at (0.5, 1.62, -1.5), yaw 0, pitch -2.58. Increment POS_Y (9,1,3,3): centre (0.65625, 1.84375, 0); yaw -5.95, pitch -8.44 (yaw is negative for +x). Decrement POS_Y (4,1,3,3): yaw +5.95, pitch -8.44. The rotation and mode buttons are on the top and bottom faces, out of the player's reach from the plot. Colour: TileEntityGuide.onItemUse takes the oredict colour stack (dye) and sets Color to its rgb (ColorMeta RED 11743532). Sizes: incrementHalfAxis (TileEntityGuide.java:191-196) modifies by 1 with no cap here; the port's cap is guide.maxHalfAxis. copyHalfAxis (TileEntityGuide.java:209-215) sets the opposite value equal, not negated. afterDimensionsChange (383-387): recreate the shape, sync, notifyPlayer. notifyPlayer (373-381): change_box_size with (-negX, -negY, -negZ, posX, posY, posZ), then the total block count. Redstone: TileEntityGuide.shouldRender: guideRedstone 0 always, 1 while powered, below 0 while unpowered (TileEntityGuide.java:237-239; base.md guide/redstoneSensitivity). Render distance guideRenderRangeSq 65536.0 (base.md guide/renderDistanceSq). Chat (en_US.lang): openblocks.misc.change_box_size 'Changing size to (%d,%d,%d):(%d,%d,%d)', total_blocks 'Total block count: %d', change_mode 'Changing to %s mode'. Display particles: smoke and flame at y + 0.7 (BlockGuide.java:255-258). No GUI: a right click opens nothing. The cell count for sizes 8 is not written here.",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "top": "openblocks/textures/blocks/guide_top_new.png",
+    "bottom": "openblocks/textures/blocks/guide_top_new.png",
+    "side": "openblocks/textures/blocks/guide_side_new.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 1.0,
+  "attributes": [
+    "L1: registered as guide with its tile entity, block item ItemGuide, not opaque, normal cube render, light level 0.6",
+    "L1: twelve orientations (three-four directions), placed on a surface; the orientation is the block's own state",
+    "L1: textures openblocks:guide (marker), guide_top_new (up and down), guide_side_new (sides), guide_center_normal (centre cube)",
+    "L3: six half-axis sizes (negX, negY, negZ, posX, posY, posZ) default 8 each, stored and dropped; each runs 0 .. guide.maxHalfAxis (default 64)",
+    "L3: the shape is regenerated from the sizes and mode, never stored; sorted and turned by the orientation",
+    "L3: colour default white (16777215), set by a dye or an oredict colour stack on any face that is not a button",
+    "L3: draws only while powered (guideRedstone 1), always with 0, unpowered with a value below 0",
+    "L3: the shape's marker boxes coloured by the colour, drawn in the translucent pass, with a 10-tick change animation",
+    "L3: render distance 256 blocks (guideRenderRangeSq 65536.0)",
+    "L4: a click on a face button changes one half axis, copies one half axis to the opposite one, or turns the block about an axis, or changes the mode; a chat line reports the sizes and the cell count",
+    "L5: sizes, mode and colour survive a save, a chunk reload and a break (the dropped item keeps them)"
+  ],
+  "scenarios": [
+    {
+      "name": "a guide clicked on the north face of a stone faces north, its orientation is its own state",
+      "level": 1,
+      "covers": [
+        "twelve orientations (three-four directions), placed on a surface; the orientation is the block's own state"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:guide"
+        },
+        {
+          "use": "openblocks:guide",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "guide.*facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the twelve valid states are kept: facing up, north and west, the turns 0 to 3 of each",
+      "level": 1,
+      "covers": [
+        "twelve orientations (three-four directions), placed on a surface; the orientation is the block's own state"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "openblocks:guide[facing=up,turn=1]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:guide[facing=up,turn=2]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:guide[facing=up,turn=3]"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            1,
+            "openblocks:guide[facing=north,turn=0]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "openblocks:guide[facing=north,turn=1]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:guide[facing=north,turn=2]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "openblocks:guide[facing=north,turn=3]"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            2,
+            "openblocks:guide[facing=west,turn=0]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "openblocks:guide[facing=west,turn=1]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "openblocks:guide[facing=west,turn=2]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "openblocks:guide[facing=west,turn=3]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            -2,
+            0,
+            0,
+            "facing[^a-z]+up"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            0,
+            "turn[^a-z0-9]+1(?![0-9])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^a-z0-9]+2(?![0-9])"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "turn[^a-z0-9]+3(?![0-9])"
+          ]
+        },
+        {
+          "expect_block": [
+            -2,
+            0,
+            1,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "turn[^a-z0-9]+2(?![0-9])"
+          ]
+        },
+        {
+          "expect_block": [
+            -2,
+            0,
+            2,
+            "facing[^a-z]+west"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            2,
+            "turn[^a-z0-9]+3(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the six half-axis sizes are 8 each by default, and a value written to each is read back",
+      "level": 3,
+      "covers": [
+        "six half-axis sizes (negX, negY, negZ, posX, posY, posZ) default 8 each, stored and dropped; each runs 0 .. guide.maxHalfAxis (default 64)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "NegX\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "NegY\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "NegZ\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "PosX\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "PosY\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "PosZ\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:2,NegY:3,NegZ:4,PosX:5,PosY:6,PosZ:7}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "NegX\\W+2(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "NegZ\\W+4(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "PosX\\W+5(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "PosZ\\W+7(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the colour is white by default and a red dye clicked on the centre sets it to the dye's red (11743532)",
+      "level": 3,
+      "covers": [
+        "colour default white (16777215), set by a dye or an oredict colour stack on any face that is not a button",
+        "a held dye-like stack (oredict colour) sets the colour to its colour & 0xFFFFFF; a random one when a stack gives several"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "Color\\W+16777215(?![0-9])"
+          ]
+        },
+        {
+          "hold": "minecraft:red_dye"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "Color\\W+11743532(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a mouse click on the copy button copies posY into negY, the chat line reports the sizes and the cell count",
+      "level": 4,
+      "covers": [
+        "a click on a face button changes one half axis, copies one half axis to the opposite one, or turns the block about an axis, or changes the mode; a chat line reports the sizes and the cell count",
+        "a click on a face button is sent to the server, which decides; the client draws the clicked box as the selection",
+        "each change sends the six values and the cell count as chat lines (openblocks.misc.change_box_size, openblocks.misc.total_blocks)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {PosY:3}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -2.58
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "NegY\\W+3(?![0-9])"
+          ]
+        },
+        {
+          "expect_message": "Changing size to \\(-8,-3,-8\\):\\(8,3,8\\)"
+        },
+        {
+          "expect_message": "Total block count: \\d+"
+        }
+      ]
+    },
+    {
+      "name": "with guide.maxHalfAxis at 3 a mouse click on the increment button at PosY 3 leaves it at 3",
+      "level": 3,
+      "covers": [
+        "six half-axis sizes (negX, negY, negZ, posX, posY, posZ) default 8 each, stored and dropped; each runs 0 .. guide.maxHalfAxis (default 64)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {PosY:3}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "settings": {
+            "guide.maxHalfAxis": 3
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            5.95,
+            -8.44
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "PosY\\W+3(?![0-9])"
+          ]
+        },
+        {
+          "settings": {
+            "guide.maxHalfAxis": 64
+          }
+        }
+      ]
+    },
+    {
+      "name": "guide placed on the floor is a tile entity with its default sizes [b]",
+      "level": 1,
+      "covers": [
+        "registered as guide with its tile entity, block item ItemGuide, not opaque, normal cube render, light level 0.6",
+        "ItemOpenBlock of guide and builder_guide"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:guide"
+        },
+        {
+          "use": "openblocks:guide",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "guide"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "PosX\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Color\\W+16777215(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "guide shows its marker, centre and side textures, no magenta [b]",
+      "level": 1,
+      "covers": [
+        "textures openblocks:guide (marker), guide_top_new (up and down), guide_side_new (sides), guide_center_normal (centre cube)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "faces",
+            "min_colors": 16
+          }
+        }
+      ]
+    },
+    {
+      "name": "guide shape is regenerated when its sizes change [b]",
+      "level": 3,
+      "covers": [
+        "the shape is regenerated from the sizes and mode, never stored; sorted and turned by the orientation"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "size8"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:2,NegY:2,NegZ:2,PosX:2,PosY:2,PosZ:2}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "size2",
+            "diff_from": "size8",
+            "min_changed": 300,
+            "region": [
+              0.25,
+              0.2,
+              0.68,
+              0.88
+            ]
+          }
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "guide draws its shape only while powered, always at sensitivity 0, unpowered at -1 [b]",
+      "level": 3,
+      "covers": [
+        "draws only while powered (guideRedstone 1), always with 0, unpowered with a value below 0",
+        "active = the block is powered by the world; updated on placement and on each neighbour change, only when guideRedstone is not 0"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "dark"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "lit",
+            "diff_from": "dark",
+            "min_changed": 300,
+            "region": [
+              0.25,
+              0.2,
+              0.68,
+              0.88
+            ]
+          }
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "settings": {
+            "guide.redstoneSensitivity": -1
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "inverted",
+            "diff_from": "dark",
+            "min_changed": 300,
+            "region": [
+              0.25,
+              0.2,
+              0.68,
+              0.88
+            ]
+          }
+        },
+        {
+          "settings": {
+            "guide.redstoneSensitivity": 0
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "always",
+            "diff_from": "dark",
+            "min_changed": 300,
+            "region": [
+              0.25,
+              0.2,
+              0.68,
+              0.88
+            ]
+          }
+        },
+        {
+          "settings": {
+            "guide.redstoneSensitivity": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "guide's shape markers take the colour of the guide [b]",
+      "level": 3,
+      "covers": [
+        "the shape's marker boxes coloured by the colour, drawn in the translucent pass, with a 10-tick change animation",
+        "colour = the block's colour times the marker texture; scale t or 1 - t per the animation"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "white"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Color:11743532}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_photo": {
+            "name": "red",
+            "diff_from": "white",
+            "min_changed": 300,
+            "region": [
+              0.25,
+              0.2,
+              0.68,
+              0.88
+            ]
+          }
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "guide shape is hidden beyond guide.renderDistanceSq [b]",
+      "level": 3,
+      "covers": [
+        "render distance 256 blocks (guideRenderRangeSq 65536.0)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "near"
+        },
+        {
+          "settings": {
+            "guide.renderDistanceSq": 1.0
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "far",
+            "diff_from": "near",
+            "min_changed": 300,
+            "region": [
+              0.25,
+              0.2,
+              0.68,
+              0.88
+            ]
+          }
+        },
+        {
+          "settings": {
+            "guide.renderDistanceSq": 65536.0
+          }
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "guide keeps its sizes, mode and colour through a chunk reload and when mined with a pickaxe [b]",
+      "level": 5,
+      "covers": [
+        "sizes, mode and colour survive a save, a chunk reload and a break (the dropped item keeps them)",
+        "the colour survives a save and the drop"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:2,PosZ:5,Mode:2,Color:255}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "NegX\\W+2(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "PosZ\\W+5(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "Mode\\W+2(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "Color\\W+255(?![0-9])"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "look": [
+            0,
+            -2.58
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "openblocks:guide",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "PosZ\\W+5(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "Color\\W+255(?![0-9])"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a structure turned or mirrored turns a guide in each of its twelve ways as far as a guide can stand",
+      "level": 4,
+      "covers": [],
+      "area": [
+        18,
+        18
+      ],
+      "steps": [
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "openblocks:guide[facing=up,turn=0]"
+            ],
+            [
+              1,
+              0,
+              0,
+              "openblocks:guide[facing=up,turn=1]"
+            ],
+            [
+              2,
+              0,
+              0,
+              "openblocks:guide[facing=up,turn=2]"
+            ],
+            [
+              3,
+              0,
+              0,
+              "openblocks:guide[facing=up,turn=3]"
+            ],
+            [
+              4,
+              0,
+              0,
+              "openblocks:guide[facing=west,turn=0]"
+            ],
+            [
+              5,
+              0,
+              0,
+              "openblocks:guide[facing=west,turn=1]"
+            ],
+            [
+              6,
+              0,
+              0,
+              "openblocks:guide[facing=west,turn=2]"
+            ],
+            [
+              7,
+              0,
+              0,
+              "openblocks:guide[facing=west,turn=3]"
+            ],
+            [
+              8,
+              0,
+              0,
+              "openblocks:guide[facing=north,turn=0]"
+            ],
+            [
+              9,
+              0,
+              0,
+              "openblocks:guide[facing=north,turn=1]"
+            ],
+            [
+              10,
+              0,
+              0,
+              "openblocks:guide[facing=north,turn=2]"
+            ],
+            [
+              11,
+              0,
+              0,
+              "openblocks:guide[facing=north,turn=3]"
+            ]
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:structure_block[mode=save]{mode:\"SAVE\",name:\"ff4:guide\",posX:2,posY:0,posZ:2,sizeX:12,sizeY:1,sizeZ:1,ignoreEntities:1b}"
+          ],
+          "at": [
+            -2,
+            0,
+            -2
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            1,
+            -2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "place template ff4:guide {x} {y} {z} clockwise_90 none"
+          ],
+          "at": [
+            14,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            0,
+            "openblocks:guide(?![a-z_])(?=.*facing=up(?![a-z_0-9]))(?=.*turn=2(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            1,
+            "openblocks:guide(?![a-z_])(?=.*facing=up(?![a-z_0-9]))(?=.*turn=3(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            2,
+            "openblocks:guide(?![a-z_])(?=.*facing=up(?![a-z_0-9]))(?=.*turn=1(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            3,
+            "openblocks:guide(?![a-z_])(?=.*facing=up(?![a-z_0-9]))(?=.*turn=0(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            4,
+            "openblocks:guide(?![a-z_])(?=.*facing=north(?![a-z_0-9]))(?=.*turn=2(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            5,
+            "openblocks:guide(?![a-z_])(?=.*facing=north(?![a-z_0-9]))(?=.*turn=3(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            6,
+            "openblocks:guide(?![a-z_])(?=.*facing=north(?![a-z_0-9]))(?=.*turn=1(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            7,
+            "openblocks:guide(?![a-z_])(?=.*facing=north(?![a-z_0-9]))(?=.*turn=0(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            8,
+            "openblocks:guide(?![a-z_])(?=.*facing=west(?![a-z_0-9]))(?=.*turn=3(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            9,
+            "openblocks:guide(?![a-z_])(?=.*facing=west(?![a-z_0-9]))(?=.*turn=2(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            10,
+            "openblocks:guide(?![a-z_])(?=.*facing=west(?![a-z_0-9]))(?=.*turn=0(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            11,
+            "openblocks:guide(?![a-z_])(?=.*facing=west(?![a-z_0-9]))(?=.*turn=1(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place template ff4:guide {x} {y} {z} none front_back"
+          ],
+          "at": [
+            11,
+            0,
+            14
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            11,
+            0,
+            14,
+            "openblocks:guide(?![a-z_])(?=.*facing=up(?![a-z_0-9]))(?=.*turn=1(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            10,
+            0,
+            14,
+            "openblocks:guide(?![a-z_])(?=.*facing=up(?![a-z_0-9]))(?=.*turn=0(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            9,
+            0,
+            14,
+            "openblocks:guide(?![a-z_])(?=.*facing=up(?![a-z_0-9]))(?=.*turn=2(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            8,
+            0,
+            14,
+            "openblocks:guide(?![a-z_])(?=.*facing=up(?![a-z_0-9]))(?=.*turn=3(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            7,
+            0,
+            14,
+            "openblocks:guide(?![a-z_])(?=.*facing=west(?![a-z_0-9]))(?=.*turn=0(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            6,
+            0,
+            14,
+            "openblocks:guide(?![a-z_])(?=.*facing=west(?![a-z_0-9]))(?=.*turn=1(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            0,
+            14,
+            "openblocks:guide(?![a-z_])(?=.*facing=west(?![a-z_0-9]))(?=.*turn=2(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            14,
+            "openblocks:guide(?![a-z_])(?=.*facing=west(?![a-z_0-9]))(?=.*turn=3(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            14,
+            "openblocks:guide(?![a-z_])(?=.*facing=north(?![a-z_0-9]))(?=.*turn=0(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            14,
+            "openblocks:guide(?![a-z_])(?=.*facing=north(?![a-z_0-9]))(?=.*turn=1(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            14,
+            "openblocks:guide(?![a-z_])(?=.*facing=north(?![a-z_0-9]))(?=.*turn=2(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            14,
+            "openblocks:guide(?![a-z_])(?=.*facing=north(?![a-z_0-9]))(?=.*turn=3(?![a-z_0-9]))"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a stick on the guide's centre changes neither its colour nor its sizes",
+      "level": 3,
+      "covers": [
+        "a held stack that gives no colour changes nothing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "Color\\W+16777215(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "PosY\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "NegX\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "Mode\\W+0(?![0-9])"
+          ]
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "Color\\W+16777215(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "PosY\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "NegX\\W+8(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "Mode\\W+0(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the cells of a shape are single boxes with a gap between them",
+      "level": 3,
+      "covers": [
+        "one marker per cell: box 0.05 .. 0.95 per axis, the six faces with the marker texture, light value 200, at (x + 0.5, y, z + 0.5)"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:1,NegY:1,NegZ:1,PosX:1,PosY:1,PosZ:1,Mode:1}"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "tp": [
+            -2,
+            1,
+            -2
+          ]
+        },
+        {
+          "look": [
+            -30,
+            10
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "off"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "on",
+            "diff_from": "off",
+            "region": [
+              0.3,
+              0.35,
+              0.7,
+              0.85
+            ],
+            "min_changed": 2000
+          }
+        }
+      ]
+    },
+    {
+      "name": "the pieces of a broken guide, bottler, paint can, enchantment table and dropper are of the side that looked down",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "fx8_none"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_guide_up",
+            "diff_from": "fx8_none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.95
+            ],
+            "min_changed": 500
+          }
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:guide[facing=north,turn=0]"
+          ]
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_guide_wall",
+            "diff_from": "fx8_none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.95
+            ],
+            "min_changed": 500
+          }
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_bottler",
+            "diff_from": "fx8_none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.95
+            ],
+            "min_changed": 500
+          }
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan[facing=north]"
+          ]
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_can",
+            "diff_from": "fx8_none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.95
+            ],
+            "min_changed": 500
+          }
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_table",
+            "diff_from": "fx8_none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.95
+            ],
+            "min_changed": 500
+          }
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:item_dropper"
+          ]
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_dropper",
+            "diff_from": "fx8_none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.95
+            ],
+            "min_changed": 500
+          }
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "wait": 60
+        }
+      ]
+    },
+    {
+      "name": "a guide's button with torches in the off hand changes the size and places no torch",
+      "level": 4,
+      "covers": [
+        "a click on a face button is sent to the server, which decides; the client draws the clicked box as the selection"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {PosY:3}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            -2.58
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "NegY\\W+3(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "a guide's shape among glass, ice, slime and water looks the same from two places 0.01 apart",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~16 ~12 ~0 minecraft:black_concrete"
+          ],
+          "at": [
+            -8,
+            0,
+            12
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~16 ~0 ~9 minecraft:black_concrete"
+          ],
+          "at": [
+            -8,
+            -1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~0 ~13 ~13 minecraft:black_concrete"
+          ],
+          "at": [
+            8,
+            -1,
+            -1
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            6,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:2,NegY:2,NegZ:2,PosX:2,PosY:2,PosZ:2,Mode:1}"
+          ],
+          "at": [
+            0,
+            3,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            2,
+            4,
+            "minecraft:white_stained_glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            4,
+            "minecraft:tinted_glass"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            4,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            4,
+            4,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            4,
+            "minecraft:honey_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            4,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            5,
+            4,
+            "minecraft:slime_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            5,
+            4,
+            "minecraft:glass_pane[east=true,west=true]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            4,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            4,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            5,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            4,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            3,
+            5,
+            "minecraft:red_stained_glass"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            4,
+            5,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            6,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "look": [
+            0,
+            -5
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "photo": "gl_near_a"
+        },
+        {
+          "command": "tp @s ~0.01 ~0 ~0"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": {
+            "name": "gl_near_b",
+            "diff_from": "gl_near_a",
+            "region": [
+              0.33,
+              0.08,
+              0.67,
+              0.62
+            ],
+            "max_changed": 35000
+          }
+        },
+        {
+          "command": "tp @s ~0 ~0.01 ~-0.01"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": {
+            "name": "gl_near_c",
+            "diff_from": "gl_near_a",
+            "region": [
+              0.33,
+              0.08,
+              0.67,
+              0.62
+            ],
+            "max_changed": 60000
+          }
+        },
+        {
+          "tp": [
+            -4,
+            5,
+            0
+          ]
+        },
+        {
+          "look": [
+            -45,
+            25
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "photo": "gl_side_a"
+        },
+        {
+          "command": "tp @s ~0.01 ~0 ~0"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": {
+            "name": "gl_side_b",
+            "diff_from": "gl_side_a",
+            "region": [
+              0.35,
+              0.2,
+              0.65,
+              0.8
+            ],
+            "max_changed": 35000
+          }
+        },
+        {
+          "command": "tp @s ~0 ~0.01 ~-0.01"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": {
+            "name": "gl_side_c",
+            "diff_from": "gl_side_a",
+            "region": [
+              0.35,
+              0.2,
+              0.65,
+              0.8
+            ],
+            "max_changed": 60000
+          }
+        },
+        {
+          "tp": [
+            0,
+            3,
+            -24
+          ]
+        },
+        {
+          "look": [
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "photo": "gl_far_a"
+        },
+        {
+          "command": "tp @s ~0.01 ~0 ~0"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": {
+            "name": "gl_far_b",
+            "diff_from": "gl_far_a",
+            "region": [
+              0.45,
+              0.4,
+              0.55,
+              0.56
+            ],
+            "max_changed": 1800
+          }
+        },
+        {
+          "command": "tp @s ~0 ~0.01 ~-0.01"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": {
+            "name": "gl_far_c",
+            "diff_from": "gl_far_a",
+            "region": [
+              0.45,
+              0.4,
+              0.55,
+              0.56
+            ],
+            "max_changed": 2500
+          }
+        }
+      ],
+      "area": [
+        20,
+        40
+      ]
+    },
+    {
+      "name": "the boxes behind stained glass and ice are seen through it",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~16 ~12 ~0 minecraft:black_concrete"
+          ],
+          "at": [
+            -8,
+            0,
+            12
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~16 ~0 ~9 minecraft:black_concrete"
+          ],
+          "at": [
+            -8,
+            -1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~0 ~13 ~13 minecraft:black_concrete"
+          ],
+          "at": [
+            8,
+            -1,
+            -1
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            6,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:2,NegY:2,NegZ:2,PosX:2,PosY:2,PosZ:2,Mode:1}"
+          ],
+          "at": [
+            0,
+            3,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            2,
+            4,
+            "minecraft:white_stained_glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            4,
+            "minecraft:tinted_glass"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            4,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            4,
+            4,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            4,
+            "minecraft:honey_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            4,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            5,
+            4,
+            "minecraft:slime_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            5,
+            4,
+            "minecraft:glass_pane[east=true,west=true]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            4,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            4,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            5,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            4,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            3,
+            5,
+            "minecraft:red_stained_glass"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            4,
+            5,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "look": [
+            0,
+            -5
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "photo": "gl_off"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            6,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "gl_through",
+            "diff_from": "gl_off",
+            "region": [
+              0.55,
+              0.52,
+              0.61,
+              0.62
+            ],
+            "min_changed": 10000
+          }
+        }
+      ],
+      "area": [
+        20,
+        40
+      ]
+    },
+    {
+      "name": "the boxes before a pig and a chest shine over them, those behind do not",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~16 ~12 ~0 minecraft:black_concrete"
+          ],
+          "at": [
+            -8,
+            0,
+            12
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~16 ~0 ~9 minecraft:black_concrete"
+          ],
+          "at": [
+            -8,
+            -1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~0 ~13 ~13 minecraft:black_concrete"
+          ],
+          "at": [
+            8,
+            -1,
+            -1
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            6,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {NegX:2,NegY:2,NegZ:2,PosX:2,PosY:2,PosZ:2,Mode:1}"
+          ],
+          "at": [
+            0,
+            3,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            2,
+            7,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            3,
+            4,
+            "minecraft:white_stained_glass"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            -1,
+            3,
+            5
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,Silent:1b}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            3,
+            10
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,Silent:1b}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            1,
+            10
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,Silent:1b}"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "look": [
+            0,
+            -5
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "photo": "gl_ent_off"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            6,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "gl_ent",
+            "diff_from": "gl_ent_off",
+            "region": [
+              0.55,
+              0.42,
+              0.58,
+              0.48
+            ],
+            "min_changed": 3000
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "gl_ent2",
+            "diff_from": "gl_ent_off",
+            "region": [
+              0.39,
+              0.38,
+              0.455,
+              0.5
+            ],
+            "min_changed": 15000
+          }
+        }
+      ],
+      "area": [
+        20,
+        40
+      ]
+    },
+    {
+      "name": "a guide is a cube that lights the floor around it at night",
+      "for": [
+        "guide"
+      ],
+      "level": 3,
+      "covers": [
+        "registered as guide with its tile entity, block item ItemGuide, not opaque, normal cube render, light level 0.6"
+      ],
+      "steps": [
+        {
+          "command": "time set midnight"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -3
+          ]
+        },
+        {
+          "look": [
+            0,
+            30
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "photo": "sn_gd_stone"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:guide"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "PosX\\W+8\\b"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "sn_gd_cube",
+            "diff_from": "sn_gd_stone",
+            "region": [
+              0.42,
+              0.24,
+              0.58,
+              0.54
+            ],
+            "min_changed": 20000
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "sn_gd_floor",
+            "region": [
+              0.2,
+              0.55,
+              0.38,
+              0.7
+            ],
+            "mean": {
+              "from": "sn_gd_stone",
+              "r": [
+                25,
+                256
+              ],
+              "g": [
+                20,
+                256
+              ]
+            }
+          }
+        },
+        {
+          "command": "time set day"
+        }
+      ]
+    }
+  ]
+}

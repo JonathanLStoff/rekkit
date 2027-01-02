@@ -1,0 +1,437 @@
+{
+  "id": "golden_eye_entity",
+  "name": "Golden eye",
+  "java": "EntityGoldenEye (extends EntitySmoothMove), registered GoldenEye, id 707 (OpenBlocks.java 349: range 64, update every 8 ticks); in the port openblocks:golden_eye, as the item. Size 0.02 x 0.02. Start (targetStructure): 0.75 in front of the owner by yaw, at owner y + 1.62 - yOffset. Target: under 16 blocks horizontally from the structure the owner's x and z, start height - 4, pitch 90; otherwise the owner's x and z + 6 blocks toward the structure at the start height, yaw = degrees(atan2(dx, dz)). Tick (func_70071_h_, server): timeToLive (60) is counted down; on the 62nd tick the eye is removed and drops its stack as one item, before that MoveSmoother.update moves it by half of the way left, that way cut to 5 blocks (so at most 2.5 a tick); under 0.01 or over 128 blocks it is set on the target. The motion fields stay 0: no speed builds up. Saved: SpawningItem (the stack) only; read back, timeToLive is 0 and the target is its own place, so it drops on its second tick. Client: one portal particle a tick; smoother 0.25, 1.0, 8.0, 0.01. Drawn as the item's sprite, 1/6 of a block. One item at every other end (kill, dimension change, server stop) is the port's rule.",
+  "attributes_values": {},
+  "scenarios": [
+    {
+      "name": "an eye read from its saved data has its stack but no time left and no target: it drops that one stack where it is within 5 ticks",
+      "level": 2,
+      "covers": [
+        "saves its stack only (SpawningItem); its target is not saved"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "summon": "openblocks:golden_eye",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{SpawningItem:{id:\"openblocks:golden_eye\",count:1,components:{\"minecraft:damage\":37,\"minecraft:custom_data\":{Structure:\"#minecraft:village\"}}}}"
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==1"
+          ],
+          "radius": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:golden_eye,limit=1,sort=nearest] SpawningItem"
+          ],
+          "expect": "damage[^0-9]+37(?![0-9])"
+        },
+        {
+          "command": "tick step 5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==0"
+          ],
+          "radius": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..5,nbt={Item:{id:\"openblocks:golden_eye\",count:1,components:{\"minecraft:damage\":37,\"minecraft:custom_data\":{Structure:\"#minecraft:village\"}}}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "needs a village within 100 chunks: the chunk unloads while an eye is in it: afterwards there is exactly one item with its damage and Structure and no eye",
+      "area": [
+        20,
+        20
+      ],
+      "level": 3,
+      "covers": [
+        "every end drops exactly one item with its damage and Structure: time, chunk unload, dimension change, server stop, a removal; after a reload it drops at once"
+      ],
+      "steps": [
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "tp": [
+            8,
+            0,
+            8
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"#minecraft:village\"}]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==0"
+          ],
+          "radius": 25
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..25,nbt={Item:{id:\"openblocks:golden_eye\",count:1,components:{\"minecraft:damage\":5,\"minecraft:custom_data\":{Structure:\"#minecraft:village\"}}}}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "needs a village within 100 chunks: a thrown eye with damage 4 comes back to the player's hand with damage 5",
+      "level": 4,
+      "covers": [
+        "a flight starts from a throw and ends in a drop that the player can pick up (item_picked_up is the pickup's own hook)"
+      ],
+      "area": [
+        20,
+        20
+      ],
+      "steps": [
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "tp": [
+            8,
+            0,
+            8
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"#minecraft:village\"}]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==0"
+          ]
+        },
+        {
+          "wait": 90
+        },
+        {
+          "command": "tp @s @e[type=item,distance=..12,limit=1,sort=nearest,nbt={Item:{id:\"openblocks:golden_eye\"}}]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?<!max_)damage[^0-9]+5(?![0-9])"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Structure[^a-z#]+#minecraft:village"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "needs a village within 100 chunks: a learned eye leaves the hand, drops 6 blocks toward the village and is picked up with damage 1 and its Structure",
+      "for": [
+        "golden_eye_entity",
+        "golden_eye"
+      ],
+      "area": [
+        20,
+        20
+      ],
+      "level": 5,
+      "covers": [
+        "a used-up eye (damage 100; shaped: 8 gold nuggets around one ender eye) crafts in the game, and a learned eye flies to its structure and drops back",
+        "in the game the eye leaves the hand, flies to the structure's side in the right place and drops at its end",
+        "a flight starts from a throw and ends in a drop that the player can pick up (item_picked_up is the pickup's own hook)"
+      ],
+      "steps": [
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "tp": [
+            8,
+            0,
+            8
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "px"
+        },
+        {
+          "state": "position.1",
+          "save": "py"
+        },
+        {
+          "state": "position.2",
+          "save": "pz"
+        },
+        {
+          "expect_value": "sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz)) >= 16"
+        },
+        {
+          "settings": {
+            "golden_eye.structures": [
+              "#minecraft:village"
+            ]
+          }
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:golden_eye"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Structure[^a-z#]+#minecraft:village"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "use_item": true
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "wait": 90
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "data": {
+            "entity": "@e[type=item,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "ix"
+        },
+        {
+          "data": {
+            "entity": "@e[type=item,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "iy"
+        },
+        {
+          "data": {
+            "entity": "@e[type=item,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "iz"
+        },
+        {
+          "expect_value": "sqrt(($ix - ($px + 6 * ($sx - $px) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz)))) * ($ix - ($px + 6 * ($sx - $px) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz)))) + ($iz - ($pz + 6 * ($sz - $pz) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz)))) * ($iz - ($pz + 6 * ($sz - $pz) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz))))) < 2"
+        },
+        {
+          "command": "tp @s @e[type=item,distance=..12,limit=1,sort=nearest,nbt={Item:{id:\"openblocks:golden_eye\"}}]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?<!max_)damage[^0-9]+1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Structure[^a-z#]+#minecraft:village"
+        }
+      ]
+    }
+  ]
+}

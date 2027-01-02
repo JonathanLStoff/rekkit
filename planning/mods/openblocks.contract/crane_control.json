@@ -1,0 +1,3344 @@
+{
+  "id": "crane_control",
+  "name": "Crane Control",
+  "java": "ItemCraneControl (OpenBlocks.java 570, unlocalized crane_control, textureName manipulator_idle); ctor sets max stack 1; func_150897_b (canHarvestBlock) false (Java 118-120); func_77626_a use duration 72000 (Java 81-83); recipe Config.java 690-696",
+  "sprite": "openblocks/textures/items/manipulator_idle.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "Right click (the press, func_77659_a, Java 64-72) sets the crane's direction: with Config craneShiftControl (key crane/boringMode, default true) it is set from the sneak state at that press (sneaking extends, the magnet goes down; not sneaking retracts, the magnet goes up); with it false every press flips the direction, starting from retracting. The press starts a use of 72000 ticks. While the button is held, on the server, wearing the crane backpack, each tick the line lengthens (extending) or shortens (retracting) by 0.1 blocks (CraneRegistry.Data.updateLength, Java 78-84, between 0.25 and 10.0; the Java lets it reach 10.05, the port clamps at 10.0). Left click is a swing (onEntitySwing, Java 48-58), debounced by hasClicked (Java 37-46: a swing within 5 ticks of the last accepted one is ignored): it toggles the holder's magnet. With nothing carried the magnet picks up an entity under it first, else the block under it (Config canMagnetPickEntities and canMagnetPickBlocks, default true); with something carried it drops it. Left click on an entity does not attack it (onLeftClickEntity returns true, Java 60-62). canHarvestBlock is false: the control breaks stone by hand with no drop, while a pickaxe drops it. Icon (client, getIcon, Java 94-116, only while the holder wears the crane backpack): manipulator_down while extending and manipulator_up while retracting (both during the held click), manipulator_locked while the magnet carries something, manipulator_detected while the magnet is above a target, else manipulator_idle. Recipe (Config.java 690-696): shaped rows ili / grg / iri, i c:ingots/iron, g c:nuggets/gold, l c:dusts/glowstone, r c:dusts/redstone; result 1.",
+  "scenarios": [
+    {
+      "name": "crane control is one item, two stacks of stack size 1",
+      "level": 1,
+      "covers": [
+        "registered as crane_control, stack size 1, creative tab tabOpenBlocks, sprite manipulator_idle"
+      ],
+      "steps": [
+        {
+          "give": "openblocks:crane_control",
+          "count": 2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "crane_control[\\s\\S]*crane_control"
+        }
+      ]
+    },
+    {
+      "name": "crane control recipe makes one from the shaped grid",
+      "level": 1,
+      "covers": [
+        "recipe (Config.java 690-696): shaped rows ili / grg / iri; i c:ingots/iron, g c:nuggets/gold, l c:dusts/glowstone, r c:dusts/redstone; result 1"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:glowstone_dust 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:gold_nugget 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:gold_nugget 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:crane_control",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crane control recipe refuses redstone where the glowstone goes",
+      "level": 1,
+      "covers": [
+        "recipe (Config.java 690-696): shaped rows ili / grg / iri; i c:ingots/iron, g c:nuggets/gold, l c:dusts/glowstone, r c:dusts/redstone; result 1"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:gold_nugget 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:gold_nugget 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:crane_control",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crane control breaks stone by hand and drops nothing, a diamond pickaxe drops it",
+      "level": 1,
+      "covers": [
+        "canHarvestBlock false: a block that needs a tool (stone) drops nothing when broken with it in the hand"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "minecraft:diamond_pickaxe"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @e[type=item,distance=..8] @s"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crane control right click with no backpack makes no magnet",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:player_magnet",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "crane control icon is idle, detected over a pig, locked while carrying",
+      "level": 1,
+      "covers": [
+        "icon sprites manipulator_down, manipulator_up, manipulator_locked, manipulator_detected (client): down or up while held by extending or retracting, locked while carrying, detected when something is under the magnet, else idle; only when the holder wears the backpack"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "fx8_idle"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_idle_worn",
+            "same_as": "fx8_idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ]
+          }
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "photo": "fx8_detected0"
+        },
+        {
+          "command": "tick step 2"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_detected1",
+            "diff_from": "fx8_detected0",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "min_changed": 5000
+          }
+        },
+        {
+          "command": "tick step 2"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_detected2",
+            "diff_from": "fx8_detected1",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "min_changed": 5000
+          }
+        },
+        {
+          "command": "tick step 2"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_detected3",
+            "diff_from": "fx8_detected2",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "min_changed": 5000
+          }
+        },
+        {
+          "command": "tick step 2"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_detected4",
+            "diff_from": "fx8_detected3",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "min_changed": 5000
+          }
+        },
+        {
+          "command": "tick step 2"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_detected5",
+            "diff_from": "fx8_detected4",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "min_changed": 5000
+          }
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_locked",
+            "diff_from": "fx8_idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "min_changed": 5000
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_locked1",
+            "same_as": "fx8_locked",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ]
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_locked2",
+            "same_as": "fx8_locked",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ]
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_locked3",
+            "same_as": "fx8_locked",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "crane control icon is down while extending and up while retracting",
+      "level": 3,
+      "covers": [
+        "icon sprites manipulator_down, manipulator_up, manipulator_locked, manipulator_detected (client): down or up while held by extending or retracting, locked while carrying, detected when something is under the magnet, else idle; only when the holder wears the backpack"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "tick rate 20"
+          ]
+        },
+        {
+          "settings": {
+            "crane.boringMode": true
+          }
+        },
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "look": [
+            0,
+            -40
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "photo": "still"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "command",
+            "tick freeze"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "photo": "longer1"
+        },
+        {
+          "expect_photo": {
+            "name": "longer2",
+            "diff_from": "still",
+            "region": [
+              0.83,
+              0.71,
+              0.91,
+              0.79
+            ],
+            "max_changed": 200
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "tick step 8"
+          ]
+        },
+        {
+          "wait": 14
+        },
+        {
+          "expect_photo": {
+            "name": "longer3",
+            "diff_from": "longer1",
+            "region": [
+              0.86,
+              0.92,
+              0.94,
+              1.0
+            ],
+            "min_changed": 2000
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "longer4",
+            "diff_from": "still",
+            "region": [
+              0.83,
+              0.71,
+              0.91,
+              0.79
+            ],
+            "max_changed": 200
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "tick unfreeze"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "command",
+            "tick freeze"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "photo": "shorter1"
+        },
+        {
+          "expect_photo": {
+            "name": "shorter2",
+            "diff_from": "still",
+            "region": [
+              0.86,
+              0.92,
+              0.94,
+              1.0
+            ],
+            "max_changed": 200
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "tick step 8"
+          ]
+        },
+        {
+          "wait": 14
+        },
+        {
+          "expect_photo": {
+            "name": "shorter3",
+            "diff_from": "shorter1",
+            "region": [
+              0.83,
+              0.71,
+              0.91,
+              0.79
+            ],
+            "min_changed": 2000
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "shorter4",
+            "diff_from": "still",
+            "region": [
+              0.86,
+              0.92,
+              0.94,
+              1.0
+            ],
+            "max_changed": 200
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "tick unfreeze"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "again",
+            "diff_from": "still",
+            "region": [
+              0.6,
+              0.6,
+              1.0,
+              1.0
+            ],
+            "max_changed": 400
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "tick rate 60"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crane control press while sneaking extends the line down, a plain press retracts it",
+      "level": 3,
+      "covers": [
+        "held right click (server and client, the press): sets the direction (shift control on: sneaking at the click means extend; off: every click flips it) and starts a use of 72000 ticks"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "crane.boringMode": true
+          }
+        },
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "setblock": [
+            -1,
+            -1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            -1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            -1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:player_magnet] run summon minecraft:marker ~ ~ ~ {Tags:[\"pm\"]}"
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,tag=pm,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y0"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:player_magnet] run summon minecraft:marker ~ ~ ~ {Tags:[\"pm\"]}"
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,tag=pm,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y1"
+        },
+        {
+          "expect_value": "$y0 - $y1 >= 2.5"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:player_magnet] run summon minecraft:marker ~ ~ ~ {Tags:[\"pm\"]}"
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,tag=pm,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y2"
+        },
+        {
+          "expect_value": "abs($y2 - $y0) < 0.02"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crane control with boringMode off, every press flips the direction",
+      "level": 3,
+      "covers": [
+        "held right click (server and client, the press): sets the direction (shift control on: sneaking at the click means extend; off: every click flips it) and starts a use of 72000 ticks"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "crane.boringMode": true
+          }
+        },
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "setblock": [
+            -1,
+            -1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            -1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            -1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:player_magnet] run summon minecraft:marker ~ ~ ~ {Tags:[\"pm\"]}"
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,tag=pm,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y0"
+        },
+        {
+          "settings": {
+            "crane.boringMode": false
+          }
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:player_magnet] run summon minecraft:marker ~ ~ ~ {Tags:[\"pm\"]}"
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,tag=pm,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y1"
+        },
+        {
+          "expect_value": "$y0 - $y1 >= 2.5"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:player_magnet] run summon minecraft:marker ~ ~ ~ {Tags:[\"pm\"]}"
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,tag=pm,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y2"
+        },
+        {
+          "expect_value": "$y2 - $y1 >= 1.0"
+        },
+        {
+          "expect_value": "$y0 - $y2 >= 0.5"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:player_magnet] run summon minecraft:marker ~ ~ ~ {Tags:[\"pm\"]}"
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,tag=pm,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y3"
+        },
+        {
+          "expect_value": "$y2 - $y3 >= 1.0"
+        },
+        {
+          "settings": {
+            "crane.boringMode": true
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 90
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        }
+      ]
+    },
+    {
+      "name": "crane line lengthens to 10.0 and shortens back to 0.25",
+      "level": 3,
+      "covers": [
+        "held right click on the server, each tick, wearing the backpack: the line lengthens or shortens by 0.1 blocks, between 0.25 and 10.0 (the port clamps exactly; the Java overshoots to 10.05)",
+        "the port clamps to [0.25, 10.0] exactly (the Java reaches 10.05; decision 3)"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "crane.boringMode": true
+          }
+        },
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "setblock": [
+            -1,
+            -1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            -1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            -1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:player_magnet] run summon minecraft:marker ~ ~ ~ {Tags:[\"pm\"]}"
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,tag=pm,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y0"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:player_magnet] run summon minecraft:marker ~ ~ ~ {Tags:[\"pm\"]}"
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,tag=pm,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "ymax"
+        },
+        {
+          "expect_value": "abs($y0 - $ymax - 9.75) < 0.02"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:player_magnet] run summon minecraft:marker ~ ~ ~ {Tags:[\"pm\"]}"
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,tag=pm,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "ymin"
+        },
+        {
+          "expect_value": "abs($ymin - $y0) < 0.02"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crane control left click picks a pig up, a click within 5 ticks is ignored, a later click drops it",
+      "level": 3,
+      "covers": [
+        "left click (swing, debounced: ignored within 5 ticks of the last accepted one) toggles the magnet: picks up when empty, drops when carrying"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "tick rate 10"
+          ]
+        },
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,sort=nearest,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "p0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,sort=nearest,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "p1"
+        },
+        {
+          "expect_value": "$p1 - $p0 > 0.05"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,sort=nearest,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "p2"
+        },
+        {
+          "expect_value": "$p2 - $p0 < 0.05"
+        },
+        {
+          "ctl": [
+            "command",
+            "tick rate 60"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crane control left click on a sheep does not hit it",
+      "level": 3,
+      "covers": [
+        "left click on an entity does not attack it (onLeftClickEntity returns true)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            20
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:sheep,sort=nearest,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:sheep,sort=nearest,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 == $h0"
+        }
+      ]
+    },
+    {
+      "name": "crane control picks nothing without the backpack, picks a pig with it worn",
+      "level": 4,
+      "covers": [
+        "a pick or drop works only while the backpack is worn (the magnet exists only then); the magnet is the holder's own"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,sort=nearest,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "p0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,sort=nearest,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "p1"
+        },
+        {
+          "expect_value": "abs($p1 - $p0) < 0.05"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,sort=nearest,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "p2"
+        },
+        {
+          "expect_value": "$p2 - $p0 > 0.05"
+        }
+      ]
+    },
+    {
+      "name": "the control works from the left hand: the right button lengthens the line, a left click takes nothing",
+      "level": 3,
+      "covers": [
+        "held right click (server and client, the press): sets the direction (shift control on: sneaking at the click means extend; off: every click flips it) and starts a use of 72000 ticks",
+        "each server tick the right click is held (player wearing the backpack): +0.1 when extending and length below 10.0, -0.1 when retracting and length above 0.25"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "crane.boringMode": true
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.offhand with openblocks:crane_control"
+          ]
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            -1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            -1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            -1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:player_magnet] run summon minecraft:marker ~ ~ ~ {Tags:[\"pm\"]}"
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,tag=pm,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "a"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:player_magnet] run summon minecraft:marker ~ ~ ~ {Tags:[\"pm\"]}"
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,tag=pm,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "b"
+        },
+        {
+          "expect_value": "$a - $b >= 1.5"
+        },
+        {
+          "expect_value": "$a - $b <= 3.0"
+        },
+        {
+          "setblock": [
+            0,
+            -3,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_block": [
+            0,
+            -2,
+            0,
+            "minecraft:stone(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with openblocks:crane_control"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 90
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.offhand with minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a click over nothing takes nothing, one in adventure mode or with the pick settings off leaves the block",
+      "level": 4,
+      "covers": [
+        "a pick or drop works only while the backpack is worn (the magnet exists only then); the magnet is the holder's own"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_entity": [
+            "openblocks:player_magnet",
+            "==1"
+          ],
+          "radius": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode adventure"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:stone(?![a-z_])"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "settings": {
+            "magnet.pickBlocks": false
+          }
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:stone(?![a-z_])"
+          ]
+        },
+        {
+          "settings": {
+            "magnet.pickBlocks": true
+          }
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "both items look right in the creative inventory row and in the hand",
+      "level": 1,
+      "covers": [
+        "icon sprites manipulator_down, manipulator_up, manipulator_locked, manipulator_detected (client): down or up while held by extending or retracting, locked while carrying, detected when something is under the magnet, else idle; only when the holder wears the backpack"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.1 with openblocks:crane_backpack"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "control"
+        },
+        {
+          "key": "2",
+          "action": "down"
+        },
+        {
+          "key": "2",
+          "action": "up"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_photo": {
+            "name": "backpack",
+            "diff_from": "control",
+            "region": [
+              0.55,
+              0.6,
+              1.0,
+              1.0
+            ],
+            "min_changed": 40
+          }
+        }
+      ]
+    },
+    {
+      "name": "the crane lifts a stone, moves it and lets go without a sound or a particle of its own",
+      "level": 3,
+      "covers": [
+        "no sound and no particles in the crane (isMagic false for the player magnet)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a0",
+            "regex": "(?:block\\.stone\\.place\\W+|(?![\\s\\S]*block\\.stone\\.place)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "(?:block\\.stone\\.break\\W+|(?![\\s\\S]*block\\.stone\\.break)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"block\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"block\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "look": [
+            20,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "stone"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a1",
+            "regex": "(?:block\\.stone\\.place\\W+|(?![\\s\\S]*block\\.stone\\.place)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "(?:block\\.stone\\.break\\W+|(?![\\s\\S]*block\\.stone\\.break)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"block\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"block\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$a1 == $a0"
+        },
+        {
+          "expect_value": "$b1 == $b0"
+        },
+        {
+          "expect_value": "$c1 == $c0"
+        }
+      ]
+    },
+    {
+      "name": "the control's picture stays idle over a stone and over a pig that is not to be taken",
+      "level": 3,
+      "covers": [
+        "isAboveTarget (icon and detected state): an entity is in the pick box and canMagnetPickEntities is true; blocks never count"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "idle"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "stone0",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "stone1",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "stone2",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "stone3",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "stone4",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "stone5",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "settings": {
+            "magnet.pickEntities": false
+          }
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{Tags:[\"lift\"],attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "pig0",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "pig1",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "pig2",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "pig3",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "pig4",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "pig5",
+            "diff_from": "idle",
+            "region": [
+              0.84,
+              0.82,
+              0.92,
+              0.89
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "settings": {
+            "magnet.pickEntities": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "the working crane hangs in the picture without a spark, and one thrown at its magnet is seen",
+      "for": [
+        "crane_control"
+      ],
+      "level": 3,
+      "covers": [
+        "no sound and no particles in the crane (isMagic false for the player magnet)"
+      ],
+      "area": [
+        11,
+        9,
+        8
+      ],
+      "steps": [
+        {
+          "build": [
+            [
+              -4,
+              0,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -4,
+              1,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -4,
+              2,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -4,
+              3,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -4,
+              4,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -4,
+              5,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -3,
+              0,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -3,
+              1,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -3,
+              2,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -3,
+              3,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -3,
+              4,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -3,
+              5,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -2,
+              0,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -2,
+              1,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -2,
+              2,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -2,
+              3,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -2,
+              4,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -2,
+              5,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -1,
+              0,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -1,
+              1,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -1,
+              2,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -1,
+              3,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -1,
+              4,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -1,
+              5,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              0,
+              0,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              0,
+              2,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              0,
+              3,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              0,
+              4,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              0,
+              5,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              1,
+              0,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              1,
+              1,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              1,
+              2,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              1,
+              3,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              1,
+              4,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              1,
+              5,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              2,
+              0,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              2,
+              1,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              2,
+              2,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              2,
+              3,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              2,
+              4,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              2,
+              5,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              3,
+              0,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              3,
+              1,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              3,
+              2,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              3,
+              3,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              3,
+              4,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              3,
+              5,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              4,
+              0,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              4,
+              1,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              4,
+              2,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              4,
+              3,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              4,
+              4,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              4,
+              5,
+              5,
+              "minecraft:smooth_stone"
+            ]
+          ]
+        },
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "photo": "sn_cr_rest"
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "sn_cr_rest2",
+            "diff_from": "sn_cr_rest",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.7
+            ],
+            "max_changed": 100
+          }
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "photo": "sn_cr_lift"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_photo": {
+            "name": "sn_cr_held",
+            "diff_from": "sn_cr_lift",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.7
+            ],
+            "max_changed": 100
+          }
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_photo": {
+            "name": "sn_cr_held2",
+            "diff_from": "sn_cr_held",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.7
+            ],
+            "max_changed": 100
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:player_magnet,limit=1,sort=nearest] run particle minecraft:portal ~ ~0.3 ~ 0.3 0.3 0.3 0.3 150 force @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_photo": {
+            "name": "sn_cr_sparks",
+            "diff_from": "sn_cr_held",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.7
+            ],
+            "min_changed": 300,
+            "no_magenta": false
+          }
+        }
+      ]
+    }
+  ]
+}

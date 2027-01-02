@@ -1,0 +1,459 @@
+{
+  "id": "tank_item",
+  "java": "ItemTankBlock (ItemOpenBlock, IFluidContainerItem; stack size not set in this class: Item default 64; capacity TileEntityTank.getTankCapacity() = 16000 mB); NBT tag 'tank' (TANK_TAG) holds a FluidTank, written only when it has fluid; name from tile.openblocks.tank.filled.name = '%s Tank' with the fluid's localized name (fluid.OpenBlocks.xpjuice = 'Liquid XP', so 'Liquid XP Tank'); tooltip '%d mB (%.0f%%)' with percent = max(100/16000 x amount, 1), only when it holds fluid",
+  "sprite": "openblocks/textures/blocks/tank.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "placed as the tank block (on the clicked face): the placed tank keeps the fluid of its NBT tag 'tank' (a plain tank places empty); a broken tank drops the same tank item with its fluid. Name and tooltip as the attributes say (lang 'Liquid XP Tank'; tooltip '16000 mB (100%)'). Sound: the tank's own, a person listens.",
+  "scenarios": [
+    {
+      "name": "a survival player breaks a filled tank: it drops the tank item with 4000 mB in its tag 'tank'",
+      "level": 5,
+      "covers": [
+        "a placed filled tank keeps its fluid; a broken one drops the same tank item with its fluid"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:4000,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "minecraft:diamond_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "openblocks:tank"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "Amount\\W+4000(?![0-9])"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a plain tank places empty, a tank with a 'tank' tag places with its fluid [b]",
+      "level": 2,
+      "covers": [
+        "holds the fluid of its tag 'tank' (capacity 16000 mB); a plain tank has no tag"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:tank[custom_data={tank:{FluidName:\"xpjuice\",Amount:16000,Capacity:16000}}]"
+        },
+        {
+          "use": "openblocks:tank[custom_data={tank:{FluidName:\"xpjuice\",Amount:16000,Capacity:16000}}]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+16000(?![0-9])"
+          ]
+        },
+        {
+          "hold": "openblocks:tank"
+        },
+        {
+          "use": "openblocks:tank",
+          "on": [
+            3,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            0,
+            "Empty"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a tank holding 1000 mB reads 'Liquid XP Tank' in its name [b]",
+      "level": 2,
+      "covers": [
+        "name is '<fluid name> Tank' when it holds fluid ('Liquid XP Tank'; the language file's \"%s Tank\")"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "give @s openblocks:tank[custom_data={tank:{FluidName:\"xpjuice\",Amount:1000}}]"
+          ],
+          "expect": "Liquid XP Tank"
+        }
+      ]
+    },
+    {
+      "name": "a tank holding 1000 mB shows '1000 mB (6%)' in its tooltip [b]",
+      "level": 2,
+      "covers": [
+        "tooltip shows '<amount> mB (<percent>%)' when it holds fluid"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:tank[custom_data={tank:{FluidName:\"xpjuice\",Amount:1000}}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            16,
+            150
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            16,
+            150
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "photo": "tank_item_tip_1000"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:tank[custom_data={tank:{FluidName:\"xpjuice\",Amount:16000}}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            16,
+            150
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            16,
+            150
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": {
+            "name": "tank_item_tip_16000",
+            "diff_from": "tank_item_tip_1000",
+            "min_changed": 500,
+            "region": [
+              0.375,
+              0.748,
+              0.52,
+              0.779
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a placed tank holding 1000 mB keeps it through a chunk reload [b]",
+      "level": 5,
+      "covers": [
+        "a placed filled tank keeps its fluid; a broken one drops the same tank item with its fluid"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:tank[custom_data={tank:{FluidName:\"xpjuice\",Amount:1000,Capacity:16000}}]"
+        },
+        {
+          "use": "openblocks:tank[custom_data={tank:{FluidName:\"xpjuice\",Amount:1000,Capacity:16000}}]",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+1000(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a stack of two tanks holds the same in each",
+      "level": 2,
+      "covers": [
+        "a stack of n tanks shares the fluid: each holds 1/n, the total is amount x n, rounded down per tank"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:tank[custom_data={tank:{FluidName:\"xpjuice\",Amount:1500}}]"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with openblocks:tank[custom_data={tank:{FluidName:\"xpjuice\",Amount:1500}}] 2"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+1500(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            3,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            0,
+            "Amount\\W+1500(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the search finds a full tank under the name of its fluid",
+      "level": 2,
+      "covers": [
+        "name is '<fluid name> Tank' when it holds fluid ('Liquid XP Tank'; the language file's \"%s Tank\")"
+      ],
+      "steps": [
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            182,
+            -12
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            40,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "Liquid XP Tank"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"slot-900\"(?:(?!\"item\")[\\s\\S])*xpjuice(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:tank\""
+        },
+        {
+          "photo": "tb6_tank_before"
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            159,
+            93,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "tb6_tank",
+            "diff_from": "tb6_tank_before",
+            "region": [
+              0.3521,
+              0.2926,
+              0.5188,
+              0.3741
+            ],
+            "min_changed": 2000,
+            "no_magenta": false
+          }
+        }
+      ]
+    }
+  ]
+}

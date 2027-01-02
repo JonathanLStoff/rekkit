@@ -1,0 +1,286 @@
+{
+  "tickets": [
+    {
+      "key": "death-grave-contract-a",
+      "title": "grave: contract (writer A)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 80,
+      "covers": [
+        "grave"
+      ],
+      "files": [
+        "planning/mods/openblocks.contract/grave.json"
+      ],
+      "spec": [
+        "grave",
+        "Every stack: where it ends up (each path)",
+        "What stops a grave (every early exit, in order)",
+        "grave: breaking (`OpenBlock` base; names fact)",
+        "Grave placement: the search for a place"
+      ],
+      "java": [
+        "TileEntityGrave#robGrave",
+        "PlayerDeathHandler#onPlayerDrops"
+      ],
+      "after": [],
+      "description": "Write planning/mods/openblocks.contract/grave.json from the Java: shape (1 x 0.2 x 1 bounds, not opaque, TESR-only render), facing (four directions, not rotatable with the tool), sprite, stack size, durability, hardness 1.0, blast resistance 2000, and a scenario per attribute of grave in planning/mods/openblocks.parts/death.features.json. The death scenarios count every stack before and after the death: a grave found (each loot stack once in the grave; the grave item consumed only under requiresGraveInInv); none found (each stack once in the world, the grave file a record); void (a death below the bottom limit searches from it upward, no cell below is chosen); keepInventory on (no grave, the player keeps the stacks); the rule openblocks:spawn_graves off (vanilla drop, no grave); a grave carried with requiresGraveInInv on (one grave item consumed) and none carried (the stacks drop as vanilla, none lost); breaking the grave by its owner and by another player (each stack once, the same result). Done: the file exists and make contract-check passes for grave."
+    },
+    {
+      "key": "death-grave-contract-b",
+      "title": "grave: contract (writer B)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 80,
+      "covers": [
+        "grave"
+      ],
+      "files": [
+        "planning/mods/openblocks.contract_b/grave.json"
+      ],
+      "spec": [
+        "grave",
+        "Every stack: where it ends up (each path)",
+        "What stops a grave (every early exit, in order)",
+        "grave: breaking (`OpenBlock` base; names fact)",
+        "Grave placement: the search for a place"
+      ],
+      "java": [
+        "TileEntityGrave#robGrave",
+        "PlayerDeathHandler#onPlayerDrops"
+      ],
+      "after": [],
+      "description": "Write planning/mods/openblocks.contract_b/grave.json from the Java: shape (1 x 0.2 x 1 bounds, not opaque, TESR-only render), facing (four directions, not rotatable with the tool), sprite, stack size, durability, hardness 1.0, blast resistance 2000, and a scenario per attribute of grave in planning/mods/openblocks.parts/death.features.json. The death scenarios count every stack before and after the death: a grave found (each loot stack once in the grave; the grave item consumed only under requiresGraveInInv); none found (each stack once in the world, the grave file a record); void (a death below the bottom limit searches from it upward, no cell below is chosen); keepInventory on (no grave, the player keeps the stacks); the rule openblocks:spawn_graves off (vanilla drop, no grave); a grave carried with requiresGraveInInv on (one grave item consumed) and none carried (the stacks drop as vanilla, none lost); breaking the grave by its owner and by another player (each stack once, the same result). Done: the file exists and make contract-check passes for grave."
+    },
+    {
+      "key": "death-grave-content",
+      "title": "grave: block, item model, loot table (content)",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 60,
+      "covers": [
+        "grave"
+      ],
+      "files": [
+        "mods/openblocks/content/blocks/grave.json",
+        "mods/openblocks/content/blockstates/grave.json",
+        "mods/openblocks/content/models/item/grave.json",
+        "mods/openblocks/content/loot_tables/grave.json"
+      ],
+      "spec": [
+        "grave",
+        "Blocks and items",
+        "Mod-level notes"
+      ],
+      "java": [
+        "BlockGrave",
+        "TileEntityGrave"
+      ],
+      "after": [
+        "base-scaffold",
+        "base-content",
+        "death-grave-contract-a",
+        "death-grave-contract-b"
+      ],
+      "description": "Write the grave's content: the block file (ground material, hardness 1.0, blast resistance 2000, step sound stone, not opaque, no entity destruction, four-direction rotation, not rotatable with the tool, the bounds 1 x 0.2 x 1, render mode TESR only, so no block model), the blockstate (one state, the tile entity draws it), the item model of the block item (the tile entity draws it too: no model file of its own beyond the content format's need), and the loot table with no entries (the grave drops nothing on break; the contents drop by code). No recipe (Config.java has none). Done: the files exist and make contract-check passes for grave's content."
+    },
+    {
+      "key": "death-grave-search",
+      "title": "grave place search: pure Rust with unit tests",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 90,
+      "covers": [
+        "grave_search"
+      ],
+      "files": [
+        "mods/openblocks/src/death/search.rs"
+      ],
+      "spec": [
+        "Grave placement: the search for a place",
+        "Placement at the place (`trySpawnGrave`, `tryPlaceGrave`, `backupGrave`; line 311-379)"
+      ],
+      "java": [
+        "PlayerDeathHandler#findLocation",
+        "PlayerDeathHandler#POLITE",
+        "PlayerDeathHandler#BRUTAL"
+      ],
+      "after": [
+        "death-grave-content",
+        "base-config"
+      ],
+      "description": "Build src/death/search.rs as pure Rust (no engine call): the checker is a trait the hook implements, with the polite test (loaded, mineable by the player, air or replaceable) and the brutal test (loaded, mineable, hardness 0 or more, no tile entity). The start Y is clamped to the settings minGraveY..maxGraveY (6..249 in the original; the port's defaults -58..313). The cube has half-size graveSpawnRange / 2 (integer division; default 5, 11 x 11 x 11 = 1331 cells), cells above or below the band are skipped, and the cells are ordered by |dx|+|dy|+|dz| ascending, then by the largest of |dx|, |dy|, |dz| first. The polite pass runs first; the brutal pass only when destructiveGraves is on and the polite pass found nothing. The function returns the first cell that passes, or none. Unit tests: the order of the default cube (the start first, then the six neighbours); the clamp for a death below the bottom limit and above the top limit (no cell below the bottom limit is ever chosen); graveSpawnRange 0 or 1 (half-size 0: the start only); brutal not run when destructiveGraves is off; bedrock (hardness -1) excluded from brutal; a tile entity cell excluded from brutal; liquids and plants accepted by polite only as the checker says. Done: unit tests pass."
+    },
+    {
+      "key": "death-grave-plan",
+      "title": "death drops: which stack goes where (pure Rust with unit tests)",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 90,
+      "covers": [
+        "player_death"
+      ],
+      "files": [
+        "mods/openblocks/src/death/plan.rs"
+      ],
+      "spec": [
+        "What stops a grave (every early exit, in order)",
+        "Every stack: where it ends up (each path)"
+      ],
+      "java": [
+        "PlayerDeathHandler#onPlayerDrops",
+        "PlayerDeathHandler#GraveCallable"
+      ],
+      "after": [
+        "death-grave-content",
+        "base-config"
+      ],
+      "description": "Build src/death/plan.rs as pure Rust (no engine call): input is the drop list (each stack STORE or DROP, the store list and the vanilla drops), the flags (client side, grave block registered, fake player, drops cancelled, keepInventory, openblocks:spawn_graves, requiresGraveInInv, creative, a grave block item present), and the place result (placed, no place, placing failed). Output: one live place per stack (grave, world at the death spot, or player), whether a grave is made, and whether a grave block item is consumed. Every early exit of the table (client, no grave block, fake player, cancelled drops, no drops, keepInventory, rule off, requiresGraveInInv with no grave item) makes no grave and sends every stack to the world as vanilla drops would. DROP stacks always go to the world. requiresGraveInInv is skipped in creative. A grave item is consumed only when the rule applies and one is found; it goes to the world when placing fails. Unit tests: for every path A to I in the table, the count of stacks in equals the count out (no stack lost), each stack has exactly one place (none doubled), the grave item consumed only under the rule, creative exempt, DROP stacks in the world. Done: unit tests pass."
+    },
+    {
+      "key": "death-grave-entity",
+      "title": "grave block entity: contents, skeletons, breaking, click",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "grave"
+      ],
+      "files": [
+        "mods/openblocks/src/death/grave.rs",
+        "mods/openblocks/hooks/src/death/grave.rs"
+      ],
+      "spec": [
+        "grave: how it is placed (port: `set_placed_by`)",
+        "Tile entity: what it holds",
+        "grave: what the right click does (`onBlockActivated`, line 151-167; server side only)",
+        "grave: robbing with a shovel (`robGrave`, line 169-190)",
+        "grave: breaking (`OpenBlock` base; names fact)",
+        "Skeletons and bats (`func_145845_h`, line 49-67; server only)"
+      ],
+      "java": [
+        "TileEntityGrave#onBlockActivated",
+        "TileEntityGrave#robGrave"
+      ],
+      "after": [
+        "death-grave-content",
+        "base-config"
+      ],
+      "description": "src/death/grave.rs (pure, unit-tested): the grave's state, an inventory with as many slots as the loot entries it is given (copied in, empty slots kept), username, death message, onSoil (true only for dirt or grass below). The rob: every non-empty stack leaves once, the slots are cleared, the shovel takes 2 damage only when something dropped, and one roll of graveSpecialAction (0.03) per robbery that dropped something gives rain and thunder for 700 ticks and the sound openblocks:grave.rob. The click without a shovel shows the death message (always used). The skeleton roll: chance skeletonSpawnRate (0.002) per server tick, only when spawnSkeletons is on and the difficulty is not peaceful; when fewer than 5 hostile mobs and bats are within 7 blocks on each side, a roll below 0.5 gives a skeleton, else a bat, at the block centre. Save and load of the inventory and the message. hooks/src/death/grave.rs: block_entity and block_entity_tick (server side), set_placed_by (username from the held stack's custom name or the placer's name; a creative placer gets a copy of their 36 main stacks; onSoil), neighbor_changed (onSoil), use_without_item (the death message to the clicker via Game::native_chat), use_item_on_block (a held item in the tag minecraft:shovels robs; the click is used), block_drops (server cancel: every stack once, not the block item), block_entity_data (save), block_state_explosion_resistance (2000), level_set_weather (700 ticks of rain and thunder), play_level_sound_at_position, level_spawn_entity (skeleton, bat). Breaking by the owner and by another player gives the same drops. Done: unit tests for the rob, the roll and the save pass; the grave's level 3 and 4 scenarios for click, rob, breaking and the skeleton roll pass."
+    },
+    {
+      "key": "death-grave-draw",
+      "title": "grave drawing: stone, floor and name text",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 120,
+      "covers": [
+        "grave"
+      ],
+      "files": [
+        "mods/openblocks/src/death/draw.rs",
+        "mods/openblocks/hooks/src/death/draw.rs"
+      ],
+      "spec": [
+        "Drawing"
+      ],
+      "java": [
+        "TileEntityGraveRenderer",
+        "ModelGrave"
+      ],
+      "after": [
+        "death-grave-content",
+        "base-textures",
+        "death-grave-entity"
+      ],
+      "description": "src/death/draw.rs (pure, unit-tested): the two parts as ModelBox::new(at, size, offset) with the numbers of the Drawing section: stone 12 x 15 x 2 at texture offset (64, 0), mirrored, origin y 15.5 on soil or 16.5 off soil, lean x -0.0743572 and z 0.0371786 rad; floor 16 x 1 x 16 at (0, 0), origin (0, 15, 0), drawn on soil only; the turn by the four facings; the name text scale min(0.5 / width, 0.02), at (0.3, 0.36) on soil or (0.35, 0.34) off soil, tilted -5 and 2 degrees, depth writes off. hooks/src/death/draw.rs: block_entity_submit with BlockEntityDrawContext (model_part, kept_model, rotate_about) for the two parts and the text (BlockEntityDrawContext::text) with the username; the texture is openblocks:textures/models/grave.png (128 x 32, from base's asset map); the block item is drawn by the same model. Done: unit tests for the box numbers, the facings and the text scale pass; the grave shows its stone, the floor only on soil, and its name; level 1 and 3 scenarios pass."
+    },
+    {
+      "key": "death-grave-store",
+      "title": "dead players' inventory store on disk, death dump",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 120,
+      "covers": [
+        "player_inventory_store"
+      ],
+      "files": [
+        "mods/openblocks/src/death/store.rs",
+        "mods/openblocks/hooks/src/death/store.rs"
+      ],
+      "spec": [
+        "The store on disk (`PlayerInventoryStore`)",
+        "Overview: a death, start to end"
+      ],
+      "java": [
+        "PlayerInventoryStore#onPlayerDeath",
+        "PlayerInventoryStore"
+      ],
+      "after": [
+        "death-grave-content",
+        "base-config"
+      ],
+      "description": "src/death/store.rs (pure, unit-tested): the file name inventory-<player>-<yyyy-MM-dd_HH.mm.ss>-<type>-<n>.dat, the player's name with every character outside A-Z a-z 0-9 _ - replaced by _, local time, <n> counting from 0 to the first free name; types death, grave, command. The gzipped NBT contents: Inventory (the 36 main stacks, nulls not written), Created (ms), Type, PlayerName, PlayerUUID; death and command add Location (three doubles) and an empty SubInventories; grave files add PlayerLocation (ints), Placed, and GraveLocation when placed. Reading by id (the name without inventory- and .dat), listing by prefix (case-sensitive). Armour is never stored; a store is a copy and removes nothing. hooks/src/death/store.rs: living_death writes the death file (real players only, not fake, when dumpStiffsStuff is on, before the drops, nothing removed from the player and a failure only logged); the folder is world_data_files (horizon-mod-data/openblocks/); the 36 main stacks are read with player_inventory. Done: unit tests for the name rule (replacement, numbering, the inventory- and .dat stripping) and the NBT round trip pass; the death file's level 3 scenario passes."
+    },
+    {
+      "key": "death-grave-hook",
+      "title": "death hook: drops, the placing callback, placement",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "player_death",
+        "grave_search",
+        "game_rule_spawn_graves"
+      ],
+      "files": [
+        "mods/openblocks/hooks/src/death/drops.rs"
+      ],
+      "spec": [
+        "Overview: a death, start to end",
+        "What stops a grave (every early exit, in order)",
+        "Placement at the place (`trySpawnGrave`, `tryPlaceGrave`, `backupGrave`; line 311-379)",
+        "No place found, or the placing fails",
+        "Hooks (for the engine)"
+      ],
+      "java": [
+        "PlayerDeathHandler#onPlayerDrops",
+        "PlayerDeathHandler#GraveCallable"
+      ],
+      "after": [
+        "death-grave-search",
+        "death-grave-plan",
+        "death-grave-entity",
+        "death-grave-store",
+        "base-game-rule",
+        "base-config"
+      ],
+      "description": "hooks/src/death/drops.rs: living_drops (server, cancel): read the game rules keep_inventory (level_game_rule) and openblocks:spawn_graves (level_game_rule_bool) and the settings from base's table, run the plan of src/death/plan.rs; no grave when the side is client, the grave block is missing, the player is fake, the drops are cancelled or empty. A grave is queued on server_tick (listen): the callback holds its own stacks, the floored death position (taken at the drops), the dimension and the player's name; it never uses a weak reference. On the next server tick it runs the search of src/death/search.rs (the checker from the world: block_state_replaceable, chunk_loaded, player_is_creative for the mining rule, block hardness and tile entities for the brutal pass). When a place is found: base set to dirt when graveBase and the cell below is air and mineable; the grave is set with its tile entity (set_placed_by data as in death-grave-entity); the backup file is written when backupGraves is on; the username is set; the loot copy and the death message (the lang key openblocks.misc.grave_msg with the cause and the world day, time / 24000 with one decimal) are set. When no place is found or the placing fails: the backup file (Placed false) is written when backupGraves is on, the bare block is removed, and every stack and the used grave item are dropped at the death spot with drop_at (once each). Done: the level 3 and 4 scenarios for grave found, none found, keepInventory, the rule off and requiresGraveInInv with and without a carried grave pass in game. The queue is emptied (each grave placed, or its stacks dropped) before the server saves for the last time when it stops (find the hook with make hook-find TEXT=\"server stopping\"), so a stop in the tick after a death loses nothing; a test covers it."
+    },
+    {
+      "key": "death-grave-command",
+      "title": "/ob_inventory command",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 90,
+      "covers": [
+        "inventory_command"
+      ],
+      "files": [
+        "mods/openblocks/src/death/command.rs",
+        "mods/openblocks/hooks/src/death/command.rs"
+      ],
+      "spec": [
+        "`/ob_inventory` (`CommandInventory`)"
+      ],
+      "java": [
+        "CommandInventory"
+      ],
+      "after": [
+        "death-grave-store",
+        "base-content"
+      ],
+      "description": "src/death/command.rs (pure, unit-tested): parse store (exactly 2 words), restore (exactly 3) and spawn (2 to 4 words, the sub-command word counted); the usage text and the lang keys of the replies (openblocks.misc.stored_inventory, cant_store, restored_inventory, cant_restore_player, cant_restore_inventory, invalid_sub_inventory, invalid_index, empty_slot); restore's slot rule: each restored stack goes into its slot, the stack that was there moves to the player's first free main slot, or drops at the player's feet when none is free (nothing overwritten, nothing lost); spawn's index: only that slot, else every stack of the target; tab completion (sub-commands, player names, store files, sub-inventory keys). hooks/src/death/command.rs: register_commands (name ob_inventory, no aliases, permission level 4, the usage text), run_mod_command (store writes a command file through the store module; restore reads and writes the player's slots with player_inventory_slots and player_set_inventory_slot; spawn drops each stack at the sender's block with drop_at), the replies to the sender (Game::native_chat), player_command and console_command for the sender. Done: unit tests for the argument counts, the restore slot rule (none lost, none doubled) and the spawn index pass; the level 3 scenario for restore with a displaced stack passes."
+    }
+  ]
+}

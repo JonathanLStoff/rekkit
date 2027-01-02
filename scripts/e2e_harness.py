@@ -67,8 +67,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 TARGET_ROOT = pack_mod.TARGET_ROOT
 # What a test game's options.txt says. Nobody watches it, and the game draws 120 frames a second unless told otherwise.
-# Drifting clouds alone changed 5,000 pixels between two photos of the same thing.
-GAME_OPTIONS = f"onboardAccessibility:false\ntutorialStep:5\nmaxFps:{os.environ.get('REKKIT_GAME_FPS') or 30}\nrenderClouds:\"false\"\n"
+# No clouds, no chat on the screen and no tutorial box: they change by themselves (clouds alone: 5,000 pixels), and a picture check would count them.
+GAME_OPTIONS = (f"onboardAccessibility:false\nmaxFps:{os.environ.get('REKKIT_GAME_FPS') or 30}\n"
+                'renderClouds:"false"\nchatScale:0.0\ntutorialStep:none\n')
+# REKKIT_GAME_OPTIONS="lang:de_de renderClouds:"true"" sets others for one run, for a look at them.
+for _option in os.environ.get("REKKIT_GAME_OPTIONS", "").split():
+    _key = _option.split(":", 1)[0] + ":"
+    GAME_OPTIONS = "".join(f"{line}\n" for line in GAME_OPTIONS.splitlines() if not line.startswith(_key)) + f"{_option}\n"
 HORIZON_ROOT = checkout.shared("horizon")  # a worktree reads the main checkout's
 MODS_ROOT = ROOT / "mods"
 REPORT_DIR = TARGET_ROOT / "e2e-report"
@@ -2084,6 +2089,7 @@ def gauge_problem(shots: Path, cfg: dict, w: int, h: int, after: list) -> str | 
 def photo_problem(shots: Path, cfg: dict) -> str | None:
     """Verify a contract scenario's `expect_photo` screenshot: checks for missing magenta textures,
     optional pixel diff against a `diff_from` baseline photo (catches invisible items/plans/slots),
+    a `same_as` photo the picture must still equal (at most `max_changed` pixels differ),
     and optional `min_colors` non-blank region checks."""
     sys.path.insert(0, str(ROOT / "scripts"))
     if "tooltip" in cfg:
@@ -2135,30 +2141,37 @@ def photo_problem(shots: Path, cfg: dict) -> str | None:
                         f"{' against photo_' + want['from'] + '.png' if want.get('from') else ''}, not {low} to {high}")
     if cfg.get("gauge"):
         return gauge_problem(shots, cfg, w, h, after)
-    if diff_from:
+    for other in [o for o in (cfg.get("same_as"), diff_from) if o]:
         try:
-            w2, h2, before = read_png(shots / f"photo_{diff_from}.png")
+            w2, h2, before = read_png(shots / f"photo_{other}.png")
         except (OSError, ValueError) as exc:
-            return f"photo check ({name}): missing baseline photo_{diff_from}.png ({exc})"
+            return f"photo check ({name}): missing baseline photo_{other}.png ({exc})"
         if (w, h) != (w2, h2):
             return f"photo check ({name}): size mismatch ({w}x{h} vs {w2}x{h2})"
+        same = other == cfg.get("same_as")
+        stays = same or "max_changed" in cfg and not cfg.get("same_as")  # the picture must stay as it was
+
         def moved(one, two) -> set[int]:
             return {row + x for row in range(y0 * w, y1 * w, w) for x in range(x0, x1)
                     if sum(abs(p - q) for p, q in zip(one[row + x][:3], two[row + x][:3])) > 30}
         drift: set[int] = set()
-        still = shots / f"photo_{diff_from}.still.png"
-        if "max_changed" not in cfg and still.is_file():
+        still = shots / f"photo_{other}.still.png"
+        if not stays and still.is_file():
             drift = {i + dy * w + dx for i in moved(before, read_png(still)[2]) for dy in range(-3, 4) for dx in range(-3, 4)}
         changed = len(moved(after, before) - drift)
-        if "max_changed" in cfg:  # the picture must stay as it was
-            most = int(cfg["max_changed"])
-            return None if changed <= most else (f"photo check ({name}): region {reg} changed in {changed} of {total} pixels vs "
-                                                 f"photo_{diff_from}.png (at most {most} may)")
+        if stays:
+            most = int(cfg.get("max_changed", max(20, total // 8000)))
+            if changed > most:
+                return (f"photo check ({name}): region {reg} changed in {changed} of {total} pixels vs "
+                        f"photo_{other}.png (at most {most} may)")
+            if same:
+                continue
+            return None
         min_changed = int(cfg.get("min_changed", max(20, total // 8000)))
         if changed < min_changed:
             return (f"photo check ({name}): region {reg} only changed in {changed} of {total} pixels vs "
-                    f"photo_{diff_from}.png (need >= {min_changed}; expected drawn item/widget/change is missing)")
-    min_colors = int(cfg.get("min_colors", 0 if diff_from else 2))
+                    f"photo_{other}.png (need >= {min_changed}; expected drawn item/widget/change is missing)")
+    min_colors = int(cfg.get("min_colors", 0 if diff_from or cfg.get("same_as") else 2))
     if min_colors and len(colors) < min_colors:
         return (f"photo check ({name}): region {reg} looks blank/flat ({len(colors)} quantized color(s), "
                 f"need >= {min_colors}, photo_{name}.png)")
@@ -2384,7 +2397,7 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
         said = ""  # the command of the step before
         scenario_vars = None
         rate = 20
-        compared = {c["diff_from"] for st in plan if "diff_from" in (c := st.get("photo_check") or {}) and not {"max_changed", "gauge"} & set(c)}
+        compared = {c["diff_from"] for st in plan if "diff_from" in (c := st.get("photo_check") or {}) and "gauge" not in c and ("max_changed" not in c or c.get("same_as"))}
         went_from = None  # where the player stood before `go_round`
         lost = False  # a step found no world open: the next scenario reopens it, the failed one stays failed
         for i, step in enumerate(plan):

@@ -1,0 +1,2332 @@
+{
+  "id": "explosive",
+  "name": "Unstable",
+  "java": "EnchantmentExplosive (6-30; id 211, Config explosiveEnchantmentId, registered Config.java:837-840; lang key enchantment.openblocks.explosive = Unstable) with ExplosiveEnchantmentsHandler (onFall 113-131, onJump 134-143, onDamage 150-158, tryUseEnchantment 70-97, useItems 53-68, LEVELS 38-43, JumpInfo.modifyVelocity 205-210). The wearer is handed to the explosion as its source entity (line 49), and an explosion leaves its source out: the wearer is neither hurt nor thrown by the blast. The gunpowder must be in ONE stack of the 36 main slots (line 84). In creative nothing is used up (line 54).",
+  "kind": "enchantment",
+  "enchant_id": 211,
+  "max_level": 3,
+  "weight": 2,
+  "min_cost": [
+    15,
+    25,
+    100
+  ],
+  "max_cost": [
+    25,
+    35,
+    110
+  ],
+  "applies_to": "armour (armor items only)",
+  "use": "No right-click. Worn boots: a fall over 4.0 blocks, not sneaking, with gunpowder in the main inventory, makes a blast at the feet, cancels the fall damage and stores a boost for the next jump. Helmet, chestplate or leggings: a hit whose source has an entity and is an arrow, a player or a mob makes one blast at the wearer's feet, at most one per hit; the hit itself still lands. The explosion's own sound and particles are a person's to check.",
+  "table": {
+    "weight": 2,
+    "min_cost": [
+      15,
+      25,
+      100
+    ],
+    "max_cost": [
+      25,
+      35,
+      110
+    ]
+  },
+  "levels": {
+    "1": {
+      "jump_multiplier": 0.1,
+      "height_cap": 5.0,
+      "jump_blast": 5.0,
+      "armour_blast": 1.0,
+      "destructive": false,
+      "gunpowder": 1
+    },
+    "2": {
+      "jump_multiplier": 0.75,
+      "height_cap": 7.5,
+      "jump_blast": 10.0,
+      "armour_blast": 2.0,
+      "destructive": false,
+      "gunpowder": 2
+    },
+    "3": {
+      "jump_multiplier": 1.0,
+      "height_cap": 10.0,
+      "jump_blast": 5.0,
+      "armour_blast": 4.0,
+      "destructive": "only if explosiveEnchantGrief (default true)",
+      "gunpowder": 4
+    }
+  },
+  "attributes": [
+    "L1: armour enchantment, max level 3, table weight 2; minimum cost 15 / 25 / 100 and maximum 25 / 35 / 110 for levels 1 / 2 / 3",
+    "L1: books only in the creative list (no recipe); enchanting table offers it on armour",
+    "L3: level 1: jump multiplier 0.1 + min(sqrt(fall), 5.0), jump blast 5.0, armour blast 1.0, not destructive, 1 gunpowder",
+    "L3: level 2: jump multiplier 0.75 + min(sqrt(fall), 7.5), jump blast 10.0, armour blast 2.0, not destructive, 2 gunpowder",
+    "L3: level 3: jump multiplier 1.0 + min(sqrt(fall), 10.0), jump blast 5.0, armour blast 4.0, destructive only if explosiveEnchantGrief (default true), 4 gunpowder",
+    "L3: boots: fall over 4.0 blocks, not sneaking, gunpowder in the main inventory: blast at feet, fall damage cancelled, boots lose 1 durability",
+    "L3: helmet, chestplate or leggings: on an attack from arrow, player or mob (server player victim), one blast at the victim per hit at most; pieces tried in random order",
+    "L5: blast sound and particles are the explosion's own (not checked here)",
+    "L4: the jump boost is applied at the jump by the side that runs it (horizontal x5m, vertical xm); no key is pressed, so none can stick"
+  ],
+  "scenarios": [
+    {
+      "name": "Unstable goes on a chestplate up to level 3, never on a stick",
+      "level": 1,
+      "covers": [
+        "armour enchantment, max level 3, table weight 2; minimum cost 15 / 25 / 100 and maximum 25 / 35 / 110 for levels 1 / 2 / 3"
+      ],
+      "steps": [
+        {
+          "hold": "minecraft:iron_chestplate"
+        },
+        {
+          "ctl": [
+            "command",
+            "enchant @s openblocks:explosive 4"
+          ],
+          "expect": "maximum level of 3"
+        },
+        {
+          "command": "enchant @s openblocks:explosive 3"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "openblocks:explosive\\W+3(?![0-9])"
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "ctl": [
+            "command",
+            "enchant @s openblocks:explosive 1"
+          ],
+          "expect": "support"
+        }
+      ]
+    },
+    {
+      "name": "the enchanting costs: level 1 at power 20, level 2 at power 30, nothing at power 6, 51 and 105",
+      "level": 1,
+      "covers": [
+        "armour enchantment, max level 3, table weight 2; minimum cost 15 / 25 / 100 and maximum 25 / 35 / 110 for levels 1 / 2 / 3",
+        "books only in the creative list (no recipe); enchanting table offers it on armour"
+      ],
+      "steps": [
+        {
+          "hold": "minecraft:iron_chestplate[enchantable={value:1}]"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:5,options:\"openblocks:explosive\"}"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:50,options:\"openblocks:explosive\"}"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:104,options:\"openblocks:explosive\"}"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:104,options:\"openblocks:explosive\"}"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:104,options:\"openblocks:explosive\"}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "^(?![\\s\\S]*openblocks:explosive)"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:19,options:\"openblocks:explosive\"}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "openblocks:explosive\\W+1(?![0-9])"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_chestplate[enchantable={value:1}]"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:29,options:\"openblocks:explosive\"}"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:29,options:\"openblocks:explosive\"}"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:29,options:\"openblocks:explosive\"}"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:29,options:\"openblocks:explosive\"}"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:29,options:\"openblocks:explosive\"}"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:29,options:\"openblocks:explosive\"}"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:29,options:\"openblocks:explosive\"}"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:29,options:\"openblocks:explosive\"}"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:29,options:\"openblocks:explosive\"}"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:29,options:\"openblocks:explosive\"}"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:29,options:\"openblocks:explosive\"}"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:29,options:\"openblocks:explosive\"}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "openblocks:explosive\\W+2(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "an enchanted book carries Unstable",
+      "level": 1,
+      "covers": [
+        "books only in the creative list (no recipe); enchanting table offers it on armour"
+      ],
+      "steps": [
+        {
+          "give": "minecraft:enchanted_book[stored_enchantments={\"openblocks:explosive\":1}]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "openblocks:explosive\\W+1(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "level 1 boots: a fall of 3 blocks does nothing, one of 5 takes one gunpowder and one durability and does not hurt",
+      "level": 3,
+      "covers": [
+        "level 1: jump multiplier 0.1 + min(sqrt(fall), 5.0), jump blast 5.0, armour blast 1.0, not destructive, 1 gunpowder",
+        "boots: fall over 4.0 blocks, not sneaking, gunpowder in the main inventory: blast at feet, fall damage cancelled, boots lose 1 durability"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 2
+        },
+        {
+          "equip": "minecraft:iron_boots[enchantments={\"openblocks:explosive\":1}]",
+          "slot": "feet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "health",
+          "save": "h0"
+        },
+        {
+          "tp": [
+            0,
+            3,
+            -2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==2"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            5,
+            -2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.feet"
+          ],
+          "expect": "damage\\W+1(?![0-9])"
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "expect_value": "abs($h1 - $h0) < 0.01"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "a fall of 7 blocks while sneaking hurts and does not blast; not sneaking it blasts and does not hurt",
+      "level": 3,
+      "covers": [
+        "boots: fall over 4.0 blocks, not sneaking, gunpowder in the main inventory: blast at feet, fall damage cancelled, boots lose 1 durability"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 1
+        },
+        {
+          "equip": "minecraft:iron_boots[enchantments={\"openblocks:explosive\":1}]",
+          "slot": "feet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "health",
+          "save": "h0"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            7,
+            -2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==1"
+          ]
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h0 - $h1 > 2"
+        },
+        {
+          "tp": [
+            0,
+            7,
+            -2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==0"
+          ]
+        },
+        {
+          "state": "health",
+          "save": "h2"
+        },
+        {
+          "expect_value": "abs($h2 - $h1) < 0.01"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "level 1 boots: a fall of 7 blocks takes 1 gunpowder; the blast of 5.0 hurts a pig 2 blocks away and leaves glass",
+      "level": 3,
+      "covers": [
+        "level 1: jump multiplier 0.1 + min(sqrt(fall), 5.0), jump blast 5.0, armour blast 1.0, not destructive, 1 gunpowder",
+        "boots: fall over 4.0 blocks, not sneaking, gunpowder in the main inventory: blast at feet, fall damage cancelled, boots lose 1 durability"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            -1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,attributes:[{id:\"minecraft:max_health\",base:1000.0d}],Health:1000.0f}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 1
+        },
+        {
+          "equip": "minecraft:iron_boots[enchantments={\"openblocks:explosive\":1}]",
+          "slot": "feet"
+        },
+        {
+          "tp": [
+            0,
+            7,
+            -2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "p2"
+        },
+        {
+          "expect_value": "1000 - $p2 > 30"
+        },
+        {
+          "expect_value": "1000 - $p2 < 58"
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            -1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:pig]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "level 2 boots: a fall of 7 blocks takes 2 gunpowder, 1 are not enough; the blast of 10.0 hurts a pig 2 blocks away and leaves glass",
+      "level": 3,
+      "covers": [
+        "level 2: jump multiplier 0.75 + min(sqrt(fall), 7.5), jump blast 10.0, armour blast 2.0, not destructive, 2 gunpowder",
+        "boots: fall over 4.0 blocks, not sneaking, gunpowder in the main inventory: blast at feet, fall damage cancelled, boots lose 1 durability"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            -1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,attributes:[{id:\"minecraft:max_health\",base:1000.0d}],Health:1000.0f}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 1
+        },
+        {
+          "equip": "minecraft:iron_boots[enchantments={\"openblocks:explosive\":2}]",
+          "slot": "feet"
+        },
+        {
+          "tp": [
+            0,
+            7,
+            -2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==1"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "p1"
+        },
+        {
+          "expect_value": "abs($p1 - 1000) < 0.01"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 1
+        },
+        {
+          "tp": [
+            0,
+            7,
+            -2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "p2"
+        },
+        {
+          "expect_value": "1000 - $p2 > 70"
+        },
+        {
+          "expect_value": "1000 - $p2 < 135"
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            -1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:pig]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "level 3 boots: a fall of 7 blocks takes 4 gunpowder, 3 are not enough; the blast of 5.0 hurts a pig 2 blocks away and breaks glass",
+      "level": 3,
+      "covers": [
+        "level 3: jump multiplier 1.0 + min(sqrt(fall), 10.0), jump blast 5.0, armour blast 4.0, destructive only if explosiveEnchantGrief (default true), 4 gunpowder",
+        "boots: fall over 4.0 blocks, not sneaking, gunpowder in the main inventory: blast at feet, fall damage cancelled, boots lose 1 durability"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            -2,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            -1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,attributes:[{id:\"minecraft:max_health\",base:1000.0d}],Health:1000.0f}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 3
+        },
+        {
+          "equip": "minecraft:iron_boots[enchantments={\"openblocks:explosive\":3}]",
+          "slot": "feet"
+        },
+        {
+          "tp": [
+            0,
+            7,
+            -2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==3"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "p1"
+        },
+        {
+          "expect_value": "abs($p1 - 1000) < 0.01"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 1
+        },
+        {
+          "tp": [
+            0,
+            7,
+            -2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "p2"
+        },
+        {
+          "expect_value": "1000 - $p2 > 30"
+        },
+        {
+          "expect_value": "1000 - $p2 < 58"
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:pig]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "with explosiveEnchantGrief off a level 3 blast takes its gunpowder and breaks nothing",
+      "level": 3,
+      "covers": [
+        "level 3: jump multiplier 1.0 + min(sqrt(fall), 10.0), jump blast 5.0, armour blast 4.0, destructive only if explosiveEnchantGrief (default true), 4 gunpowder"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            -2,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "settings": {
+            "features.explosiveEnchantGrief": false
+          }
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            -1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 4
+        },
+        {
+          "equip": "minecraft:iron_boots[enchantments={\"openblocks:explosive\":3}]",
+          "slot": "feet"
+        },
+        {
+          "tp": [
+            0,
+            7,
+            -2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==0"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            -1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "settings": null
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "level 1 boots: after a fall of 7 blocks one jump starts 2.75 times as fast, the next one is bare again",
+      "level": 4,
+      "covers": [
+        "level 1: jump multiplier 0.1 + min(sqrt(fall), 5.0), jump blast 5.0, armour blast 1.0, not destructive, 1 gunpowder",
+        "the jump boost is applied at the jump by the side that runs it (horizontal x5m, vertical xm); no key is pressed, so none can stick"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "jump_height": true,
+          "save": "left_over"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "jump_height": true,
+          "save": "bare"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 1
+        },
+        {
+          "equip": "minecraft:iron_boots[enchantments={\"openblocks:explosive\":1}]",
+          "slot": "feet"
+        },
+        {
+          "tp": [
+            0,
+            7,
+            -2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "jump_height": true,
+          "save": "boost"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "expect_value": "$boost > 5.4 * $bare"
+        },
+        {
+          "expect_value": "$boost < 6.8 * $bare"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "jump_height": true,
+          "save": "after"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "expect_value": "$after < 1.5 * $bare"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "level 2 boots: after a fall of 7 blocks one jump starts 3.40 times as fast",
+      "level": 3,
+      "covers": [
+        "level 2: jump multiplier 0.75 + min(sqrt(fall), 7.5), jump blast 10.0, armour blast 2.0, not destructive, 2 gunpowder"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "jump_height": true,
+          "save": "left_over"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "jump_height": true,
+          "save": "bare"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 2
+        },
+        {
+          "equip": "minecraft:iron_boots[enchantments={\"openblocks:explosive\":2}]",
+          "slot": "feet"
+        },
+        {
+          "tp": [
+            0,
+            7,
+            -2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "jump_height": true,
+          "save": "boost"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "expect_value": "$boost > 7.9 * $bare"
+        },
+        {
+          "expect_value": "$boost < 9.6 * $bare"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "level 3 boots: after a fall of 7 blocks one jump starts 3.65 times as fast",
+      "level": 3,
+      "covers": [
+        "level 3: jump multiplier 1.0 + min(sqrt(fall), 10.0), jump blast 5.0, armour blast 4.0, destructive only if explosiveEnchantGrief (default true), 4 gunpowder"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            -2,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "jump_height": true,
+          "save": "left_over"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "jump_height": true,
+          "save": "bare"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 4
+        },
+        {
+          "equip": "minecraft:iron_boots[enchantments={\"openblocks:explosive\":3}]",
+          "slot": "feet"
+        },
+        {
+          "tp": [
+            0,
+            7,
+            -2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "jump_height": true,
+          "save": "boost"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "expect_value": "$boost > 9.1 * $bare"
+        },
+        {
+          "expect_value": "$boost < 11.1 * $bare"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a level 1 chestplate: a mob's hit takes 1 gunpowder; the blast of 1.0 hurts a pig 1 block away and leaves glass",
+      "level": 3,
+      "covers": [
+        "level 1: jump multiplier 0.1 + min(sqrt(fall), 5.0), jump blast 5.0, armour blast 1.0, not destructive, 1 gunpowder",
+        "helmet, chestplate or leggings: on an attack from arrow, player or mob (server player victim), one blast at the victim per hit at most; pieces tried in random order"
+      ],
+      "steps": [
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 1"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,attributes:[{id:\"minecraft:max_health\",base:1000.0d}],Health:1000.0f}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "equip": "minecraft:iron_chestplate[enchantments={\"openblocks:explosive\":1}]",
+          "slot": "chest"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 1
+        },
+        {
+          "command": "damage @s 4 minecraft:mob_attack by @e[type=minecraft:pig,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "p2"
+        },
+        {
+          "expect_value": "1000 - $p2 > 3"
+        },
+        {
+          "expect_value": "1000 - $p2 < 8"
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            -1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:pig]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 0"
+        }
+      ]
+    },
+    {
+      "name": "a level 2 chestplate: a mob's hit takes 2 gunpowder, 1 are not enough; the blast of 2.0 hurts a pig 1 block away and leaves glass",
+      "level": 3,
+      "covers": [
+        "level 2: jump multiplier 0.75 + min(sqrt(fall), 7.5), jump blast 10.0, armour blast 2.0, not destructive, 2 gunpowder",
+        "helmet, chestplate or leggings: on an attack from arrow, player or mob (server player victim), one blast at the victim per hit at most; pieces tried in random order"
+      ],
+      "steps": [
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 1"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,attributes:[{id:\"minecraft:max_health\",base:1000.0d}],Health:1000.0f}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 1
+        },
+        {
+          "equip": "minecraft:iron_chestplate[enchantments={\"openblocks:explosive\":2}]",
+          "slot": "chest"
+        },
+        {
+          "command": "damage @s 4 minecraft:mob_attack by @e[type=minecraft:pig,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==1"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "p1"
+        },
+        {
+          "expect_value": "abs($p1 - 1000) < 0.01"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 1
+        },
+        {
+          "command": "damage @s 4 minecraft:mob_attack by @e[type=minecraft:pig,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "p2"
+        },
+        {
+          "expect_value": "1000 - $p2 > 11"
+        },
+        {
+          "expect_value": "1000 - $p2 < 22"
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            -1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:pig]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 0"
+        }
+      ]
+    },
+    {
+      "name": "a level 3 chestplate: a mob's hit takes 4 gunpowder, 3 are not enough; the blast of 4.0 hurts a pig 1 block away and breaks glass",
+      "level": 3,
+      "covers": [
+        "level 3: jump multiplier 1.0 + min(sqrt(fall), 10.0), jump blast 5.0, armour blast 4.0, destructive only if explosiveEnchantGrief (default true), 4 gunpowder",
+        "helmet, chestplate or leggings: on an attack from arrow, player or mob (server player victim), one blast at the victim per hit at most; pieces tried in random order"
+      ],
+      "steps": [
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 1"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,attributes:[{id:\"minecraft:max_health\",base:1000.0d}],Health:1000.0f}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 3
+        },
+        {
+          "equip": "minecraft:iron_chestplate[enchantments={\"openblocks:explosive\":3}]",
+          "slot": "chest"
+        },
+        {
+          "command": "damage @s 4 minecraft:mob_attack by @e[type=minecraft:pig,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==3"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "p1"
+        },
+        {
+          "expect_value": "abs($p1 - 1000) < 0.01"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 1
+        },
+        {
+          "command": "damage @s 4 minecraft:mob_attack by @e[type=minecraft:pig,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "p2"
+        },
+        {
+          "expect_value": "1000 - $p2 > 26"
+        },
+        {
+          "expect_value": "1000 - $p2 < 52"
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:pig]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 0"
+        }
+      ]
+    },
+    {
+      "name": "two enchanted pieces and two gunpowder: one hit makes one blast, and the piece that made it wears 1 more than the other",
+      "level": 3,
+      "covers": [
+        "helmet, chestplate or leggings: on an attack from arrow, player or mob (server player victim), one blast at the victim per hit at most; pieces tried in random order"
+      ],
+      "steps": [
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 1"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,attributes:[{id:\"minecraft:max_health\",base:1000.0d}],Health:1000.0f}"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 2
+        },
+        {
+          "equip": "minecraft:iron_chestplate[enchantments={\"openblocks:explosive\":1}]",
+          "slot": "chest"
+        },
+        {
+          "equip": "minecraft:iron_helmet[enchantments={\"openblocks:explosive\":1}]",
+          "slot": "head"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 4 minecraft:mob_attack by @e[type=minecraft:pig,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "save": {
+            "name": "c",
+            "regex": "damage\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.head"
+          ],
+          "save": {
+            "name": "h",
+            "regex": "damage\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c + $h == 3"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 0"
+        }
+      ]
+    },
+    {
+      "name": "boots do not answer a mob's hit, leggings do",
+      "level": 3,
+      "covers": [
+        "helmet, chestplate or leggings: on an attack from arrow, player or mob (server player victim), one blast at the victim per hit at most; pieces tried in random order"
+      ],
+      "steps": [
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 1"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,attributes:[{id:\"minecraft:max_health\",base:1000.0d}],Health:1000.0f}"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 1
+        },
+        {
+          "equip": "minecraft:iron_boots[enchantments={\"openblocks:explosive\":1}]",
+          "slot": "feet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 4 minecraft:mob_attack by @e[type=minecraft:pig,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==1"
+          ]
+        },
+        {
+          "equip": "minecraft:iron_leggings[enchantments={\"openblocks:explosive\":1}]",
+          "slot": "legs"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 4 minecraft:mob_attack by @e[type=minecraft:pig,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:pig]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 0"
+        }
+      ]
+    },
+    {
+      "name": "an arrow and a player set the armour off; thorns, magic and a hit without an entity do not",
+      "level": 3,
+      "covers": [
+        "helmet, chestplate or leggings: on an attack from arrow, player or mob (server player victim), one blast at the victim per hit at most; pieces tried in random order"
+      ],
+      "steps": [
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 1"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,attributes:[{id:\"minecraft:max_health\",base:1000.0d}],Health:1000.0f}"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 3
+        },
+        {
+          "equip": "minecraft:iron_chestplate[enchantments={\"openblocks:explosive\":1}]",
+          "slot": "chest"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 4 minecraft:thorns by @e[type=minecraft:pig,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==3"
+          ]
+        },
+        {
+          "command": "damage @s 2 minecraft:magic"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "damage @s 2 minecraft:mob_attack"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==3"
+          ]
+        },
+        {
+          "command": "damage @s 4 minecraft:arrow by @e[type=minecraft:pig,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==2"
+          ]
+        },
+        {
+          "command": "damage @s 4 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:pig]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 0"
+        }
+      ]
+    },
+    {
+      "name": "a level 2 chestplate: the blast takes no more health than the hit alone, and the picture shows it",
+      "level": 3,
+      "covers": [
+        "helmet, chestplate or leggings: on an attack from arrow, player or mob (server player victim), one blast at the victim per hit at most; pieces tried in random order",
+        "level 2: jump multiplier 0.75 + min(sqrt(fall), 7.5), jump blast 10.0, armour blast 2.0, not destructive, 2 gunpowder"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 1"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "command": "experience set @s 0 levels"
+        },
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,attributes:[{id:\"minecraft:max_health\",base:1000.0d}],Health:1000.0f}"
+        },
+        {
+          "equip": "minecraft:iron_chestplate",
+          "slot": "chest"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 4 minecraft:mob_attack by @e[type=minecraft:pig,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "health",
+          "save": "h0"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "equip": "minecraft:iron_chestplate[enchantments={\"openblocks:explosive\":2}]",
+          "slot": "chest"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 2
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "look": [
+            0,
+            20
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "kk13_before"
+        },
+        {
+          "command": "damage @s 4 minecraft:mob_attack by @e[type=minecraft:pig,limit=1,sort=nearest]"
+        },
+        {
+          "photo": "kk13_blast"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==0"
+          ]
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "expect_value": "abs($h1 - $h0) < 0.3"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "expect_photo": {
+            "name": "kk13_after",
+            "diff_from": "kk13_before",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.9
+            ],
+            "min_changed": 0
+          }
+        },
+        {
+          "command": "kill @e[type=minecraft:pig]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:knockback_resistance base reset"
+        }
+      ]
+    },
+    {
+      "name": "a level above 3 does nothing and takes no gunpowder",
+      "level": 3,
+      "covers": [
+        "helmet, chestplate or leggings: on an attack from arrow, player or mob (server player victim), one blast at the victim per hit at most; pieces tried in random order"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 1"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "command": "experience set @s 0 levels"
+        },
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,attributes:[{id:\"minecraft:max_health\",base:1000.0d}],Health:1000.0f}"
+        },
+        {
+          "equip": "minecraft:iron_chestplate[enchantments={\"openblocks:explosive\":4}]",
+          "slot": "chest"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 4 minecraft:mob_attack by @e[type=minecraft:pig,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==8"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:pig]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:knockback_resistance base reset"
+        }
+      ]
+    },
+    {
+      "name": "a deadly hit is answered with a blast too, and its gunpowder is gone",
+      "level": 3,
+      "covers": [
+        "helmet, chestplate or leggings: on an attack from arrow, player or mob (server player victim), one blast at the victim per hit at most; pieces tried in random order"
+      ],
+      "steps": [
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 1"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "command": "experience set @s 0 levels"
+        },
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,NoGravity:1b,attributes:[{id:\"minecraft:max_health\",base:1000.0d}],Health:1000.0f}"
+        },
+        {
+          "command": "gamerule keep_inventory true"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "equip": "minecraft:iron_chestplate[enchantments={\"openblocks:explosive\":2}]",
+          "slot": "chest"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 100 minecraft:mob_attack by @e[type=minecraft:pig,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "p1"
+        },
+        {
+          "expect_value": "1000 - $p1 > 3"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig]"
+        },
+        {
+          "command": "gamerule keep_inventory false"
+        },
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 0"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "the enchanting table offers it",
+      "level": 3,
+      "covers": [
+        "armour enchantment, max level 3, table weight 2; minimum cost 15 / 25 / 100 and maximum 25 / 35 / 110 for levels 1 / 2 / 3"
+      ],
+      "steps": [
+        {
+          "hold": "minecraft:iron_chestplate[enchantable={value:1}]"
+        },
+        {
+          "command": "enchant @s openblocks:explosive 3"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand *[enchantments~[{enchantments:\"#minecraft:non_treasure\"}]]"
+          ],
+          "expect": "assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand *[enchantments~[{enchantments:\"#minecraft:in_enchanting_table\"}]]"
+          ],
+          "expect": "assed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_sword"
+        },
+        {
+          "command": "enchant @s minecraft:sharpness 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand *[enchantments~[{enchantments:\"#minecraft:in_enchanting_table\"}]]"
+          ],
+          "expect": "assed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_chestplate[enchantable={value:1}]"
+        },
+        {
+          "command": "item modify entity @s weapon.mainhand {type:\"minecraft:enchant_with_levels\",levels:19,options:\"openblocks:explosive\"}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "openblocks:explosive\\W+1(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "a blast of the enchantment is heard and seen as an explosion",
+      "level": 5,
+      "covers": [
+        "blast sound and particles are the explosion's own (not checked here)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s instant_health 1 9"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 1
+        },
+        {
+          "equip": "minecraft:iron_boots[enchantments={\"openblocks:explosive\":1}]",
+          "slot": "feet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "h0",
+            "regex": "(?:entity\\.generic\\.explode\\W+|(?![\\s\\S]*entity\\.generic\\.explode)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "p0",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"explosion\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"explosion\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "q0",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"explosion_emitter\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"explosion_emitter\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "tp": [
+            0,
+            7,
+            -2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "h1",
+            "regex": "(?:entity\\.generic\\.explode\\W+|(?![\\s\\S]*entity\\.generic\\.explode)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "p1",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"explosion\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"explosion\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "q1",
+            "regex": "(?:\\\"particles\\\"[^}]*?\\\"explosion_emitter\\\"\\W+|(?![\\s\\S]*\\\"particles\\\"[^}]*?\\\"explosion_emitter\\\"\\W)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$h1 - $h0 >= 1"
+        },
+        {
+          "expect_value": "$p1 - $p0 + $q1 - $q0 >= 1"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "the blast of the enchantment is seen as an explosion cloud",
+      "for": [
+        "explosive"
+      ],
+      "level": 5,
+      "covers": [
+        "blast sound and particles are the explosion's own (not checked here)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s instant_health 1 9"
+        },
+        {
+          "command": "attribute @s minecraft:explosion_knockback_resistance base set 1"
+        },
+        {
+          "give": "minecraft:gunpowder",
+          "count": 1
+        },
+        {
+          "equip": "minecraft:iron_boots[enchantments={\"openblocks:explosive\":1}]",
+          "slot": "feet"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            30
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "sn_ex_before"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "tp": [
+            0,
+            7,
+            -2
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "tick step 3"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_photo": {
+            "name": "sn_ex_blast",
+            "diff_from": "sn_ex_before",
+            "region": [
+              0,
+              0.25,
+              0.6,
+              0.72
+            ],
+            "min_changed": 60000
+          }
+        },
+        {
+          "expect_item": [
+            "minecraft:gunpowder",
+            "==0"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "attribute @s minecraft:explosion_knockback_resistance base set 0"
+        }
+      ]
+    }
+  ]
+}

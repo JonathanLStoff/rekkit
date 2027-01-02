@@ -1,0 +1,74 @@
+{
+  "blocks": [],
+  "items": [
+    {
+      "id": "golden_eye",
+      "name": "Golden eye",
+      "java": "openblocks.common.item.ItemGoldenEye",
+      "attributes": [
+        "L1: registered, stack size 1, max damage 100 (durability bar shows the damage), creative tab OpenBlocks with two stacks: damage 0 and damage 100",
+        "L1: texture golden_eye (the item's sprite, shared with the flying entity)",
+        "L2: stored data: the Structure tag (the entry of the structure list it learned); the damage is the item's damage",
+        "L3: sneak right click (server) learns the nearest structure of golden_eye.structures: one search per list entry, nearest by squared distance, replaces the tag; none found: nothing happens",
+        "L3: right click without sneak (server): needs damage under 100 and a Structure tag; one search for the stored entry; found: damage +1 before the copy, the entity spawns with a copy of the stack, sound random.bow volume 0.5 pitch 0.4/(rand*0.4+0.8) at the player, hand stack set to size 0; not found: nothing happens",
+        "L3: tooltip: the line Locked (no name) when Structure is set; no line without it",
+        "L3: eyeDebug (base's setting): a debug chat line with the structure and its position on learn and on a throw that found its structure",
+        "L4: the stack the entity keeps is the item the player gets back when the flight ends (see golden_eye entity)",
+        "L4: the recharge recipe (golden_eye_recharge_recipe) lowers the damage by 10 per pearl and keeps the Structure tag",
+        "L5: a used-up eye (damage 100; shaped: 8 gold nuggets around one ender eye) crafts in the game, and a learned eye flies to its structure and drops back"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "golden_eye_entity",
+      "name": "Golden eye",
+      "java": "openblocks.common.entity.EntityGoldenEye",
+      "attributes": [
+        "L1: declared general entity of the mod, entity id 707, size 0.02, extends the smoothed mover",
+        "L2: saves its stack only (SpawningItem); its target is not saved",
+        "L3: time: 60 ticks to live (not saved), removed on the 62nd tick, and it drops one item holding its stack at that end",
+        "L3: spawn point 0.75 blocks in front of the owner at owner y + 1.62 minus yOffset",
+        "L3: target: horizontal distance to the structure under 16 blocks gives the owner's x and z, y minus 4, pitch 90; otherwise 6 blocks toward the structure, yaw toward it; y is the start height in both cases (minus 4 when near)",
+        "L3: motion: the smoother (damp 0.5, cutoff 5.0, snap above 128.0, minimal 0.01), no drag, no velocity cap; the speed is bounded by the cutoff and the snap",
+        "L3: every end drops exactly one item with its damage and Structure: time, chunk unload, dimension change, server stop, a removal; after a reload it drops at once",
+        "L4: a flight starts from a throw and ends in a drop that the player can pick up (item_picked_up is the pickup's own hook)",
+        "L5: in the game the eye leaves the hand, flies to the structure's side in the right place and drops at its end"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "golden_eye_recharge_recipe",
+      "name": "Golden eye recharge recipe",
+      "java": "GoldenEyeRechargeRecipe",
+      "attributes": [
+        "L3: shapeless: one golden eye (any damage) plus one or more ender pearls",
+        "L3: valid when the eye's damage minus 10 times the pearls is at least 0",
+        "L3: result: a copy of the eye with damage minus 10 per pearl; the Structure tag is kept",
+        "L4: registered as a crafting kind (openblocks:golden_eye_recharge) in the recipe sorter"
+      ]
+    },
+    {
+      "id": "golden_eye_structure_search",
+      "name": "Structure search for the golden eye (learn and throw)",
+      "java": "openmods.world.StructureRegistry#getNearestStructures (OpenModsLib), openblocks.common.item.ItemGoldenEye#tryLearnStructure, trySpawnEntity",
+      "attributes": [
+        "L3: the structure list is golden_eye.structures; each entry is one engine search, radius 100 chunks, the nearest by squared distance wins",
+        "L3: one click makes the searches (at most eight); no search runs per tick",
+        "L3: the throw searches again for the stored entry; a structure no longer found refuses the throw"
+      ]
+    },
+    {
+      "id": "golden_eye_flight",
+      "name": "Golden eye flight (smoothed move, pure Rust)",
+      "java": "openblocks.common.entity.EntitySmoothMove (MoveSmoother, its server and client numbers)",
+      "attributes": [
+        "L3: pure Rust smoother with the server numbers (damp 0.5, cutoff 5.0, snap 128.0, minimal 0.01) and the client numbers (0.25, 1.0, 8.0, 0.01)",
+        "L3: each step moves by clamped delta * damp and stores no velocity (half of the way left, at most 2.5 blocks on the server); under minimal or above the snap distance the position goes to the target",
+        "L2: the smoother stands once, in src/crane/smooth.rs; the eye uses it from there"
+      ]
+    }
+  ],
+  "multiblocks": []
+}

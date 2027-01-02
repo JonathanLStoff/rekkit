@@ -1,0 +1,2723 @@
+{
+  "id": "tank",
+  "name": "Tank",
+  "java": "BlockTank (TileEntityTank, ItemTankBlock)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "drawn by the original's code"
+  },
+  "gui": null,
+  "energy": null,
+  "not_shared": "OpenBlocks' own Tank (BlockTank with TileEntityTank): a 16000 mB column of one fluid that falls, balances and drains through its neighbours and takes xp juice; the name matches another mod's tank, the block does not",
+  "attributes": [
+    "L1: placed by setblock and by a player as a full cube, not opaque",
+    "L1: joined tanks draw no frame between them (edges drawn only where neighbours do not connect)",
+    "L3: holds 16000 mB of one fluid (16 buckets); accepts only its own fluid or empty",
+    "L3: right-click with a held xp bucket fills it; a full tank still uses the click and keeps the bucket",
+    "L3: right-click with an empty hand gives the player xp juice as points, up to the next level, 20 mB per point",
+    "L3: an empty bucket used on a tank with 1000 mB or more of xp juice returns a filled xp bucket",
+    "L3: comparator reads 0 when empty, else max(1, 15 x fill ratio)",
+    "L3: emits light 10 while it holds xp juice (tanksEmitLight)",
+    "L4: fluid falls into the tank below first, then balances sideways with the four horizontal neighbours",
+    "L4: column order: a drain empties the tank above first; a fill goes into the clicked tank first and what does not fit into the tank above it",
+    "L6: every face takes and gives fluid (sides ignored)",
+    "L5: keeps its fluid when its chunk reloads"
+  ],
+  "scenarios": [
+    {
+      "name": "tank placed by setblock and by hand is a full cube",
+      "level": 1,
+      "covers": [
+        "placed by setblock and by a player as a full cube, not opaque"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "hold": "openblocks:tank"
+        },
+        {
+          "use": "openblocks:tank",
+          "on": [
+            1,
+            -1,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "16 xp buckets fill a tank to 16000 mB and a 17th cannot pass it",
+      "level": 3,
+      "covers": [
+        "holds 16000 mB of one fluid (16 buckets); accepts only its own fluid or empty",
+        "right-click with a held xp bucket fills it; a full tank still uses the click and keeps the bucket"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "hold": "openblocks:filledbucket"
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount[^0-9-]+16000(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "filledbucket"
+        }
+      ]
+    },
+    {
+      "name": "a full tank keeps the held xp bucket in survival",
+      "level": 3,
+      "covers": [
+        "right-click with a held xp bucket fills it; a full tank still uses the click and keeps the bucket"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:xpjuice,Amount:16000,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:filledbucket"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount[^0-9-]+16000(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "filledbucket"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a tank of xp juice refuses water and keeps 1000 mB",
+      "level": 3,
+      "covers": [
+        "holds 16000 mB of one fluid (16 buckets); accepts only its own fluid or empty"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "hold": "openblocks:filledbucket"
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "minecraft:water_bucket"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount[^0-9-]+1000(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "minecraft:water_bucket"
+        }
+      ]
+    },
+    {
+      "name": "an empty bucket on 2000 mB of xp takes 1000 and returns an xp bucket",
+      "level": 3,
+      "covers": [
+        "an empty bucket used on a tank with 1000 mB or more of xp juice returns a filled xp bucket"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "hold": "openblocks:filledbucket"
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "minecraft:bucket"
+        },
+        {
+          "use": "minecraft:bucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount[^0-9-]+1000(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "filledbucket"
+        }
+      ]
+    },
+    {
+      "name": "empty hand drains 140 mB into 7 points: the next level from 0, 20 mB per point",
+      "level": 3,
+      "covers": [
+        "right-click with an empty hand gives the player xp juice as points, up to the next level, 20 mB per point"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "hold": "openblocks:filledbucket"
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "xp set @s 0 levels"
+        },
+        {
+          "command": "xp set @s 0 points"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount[^0-9-]+15860(?![0-9])"
+          ]
+        },
+        {
+          "command": "xp query @s levels",
+          "save": {
+            "name": "lvl",
+            "regex": "has (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$lvl == 1"
+        }
+      ]
+    },
+    {
+      "name": "comparator reads 0 empty, 1 near empty, 7 at half, 15 full",
+      "level": 3,
+      "covers": [
+        "comparator reads 0 when empty, else max(1, 15 x fill ratio)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:comparator[facing=west,mode=compare,powered=false]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "redstone_wire.*power[^a-z0-9]+0\\b"
+          ]
+        },
+        {
+          "hold": "openblocks:filledbucket"
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "redstone_wire.*power[^a-z0-9]+1\\b"
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "redstone_wire.*power[^a-z0-9]+7\\b"
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "redstone_wire.*power[^a-z0-9]+15\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "xp poured into the upper tank falls to the tank below",
+      "level": 4,
+      "covers": [
+        "fluid falls into the tank below first, then balances sideways with the four horizontal neighbours"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:1000,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount[^0-9-]+1000(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1000 mB in the centre tank balances to 200 in five tanks",
+      "level": 4,
+      "covers": [
+        "fluid falls into the tank below first, then balances sideways with the four horizontal neighbours"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "hold": "openblocks:filledbucket"
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount[^0-9-]+200(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "Amount[^0-9-]+200(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "Amount[^0-9-]+200(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            1,
+            "Amount[^0-9-]+200(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            -1,
+            "Amount[^0-9-]+200(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "xp drain takes from the full tank above before the full tank below",
+      "level": 4,
+      "covers": [
+        "column order: a drain empties the tank above first; a fill goes into the clicked tank first and what does not fit into the tank above it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:xpjuice,Amount:16000,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:xpjuice,Amount:16000,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "xp set @s 0 levels"
+        },
+        {
+          "command": "xp set @s 0 points"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "Amount[^0-9-]+15860(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount[^0-9-]+16000(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tank on the west side takes an xp bucket",
+      "level": 6,
+      "covers": [
+        "every face takes and gives fluid (sides ignored)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "tp": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            -90,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:filledbucket"
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount[^0-9-]+1000(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tank on the west side gives an empty bucket a filled xp bucket",
+      "level": 6,
+      "covers": [
+        "every face takes and gives fluid (sides ignored)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:xpjuice,Amount:16000,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            -90,
+            0
+          ]
+        },
+        {
+          "hold": "minecraft:bucket"
+        },
+        {
+          "use": "minecraft:bucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount[^0-9-]+15000(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "filledbucket"
+        }
+      ]
+    },
+    {
+      "name": "filled tank item places with its fluid",
+      "level": 2,
+      "covers": [],
+      "for": [
+        "tank"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:tank[custom_data={tank:{Amount:1000,FluidName:xpjuice,Capacity:16000}}]"
+        },
+        {
+          "use": "openblocks:tank[custom_data={tank:{Amount:1000,FluidName:xpjuice,Capacity:16000}}]",
+          "on": [
+            1,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "Amount[^0-9-]+1000(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "filled tank item shows its name and its mB line",
+      "level": 2,
+      "covers": [],
+      "for": [
+        "tank"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "give @s openblocks:tank[custom_data={tank:{FluidName:\"xpjuice\",Amount:16000}}]"
+          ],
+          "expect": "Liquid XP Tank"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:tank[custom_data={tank:{FluidName:\"xpjuice\",Amount:1000}}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            16,
+            150
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            16,
+            150
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "photo": "tank_tip_1000"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:tank[custom_data={tank:{FluidName:\"xpjuice\",Amount:16000}}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            16,
+            150
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            16,
+            150
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": {
+            "name": "tank_tip_16000",
+            "diff_from": "tank_tip_1000",
+            "min_changed": 500,
+            "region": [
+              0.375,
+              0.748,
+              0.52,
+              0.779
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "an empty bucket on a tank with 999 mB does nothing [b]",
+      "level": 3,
+      "covers": [
+        "an empty bucket used on a tank with 1000 mB or more of xp juice returns a filled xp bucket"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:xpjuice,Amount:999,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:bucket"
+        },
+        {
+          "use": "minecraft:bucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "minecraft:bucket"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "tank.Amount"
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 999"
+        }
+      ]
+    },
+    {
+      "name": "in survival the xp bucket used on an empty tank comes back empty [b]",
+      "level": 3,
+      "covers": [
+        "right-click with a held xp bucket fills it; a full tank still uses the click and keeps the bucket"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:xpjuice,Amount:16000,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:bucket"
+        },
+        {
+          "use": "minecraft:bucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "minecraft:bucket"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "tank.Amount"
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$b == 1000"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "empty hand on a tank with 19 mB gives no xp [b]",
+      "level": 3,
+      "covers": [
+        "right-click with an empty hand gives the player xp juice as points, up to the next level, 20 mB per point"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:xpjuice,Amount:19,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "xp set @s 0 levels"
+        },
+        {
+          "command": "xp set @s 0 points"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "tank.Amount"
+          ],
+          "save": "a0"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "tank.Amount"
+          ],
+          "save": "a1"
+        },
+        {
+          "expect_value": "$a1 == $a0"
+        },
+        {
+          "command": "xp query @s levels",
+          "save": {
+            "name": "l1",
+            "regex": "has (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$l1 == 0"
+        }
+      ]
+    },
+    {
+      "name": "a full lower tank passes a held bucket's fill up to the empty tank above [b]",
+      "level": 4,
+      "covers": [
+        "column order: a drain empties the tank above first; a fill goes into the clicked tank first and what does not fit into the tank above it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:xpjuice,Amount:16000,Capacity:16000}}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:xpjuice,Amount:16000,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:bucket"
+        },
+        {
+          "use": "minecraft:bucket",
+          "on": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "tank.Amount"
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$b == 16000"
+        },
+        {
+          "data": [
+            0,
+            1,
+            0,
+            "tank.Amount"
+          ],
+          "save": "t"
+        },
+        {
+          "expect_value": "$t == 1000"
+        }
+      ]
+    },
+    {
+      "name": "4000 mB of xp juice survives two chunk reloads [b]",
+      "level": 5,
+      "covers": [
+        "keeps its fluid when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:xpjuice,Amount:4000,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "tank.Amount"
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 4000"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "xpjuice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a full tank breaks into one item that keeps its fluid [b]",
+      "level": 3,
+      "covers": [],
+      "for": [
+        "tank"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:xpjuice,Amount:16000,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:diamond_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "openblocks:tank"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "Amount\\W+16000(?![0-9])"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "light beside a tank of xp juice is 9 and beside an empty one 0 [b]",
+      "level": 3,
+      "covers": [
+        "emits light 10 while it holds xp juice (tanksEmitLight)"
+      ],
+      "steps": [
+        {
+          "command": "time set midnight"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?s)block\\W+(\\w+\\W+)?0(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:1000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?s)block\\W+(\\w+\\W+)?9(?![0-9])"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "two tanks on each other draw no frame between them",
+      "level": 1,
+      "covers": [
+        "joined tanks draw no frame between them (edges drawn only where neighbours do not connect)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "tanks_joined"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "tank_glass",
+            "diff_from": "tanks_joined",
+            "min_changed": 200,
+            "region": [
+              0.36,
+              0.3,
+              0.64,
+              0.9
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "an empty hand drinks from a tank and no torch of the off hand is placed",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "command": "xp set @s 0 levels"
+        },
+        {
+          "command": "xp set @s 0 points"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"openblocks:xpjuice\",Amount:1000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+860(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "a bucket takes from a tank and no torch of the off hand is placed",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"minecraft:water\",Amount:2000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:bucket"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+1000(?![0-9])"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:water_bucket",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "a water bucket fills a tank, spills nothing and no torch of the off hand is placed",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:water_bucket"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+1000(?![0-9])"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bucket",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "the tank off: no full tank and no empty one in the search, all colours of the elevator are gone from their tab",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "settings": {
+            "blocks.tank": false,
+            "blocks.elevator": false
+          }
+        },
+        {
+          "command": "reload"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            182,
+            -12
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            40,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "Tank"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "^(?![\\s\\S]*\"openblocks:tank\")[\\s\\S]*\"screen\""
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            182,
+            -12
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            40,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "Elevator"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "^(?![\\s\\S]*\"openblocks:elevator\")[\\s\\S]*\"openblocks:elevator_rotating\""
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "settings": {
+            "items.stencil": false,
+            "blocks.trophy": false,
+            "blocks.paintcan": false,
+            "items.goldenEye": false
+          }
+        },
+        {
+          "command": "reload"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            182,
+            -12
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            40,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "Stencil"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "^(?![\\s\\S]*\"openblocks:stencil\")[\\s\\S]*\"openblocks:unprepared_stencil\""
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            182,
+            -12
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            40,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "Trophy"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "^(?![\\s\\S]*\"openblocks:trophy\")[\\s\\S]*\"screen\""
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            182,
+            -12
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            40,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "Paint Can"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "^(?![\\s\\S]*\"openblocks:paintcan\")[\\s\\S]*\"screen\""
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            182,
+            -12
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            40,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "Golden"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "^(?![\\s\\S]*\"openblocks:golden_eye\")[\\s\\S]*\"openblocks:goldenegg\""
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "settings": null
+        },
+        {
+          "command": "reload"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            182,
+            -12
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            40,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "Trophy"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"openblocks:trophy\""
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            182,
+            -12
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            40,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "Liquid XP Tank"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"openblocks:tank\""
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        }
+      ]
+    }
+  ]
+}

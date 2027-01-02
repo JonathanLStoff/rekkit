@@ -2,10 +2,10 @@
 """contract_compare.py MOD [--merge]: the two test writers' contracts against each other (planning/test-plan.md).
 
 Writer A writes planning/mods/<id>.contract/<name>.json, facts and scenarios, writer B the facts alone in
-planning/mods/<id>.contract_b/<name>.json, each from the Java and without seeing the other's. Where a fact differs one of them misread it: the Java decides, and both
-files are corrected (contract_check.py lists them too, until they are). Wording is not compared. --merge then adds B's
+planning/mods/<id>.contract_b/<name>.json, each from the Java and without seeing the other's. Where a fact differs
+one of them misread it: the Java decides, and both files are corrected (contract_check.py lists them too, until they are). Wording is not compared. --merge then adds B's
 scenarios, and the facts only B gives, to A's file, so every test either of them thought of is run; it refuses while a
-fact differs or a file is missing. Exits 1 on any difference, 2 with nothing to compare."""
+fact differs or a file is missing. What simple() names has writer A alone. Exits 1 on any difference, 2 with nothing to compare."""
 import json
 import sys
 from pathlib import Path
@@ -31,6 +31,13 @@ def differ(a, b, at=""):
         yield f"{at}: A says {json.dumps(a)[:80]}, B says {json.dumps(b)[:80]}"
 
 
+def simple(outline):
+    """The ids with no behaviour of their own: the outline says "difficulty": "simple", or gives a block or item nothing above level 1. One writer is enough (.agents/at-scale.md)."""
+    return ({e.get("id") for v in outline.values() if isinstance(v, list) for e in v if isinstance(e, dict) and e.get("difficulty") == "simple"}
+            | {e.get("id") for kind in ("blocks", "items") for e in outline.get(kind, [])
+               if e.get("attributes") and all(str(a).startswith("L1") for a in e["attributes"])})
+
+
 def unsettled(mod, plan=ROOT / "planning" / "mods"):
     """(name, difference) for every fact the two writers read differently."""
     a, b = read(plan / f"{mod}.contract"), read(plan / f"{mod}.contract_b")
@@ -42,25 +49,31 @@ def main():
         raise SystemExit(__doc__)
     mod, plan = sys.argv[1], ROOT / "planning" / "mods"
     a, b = read(plan / f"{mod}.contract"), read(plan / f"{mod}.contract_b")
-    if not a or not b:
+    try:
+        outline = json.loads((plan / f"{mod}.features.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        outline = {}
+    alone = simple(outline) & (a.keys() - b.keys())
+    if not a or not (b or alone == a.keys()):
         print(f"{mod}: {len(a)} contracts by writer A, {len(b)} by writer B: nothing to compare")
         return 2
-    problems = [f"{name}: only writer {'B' if name not in a else 'A'} wrote it" for name in sorted(a.keys() ^ b.keys())]
+    problems = [f"{name}: only writer {'B' if name not in a else 'A'} wrote it" for name in sorted((a.keys() ^ b.keys()) - alone)]
     for name in sorted(a.keys() & b.keys()):
         covers = [{c for sc in one[name].get("scenarios", []) for c in [*sc.get("covers", []), *sc.get("proves", [])]} for one in (a, b)]
         only = [f"only {who} tests {', '.join(sorted(x - y))}" for who, x, y in (("A", *covers), ("B", *covers[::-1])) if x - y]
         if only and b[name].get("scenarios"):  # no disagreement: the merge keeps both, but it shows what one writer alone would have missed
             print(f"  note {name}: {'; '.join(only)}")
     problems += [f"{name}: {line}" for name, line in unsettled(mod)]
-    print(f"{mod}: {len(a.keys() & b.keys())} contracts compared, {len(problems)} differences the Java has to settle")
+    print(f"{mod}: {len(a.keys() & b.keys())} contracts compared, {len(problems)} differences the Java has to settle"
+          + (f"; {len(alone)} simple ones by writer A alone" if alone else ""))
     for line in problems:
         print("  DIFFERS", line)
     if problems or "--merge" not in sys.argv:
         return 1 if problems else 0
     for name, mine in a.items():
         have = {json.dumps(sc.get("steps")) for sc in mine.get("scenarios", [])}
-        extra = [{**sc, "name": f"{sc['name']} [b]"} for sc in b[name].get("scenarios", []) if json.dumps(sc.get("steps")) not in have]
-        facts = {key: b[name][key] for key in FACTS if key in b[name] and key not in mine}
+        extra = [{**sc, "name": f"{sc['name']} [b]"} for sc in b.get(name, {}).get("scenarios", []) if json.dumps(sc.get("steps")) not in have]
+        facts = {key: b[name][key] for key in FACTS if key in b.get(name, {}) and key not in mine}
         if extra or facts:
             mine.update(facts)
             mine.setdefault("scenarios", []).extend(extra)
