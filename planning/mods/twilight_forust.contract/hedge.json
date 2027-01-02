@@ -1,0 +1,391 @@
+{
+  "type": "block",
+  "id": "hedge",
+  "facing": "none",
+  "gui": null,
+  "java": "BlockTFHedge metas 0 and 1 (meta 2 acts as 0)",
+  "shape_by_meta": {
+    "0": "box 0 0 0 1 0.9375 1",
+    "1": "full"
+  },
+  "faces_by_meta": {
+    "0": "twilightforest/terrain.png#6",
+    "1": "twilightforest/terrain.png#10"
+  },
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    15,
+    16
+  ],
+  "faces": {
+    "side": "twilightforest/terrain.png#6"
+  },
+  "scenarios": [
+    {
+      "name": "hedge places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:hedge"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:hedge\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hedge breaks and drops nothing",
+      "level": 2,
+      "covers": [
+        "drops nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 4"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:hedge"
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "hedge: hardness 2.0, timed dig stands at 36 ticks, gone at 88",
+      "level": 2,
+      "covers": [
+        "hardness 2.0"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:hedge"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 36
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:hedge\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 88
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hedge hurts a player who looks at it, 3 damage per 10-tick check, and stops when they look away",
+      "level": 2,
+      "covers": [
+        "left click schedules a 10-tick check that hurts players still looking"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3: a left click schedules a 10-tick check; players within 4 blocks who look at the hedge take 3 damage and the check repeats only while someone looks.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} twilight_forust:hedge"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "health",
+          "save": "hp0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "state": "health",
+          "save": "hp1"
+        },
+        {
+          "expect_value": "$hp1 == $hp0 - 3"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "state": "health",
+          "save": "hp2"
+        },
+        {
+          "expect_value": "$hp2 == $hp1 - 3"
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "state": "health",
+          "save": "hp3"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "state": "health",
+          "save": "hp4"
+        },
+        {
+          "expect_value": "$hp4 == $hp3"
+        }
+      ]
+    },
+    {
+      "name": "survival player stepping into a hedge takes 3 damage",
+      "level": 2,
+      "covers": [
+        "touch 3 damage"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "twilight_forust:hedge"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "hp0"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 1
+        },
+        {
+          "tp": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "state": "health",
+          "save": "hp1"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "expect_value": "$hp0 - $hp1 >= 3 && ($hp0 - $hp1) % 3 == 0"
+        }
+      ]
+    }
+  ]
+}

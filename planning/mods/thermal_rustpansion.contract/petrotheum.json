@@ -1,0 +1,168 @@
+{
+  "id": "petrotheum",
+  "name": "Petrotheum (fluid)",
+  "java": "ThermalFoundation TFFluids, fluid block (BlockFluid*)",
+  "shape": "full",
+  "facing": "none",
+  "gui": null,
+  "faces": {
+    "all": "thermalfoundation/textures/blocks/fluid/Fluid_Petrotheum_Still.png"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "petrotheum"
+      ],
+      "name": "petrotheum gives a living entity haste, night vision and resistance (3)",
+      "level": 3,
+      "covers": [
+        "every 8 ticks gives living entities three potion effects of 600 ticks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:petrotheum"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=pig,distance=..4,nbt={active_effects:[{id:\"minecraft:haste\"}]}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=pig,distance=..4,nbt={active_effects:[{id:\"minecraft:night_vision\"}]}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=pig,distance=..4,nbt={active_effects:[{id:\"minecraft:resistance\"}]}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "petrotheum"
+      ],
+      "name": "petrotheum turns the stone beside it into gravel (3)",
+      "level": 3,
+      "covers": [
+        "converts stone-like blocks next to it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            -1,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:petrotheum"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:gravel",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            "minecraft:glass",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

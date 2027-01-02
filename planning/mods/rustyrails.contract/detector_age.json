@@ -1,0 +1,114 @@
+{
+  "id": "detector_age",
+  "name": "Detector - Age",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "front": "rustyrails/client/textures/rustyrails.png#190",
+    "side": "rustyrails/client/textures/rustyrails.png#189"
+  },
+  "java": "BlockDetector: texture[11] = [189, 190, 191]; no setBlockBounds",
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "detector_age"
+      ],
+      "name": "detector_age: sees an adult rider (3)",
+      "level": 3,
+      "covers": [
+        "sees an adult rider"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "rustyrails:detector_age"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x}.5 {y}.1 {z}.5 {Passengers:[{id:\"minecraft:pig\",NoAI:1b,Age:0}]}"
+          ],
+          "at": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "detector_age"
+      ],
+      "name": "detector_age: does not see a baby rider (3)",
+      "level": 3,
+      "covers": [
+        "does not see a baby rider"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "rustyrails:detector_age"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x}.5 {y}.1 {z}.5 {Passengers:[{id:\"minecraft:pig\",NoAI:1b,Age:-24000}]}"
+          ],
+          "at": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+false"
+          ]
+        }
+      ]
+    }
+  ]
+}

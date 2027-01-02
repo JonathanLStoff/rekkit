@@ -1,0 +1,517 @@
+{
+  "id": "crystal_belljar",
+  "name": "Crystal Belljar",
+  "java": "BlockBelljar (registry blockCrystalBelljar, ItemBlockCrystalBelljar); TEBellJar extends TEReagentConduit",
+  "sprite": null,
+  "max_stack": 16,
+  "durability": null,
+  "use": "Holds one 16000-unit reagent tank; redstone output scales with the fill",
+  "attributes": [
+    "L3: one 16000-unit tank; RS output 0-15 scales with fill; links to one target only",
+    "L1: placed item keeps its reagent tanks (readTankNBTOnPlace); creative tab lists one per reagent with 16000 capacity",
+    "L4: gives redstone output from the TE",
+    "L5: writes tanks to the drop on break",
+    "L4: a creative player's break drops the jar with its tanks too"
+  ],
+  "notes": "Hardness 2, explosion resistance 3 (Java setResistance(5)), material glass. One tank of 16000, max 1 connection, ignores redstone (TEBellJar). Redstone = 15 x amount / 16000 (TEBellJar.getRSPowerOutput:20-30). Tanks are set with data merge block: the Conduit serde keys are Tanks (PascalCase), then tanks[].tank.capacity_mb and contents.fluid_id / amount_mb (FluidStack). A comparator behind the jar is powered only while the output is above 0, so the scenarios read powered=false (empty or 1000 units) and powered=true (8000 or 16000 units). Not read: the drop's NBT (expect_item checks the count only). The {x} {y} {z} in the merge command is the scenario's origin.",
+  "scenarios": [
+    {
+      "name": "belljar redstone output turns on once its tank holds 8000 units [crystal_belljar]",
+      "for": [
+        "crystal_belljar"
+      ],
+      "level": 3,
+      "covers": [
+        "one 16000-unit tank; RS output 0-15 scales with fill; links to one target only"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:crystal_belljar"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:comparator[facing=west]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "\\[.*powered=false"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"Tanks\":{\"tanks\":[{\"tank\":{\"capacity_mb\":16000,\"contents\":{\"fluid_id\":\"aquasalus\",\"amount_mb\":1000}}}],\"tuned\":{}},\"Routes\":{\"targets\":{}},\"Buffer\":null,\"Progress\":0}'}"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "\\[.*powered=false"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"Tanks\":{\"tanks\":[{\"tank\":{\"capacity_mb\":16000,\"contents\":{\"fluid_id\":\"aquasalus\",\"amount_mb\":8000}}}],\"tuned\":{}},\"Routes\":{\"targets\":{}},\"Buffer\":null,\"Progress\":0}'}"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "\\[.*powered=true"
+          ]
+        }
+      ],
+      "notes": "15 x 1000 / 16000 is 0 (unpowered); 15 x 8000 / 16000 is 7 (powered)."
+    },
+    {
+      "name": "belljar gives redstone from its full tank [crystal_belljar]",
+      "for": [
+        "crystal_belljar"
+      ],
+      "level": 4,
+      "covers": [
+        "gives redstone output from the TE"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:crystal_belljar"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:comparator[facing=west]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"Tanks\":{\"tanks\":[{\"tank\":{\"capacity_mb\":16000,\"contents\":{\"fluid_id\":\"aquasalus\",\"amount_mb\":16000}}}],\"tuned\":{}},\"Routes\":{\"targets\":{}},\"Buffer\":null,\"Progress\":0}'}"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "\\[.*powered=true"
+          ]
+        }
+      ],
+      "notes": "A full tank gives 15 (TEBellJar.getRSPowerOutput); the comparator is powered."
+    },
+    {
+      "name": "belljar places, breaks and drops itself [crystal_belljar]",
+      "for": [
+        "crystal_belljar"
+      ],
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:crystal_belljar"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_rust:crystal_belljar"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "blood_rust:crystal_belljar",
+            ">=1"
+          ]
+        }
+      ],
+      "notes": "The belljar places and drops itself; the tank NBT on drop is not checked (count only)"
+    },
+    {
+      "name": "placed belljar keeps the tanks it was given [crystal_belljar]",
+      "for": [
+        "crystal_belljar"
+      ],
+      "level": 1,
+      "covers": [
+        "placed item keeps its reagent tanks (readTankNBTOnPlace); creative tab lists one per reagent with 16000 capacity"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "blood_rust:crystal_belljar[custom_data={reagentTanks:'aquasalus:1000'}]"
+        },
+        {
+          "use": "blood_rust:crystal_belljar",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            -1,
+            "aquasalus\\W+amount_mb\\W+1000\\b"
+          ]
+        }
+      ],
+      "notes": "The tanks come back from the stack's reagentTanks text. The creative-tab half of this attribute has no harness step: UNTESTED, a creative break check needs a game run."
+    },
+    {
+      "name": "belljar writes its tanks to the one drop on break [crystal_belljar]",
+      "for": [
+        "crystal_belljar"
+      ],
+      "level": 5,
+      "covers": [
+        "writes tanks to the drop on break"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:crystal_belljar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"Tanks\":{\"tanks\":[{\"tank\":{\"capacity_mb\":16000,\"contents\":{\"fluid_id\":\"aquasalus\",\"amount_mb\":1000}}}],\"tuned\":{}},\"Routes\":{\"targets\":{}},\"Buffer\":null,\"Progress\":0}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "blood_rust:crystal_belljar",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "aquasalus:1000"
+        }
+      ],
+      "notes": "Exactly one belljar drop, carrying reagentTanks aquasalus:1000."
+    },
+    {
+      "name": "belljar takes one link, feeds it and refuses a second [crystal_belljar]",
+      "for": [
+        "crystal_belljar"
+      ],
+      "level": 3,
+      "covers": [
+        "one 16000-unit tank; RS output 0-15 scales with fill; links to one target only"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:crystal_belljar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"Tanks\":{\"tanks\":[{\"tank\":{\"capacity_mb\":16000,\"contents\":{\"fluid_id\":\"aquasalus\",\"amount_mb\":100}}}],\"tuned\":{}},\"Routes\":{\"targets\":{}},\"Buffer\":null,\"Progress\":0}'}"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:crystal_belljar"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "blood_rust:crystal_belljar"
+          ]
+        },
+        {
+          "command": "give @s blood_rust:alchemic_router[custom_data={reagent:\"aquasalus\"}]"
+        },
+        {
+          "hold": "blood_rust:alchemic_router"
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "Linking to selected container"
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "Container is now linked"
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "expect_message": "has no connections remaining"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "aquasalus\\W+(2\\W+0\\W+0\\W+){1}\\}"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "aquasalus\\W+amount_mb\\W+100\\b"
+          ]
+        }
+      ],
+      "notes": "Three jars: the first sends its 100 units, 20 a tick, to the one jar it is linked to; the third jar's link is refused (TEBellJar max connections 1)."
+    },
+    {
+      "name": "creative break drops the belljar with its tanks [crystal_belljar]",
+      "for": [
+        "crystal_belljar"
+      ],
+      "level": 4,
+      "covers": [
+        "a creative player's break drops the jar with its tanks too"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:crystal_belljar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"Tanks\":{\"tanks\":[{\"tank\":{\"capacity_mb\":16000,\"contents\":{\"fluid_id\":\"aquasalus\",\"amount_mb\":1000}}}],\"tuned\":{}},\"Routes\":{\"targets\":{}},\"Buffer\":null,\"Progress\":0}'}"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "blood_rust:crystal_belljar",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "aquasalus:1000"
+        }
+      ],
+      "notes": "BlockBelljar.func_149681_a drops the jar before the block goes, whatever the game mode; exactly one."
+    },
+    {
+      "name": "stack holds 16, the one past it starts a second stack [crystal_belljar]",
+      "for": [
+        "crystal_belljar"
+      ],
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_rust:crystal_belljar",
+          "count": 17
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:crystal_belljar",
+            "==16"
+          ]
+        }
+      ],
+      "notes": "ItemBlockCrystalBelljar sets max stack 16."
+    }
+  ],
+  "shape": [
+    1,
+    0,
+    1,
+    15,
+    15,
+    15
+  ],
+  "facing": "none",
+  "gui": null,
+  "energy": null,
+  "faces": {
+    "all": "textures/models/CrystalBelljar.png",
+    "reagent": "textures/models/Reagent.png"
+  }
+}

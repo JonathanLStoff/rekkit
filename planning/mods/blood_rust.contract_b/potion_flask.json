@@ -1,0 +1,83 @@
+{
+  "id": "potion_flask",
+  "name": "Potion Flask",
+  "java": "potion/AlchemyFlask",
+  "reg": "alchemyFlask",
+  "sprite": "textures/items/PotionFlask.png",
+  "max_stack": 1,
+  "durability": 8,
+  "use": "flask for alchemy: holds a list of potion effects; the writing table fills, binds and throws it (not tested here)",
+  "notes": "AlchemyFlask.java:31-35 ctor: func_77656_e(8) durability 8, func_77625_d(1) max stack 1, tab tabBloodMagic. Sprite PotionFlask (:39). Registry alchemyFlask (ModItems:382). Effects in NBT (getEffects/setEffects) not read through a step. Attributes with no scenario here (no step reaches them, or the Java gives no number to check): L3: holds a list of alchemy potion effects; crafted with ingredient and catalyst at the writing table.",
+  "scenarios": [
+    {
+      "name": "Potion Flask: max stack 1",
+      "level": 2,
+      "covers": [
+        "L2: max stack 1"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:potion_flask",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:potion_flask",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Potion Flask: sprite PotionFlask",
+      "level": 2,
+      "covers": [
+        "Java: sprite PotionFlask.png (registerIcons, not a features attribute)"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:potion_flask"
+        },
+        {
+          "hold": "blood_rust:potion_flask"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "held"
+        }
+      ]
+    },
+    {
+      "name": "Potion Flask: durability 8 starts at 0 damage",
+      "level": 2,
+      "covers": [
+        "L2: durability 8"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:potion_flask"
+        },
+        {
+          "hold": "blood_rust:potion_flask"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 0"
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    "L3: holds a list of alchemy potion effects; crafted with ingredient and catalyst at the writing table",
+    "L2: durability 8",
+    "L2: max stack 1"
+  ]
+}

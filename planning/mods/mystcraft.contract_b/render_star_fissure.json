@@ -1,0 +1,37 @@
+{
+  "id": "render_star_fissure",
+  "name": "Star fissure entity render",
+  "java": "RenderStarFissure",
+  "version": "0.10.1.00",
+  "attributes": {
+    "faces": "two faces, top and bottom, of the fissure entity",
+    "quads": "randomised quads re-drawn each frame"
+  },
+  "scenarios": [
+    {
+      "name": "star fissure render: the fissure block shows changing quads over time",
+      "level": 2,
+      "for": ["render_star_fissure"],
+      "covers": ["faces", "quads"],
+      "steps": [
+        {"command": "clear @s"},
+        {"setblock": [0, 0, 0, "mystcraft:starfissure"]},
+        {"wait": 10},
+        {"photo": "fissure_a"},
+        {"wait": 20},
+        {"photo": "fissure_b"},
+        {
+          "expect_photo": {
+            "name": "fissure_b",
+            "diff_from": "fissure_a",
+            "region": [0.3, 0.3, 0.7, 0.7],
+            "min_changed": 20
+          }
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "geometry": "the exact geometry of the faces is not read in this pass; the harness checks change, not shape"
+  }
+}

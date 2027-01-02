@@ -1,0 +1,245 @@
+{
+  "max_stack": 1,
+  "sprite": "chb/mods/mrfs/sprites/items.png#2",
+  "scenarios": [
+    {
+      "name": "personal ID writer: a blank card becomes the player's card for 1000 FE",
+      "level": 3,
+      "covers": [
+        "writes a personal ID from a blank card for 1000 FE"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.5 with mrfs:blank_card"
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "give": "mrfs:personal_id_writer[custom_data={mffs_fe:\"1000000\"}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with mrfs:personal_id_writer[custom_data={mffs_fe:\"1000000\"}]"
+          ]
+        },
+        {
+          "use": "mrfs:personal_id_writer[custom_data={mffs_fe:\"1000000\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* mrfs:personal_id_card[custom_data~{mffs_card:\"id\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* mrfs:blank_card"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:personal_id_writer[custom_data~{mffs_fe:\"999000\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "personal ID writer: without FE the blank card stays",
+      "level": 3,
+      "covers": [
+        "writes a personal ID from a blank card for 1000 FE"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.5 with mrfs:blank_card"
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "give": "mrfs:personal_id_writer[custom_data={mffs_fe:\"999\"}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with mrfs:personal_id_writer[custom_data={mffs_fe:\"999\"}]"
+          ]
+        },
+        {
+          "use": "mrfs:personal_id_writer[custom_data={mffs_fe:\"999\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* mrfs:blank_card"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* mrfs:personal_id_card"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "personal ID writer: a machine gives a data link card for 1000 FE",
+      "level": 3,
+      "covers": [
+        "writes a data link card from a machine for 1000 FE, needs Use Control System"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.5 with mrfs:blank_card"
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "give": "mrfs:personal_id_writer[custom_data={mffs_fe:\"1000000\"}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with mrfs:personal_id_writer[custom_data={mffs_fe:\"1000000\"}]"
+          ]
+        },
+        {
+          "use": "mrfs:personal_id_writer[custom_data={mffs_fe:\"1000000\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* mrfs:data_link_card[custom_data~{mffs_name:\"mrfs:capacitor\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* mrfs:blank_card"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:personal_id_writer[custom_data~{mffs_fe:\"999000\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    }
+  ]
+}

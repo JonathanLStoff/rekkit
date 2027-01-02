@@ -1,0 +1,1651 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "front": "chb/mods/mrfs/sprites/DefenceStation.png#0",
+    "side": "chb/mods/mrfs/sprites/DefenceStation.png#1",
+    "top": "chb/mods/mrfs/sprites/DefenceStation.png#2",
+    "bottom": "chb/mods/mrfs/sprites/DefenceStation.png#2"
+  },
+  "gui": {
+    "size": [
+      256,
+      216
+    ],
+    "title": "Area Defence Station",
+    "texture": "chb/mods/mrfs/sprites/GuiDefStation.png",
+    "slots": [
+      [
+        13,
+        27
+      ],
+      [
+        97,
+        27
+      ],
+      [
+        14,
+        51
+      ],
+      [
+        14,
+        88
+      ]
+    ],
+    "gauges": []
+  },
+  "energy": {
+    "role": "consumer",
+    "in": [
+      "all"
+    ],
+    "out": []
+  },
+  "scenarios": [
+    {
+      "name": "defence station: does not scan without power and a linked security station",
+      "level": 3,
+      "covers": [
+        "needs power and a linked security station before it scans"
+      ],
+      "steps": [
+        {
+          "tp": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:defence_station"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            -2,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"2\",\"mrfs:stored\":\"1000000\",\"mrfs:switch_mode\":\"2\",\"mrfs:switch_value\":\"1\"}"
+          ],
+          "at": [
+            -2,
+            0,
+            -2
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            2,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"1\",\"mffs_owner\":\"\\\"1\\\"\"}"
+          ],
+          "at": [
+            -2,
+            0,
+            2
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:defence_mode\":\"3\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "data": [
+            -2,
+            0,
+            -2,
+            "mrfs:stored"
+          ],
+          "save": "ea0"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": [
+            -2,
+            0,
+            -2,
+            "mrfs:stored"
+          ],
+          "save": "ea1"
+        },
+        {
+          "expect_value": "$ea0 == $ea1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:link\":\"2\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:security_link_card[custom_data={\"mffs_card\":\"link\",\"mffs_link\":\"1\",\"mffs_rights\":\"0\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": [
+            -2,
+            0,
+            -2,
+            "mrfs:stored"
+          ],
+          "save": "eb1"
+        },
+        {
+          "expect_value": "$ea1 - $eb1 == 10000"
+        }
+      ],
+      "area": [
+        7,
+        7
+      ]
+    },
+    {
+      "name": "defence station: warns a player without Stay in Area once on entering info range",
+      "level": 3,
+      "covers": [
+        "warns a player without Stay in Area once when they enter the info range"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:defence_station"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            -2,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"2\",\"mrfs:stored\":\"1000000\",\"mrfs:switch_mode\":\"2\",\"mrfs:switch_value\":\"1\"}"
+          ],
+          "at": [
+            -2,
+            0,
+            -2
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            2,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"1\",\"mffs_owner\":\"\\\"1\\\"\"}"
+          ],
+          "at": [
+            -2,
+            0,
+            2
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:defence_mode\":\"0\",\"mrfs:link\":\"2\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:security_link_card[custom_data={mffs_card:\"link\",mffs_link:\"1\",mffs_rights:\"0\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_message": "(?i)warning"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:warned\\D+\\[\"[0-9]+\"\\]"
+          ]
+        }
+      ],
+      "area": [
+        7,
+        7
+      ]
+    },
+    {
+      "name": "defence station: mode 1 expels a stranger and deals 20 damage",
+      "level": 3,
+      "covers": [
+        "action mode 0 informs in the action range with no damage; mode 1 expels and deals 20 damage; mode 2 confiscates listed goods; mode 3 kills any living entity; mode 4 kills hostile mobs only; mode 5 kills friendly mobs only"
+      ],
+      "steps": [
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 100"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 10"
+        },
+        {
+          "command": "effect give @s minecraft:slow_falling 60 0"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:defence_station"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            -2,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"2\",\"mrfs:stored\":\"1000000\",\"mrfs:switch_mode\":\"2\",\"mrfs:switch_value\":\"1\"}"
+          ],
+          "at": [
+            -2,
+            0,
+            -2
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            2,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"1\",\"mffs_owner\":\"\\\"1\\\"\"}"
+          ],
+          "at": [
+            -2,
+            0,
+            2
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:defence_mode\":\"1\",\"mrfs:link\":\"2\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "hp0"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:security_link_card[custom_data={mffs_card:\"link\",mffs_link:\"1\",mffs_rights:\"0\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "state": "health",
+          "save": "hp1"
+        },
+        {
+          "expect_value": "$hp0 - $hp1 >= 20 && ($hp0 - $hp1) % 20 == 0"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ],
+      "area": [
+        7,
+        7
+      ]
+    },
+    {
+      "name": "defence station: a kill costs 10,000 FE and a confiscated stack 1,000 FE",
+      "level": 3,
+      "covers": [
+        "a kill costs 10,000 FE and a confiscated stack costs 1,000 FE"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            30,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:defence_station"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            -2,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"2\",\"mrfs:stored\":\"1000000\",\"mrfs:switch_mode\":\"2\",\"mrfs:switch_value\":\"1\"}"
+          ],
+          "at": [
+            -2,
+            0,
+            -2
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            2,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"1\",\"mffs_owner\":\"\\\"1\\\"\"}"
+          ],
+          "at": [
+            -2,
+            0,
+            2
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:defence_mode\":\"3\",\"mrfs:link\":\"2\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:security_link_card[custom_data={mffs_card:\"link\",mffs_link:\"1\",mffs_rights:\"0\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "data": [
+            -2,
+            0,
+            -2,
+            "mrfs:stored"
+          ],
+          "save": "e0"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": [
+            -2,
+            0,
+            -2,
+            "mrfs:stored"
+          ],
+          "save": "e1"
+        },
+        {
+          "expect_value": "$e0 - $e1 == 10000"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:defence_mode\":\"2\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "tp": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "command": "give @s minecraft:iron_ingot 1"
+        },
+        {
+          "data": [
+            -2,
+            0,
+            -2,
+            "mrfs:stored"
+          ],
+          "save": "e2"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": [
+            -2,
+            0,
+            -2,
+            "mrfs:stored"
+          ],
+          "save": "e3"
+        },
+        {
+          "expect_value": "$e2 - $e3 == 1000"
+        }
+      ],
+      "area": [
+        34,
+        7
+      ]
+    },
+    {
+      "name": "defence station: confiscated items go to its storage, overflow drops at the station",
+      "level": 3,
+      "covers": [
+        "confiscated items go into its own storage, and any that do not fit are dropped at the station"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:defence_station"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            -2,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"2\",\"mrfs:stored\":\"1000000\",\"mrfs:switch_mode\":\"2\",\"mrfs:switch_value\":\"1\"}"
+          ],
+          "at": [
+            -2,
+            0,
+            -2
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            2,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"1\",\"mffs_owner\":\"\\\"1\\\"\"}"
+          ],
+          "at": [
+            -2,
+            0,
+            2
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:defence_mode\":\"2\",\"mrfs:link\":\"2\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:security_link_card[custom_data={mffs_card:\"link\",mffs_link:\"1\",mffs_rights:\"0\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "command": "give @s minecraft:iron_ingot 2"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.15 minecraft:iron_ingot"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.15 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.16 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.17 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.18 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.19 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.20 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.21 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.23 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.24 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.25 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.26 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.27 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.28 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.29 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.30 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.31 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.32 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.33 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.34 with minecraft:stone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s minecraft:iron_ingot 2"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:iron_ingot\"}},distance=..4]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)Test passed"
+        }
+      ],
+      "area": [
+        7,
+        7
+      ]
+    },
+    {
+      "name": "defence station: GUI changes contraband, action and scan modes only while inactive",
+      "level": 3,
+      "covers": [
+        "the GUI changes contraband type, action mode and scan mode only while inactive"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:defence_station"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:defence_mode\":\"1\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"500000\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:defence_scan\":\"0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "click_at": [
+            156,
+            58
+          ],
+          "size": [
+            256,
+            216
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:defence_mode\\D+2\\b"
+          ]
+        },
+        {
+          "click_at": [
+            100,
+            58
+          ],
+          "size": [
+            256,
+            216
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:defence_scan\\D+1\\b"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:defence_mode\\D+2\\b"
+          ]
+        },
+        {
+          "click_at": [
+            156,
+            58
+          ],
+          "size": [
+            256,
+            216
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:defence_mode\\D+2\\b"
+          ]
+        },
+        {
+          "click_at": [
+            100,
+            58
+          ],
+          "size": [
+            256,
+            216
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:defence_scan\\D+1\\b"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "defence station: GUI shows FE percent or No Link/OOR in red",
+      "level": 3,
+      "covers": [
+        "GUI shows 'FE: <n> %' or 'No Link/OOR' in red"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:defence_station"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "No Link/OOR"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "defence station: settings, contraband list and storage survive reload_chunk",
+      "level": 5,
+      "covers": [
+        "keeps its settings, contraband list and storage through reload_chunk"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:defence_station"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:defence_mode\":\"2\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"500000\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:defence_mode\\D+2\\b"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "defence station: broken by a player drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "command": "scoreboard players set amethyst mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:defence_station"
+          ]
+        },
+        {
+          "command": "give @s mrfs:personal_id_card[custom_data={mffs_card:\"id\",mffs_owner:\"1\",mffs_name:\"Tester\",mffs_rights:\"0\"}] 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mffs_owner\":\"\\\"1\\\"\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:amethyst_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @s ~ ~ ~6"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)teleported"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute store result score emerald mffs_drop run clear @s minecraft:emerald 0"
+        },
+        {
+          "command": "execute store result score amethyst mffs_drop run clear @s minecraft:amethyst_shard 0"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:amethyst_shard\"}}] run scoreboard players add amethyst mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get amethyst mffs_drop"
+          ],
+          "save": {
+            "name": "amethystn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$amethystn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "defence station: blown up by TNT beside it drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "command": "scoreboard players set amethyst mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:defence_station"
+          ]
+        },
+        {
+          "command": "give @s mrfs:personal_id_card[custom_data={mffs_card:\"id\",mffs_owner:\"1\",mffs_name:\"Tester\",mffs_rights:\"0\"}] 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mffs_owner\":\"\\\"1\\\"\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:amethyst_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:tnt ~1.5 ~0.5 ~0.5 {fuse:1}"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute store result score emerald mffs_drop run clear @s minecraft:emerald 0"
+        },
+        {
+          "command": "execute store result score amethyst mffs_drop run clear @s minecraft:amethyst_shard 0"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:amethyst_shard\"}}] run scoreboard players add amethyst mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get amethyst mffs_drop"
+          ],
+          "save": {
+            "name": "amethystn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$amethystn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6329 @@
+{
+  "id": "wand_of_the_apprentice",
+  "sprite": "thaumcraft/resources/ss_core.png#128",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click: a cauldron becomes a crucible and a bookshelf a Thaumonomicon, 25 vis each; a table an arcane worktable holding the wand; a golem its item; it also crafts from a boiling crucible, pours alembics, turns an arcane bore and its base, builds the infernal furnace, crystal core and infusion altar once researched, and takes back the player's warded blocks",
+  "scenarios": [
+    {
+      "name": "wand of the apprentice without vis data fills to 50, and charging stops there (not shown: the tooltip line)",
+      "level": 2,
+      "covers": [
+        "holds up to 50 vis and shows it in its tooltip"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemWandCasting#recharge:61-85, ItemWandCastingApprentice#getMaxVis",
+      "proves": [
+        "stall"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "fresh",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$fresh == 50"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 48"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "full",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$full == 50"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "still",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$still == 50"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$left >= 98"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "wand of the apprentice gains 1 vis every 10 ticks in the hand and in the pack, and none without a node",
+      "level": 4,
+      "covers": [
+        "takes 1 vis every 10 ticks from the closest aura node in any slot"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemWandCasting#recharge:61-85, #a:87-89 (no slot check), ItemWandCastingApprentice#getRechargeInterval, AuraManager#decreaseClosestAura:259-333",
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 5"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "none",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$none == 5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "a0",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": "l0"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "a1",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": "l1"
+        },
+        {
+          "expect_value": "$a1 - $a0 >= 28"
+        },
+        {
+          "expect_value": "$a1 - $a0 <= 34"
+        },
+        {
+          "expect_value": "$l0 - $l1 >= 25"
+        },
+        {
+          "expect_value": "$l0 - $l1 <= 36"
+        },
+        {
+          "command": "thaumrust_3 vis @s 5"
+        },
+        {
+          "command": "item replace entity @s inventory.11 from entity @s weapon.mainhand"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:stick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$b1 - $b0 >= 28"
+        },
+        {
+          "expect_value": "$b1 - $b0 <= 34"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "wand of the apprentice turns an empty or a full cauldron into a crucible for 25 vis",
+      "level": 2,
+      "covers": [
+        "turns a cauldron into a crucible for 25 vis"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemWandCasting#onItemUseFirst:213-215, WandManager#createCrucible:90-101, #spendCharge:25-54 (creative needs the vis but keeps it)",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "left",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$left == 50 - 25"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:water_cauldron[level=3]"
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "zero",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$zero == 0"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "kept",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$kept == 25"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 24"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wand of the apprentice turns a bookshelf into a Thaumonomicon that hangs in the air, for 25 vis",
+      "level": 2,
+      "covers": [
+        "turns a bookshelf into a Thaumonomicon for 25 vis"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemWandCasting#onItemUseFirst:209-211, WandManager#createThaumonomicon:226-240 (gravity 0, no motion)",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 40"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "minecraft:air\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[distance=..0.9,nbt={Item:{id:\"thaumrust_3:thaumonomicon\"}}]"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "expect": "Test passed. Count: 1\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "left",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$left == 15"
+        },
+        {
+          "command": "kill @e[distance=..10,type=!minecraft:player]"
+        }
+      ]
+    },
+    {
+      "name": "wand of the apprentice with 24 vis says so and changes neither cauldron nor bookshelf",
+      "level": 2,
+      "covers": [
+        "says when it has too little vis and does nothing"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "WandManager#spendCharge:39-50, #createCrucible:91, #createThaumonomicon:227",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 24"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The wand does not have enough charge to do that\\."
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron\\b"
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            1,
+            "minecraft:bookshelf\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[distance=..0.9,nbt={Item:{id:\"thaumrust_3:thaumonomicon\"}}]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "left",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$left == 24"
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            1,
+            "minecraft:air\\b"
+          ]
+        },
+        {
+          "command": "kill @e[distance=..10,type=!minecraft:player]"
+        }
+      ]
+    },
+    {
+      "name": "wand of the apprentice crafted from gold nugget, stick and shard starts with 0 vis",
+      "level": 2,
+      "covers": [
+        "starts empty when crafted"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "Config:1582 (made at damage 50), ItemWandCasting#recharge:74-82 (50 - damage)",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "interact": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with thaumrust_3:air_shard"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:stick"
+        },
+        {
+          "command": "item replace entity @s hotbar.2 with minecraft:gold_nugget"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 102
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 104
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 106
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "thaumrust_3:wand_of_the_apprentice",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:wand_of_the_apprentice",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "made",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$made == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "later",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$later >= 8"
+        },
+        {
+          "expect_value": "$later <= 13"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wand of the apprentice used on a table goes into the arcane worktable it becomes, for no vis",
+      "level": 4,
+      "covers": [
+        "becomes part of an arcane worktable on a table"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemWandCasting#onItemUseFirst:137-148 (slot 10, out of the hand)",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 37"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "thaumrust_3:arcane_worktable\\b"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wand_of_the_apprentice",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            1,
+            "thaumrust_3:wand_of_the_apprentice",
+            "==1"
+          ]
+        },
+        {
+          "interact": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_slot": [
+            301,
+            "thaumrust_3:wand_of_the_apprentice",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wand_of_the_apprentice",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "kept",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$kept == 37"
+        }
+      ]
+    },
+    {
+      "name": "wand of the apprentice turns golems into items that give back the same core and accessory",
+      "level": 4,
+      "covers": [
+        "turns a golem back into its item with its core and accessories"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemWandCasting#a:91-130, EntityGolemBase#b:216-236 (GolemType 1 = speed core, Decoration H = Top Hat, +5 health); EntityGolemStraw#aT:51-53 (2 less than EntityGolemBase#aT:360-369: 8, 13 with H)",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "summon": "thaumrust_3:straw_golem",
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,GolemType:1s,Decoration:\"H\"}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+          "save": "hat"
+        },
+        {
+          "expect_value": "$hat == 13"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 20"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "same",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$same == 20"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:straw_golem_worker"
+          ]
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==0"
+          ]
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+          "save": "again"
+        },
+        {
+          "expect_value": "$again == 13"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "GolemType"
+          },
+          "save": "core"
+        },
+        {
+          "expect_value": "$core == 1"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "summon": "thaumrust_3:stone_golem",
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:stone_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "tp": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wand of the apprentice crafts nitor from a boiling crucible for 5 vis, not cold, not with 4, and spills it when sneaking",
+      "level": 4,
+      "covers": [
+        "crafts from a boiling crucible for vis"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemWandCasting#onItemUseFirst:247-264, ThaumcraftCraftingManager#getCrucibleOutputCost:158-188, #performCrucibleCrafting:138-156, Config:1818-1820",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "thaumrust_3 research @s give NITOR"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} power 4"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 4"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} light 6"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 20"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} light"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "cold"
+        },
+        {
+          "expect_value": "$cold == 6"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "v0",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v0 == 20"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "thaumrust_3 vis @s 4"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The wand does not have enough charge to do that\\."
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} light"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "poor"
+        },
+        {
+          "expect_value": "$poor == 6"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "v1",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v1 == 4"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[distance=..7,nbt={Item:{id:\"thaumrust_3:nitor\"}}]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "thaumrust_3 vis @s 20"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[distance=..7,nbt={Item:{id:\"thaumrust_3:nitor\"}}]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test passed. Count: 1\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "v2",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v2 == 15"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} light"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "used"
+        },
+        {
+          "expect_value": "$used == 0"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..12]"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} power 4"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 4"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} light 6"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 20"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} light"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "spilt"
+        },
+        {
+          "expect_value": "$spilt == 0"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "v3",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v3 == 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[distance=..7,nbt={Item:{id:\"thaumrust_3:nitor\"}}]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand of the apprentice pours an alembic into the boiling crucible behind it, and spills it as flux when sneaking",
+      "level": 4,
+      "covers": [
+        "pours an alembic into the crucible behind it, or spills it when sneaking"
+      ],
+      "area": [
+        6,
+        5
+      ],
+      "java": "ItemWandCasting#onItemUseFirst:229-245, WandManager#refillCrucible:278-301, TileAlembic#spillRemnants:144-148, BlockCrucibleItem:73-85",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            2.5,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_alembic",
+          "on": [
+            2,
+            1,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "thaumrust_3:arcane_alembic\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 10"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ],
+          "save": "a0"
+        },
+        {
+          "expect_value": "$a0 == 10"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "c0"
+        },
+        {
+          "expect_value": "$c0 == 0"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ],
+          "save": "a1"
+        },
+        {
+          "expect_value": "$a1 == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "c1"
+        },
+        {
+          "expect_value": "$c1 == 10"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 8"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 60 60"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ],
+          "save": "a2"
+        },
+        {
+          "expect_value": "$a2 == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "c2"
+        },
+        {
+          "expect_value": "$c2 == 10"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ],
+          "save": {
+            "name": "flux",
+            "regex": "fire\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$flux >= 1"
+        },
+        {
+          "expect_value": "$flux <= 8"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 50"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand of the apprentice turns the bore's head east and its base west, for no vis",
+      "level": 4,
+      "covers": [
+        "turns an arcane bore and its base"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "java": "ItemWandCasting#onItemUseFirst:191-207, TileArcaneBore#setOrientation:496-544 (rests 100 ticks), TileArcaneBoreBase (north by default)",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~6 ~0 ~6 minecraft:bedrock"
+          ],
+          "at": [
+            0,
+            9,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            11,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            10,
+            3,
+            "thaumrust_3:arcane_bore_base"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            11,
+            3,
+            "thaumrust_3:arcane_bore"
+          ]
+        },
+        {
+          "tp": [
+            5.2,
+            10,
+            3.5
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 20"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            3,
+            11,
+            3
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            1.2,
+            10,
+            3.5
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            3,
+            10,
+            3
+          ],
+          "keep": true,
+          "face": "west"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "tp": [
+            0.5,
+            10,
+            6.5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with thaumrust_3:wand_of_excavation"
+          ],
+          "at": [
+            3,
+            11,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:diamond_pickaxe"
+          ],
+          "at": [
+            3,
+            11,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            10,
+            3,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            10,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~0 ~2 ~2 minecraft:stone"
+          ],
+          "at": [
+            5,
+            10,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~2 ~0 minecraft:stone"
+          ],
+          "at": [
+            2,
+            10,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 60 60"
+          ],
+          "at": [
+            3,
+            11,
+            3
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "setblock": [
+            3,
+            10,
+            4,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "setblock": [
+            3,
+            10,
+            4,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            5,
+            10,
+            2,
+            5,
+            12,
+            4,
+            "minecraft:stone",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            2,
+            10,
+            0,
+            4,
+            12,
+            0,
+            "minecraft:stone",
+            "==9"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            10,
+            3,
+            "minecraft:cobblestone",
+            "==9"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            10,
+            2,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            11,
+            3
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~6 ~4 ~6 minecraft:air"
+          ],
+          "at": [
+            0,
+            9,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..30]"
+        }
+      ]
+    },
+    {
+      "name": "wand of the apprentice costs 24 with goggles and 23 with the whole robe set, 25 bare",
+      "level": 4,
+      "covers": [
+        "worn vis discounts lower its costs, to half at most"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "WandManager#getTotalVisDiscount:13-23, #spendCharge:25-28 (goggles 5, robe 2, leggings 2, boots 1: 25 x 0.9 rounds to 23). The cap of 50 is out of reach in play: a unit test",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "bare",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "50 - $bare == 25"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "gog",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "50 - $gog == 24"
+        },
+        {
+          "equip": "thaumrust_3:thaumaturges_robe",
+          "slot": "chest"
+        },
+        {
+          "equip": "thaumrust_3:thaumaturges_leggings",
+          "slot": "legs"
+        },
+        {
+          "equip": "thaumrust_3:thaumaturges_boots",
+          "slot": "feet"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 22"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron\\b"
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 23"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "all",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$all == 0"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: a new one is full at 50 vis, and a full one takes nothing from a node [b]",
+      "level": 2,
+      "covers": [
+        "holds up to 50 vis and shows it in its tooltip"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v0",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v0 == 50"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 200 200 normal"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v1",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v1 == 50"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "n1"
+        },
+        {
+          "expect_value": "$n1 == 200"
+        },
+        {
+          "command": "thaumrust_3 vis @s 48"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v2",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v2 == 50"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "n2"
+        },
+        {
+          "expect_value": "$n2 >= 198"
+        },
+        {
+          "expect_value": "$n2 <= 199"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: its tooltip changes with the vis it holds [b]",
+      "level": 2,
+      "covers": [
+        "holds up to 50 vis and shows it in its tooltip"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 12
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "vis_none"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 12
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "vis_full",
+            "diff_from": "vis_none",
+            "region": [
+              0.34,
+              0.6,
+              0.7,
+              0.96
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: in the main inventory and in the hand it gains 1 vis every 10 ticks, from the nearest node [b]",
+      "level": 4,
+      "covers": [
+        "takes 1 vis every 10 ticks from the closest aura node in any slot"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            0,
+            1,
+            20
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 150 150 normal"
+          ],
+          "at": [
+            0,
+            1,
+            4
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "item replace entity @s inventory.13 from entity @s weapon.mainhand"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:stick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "save": "a0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            20
+          ],
+          "save": "f0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "save": "a1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            20
+          ],
+          "save": "f1"
+        },
+        {
+          "expect_value": "abs(($c1 - $c0) - ($t1 - $t0) / 10) <= 3"
+        },
+        {
+          "expect_value": "abs(($a0 - $a1) - ($c1 - $c0)) <= 3"
+        },
+        {
+          "expect_value": "$f0 - $f1 <= 0"
+        },
+        {
+          "expect_value": "$a0 - $a1 > $f0 - $f1"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand from entity @s inventory.13"
+        },
+        {
+          "command": "item replace entity @s inventory.13 with minecraft:air"
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "c2",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "save": "a2"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t3",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "c3",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "save": "a3"
+        },
+        {
+          "expect_value": "abs(($c3 - $c2) - ($t3 - $t2) / 10) <= 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            20
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: without a node in reach it gains nothing [b]",
+      "level": 4,
+      "covers": [
+        "takes 1 vis every 10 ticks from the closest aura node in any slot"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 3"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 3"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: a cauldron becomes a crucible and exactly 25 vis are gone [b]",
+      "level": 2,
+      "covers": [
+        "turns a cauldron into a crucible for 25 vis"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:cauldron",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 25"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v2",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v2 == 0"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: a bookshelf becomes a Thaumonomicon that floats where it stood, for 25 vis [b]",
+      "level": 2,
+      "covers": [
+        "turns a bookshelf into a Thaumonomicon for 25 vis"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 30"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            2,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            2,
+            0,
+            2,
+            2,
+            "minecraft:bookshelf",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 5"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumonomicon",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumonomicon",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:book",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: 24 vis do not pay for a cauldron: it says so and nothing changes [b]",
+      "level": 2,
+      "covers": [
+        "says when it has too little vis and does nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 24"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The wand does not have enough charge to do that\\."
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:cauldron",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 24"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: 24 vis do not pay for a bookshelf: it says so and nothing changes [b]",
+      "level": 2,
+      "covers": [
+        "says when it has too little vis and does nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 24"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            2,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The wand does not have enough charge to do that\\."
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            2,
+            0,
+            2,
+            2,
+            "minecraft:bookshelf",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 24"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: a cauldron with water in it turns too [b]",
+      "level": 2,
+      "covers": [
+        "turns a cauldron into a crucible for 25 vis"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:water_cauldron[level=3]"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 0"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: a creative player needs the 25 vis but keeps them [b]",
+      "level": 2,
+      "covers": [
+        "turns a cauldron into a crucible for 25 vis",
+        "says when it has too little vis and does nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 24"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The wand does not have enough charge to do that\\."
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:cauldron",
+            "==1"
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 25"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: made in a crafting table from a shard, a stick and a gold nugget it holds 0 vis [b]",
+      "level": 2,
+      "covers": [
+        "starts empty when crafted"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "thaumrust_3:fire_shard"
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "give": "minecraft:gold_nugget"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 102
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 104
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 106
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 4
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wand_of_the_apprentice",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:wand_of_the_apprentice"
+          ]
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The wand does not have enough charge to do that\\."
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:cauldron",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: used on a table it leaves the survival hand and lies in the worktable with its vis [b]",
+      "level": 4,
+      "covers": [
+        "becomes part of an arcane worktable on a table"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 37"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_worktable",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wand_of_the_apprentice",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.1 thaumrust_3:wand_of_the_apprentice"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand from block {x} {y} {z} container.1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 37"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: used on a table it leaves the creative hand and lies in the worktable with its vis [b]",
+      "level": 4,
+      "covers": [
+        "becomes part of an arcane worktable on a table"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 37"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_worktable",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wand_of_the_apprentice",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.1 thaumrust_3:wand_of_the_apprentice"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand from block {x} {y} {z} container.1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 37"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: a straw_golem with core 1 and a top hat becomes its item, and put down again it still has both [b]",
+      "level": 4,
+      "covers": [
+        "turns a golem back into its item with its core and accessories"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:straw_golem_worker"
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "keep": true,
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==0"
+          ]
+        },
+        {
+          "command": "data merge entity @e[type=thaumrust_3:straw_golem,limit=1,sort=nearest] {NoAI:1b,GolemType:1}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "GolemType"
+          },
+          "save": "k0"
+        },
+        {
+          "expect_value": "$k0 == 1"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+          "save": "h0"
+        },
+        {
+          "expect_value": "$h0 == 8"
+        },
+        {
+          "hold": "thaumrust_3:golem_top_hat"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_top_hat",
+            "==0"
+          ]
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 == 13"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==0"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:straw_golem_worker"
+          ]
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==0"
+          ]
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+          "save": "h2"
+        },
+        {
+          "expect_value": "$h2 == 13"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "GolemType"
+          },
+          "save": "k1"
+        },
+        {
+          "expect_value": "$k1 == 1"
+        }
+      ],
+      "java": "EntityGolemStraw#aT:51-53, EntityGolemBase#aT:360-369 (8, 13 with H)"
+    },
+    {
+      "name": "wand_of_the_apprentice B: a iron_golem_guardian with core 4 and a top hat becomes its item, and put down again it still has both [b]",
+      "level": 4,
+      "covers": [
+        "turns a golem back into its item with its core and accessories"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "use": "thaumrust_3:iron_golem_guardian",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "keep": true,
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:iron_golem_guardian",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_golem_guardian",
+            "==0"
+          ]
+        },
+        {
+          "command": "data merge entity @e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest] {NoAI:1b,GolemType:4}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "GolemType"
+          },
+          "save": "k0"
+        },
+        {
+          "expect_value": "$k0 == 4"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+          "save": "h0"
+        },
+        {
+          "expect_value": "$h0 == 40"
+        },
+        {
+          "hold": "thaumrust_3:golem_top_hat"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_top_hat",
+            "==0"
+          ]
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 == 50"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:iron_golem_guardian",
+            "==0"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_golem_guardian",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:iron_golem_guardian"
+          ]
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:iron_golem_guardian",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_golem_guardian",
+            "==0"
+          ]
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+          "save": "h2"
+        },
+        {
+          "expect_value": "$h2 == 50"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "GolemType"
+          },
+          "save": "k1"
+        },
+        {
+          "expect_value": "$k1 == 4"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: 8 Metal in a boiling crucible are 4 rounds of 2 iron nuggets for 20 vis, and 19 vis do not pay [b]",
+      "level": 4,
+      "covers": [
+        "crafts from a boiling crucible for vis"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give all"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 8"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 19"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The wand does not have enough charge to do that\\."
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "m0"
+        },
+        {
+          "expect_value": "$m0 == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v0",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v0 == 19"
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_nugget",
+            "==8"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v1",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v1 == 30"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "m1"
+        },
+        {
+          "expect_value": "$m1 == 0"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: a cold crucible gives nothing and costs nothing [b]",
+      "level": 4,
+      "covers": [
+        "crafts from a boiling crucible for vis"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give all"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 8"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_nugget",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 50"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "m"
+        },
+        {
+          "expect_value": "$m == 8"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: sneaking spills a boiling crucible as flux instead of crafting, for no vis [b]",
+      "level": 4,
+      "covers": [
+        "crafts from a boiling crucible for vis"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give all"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 8"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            0,
+            2,
+            3
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "m"
+        },
+        {
+          "expect_value": "$m == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            2,
+            3
+          ],
+          "expect": "(?i)metal\\D+8\\b"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_nugget",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 50"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: the alembic's 9 Fire all go into the boiling crucible behind it, for no vis [b]",
+      "level": 4,
+      "covers": [
+        "pours an alembic into the crucible behind it, or spills it when sneaking"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "hold": "thaumrust_3:arcane_alembic"
+        },
+        {
+          "use": "thaumrust_3:arcane_alembic",
+          "on": [
+            0,
+            2,
+            2
+          ],
+          "keep": true,
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            1,
+            0,
+            2,
+            1,
+            "thaumrust_3:arcane_alembic",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 9"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            2,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "al"
+        },
+        {
+          "expect_value": "$al == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            2,
+            2
+          ],
+          "save": "cr"
+        },
+        {
+          "expect_value": "$cr == 9"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 0"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: a crucible that does not boil takes nothing from its alembic [b]",
+      "level": 4,
+      "covers": [
+        "pours an alembic into the crucible behind it, or spills it when sneaking"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "hold": "thaumrust_3:arcane_alembic"
+        },
+        {
+          "use": "thaumrust_3:arcane_alembic",
+          "on": [
+            0,
+            2,
+            2
+          ],
+          "keep": true,
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            1,
+            0,
+            2,
+            1,
+            "thaumrust_3:arcane_alembic",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 9"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            2,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "al"
+        },
+        {
+          "expect_value": "$al == 9"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            2,
+            2
+          ],
+          "save": "cr"
+        },
+        {
+          "expect_value": "$cr == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 50"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: sneaking spills the alembic as flux and leaves the crucible as it was [b]",
+      "level": 4,
+      "covers": [
+        "pours an alembic into the crucible behind it, or spills it when sneaking"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "hold": "thaumrust_3:arcane_alembic"
+        },
+        {
+          "use": "thaumrust_3:arcane_alembic",
+          "on": [
+            0,
+            2,
+            2
+          ],
+          "keep": true,
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            1,
+            0,
+            2,
+            1,
+            "thaumrust_3:arcane_alembic",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 9"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            0,
+            2,
+            4
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            2,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "al"
+        },
+        {
+          "expect_value": "$al == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            2,
+            2
+          ],
+          "save": "cr"
+        },
+        {
+          "expect_value": "$cr == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            2,
+            4
+          ],
+          "expect": "(?i)fire\\D+9\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 50"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: with 0 vis it turns a bore north, east and up, and its base north and east [b]",
+      "level": 4,
+      "covers": [
+        "turns an arcane bore and its base"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "thaumrust_3:arcane_bore_base[facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "thaumrust_3:arcane_bore[facing=south]"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            1,
+            2
+          ],
+          "keep": true,
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            2,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "facing[^a-z]+south"
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            0,
+            2
+          ],
+          "keep": true,
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "tp": [
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            1,
+            2
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            2,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            0,
+            2
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            1,
+            2
+          ],
+          "keep": true,
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            2,
+            "facing[^a-z]+up"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 0"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_apprentice B: 25 vis cost 24 in goggles, 23 in goggles and all three robes, and 24 do not pay with nothing worn [b]",
+      "level": 4,
+      "covers": [
+        "worn vis discounts lower its costs, to half at most"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 24"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 24"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 24"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 23"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 23"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 24"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 0"
+        },
+        {
+          "equip": "thaumrust_3:thaumaturges_robe",
+          "slot": "chest"
+        },
+        {
+          "equip": "thaumrust_3:thaumaturges_leggings",
+          "slot": "legs"
+        },
+        {
+          "equip": "thaumrust_3:thaumaturges_boots",
+          "slot": "feet"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 22"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 22"
+        },
+        {
+          "expect_message": "The wand does not have enough charge to do that\\."
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 23"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 0"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "right-click a cauldron (crucible) or a bookshelf (Thaumonomicon) for 25 vis, a table for the arcane worktable, and the other casting wand actions; holds 50 vis, uncommon"
+    }
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "type": "block",
+  "id": "roots",
+  "facing": "none",
+  "gui": null,
+  "shape": "full",
+  "java": "BlockTFRoots meta 0",
+  "faces": {
+    "side": "twilightforest/terrain.png#13"
+  },
+  "scenarios": [
+    {
+      "name": "roots places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:roots"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:roots\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "roots drops 3 or 4 sticks (vanilla item chosen, outline name open)",
+      "level": 2,
+      "covers": [
+        "drops 3 or 4 vanilla item (name open)"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3.1 (roots, meta 0): drops 3 or 4 of a vanilla item; the item is open, sticks chosen (planning/classic-bug-policy.md).",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "twilight_forust:roots"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..4]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "roots: hardness 2.0, timed dig stands at 36 ticks, gone at 88",
+      "level": 2,
+      "covers": [
+        "hardness 2.0"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:roots"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 36
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:roots\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 88
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    }
+  ]
+}

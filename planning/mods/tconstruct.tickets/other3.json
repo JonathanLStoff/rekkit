@@ -1,0 +1,161 @@
+{
+ "tickets": [
+  {
+   "key": "other3-tool-kinds",
+   "title": "Tool kinds: parts, base damage, station, special actions",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "tool_build"
+   ],
+   "files": [
+    "mods/tconstruct/src/tools/mod.rs",
+    "mods/tconstruct/src/tools/build.rs"
+   ],
+   "spec": [
+    "1. Tools"
+   ],
+   "java": [
+    "TinkerTools#preInit",
+    "Pickaxe#ctor",
+    "Hammer#ctor",
+    "Battleaxe#ctor"
+   ],
+   "after": [
+    "coverage-fill-a-32",
+    "coverage-fill-b-32"
+   ],
+   "description": "Add one ToolKind per tool with the parts order and base damage from table 1 of the part spec. Read the speed and durability multipliers of each kind from the tool base class before filling numbers. Done: build of each kind from its parts succeeds, and a wrong part set is refused."
+  },
+  {
+   "key": "other3-tool-modifiers",
+   "title": "Tool modifiers: table, slots, limits, formulas",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 180,
+   "covers": [
+    "modifier_durability",
+    "modifier_attack",
+    "modifier_knockback",
+    "modifier_fiery",
+    "modifier_smite",
+    "modifier_anti_spider"
+   ],
+   "files": [
+    "mods/tconstruct/src/modifiers/tools.rs"
+   ],
+   "spec": [
+    "2. Tool modifiers"
+   ],
+   "java": [
+    "ModDurability#modify",
+    "ModAttack#modify",
+    "ModInteger#modify",
+    "ModBlaze#modify",
+    "ModSmite#modify",
+    "ModAntiSpider#modify"
+   ],
+   "after": [
+    "other3-tool-kinds",
+    "items-build-modifiers",
+    "coverage-fill-a-20",
+    "coverage-fill-b-20",
+    "coverage-fill-a-21",
+    "coverage-fill-b-21",
+    "coverage-fill-a-22",
+    "coverage-fill-b-22"
+   ],
+   "description": "Read each modifier body once and fill the per-level limit and formula the table leaves as not read. Keep the table's slot cost and conflicts. Done: each modifier adds its items' effect; limits enforced; free modifiers take no slot."
+  },
+  {
+   "key": "other3-armour-modifiers",
+   "title": "Armour modifiers: boots, gloves, helmet",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "armor_core",
+    "glove_speed",
+    "glove_climb"
+   ],
+   "files": [
+    "mods/tconstruct/src/modifiers/armour.rs"
+   ],
+   "spec": [
+    "3. Armour modifiers"
+   ],
+   "java": [
+    "AModBoolean#modify",
+    "AModInteger#modify",
+    "AModLeadBoots#modify",
+    "AModThaumicVision#modify",
+    "TravelModDoubleJump#modify",
+    "GloveSpeed#modify",
+    "GloveClimb#modify"
+   ],
+   "after": [
+    "other3-tool-modifiers",
+    "coverage-fill-a-02",
+    "coverage-fill-b-02",
+    "coverage-fill-a-16",
+    "coverage-fill-b-16",
+    "coverage-fill-a-15",
+    "coverage-fill-b-15"
+   ],
+   "description": "Read the bodies of each armour modifier and fill its effect, slot part and item list. Done: each armour modifier changes the worn player's stats as its body does."
+  },
+  {
+   "key": "other3-landmine",
+   "title": "Landmine: trigger, explosion, firework and primed explosive",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 160,
+   "covers": [
+    "landmine_explosion",
+    "landmine"
+   ],
+   "files": [
+    "mods/tconstruct/src/mechworks/landmine.rs",
+    "planning/mods/tconstruct.contract/landmine.json"
+   ],
+   "spec": [
+    "4. Mechworks"
+   ],
+   "java": [
+    "BlockLandmine#checkExplosion",
+    "BlockLandmine#getMineState",
+    "BlockLandmine#getMineTriggerer",
+    "EntityLandmineFirework#onUpdate"
+   ],
+   "after": [
+    "blocks-contract-a-4",
+    "coverage-fill-a-18",
+    "coverage-fill-b-18",
+    "blocks-contract-b-4"
+   ],
+   "description": "Read the trigger and explosion members once. Four material variants with their recipes. Drawbridge and igniter are not in this version's files: do not build them. Done: stepping on the landmine detonates it with the firework and primed explosive."
+  },
+  {
+   "key": "other3-smeltery-plugins-rest",
+   "title": "Confirm the rest list and plugin names",
+   "role": "scribe",
+   "step": 1,
+   "effort_k": 40,
+   "covers": [
+    "tool_station",
+    "tool_forge"
+   ],
+   "files": [
+    "planning/mods/tconstruct.parts/other3.md"
+   ],
+   "spec": [
+    "5. Plugins of other mods (names only, not ported)",
+    "6. The rest, a line each"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Check the rest list against the block and item parts written by others, and remove any entry another part owns. Done: no plugin is ported; every line points to its owning part."
+  }
+ ]
+}

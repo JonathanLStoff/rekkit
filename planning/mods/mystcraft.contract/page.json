@@ -1,0 +1,77 @@
+{
+  "id": "page",
+  "name": "Page",
+  "java": "ItemPage",
+  "version": "0.10.1.00",
+  "sprite": "myst/items.png#4",
+  "max_stack": 16,
+  "durability": null,
+  "use": "holds one symbol; several symbols on one page combine into a notebook",
+  "tooltip": "the symbol's name (Page.getTooltip); a blank page shows no symbol line",
+  "picture": "parchment region of the book UI (x156 y0 30x40) with the symbol drawn over it from myst/symbolcomponents.png (8 columns of 64 px cells, cell = x + y*8); the symbol's four words are the cell lists in target/fleet/scratch/mystcraft_words_2.txt",
+  "custom_data": {
+    "mystcraft_symbol": "symbol id; \"\" or no key is a blank page (a page in a player's inventory gets \"\" on its first inventory update)",
+    "mystcraft_symbols": "list of symbol ids on a stack of pages; the stack becomes one notebook in the same slot, its mystcraft_pages holding one entry per symbol for each page"
+  },
+  "scenarios": [
+    {
+      "name": "page: a blank page gets a default symbol on its first update",
+      "level": 2,
+      "for": [
+        "page"
+      ],
+      "covers": [
+        "a blank page gets a default symbol on its first update"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:page"
+        },
+        {
+          "hold": "mystcraft:page"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mystcraft:page[minecraft:custom_data~{mystcraft_symbol:\"\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "page: a stack of pages with several symbols becomes a notebook",
+      "level": 2,
+      "for": [
+        "page"
+      ],
+      "covers": [
+        "a page with several symbols becomes a notebook holding one page per symbol"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with mystcraft:page[minecraft:custom_data={mystcraft_symbols:[\"nature\",\"water\"]}] 1"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mystcraft:notebook"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

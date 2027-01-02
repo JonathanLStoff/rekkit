@@ -1,0 +1,130 @@
+{
+  "id": "bronze_boots",
+  "name": "Bronze Boots",
+  "java": "Equipment Bronze (armor.boots)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/armor/bronze/BronzeBoots.png",
+  "durability": 234,
+  "scenarios": [
+    {
+      "for": [
+        "bronze_boots"
+      ],
+      "name": "bronze_boots has 234 durability and 2 armour when worn (2)",
+      "level": 2,
+      "covers": [
+        "durability multiplier 18; damage reduction 2"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:bronze_boots",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 234\\b"
+        },
+        {
+          "equip": "thermal_expansion:bronze_boots",
+          "slot": "feet"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 2"
+        }
+      ]
+    },
+    {
+      "for": [
+        "bronze_boots"
+      ],
+      "name": "hand craft: bronze_boots, crafted from 4 bronze ingots (2)",
+      "level": 2,
+      "covers": [
+        "crafted from 4 bronze ingots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_expansion:bronze_ingot\",count:1},{Slot:2b,id:\"thermal_expansion:bronze_ingot\",count:1},{Slot:3b,id:\"thermal_expansion:bronze_ingot\",count:1},{Slot:5b,id:\"thermal_expansion:bronze_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:bronze_boots",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "bronze_boots"
+      ],
+      "name": "bronze_boots has enchantability 15 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 15"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:bronze_boots",
+          "count": 1
+        },
+        {
+          "equip": "thermal_expansion:bronze_boots",
+          "slot": "feet"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.feet thermal_expansion:bronze_boots[minecraft:enchantable={value:15}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

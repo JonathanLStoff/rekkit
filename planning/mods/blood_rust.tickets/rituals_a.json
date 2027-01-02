@@ -1,0 +1,384 @@
+{
+ "tickets": [
+  {
+   "key": "rituals_a-world-fluids",
+   "title": "AW001 and AW002: Water and Lava",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "ritual_water",
+    "ritual_lava"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/world.rs"
+   ],
+   "spec": [
+    "Framework",
+    "AW001 Ritual of the Full Spring (Water), tier 1",
+    "AW002 Serenade of the Nether (Lava), tier 1"
+   ],
+   "java": [
+    "RitualEffectWater#performEffect",
+    "RitualEffectLava#performEffect"
+   ],
+   "after": [
+    "ritual_core-framework",
+    "core-world",
+    "core-acts",
+    "core-network",
+    "contracts-rituals-a",
+    "contracts-rituals-b",
+    "contracts-ritual_fx_one-a",
+    "contracts-ritual_fx_one-b"
+   ],
+   "description": "Hydrates soil, drowns non-player entities in range (offensa spares players), fills; Lava sets Fire Fuse on the range and costs LP per hit. Build the Ritual impl(s) in the file named by the ticket (its module exists from scaffold with a register fn; the framework registry calls it). AW001 Ritual of the Full Spring: activation 500 LP, refresh 25 LP, crystal 1, period every tick. AW002 Serenade of the Nether: activation 10000 LP, refresh 500 LP, crystal 1, period every tick.  Acts only: return Act values (core-acts carries them out); no engine call. Area scans are budgeted per tick and resume next tick; may_change(owner, pos) before any block changes; LP through the network, never EU; the original quirks stay and are named in the contract. Done: make contract-check clean for AW001, AW002; their scenarios pass at their levels."
+  },
+  {
+   "key": "rituals_a-world-groves",
+   "title": "AW003 and AW005: Green Grove and Containment",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "ritual_green_grove",
+    "ritual_containment"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/world.rs"
+   ],
+   "spec": [
+    "Framework",
+    "AW003 Ritual of the Green Grove (growth), tier 1",
+    "AW005 Ritual of Containment (earth), tier 1"
+   ],
+   "java": [
+    "RitualEffectGrowth#performEffect",
+    "RitualEffectContainment#performEffect"
+   ],
+   "after": [
+    "ritual_core-framework",
+    "core-world",
+    "core-acts",
+    "core-network",
+    "contracts-rituals-a",
+    "contracts-rituals-b",
+    "rituals_a-world-fluids",
+    "contracts-ritual_fx_one-a",
+    "contracts-ritual_fx_one-b"
+   ],
+   "description": "Green Grove ticks plants at y+2 and hydrates y+1, gated by world time % speed; Containment pulls non-player mobs to the stone (factor -0.05, 10 range with terrae). Build the Ritual impl(s) in the file named by the ticket (its module exists from scaffold with a register fn; the framework registry calls it). AW003 Ritual of the Green Grove: activation 1000 LP, refresh 20 LP, crystal 1, period every tick, gated by world time % speed (speed from terrae/orbis terra. AW005 Ritual of Containment: activation 2000 LP, refresh 1 LP, crystal 1, period every tick; refresh syphoned on even ticks.  Acts only: return Act values (core-acts carries them out); no engine call. Area scans are budgeted per tick and resume next tick; may_change(owner, pos) before any block changes; LP through the network, never EU; the original quirks stay and are named in the contract. Done: make contract-check clean for AW003, AW005; their scenarios pass at their levels."
+  },
+  {
+   "key": "rituals_a-world-crush-knife",
+   "title": "AW010 and AW015: Crusher and Feathered Knife",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 180,
+   "covers": [
+    "ritual_crusher",
+    "ritual_feathered_knife"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/world.rs"
+   ],
+   "spec": [
+    "Framework",
+    "AW010 Ritual of the Crusher (crushing), tier 1",
+    "AW015 Ritual of the Feathered Knife (feathered knife), tier 1"
+   ],
+   "java": [
+    "RitualEffectCrushing#performEffect",
+    "RitualEffectFeatheredKnife#performEffect"
+   ],
+   "after": [
+    "ritual_core-framework",
+    "core-world",
+    "core-acts",
+    "core-network",
+    "contracts-rituals-a",
+    "contracts-rituals-b",
+    "rituals_a-world-groves",
+    "altar-sacrifice",
+    "contracts-ritual_fx_one-a",
+    "contracts-ritual_fx_one-b"
+   ],
+   "description": "Crusher mines one block per cycle (world time % 10 == 5) from the 3x3 column y-3..y-1 into the inventory on y+1. Feathered Knife needs a blood altar within x,z 5 and y 10 (altar lane ticket, open): the altar read is an area scan, budgeted. Build the Ritual impl(s) in the file named by the ticket (its module exists from scaffold with a register fn; the framework registry calls it). AW010 Ritual of the Crusher: activation 2500 LP, refresh 7 LP, crystal 1, period every 10 ticks, on world time % 10 == 5. AW015 Ritual of the Feathered Knife: activation 50000 LP, refresh 20 LP, crystal 1, period every 20 ticks (10 with potentia).  Acts only: return Act values (core-acts carries them out); no engine call. Area scans are budgeted per tick and resume next tick; may_change(owner, pos) before any block changes; LP through the network, never EU; the original quirks stay and are named in the contract. Done: make contract-check clean for AW010, AW015; their scenarios pass at their levels."
+  },
+  {
+   "key": "rituals_a-world-feathered-earth",
+   "title": "AW016: Feathered Earth",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 130,
+   "covers": [
+    "ritual_feathered_earth"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/world.rs"
+   ],
+   "spec": [
+    "Framework",
+    "AW016 Ritual of the Feathered Earth (feathered earth), tier 2"
+   ],
+   "java": [
+    "RitualEffectFeatheredEarth#performEffect",
+    "RitualEffectFeatheredEarth#getRitualComponentList"
+   ],
+   "after": [
+    "ritual_core-framework",
+    "core-world",
+    "core-acts",
+    "core-network",
+    "contracts-rituals-a",
+    "contracts-rituals-b",
+    "rituals_a-world-crush-knife",
+    "contracts-ritual_fx_one-a",
+    "contracts-ritual_fx_one-b"
+   ],
+   "description": "Lightning on the four corners when the cooldown is set; clears fall distance for living entities in range; reagent drain every 10 ticks. Build the Ritual impl(s) in the file named by the ticket (its module exists from scaffold with a register fn; the framework registry calls it). AW016 Ritual of the Feathered Earth: activation 100000 LP, refresh 0 LP, crystal 2, period every tick; reagent drain every 10 ticks.  Acts only: return Act values (core-acts carries them out); no engine call. Area scans are budgeted per tick and resume next tick; may_change(owner, pos) before any block changes; LP through the network, never EU; the original quirks stay and are named in the contract. Done: make contract-check clean for AW016; their scenarios pass at their levels."
+  },
+  {
+   "key": "rituals_a-world-gaia",
+   "title": "AW017: Gaia's Transformation",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 200,
+   "covers": [
+    "ritual_gaia"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/world.rs"
+   ],
+   "spec": [
+    "Framework",
+    "AW017 Ritual of Gaia's Transformation (Gaia, `RitualEffectBiomeChanger`), tier 2",
+    "Gaia cooldown (AW017, rituals_a) and the ritual diviner"
+   ],
+   "java": [
+    "RitualEffectBiomeChanger#performEffect",
+    "RitualEffectBiomeChanger#getInitialCooldown",
+    "RitualEffectBiomeChanger#getCostPerRefresh",
+    "RitualEffectBiomeChanger#getRitualComponentList"
+   ],
+   "after": [
+    "ritual_core-framework",
+    "core-world",
+    "core-acts",
+    "core-network",
+    "contracts-rituals-a",
+    "contracts-rituals-b",
+    "rituals_a-world-feathered-earth",
+    "contracts-ritual_fx_one-a",
+    "contracts-ritual_fx_one-b"
+   ],
+   "description": "One shot. Initial cooldown 200 ticks (getInitialCooldown override); the cooldown counts down with lightning on 1 tick in 15 above the stone, then the biome floods. Refresh cost is ritualCostGaia[1] (config default 0), activation ritualCostGaia[0] (1000000). Biome changes are an area scan: budget per tick and resume. Build the Ritual impl(s) in the file named by the ticket (its module exists from scaffold with a register fn; the framework registry calls it). AW017 Ritual of Gaia's Transformation: activation 1000000 LP, refresh 0 LP, crystal 2, period one shot: runs when the cooldown is 0, then the stone is set inactive..  Acts only: return Act values (core-acts carries them out); no engine call. Area scans are budgeted per tick and resume next tick; may_change(owner, pos) before any block changes; LP through the network, never EU; the original quirks stay and are named in the contract. Done: make contract-check clean for AW017; their scenarios pass at their levels."
+  },
+  {
+   "key": "rituals_a-mobs-interdiction-suffering",
+   "title": "AW004 and AW013: Interdiction and Well of Suffering",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 160,
+   "covers": [
+    "ritual_interdiction",
+    "ritual_suffering"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/mobs.rs"
+   ],
+   "spec": [
+    "Framework",
+    "AW004 Interdiction Ritual (air), tier 1",
+    "AW013 Well of Suffering (suffering), tier 1"
+   ],
+   "java": [
+    "RitualEffectInterdiction#performEffect",
+    "RitualEffectWellOfSuffering#performEffect"
+   ],
+   "after": [
+    "ritual_core-framework",
+    "core-world",
+    "core-acts",
+    "core-network",
+    "contracts-rituals-a",
+    "contracts-rituals-b",
+    "altar-sacrifice",
+    "contracts-ritual_fx_one-a",
+    "contracts-ritual_fx_one-b"
+   ],
+   "description": "Interdiction pushes living entities in range 5 away from the stone (velocity 0.1 x offset, fall distance cleared); refresh syphoned on even ticks. Well of Suffering needs a blood altar within x,z 5 and y 10 (altar lane, open) and hurts non-player living entities every 25 ticks. Build the Ritual impl(s) in the file named by the ticket (its module exists from scaffold with a register fn; the framework registry calls it). AW004 Interdiction Ritual: activation 1000 LP, refresh 1 LP, crystal 1, period every tick; refresh syphoned on even ticks. AW013 Well of Suffering: activation 50000 LP, refresh 2 LP, crystal 1, period every 25 ticks, on world time % 25 == 0.  Acts only: return Act values (core-acts carries them out); no engine call. Area scans are budgeted per tick and resume next tick; may_change(owner, pos) before any block changes; LP through the network, never EU; the original quirks stay and are named in the contract. Done: make contract-check clean for AW004, AW013; their scenarios pass at their levels."
+  },
+  {
+   "key": "rituals_a-mobs-shepherd",
+   "title": "AW012: Ritual of the Shepherd",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "ritual_animal_growth"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/mobs.rs"
+   ],
+   "spec": [
+    "Framework",
+    "AW012 Ritual of the Shepherd (animal growth), tier 1"
+   ],
+   "java": [
+    "RitualEffectAnimalGrowth#performEffect",
+    "RitualEffectAnimalGrowth#getRitualComponentList"
+   ],
+   "after": [
+    "ritual_core-framework",
+    "core-world",
+    "core-acts",
+    "core-network",
+    "contracts-rituals-a",
+    "contracts-rituals-b",
+    "rituals_a-mobs-interdiction-suffering",
+    "contracts-ritual_fx_one-a",
+    "contracts-ritual_fx_one-b"
+   ],
+   "description": "Grows the box x..x+1, y+1..y+3, z..z+1 every 20 ticks: babies get the age setter (name not confirmed in the outline; check the Java). Build the Ritual impl(s) in the file named by the ticket (its module exists from scaffold with a register fn; the framework registry calls it). AW012 Ritual of the Shepherd: activation 10000 LP, refresh 2 LP, crystal 1, period every 20 ticks, on world time % 20 == 0.  Acts only: return Act values (core-acts carries them out); no engine call. Area scans are budgeted per tick and resume next tick; may_change(owner, pos) before any block changes; LP through the network, never EU; the original quirks stay and are named in the contract. Done: make contract-check clean for AW012; their scenarios pass at their levels."
+  },
+  {
+   "key": "rituals_a-player-binding",
+   "title": "AW006 and AW007: Binding and Unbinding",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 180,
+   "covers": [
+    "ritual_binding",
+    "ritual_unbinding"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/player.rs"
+   ],
+   "spec": [
+    "Framework",
+    "AW006 Ritual of Binding (binding), tier 1: performEffect and layout read, rest not read",
+    "AW007 Ritual of Unbinding (unbinding), tier 1"
+   ],
+   "java": [
+    "RitualEffectBinding#performEffect",
+    "RitualEffectUnbinding#performEffect"
+   ],
+   "after": [
+    "ritual_core-framework",
+    "core-world",
+    "core-acts",
+    "core-network",
+    "contracts-rituals-a",
+    "contracts-rituals-b",
+    "armour-bound",
+    "contracts-ritual_fx_one-a",
+    "contracts-ritual_fx_one-b"
+   ],
+   "description": "Binding accepts one item on y+1 that BindingRegistry takes, counts a cooldown, then binds. Unbinding takes an item on y+1 and unowns IBindable items; bound armour pieces need the armour lane (open). Build the Ritual impl(s) in the file named by the ticket (its module exists from scaffold with a register fn; the framework registry calls it). AW006 Ritual of Binding: activation 5000 LP, refresh 0 LP, crystal 1, period every tick. AW007 Ritual of Unbinding: activation 30000 LP, refresh 0 LP, crystal 1, period every tick; refresh syphoned on a drop.  Acts only: return Act values (core-acts carries them out); no engine call. Area scans are budgeted per tick and resume next tick; may_change(owner, pos) before any block changes; LP through the network, never EU; the original quirks stay and are named in the contract. Done: make contract-check clean for AW006, AW007; their scenarios pass at their levels."
+  },
+  {
+   "key": "rituals_a-player-jump-speed",
+   "title": "AW008 and AW011: High Jump and Speed",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 140,
+   "covers": [
+    "ritual_high_jump",
+    "ritual_speed"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/player.rs"
+   ],
+   "spec": [
+    "Framework",
+    "AW008 Ritual of the High Jump (jumping), tier 1",
+    "AW011 Ritual of Speed (leap, `RitualEffectLeap`), tier 1"
+   ],
+   "java": [
+    "RitualEffectJumping#performEffect",
+    "RitualEffectLeap#performEffect"
+   ],
+   "after": [
+    "ritual_core-framework",
+    "core-world",
+    "core-acts",
+    "core-network",
+    "contracts-rituals-a",
+    "contracts-rituals-b",
+    "rituals_a-player-binding",
+    "contracts-ritual_fx_one-a",
+    "contracts-ritual_fx_one-b"
+   ],
+   "description": "High Jump lifts entities in the small box above the centre (motionY 1.5, 3.0 with aether at 10 per entity). Speed lifts entities within 2 blocks (vertical 1.2, or 0.6 with terrae). Build the Ritual impl(s) in the file named by the ticket (its module exists from scaffold with a register fn; the framework registry calls it). AW008 Ritual of the High Jump: activation 1000 LP, refresh 5 LP, crystal 1, period every tick. AW011 Ritual of Speed: activation 1000 LP, refresh 5 LP, crystal 1, period per master stone refresh; the interval is not in performEffect (not re.  Acts only: return Act values (core-acts carries them out); no engine call. Area scans are budgeted per tick and resume next tick; may_change(owner, pos) before any block changes; LP through the network, never EU; the original quirks stay and are named in the contract. Done: make contract-check clean for AW008, AW011; their scenarios pass at their levels."
+  },
+  {
+   "key": "rituals_a-player-magnet-regen",
+   "title": "AW009 and AW014: Magnetism and Regeneration",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 180,
+   "covers": [
+    "ritual_magnetism",
+    "ritual_regen"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/player.rs"
+   ],
+   "spec": [
+    "Framework",
+    "AW009 Ritual of Magnetism (magnetism), tier 1",
+    "AW014 Ritual of Regeneration (regen), tier 1"
+   ],
+   "java": [
+    "RitualEffectMagnetic#performEffect",
+    "RitualEffectHealing#performEffect"
+   ],
+   "after": [
+    "ritual_core-framework",
+    "core-world",
+    "core-acts",
+    "core-network",
+    "contracts-rituals-a",
+    "contracts-rituals-b",
+    "rituals_a-player-jump-speed",
+    "contracts-ritual_fx_one-a",
+    "contracts-ritual_fx_one-b"
+   ],
+   "description": "Magnetism swaps the next ore in the radius from y-1 into an empty slot; the radius comes from terrae and orbis terrae (read in the spec). Regeneration gives the potion to living entities in range 15 every 50 ticks (x3 with praesidium). Build the Ritual impl(s) in the file named by the ticket (its module exists from scaffold with a register fn; the framework registry calls it). AW009 Ritual of Magnetism: activation 5000 LP, refresh 50 LP, crystal 1, period every 10 ticks with potentia, else every 40 ticks. AW014 Ritual of Regeneration: activation 25000 LP, refresh 20 LP, crystal 1, period every 50 ticks, on world time % 50 == 0.  Acts only: return Act values (core-acts carries them out); no engine call. Area scans are budgeted per tick and resume next tick; may_change(owner, pos) before any block changes; LP through the network, never EU; the original quirks stay and are named in the contract. Done: make contract-check clean for AW009, AW014; their scenarios pass at their levels."
+  },
+  {
+   "key": "rituals_a-player-condor",
+   "title": "AW018: Reverence of the Condor",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "ritual_condor"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/player.rs"
+   ],
+   "spec": [
+    "Framework",
+    "AW018 Reverence of the Condor (flight), tier 2"
+   ],
+   "java": [
+    "RitualEffectFlight#performEffect",
+    "RitualEffectFlight#getRitualComponentList"
+   ],
+   "after": [
+    "ritual_core-framework",
+    "core-world",
+    "core-acts",
+    "core-network",
+    "contracts-rituals-a",
+    "contracts-rituals-b",
+    "rituals_a-player-magnet-regen",
+    "contracts-ritual_fx_one-a",
+    "contracts-ritual_fx_one-b"
+   ],
+   "description": "Players in a column x,z 20 from the stone up to y 256 get the custom Flight potion (600 ticks with aether); reagent drain every 50 ticks. Build the Ritual impl(s) in the file named by the ticket (its module exists from scaffold with a register fn; the framework registry calls it). AW018 Reverence of the Condor: activation 1000000 LP, refresh 0 LP, crystal 2, period every tick; reagent drain every 50 ticks.  Acts only: return Act values (core-acts carries them out); no engine call. Area scans are budgeted per tick and resume next tick; may_change(owner, pos) before any block changes; LP through the network, never EU; the original quirks stay and are named in the contract. Done: make contract-check clean for AW018; their scenarios pass at their levels."
+  }
+ ]
+}

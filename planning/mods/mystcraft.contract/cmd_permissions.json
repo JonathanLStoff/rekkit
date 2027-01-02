@@ -1,0 +1,31 @@
+{
+  "id": "cmd_permissions",
+  "name": "Command myst-permissions: link permissions per player",
+  "java": "CommandMystPermissions",
+  "attributes": [
+    "L3: lists and sets link permissions by player name",
+    "L3: tab-completes online players"
+  ],
+  "scenarios": [
+    {
+      "for": ["myst-permissions"],
+      "name": "cmd_permissions: sets a player's entry permission and lists it",
+      "level": 3,
+      "covers": ["lists and sets link permissions by player name"],
+      "partial": "the list is read back per player and in general; the stored rule is not compared with the link check",
+      "steps": [
+        {"command": "gamemode survival"},
+        {"ctl": ["command", "myst-permissions @s restrict entry all"], "expect": "Set restrict entry for all\\."},
+        {"ctl": ["command", "myst-permissions @s"], "expect": "entry all restrict"},
+        {"ctl": ["command", "myst-permissions"], "expect": "entry all restrict"},
+        {"ctl": ["command", "myst-permissions @s permit entry all"], "expect": "Set permit entry for all\\."},
+        {"ctl": ["command", "myst-permissions @s"], "expect": "entry all permit"},
+        {"command": "gamemode creative"},
+        {"command": "execute in minecraft:overworld run tp @s 8 120 8"}
+      ]
+    }
+  ],
+  "not_observable": {
+    "tab-completes online players": "no step shows tab completion of the player argument"
+  }
+}

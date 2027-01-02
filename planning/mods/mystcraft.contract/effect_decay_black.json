@@ -1,0 +1,80 @@
+{
+  "id": "effect_decay_black",
+  "name": "effect decay black",
+  "java": "EffectDecayBlack",
+  "scenarios": [
+    {
+      "name": "effect_decay_black: a black decay block lands in the low columns of a new chunk",
+      "level": 3,
+      "covers": [
+        "on chunk populate, drops from a random height through air and fluids into the first solid block"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"dense_ores\", \"villages\", \"env_meteor\", \"env_scorch\", \"env_explosions\", \"weather_storm\", \"caves\", \"huge_trees\", \"env_accel\"]', mystcraft_seed:'10'}] 1"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-7 0 ~-7 ~7 12 ~7 minecraft:sponge replace mystcraft:unstable[kind=0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "filled [1-9][0-9]* block"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-7 13 ~-7 ~7 40 ~7 minecraft:sponge replace mystcraft:unstable[kind=0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)(^0 blocks filled|no blocks were filled)"
+        }
+      ],
+      "partial": "populate places mystcraft:unstable[kind=0] (black). The count covers y 0..12 where the black drop starts and checks the black kind only."
+    }
+  ],
+  "not_observable": {}
+}

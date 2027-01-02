@@ -1,0 +1,302 @@
+{
+  "type": "block",
+  "id": "canopy_log",
+  "facing": "axis",
+  "gui": null,
+  "shape": "full",
+  "java": "BlockTFLog meta 0 (canopy wood)",
+  "faces": {
+    "side": "twilightforest/terrain.png#2"
+  },
+  "scenarios": [
+    {
+      "name": "canopy_log places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:canopy_log"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:canopy_log\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:canopy_log: mined with an axe, no stone tool needed",
+      "level": 1,
+      "covers": [
+        "axe level 0"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "twilight_forust:canopy_log"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} #minecraft:mineable/axe"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} #minecraft:needs_stone_tool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "name": "canopy_log: hardness 2.0, timed dig stands at 36 ticks, gone at 88",
+      "level": 1,
+      "covers": [
+        "hardness 2.0"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:canopy_log"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 36
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:canopy_log\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 88
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "canopy log: picture differs from the vanilla log",
+      "level": 1,
+      "covers": [
+        "side sprite 2"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            2.5,
+            -3
+          ]
+        },
+        {
+          "look": [
+            0,
+            22
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "canopy_log_side_a"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:canopy_log"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "canopy_log_side_b"
+        },
+        {
+          "expect_photo": {
+            "name": "canopy_log_side_b",
+            "diff_from": "canopy_log_side_a",
+            "min_changed": 300
+          }
+        },
+        {
+          "tp": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "canopy_log_top_a"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:canopy_log"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "canopy_log_top_b"
+        },
+        {
+          "expect_photo": {
+            "name": "canopy_log_top_b",
+            "diff_from": "canopy_log_top_a",
+            "min_changed": 300
+          }
+        }
+      ],
+      "area": [
+        8,
+        8
+      ]
+    }
+  ]
+}

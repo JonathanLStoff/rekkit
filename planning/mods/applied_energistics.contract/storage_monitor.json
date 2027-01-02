@@ -1,0 +1,343 @@
+{
+  "id": "storage_monitor",
+  "name": "ME Storage Monitor",
+  "java": "BlockStorageMonitor (TileStorageMonitor)",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "top": "appeng/gfx/block.png#6",
+    "bottom": "appeng/gfx/block.png#0",
+    "front": "appeng/gfx/block.png#126",
+    "side": "appeng/gfx/block.png#5"
+  },
+  "gui": null,
+  "energy": {
+    "role": "consumer"
+  },
+  "attributes": [
+    "L3: counts the item it was clicked with",
+    "L4: gives its item to a click when it is locked and upgraded",
+    "L5: keeps its item"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "storage_monitor"
+      ],
+      "name": "storage_monitor: counts the item it was clicked with (3)",
+      "level": 3,
+      "covers": [
+        "counts the item it was clicked with"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "applied_energistics:drive[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with applied_energistics:storage_cell_1k[custom_data={cell:'{\"i\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":3}]}'}] 1"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "applied_energistics:storage_monitor[facing=north]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "use": "minecraft:diamond",
+          "on": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            2,
+            1,
+            0,
+            "minecraft:diamond.*shown\\W+3"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "for": [
+        "storage_monitor"
+      ],
+      "name": "storage_monitor: gives its item to a click when it is locked and upgraded (4)",
+      "level": 4,
+      "covers": [
+        "gives its item to a click when it is locked and upgraded"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "applied_energistics:drive[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with applied_energistics:storage_cell_1k[custom_data={cell:'{\"i\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":3}]}'}] 1"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:storage_monitor[facing=north,upgraded=true]{device:'{\"ghosts\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":1}],\"locked\":true}'}"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            0,
+            "diamond"
+          ]
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 8
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            0,
+            "^(?!.*diamond).*storage_cell_1k"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "for": [
+        "storage_monitor"
+      ],
+      "name": "storage_monitor: keeps its item (5)",
+      "level": 5,
+      "covers": [
+        "keeps its item"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "applied_energistics:drive[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with applied_energistics:storage_cell_1k[custom_data={cell:'{\"i\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":3}]}'}] 1"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "applied_energistics:storage_monitor[facing=north]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "use": "minecraft:diamond",
+          "on": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            2,
+            1,
+            0,
+            "minecraft:diamond.*shown\\W+3"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_data": [
+            2,
+            1,
+            0,
+            "minecraft:diamond.*shown\\W+3"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    }
+  ]
+}

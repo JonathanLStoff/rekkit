@@ -1,0 +1,46 @@
+{
+  "id": "crystals",
+  "name": "Crystal formations",
+  "java": "symbol_Crystals, WorldGenMystCrystalFormation",
+  "version": "0.10.1.00",
+  "roll": "1 in 8 populated chunks (nextInt(8) == 0); spot 8 to 23 blocks into the chunk",
+  "spokes": {"count": "1 to 3", "angle_degrees": "15 to 155", "length": "6 to 12", "tip_z_offset": "-3 to +3"},
+  "block_per_point": "plus of 7 minecraft:crystal-block blankets (the crystal block, six neighbours and the point itself)",
+  "instability": "200 when the age has more than three symbols, else 0",
+  "attributes": [
+    "L4: grows crystal spokes from the ground in 1 in 8 chunks",
+    "L2: instability 200 above three symbols",
+    "L4: each formation grows 1 to 3 spokes of length 6 to 12, angled 15 to 155 degrees upward"
+  ],
+  "scenarios": [
+    {
+      "name": "crystal spokes grow from the ground in a populated chunk",
+      "level": 4,
+      "for": ["crystals"],
+      "covers": ["grows crystal spokes from the ground in 1 in 8 chunks"],
+      "steps": [
+        {"command": "tick rate 20"},
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_normal\",\"cry_form_cry\"]'}]"},
+        {"wait": 5},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": 1},
+        {"wait": 10},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"wait": 100},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"], "expect": "Test passed"},
+        {"ctl": ["command", "forceload add -32 -32 31 31"]},
+        {"ctl": ["command", "fill ~-16 ~-16 ~-16 ~15 ~15 ~15 mystcraft:crystal replace mystcraft:crystal"], "expect": "filled [1-9][0-9]* block"},
+        {"ctl": ["command", "execute in minecraft:overworld run tp @s 1200 64 1200"]},
+        {"command": "tick rate 60"}
+      ],
+      "partial": "1 in 8 chunks; the fill covers a 32-block cube around the player, so a formation outside it is missed"
+    }
+  ],
+  "not_observable": {
+    "crystal formation instability is 200 above three symbols": "the age instability score is not shown on any screen or read by any allowed step",
+    "each formation grows 1 to 3 spokes of length 6 to 12, angled 15 to 155 degrees upward": "spoke count, length and angle are not read by a box fill, which counts blocks only"
+  }
+}

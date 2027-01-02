@@ -1,0 +1,1025 @@
+{
+  "sprite": "thaumcraft/resources/ss_core.png#129",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click: a cauldron becomes a crucible and a bookshelf a Thaumonomicon, 25 vis each; a table an arcane worktable holding the wand; a golem its item; it also crafts from a boiling crucible, pours alembics, turns an arcane bore and its base, builds the infernal furnace, crystal core and infusion altar once researched, and takes back the player's warded blocks",
+  "scenarios": [
+    {
+      "name": "wand_of_the_adept B: a new one is full at 250 vis, and a full one takes nothing from a node",
+      "level": 2,
+      "covers": [
+        "holds up to 250 vis and shows it in its tooltip"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v0",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v0 == 250"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 200 200 normal"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v1",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v1 == 250"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "n1"
+        },
+        {
+          "expect_value": "$n1 == 200"
+        },
+        {
+          "command": "thaumrust_3 vis @s 248"
+        },
+        {
+          "wait": 34
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v2",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v2 == 250"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "n2"
+        },
+        {
+          "expect_value": "$n2 >= 198"
+        },
+        {
+          "expect_value": "$n2 <= 199"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_adept B: its tooltip changes with the vis it holds",
+      "level": 2,
+      "covers": [
+        "holds up to 250 vis and shows it in its tooltip"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "vis_none"
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 vis @s 250"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "vis_full",
+            "diff_from": "vis_none",
+            "region": [
+              0.34,
+              0.6,
+              0.7,
+              0.96
+            ]
+          }
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_adept B: in the main inventory and in the hand it gains 1 vis every 7 ticks, from the nearest node",
+      "level": 4,
+      "covers": [
+        "takes 1 vis every 7 ticks from the closest aura node in any slot"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            0,
+            1,
+            20
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 150 150 normal"
+          ],
+          "at": [
+            0,
+            1,
+            4
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "item replace entity @s inventory.13 from entity @s weapon.mainhand"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:stick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "save": "a0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            20
+          ],
+          "save": "f0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "save": "a1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            20
+          ],
+          "save": "f1"
+        },
+        {
+          "expect_value": "abs(($c1 - $c0) - ($t1 - $t0) / 7) <= 3"
+        },
+        {
+          "expect_value": "abs(($a0 - $a1) - ($c1 - $c0)) <= 3"
+        },
+        {
+          "expect_value": "$f0 - $f1 <= 0"
+        },
+        {
+          "expect_value": "$a0 - $a1 > $f0 - $f1"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand from entity @s inventory.13"
+        },
+        {
+          "command": "item replace entity @s inventory.13 with minecraft:air"
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "c2",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "save": "a2"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t3",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "c3",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "save": "a3"
+        },
+        {
+          "expect_value": "abs(($c3 - $c2) - ($t3 - $t2) / 7) <= 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            20
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_adept B: without a node in reach it gains nothing",
+      "level": 4,
+      "covers": [
+        "takes 1 vis every 7 ticks from the closest aura node in any slot"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 3"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 3"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_adept B: a cauldron becomes a crucible and exactly 25 vis are gone",
+      "level": 2,
+      "covers": [
+        "turns a cauldron into a crucible for 25 vis"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 250"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:cauldron",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 225"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v2",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v2 == 0"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_adept B: a bookshelf becomes a Thaumonomicon that floats where it stood, for 25 vis",
+      "level": 2,
+      "covers": [
+        "turns a bookshelf into a Thaumonomicon for 25 vis"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 30"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            2,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            2,
+            0,
+            2,
+            2,
+            "minecraft:bookshelf",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 5"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumonomicon",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumonomicon",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:book",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_adept B: 24 vis do not pay for a cauldron: it says so and nothing changes",
+      "level": 2,
+      "covers": [
+        "says when it has too little vis and does nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 24"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The wand does not have enough charge to do that\\."
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:cauldron",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 24"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_adept B: 24 vis do not pay for a bookshelf: it says so and nothing changes",
+      "level": 2,
+      "covers": [
+        "says when it has too little vis and does nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 24"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            2,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The wand does not have enough charge to do that\\."
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            2,
+            0,
+            2,
+            2,
+            "minecraft:bookshelf",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 24"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "right-click a cauldron (crucible) or a bookshelf (Thaumonomicon) for 25 vis, a table for the arcane worktable, and the other casting wand actions; holds 250 vis, rare"
+    }
+  },
+  "id": "wand_of_the_adept"
+}

@@ -1,0 +1,364 @@
+{
+  "max_stack": 64,
+  "sprite": "chb/mods/mrfs/sprites/items.png#66",
+  "scenarios": [
+    {
+      "name": "focus_matrix: an advanced cube with no focus draws a one-wide column from one behind to one ahead of the projector",
+      "level": 2,
+      "for": [
+        "focus_matrix",
+        "module_advanced_cube"
+      ],
+      "covers": [
+        "a containment shape and an advanced cube reach exactly the focus count on each side"
+      ],
+      "steps": [
+        {
+          "tp": [
+            3,
+            1,
+            4
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:projector[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:infinite_power_card 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:module_advanced_cube 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            2,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -2,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "focus_matrix: a containment shape with no focus draws a one-wide column from one to three out from the projector",
+      "level": 2,
+      "for": [
+        "focus_matrix",
+        "module_containment"
+      ],
+      "covers": [
+        "a containment shape and an advanced cube reach exactly the focus count on each side"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~-4 ~-2 ~13 ~-2 ~13 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "tp": [
+            8,
+            1,
+            7
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "mrfs:projector[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:infinite_power_card 1"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:module_containment 1"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with mrfs:strength_modulator 1"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -2,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "focus matrix: a stack holds 64 and its focus slot counts each one added",
+      "level": 2,
+      "covers": [
+        "stacks to 64; each item adds one to the count of its focus slot"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "mrfs:focus_matrix",
+          "count": 64
+        },
+        {
+          "hold": "mrfs:focus_matrix"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:focus_matrix[max_stack_size=64]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:projector[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:infinite_power_card 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:module_advanced_cube 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with mrfs:focus_matrix 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "mrfs:focus_matrix",
+            "==3"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

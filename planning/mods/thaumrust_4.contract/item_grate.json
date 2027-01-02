@@ -1,0 +1,69 @@
+{
+  "id": "item_grate",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    2,
+    16
+  ],
+  "facing": "none",
+  "faces": {
+    "item_grate": "block/item_grate.png",
+    "particle": "block/item_grate.png"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "item_grate: an open grate drops an item to the block below",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_4:item_grate[open=true]"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "expect": "Changed the block"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            4.1,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:coal\",count:1},Motion:[0.0,0.0,0.0]}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..1.6,nbt={Item:{id:\"minecraft:coal\"}}]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..8]"
+        }
+      ]
+    }
+  ]
+}

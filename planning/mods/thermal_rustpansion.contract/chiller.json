@@ -1,0 +1,249 @@
+{
+  "id": "chiller",
+  "name": "Chiller",
+  "java": "ItemChiller",
+  "max_stack": 1,
+  "sprite": "thermalexpansion/textures/items/tool/Chiller.png",
+  "durability": 80001,
+  "scenarios": [
+    {
+      "for": [
+        "chiller"
+      ],
+      "name": "chiller turns a water source into ice and a lava source into obsidian (2)",
+      "level": 2,
+      "covers": [
+        "turns a water source into ice and a lava source into obsidian"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "hold": "thermal_rustpansion:chiller[custom_data={energy:800}]"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            60
+          ]
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:ice",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            60
+          ]
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:obsidian",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "chiller"
+      ],
+      "name": "chiller places a snow layer beside a block it aims at (2)",
+      "level": 2,
+      "covers": [
+        "otherwise places a snow layer; takes 400 RF each change"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "thermal_rustpansion:chiller[custom_data={energy:800}]"
+        },
+        {
+          "use": "thermal_rustpansion:chiller[custom_data={energy:800}]",
+          "on": [
+            2,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            -1,
+            3,
+            1,
+            1,
+            "minecraft:snow",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "chiller"
+      ],
+      "name": "chiller puts out a burning pig beside its target (2)",
+      "level": 2,
+      "covers": [
+        "range 32; extinguishes living entities in the box next to the target"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Fire:150s}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            -1
+          ],
+          "nbt": "{NoAI:1b,Fire:150s}"
+        },
+        {
+          "hold": "thermal_rustpansion:chiller[custom_data={energy:800}]"
+        },
+        {
+          "use": "thermal_rustpansion:chiller[custom_data={energy:800}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:pig,distance=..4,nbt={Fire:0s}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

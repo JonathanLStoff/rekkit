@@ -1,0 +1,32 @@
+{
+  "id": "environment_effects",
+  "name": "Environment effects (per loaded chunk, timed)",
+  "java": "environment effect classes (other_b1, other_a)",
+  "version": "0.10.1.00",
+  "attributes": {
+    "column_rule": "state = state * 3 + 1013904223 (32-bit); value = state >> 2; x = chunk x * 16 + (value & 15); z = chunk z * 16 + ((value >> 8) & 15)",
+    "random_blast": {"rate": "1 in 1000 per chunk tick", "y": "1 to 256", "power": 3.0, "fire": true, "block_damage": true, "cap": "1 per 20 ticks per world"},
+    "meteor": {"rate": "1 in 100000 per chunk tick", "height": 500, "cap": "2 alive per world"},
+    "lightning": {"storm_rate": "1 in 5000 when raining and thundering", "rate": "1 in 100000", "cap": "1 per 20 ticks per world"},
+    "extra_ticks": {"per_section": 3},
+    "scorched": {"chance": "1 in 10 per tick", "burn": "4 x level seconds"},
+    "potions": {"duration": 200, "fatigue_amplifier": "level + 1", "hunger_duration": 50, "jump_boost_amplifier": 2}
+  },
+  "custom_data": {
+    "mystcraft_caps": "our caps, not in the original: blasts, lightning and meteors are dropped, never queued, when over the cap"
+  },
+  "scenarios": [
+    {
+      "name": "environment effects: a raining storm age strikes lightning in a loaded chunk at the 1 in 5000 storm rate",
+      "level": 3,
+      "for": ["environment_effects"],
+      "covers": ["column_rule", "lightning", "random_blast", "extra_ticks"],
+      "steps": [
+        {"command": "myst-toggleworldinstability true"},
+        {"command": "weather thunder"},
+        {"wait": 6000},
+        {"expect_message": "lightning"}
+      ]
+    }
+  ]
+}

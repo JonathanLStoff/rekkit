@@ -1,0 +1,107 @@
+{
+  "id": "hardened_glass",
+  "name": "Hardened Glass",
+  "java": "BlockGlass meta 0",
+  "shape": "full",
+  "facing": "none",
+  "gui": null,
+  "faces": {
+    "all": "thermalexpansion/textures/blocks/glass/Glass_Hardened.png"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "hardened_glass"
+      ],
+      "name": "hardened_glass: made in the smelter from 1 lead and 4 obsidian dust into 2 b (3)",
+      "level": 3,
+      "covers": [
+        "made in the smelter from 1 lead and 4 obsidian dust into 2 blocks (4000 RF)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:smelter"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "a3",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Items:[{Slot:0b,id:\"thermal_expansion:lead_ingot\",count:1},{Slot:1b,id:\"thermal_expansion:obsidian_dust\",count:4}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "b3",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$a3 - $b3 == 4000"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:hardened_glass",
+            "==2"
+          ]
+        }
+      ]
+    }
+  ]
+}

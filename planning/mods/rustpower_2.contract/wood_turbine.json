@@ -1,0 +1,89 @@
+{
+  "sprite": "eloraam/base/items1.png#177",
+  "max_stack": 1,
+  "durability": 1000,
+  "scenarios": [
+    {
+      "name": "mounts into wind turbine machine to generate blutricity losing durability from wind wear",
+      "for": [
+        "wood_turbine"
+      ],
+      "level": 2,
+      "covers": [
+        "mounts into wind turbine machine to generate blutricity losing durability from wind wear"
+      ],
+      "steps": [
+        {
+          "command": "weather rain"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "fill ~-2 ~ ~ ~6 ~10 ~8 minecraft:air"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "rustpower_2:wind_turbine[facing=north]"
+          ]
+        },
+        {
+          "command": "data merge block ~2 ~ ~3 {Items:[{Slot:0b,id:\"rustpower_2:wood_turbine\",count:1}]}"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            1,
+            "wmt: \"0\""
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "rustpower_2:wind_turbine[facing=up]"
+          ]
+        },
+        {
+          "command": "data merge block ~2 ~ ~3 {Items:[{Slot:0b,id:\"rustpower_2:wood_turbine\",count:1}]}"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            1,
+            "voltage: \"([1-9]|0\\.[1-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            1,
+            "minecraft:damage[^}]*1"
+          ]
+        },
+        {
+          "command": "weather clear"
+        }
+      ],
+      "area": [
+        9,
+        9,
+        10
+      ]
+    }
+  ],
+  "use": "Vertical axis wind turbine rotor; place inside wind turbine machine"
+}

@@ -1,0 +1,156 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#33",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "dark_matter_boots"
+      ],
+      "name": "dark_matter_boots reduces other damage (2)",
+      "level": 2,
+      "covers": [
+        "worn, reduces boot damage by 20%, up to 100 points"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "item replace entity @s armor.head with air"
+        },
+        {
+          "command": "item replace entity @s armor.chest with air"
+        },
+        {
+          "command": "item replace entity @s armor.legs with air"
+        },
+        {
+          "command": "item replace entity @s armor.feet with air"
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic",
+          "save": "bare"
+        },
+        {
+          "equip": "equivalent_rust_2:dark_matter_boots",
+          "slot": "feet"
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic",
+          "save": "worn"
+        },
+        {
+          "expect_value": "$worn <= $bare * 0.80"
+        }
+      ]
+    },
+    {
+      "for": [
+        "dark_matter_boots"
+      ],
+      "name": "dark_matter_boots takes no durability (2)",
+      "level": 2,
+      "covers": [
+        "it takes no durability damage"
+      ],
+      "steps": [
+        {
+          "equip": "equivalent_rust_2:dark_matter_boots[damage=100]",
+          "slot": "feet"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.feet"
+          ],
+          "save": {
+            "name": "dur_before",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic",
+          "save": "worn"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.feet"
+          ],
+          "save": {
+            "name": "dur_after",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$dur_before == 100"
+        },
+        {
+          "expect_value": "$worn > 0"
+        },
+        {
+          "expect_value": "$dur_after == $dur_before"
+        }
+      ]
+    },
+    {
+      "for": [
+        "dark_matter_boots"
+      ],
+      "name": "dark_matter_boots stops the first 5 points of a fall (2)",
+      "level": 2,
+      "covers": [
+        "worn, stops the first 5 points of a fall (md.i, slot 0) before other armour counts"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "item replace entity @s armor.head with air"
+        },
+        {
+          "command": "item replace entity @s armor.chest with air"
+        },
+        {
+          "command": "item replace entity @s armor.legs with air"
+        },
+        {
+          "command": "item replace entity @s armor.feet with air"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "fall": 8,
+          "save": "bare"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "equip": "equivalent_rust_2:dark_matter_boots",
+          "slot": "feet"
+        },
+        {
+          "fall": 8,
+          "save": "worn"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "expect_value": "$bare >= 5"
+        },
+        {
+          "expect_value": "$bare - $worn == 5"
+        }
+      ]
+    }
+  ]
+}

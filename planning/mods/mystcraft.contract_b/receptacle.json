@@ -1,0 +1,435 @@
+{
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    16,
+    6
+  ],
+  "facing": "all",
+  "faces": {
+    "all": "myst/blocks.png#0",
+    "attached": "myst/blocks.png#1"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "receptacle: attaches to a side that has a crystal behind it",
+      "level": 1,
+      "covers": [
+        "attaches to one face only, metadata 1 to 5 (bottom side 0 is refused)",
+        "a face is valid only when a crystal sits on that face's neighbour"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "mystcraft:receptacle",
+          "count": 1
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "mystcraft:receptacle"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "mystcraft:receptacle",
+          "count": 1
+        },
+        {
+          "hold": "mystcraft:receptacle"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "mystcraft:receptacle",
+          "on": [
+            1,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "mystcraft:receptacle"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "receptacle: refuses a face with no crystal behind it",
+      "level": 1,
+      "covers": [
+        "a face is valid only when a crystal sits on that face's neighbour"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "mystcraft:receptacle"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "mystcraft:receptacle",
+          "count": 1
+        },
+        {
+          "hold": "mystcraft:receptacle"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "mystcraft:receptacle",
+          "on": [
+            1,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "receptacle: a redstone pulse fires the linked book",
+      "level": 4,
+      "covers": [
+        "a redstone pulse fires the linked book (pulse handling in onpulse)"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[5.5,1.0,0.5],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "interact": [
+            1,
+            0,
+            0
+          ],
+          "keep": true,
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Linking"
+        }
+      ]
+    },
+    {
+      "name": "receptacle: holds one linking book inserted from the hand",
+      "level": 3,
+      "covers": [
+        "holds one linking book in its tile entity"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[5.5,1.0,0.5],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "interact": [
+            1,
+            0,
+            0
+          ],
+          "keep": true,
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:receptacle[facing=west] if data block {x} {y} {z} Held"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "receptacle: hardness 1.0, timed dig stands at 3 ticks, gone at 16",
+      "level": 1,
+      "covers": [
+        "hardness 1.0"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "mystcraft:receptacle"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "mystcraft:receptacle\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 16
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "receptacle: an item dropped on the plate rests at y + 0.375",
+      "level": 1,
+      "covers": [
+        "its plate is 6/16 thick on the attached face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:receptacle"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:receptacle"
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y}.35 {z} if entity @e[type=minecraft:item,dx=1,dy=0.05,dz=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "the receptacle may need a crystal behind it to stay placed; the guard fails if it pops"
+    }
+  ],
+  "id": "receptacle",
+  "name": "Book Receptacle",
+  "java": "BlockBookReceptacle",
+  "attributes": [
+    "L1: attaches to one face only, metadata 1 to 5 (bottom side 0 is refused)",
+    "L1: a face is valid only when a crystal sits on that face's neighbour",
+    "L1: its plate is 6/16 thick on the attached face",
+    "L4: a redstone pulse fires the linked book (pulse handling in onpulse)",
+    "L3: holds one linking book in its tile entity",
+    "L1: hardness 1.0"
+  ],
+  "hardness": 1.0,
+  "notes": [
+    "Java ctor box 1 x 1 x 0.375: the plate is 6/16 thick on the attached face",
+    "the plate thickness is not observable by a scenario (collision and outline are not read back); open"
+  ]
+}

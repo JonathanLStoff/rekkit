@@ -1,0 +1,250 @@
+{
+  "id": "glass_block",
+  "name": "Clear Glass Block",
+  "type": "block",
+  "java": "BlockGlass (clear glass, meta 0)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "blocks/glass/glass_clear.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 0.3,
+  "sound": "glass",
+  "attributes": [
+    "L1: places as a full clear glass block, hardness 0.3",
+    "L1: not opaque, lets light through",
+    "L2: breaking drops itself with an iron pickaxe"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:glass_block: places as a full clear glass block, hardness 0.3",
+      "level": 1,
+      "covers": [
+        "places as a full clear glass block, hardness 0.3"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:glass_block"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 1
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:glass_block\\b.*"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "partial": "checks the timed window and the drop-free state only, not exact tick counts or the other tool tiers"
+    },
+    {
+      "name": "tconstruct:glass_block: not opaque, lets light through",
+      "level": 1,
+      "covers": [
+        "not opaque, lets light through"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:glass_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:glass_block\\b.*"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "partial": "checks the block is placed and stands, not its look, opacity or sprite"
+    },
+    {
+      "name": "tconstruct:glass_block: breaking drops itself with an iron pickaxe",
+      "level": 2,
+      "covers": [
+        "breaking drops itself with an iron pickaxe"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:glass_block"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:glass_block",
+            ">=1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "partial": "checks an item lands in the world, not its stack count or the loot table's chance"
+    },
+    {
+      "name": "tconstruct:glass_block: 1000 mB of molten glass in a casting basin makes a glass block",
+      "level": 3,
+      "covers": [
+        "1000 mB of molten glass in a casting basin makes a glass block"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:casting_basin{pour:'{\"fluid\":\"tconstruct:molten_glass\",\"amount\":1000,\"delay\":0}'}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 130
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "tconstruct:glass_block\\b"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,857 @@
+{
+  "id": "golem_fez",
+  "sprite": "thaumcraft/resources/ss_core.png#232",
+  "max_stack": 64,
+  "durability": null,
+  "use": "right-click a golem: fitted and used up; it heals 1 health every 100 ticks instead of 200, still for 2 vis each; refused and kept when it already wears a Fez or a Top Hat",
+  "notes": "ItemGolemDecoration meta 3, saved in the golem's Decoration as F. The timer is halved when it is next set, so the old wait (up to 200 ticks) runs out first. The worn look (golem_decoration.png, RenderGolemBase:49) is not tested here.",
+  "scenarios": [
+    {
+      "name": "fez makes a wood golem heal twice as fast, still for 2 vis each",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives faster healing"
+      ],
+      "java": "EntityGolemBase#c:127-139 (regenInterval 200, halved with F, 2 vis a heal), #customInteraction:415-418",
+      "area": [
+        5,
+        5
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wood_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..40]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wood_golem_worker",
+          "on": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:wood_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data merge entity @e[type=thaumrust_3:wood_golem,limit=1,sort=nearest] {Health:2.0f}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:wood_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "a0"
+        },
+        {
+          "wait": 620
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:wood_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "a1"
+        },
+        {
+          "expect_value": "$a1 - $a0 >= 3"
+        },
+        {
+          "expect_value": "$a1 - $a0 <= 4"
+        },
+        {
+          "hold": "thaumrust_3:golem_fez"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact_entity": "thaumrust_3:wood_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_fez",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=thaumrust_3:wood_golem,limit=1,sort=nearest] Decoration"
+          ],
+          "expect": "\\bF\\b"
+        },
+        {
+          "wait": 205
+        },
+        {
+          "command": "data merge entity @e[type=thaumrust_3:wood_golem,limit=1,sort=nearest] {Health:2.0f}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:wood_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "b0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "n0"
+        },
+        {
+          "wait": 620
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:wood_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "b1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "n1"
+        },
+        {
+          "expect_value": "$b1 - $b0 >= 6"
+        },
+        {
+          "expect_value": "$b1 - $b0 <= 7"
+        },
+        {
+          "expect_value": "abs(($n0 - $n1) - 2 * ($b1 - $b0)) <= 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wood_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "fez on a golem keeps a top hat off, and the hat is not used up",
+      "level": 4,
+      "covers": [],
+      "java": "EntityGolemBase#addDecoration:393, 409-411 (F and H exclude each other)",
+      "area": [
+        5,
+        5
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wood_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wood_golem_worker",
+          "on": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:wood_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "hold": "thaumrust_3:golem_fez"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact_entity": "thaumrust_3:wood_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_fez",
+            "==0"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:golem_top_hat"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact_entity": "thaumrust_3:wood_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_top_hat",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=thaumrust_3:wood_golem,limit=1,sort=nearest] Decoration"
+          ],
+          "expect": "\\bF\\b"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:wood_golem,limit=1,sort=nearest]",
+          "save": "worn"
+        },
+        {
+          "expect_value": "$worn == 10"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wood_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        }
+      ]
+    },
+    {
+      "name": "fez stacks to 64, does nothing on a block, and a golem takes only one",
+      "level": 2,
+      "covers": [],
+      "java": "ItemGolemDecoration:10-17 (64), EntityGolemBase#addDecoration:388-412 (a second one is refused and kept)",
+      "proves": [
+        "repeat"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wood_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wood_golem_worker",
+          "on": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:wood_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "thaumrust_3:golem_fez",
+          "count": 64
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:golem_fez",
+            "==64"
+          ]
+        },
+        {
+          "use": "thaumrust_3:golem_fez",
+          "on": [
+            3,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_fez",
+            "==64"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            2,
+            "stone"
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:golem_fez"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact_entity": "thaumrust_3:wood_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_fez",
+            "==63"
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:wood_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_fez",
+            "==63"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=thaumrust_3:wood_golem,limit=1,sort=nearest] Decoration"
+          ],
+          "expect": "\\bF\\b"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wood_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        }
+      ]
+    },
+    {
+      "name": "Fez makes a wood golem heal twice as fast, still only from a node, and bars the Top Hat [b]",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives faster healing"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "use": "thaumrust_3:wood_golem_worker",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:wood_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~2 ~4"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:wood_golem,limit=1,sort=nearest] 8 minecraft:generic"
+        },
+        {
+          "wait": 210
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:wood_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "d0"
+        },
+        {
+          "expect_value": "$d0 == 2"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "thaumrust_3 node add ~ ~2 ~4 100 100 normal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:wood_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "a0"
+        },
+        {
+          "wait": 610
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:wood_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "b0"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~2 ~4"
+        },
+        {
+          "expect_value": "$b0 - $a0 >= 2"
+        },
+        {
+          "expect_value": "$b0 - $a0 <= 4"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_fez 2"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:wood_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_fez",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:cookie 5"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:wood_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:cookie",
+            "==4"
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:wood_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:wood_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "full"
+        },
+        {
+          "expect_value": "$full == 10"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:wood_golem,limit=1,sort=nearest] 8 minecraft:generic"
+        },
+        {
+          "wait": 210
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:wood_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "d1"
+        },
+        {
+          "expect_value": "$d1 == 2"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "thaumrust_3 node add ~ ~2 ~4 100 100 normal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:wood_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "a1"
+        },
+        {
+          "wait": 610
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:wood_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "b1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~2 ~4"
+        },
+        {
+          "expect_value": "$b1 - $a1 >= 5"
+        },
+        {
+          "expect_value": "$b1 - $a1 <= 7"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_fez 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:wood_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_fez",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_top_hat 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:wood_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_top_hat",
+            "==1"
+          ]
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:wood_golem,limit=1,sort=nearest]",
+          "save": "m"
+        },
+        {
+          "expect_value": "$m == 10"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~2 ~4"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:wood_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "right-click a golem without a Fez or Top Hat: fitted, one used up; it heals 1 from the closest node's vis every 100 ticks, not 200 (iron guardian 50, not 100)"
+    }
+  },
+  "name": "Accessory: Fez",
+  "java": "ItemGolemDecoration meta 3; EntityGolemBase#customInteraction, #addDecoration (letter F)"
+}

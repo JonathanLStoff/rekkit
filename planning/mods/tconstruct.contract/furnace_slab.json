@@ -1,0 +1,360 @@
+{
+  "id": "furnace_slab",
+  "name": "Furnace Slab",
+  "type": "block",
+  "java": "",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    8,
+    16
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "front": "blocks/furnaceslab_front.png",
+    "side": "blocks/furnaceslab_side.png",
+    "top": "minecraft:block/furnace_top",
+    "bottom": "minecraft:block/furnace_top"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Furnace Slab",
+    "slots": [
+      [
+        56,
+        17
+      ],
+      [
+        56,
+        53
+      ],
+      [
+        116,
+        35
+      ]
+    ]
+  },
+  "energy": null,
+  "hardness": 3.5,
+  "tool": "pickaxe",
+  "sound": "minecraft:stone",
+  "attributes": [
+    "L1: places as a furnace slab facing the placer, with input, fuel and output slots",
+    "L1: hardness 3.5, pickaxe tool",
+    "L2: breaking drops the slab",
+    "L3: cobblestone with coal in the fuel slot smelts to stone in the output slot",
+    "L5: keeps its input, fuel and output contents on chunk reload"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:furnace_slab: places as a block",
+      "level": 1,
+      "covers": [
+        "places as a furnace slab facing the placer, with input, fuel and output slots",
+        "hardness 3.5, pickaxe tool"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:furnace_slab[facing=north]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:furnace_slab\\b.*"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:furnace_slab: breaking drops the slab (hardness 3.5)",
+      "level": 2,
+      "covers": [
+        "hardness 3.5, pickaxe tool",
+        "breaking drops the slab"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:furnace_slab"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:diamond_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:furnace_slab",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:furnace_slab: cobblestone with coal in the fuel slot smelts to stone",
+      "level": 3,
+      "covers": [
+        "cobblestone with coal in the fuel slot smelts to stone in the output slot"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:furnace_slab[facing=north]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:1},{Slot:1b,id:\"minecraft:coal\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "command": "tick step 210"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:furnace_slab: keeps its input, fuel and output contents on chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its input, fuel and output contents on chunk reload"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:furnace_slab[facing=north]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:3}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==3"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:furnace_slab: breaking it with a timed dig gives the block and its contents, each exactly once",
+      "level": 3,
+      "covers": [
+        "breaking gives the block and its contents once"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:furnace_slab[facing=north]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:3}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            14
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:furnace_slab",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==3"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    }
+  ]
+}

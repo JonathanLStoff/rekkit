@@ -1,0 +1,28 @@
+---
+created: 2026-12-27
+updated: 2026-12-29
+type: feature
+status: done
+priority: normal
+epic: thaumcraft-3-3-2
+labels:
+- block
+- mod:thaumrust_3
+- step:3
+closed: 2026-12-29
+closed_by: conductor
+---
+
+
+# thaumrust_3: block lime_warded_stone
+
+Differs from the original (live 7_break), for content-author:
+- {'block': 'thaumrust_3:lime_warded_stone', 'error': 'timed out before the block broke', 'held': {'components': '{"minecraft:damage":47}', 'count': 1, 'damage': 47, 'durability_left': 1984, 'item': 'minecraft:netherite_pickaxe', 'max_damage': 2031}, 'pos': [122, 100, 0], 'ticks': 600}
+
+Recheck: make contract-check MOD=thaumrust_3
+
+## Resolution
+
+### 2026-12-30T02:41:10Z · @conductor
+
+Matches the original: make contract-check and the last harness run find no difference

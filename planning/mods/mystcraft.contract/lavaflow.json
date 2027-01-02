@@ -1,0 +1,325 @@
+{
+  "id": "lavaflow",
+  "name": "Flowing Myst Lava",
+  "java": "BlockMystLavaMoving",
+  "shape": "fluid",
+  "facing": "none",
+  "faces": {
+    "all": "minecraft:block/lava_flow"
+  },
+  "gui": null,
+  "energy": null,
+  "light": 255,
+  "scenarios": [
+    {
+      "name": "flowing myst lava placed as its block",
+      "level": 1,
+      "covers": [
+        "flows as lava"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lavaflow[level=0]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:lavaflow\\[level=0\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flowing myst lava flows into an air neighbour",
+      "level": 3,
+      "covers": [
+        "flows as lava"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lavaflow[level=0]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "mystcraft:lavaflow\\[level=\\d\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "breaking flowing myst lava drops no lava item",
+      "level": 2,
+      "covers": [
+        "breaking it drops nothing"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lavaflow[level=0]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:lavaflow\\[level=0\\]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=item,distance=..5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "mystcraft:lavaflow",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flowing myst lava can turn into basalt",
+      "level": 4,
+      "covers": [
+        "on a random tick, 1 in 200 chance to turn its cell into basalt (non-zero metadata only)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-6 ~ ~-6 ~5 ~ ~5 mystcraft:lavaflow[level=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~-1 ~1 ~1 ~1 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 20000
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_blocks": [
+            -6,
+            0,
+            -6,
+            5,
+            0,
+            5,
+            "minecraft:basalt",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flowing myst lava: lights its own cell to light 15 in a sealed spot",
+      "level": 1,
+      "covers": [
+        "light 255"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lavaflow[level=0]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~1 ~ ~ if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:14,max:14}}}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "light 255": "no harness step reads a block's light level; the Java's light is 255 (the lava light)"
+  }
+}

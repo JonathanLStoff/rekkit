@@ -1,0 +1,64 @@
+{
+  "id": "purifying_bath_salts",
+  "sprite": "item/purifying_bath_salts.png",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "name": "purifying_bath_salts: salts dropped in water turn it into purifying fluid",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:water"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Changed the block"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1.5,
+            0
+          ],
+          "nbt": "{Item:{id:\"thaumrust_4:purifying_bath_salts\",count:1},Motion:[0.0,0.0,0.0]}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"thaumrust_4:purifying_bath_salts\"}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thaumrust_4:purifying_fluid"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..8]"
+        }
+      ]
+    }
+  ]
+}

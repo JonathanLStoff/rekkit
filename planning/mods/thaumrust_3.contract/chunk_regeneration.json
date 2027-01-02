@@ -1,0 +1,1098 @@
+{
+  "id": "chunk_regeneration",
+  "java": "EventHandler:96-100, 176-191; WorldTicker:44-70; ThaumcraftWorldGenerator:28-222; B: EventHandler#chunkSave, EventHandler:176-191; WorldTicker:44-70; ThaumcraftWorldGenerator:18-222",
+  "facts": {
+    "a": {
+      "regen_key": "DEFAULT",
+      "steps_in_order": [
+        {
+          "switch": "trees",
+          "default": false,
+          "not_in_flat_worlds": true,
+          "does": "1 in 100 a silverwood, else 1 in 20 a greatwood; then at one spot, if its biome is a hot sandy one, 1 in 30 a cinderpearl patch"
+        },
+        {
+          "switch": "structures",
+          "default": false,
+          "not_in_flat_worlds": true,
+          "does": "in 1 of 100 chunks a burial mound with a dark node, none within 250; else 1 in 3 hilltop stones with an unstable node, none within 250"
+        },
+        {
+          "switch": "aura_nodes",
+          "default": false,
+          "does": "a node of 800-999 at the nearest temple or witch hut the game finds; if none, 1 chunk in node_rarity gets an ordinary one; no obsidian totem under it, only new chunks get one"
+        },
+        {
+          "switch": "cinnibar_ore",
+          "default": false,
+          "tries": 15,
+          "y": "0 to height / 5 - 1",
+          "size": 1
+        },
+        {
+          "switch": "amber_ore",
+          "default": false,
+          "tries": 15,
+          "y": "5 to 29 below the surface",
+          "size": 1
+        },
+        {
+          "switch": "infused_stone",
+          "default": false,
+          "tries": 8,
+          "y": "0 to 59",
+          "size": 4,
+          "kind": "air, fire, water, earth or vis; 1 in 3 the biome's own"
+        }
+      ],
+      "nether": "aura_nodes only",
+      "chunks_a_tick": 10,
+      "queue": "one for each dimension, oldest first",
+      "mark": "every saved chunk is marked with the current regen_key; a loaded one without that mark is queued when any switch is on",
+      "seed": "r = Random(world seed); xs = r.nextLong() >> 3; zs = r.nextLong() >> 3; Random((xs * chunk x + zs * chunk z) ^ world seed)"
+    },
+    "b": {
+      "defaults": {
+        "regen_key": "DEFAULT",
+        "aura_nodes": false,
+        "structures": false,
+        "cinnibar_ore": false,
+        "amber_ore": false,
+        "infused_stone": false,
+        "trees": false
+      },
+      "mark": "every saved chunk carries the current regen_key, whether it was regenerated or not",
+      "queued": "on load, without the current key and with any one of the six switches on",
+      "chunks_per_tick_per_dimension": 10,
+      "order": "first in, first out",
+      "seed": [
+        "r = Random(world seed)",
+        "xs = r.nextLong() >> 3",
+        "zs = r.nextLong() >> 3",
+        "r.setSeed((xs * chunkX + zs * chunkZ) ^ world seed)"
+      ],
+      "steps_in_order": [
+        "trees",
+        "structures",
+        "aura_nodes",
+        "cinnibar_ore",
+        "amber_ore",
+        "infused_stone"
+      ],
+      "switches": {
+        "trees": "silverwood 1 in 100, else greatwood 1 in 20; cinderpearl patch 1 in 30 where the biome's top is sand and its temperature above 1; not in a flat world",
+        "structures": "burial mound or hilltop stones, with their node; not in a flat world",
+        "aura_nodes": "a normal node of 800-999 at a stronghold, else one roll of the usual node placement, without its obsidian totem",
+        "cinnibar_ore": {
+          "tries": 15,
+          "y": "0 to world height / 5, exclusive",
+          "replaces": "stone"
+        },
+        "amber_ore": {
+          "tries": 15,
+          "y": "surface - 5 - (0 to 24)",
+          "replaces": "stone"
+        },
+        "infused_stone": {
+          "veins": 8,
+          "size": 4,
+          "y": "0 to 59",
+          "kind": "one of metas 1-5, 1 in 3 the biome's own"
+        }
+      },
+      "dimensions": {
+        "nether": [
+          "aura_nodes"
+        ],
+        "end": [],
+        "others": "all six"
+      }
+    }
+  },
+  "notes": "The switches and regen_key are changed with `config set` while the test chunks are unloaded: the original writes the current key into every chunk it saves (EventHandler:96-100), so a key set before the chunk unloads could be saved with it. `generate <x> <z> <step>` is given block positions. Scenarios use their own far places (x 64000, 65600, 67200; z 16000). trees and structures do nothing in a flat world (ThaumcraftWorldGenerator:128, 143) and the test world is flat: unit tests, as are the list of steps for the Nether and the End, 10 chunks a tick, the queue's order and the chunk's seed formula; the port must offer these as functions that take their config. Decided in the spec: a queued chunk keeps its old mark until its steps are done; the original marks it when it is saved.",
+  "scenarios": [
+    {
+      "name": "with every switch off a chunk of stone is still only stone after three reloads",
+      "level": 4,
+      "covers": [
+        "with every switch off old chunks stay as they are"
+      ],
+      "java": "EventHandler:176-191",
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~15 ~9 ~15 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            15,
+            9,
+            15,
+            "minecraft:stone",
+            "==2560"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            15,
+            9,
+            15,
+            "minecraft:stone",
+            "==2560"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            15,
+            9,
+            15,
+            "minecraft:stone",
+            "==2560"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            15,
+            9,
+            15,
+            "minecraft:stone",
+            "==2560"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~15 ~9 ~15 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an old chunk gets nothing under a new key with every switch off, amber once with amber_ore on, and the same amber again under the next key",
+      "level": 4,
+      "covers": [
+        "with a switch on, a chunk without the current regen_key gets that step, once",
+        "with every switch off old chunks stay as they are"
+      ],
+      "java": "EventHandler:176-191 (queued without the current key and with a switch on), :96-100 (the key is written with the chunk), WorldTicker:54-60 (the seed is the chunk's own, so the same places), ThaumcraftWorldGenerator:190-200 (15 tries a chunk)",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule max_block_modifications 4000000"
+        },
+        {
+          "command": "thaumrust_3 config set aura_nodes false"
+        },
+        {
+          "command": "thaumrust_3 config set structures false"
+        },
+        {
+          "command": "thaumrust_3 config set trees false"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "thaumrust_3 config set node_rarity 1000000"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key DEFAULT"
+        },
+        {
+          "command": "forceload add 63984 15984 64047 16047"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 64000 20 16000"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "fill 64000 64 16000 64031 199 16031 minecraft:air"
+        },
+        {
+          "command": "fill 64000 0 16000 64031 63 16031 minecraft:stone"
+        },
+        {
+          "command": "forceload remove 63984 15984 64047 16047"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 64000 20 16000"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key regen_off"
+        },
+        {
+          "command": "forceload add 63984 15984 64047 16047"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 64000 20 16000"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 64000 0 16000 64031 63 16031 minecraft:stone replace thaumrust_3:amber_bearing_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 64000 0 16000 64031 63 16031 minecraft:stone replace thaumrust_3:cinnabar_ore"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 64000 0 16000 64031 63 16031 minecraft:stone replace thaumrust_3:air_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 64000 0 16000 64031 63 16031 minecraft:stone replace thaumrust_3:fire_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 64000 0 16000 64031 63 16031 minecraft:stone replace thaumrust_3:water_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 64000 0 16000 64031 63 16031 minecraft:stone replace thaumrust_3:earth_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 64000 0 16000 64031 63 16031 minecraft:stone replace thaumrust_3:vis_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "forceload remove 63984 15984 64047 16047"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 64000 20 16000"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key regen_one"
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore true"
+        },
+        {
+          "command": "forceload add 63984 15984 64047 16047"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 64000 20 16000"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 64000 0 16000 64031 63 16031 minecraft:stone replace thaumrust_3:cinnabar_ore"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 64000 0 16000 64031 63 16031 minecraft:stone replace thaumrust_3:air_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 64000 0 16000 64031 63 16031 minecraft:stone replace thaumrust_3:fire_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 64000 0 16000 64031 63 16031 minecraft:stone replace thaumrust_3:water_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 64000 0 16000 64031 63 16031 minecraft:stone replace thaumrust_3:earth_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 64000 0 16000 64031 63 16031 minecraft:stone replace thaumrust_3:vis_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "fill 64000 0 16000 64031 63 16031 minecraft:stone replace thaumrust_3:amber_bearing_stone",
+          "save": {
+            "name": "first",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$first >= 56"
+        },
+        {
+          "expect_value": "$first <= 60"
+        },
+        {
+          "command": "forceload remove 63984 15984 64047 16047"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 64000 20 16000"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "forceload add 63984 15984 64047 16047"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 64000 20 16000"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 64000 0 16000 64031 63 16031 minecraft:stone replace thaumrust_3:amber_bearing_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "forceload remove 63984 15984 64047 16047"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 64000 20 16000"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key regen_two"
+        },
+        {
+          "command": "forceload add 63984 15984 64047 16047"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 64000 20 16000"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "fill 64000 0 16000 64031 63 16031 minecraft:stone replace thaumrust_3:amber_bearing_stone",
+          "save": {
+            "name": "second",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$second >= 56"
+        },
+        {
+          "expect_value": "$second <= 60"
+        },
+        {
+          "expect_value": "$second == $first"
+        },
+        {
+          "command": "thaumrust_3 config set aura_nodes false"
+        },
+        {
+          "command": "thaumrust_3 config set structures false"
+        },
+        {
+          "command": "thaumrust_3 config set trees false"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key DEFAULT"
+        },
+        {
+          "command": "thaumrust_3 config set node_rarity 23"
+        },
+        {
+          "command": "fill 64000 0 16000 64031 63 16031 minecraft:air"
+        },
+        {
+          "command": "gamerule max_block_modifications 32768"
+        },
+        {
+          "command": "forceload remove 63984 15984 64047 16047"
+        }
+      ]
+    },
+    {
+      "name": "each switch gives old chunks its own step only: cinnibar_ore, infused_stone, aura_nodes",
+      "level": 4,
+      "covers": [
+        "with a switch on, a chunk without the current regen_key gets that step, once"
+      ],
+      "java": "EventHandler:176-191, ThaumcraftWorldGenerator:178-188 (cinnabar), :202-214 (infused stone), :167-176 and #generateAura:37-124 (a node; node_rarity 1 makes the roll certain)",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule max_block_modifications 4000000"
+        },
+        {
+          "command": "thaumrust_3 config set aura_nodes false"
+        },
+        {
+          "command": "thaumrust_3 config set structures false"
+        },
+        {
+          "command": "thaumrust_3 config set trees false"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "thaumrust_3 config set node_rarity 1000000"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key DEFAULT"
+        },
+        {
+          "command": "forceload add 65584 15984 65647 16047"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 65600 20 16000"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "fill 65600 64 16000 65631 199 16031 minecraft:air"
+        },
+        {
+          "command": "fill 65600 0 16000 65631 63 16031 minecraft:stone"
+        },
+        {
+          "command": "forceload remove 65584 15984 65647 16047"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 65600 20 16000"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key regen_cinnabar"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore true"
+        },
+        {
+          "command": "forceload add 65584 15984 65647 16047"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 65600 20 16000"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 65600 0 16000 65631 63 16031 minecraft:stone replace thaumrust_3:amber_bearing_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 65600 0 16000 65631 63 16031 minecraft:stone replace thaumrust_3:air_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 65600 0 16000 65631 63 16031 minecraft:stone replace thaumrust_3:fire_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 65600 0 16000 65631 63 16031 minecraft:stone replace thaumrust_3:water_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 65600 0 16000 65631 63 16031 minecraft:stone replace thaumrust_3:earth_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 65600 0 16000 65631 63 16031 minecraft:stone replace thaumrust_3:vis_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "fill 65600 0 16000 65631 63 16031 minecraft:stone replace thaumrust_3:cinnabar_ore",
+          "save": {
+            "name": "cinnabar",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$cinnabar >= 56"
+        },
+        {
+          "expect_value": "$cinnabar <= 60"
+        },
+        {
+          "command": "forceload remove 65584 15984 65647 16047"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 65600 20 16000"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key regen_infused"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone true"
+        },
+        {
+          "command": "forceload add 65584 15984 65647 16047"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 65600 20 16000"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 65600 0 16000 65631 63 16031 minecraft:stone replace thaumrust_3:amber_bearing_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 65600 0 16000 65631 63 16031 minecraft:stone replace thaumrust_3:cinnabar_ore"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "fill 65600 0 16000 65631 63 16031 minecraft:dirt replace minecraft:stone",
+          "save": {
+            "name": "stone",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$stone <= 65520"
+        },
+        {
+          "command": "forceload remove 65584 15984 65647 16047"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 65600 20 16000"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key regen_aura"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "thaumrust_3 config set node_rarity 1"
+        },
+        {
+          "command": "thaumrust_3 config set aura_nodes true"
+        },
+        {
+          "command": "forceload add 65584 15984 65647 16047"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 65600 20 16000"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 65600 0 16000 65631 63 16031 minecraft:stone replace thaumrust_3:amber_bearing_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 65600 0 16000 65631 63 16031 minecraft:stone replace thaumrust_3:cinnabar_ore"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "thaumrust_3 node info 65616 64 16016",
+          "save": {
+            "name": "base",
+            "regex": "(?i)base\\W{0,6}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$base >= 1"
+        },
+        {
+          "command": "thaumrust_3 node clear 65616 64 16016"
+        },
+        {
+          "command": "thaumrust_3 config set aura_nodes false"
+        },
+        {
+          "command": "thaumrust_3 config set structures false"
+        },
+        {
+          "command": "thaumrust_3 config set trees false"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key DEFAULT"
+        },
+        {
+          "command": "thaumrust_3 config set node_rarity 23"
+        },
+        {
+          "command": "fill 65600 0 16000 65631 63 16031 minecraft:air"
+        },
+        {
+          "command": "gamerule max_block_modifications 32768"
+        },
+        {
+          "command": "forceload remove 65584 15984 65647 16047"
+        }
+      ]
+    },
+    {
+      "name": "the generate command runs one step on one chunk, with every switch off",
+      "level": 4,
+      "covers": [],
+      "java": "ThaumcraftWorldGenerator:178-200 (new-chunk generation needs no switch; 15 tries a chunk)",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule max_block_modifications 4000000"
+        },
+        {
+          "command": "thaumrust_3 config set aura_nodes false"
+        },
+        {
+          "command": "thaumrust_3 config set structures false"
+        },
+        {
+          "command": "thaumrust_3 config set trees false"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "thaumrust_3 config set node_rarity 1000000"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key DEFAULT"
+        },
+        {
+          "command": "forceload add 67184 15984 67247 16047"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 67200 20 16000"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "fill 67200 64 16000 67231 199 16031 minecraft:air"
+        },
+        {
+          "command": "fill 67200 0 16000 67231 63 16031 minecraft:stone"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 67200 0 16000 67231 63 16031 minecraft:stone replace thaumrust_3:amber_bearing_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 67200 0 16000 67231 63 16031 minecraft:stone replace thaumrust_3:cinnabar_ore"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "thaumrust_3 generate 67208 16008 amber"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 67200 0 16000 67231 63 16031 minecraft:stone replace thaumrust_3:cinnabar_ore"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "fill 67200 0 16000 67215 63 16015 minecraft:stone replace thaumrust_3:amber_bearing_stone",
+          "save": {
+            "name": "amber",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$amber >= 13"
+        },
+        {
+          "expect_value": "$amber <= 15"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 67200 0 16000 67231 63 16031 minecraft:stone replace thaumrust_3:amber_bearing_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "thaumrust_3 generate 67208 16008 cinnabar"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 67200 0 16000 67231 63 16031 minecraft:stone replace thaumrust_3:amber_bearing_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "fill 67200 0 16000 67215 63 16015 minecraft:stone replace thaumrust_3:cinnabar_ore",
+          "save": {
+            "name": "cinnabar",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$cinnabar >= 13"
+        },
+        {
+          "expect_value": "$cinnabar <= 15"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 67200 0 16000 67231 63 16031 minecraft:stone replace thaumrust_3:cinnabar_ore"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "thaumrust_3 config set aura_nodes false"
+        },
+        {
+          "command": "thaumrust_3 config set structures false"
+        },
+        {
+          "command": "thaumrust_3 config set trees false"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key DEFAULT"
+        },
+        {
+          "command": "thaumrust_3 config set node_rarity 23"
+        },
+        {
+          "command": "fill 67200 0 16000 67231 63 16031 minecraft:air"
+        },
+        {
+          "command": "gamerule max_block_modifications 32768"
+        },
+        {
+          "command": "forceload remove 67184 15984 67247 16047"
+        }
+      ]
+    },
+    {
+      "name": "regeneration: with the default config a reloaded chunk gets no ore, tree or structure [b]",
+      "level": 4,
+      "covers": [
+        "with every switch off old chunks stay as they are"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~15 ~30 ~15 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            15,
+            30,
+            15,
+            "minecraft:stone",
+            "==7936"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            31,
+            0,
+            15,
+            40,
+            15,
+            "minecraft:air",
+            "==2560"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~15 ~30 ~15 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "name": "Regeneration of old chunks"
+}

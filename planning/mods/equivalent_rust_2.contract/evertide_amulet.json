@@ -1,0 +1,160 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#16",
+  "max_stack": 1,
+  "durability": 41,
+  "max_charge": 4,
+  "scenarios": [
+    {
+      "for": [
+        "evertide_amulet"
+      ],
+      "name": "evertide_amulet right click on air or snow at charge 0 #1 (2)",
+      "level": 2,
+      "covers": [
+        "right click on air or snow at charge 0 places one flowing water block and empties the charge"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:snow"
+          ]
+        },
+        {
+          "use": "equivalent_rust_2:evertide_amulet",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            -1,
+            0,
+            -1,
+            1,
+            0,
+            1,
+            "minecraft:water"
+          ],
+          "save": "n"
+        },
+        {
+          "expect_value": "$n >= 1"
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:water",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "evertide_amulet"
+      ],
+      "name": "evertide_amulet right click at charge 1 to 4 #1 (2)",
+      "level": 2,
+      "covers": [
+        "right click at charge 1 to 4 turns air and snow into flowing water in a shape: 3 by 3 when looking down, a column when looking up, a line of charge+1 otherwise"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:snow"
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "use": "equivalent_rust_2:evertide_amulet[custom_data={charged:'{\"charge\":2}'}]",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            -1,
+            0,
+            0,
+            1,
+            0,
+            2,
+            "minecraft:water"
+          ],
+          "save": "n"
+        },
+        {
+          "expect_value": "$n == 9"
+        }
+      ]
+    },
+    {
+      "for": [
+        "evertide_amulet"
+      ],
+      "name": "evertide_amulet air right click places #1 (2)",
+      "level": 2,
+      "covers": [
+        "air right click places a flowing water block at the hit face without using charge"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "equivalent_rust_2:evertide_amulet"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:water",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

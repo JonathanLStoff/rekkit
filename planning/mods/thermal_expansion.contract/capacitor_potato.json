@@ -1,0 +1,315 @@
+{
+  "id": "capacitor_potato",
+  "name": "Potato Capacitor",
+  "java": "ItemCapacitor meta 1",
+  "max_stack": 1,
+  "sprite": "thermalexpansion/textures/items/capacitor/CapacitorPotato.png",
+  "durability": 1,
+  "scenarios": [
+    {
+      "for": [
+        "capacitor_potato"
+      ],
+      "name": "hand craft: capacitor_potato, crafted from a potato (2)",
+      "level": 2,
+      "covers": [
+        "crafted from a potato, redstone dust and a lead nugget (shapeless)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"minecraft:potato\",count:1},{Slot:1b,id:\"minecraft:redstone\",count:1},{Slot:2b,id:\"thermal_expansion:lead_nugget\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:capacitor_potato",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "capacitor_potato"
+      ],
+      "name": "capacitor_potato turns on with sneak right-click (2)",
+      "level": 2,
+      "covers": [
+        "sneak right-click toggles it; while active and in the hotbar it pushes energy into the held RF item"
+      ],
+      "steps": [
+        {
+          "hold": "thermal_expansion:capacitor_potato[custom_data={energy:0,active:0}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "thermal_expansion:capacitor_potato[custom_data={energy:0,active:0}]",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "active\\W+1\\D"
+        }
+      ]
+    },
+    {
+      "for": [
+        "capacitor_potato"
+      ],
+      "name": "capacitor_potato sends 160 RF a tick and loses it (2)",
+      "level": 2,
+      "covers": [
+        "stores 32000 RF, sends 160 RF per use, accepts no energy"
+      ],
+      "steps": [
+        {
+          "hold": "thermal_expansion:capacitor_resonant[custom_data={energy:0,active:0}]"
+        },
+        {
+          "command": "item replace entity @s hotbar.8 with thermal_expansion:capacitor_potato[custom_data={energy:32000,active:1}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "command": "data get entity @s SelectedItem",
+          "save": {
+            "name": "e0",
+            "regex": "energy\\W+(\\d+)"
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "command": "data get entity @s SelectedItem",
+          "save": {
+            "name": "e1",
+            "regex": "energy\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$e1 - $e0 >= 160 * ($t1 - $t0) * 0.9"
+        },
+        {
+          "expect_value": "$e1 - $e0 <= 160 * ($t1 - $t0) * 1.1"
+        },
+        {
+          "command": "data get entity @s SelectedItem",
+          "save": {
+            "name": "held",
+            "regex": "energy\\W+(\\d+)"
+          }
+        },
+        {
+          "command": "data get entity @s Inventory[{Slot:8b}]",
+          "save": {
+            "name": "left",
+            "regex": "energy\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$held + $left <= 32000"
+        },
+        {
+          "expect_value": "$held + $left >= 32000 - 160 * 20"
+        }
+      ]
+    },
+    {
+      "for": [
+        "capacitor_potato"
+      ],
+      "name": "capacitor_potato takes no energy (2)",
+      "level": 2,
+      "covers": [
+        "stores 32000 RF, sends 160 RF per use, accepts no energy"
+      ],
+      "steps": [
+        {
+          "hold": "thermal_expansion:capacitor_potato[custom_data={energy:0,active:0}]"
+        },
+        {
+          "command": "item replace entity @s hotbar.8 with thermal_expansion:capacitor_creative[custom_data={energy:0,active:1}]"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "energy\\W+0\\D"
+        }
+      ]
+    },
+    {
+      "for": [
+        "capacitor_potato"
+      ],
+      "name": "capacitor_potato draws its charge as a bar (2)",
+      "level": 2,
+      "covers": [
+        "stack size 1; its durability bar shows its charge"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "minecraft:stone",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "item replace entity @s hotbar.4 with thermal_expansion:capacitor_potato[custom_data={energy:0,active:0}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "capacitorpotato_none"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s hotbar.4 thermal_expansion:capacitor_potato[minecraft:max_stack_size=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "item replace entity @s hotbar.4 with thermal_expansion:capacitor_potato[custom_data={energy:16000,active:0}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "capacitorpotato_half",
+            "diff_from": "capacitorpotato_none",
+            "region": [
+              0.48,
+              0.974,
+              0.52,
+              0.986
+            ],
+            "min_changed": 10
+          }
+        },
+        {
+          "command": "item replace entity @s hotbar.4 with thermal_expansion:capacitor_potato[custom_data={energy:32000,active:0}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "capacitorpotato_full",
+            "diff_from": "capacitorpotato_half",
+            "region": [
+              0.48,
+              0.974,
+              0.52,
+              0.986
+            ],
+            "min_changed": 10
+          }
+        },
+        {
+          "command": "item replace entity @s hotbar.4 with thermal_expansion:capacitor_potato[custom_data={energy:32000,active:0}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "capacitorpotato_same",
+            "diff_from": "capacitorpotato_full",
+            "region": [
+              0.48,
+              0.974,
+              0.52,
+              0.986
+            ],
+            "max_changed": 5
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "id": "biome_controller_tiled",
+  "name": "Tiled Biomes (symbol)",
+  "java": "symbol_BiomeControllerCheckers (BioConTiled)",
+  "version": "0.10.1.00",
+  "symbol": "BioConTiled",
+  "display": "Tiled Biomes",
+  "biome_count": {
+    "min": 2,
+    "max": 2
+  },
+  "tile_size": 16,
+  "behaviour": "two biomes alternate in 16-block squares, chosen by the parity of the square's x plus z",
+  "scenarios": [
+    {
+      "name": "biome controller tiled: neighbouring 16-block squares show two different biomes",
+      "level": 3,
+      "for": [
+        "biome_controller_tiled"
+      ],
+      "covers": [
+        "two biomes alternating in 16-block squares, chosen by parity of x plus z"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"biome_controller_tiled\", \"desert_hills\", \"plains\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if biome ~ ~ ~ minecraft:desert"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tp @s ~16 ~ ~"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if biome ~ ~ ~ minecraft:plains"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "biome ids are assumed from the symbols and the parity start point is assumed, confirm in game"
+    }
+  ],
+  "not_observable": {
+    "min and max biome count 2": "biome count is a penalty input and is not printed"
+  }
+}

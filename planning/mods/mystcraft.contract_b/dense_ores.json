@@ -1,0 +1,50 @@
+{
+  "id": "dense_ores",
+  "name": "Dense ore population symbol",
+  "java": "symbol_DenseOres",
+  "version": "0.10.1.00",
+  "tries_per_populated_chunk": [
+    {"ore": "minecraft:coal_ore", "tries": 10, "y": [0, 127], "vein": 16},
+    {"ore": "minecraft:iron_ore", "tries": 10, "y": [0, 127], "vein": 12},
+    {"ore": "minecraft:gold_ore", "tries": 4, "y": [0, 41], "vein": 12},
+    {"ore": "minecraft:redstone_ore", "tries": 6, "y": [0, 20], "vein": 12},
+    {"ore": "minecraft:diamond_ore", "tries": 4, "y": [0, 20], "vein": 12},
+    {"ore": "minecraft:lapis_ore", "tries": 4, "y": [0, 20], "vein": 8}
+  ],
+  "instability": "600 (symbol.denseores), kept as the original",
+  "attributes": [
+    "L4: adds extra coal, iron, gold, redstone, diamond and lapis veins to every populated chunk at the original heights",
+    "L2: instability cost 600 for the symbol"
+  ],
+  "scenarios": [
+    {
+      "name": "dense ores add coal and iron veins inside an age",
+      "level": 4,
+      "for": ["dense_ores"],
+      "covers": ["adds extra coal, iron, gold, redstone, diamond and lapis veins to every populated chunk at the original heights"],
+      "steps": [
+        {"command": "tick rate 20"},
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_normal\",\"dense_ores\"]'}]"},
+        {"wait": 5},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": 1},
+        {"wait": 10},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"wait": 100},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"], "expect": "Test passed"},
+        {"ctl": ["command", "forceload add -32 -32 31 31"]},
+        {"ctl": ["command", "fill -16 0 -16 15 31 15 minecraft:coal_ore replace minecraft:coal_ore"], "expect": "filled [1-9][0-9]* block"},
+        {"ctl": ["command", "fill -16 0 -16 15 31 15 minecraft:iron_ore replace minecraft:iron_ore"], "expect": "filled [1-9][0-9]* block"},
+        {"ctl": ["command", "execute in minecraft:overworld run tp @s 1200 64 1200"]},
+        {"command": "tick rate 60"}
+      ],
+      "partial": "coal and iron at y 0 to 31 only; gold, redstone, diamond and lapis are not counted, and the plain terrain has no ores, so any ore here comes from the symbol"
+    }
+  ],
+  "not_observable": {
+    "dense ores symbol instability is 600": "the age instability score is not shown on any screen or read by any allowed step"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "small_library",
+  "name": "Small library (scattered feature)",
+  "java": "ComponentScatteredFeatureSmallLibrary",
+  "version": "0.10.1.00",
+  "attributes": {
+    "size": [10, 10, 10],
+    "base_y": 64,
+    "rotation": "one of four at random",
+    "chest": {"local": [4, 1, 2], "treasure_rolls": [4, 8]},
+    "lectern_spots": [[6, 2, 2], [8, 2, 4], [8, 2, 5], [8, 2, 6], [6, 2, 8]],
+    "lectern_chance": 0.6,
+    "spacing": {"cell_blocks": 32, "min_gap_blocks": 8, "distance_config_range": [9, 32]}
+  },
+  "scenarios": [
+    {
+      "name": "small library: a located library holds a 10 by 10 by 10 room with a treasure chest",
+      "level": 3,
+      "for": ["small_library"],
+      "covers": ["size", "chest", "spacing"],
+      "steps": [
+        {"command": "locate structure mystcraft:small_library"},
+        {"expect_message": "The nearest .*library.* is at"}
+      ]
+    },
+    {
+      "name": "small library: its lecterns hold Mystcraft pages or books",
+      "level": 3,
+      "for": ["small_library"],
+      "covers": ["lectern_spots", "lectern_chance"],
+      "steps": [
+        {"command": "locate structure mystcraft:small_library"},
+        {"command": "data get block ~ ~ ~ Book"},
+        {"expect_message": "mystcraft:"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+{
+  "id": "level_emitter",
+  "name": "ME Level Emitter",
+  "java": "BlockLevelEmitter (TileLevelEmitter)",
+  "shape": [
+    5.12,
+    5.12,
+    0,
+    10.88,
+    10.88,
+    10.88
+  ],
+  "facing": "all",
+  "faces": {
+    "all": "appeng/gfx/block.png#17"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "ME Level Emitter",
+    "slots": [
+      [
+        80,
+        37
+      ]
+    ]
+  },
+  "energy": {
+    "role": "consumer"
+  },
+  "attributes": [
+    "L3: gives a signal while the network holds more than its limit",
+    "L5: keeps its limit"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "level_emitter"
+      ],
+      "name": "level_emitter: gives a signal while the network holds more than its limit (3)",
+      "level": 3,
+      "covers": [
+        "gives a signal while the network holds more than its limit"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "applied_energistics:drive[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with applied_energistics:storage_cell_1k[custom_data={cell:'{\"i\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":3}]}'}] 1"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:level_emitter[facing=east]{device:'{\"ghosts\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":1}],\"limit\":2}'}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "\\[.*lit=true"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            0,
+            "\\[lit=true"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "\\[.*lit=false"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            0,
+            "\\[lit=false"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "for": [
+        "level_emitter"
+      ],
+      "name": "level_emitter: keeps its limit (5)",
+      "level": 5,
+      "covers": [
+        "keeps its limit"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "applied_energistics:drive[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with applied_energistics:storage_cell_1k[custom_data={cell:'{\"i\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":3}]}'}] 1"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:level_emitter[facing=east]{device:'{\"ghosts\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":1}],\"limit\":2}'}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            0,
+            "diamond.*limit\\W+2"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            0,
+            "diamond.*limit\\W+2"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    }
+  ]
+}

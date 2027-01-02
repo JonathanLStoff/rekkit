@@ -1,0 +1,120 @@
+{
+  "id": "sulfur_dust",
+  "name": "Sulfur Dust",
+  "java": "ItemBase (dust)",
+  "max_stack": 64,
+  "sprite": "thermalfoundation/textures/items/material/DustSulfur.png",
+  "scenarios": [
+    {
+      "for": [
+        "sulfur_dust"
+      ],
+      "name": "sulfur_dust: counts as yellow dye (dyeYellow) (2)",
+      "level": 2,
+      "covers": [
+        "counts as yellow dye (dyeYellow)"
+      ],
+      "steps": [
+        {
+          "give": "thermal_rustpansion:sulfur_dust",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:sulfur_dust"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand #c:dyes/yellow"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "sulfur_dust"
+      ],
+      "name": "sulfur_dust: its dropped item is immune to fire (TFProps.dropSulfurFireIm (3)",
+      "level": 3,
+      "covers": [
+        "its dropped item is immune to fire (TFProps.dropSulfurFireImmune)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {Item:{id:\"thermal_rustpansion:sulfur_dust\",count:1},PickupDelay:32767s}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {Item:{id:\"thermal_rustpansion:coal_dust\",count:1},PickupDelay:32767s}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"thermal_rustpansion:sulfur_dust\"}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"thermal_rustpansion:coal_dust\"}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..8]"
+        }
+      ]
+    }
+  ]
+}

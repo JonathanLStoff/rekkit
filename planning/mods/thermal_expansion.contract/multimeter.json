@@ -1,0 +1,201 @@
+{
+  "id": "multimeter",
+  "name": "Multimeter",
+  "java": "ItemMultimeter meta 0",
+  "note": "ItemMultimeter#doItemUse calls IBlockConfigGui#openConfigGui when sneaking; in the mod BlockLight and BlockPlate have it.",
+  "max_stack": 1,
+  "sprite": "thermalexpansion/textures/items/tool/Multimeter.png",
+  "scenarios": [
+    {
+      "for": [
+        "multimeter"
+      ],
+      "name": "multimeter prints a cell's block id and its RF to chat (2)",
+      "level": 2,
+      "covers": [
+        "right-click an info block or tile prints its readings to chat"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:cell_basic"
+          ]
+        },
+        {
+          "hold": "thermal_expansion:multimeter"
+        },
+        {
+          "use": "thermal_expansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "cell_basic"
+        },
+        {
+          "expect_message": "\\d+ / \\d+ RF"
+        }
+      ]
+    },
+    {
+      "for": [
+        "multimeter"
+      ],
+      "name": "hand craft: multimeter, crafted from (2)",
+      "level": 2,
+      "covers": [
+        "crafted from copper and lead ingots, an electrum power coil and an electrum gear"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"minecraft:copper_ingot\",count:1},{Slot:2b,id:\"minecraft:copper_ingot\",count:1},{Slot:3b,id:\"thermal_expansion:lead_ingot\",count:1},{Slot:4b,id:\"thermal_expansion:power_coil_electrum\",count:1},{Slot:5b,id:\"thermal_expansion:lead_ingot\",count:1},{Slot:7b,id:\"thermal_expansion:electrum_gear\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:multimeter",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "multimeter"
+      ],
+      "name": "multimeter: a sneaking click on a signalum plate opens its settings (2)",
+      "level": 2,
+      "covers": [
+        "sneak right-click a config block (an illuminator, a lamp or a plate) opens its config GUI"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:plate_signal[facing=up]"
+          ]
+        },
+        {
+          "give": "thermal_expansion:multimeter",
+          "count": 1
+        },
+        {
+          "hold": "thermal_expansion:multimeter"
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_expansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            17,
+            73
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "distance\\W+14\\b"
+          ]
+        }
+      ]
+    }
+  ]
+}

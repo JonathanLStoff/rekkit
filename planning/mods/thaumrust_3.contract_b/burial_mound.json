@@ -1,0 +1,777 @@
+{
+  "id": "burial_mound",
+  "name": "Burial mound",
+  "java": "ThaumcraftWorldGenerator#generateSurface:143-165; the mound itself from the spec, 'Burial mound' (WorldGenMound is not read)",
+  "facts": {
+    "a": {
+      "chance": "1/100 of the new overworld chunks, by the chunk's own random (957234911); not on flat worlds",
+      "no_dark_node_within": 250,
+      "size": [
+        19,
+        16,
+        19
+      ],
+      "origin_below_surface": 9,
+      "template": "thaumrust_3:burial_mound",
+      "site": {
+        "points": "centre and four corners",
+        "max_up_to_air": 2,
+        "or_over_ground": [
+          "snow",
+          "short_grass"
+        ]
+      },
+      "chests": [
+        {
+          "at": [
+            9,
+            1,
+            7
+          ],
+          "loot": "minecraft:chests/jungle_temple"
+        },
+        {
+          "at": [
+            9,
+            1,
+            11
+          ],
+          "loot": "minecraft:chests/stronghold_library"
+        },
+        {
+          "at": [
+            10,
+            1,
+            9
+          ],
+          "loot": "thaumrust_3:chests/burial_mound"
+        }
+      ],
+      "burial_mound_loot": {
+        "table": "minecraft:chests/simple_dungeon",
+        "elemental_tool_chance": "1/20",
+        "elemental_tools_evenly": [
+          "axe",
+          "sword",
+          "shovel",
+          "pickaxe",
+          "hoe"
+        ]
+      },
+      "spawners": [
+        {
+          "at": [
+            4,
+            5,
+            4
+          ],
+          "entity": "minecraft:skeleton"
+        },
+        {
+          "at": [
+            4,
+            5,
+            14
+          ],
+          "entity": "minecraft:zombie"
+        }
+      ],
+      "node": {
+        "type": "dark",
+        "level": [
+          400,
+          599
+        ],
+        "at": [
+          9,
+          8,
+          9
+        ]
+      }
+    },
+    "b": {
+      "chance": "1 in 100 new chunks, by the chunk's own random seeded with 957234911; not in flat worlds",
+      "refused_near": "a dark node within 250 blocks of the node's place (asked by the generator)",
+      "size": [
+        19,
+        16,
+        19
+      ],
+      "origin": "its low corner: x, z anywhere in the chunk, y = the heightmap - 9",
+      "site": "the centre and the four corners, each at most 2 blocks up to air, on valid ground or on a snow layer or tall grass over it",
+      "chests": [
+        {
+          "at": [
+            9,
+            1,
+            7
+          ],
+          "loot": "minecraft:chests/jungle_temple"
+        },
+        {
+          "at": [
+            9,
+            1,
+            11
+          ],
+          "loot": "minecraft:chests/stronghold_library"
+        },
+        {
+          "at": [
+            10,
+            1,
+            9
+          ],
+          "loot": "thaumrust_3:chests/burial_mound"
+        }
+      ],
+      "spawners": [
+        {
+          "at": [
+            4,
+            5,
+            4
+          ],
+          "entity": "minecraft:skeleton"
+        },
+        {
+          "at": [
+            4,
+            5,
+            14
+          ],
+          "entity": "minecraft:zombie"
+        }
+      ],
+      "own_table": {
+        "base": "the vanilla dungeon table",
+        "extra": "1 in 20, one of the five elemental tools",
+        "tools": [
+          "axe_of_the_stream",
+          "sword_of_the_zephyr",
+          "shovel_of_the_earthmover",
+          "pickaxe_of_the_core",
+          "hoe_of_growth"
+        ]
+      },
+      "node": {
+        "type": "dark",
+        "level": [
+          400,
+          599
+        ],
+        "offset": [
+          9,
+          8,
+          9
+        ]
+      },
+      "after_a_mound_roll": "a chunk that rolled a mound tries no hilltop stones, also when the mound's site is refused"
+    }
+  },
+  "notes": [
+    "Blocks are tested on the template `thaumrust_3:burial_mound`. A template cannot bring a node, so the node scenario places the feature of the same id, which also has to check the site; its position is the first air over the ground, as for the hilltop stones, the mound's origin 9 lower.",
+    "The original's generator, not the mound, adds the node. If the port makes it only at chunk_load, a placed feature has none and the node scenario cannot pass as written. COMMAND NEEDED then: run the new-chunk generation of a mound at a chosen spot.",
+    "Own table: 300 draws give about 15 tools; none at all, or over 40, happens less than 1 time in a million.",
+    "Unit tests: the chunk seed's 1 in 100 for a fixed world seed; the 250 blocks; flat worlds; the five site points."
+  ],
+  "scenarios": [
+    {
+      "name": "burial mound: three chests with their loot tables, a skeleton and a zombie spawner",
+      "level": 4,
+      "covers": [
+        "places its mound with three chests and skeleton and zombie spawners"
+      ],
+      "area": [
+        21,
+        21,
+        16
+      ],
+      "steps": [
+        {
+          "place": "template",
+          "id": "thaumrust_3:burial_mound",
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            9,
+            1,
+            7,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "expect_data": [
+            9,
+            1,
+            7,
+            "minecraft:chests/jungle_temple"
+          ]
+        },
+        {
+          "expect_block": [
+            9,
+            1,
+            11,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "expect_data": [
+            9,
+            1,
+            11,
+            "minecraft:chests/stronghold_library"
+          ]
+        },
+        {
+          "expect_block": [
+            10,
+            1,
+            9,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "expect_data": [
+            10,
+            1,
+            9,
+            "thaumrust_3:chests/burial_mound"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            5,
+            4,
+            "minecraft:spawner"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            5,
+            4,
+            "minecraft:skeleton"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            5,
+            14,
+            "minecraft:spawner"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            5,
+            14,
+            "minecraft:zombie"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            18,
+            15,
+            18,
+            "minecraft:chest",
+            "==3"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            18,
+            15,
+            18,
+            "minecraft:spawner",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~15 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "burial mound: its own chest table gives dungeon loot and now and then an elemental tool",
+      "level": 4,
+      "covers": [
+        "places its mound with three chests and skeleton and zombie spawners"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,tag=tc3mound]"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tc3mound\"]}}"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tc3mound\"]}}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tc3mound\"]}}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tc3mound\"]}}"
+          ],
+          "at": [
+            3,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tc3mound\"]}}"
+          ],
+          "at": [
+            4,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tc3mound\"]}}"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tc3mound\"]}}"
+          ],
+          "at": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tc3mound\"]}}"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tc3mound\"]}}"
+          ],
+          "at": [
+            3,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tc3mound\"]}}"
+          ],
+          "at": [
+            4,
+            1,
+            2
+          ]
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=10"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=tc3mound] at @s run loot spawn ~ ~ ~ loot thaumrust_3:chests/burial_mound"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40,nbt=!{Item:{id:\"thaumrust_3:axe_of_the_stream\"}},nbt=!{Item:{id:\"thaumrust_3:sword_of_the_zephyr\"}},nbt=!{Item:{id:\"thaumrust_3:shovel_of_the_earthmover\"}},nbt=!{Item:{id:\"thaumrust_3:pickaxe_of_the_core\"}},nbt=!{Item:{id:\"thaumrust_3:hoe_of_growth\"}}]"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "<=40"
+          ],
+          "radius": 40
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,tag=tc3mound]"
+        }
+      ]
+    },
+    {
+      "name": "burial mound: a dark node of 400 to 599 vis lies in it",
+      "level": 4,
+      "covers": [
+        "a dark node lies in it"
+      ],
+      "area": [
+        29,
+        29
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run fill ~ ~188 ~ ~26 ~199 ~26 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run fill ~ ~200 ~ ~26 ~215 ~26 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} 199 {z}"
+          ],
+          "at": [
+            13,
+            0,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:burial_mound {x} 200 {z}"
+          ],
+          "at": [
+            4,
+            0,
+            4
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} 192 {z} minecraft:chest"
+          ],
+          "at": [
+            13,
+            0,
+            11
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info {x} 199 {z}"
+          ],
+          "at": [
+            13,
+            0,
+            13
+          ],
+          "expect": "(?i)\\bdark\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} 199 {z}"
+          ],
+          "at": [
+            13,
+            0,
+            13
+          ],
+          "save": "level"
+        },
+        {
+          "expect_value": "$level >= 400"
+        },
+        {
+          "expect_value": "$level <= 599"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} 199 {z}"
+          ],
+          "at": [
+            13,
+            0,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} 0 {z} run fill ~ ~188 ~ ~26 ~215 ~26 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

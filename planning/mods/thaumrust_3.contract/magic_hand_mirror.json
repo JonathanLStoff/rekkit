@@ -1,0 +1,2009 @@
+{
+  "id": "magic_hand_mirror",
+  "sprite": "thaumcraft/resources/ss_core.png#116",
+  "max_stack": 1,
+  "use": "right-click a magic mirror: links to it; right-click anything else or the air: opens its screen if the linked mirror stands, else the link is wiped with a message; unlinked: nothing",
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "slots": [
+      [
+        80,
+        24
+      ]
+    ]
+  },
+  "notes": "Uncommon; glints once linked (ItemHandMirror#e, #f). Tooltip once linked: 'Linked to x,y,z in <dimension>' (#a:93-102). Sound jar at pitch 2 on linking, zap at 0.8 when the link breaks. Screen guihandmirror.png, no title and no gauges. An item put in goes out at the linked mirror whole, for max(1, count / 8) vis (#transport:118-122); the cost and a lack of vis belong to the mirrors subsystem. Whether a screen is open is read by walking: keys do not move the player behind one. COMMAND NEEDED: read an item's tooltip lines.",
+  "scenarios": [
+    {
+      "name": "a hand mirror links to the last mirror it touched (not shown: the tooltip)",
+      "level": 4,
+      "covers": [
+        "links to a magic mirror and shows where"
+      ],
+      "java": "ItemHandMirror#onItemUseFirst:41-65, #transport:104-145",
+      "area": [
+        8,
+        4
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            6,
+            1
+          ]
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "D"
+              ]
+            ],
+            "key": {
+              "D": {
+                "item": "thaumrust_3:magic_mirror",
+                "by_player": true
+              }
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "D"
+              ]
+            ],
+            "key": {
+              "D": {
+                "item": "thaumrust_3:magic_mirror",
+                "by_player": true
+              }
+            },
+            "at": [
+              6,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "thaumrust_3:magic_hand_mirror",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            3,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "n0"
+        },
+        {
+          "key": "w",
+          "seconds": 0.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "n1"
+        },
+        {
+          "expect_value": "abs($n1 - $n0) > 1"
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link established\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:magic_hand_mirror",
+            "==1"
+          ]
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            6,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link established\\."
+        },
+        {
+          "remove": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with minecraft:cobblestone 16"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            3,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 5
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run data get entity @e[type=item,distance=..2.5,limit=1,nbt={Item:{id:\"minecraft:cobblestone\"}}] Item.count"
+          ],
+          "at": [
+            6,
+            0,
+            1
+          ],
+          "save": {
+            "name": "sent",
+            "regex": "data: (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$sent == 16"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            6,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an unlinked hand mirror does nothing until it touches a magic mirror",
+      "level": 2,
+      "covers": [
+        "links to a magic mirror and shows where"
+      ],
+      "java": "ItemHandMirror#onItemUseFirst:41-65, #a:67-68",
+      "area": [
+        8,
+        4
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "D"
+              ]
+            ],
+            "key": {
+              "D": {
+                "item": "thaumrust_3:magic_mirror",
+                "by_player": true
+              }
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "thaumrust_3:magic_hand_mirror",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            3,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "u0"
+        },
+        {
+          "key": "w",
+          "seconds": 0.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "u1"
+        },
+        {
+          "expect_value": "abs($u1 - $u0) > 1"
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link established\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:magic_hand_mirror",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "t0"
+        },
+        {
+          "key": "w",
+          "seconds": 0.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "t1"
+        },
+        {
+          "expect_value": "abs($t1 - $t0) > 1"
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            3,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "v0"
+        },
+        {
+          "key": "w",
+          "seconds": 0.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "v1"
+        },
+        {
+          "expect_value": "abs($v1 - $v0) < 0.2"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "a linked hand mirror opens its screen from the air and sends what is put in",
+      "level": 4,
+      "covers": [
+        "right-click opens its screen when linked"
+      ],
+      "java": "ItemHandMirror#a:67-90, ContainerHandMirror:21, 38-51",
+      "area": [
+        8,
+        4
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            6,
+            1
+          ]
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "D"
+              ]
+            ],
+            "key": {
+              "D": {
+                "item": "thaumrust_3:magic_mirror",
+                "by_player": true
+              }
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "thaumrust_3:magic_hand_mirror",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link established\\."
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "l0"
+        },
+        {
+          "key": "w",
+          "seconds": 0.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "l1"
+        },
+        {
+          "expect_value": "abs($l1 - $l0) > 1"
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with minecraft:cobblestone 16"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            180,
+            -80
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "o0"
+        },
+        {
+          "key": "w",
+          "seconds": 0.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "o1"
+        },
+        {
+          "expect_value": "abs($o1 - $o0) < 0.2"
+        },
+        {
+          "click_slot": 5
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run data get entity @e[type=item,distance=..2.5,limit=1,nbt={Item:{id:\"minecraft:cobblestone\"}}] Item.count"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "save": {
+            "name": "sent",
+            "regex": "data: (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$sent == 16"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "c0"
+        },
+        {
+          "key": "w",
+          "seconds": 0.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "c1"
+        },
+        {
+          "expect_value": "abs($c1 - $c0) > 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            6,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a hand mirror whose mirror is gone loses its link for good",
+      "level": 4,
+      "covers": [
+        "loses its link with a message when the mirror is gone"
+      ],
+      "java": "ItemHandMirror#a:78-84",
+      "area": [
+        8,
+        4
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "D"
+              ]
+            ],
+            "key": {
+              "D": {
+                "item": "thaumrust_3:magic_mirror",
+                "by_player": true
+              }
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "thaumrust_3:magic_hand_mirror",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link established\\."
+        },
+        {
+          "remove": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            3,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Destination mirror is missing or misplaced\\. Link broken\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:magic_hand_mirror",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "g0"
+        },
+        {
+          "key": "w",
+          "seconds": 0.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "g1"
+        },
+        {
+          "expect_value": "abs($g1 - $g0) > 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_3:magic_mirror strict"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "magic_mirror"
+          ]
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            3,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "r0"
+        },
+        {
+          "key": "w",
+          "seconds": 0.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "r1"
+        },
+        {
+          "expect_value": "abs($r1 - $r0) > 1"
+        }
+      ]
+    },
+    {
+      "name": "a hand mirror loses its link when its mirror goes while the screen is open, and gives the items back",
+      "level": 4,
+      "covers": [
+        "loses its link with a message when the mirror is gone"
+      ],
+      "java": "ItemHandMirror#transport:136-141, ContainerHandMirror#b:81-91",
+      "area": [
+        8,
+        4
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "D"
+              ]
+            ],
+            "key": {
+              "D": {
+                "item": "thaumrust_3:magic_mirror",
+                "by_player": true
+              }
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "thaumrust_3:magic_hand_mirror",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link established\\."
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with minecraft:cobblestone 16"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            3,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "remove": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 5
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_message": "Destination mirror is missing or misplaced\\. Link broken\\."
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hand mirror opens nothing until it is linked, and a new link replaces the old one [b]",
+      "level": 4,
+      "covers": [
+        "links to a magic mirror and shows where"
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "B B"
+              ]
+            ],
+            "at": [
+              0,
+              0,
+              2
+            ],
+            "key": {
+              "B": {
+                "item": "thaumrust_3:magic_mirror",
+                "by_player": true
+              }
+            }
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "thaumrust_3:magic_hand_mirror"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "look": [
+            0,
+            -89
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:magic_hand_mirror"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "^(?![\\s\\S]*\"slot-)"
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link established\\."
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            2,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "remove": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "look": [
+            0,
+            -89
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:magic_hand_mirror"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"slot-"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "remove": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_message": "Destination mirror is missing or misplaced\\. Link broken\\."
+        }
+      ]
+    },
+    {
+      "name": "hand mirror's screen sends a stack to the linked mirror and never takes a hand mirror by shift-click [b]",
+      "level": 4,
+      "covers": [
+        "links to a magic mirror and shows where",
+        "right-click opens its screen when linked"
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "B"
+              ]
+            ],
+            "at": [
+              0,
+              0,
+              2
+            ],
+            "key": {
+              "B": {
+                "item": "thaumrust_3:magic_mirror",
+                "by_player": true
+              }
+            }
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "give": "thaumrust_3:magic_hand_mirror"
+        },
+        {
+          "give": "minecraft:cobblestone",
+          "count": 16
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -89
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:magic_hand_mirror"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"slot-"
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:magic_hand_mirror",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 5
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "putting the hand mirror in its own screen closes it and gives it back [b]",
+      "level": 4,
+      "covers": [
+        "right-click opens its screen when linked"
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "B"
+              ]
+            ],
+            "at": [
+              0,
+              0,
+              2
+            ],
+            "key": {
+              "B": {
+                "item": "thaumrust_3:magic_mirror",
+                "by_player": true
+              }
+            }
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "thaumrust_3:magic_hand_mirror"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -89
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:magic_hand_mirror"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"slot-"
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "^(?![\\s\\S]*\"slot-)"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:magic_hand_mirror",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hand mirror loses its link when the mirror is gone, and a new mirror there does not bring it back [b]",
+      "level": 4,
+      "covers": [
+        "loses its link with a message when the mirror is gone"
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "B"
+              ]
+            ],
+            "at": [
+              0,
+              0,
+              2
+            ],
+            "key": {
+              "B": {
+                "item": "thaumrust_3:magic_mirror",
+                "by_player": true
+              }
+            }
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "thaumrust_3:magic_hand_mirror"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link established\\."
+        },
+        {
+          "remove": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "look": [
+            0,
+            -89
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:magic_hand_mirror"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_message": "Destination mirror is missing or misplaced\\. Link broken\\."
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "^(?![\\s\\S]*\"slot-)"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:magic_hand_mirror",
+            "==1"
+          ]
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "B"
+              ]
+            ],
+            "at": [
+              0,
+              0,
+              2
+            ],
+            "key": {
+              "B": {
+                "item": "thaumrust_3:magic_mirror",
+                "by_player": true
+              }
+            }
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -89
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:magic_hand_mirror"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "^(?![\\s\\S]*\"slot-)"
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -89
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:magic_hand_mirror"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"slot-"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a hand mirror linked in the nether sends a stack there from the overworld, and loses its link once the mirror is gone",
+      "level": 4,
+      "covers": [
+        "the linked mirror may be in another dimension"
+      ],
+      "java": "ItemHandMirror#transport:104-145, #a:67-90",
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run forceload add ~ ~"
+          ],
+          "at": [
+            2,
+            101,
+            3
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run fill ~-2 ~-1 ~-3 ~2 ~4 ~4 minecraft:air"
+          ],
+          "at": [
+            2,
+            100,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run fill ~-2 ~-1 ~-3 ~2 ~-1 ~4 minecraft:stone"
+          ],
+          "at": [
+            2,
+            100,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run setblock ~ ~1 ~4 minecraft:stone"
+          ],
+          "at": [
+            2,
+            100,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            100,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "use": "thaumrust_3:magic_mirror",
+          "on": [
+            2,
+            101,
+            4
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} if block ~ ~ ~ thaumrust_3:magic_mirror"
+          ],
+          "at": [
+            2,
+            101,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "give": "thaumrust_3:magic_hand_mirror",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:magic_hand_mirror",
+          "on": [
+            2,
+            101,
+            3
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Link established\\."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with minecraft:cobblestone 16"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            180,
+            -80
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_slot": 5
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..5,nbt={{Item:{{id:\"minecraft:cobblestone\",count:16}}}}]"
+          ],
+          "at": [
+            2,
+            101,
+            3
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run setblock ~ ~ ~ minecraft:air"
+          ],
+          "at": [
+            2,
+            101,
+            3
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            180,
+            -80
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_message": "Link broken\\."
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run kill @e[type=minecraft:item,distance=..10]"
+          ],
+          "at": [
+            2,
+            101,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} run forceload remove ~ ~"
+          ],
+          "at": [
+            2,
+            101,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "Right-click a magic mirror: links to it, chat 'Link established.', sound jar. Right-click anything else or the air: opens its one-slot screen if the linked mirror is there; if it is not, the link is wiped, sound zap, chat 'Destination mirror is missing or misplaced. Link broken.' Unlinked, or linked into a dimension that is not loaded: nothing. Uncommon; once linked it glints and its tooltip reads 'Linked to x,y,z in <dimension>'."
+    }
+  }
+}

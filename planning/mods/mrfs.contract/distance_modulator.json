@@ -1,0 +1,121 @@
+{
+  "max_stack": 64,
+  "sprite": "chb/mods/mrfs/sprites/items.png#64",
+  "scenarios": [
+    {
+      "name": "distance_modulator: a fresh stack stacks to 64; with one in a cube projector the shell moves out by one",
+      "level": 2,
+      "for": [
+        "module_cube",
+        "distance_modulator"
+      ],
+      "covers": [
+        "stacks to 64 and raises distance by one per item for the shapes that support it"
+      ],
+      "steps": [
+        {
+          "tp": [
+            7,
+            1,
+            2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "mrfs:distance_modulator",
+          "count": 1
+        },
+        {
+          "hold": "mrfs:distance_modulator"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:distance_modulator[minecraft:max_stack_size=64]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:projector[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:infinite_power_card 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:module_cube 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with mrfs:distance_modulator 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            5,
+            0,
+            0,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

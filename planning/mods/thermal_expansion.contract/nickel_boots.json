@@ -1,0 +1,130 @@
+{
+  "id": "nickel_boots",
+  "name": "Nickel Boots",
+  "java": "Equipment Nickel (armor.boots)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/armor/nickel/NickelBoots.png",
+  "durability": 195,
+  "scenarios": [
+    {
+      "for": [
+        "nickel_boots"
+      ],
+      "name": "nickel_boots has 195 durability and 2 armour when worn (2)",
+      "level": 2,
+      "covers": [
+        "durability multiplier 15; damage reduction 2"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:nickel_boots",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 195\\b"
+        },
+        {
+          "equip": "thermal_expansion:nickel_boots",
+          "slot": "feet"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 2"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nickel_boots"
+      ],
+      "name": "hand craft: nickel_boots, crafted from 4 nickel ingots (2)",
+      "level": 2,
+      "covers": [
+        "crafted from 4 nickel ingots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_expansion:nickel_ingot\",count:1},{Slot:2b,id:\"thermal_expansion:nickel_ingot\",count:1},{Slot:3b,id:\"thermal_expansion:nickel_ingot\",count:1},{Slot:5b,id:\"thermal_expansion:nickel_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:nickel_boots",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "nickel_boots"
+      ],
+      "name": "nickel_boots has enchantability 18 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 18"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:nickel_boots",
+          "count": 1
+        },
+        {
+          "equip": "thermal_expansion:nickel_boots",
+          "slot": "feet"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.feet thermal_expansion:nickel_boots[minecraft:enchantable={value:18}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

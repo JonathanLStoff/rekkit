@@ -1,0 +1,1538 @@
+{
+  "id": "sensornet_screen",
+  "spec": "2.11",
+  "attributes": [
+    "L4: its key opens a screen that lists each channel with its controllers and sensors",
+    "L4: OK, Escape and the inventory key close it"
+  ],
+  "java": "GUISensorNet, mod_ccSensors#keyboardEvent",
+  "key": {
+    "name": "Open SensorNet",
+    "default": "key.keyboard.semicolon",
+    "lwjgl": 39
+  },
+  "screen": {
+    "container": null,
+    "texture": null,
+    "pauses": true,
+    "from_the_middle": {
+      "title": {
+        "text": "SensorNet",
+        "centre": [
+          -100,
+          -100
+        ],
+        "colour": 2162687
+      },
+      "full": {
+        "text": "Network Full?:<true or false>",
+        "centre": [
+          100,
+          -100
+        ],
+        "colour": 16777215
+      },
+      "header": {
+        "text": "Channel - Ctrl - Snsr  ",
+        "at": [
+          -200,
+          -80
+        ]
+      },
+      "rows": {
+        "at": [
+          -200,
+          -60
+        ],
+        "apart": 16,
+        "a_column": 6,
+        "text": [
+          "<channel> - Vacant",
+          "<channel> - Not Used",
+          "<channel> - <controllers> - <sensors>"
+        ]
+      }
+    },
+    "buttons": [
+      {
+        "text": "OK",
+        "at": [
+          0,
+          74
+        ],
+        "size": [
+          80,
+          20
+        ]
+      },
+      {
+        "text": "Refresh",
+        "at": [
+          -100,
+          74
+        ],
+        "size": [
+          80,
+          20
+        ]
+      }
+    ]
+  },
+  "notes": "The key is heard only while no other screen is open. The original's Refresh takes unused channels out of the map it is walking through, which can end in a ConcurrentModificationException: a crash, so the port fixes it. That the game pauses is not tested: a paused world would stop the harness's own waits. How many rows there are is Q3; channel 1 is a row under every answer.",
+  "scenarios": [
+    {
+      "name": "sensornet_screen: its key opens it over the world (4)",
+      "for": [
+        "sensornet_screen"
+      ],
+      "level": 4,
+      "covers": [
+        "its key opens a screen that lists each channel with its controllers and sensors"
+      ],
+      "notes": "Pictures: 1280 x 720 at GUI scale 3, so a window of 427 x 240 with its middle at (213, 120). The player looks straight down at a floor where nothing changes, as the world shows through. No container and no slots.",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "photo": "world"
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.semicolon",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "^(?![\\s\\S]*slot-)"
+        },
+        {
+          "expect_photo": {
+            "name": "title",
+            "diff_from": "world",
+            "region": [
+              0.1945,
+              0.0792,
+              0.3352,
+              0.1208
+            ],
+            "min_changed": 300,
+            "no_magenta": true
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "header",
+            "diff_from": "world",
+            "region": [
+              0.0281,
+              0.1625,
+              0.2883,
+              0.2042
+            ],
+            "min_changed": 500,
+            "no_magenta": true
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "row_0",
+            "diff_from": "world",
+            "region": [
+              0.0281,
+              0.2458,
+              0.2883,
+              0.2875
+            ],
+            "min_changed": 300,
+            "no_magenta": true
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "row_1",
+            "diff_from": "world",
+            "region": [
+              0.0281,
+              0.3125,
+              0.2883,
+              0.3542
+            ],
+            "min_changed": 300,
+            "no_magenta": true
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "buttons",
+            "diff_from": "world",
+            "region": [
+              0.2648,
+              0.8083,
+              0.6867,
+              0.8917
+            ],
+            "min_changed": 3000,
+            "no_magenta": true
+          }
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.escape",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "sensornet_screen: channel 1's row counts its controllers and its sensors (4)",
+      "for": [
+        "sensornet_screen"
+      ],
+      "level": 4,
+      "covers": [
+        "its key opens a screen that lists each channel with its controllers and sensors"
+      ],
+      "notes": "Pictures: 1280 x 720 at GUI scale 3, so a window of 427 x 240 with its middle at (213, 120). The player looks straight down at a floor where nothing changes, as the world shows through. Row 1.0 goes from Vacant or Not Used to 1 - 0, 1 - 1, 0 - 1 and back; row 0.0 never changes.",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "fill ~-72 ~-1 ~-24 ~-24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~24 ~-1 ~-24 ~72 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-72 ~24 ~3 ~-24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~24 ~24 ~3 ~72 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-72 ~-1 ~-24 ~-24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "command": "fill ~24 ~-1 ~-24 ~72 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-72 ~24 ~3 ~-24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~24 ~24 ~3 ~72 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.semicolon",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
+          "photo": "nobody"
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.escape",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "ccrustsensors:sensor_controller"
+          ]
+        },
+        {
+          "use": "ccrustsensors:red_transmitter_card",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "channel[^a-z0-9]+1\\b"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.semicolon",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
+          "expect_photo": {
+            "name": "one_controller",
+            "diff_from": "nobody",
+            "region": [
+              0.0281,
+              0.3125,
+              0.2883,
+              0.3542
+            ],
+            "min_changed": 200,
+            "no_magenta": true
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "one_controller_row0",
+            "diff_from": "nobody",
+            "region": [
+              0.0281,
+              0.2458,
+              0.2883,
+              0.2875
+            ],
+            "max_changed": 100
+          }
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.escape",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "ccrustsensors:remote_sensor"
+          ]
+        },
+        {
+          "use": "ccrustsensors:red_transmitter_card",
+          "on": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            1,
+            "channel[^a-z0-9]+1\\b"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.semicolon",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
+          "expect_photo": {
+            "name": "and_a_sensor",
+            "diff_from": "one_controller",
+            "region": [
+              0.0281,
+              0.3125,
+              0.2883,
+              0.3542
+            ],
+            "min_changed": 30,
+            "no_magenta": true
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "and_a_sensor_row0",
+            "diff_from": "one_controller",
+            "region": [
+              0.0281,
+              0.2458,
+              0.2883,
+              0.2875
+            ],
+            "max_changed": 100
+          }
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.escape",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.semicolon",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
+          "expect_photo": {
+            "name": "the_sensor_alone",
+            "diff_from": "and_a_sensor",
+            "region": [
+              0.0281,
+              0.3125,
+              0.2883,
+              0.3542
+            ],
+            "min_changed": 30,
+            "no_magenta": true
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "the_sensor_alone_row0",
+            "diff_from": "and_a_sensor",
+            "region": [
+              0.0281,
+              0.2458,
+              0.2883,
+              0.2875
+            ],
+            "max_changed": 100
+          }
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.escape",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.semicolon",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
+          "expect_photo": {
+            "name": "nobody_again",
+            "diff_from": "the_sensor_alone",
+            "region": [
+              0.0281,
+              0.3125,
+              0.2883,
+              0.3542
+            ],
+            "min_changed": 200,
+            "no_magenta": true
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "nobody_again_row0",
+            "diff_from": "the_sensor_alone",
+            "region": [
+              0.0281,
+              0.2458,
+              0.2883,
+              0.2875
+            ],
+            "max_changed": 100
+          }
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.escape",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "sensornet_screen: another channel's blocks do not count on channel 1 (4)",
+      "for": [
+        "sensornet_screen"
+      ],
+      "level": 4,
+      "covers": [
+        "its key opens a screen that lists each channel with its controllers and sensors"
+      ],
+      "notes": "Pictures: 1280 x 720 at GUI scale 3, so a window of 427 x 240 with its middle at (213, 120). The player looks straight down at a floor where nothing changes, as the world shows through.",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "fill ~-72 ~-1 ~-24 ~-24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~24 ~-1 ~-24 ~72 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-72 ~24 ~3 ~-24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~24 ~24 ~3 ~72 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-72 ~-1 ~-24 ~-24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "command": "fill ~24 ~-1 ~-24 ~72 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-72 ~24 ~3 ~-24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~24 ~24 ~3 ~72 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.semicolon",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
+          "photo": "before"
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.escape",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "ccrustsensors:sensor_controller"
+          ]
+        },
+        {
+          "use": "ccrustsensors:purple_transmitter_card",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "channel[^a-z0-9]+2\\b"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.semicolon",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
+          "expect_photo": {
+            "name": "row_1_the_same",
+            "diff_from": "before",
+            "region": [
+              0.0281,
+              0.3125,
+              0.2883,
+              0.3542
+            ],
+            "max_changed": 100
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "row_0_the_same",
+            "diff_from": "before",
+            "region": [
+              0.0281,
+              0.2458,
+              0.2883,
+              0.2875
+            ],
+            "max_changed": 100
+          }
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.escape",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "sensornet_screen: OK closes it (4)",
+      "for": [
+        "sensornet_screen"
+      ],
+      "level": 4,
+      "covers": [
+        "OK, Escape and the inventory key close it"
+      ],
+      "notes": "OK is 80 x 20 at (0, 74) from the middle of the window.",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.semicolon",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
+          "click_at": [
+            240,
+            184
+          ],
+          "size": [
+            400,
+            200
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "sensornet_screen: Escape closes it (4)",
+      "for": [
+        "sensornet_screen"
+      ],
+      "level": 4,
+      "covers": [
+        "OK, Escape and the inventory key close it"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.semicolon",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.escape",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "sensornet_screen: the inventory key closes it and opens no inventory (4)",
+      "for": [
+        "sensornet_screen"
+      ],
+      "level": 4,
+      "covers": [
+        "OK, Escape and the inventory key close it"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.semicolon",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.e",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "sensornet_screen: Refresh and its own key leave it open (4)",
+      "for": [
+        "sensornet_screen"
+      ],
+      "level": 4,
+      "covers": [
+        "OK, Escape and the inventory key close it"
+      ],
+      "notes": "Refresh is 80 x 20 at (-100, 74) from the middle. A channel that was used and is empty is there when it is pressed.",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "ccrustsensors:sensor_controller"
+          ]
+        },
+        {
+          "use": "ccrustsensors:red_transmitter_card",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "channel[^a-z0-9]+1\\b"
+          ]
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.semicolon",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
+          "click_at": [
+            140,
+            184
+          ],
+          "size": [
+            400,
+            200
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
+          "click_at": [
+            140,
+            184
+          ],
+          "size": [
+            400,
+            200
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.semicolon",
+            "tap"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing)"
+        },
+        {
+          "click_at": [
+            240,
+            184
+          ],
+          "size": [
+            400,
+            200
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+        },
+        {
+          "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "melee_aggregator",
+  "name": "Melee Aggregator",
+  "java": "BlockSpellParadigm extends BlockOrientable (registry \"AlchemicalWizardry\"+name, ItemSpellParadigmBlock) (meta 2)",
+  "shape": "custom: TESR draws it",
+  "facing": "none",
+  "faces": {
+    "all": "textures/models/SpellParadigmMelee.png"
+  },
+  "gui": null,
+  "energy": null,
+  "notes": "Paradigm block for melee, meta 2. Empty-cast cost is 0 LP from SpellParadigm#getDefaultCost (abstract; per-class value not read). Costs with effects come from SpellParadigm#getTotalCost (SpellParadigm.java:56-67). TESR draws it. Hardness 2.0, resistance 5.0, no harvest tool, light 0, drops the block itself.  open: the attribute needs a spell item or the block data name, not read yet; no scenario proves it in this file.",
+  "scenarios": [
+    {
+      "name": "Melee Aggregator places as its own block",
+      "level": 1,
+      "covers": [
+        "L1: the block registers and places under blood_rust:melee_aggregator (existence only)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_rust:melee_aggregator"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "blood_rust:melee_aggregator"
+          ]
+        }
+      ],
+      "for": [
+        "blood_rust:melee_aggregator"
+      ]
+    }
+  ],
+  "attributes": [
+    "L3: paradigm block for melee; a cast with no effects costs 0 LP; no paradigm enhancement exists for melee",
+    "L3: right-click with a Complex Spell Crystal stores this block's x, y, z and dimension on it; otherwise the orientable rule applies",
+    "L3: ice_melee_default: target's hurt-resistant time drops by Q+1 (floor 0)",
+    "L3: ice_melee_defensive: places ice on air in a strip of half-width P and height P+2, at range Q+1 ahead of the player",
+    "L3: ice_melee_environmental: spawns P+1 snowballs about 3 blocks from the target",
+    "L3: ice_melee_offensive: target's upward velocity is 0.3P+0.9 and up to 2 ice blocks are placed at its column",
+    "L3: wind_melee_default: living target is pulled toward the player at speed 0.5+0.7P; non-living target is not affected",
+    "L3: wind_melee_defensive: living target gets upward velocity 0.5+0.5P",
+    "L3: wind_melee_environmental: item entities within radius 5Q+3 of the hit point are collected by the player",
+    "L3: wind_melee_offensive: living target is pushed away at speed 1+P with a 0.5 vertical offset",
+    "L3: earth_melee_default: every breakable non-air block without a tile entity in a cube of radius Q becomes a falling block entity; the source block is not cleared in this body",
+    "L3: earth_melee_defensive: swaps a row of half-width Q+1 down column by column, depth int(2+0.5Q^2+0.5Q), from the look direction",
+    "L3: earth_melee_environmental: in a cube of radius Q, blocks with a dust form drop 3 x dust at the hit point and are set to air",
+    "L3: earth_melee_offensive: smashes every block in a cube of radius Q around the hit point",
+    "L3: fire_melee_default: living target set on fire for 3P+3 seconds; non-living returns false",
+    "L3: fire_melee_defensive: places fire-block field_150480_ab on air in a strip (half-width Q+1, length 5P+3, 3 high) from the look direction",
+    "L3: fire_melee_environmental: evaporates water in a cube of radius Q around the hit point",
+    "L3: fire_melee_offensive: living target gets fire fuse potion for 20(7-P) ticks at amplifier Q; non-living returns false"
+  ]
+}

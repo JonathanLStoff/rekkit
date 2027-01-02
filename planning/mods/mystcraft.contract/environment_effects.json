@@ -1,0 +1,73 @@
+{
+  "id": "environment_effects",
+  "name": "environment effects",
+  "java": "EffectPotion, EffectErosion, EffectCrumble, EffectLightning, EffectMeteor, EffectVolcano, EffectDecayBasic, EffectDecayBlack, EffectExplosions, EffectScorched, EffectExtraTicks",
+  "scenarios": [
+    {
+      "name": "storm: the age's own sky or light state is in effect",
+      "level": 3,
+      "covers": [
+        "lightning strikes the top of a random column while it storms, rarely otherwise"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"weather_storm\", \"env_lightning\"]'}]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [196, 88], "size": [256, 180]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        }
+      ],
+      "partial": "the storm age loads; the strike itself is checked in env_lightning"
+    }
+  ],
+  "not_observable": {
+    "meteors fall from height 500 at rare random columns": "checked in env_meteor"
+  }
+}

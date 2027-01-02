@@ -1,0 +1,267 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "down": "ee/art/sprites/eqexterra.png#20",
+    "up": "ee/art/sprites/eqexterra.png#19",
+    "north": "ee/art/sprites/eqexterra.png#17",
+    "south": "ee/art/sprites/eqexterra.png#17",
+    "west": "ee/art/sprites/eqexterra.png#17",
+    "east": "ee/art/sprites/eqexterra.png#17"
+  },
+  "gui": null,
+  "light": 4,
+  "scenarios": [
+    {
+      "for": [
+        "nova_catalyst"
+      ],
+      "name": "Nova Catalyst is placed with its shape",
+      "level": 1,
+      "covers": [
+        "keeps its shape"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "equivalent_rust_2:nova_catalyst"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "equivalent_rust_2:nova_catalyst"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "nova_catalyst"
+      ],
+      "name": "nova_catalyst is lit by redstone and replaced by a primed TNT (3)",
+      "level": 3,
+      "covers": [
+        "redstone power on an adjacent face lights its fuse, and the block is replaced by a primed nova"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "equivalent_rust_2:nova_catalyst"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:tnt,distance=..4,nbt={Tags:[\"equivalent_rust_2:nova_catalyst\"]}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nova_catalyst"
+      ],
+      "name": "nova_catalyst explodes when its fuse runs out (3)",
+      "level": 3,
+      "covers": [
+        "the primed nova explodes with size 8 when its fuse runs out"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "equivalent_rust_2:nova_catalyst"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            -1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            2,
+            -1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            2,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            2,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            3,
+            -1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            3,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            3,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 140
+        },
+        {
+          "expect_blocks": [
+            7,
+            1,
+            -1,
+            7,
+            3,
+            1,
+            "minecraft:dirt",
+            "<=6"
+          ]
+        }
+      ],
+      "area": [
+        10,
+        4
+      ]
+    },
+    {
+      "for": [
+        "nova_catalyst"
+      ],
+      "name": "nova_catalyst breaks into one of itself unlit (3)",
+      "level": 3,
+      "covers": [
+        "broken unlit, it drops one of itself"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "equivalent_rust_2:nova_catalyst"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "equivalent_rust_2:nova_catalyst",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ]
+}

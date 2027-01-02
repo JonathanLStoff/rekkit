@@ -1,0 +1,387 @@
+{
+  "id": "diagram_redprint",
+  "name": "Redprint Diagram",
+  "java": "ItemDiagram (Types redprint)",
+  "max_stack": 64,
+  "sprite": "thermalexpansion/textures/items/diagram/Redprint.png",
+  "scenarios": [
+    {
+      "for": [
+        "diagram_redprint"
+      ],
+      "name": "hand craft: diagram_redprint, crafted from 2 paper (2)",
+      "level": 2,
+      "covers": [
+        "crafted from 2 paper and redstone dust (shapeless)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"minecraft:paper\",count:1},{Slot:1b,id:\"minecraft:paper\",count:1},{Slot:2b,id:\"minecraft:redstone\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:diagram_redprint",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "diagram_redprint"
+      ],
+      "name": "redprint copies a furnace by sneak right-click and pastes it onto a furnace only (2)",
+      "level": 2,
+      "covers": [
+        "sneak right-click on a data tile copies its data into an empty redprint, and pastes a matching one"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thermal_rustpansion:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "thermal_rustpansion:pulverizer"
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            256,
+            50
+          ],
+          "size": [
+            284,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "a",
+            "regex": "sides\\W+\\d+\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "save": {
+            "name": "b",
+            "regex": "sides\\W+\\d+\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c",
+            "regex": "sides\\W+\\d+\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$a != $b"
+        },
+        {
+          "give": "thermal_rustpansion:diagram_redprint",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:diagram_redprint"
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:diagram_redprint",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @p SelectedItem.components.\"minecraft:custom_data\".redprint"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "use": "thermal_rustpansion:diagram_redprint",
+          "on": [
+            2,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thermal_rustpansion:diagram_redprint",
+          "on": [
+            4,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "save": {
+            "name": "pasted",
+            "regex": "sides\\W+\\d+\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ],
+          "save": {
+            "name": "other",
+            "regex": "sides\\W+\\d+\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$pasted == $a"
+        },
+        {
+          "expect_value": "$other == $c"
+        }
+      ]
+    },
+    {
+      "for": [
+        "diagram_redprint"
+      ],
+      "name": "redprint's data is cleared by a sneaking right-click in the air (2)",
+      "level": 2,
+      "covers": [
+        "sneak right-click clears its stored data"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:furnace"
+          ]
+        },
+        {
+          "give": "thermal_rustpansion:diagram_redprint",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:diagram_redprint"
+        },
+        {
+          "use": "thermal_rustpansion:diagram_redprint",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @p SelectedItem.components.\"minecraft:custom_data\".redprint"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless data entity @p SelectedItem.components.\"minecraft:custom_data\".redprint"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

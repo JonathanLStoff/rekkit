@@ -1,0 +1,273 @@
+{
+  "type": "block",
+  "id": "timewood_log",
+  "facing": "none",
+  "gui": null,
+  "shape": "full",
+  "faces": {
+    "side": "twilightforest/terrain.png#112",
+    "top": "twilightforest/terrain.png#113",
+    "bottom": "twilightforest/terrain.png#113"
+  },
+  "java": "BlockTFMagicLog meta 0 (Tree of Time)",
+  "scenarios": [
+    {
+      "name": "timewood_log places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:timewood_log"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:timewood_log\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "timewood_log emits light 0",
+      "level": 3,
+      "covers": [
+        "light 0"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:timewood_log"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:0,max:0}}}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "timewood_log: the plain log in a sealed dark cell gives light 0 beside it",
+      "level": 1,
+      "covers": [
+        "same wood, no tick, no light"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "twilight_forust:timewood_log"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            3,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {\"type\":\"minecraft:location_check\",\"predicate\":{\"light\":{\"light\":0}}}"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "timewood_log: a lit tree of time makes 480 random ticks a second within 16 blocks",
+      "level": 3,
+      "covers": [
+        "480 random ticks per second within 16 blocks"
+      ],
+      "area": [
+        32,
+        32
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "fill ~-15 ~-1 ~-15 ~15 ~-1 ~15 minecraft:farmland"
+        },
+        {
+          "command": "fill ~-15 ~ ~-15 ~15 ~ ~15 minecraft:wheat"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:timewood_clock"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[active=true\\b"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_blocks": [
+            -8,
+            0,
+            -8,
+            8,
+            0,
+            8,
+            "minecraft:wheat\\[age=0\\]",
+            "<289"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    }
+  ]
+}

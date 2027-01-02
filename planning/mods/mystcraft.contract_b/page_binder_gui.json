@@ -1,0 +1,91 @@
+{
+  "id": "page_binder_gui",
+  "name": "Page Binder (screen)",
+  "block": "mystcraft:bookbinder",
+  "version": "0.10.1.00",
+  "gui": {
+    "size": [176, 166],
+    "title": "Page Binder",
+    "slots": [[385, 27], [241, 27]],
+    "slot_order": "slot 0 is the result (tile index 0, takes a crafted book), slot 1 is the input (tile index 1, blank pages only)",
+    "player_inventory": {"origin": [241, 99], "rows": 3, "cols": 9, "hotbar_y": 157, "shift": 233},
+    "open_issue": "the panel is 176 px wide and these x positions fall outside it as drawn; the screen must still show all slots"
+  },
+  "gauges": [],
+  "custom_data": {
+    "title": "the bound book's title, typed on the binder screen",
+    "pages": "the ordered list of pages bound into the book"
+  },
+  "attributes": [
+    "L3: a blank page placed in the input slot is bound into a book in the result slot",
+    "L3: taking the result consumes the input pages",
+    "L3: only blank pages go in the input slot",
+    "L5: the pending title and page list are kept when the chunk reloads"
+  ],
+  "scenarios": [
+    {
+      "name": "page binder: a blank page in the input becomes a book in the result",
+      "level": 3,
+      "for": ["bookbinder", "page_binder_gui"],
+      "covers": ["a blank page placed in the input slot is bound into a book in the result slot"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:page 1"},
+        {"setblock": [0, 0, 0, "mystcraft:bookbinder"]},
+        {"interact": [0, 0, 0]},
+        {"insert": [0, 0, 0, "mystcraft:page", 1]},
+        {"wait": 5},
+        {"expect_slot": [300, "mystcraft:agebook", "==1"]}
+      ]
+    },
+    {
+      "name": "page binder: taking the result consumes the input page",
+      "level": 3,
+      "for": ["bookbinder", "page_binder_gui"],
+      "covers": ["taking the result consumes the input pages"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:page 1"},
+        {"setblock": [0, 0, 0, "mystcraft:bookbinder"]},
+        {"interact": [0, 0, 0]},
+        {"insert": [0, 0, 0, "mystcraft:page", 1]},
+        {"wait": 5},
+        {"click_slot": 300, "shift": true},
+        {"wait": 5},
+        {"expect_slot": [301, "mystcraft:page", "==0"]}
+      ]
+    },
+    {
+      "name": "page binder: a non-page item is refused by the input slot",
+      "level": 3,
+      "for": ["bookbinder", "page_binder_gui"],
+      "covers": ["only blank pages go in the input slot"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s minecraft:stone 1"},
+        {"setblock": [0, 0, 0, "mystcraft:bookbinder"]},
+        {"interact": [0, 0, 0]},
+        {"insert": [0, 0, 0, "minecraft:stone", 1]},
+        {"wait": 5},
+        {"expect_slot": [301, "minecraft:stone", "==0"]}
+      ]
+    },
+    {
+      "name": "page binder: a page in the input survives a chunk reload",
+      "level": 5,
+      "for": ["bookbinder", "page_binder_gui"],
+      "covers": ["the pending title and page list are kept when the chunk reloads"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:page 1"},
+        {"setblock": [0, 0, 0, "mystcraft:bookbinder"]},
+        {"interact": [0, 0, 0]},
+        {"insert": [0, 0, 0, "mystcraft:page", 1]},
+        {"wait": 5},
+        {"reload_chunk": true},
+        {"interact": [0, 0, 0]},
+        {"expect_slot": [301, "mystcraft:page", "==1"]}
+      ]
+    }
+  ]
+}

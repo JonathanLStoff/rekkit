@@ -1,0 +1,141 @@
+{
+  "kind": "entity",
+  "id": "energy_bazooka_secondary",
+  "name": "Energy Bazooka Secondary",
+  "java": "WayofTime.alchemicalWizardry.common.entity.projectile.EntityEnergyBazookaSecondaryProjectile",
+  "attributes": [
+    "L3: flies and hits on impact (a living hit deals 15 + 1..6 damage and a power 2.0 explosion with no block damage; a block hit ricochets and explodes the same), registered for tracking"
+  ],
+  "scenarios": [
+    {
+      "name": "energy_bazooka_secondary: the bazooka's shot spawns the shards that hit a pig in its line and the pig dies",
+      "level": 3,
+      "covers": [
+        "flies and hits on impact (a living hit deals 15 + 1..6 damage and a power 2.0 explosion with no block damage; a block hit ricochets and explodes the same), registered for tracking"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~-1 ~4 ~3 ~-1 ~9 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~4 ~3 ~4 ~9 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 4"
+        },
+        {
+          "command": "bloodmagic network set @s 50000"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..12]"
+        },
+        {
+          "command": "tp @s ~ ~ ~ facing ~ ~0.5 ~8"
+        },
+        {
+          "command": "summon minecraft:pig ~ ~ ~6"
+        },
+        {
+          "give": "blood_rust:energy_bazooka[custom_data={isActive:\"true\"}]"
+        },
+        {
+          "hold": "blood_rust:energy_bazooka[custom_data={isActive:\"true\"}]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            "==0"
+          ],
+          "radius": 12
+        }
+      ]
+    },
+    {
+      "name": "energy_bazooka_secondary control: the same setup with no shot fired leaves the pig alive",
+      "level": 3,
+      "covers": [
+        "flies and hits on impact (a living hit deals 15 + 1..6 damage and a power 2.0 explosion with no block damage; a block hit ricochets and explodes the same), registered for tracking"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~-1 ~4 ~3 ~-1 ~9 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~4 ~3 ~4 ~9 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 50000"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..12]"
+        },
+        {
+          "command": "tp @s ~ ~ ~ facing ~ ~0.5 ~8"
+        },
+        {
+          "command": "summon minecraft:pig ~ ~ ~6"
+        },
+        {
+          "give": "blood_rust:energy_bazooka[custom_data={isActive:\"true\"}]"
+        },
+        {
+          "hold": "blood_rust:energy_bazooka[custom_data={isActive:\"true\"}]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            ">=1"
+          ],
+          "radius": 12
+        }
+      ]
+    }
+  ]
+}

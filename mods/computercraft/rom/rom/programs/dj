@@ -1,0 +1,42 @@
+local args = { ... }
+local command = args[1]
+
+if #args > 2 or (command and command ~= "play" and command ~= "stop") then
+    print("Usages:")
+    print("dj play")
+    print("dj play <side>")
+    print("dj stop")
+    return
+end
+
+if command == "stop" then
+    disk.stopAudio()
+    return
+end
+
+local side = args[2]
+if side then
+    if disk.isPresent(side) and disk.hasAudio(side) then
+        print("Playing " .. disk.getAudioTitle(side))
+        disk.playAudio(side)
+    else
+        print("No Music Disc in " .. side .. " disk drive")
+    end
+    return
+end
+
+local sides = {}
+for _, s in ipairs(redstone.getSides()) do
+    if disk.hasAudio(s) then
+        table.insert(sides, s)
+    end
+end
+
+if #sides == 0 then
+    print("No Music Discs in attached disk drives")
+    return
+end
+
+local pick = sides[math.random(#sides)]
+print("Playing " .. disk.getAudioTitle(pick))
+disk.playAudio(pick)

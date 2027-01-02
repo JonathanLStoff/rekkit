@@ -1,0 +1,182 @@
+{
+  "id": "multi_brick_3",
+  "name": "Polished Stone Brick",
+  "type": "item",
+  "java": "block item of the multi brick block, variant 3",
+  "sprite": "block/multi_brick_3.png",
+  "max_stack": 64,
+  "attributes": [
+    "L1: the variant's item places that variant and uses one up",
+    "L1: breaking a variant returns the same variant's item"
+  ],
+  "decisions": [
+    "Variant 3 item places variant 3 and uses one up; breaking the block drops the same item through block_state_property loot.",
+    "Stonecutting recipe from minecraft:stone_bricks. Only one variant per block kind drives the stonecutter screen; the rest are checked by placing and breaking."
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:multi_brick_3: the variant's item places that variant and uses one up",
+      "level": 1,
+      "covers": [
+        "the variant's item places that variant and uses one up"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "give": "tconstruct:multi_brick_3"
+        },
+        {
+          "hold": "tconstruct:multi_brick_3"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:multi_brick\\[variant=3\\].*"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:multi_brick_3",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:multi_brick_3: breaking a variant returns the same variant's item",
+      "level": 1,
+      "covers": [
+        "breaking a variant returns the same variant's item"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:multi_brick[variant=3]"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:multi_brick_3",
+            "==1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    }
+  ]
+}

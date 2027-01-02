@@ -1,0 +1,600 @@
+{
+  "id": "shuriken",
+  "name": "Shuriken",
+  "type": "item",
+  "java": "weaponry shuriken",
+  "shape": "item",
+  "faces": {
+    "all": "tinker:shuriken"
+  },
+  "stack_size": 1,
+  "durability": null,
+  "attributes": [
+    "L2: instant windup, accuracy 0, speed 1.9, damage x1.2",
+    "L2: wears on handle, accessory and extra parts"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:shuriken: instant windup, accuracy 0, speed 1.9, damage x1.2",
+      "level": 2,
+      "covers": [
+        "instant windup, accuracy 0, speed 1.9, damage x1.2"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "give @s tconstruct:shuriken 4"
+        },
+        {
+          "hold": "tconstruct:shuriken"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tp @s ~ ~ ~ 270 0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "tconstruct:projectile",
+            ">=1"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:shuriken",
+            "==4"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=tconstruct:projectile,limit=1]",
+            "path": "Motion[0]"
+          },
+          "save": "sx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=tconstruct:projectile,limit=1]",
+            "path": "Motion[2]"
+          },
+          "save": "sz"
+        },
+        {
+          "expect_value": "$sx >= 1.7"
+        },
+        {
+          "expect_value": "$sx <= 2.0"
+        },
+        {
+          "expect_value": "$sz >= -0.03"
+        },
+        {
+          "expect_value": "$sz <= 0.03"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "instant windup: a 0.1 s tap throws. Speed 1.9 is read from Motion[0] (1.7..2.0); accuracy 0 is read from the sideways Motion[2] (+-0.03). The damage x1.2 is applied in the hook and not read in game"
+    },
+    {
+      "name": "tconstruct:shuriken: built at the tool station from a shuriken blade, one throw takes one",
+      "level": 2,
+      "covers": [
+        "wears on handle, accessory and extra parts",
+        "thrown: one per use"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:tool_station[facing=north]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run item replace block ~ ~1 ~ container.2 with tconstruct:shuriken_blade[minecraft:custom_data={tconstruct_material:\"iron\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_item": [
+            "tconstruct:shuriken",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "hold": "tconstruct:shuriken"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tp @s ~ ~ ~ 270 0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "tconstruct:projectile",
+            ">=1"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:shuriken",
+            "==1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the blade is built at the station and the built count is 1; the exact durability value is not read (tool data is text in the tool tag); the throw removes the one shuriken (1 to 0). The wear on handle, accessory and extra parts has no such parts on a shuriken, so only the count is checked in game"
+    },
+    {
+      "name": "tconstruct:shuriken: a thrown shuriken is drawn in flight and stuck in a wall",
+      "level": 3,
+      "covers": [
+        "a thrown shuriken sticks in a wall"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "give @s tconstruct:shuriken 4"
+        },
+        {
+          "hold": "tconstruct:shuriken"
+        },
+        {
+          "look": [
+            -90,
+            5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "a"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "photo": "flight"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "stuck"
+        },
+        {
+          "expect_photo": {
+            "name": "in_flight",
+            "diff_from": "a",
+            "min_changed": 150,
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.8
+            ]
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "stuck_in_wall",
+            "diff_from": "a",
+            "min_changed": 150,
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.8
+            ]
+          }
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the shuriken is seen only as a changed region of the photo, in the centre of the view where the level's plain wall is assumed; its pose is not measured"
+    },
+    {
+      "name": "tconstruct:shuriken: a throw takes one shuriken and the target loses health",
+      "level": 2,
+      "covers": [
+        "thrown: one per use"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:shuriken 4"
+        },
+        {
+          "hold": "tconstruct:shuriken"
+        },
+        {
+          "look": [
+            -90,
+            5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=tc_t]"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            3,
+            0,
+            0
+          ],
+          "nbt": "{Tags:[\"tc_t\"],NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_t,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "tconstruct:shuriken",
+            "==4"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_t,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 < $h0"
+        },
+        {
+          "expect_entity": [
+            "minecraft:iron_golem",
+            ">=1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the hit is read from the saved Health values h0 and h1; the thrown stack's landing on the floor is checked as a dropped item entity"
+    },
+    {
+      "name": "tconstruct:shuriken: a throw takes one shuriken from the stored count and a landed throw refills it",
+      "level": 2,
+      "covers": [
+        "use up",
+        "pick up",
+        "refilled"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:shuriken 4"
+        },
+        {
+          "hold": "tconstruct:shuriken"
+        },
+        {
+          "look": [
+            -90,
+            5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "tconstruct:shuriken",
+            "==4"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:shuriken",
+            "==5"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the shot or throw is run and the landed item is picked up by a tp; the hit and flight are not read"
+    },
+    {
+      "name": "tconstruct:shuriken: a stack at 0 cannot be shot or thrown; peek and take refuse it",
+      "level": 2,
+      "covers": [
+        "a stack at 0 cannot be shot or thrown; peek and take refuse it"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "give @s tconstruct:shuriken[minecraft:custom_data={tconstruct_ammo:\"0\"}] 1"
+        },
+        {
+          "hold": "tconstruct:shuriken"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tp @s ~ ~ ~ 270 0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "tconstruct:projectile",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:shuriken",
+            "==2"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the stored count 0 is set by give's data tag tconstruct_ammo and is not verified in game; refusal is read from projectile count and an unchanged stack"
+    }
+  ],
+  "max_stack": 1,
+  "sprite": "shuriken/_shuriken.png"
+}

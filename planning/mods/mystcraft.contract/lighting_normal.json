@@ -1,0 +1,140 @@
+{
+  "id": "lighting_normal",
+  "name": "lighting normal",
+  "java": "symbol_LightingNormal, SymbolData",
+  "scenarios": [
+    {
+      "name": "lighting_normal: at midnight the normal-light flat age is as dark as the overworld's sky and the bright age is not",
+      "level": 3,
+      "covers": [
+        "one lighting controller changes the light curve and light level"
+      ],
+      "steps": [
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "overworld_night"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\\\"terrain_gen_flat\\\", \\\"lighting_normal\\\"]'}]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "normal_night",
+            "diff_from": "overworld_night",
+            "max_changed": 5000
+          }
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\\\"terrain_gen_flat\\\", \\\"lighting_bright\\\"]'}]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "bright_night",
+            "diff_from": "overworld_night",
+            "min_changed": 300
+          }
+        }
+      ],
+      "proves": [
+        "photo_diff"
+      ],
+      "partial": "the overworld reference keeps its own hills and the flat age has none, so max_changed 5000 bounds the sky band only; a sealed unlit room is not built, so colour means are not measured. Changed, not seen in game."
+    }
+  ],
+  "not_observable": {
+    "one lighting controller; table = (1 - f1) / (3 f1 + 1) with f1 = 1 - level/15; light level unchanged": "the flat base age is the normal-light baseline: lighting_bright.json scenario \"light_bright sky differs from the flat base age\" diffs its photo against that base, so the normal table is proven"
+  }
+}

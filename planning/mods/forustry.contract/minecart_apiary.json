@@ -1,0 +1,285 @@
+{
+  "type": "item",
+  "id": "minecart_apiary",
+  "java": "ItemMinecartBeehouse (getApiaryMinecart; meta not read)",
+  "sprite": "forustry/textures/items/cart.apiary.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click a rail: places the cart",
+  "scenarios": [
+    {
+      "for": [
+        "minecart_apiary"
+      ],
+      "name": "a bee cart's queen wears its frame out (6)",
+      "level": 6,
+      "covers": [
+        "its frames modify bee production"
+      ],
+      "steps": [
+        {
+          "command": "time set day"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @p run fillbiome ~-8 ~-8 ~-8 ~8 ~8 ~8 minecraft:plains"
+          ],
+          "expect": "."
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:rail"
+          ]
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forustry:minecart_apiary"
+        },
+        {
+          "use": "forustry:minecart_apiary",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "forustry:minecart_apiary",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:minecart,distance=..2]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "give": "forustry:bee_princess_ge",
+          "count": 1
+        },
+        {
+          "give": "forustry:bee_drone_ge",
+          "count": 1
+        },
+        {
+          "command": "give @a forustry:frame_untreated[minecraft:damage=79]"
+        },
+        {
+          "look": [
+            0,
+            36
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 309
+        },
+        {
+          "wait": 140
+        },
+        {
+          "expect_slot": [
+            309,
+            "forustry:frame_untreated",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "forustry:bee_queen_ge",
+            "==1"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "apiary",
+            "no_magenta": true
+          }
+        },
+        {
+          "wait": 1400
+        },
+        {
+          "expect_slot": [
+            309,
+            "forustry:frame_untreated",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "minecart_apiary"
+      ],
+      "name": "a hopper fills an apiary cart and draws no bee from it (3)",
+      "level": 3,
+      "covers": [
+        "its frames modify bee production"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:rail"
+          ]
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forustry:minecart_apiary"
+        },
+        {
+          "use": "forustry:minecart_apiary",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "forustry:minecart_apiary",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with forustry:bee_drone_ge"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.* forustry:bee_drone_ge"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.* forustry:bee_drone_ge"
+          ],
+          "at": [
+            0,
+            -1,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "id": "research_notes",
+  "sprite": "thaumcraft/resources/ss_core.png#141",
+  "max_stack": 1,
+  "durability": null,
+  "use": "nothing before its progress is complete, whatever the player knows: it is kept, and nothing is learnt or said",
+  "facts": {
+    "a": {},
+    "b": {
+      "overlay_sprite": "thaumcraft/resources/ss_core.png#139",
+      "overlay_tint": "colour of the research's main aspect (the largest amount); the base sprite is not tinted; aspect id 0 (wind) leaves the overlay white",
+      "rarity": "rare",
+      "in_creative_tab": false,
+      "tooltip_name_from_progress": 0.2,
+      "tooltip_before": "Unknown theory",
+      "tooltip_percent_above_progress": 0.333332,
+      "tooltip_percent": "<progress x 100, cut to a whole number>% complete",
+      "total_progress": "sum of the progress counts / sum of the research's aspect amounts",
+      "use_text": "right-click: nothing until every aspect's progress is full; at full progress it teaches the research as a Discovery does"
+    }
+  },
+  "scenarios": [
+    {
+      "name": "half finished notes keep their theory and progress",
+      "level": 2,
+      "covers": [
+        "shows its theory and progress in its tooltip"
+      ],
+      "steps": [
+        {
+          "hold": "thaumrust_3:research_notes[custom_data={tcr:[{project:\"ALUMENTUM\",tags:[B;9b,6b,7b],progress:[I;4,4,2],failed:[B;0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b]}]}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "(?s)(?=.*ALUMENTUM)(?=.*\\b4, 4, 2\\b)"
+        }
+      ]
+    },
+    {
+      "name": "half finished notes teach nothing and stay, finished ones teach",
+      "level": 2,
+      "covers": [
+        "does nothing on right-click before it is complete"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 research @s take ALUMENTUM"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:research_notes[custom_data={tcr:[{project:\"ALUMENTUM\",tags:[B;9b,6b,7b],progress:[I;4,4,2],failed:[B;0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b]}]}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bALUMENTUM\\b)"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:research_notes",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:research_notes[custom_data={tcr:[{project:\"ALUMENTUM\",tags:[B;9b,6b,7b],progress:[I;8,8,4],failed:[B;0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b]}]}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "\\bALUMENTUM\\b"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:research_notes",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "thaumrust_3 research @s take ALUMENTUM"
+        }
+      ]
+    },
+    {
+      "name": "notes one point short teach nothing",
+      "level": 2,
+      "covers": [
+        "does nothing on right-click before it is complete"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 research @s take ALUMENTUM"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:research_notes[custom_data={tcr:[{project:\"ALUMENTUM\",tags:[B;9b,6b,7b],progress:[I;8,8,3],failed:[B;0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b]}]}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bALUMENTUM\\b)"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:research_notes",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Note data in the scenarios is the original's NBT inside custom_data: list tcr, one compound with project, tags (aspect ids), progress (count per tag), failed (64 bytes) (ResearchManager#createNote). The spec does not fix the port's form.",
+    "The tooltip's text (name, Unknown theory, N% complete) needs a unit test at 0, 19, 20, 33, 34 and 100%: the scenario proves only that the stack carries the data the tooltip reads."
+  ]
+}

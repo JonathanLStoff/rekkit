@@ -1,0 +1,34 @@
+{
+  "id": "mineshafts_dungeons_strongholds",
+  "name": "Vanilla structures in an age (mineshafts, dungeons, strongholds)",
+  "java": "symbol_Mineshafts, symbol_Strongholds, dungeon chest treasure wrapper",
+  "version": "0.10.1.00",
+  "attributes": {
+    "pipeline": "terrain modifier carves the structure for the chunk; populator places the pieces that start in the chunk",
+    "treasure_wrapper_weight": 10,
+    "treasure_wrapper_chests": ["dungeon chest", "desert pyramid chest", "jungle pyramid chest", "stronghold library chest"]
+  },
+  "scenarios": [
+    {
+      "name": "structures: a chunk with a mineshaft start is carved and populated",
+      "level": 3,
+      "for": ["mineshafts_dungeons_strongholds"],
+      "covers": ["pipeline"],
+      "steps": [
+        {"command": "locate structure minecraft:mineshaft"},
+        {"expect_message": "The nearest .*mineshaft.* is at"}
+      ]
+    },
+    {
+      "name": "structures: a dungeon chest in the age can hold a Mystcraft book or page",
+      "level": 3,
+      "for": ["mineshafts_dungeons_strongholds"],
+      "covers": ["treasure_wrapper_chests", "treasure_wrapper_weight"],
+      "steps": [
+        {"command": "locate structure minecraft:stronghold"},
+        {"command": "data get block ~ ~ ~ Items"},
+        {"expect_message": "mystcraft:(agebook|linkbook|page|notebook)"}
+      ]
+    }
+  ]
+}

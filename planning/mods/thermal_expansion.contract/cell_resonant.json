@@ -1,0 +1,702 @@
+{
+  "id": "cell_resonant",
+  "name": "Resonant Cell",
+  "java": "BlockCell meta 4 (TileCell)",
+  "shape": "full",
+  "facing": "horizontal",
+  "gui": {
+    "slots": []
+  },
+  "faces": {
+    "top": "thermalexpansion/textures/blocks/cell/Cell_Resonant.png",
+    "side": "thermalexpansion/textures/blocks/cell/Cell_Resonant.png",
+    "bottom": "thermalexpansion/textures/blocks/cell/Cell_Resonant.png"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "cell_resonant"
+      ],
+      "name": "cell_resonant fills to exactly 80000000 RF and takes up to 32000 RF/t (3)",
+      "level": 3,
+      "covers": [
+        "stores up to 80000000 RF, moves up to 32000 RF/t in and out"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "tick freeze"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:cell_resonant"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick step 10"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+3(?:2(?:0(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9]))|[1-8][0-9]{3}|9(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9])))|[3-4][0-9]{4}|5(?:0(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9]))|[1-1][0-9]{3}|2000))\\D"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick unfreeze"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2580
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+80000000\\D"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "cell_resonant"
+      ],
+      "name": "keeps cell_resonant's RF (5)",
+      "level": 5,
+      "covers": [
+        "keeps cell_resonant's RF when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:cell_resonant"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+[1-9][0-9]{4,}\\D"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+[1-9][0-9]{4,}\\D"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "cell_resonant"
+      ],
+      "name": "cell_resonant's down face pushes RF into the cell below it (6)",
+      "level": 6,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:cell_resonant"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "thermal_expansion:cell_resonant"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            -1,
+            0,
+            "stored_rf\\W+(?:1(?:2(?:8(?:0(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9]))|[1-8][0-9]{3}|9(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9])))|9(?:0(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9]))|[1-8][0-9]{3}|9(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9]))))|[3-8][0-9]{5}|9(?:0(?:0(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9]))|[1-8][0-9]{3}|9(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9])))|[1-8][0-9]{4}|9(?:0(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9]))|[1-8][0-9]{3}|9(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9])))))|[2-2][0-9]{6}|3(?:0(?:0(?:0(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9]))|[1-8][0-9]{3}|9(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9])))|[1-8][0-9]{4}|9(?:0(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9]))|[1-8][0-9]{3}|9(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9]))))|[1-4][0-9]{5}|5(?:0(?:0(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9]))|[1-8][0-9]{3}|9(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9])))|[1-7][0-9]{4}|8(?:0(?:0(?:0[0-9]|[1-8][0-9]{1}|9[0-9])|[1-8][0-9]{2}|9(?:0[0-9]|[1-8][0-9]{1}|9[0-9]))|[1-3][0-9]{3}|4000))))\\D"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "cell_resonant"
+      ],
+      "name": "GUI: resonant cell's south button sets Off (no RF) and north sets Out (RF sent on) (6)",
+      "level": 6,
+      "covers": [
+        "each face is off, output or input; output faces push energy, input faces accept it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:cell_resonant"
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            163,
+            52
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "thermal_expansion:cell_resonant"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            1,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thermal_expansion:cell_resonant"
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            2,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            163,
+            40
+          ],
+          "size": [
+            176,
+            166
+          ],
+          "right": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            -1,
+            "thermal_expansion:cell_basic"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+0\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            4,
+            0,
+            0,
+            "stored_rf\\W+[1-9]"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            -1,
+            "stored_rf\\W+[1-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "cell_resonant"
+      ],
+      "name": "comparator beside cell_resonant reads 0 when empty and 1 to 14 when charged (3)",
+      "level": 3,
+      "covers": [
+        "comparator output rises with its charge (0-15)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:cell_resonant"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:comparator[facing=west]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thermal_expansion:cell_resonant"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:comparator[facing=west]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "OutputSignal\\W+0\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            2,
+            "OutputSignal\\W+(?:[1-9]|1[0-4])\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "cell_resonant"
+      ],
+      "name": "cell_resonant hand craft from a reinforced cell (2)",
+      "level": 2,
+      "covers": [
+        "upgraded from a reinforced cell with enderium ingots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"thermal_expansion:enderium_ingot\",count:1},{Slot:3b,id:\"thermal_expansion:enderium_ingot\",count:1},{Slot:4b,id:\"thermal_expansion:cell_reinforced\",count:1},{Slot:5b,id:\"thermal_expansion:enderium_ingot\",count:1},{Slot:7b,id:\"thermal_expansion:enderium_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:cell_resonant",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "cell_resonant"
+      ],
+      "name": "cell_resonant draws its charge as a bar (2)",
+      "level": 2,
+      "covers": [
+        "the item shows its charge as a durability bar"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "minecraft:stone",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "item replace entity @s hotbar.4 with thermal_expansion:cell_resonant[custom_data={cell:'{\"energy\":0,\"send\":32000,\"receive\":32000,\"sides\":[\"Output\",\"Input\",\"Input\",\"Input\",\"Input\",\"Input\"],\"redstone\":\"Low\"}'}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "cellresonant_none"
+        },
+        {
+          "command": "item replace entity @s hotbar.4 with thermal_expansion:cell_resonant[custom_data={cell:'{\"energy\":40000000,\"send\":32000,\"receive\":32000,\"sides\":[\"Output\",\"Input\",\"Input\",\"Input\",\"Input\",\"Input\"],\"redstone\":\"Low\"}'}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "cellresonant_half",
+            "diff_from": "cellresonant_none",
+            "region": [
+              0.48,
+              0.974,
+              0.52,
+              0.986
+            ],
+            "min_changed": 10
+          }
+        },
+        {
+          "command": "item replace entity @s hotbar.4 with thermal_expansion:cell_resonant[custom_data={cell:'{\"energy\":80000000,\"send\":32000,\"receive\":32000,\"sides\":[\"Output\",\"Input\",\"Input\",\"Input\",\"Input\",\"Input\"],\"redstone\":\"Low\"}'}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "cellresonant_full",
+            "diff_from": "cellresonant_half",
+            "region": [
+              0.48,
+              0.974,
+              0.52,
+              0.986
+            ],
+            "min_changed": 10
+          }
+        },
+        {
+          "command": "item replace entity @s hotbar.4 with thermal_expansion:cell_resonant[custom_data={cell:'{\"energy\":80000000,\"send\":32000,\"receive\":32000,\"sides\":[\"Output\",\"Input\",\"Input\",\"Input\",\"Input\",\"Input\"],\"redstone\":\"Low\"}'}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "cellresonant_same",
+            "diff_from": "cellresonant_full",
+            "region": [
+              0.48,
+              0.974,
+              0.52,
+              0.986
+            ],
+            "max_changed": 5
+          }
+        }
+      ]
+    }
+  ]
+}

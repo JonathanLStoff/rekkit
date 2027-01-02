@@ -1,0 +1,322 @@
+{
+  "id": "stencil_table",
+  "name": "Stencil Table",
+  "type": "block",
+  "java": "StencilTableLogic (one selected pattern chosen by a button grid)",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "all": "blocks/stenciltable_oak_side.png"
+  },
+  "gui": "stencil_table",
+  "energy": null,
+  "hardness": null,
+  "sound": "wood",
+  "attributes": [
+    "L1: places as a stencil table with its pattern button grid",
+    "L3: a button picks one pattern and the table makes it from a blank pattern",
+    "L4: the chosen pattern goes to the result slot and one blank pattern is used up"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:stencil_table: places as a stencil table",
+      "level": 1,
+      "covers": [
+        "places as a stencil table with its pattern button grid"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:stencil_table[facing=north]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:stencil_table\\b.*"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:stencil_table: a blank pattern and a pattern button makes the chosen pattern",
+      "level": 3,
+      "covers": [
+        "a button picks one pattern and the table makes it from a blank pattern"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:stencil_table[facing=north]{Items:[{Slot:1b,id:\"tconstruct:blank_pattern\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            15,
+            20
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [0, 1, 0, "tconstruct:blank_pattern", "==0"]
+        },
+        {
+          "ctl": ["command", "data get entity @s Inventory"],
+          "save": {"name": "pat", "regex": "id\\W+(tconstruct:\\w+_pattern)"}
+        },
+        {
+          "expect_value": "$pat != tconstruct:blank_pattern"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:stencil_table: the blank pattern is used up when the pattern is made",
+      "level": 4,
+      "covers": [
+        "the chosen pattern goes to the result slot and one blank pattern is used up"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:stencil_table[facing=north]{Items:[{Slot:1b,id:\"tconstruct:blank_pattern\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "click_at": [
+            0,
+            1,
+            0
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "tconstruct:blank_pattern",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:stencil_table: keeps its contents on chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its contents on chunk reload"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:stencil_table[facing=north]{Items:[{Slot:1b,id:\"tconstruct:blank_pattern\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "tconstruct:blank_pattern",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:stencil_table: breaking it with a timed dig gives the block and its contents, each exactly once",
+      "level": 3,
+      "covers": [
+        "breaking gives the block and its contents once"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:stencil_table[facing=north]{Items:[{Slot:1b,id:\"tconstruct:blank_pattern\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:stencil_table",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:blank_pattern",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    }
+  ]
+}

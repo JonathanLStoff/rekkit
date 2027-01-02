@@ -1,0 +1,489 @@
+{
+  "id": "bile_demon",
+  "size": [
+    1.3,
+    2.0
+  ],
+  "attributes_values": {
+    "minecraft:movement_speed": 0.2,
+    "minecraft:max_health": 200
+  },
+  "quirks": [
+    "has no player target task: never attacks players first",
+    "players are ignored until they hurt it (aggro only comes from the summoning ritual), against the outline",
+    "weak_blood_orb always tames; the tame click sets health to the tamed maximum",
+    "drops a demon crystal only with dropCrystal true"
+  ],
+  "scenarios": [
+    {
+      "name": "bile_demon: untamed health and speed",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Bile Demon, speed 0.2, melee collide 1.0, owner follow 1.0 within 10, wander, owner-hurt targeting"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:bile_demon,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "blood_rust:bile_demon",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=blood_rust:bile_demon,limit=1,sort=nearest]",
+          "save": "max_health"
+        },
+        {
+          "expect_value": "abs($max_health - 200) < 0.001"
+        },
+        {
+          "attribute": "minecraft:movement_speed",
+          "target": "@e[type=blood_rust:bile_demon,limit=1,sort=nearest]",
+          "save": "movement_speed"
+        },
+        {
+          "expect_value": "abs($movement_speed - 0.2) < 0.001"
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_rust:bile_demon,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 200"
+        }
+      ]
+    },
+    {
+      "name": "bile_demon: attack damage",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Bile Demon, speed 0.2, melee collide 1.0, owner follow 1.0 within 10, wander, owner-hurt targeting"
+      ],
+      "area": [
+        8,
+        14
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:bile_demon,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,Health:500f,attributes:[{id:\"minecraft:max_health\",base:500d}]}"
+        },
+        {
+          "summon": "blood_rust:bile_demon",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "a"
+        },
+        {
+          "command": "damage @e[type=blood_rust:bile_demon,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[type=minecraft:iron_golem,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 75
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "b"
+        },
+        {
+          "expect_value": "$a - $b >= 7 and $a - $b <= 84"
+        }
+      ]
+    },
+    {
+      "name": "bile_demon: ignores an unhurt survival player",
+      "level": 4,
+      "covers": [
+        "L4: fights its owner's enemies through owner-hurt targeting"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:bile_demon,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 2 true"
+        },
+        {
+          "summon": "blood_rust:bile_demon",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "state": "health",
+          "save": "p"
+        },
+        {
+          "expect_value": "$p == 20"
+        }
+      ]
+    },
+    {
+      "name": "bile_demon: weak blood orb tames",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Bile Demon, speed 0.2, melee collide 1.0, owner follow 1.0 within 10, wander, owner-hurt targeting"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:bile_demon,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "blood_rust:bile_demon",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "blood_rust:weak_blood_orb"
+        },
+        {
+          "hold": "blood_rust:weak_blood_orb"
+        },
+        {
+          "interact_entity": "blood_rust:bile_demon"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "blood_rust:weak_blood_orb",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_rust:bile_demon,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 100"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=blood_rust:bile_demon,limit=1,sort=nearest]",
+          "save": "m"
+        },
+        {
+          "expect_value": "$m == 100"
+        },
+        {
+          "interact_entity": "blood_rust:bile_demon"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "I shall follow and protect you!"
+        },
+        {
+          "interact_entity": "blood_rust:bile_demon"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "I will stay here for now, Master\\."
+        }
+      ]
+    },
+    {
+      "name": "bile_demon: tamed demon fights what hurts its owner",
+      "level": 4,
+      "covers": [
+        "L4: fights its owner's enemies through owner-hurt targeting"
+      ],
+      "area": [
+        8,
+        14
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:bile_demon,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 2 true"
+        },
+        {
+          "summon": "blood_rust:bile_demon",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "blood_rust:weak_blood_orb"
+        },
+        {
+          "hold": "blood_rust:weak_blood_orb"
+        },
+        {
+          "interact_entity": "blood_rust:bile_demon"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact_entity": "blood_rust:bile_demon"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,Health:500f,attributes:[{id:\"minecraft:max_health\",base:500d}]}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "a"
+        },
+        {
+          "command": "damage @s 1 minecraft:mob_attack by @e[type=minecraft:iron_golem,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "b"
+        },
+        {
+          "expect_value": "$b < $a"
+        }
+      ]
+    },
+    {
+      "name": "bile_demon: crystal with dropCrystal",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Bile Demon, speed 0.2, melee collide 1.0, owner follow 1.0 within 10, wander, owner-hurt targeting"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:bile_demon,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "blood_rust:bile_demon",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,dropCrystal:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=blood_rust:bile_demon,limit=1,sort=nearest] 10000 minecraft:generic"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"blood_rust:demon_crystal\"}}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "bile_demon: no crystal without dropCrystal",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Bile Demon, speed 0.2, melee collide 1.0, owner follow 1.0 within 10, wander, owner-hurt targeting"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:bile_demon,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "blood_rust:bile_demon",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,dropCrystal:0b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=blood_rust:bile_demon,limit=1,sort=nearest] 10000 minecraft:generic"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"blood_rust:demon_crystal\"}}]"
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    }
+  ]
+}

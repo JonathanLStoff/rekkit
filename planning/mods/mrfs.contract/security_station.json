@@ -1,0 +1,1021 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "front": "chb/mods/mrfs/sprites/AdvSecurtyStation.png#0",
+    "side": "chb/mods/mrfs/sprites/AdvSecurtyStation.png#1",
+    "top": "chb/mods/mrfs/sprites/AdvSecurtyStation.png#2",
+    "bottom": "chb/mods/mrfs/sprites/AdvSecurtyStation.png#2"
+  },
+  "gui": {
+    "size": [
+      256,
+      216
+    ],
+    "title": "Advanced Security Station",
+    "texture": "chb/mods/mrfs/sprites/GuiAdvSecstation.png",
+    "slots": [
+      [
+        177,
+        33
+      ],
+      [
+        15,
+        30
+      ],
+      [
+        176,
+        62
+      ],
+      [
+        194,
+        62
+      ],
+      [
+        212,
+        62
+      ],
+      [
+        230,
+        62
+      ],
+      [
+        176,
+        80
+      ],
+      [
+        194,
+        80
+      ],
+      [
+        212,
+        80
+      ],
+      [
+        230,
+        80
+      ],
+      [
+        176,
+        98
+      ],
+      [
+        194,
+        98
+      ],
+      [
+        212,
+        98
+      ],
+      [
+        230,
+        98
+      ],
+      [
+        176,
+        116
+      ],
+      [
+        194,
+        116
+      ],
+      [
+        212,
+        116
+      ],
+      [
+        230,
+        116
+      ],
+      [
+        176,
+        134
+      ],
+      [
+        194,
+        134
+      ],
+      [
+        212,
+        134
+      ],
+      [
+        230,
+        134
+      ],
+      [
+        176,
+        152
+      ],
+      [
+        194,
+        152
+      ],
+      [
+        212,
+        152
+      ],
+      [
+        230,
+        152
+      ],
+      [
+        176,
+        170
+      ],
+      [
+        194,
+        170
+      ],
+      [
+        212,
+        170
+      ],
+      [
+        230,
+        170
+      ],
+      [
+        176,
+        188
+      ],
+      [
+        194,
+        188
+      ],
+      [
+        212,
+        188
+      ],
+      [
+        230,
+        188
+      ],
+      [
+        88,
+        102
+      ],
+      [
+        146,
+        102
+      ]
+    ],
+    "gauges": []
+  },
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "security station: window and card slots are where the GUI draws them",
+      "level": 1,
+      "covers": [
+        "256 x 216 window; personal ID slot at (177,33), operation card at (15,30), blank card input at (146,102), copy source at (88,102)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"width\"\\s*:\\s*256"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "security station: owner comes from the personal ID card in slot 0",
+      "level": 3,
+      "covers": [
+        "owner is set from the personal ID card in slot 0; grants access to every machine linked to it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "give": "mrfs:personal_id_card[custom_data={mffs_card:\"id\",mffs_owner:\"1\",mffs_name:\"Tester\",mffs_rights:\"0\"}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:personal_id_card[custom_data={mffs_card:\"id\",mffs_owner:\"1\",mffs_name:\"Tester\",mffs_rights:\"0\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mffs_owner\\W+1\\b"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "security station: opens for a player with Change Security Rights, ignores others",
+      "level": 3,
+      "covers": [
+        "opens for players with Change Security Rights; other clicks are ignored"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "expect": "\"screen\":\\s*\"container\""
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "security station: a rights grid of 4 columns by 8 rows",
+      "level": 3,
+      "covers": [
+        "a rights grid of 4 columns by 8 rows at (176+18c, 62+18r)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            176,
+            62
+          ],
+          "size": [
+            256,
+            216
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "(?i)right"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "security station: key 100 toggles a right, key 101 takes validity, key 102 makes an access card",
+      "level": 3,
+      "covers": [
+        "key 100 toggles a right on the personal ID card, key 101 takes 5 validity from an access card, key 102 makes or extends an access card"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:personal_id_card[custom_data={mffs_card:\"id\",mffs_owner:\"1\",mffs_name:\"Tester\",mffs_rights:\"0\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mffs_rights\\D+0\\b"
+          ]
+        },
+        {
+          "click_at": [
+            69,
+            67
+          ],
+          "size": [
+            256,
+            216
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mffs_rights\\D+1\\b"
+          ]
+        },
+        {
+          "click_at": [
+            69,
+            67
+          ],
+          "size": [
+            256,
+            216
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mffs_rights\\D+0\\b"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "security station: key 101 takes 5 validity from an access card",
+      "level": 3,
+      "covers": [
+        "key 101 takes 5 validity from an access card"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.39 with mrfs:access_card[custom_data={mffs_card:\"access\",mffs_link:\"1\",mffs_validity:\"10\",mffs_rights:\"0\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mffs_validity\\D+10\\b"
+          ]
+        },
+        {
+          "click_at": [
+            22,
+            53
+          ],
+          "size": [
+            256,
+            216
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mffs_validity\\D+5\\b"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "security station: key 102 makes an access card",
+      "level": 3,
+      "covers": [
+        "key 102 makes or extends an access card"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:personal_id_card[custom_data={mffs_card:\"id\",mffs_owner:\"1\",mffs_name:\"Tester\",mffs_rights:\"0\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.38 with mrfs:blank_card 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            140,
+            35
+          ],
+          "size": [
+            256,
+            216
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mffs_validity\\D+1440\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.39 mrfs:access_card"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "security station: an expired access card is replaced with a blank card and a chat warning",
+      "level": 3,
+      "covers": [
+        "an expired access card in a player's inventory is replaced with a blank card and a chat warning"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "mrfs:access_card[custom_data={mffs_card:\"access\",mffs_link:\"5\",mffs_validity:\"1\",mffs_rights:\"128\"}]",
+          "count": 1
+        },
+        {
+          "wait": 1300
+        },
+        {
+          "expect_item": [
+            "mrfs:blank_card",
+            "==1"
+          ]
+        },
+        {
+          "expect_message": "(?i)expired"
+        }
+      ]
+    },
+    {
+      "name": "security station: owner, rights and linked station survive reload_chunk",
+      "level": 5,
+      "covers": [
+        "keeps its owner, rights and linked station through reload_chunk"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "give": "mrfs:personal_id_card",
+          "count": 1
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "mrfs:personal_id_card",
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "mrfs:personal_id_card",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "security station: each screen has a photo",
+      "level": 1,
+      "covers": [
+        "256 x 216 window; personal ID slot at (177,33), operation card at (15,30), blank card input at (146,102), copy source at (88,102)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "security_station",
+            "no_magenta": true
+          }
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "security station: broken by a player drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "command": "scoreboard players set amethyst mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.38 with mrfs:blank_card 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.39 with minecraft:amethyst_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @s ~ ~ ~6"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)teleported"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute store result score emerald mffs_drop run clear @s mrfs:blank_card 0"
+        },
+        {
+          "command": "execute store result score amethyst mffs_drop run clear @s minecraft:amethyst_shard 0"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"mrfs:blank_card\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:amethyst_shard\"}}] run scoreboard players add amethyst mffs_drop 1"
+        },
+        {
+          "command": "execute if items entity @s container.* mrfs:blank_card run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get amethyst mffs_drop"
+          ],
+          "save": {
+            "name": "amethystn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$amethystn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "security station: blown up by TNT beside it drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "command": "scoreboard players set amethyst mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.38 with mrfs:blank_card 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.39 with minecraft:amethyst_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:tnt ~1.5 ~0.5 ~0.5 {fuse:1}"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute store result score emerald mffs_drop run clear @s mrfs:blank_card 0"
+        },
+        {
+          "command": "execute store result score amethyst mffs_drop run clear @s minecraft:amethyst_shard 0"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"mrfs:blank_card\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:amethyst_shard\"}}] run scoreboard players add amethyst mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get amethyst mffs_drop"
+          ],
+          "save": {
+            "name": "amethystn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$amethystn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

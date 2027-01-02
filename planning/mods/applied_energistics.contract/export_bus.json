@@ -1,0 +1,215 @@
+{
+  "id": "export_bus",
+  "name": "ME Export Bus",
+  "java": "BlockOutputCable (TileOutputCable)",
+  "shape": [
+    5.12,
+    5.12,
+    0,
+    10.88,
+    10.88,
+    10.88
+  ],
+  "facing": "all",
+  "faces": {
+    "all": "appeng/gfx/block.png#14"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "ME Export Bus",
+    "slots": [
+      [
+        53,
+        26
+      ],
+      [
+        71,
+        26
+      ],
+      [
+        89,
+        26
+      ],
+      [
+        107,
+        26
+      ],
+      [
+        53,
+        44
+      ],
+      [
+        71,
+        44
+      ],
+      [
+        89,
+        44
+      ],
+      [
+        107,
+        44
+      ]
+    ]
+  },
+  "energy": {
+    "role": "consumer"
+  },
+  "attributes": [
+    "L3: moves the items it is set to from the network to the block it points at",
+    "L5: keeps its settings"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "export_bus"
+      ],
+      "name": "export_bus: moves the items it is set to from the network to the block it points at (3)",
+      "level": 3,
+      "covers": [
+        "moves the items it is set to from the network to the block it points at"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "applied_energistics:drive[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with applied_energistics:storage_cell_1k[custom_data={cell:'{\"i\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":3}]}'}] 1"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:export_bus[facing=east]{device:'{\"ghosts\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":1}]}'}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            4,
+            0,
+            0,
+            "minecraft:diamond",
+            "3"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "for": [
+        "export_bus"
+      ],
+      "name": "export_bus: keeps its settings (5)",
+      "level": 5,
+      "covers": [
+        "keeps its settings"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:export_bus[facing=east]{device:'{\"ghosts\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":1}],\"mode\":1}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "diamond.*mode\\W+1"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "diamond.*mode\\W+1"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    }
+  ]
+}

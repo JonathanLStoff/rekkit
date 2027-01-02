@@ -1,0 +1,67 @@
+{
+  "id": "effect_enemy_regeneration",
+  "name": "effect enemy regeneration",
+  "java": "ProviderEnemyRegeneration",
+  "scenarios": [
+    {
+      "name": "effect_enemy_regeneration: a hurt zombie under a roof heals in an age with the effect",
+      "level": 3,
+      "covers": [
+        "enemy regeneration: cost and max level from the effect table"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"dense_ores\", \"villages\", \"env_meteor\", \"env_scorch\", \"env_explosions\", \"weather_storm\", \"caves\", \"huge_trees\"]', mystcraft_seed:'11'}] 1"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "myst-create 62"
+        },
+        {
+          "command": "myst-toggleworldinstability true mystcraft:age_62"
+        },
+        {
+          "command": "execute in mystcraft:age_62 run forceload add 992 1022 998 1027"
+        },
+        {
+          "command": "execute in mystcraft:age_62 run tp @s 994.5 100 1022.5"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock ~-5 ~3 ~-5 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:zombie ~-5 ~ ~-5 {NoAI:1b,Health:5.0f}"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=zombie,distance=..10,nbt=!{Health:5.0f}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "the zombie is NoAI under stone so only the regeneration effect can change its Health from 5.0; a zombie that stays at 5.0 fails the check. Mobs get the effect only from the age's instability score."
+    }
+  ],
+  "not_observable": {}
+}

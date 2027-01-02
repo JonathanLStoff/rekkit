@@ -1,0 +1,57 @@
+{
+  "id": "notebook",
+  "name": "Notebook",
+  "java": "ItemNotebook",
+  "version": "0.10.1.00",
+  "sprite": "myst/items.png#2",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click opens the notebook GUI (container 6) with its pages",
+  "tooltip": "the notebook's name when it has one",
+  "gui": {"size": "from GuiInventoryNotebook", "slots": "4 rows x 9 columns of pages at x = 8 + 18*col, y = 22 + 18*row (ContainerNotebook); rowCount = pages/9 + 1, so more pages scroll"},
+  "custom_data": {"mystcraft_pages": "list of page entries, one per symbol (key name chosen by this contract)"},
+  "scenarios": [
+    {
+      "name": "notebook: right-click opens the notebook GUI",
+      "level": 2,
+      "for": ["notebook"],
+      "covers": ["right-click opens the notebook GUI (container 6)"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:notebook"},
+        {"hold": "mystcraft:notebook"},
+        {"use_item": 1},
+        {"ctl": ["command", "execute if entity @s[nbt={OpenContainer:6}]"], "expect": "Test passed"}
+      ]
+    },
+    {
+      "name": "notebook: a notebook holds the pages put into it",
+      "level": 3,
+      "for": ["notebook"],
+      "covers": ["stores pages in its inventory"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:notebook"},
+        {"command": "give @s mystcraft:page[minecraft:custom_data={mystcraft_symbol:\"nature\"}] 1"},
+        {"wait": 5},
+        {"hold": "mystcraft:notebook"},
+        {"use_item": 1},
+        {"insert": ["mystcraft:page", 1]},
+        {"ctl": ["command", "execute if items entity @s weapon.mainhand mystcraft:notebook[minecraft:custom_data~{mystcraft_pages:[{}]}]"], "expect": "Test passed"}
+      ]
+    },
+    {
+      "name": "notebook: its pages survive a chunk reload",
+      "level": 5,
+      "for": ["notebook"],
+      "covers": ["keeps its pages when its chunk reloads"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:notebook[minecraft:custom_data={mystcraft_pages:[{}]}]"},
+        {"wait": 5},
+        {"reload_chunk": true},
+        {"ctl": ["command", "execute if items entity @s weapon.mainhand mystcraft:notebook[minecraft:custom_data~{mystcraft_pages:[{}]}]"], "expect": "Test passed"}
+      ]
+    }
+  ]
+}

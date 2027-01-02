@@ -1,0 +1,230 @@
+{
+  "type": "item",
+  "id": "fiery_blood",
+  "max_stack": 64,
+  "sprite": "twilightforest/items.png#21",
+  "scenarios": [
+    {
+      "name": "fiery_blood stacks to 64",
+      "level": 2,
+      "covers": [
+        "stack 64"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:fiery_blood",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "twilight_forust:fiery_blood",
+            "==64"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "twilight_forust:fiery_blood",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hydra drops 7 to 10 fiery blood",
+      "level": 2,
+      "covers": [
+        "hydra drop 7 to 10"
+      ],
+      "text": "planning/mods/twilight_forust.md section 1 and the loot table twilight_forust:entities/hydra: one roll of the drop, a count from 7 to 10.",
+      "area": [
+        24,
+        24
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "twilight_forust:hydra",
+          "at": [
+            10,
+            1,
+            10
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "loot insert {x} {y} {z} kill @e[type=twilight_forust:hydra,limit=1]"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            2,
+            "twilight_forust:fiery_blood",
+            ">=7"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            2,
+            "twilight_forust:fiery_blood",
+            "<=10"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fiery blood with an iron ingot makes a fiery ingot",
+      "level": 2,
+      "covers": [
+        "fiery ingot ingredient"
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "twilight_forust:fiery_blood",
+          "count": 1
+        },
+        {
+          "give": "minecraft:iron_ingot",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100,
+          "right": true
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 101,
+          "right": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "twilight_forust:fiery_ingot",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "twilight_forust:fiery_ingot",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

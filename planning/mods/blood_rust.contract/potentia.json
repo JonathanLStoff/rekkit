@@ -1,0 +1,156 @@
+{
+  "id": "potentia",
+  "name": "Potentia",
+  "java": "ItemAlchemyBase meta 8 (ITEM_NAMES[8] = Potentia)",
+  "sprite": "textures/items/baseAlchemyItemPotentia.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "Alchemy component, meta 8; registered as a reagent source of 1000 units (AlchemicalWizardry.java:3061-3066)",
+  "attributes": [
+    "L4: reagent source (1000 units, calcinator)",
+    "L2: sprite baseAlchemyItemPotentia",
+    "L2: max stack 64"
+  ],
+  "notes": "Meta 8 confirmed against ItemAlchemyBase.java:21-23 (outline agrees). registered as a reagent source of 1000 units (AlchemicalWizardry.java:3061-3066). UNTESTED [sprite baseAlchemyItemPotentia]: the sprite is a pixel compare of the icon the Java registers; no scenario step reads an item's icon",
+  "scenarios": [
+    {
+      "name": "stack holds 64, the one past it starts a second stack [potentia]",
+      "for": [
+        "potentia"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 64"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:potentia",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:potentia",
+            "==64"
+          ]
+        }
+      ],
+      "notes": "ItemAlchemyBase.java:28 sets max stack 64; the inventory reply must show a stack of 64."
+    },
+    {
+      "name": "potentia: L2: sprite baseAlchemyItemPotentia [w]",
+      "for": [
+        "potentia"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite baseAlchemyItemPotentia"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:potentia",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:potentia"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "calcinator makes 1000 potentia from the reagent item [potentia]",
+      "for": [
+        "potentia"
+      ],
+      "level": 4,
+      "covers": [
+        "reagent source (1000 units, calcinator)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "blood_rust:apprentice_blood_orb",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:apprentice_blood_orb"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemic_calcinator"
+          ]
+        },
+        {
+          "use": "blood_rust:apprentice_blood_orb",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_rust:potentia",
+            1
+          ]
+        },
+        {
+          "wait": 270
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "potentia\\W+amount_mb\\W+1000\\b"
+          ]
+        }
+      ],
+      "notes": "The orb must be owned to syphon. 200 ticks at 10 LP fill the buffer with 1000, which moves to the main tank at 20 a tick."
+    }
+  ]
+}

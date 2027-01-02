@@ -1,0 +1,111 @@
+{
+  "id": "villages_symbol",
+  "name": "Village symbol",
+  "java": "symbol_Villages",
+  "version": "0.10.1.00",
+  "attributes": {
+    "rarity": 1.0,
+    "generation": "turns on village generation through the archivist-house handler",
+    "instability_when_symbols_above_3": 100,
+    "instability_otherwise": 0
+  },
+  "scenarios": [
+    {
+      "name": "village symbol: an age with the symbol places a village that can be located",
+      "level": 3,
+      "for": [
+        "villages_symbol"
+      ],
+      "covers": [
+        "generation"
+      ],
+      "steps": [
+        {
+          "command": "locate structure minecraft:village"
+        },
+        {
+          "expect_message": "The nearest .*village.* is at"
+        }
+      ]
+    },
+    {
+      "name": "village symbol: a fourth symbol makes the age's instability high (blindness after a sprint)",
+      "level": 3,
+      "for": [
+        "villages_symbol"
+      ],
+      "covers": [
+        "instability_when_symbols_above_3"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"villages\", \"dense_ores\", \"caves\", \"huge_trees\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick sprint 200"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:blindness\"}]}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "exact 100 is not printed by any command; blindness only shows the age reads high"
+    }
+  ],
+  "not_observable": {
+    "instability_otherwise": "the instability score is not printed by any command"
+  }
+}

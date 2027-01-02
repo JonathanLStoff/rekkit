@@ -1,0 +1,53 @@
+{
+  "id": "link_teleport",
+  "name": "Link teleport (player or entity travels through a book)",
+  "java": "LinkListenerBasic (handleMomentum), linking start and end hooks",
+  "version": "0.10.1.00",
+  "attributes": [
+    "L4: a travelling player arrives at the book's spawn point (x + 0.5, z + 0.5, y + 2), lifted until it is clear of blocks",
+    "L4: a rider is dismounted, teleported first, and re-mounted on arrival",
+    "L4: without Maintain Momentum the velocity is zeroed on arrival; with it the horizontal velocity is rotated by the spawn yaw",
+    "L4: every link adds 0.2 upward velocity",
+    "L4: a non-player entity is recreated in the target world from its saved data"
+  ],
+  "custom_data": {
+    "spawn": "spawn x + 0.5, z + 0.5, y + 2; the spawn chunk is kept loaded; lifted one block at a time until the entity box is clear",
+    "momentum": "without the flag velocity is zero; with it horizontal velocity is rotated by the spawn yaw, then +0.2 y"
+  },
+  "scenarios": [
+    {
+      "name": "link teleport: a player holding a linking book arrives at the book's spawn point",
+      "level": 4,
+      "for": ["linkbook"],
+      "covers": [
+        "a travelling player arrives at the book's spawn point (x + 0.5, z + 0.5, y + 2), lifted until it is clear of blocks"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:{dim:0,spawn:[10,70,10]}}]"},
+        {"hold": "mystcraft:linkbook"},
+        {"use_item": 1},
+        {"wait": 60},
+        {"ctl": ["state", "@s"], "expect": "\"x\": 10.5"}
+      ]
+    },
+    {
+      "name": "link teleport: a player with momentum keeps horizontal velocity on arrival",
+      "level": 4,
+      "for": ["linkbook"],
+      "covers": [
+        "without Maintain Momentum the velocity is zeroed on arrival; with it the horizontal velocity is rotated by the spawn yaw"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:{dim:0,flags:{\"Maintain Momentum\":true}}}]"},
+        {"hold": "mystcraft:linkbook"},
+        {"command": "data merge entity @s {Motion:[0.5,0.0,0.0]}"},
+        {"use_item": 1},
+        {"wait": 60},
+        {"save": "momentum", "ctl": ["state", "@s"]},
+        {"expect_value": "$momentum.vx != 0"}
+      ]
+    }
+  ]
+}

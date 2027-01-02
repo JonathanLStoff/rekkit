@@ -1,0 +1,106 @@
+{
+  "id": "age_spawn_point",
+  "name": "Age spawn point and spawn platform",
+  "java": "age spawn search (first server read), LinkListenerBasic platform check, ChunkProviderMyst.generatePlatform",
+  "version": "0.10.1.00",
+  "spawn_search": {
+    "first_pass_radius": 256,
+    "fallback_radius": 64,
+    "fallback_tries": 1000,
+    "placeholder_client": [
+      0,
+      0,
+      0
+    ]
+  },
+  "spawn_rule": "set at sea level, then lifted until the column is air",
+  "platform": {
+    "size": "5 x 5 (radius 2)",
+    "y": "spawn y - 1",
+    "clears_above": 4,
+    "block": "the age's platform block (identifier not yet resolved)"
+  },
+  "generate_platform_flag": {
+    "default_on_age_books": true,
+    "linking_places_platform_when": "flag set and the two cells below spawn are air"
+  },
+  "scenarios": [
+    {
+      "name": "age spawn point: the first visit to an age leaves the player on a solid block with air above",
+      "level": 3,
+      "for": [
+        "age_spawn_point"
+      ],
+      "covers": [
+        "spawn rule: set at sea level, then lifted until the column is air"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"dense_ores\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless block ~ ~-1 ~ minecraft:air"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block ~ ~ ~ minecraft:air"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "checks standing on solid ground with air at the feet; sea level is not checked"
+    }
+  ],
+  "not_observable": {
+    "platform 5 x 5 under the spawn, cleared 4 blocks above": "the platform needs a link book with Generate Platform, and the link step is not in the contract's known sequence"
+  }
+}

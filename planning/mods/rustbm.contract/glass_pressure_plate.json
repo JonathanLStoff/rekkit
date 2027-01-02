@@ -1,0 +1,234 @@
+{
+  "id": "glass_pressure_plate",
+  "name": "Glass Pressure Plate",
+  "java": "BBuoLiPan",
+  "facing": "none",
+  "faces": {
+    "all": "rustbm/textures/blocks.png#0"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L1: a flat transparent plate on the floor, hardness 0.3, resistance 1.0, drops nothing",
+    "L3: pressed by any living entity (EnumMobType.everything); output lasts 10 ticks (tickRate r_)",
+    "L5: no saved state"
+  ],
+  "scenarios": [
+    {
+      "name": "glass plate lies on a floor and drops nothing",
+      "for": [
+        "glass_pressure_plate"
+      ],
+      "level": 1,
+      "covers": [
+        "a flat transparent plate on the floor, hardness 0.3, resistance 1.0, drops nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:glass_pressure_plate"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "glass_pressure_plate"
+          ]
+        },
+        {
+          "break": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_item": [
+            "rustbm:glass_pressure_plate",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "glass plate is pressed by a mob and releases 10 ticks later",
+      "for": [
+        "glass_pressure_plate"
+      ],
+      "level": 3,
+      "covers": [
+        "pressed by any living entity (EnumMobType.everything); output lasts 10 ticks (tickRate r_)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:glass_pressure_plate"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            1,
+            "lit[^a-z]+true"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:pig]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            1,
+            "lit[^a-z]+true"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            1,
+            "lit[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "glass plate keeps no state across a reload",
+      "for": [
+        "glass_pressure_plate"
+      ],
+      "level": 5,
+      "covers": [
+        "no saved state"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:glass_pressure_plate"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            "rustbm:glass_pressure_plate",
+            "==1"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            "rustbm:glass_pressure_plate",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ],
+  "shape": [
+    1,
+    0,
+    1,
+    15,
+    1,
+    15
+  ]
+}

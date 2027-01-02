@@ -1,0 +1,23 @@
+pub mod arcane;
+pub mod aspect;
+pub mod bore;
+pub mod crucible;
+pub mod essentia;
+pub mod focus;
+pub mod furnace;
+pub mod golem;
+pub mod infusion;
+pub mod maze;
+pub mod maze_rooms;
+pub mod node;
+pub mod puzzle;
+pub mod research;
+pub mod runic;
+pub mod save;
+pub mod tags;
+pub mod trees;
+pub mod vis;
+pub mod wand;
+pub mod warp;
+
+pub const ID: &str = "thaumrust_4";

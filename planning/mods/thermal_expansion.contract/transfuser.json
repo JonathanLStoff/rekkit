@@ -1,0 +1,120 @@
+{
+  "id": "transfuser",
+  "name": "Transfuser",
+  "java": "ItemTransfuser",
+  "max_stack": 1,
+  "sprite": "thermalexpansion/textures/items/tool/Transfuser_Input.png",
+  "scenarios": [
+    {
+      "for": [
+        "transfuser"
+      ],
+      "name": "transfuser takes a creative cell's RF into a capacitor (2)",
+      "level": 2,
+      "covers": [
+        "mode 0 takes up to 100000 RF from an energy provider on the clicked side into energy items in the inventory"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "hold": "thermal_expansion:transfuser"
+        },
+        {
+          "command": "item replace entity @s hotbar.8 with thermal_expansion:capacitor_resonant[custom_data={energy:0,active:0}]"
+        },
+        {
+          "use": "thermal_expansion:transfuser",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "energy\\W+32000\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "transfuser"
+      ],
+      "name": "transfuser gives a capacitor's RF to a cell (2)",
+      "level": 2,
+      "covers": [
+        "mode 1 gives up to 100000 RF from an energy item to a receiver on the clicked side"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:cell_basic"
+          ]
+        },
+        {
+          "hold": "thermal_expansion:transfuser[custom_data={mode:1}]"
+        },
+        {
+          "command": "item replace entity @s hotbar.8 with thermal_expansion:capacitor_resonant[custom_data={energy:100000,active:0}]"
+        },
+        {
+          "use": "thermal_expansion:transfuser[custom_data={mode:1}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data get entity @s Inventory[{id:\"thermal_expansion:capacitor_resonant\"}]",
+          "save": {
+            "name": "left",
+            "regex": "energy\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$left < 100000"
+        },
+        {
+          "hold": "thermal_expansion:multimeter"
+        },
+        {
+          "use": "thermal_expansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "[1-9]\\d* / \\d+ RF"
+        }
+      ]
+    }
+  ]
+}

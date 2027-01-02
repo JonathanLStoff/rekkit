@@ -1,0 +1,221 @@
+{
+  "id": "linkbook",
+  "name": "Linking Book",
+  "java": "ItemLinkbook (ItemLinking)",
+  "version": "0.10.1.00",
+  "sprite": "myst/items.png#1",
+  "max_stack": 1,
+  "durability": 10,
+  "use": "right-click opens the link GUI (container 4); a linked book sends the holder to its recorded position and drops a linking entity unless the link is marked following",
+  "tooltip": "the recorded link's display name",
+  "custom_data": {
+    "mystcraft_link": "link options recorded from the holder's position on first update (key name chosen by this contract)"
+  },
+  "scenarios": [
+    {
+      "name": "linkbook: a blank book records the holder's position on its first update",
+      "level": 2,
+      "for": [
+        "linkbook"
+      ],
+      "covers": [
+        "first update records the holder's position as link data"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "give @s mystcraft:linkbook"
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mystcraft:linkbook"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem.components"
+          ],
+          "expect": "pos\\\\\":\\[[0-9.]+,[0-9.]+,[0-9.]+\\]"
+        }
+      ],
+      "partial": "the stored position is read from the data get reply text; unrun, so if the reply does not carry the stored string this check fails and needs a different read"
+    },
+    {
+      "name": "linkbook: right-click opens the link GUI",
+      "level": 2,
+      "for": [
+        "linkbook"
+      ],
+      "covers": [
+        "right-click opens the link GUI (container 4)"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:linkbook"
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"screen\":\\s*\"container\""
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mystcraft:linkbook"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "linkbook: a linked book sends its holder to the recorded place and leaves a book behind",
+      "level": 4,
+      "covers": [
+        "using a linked book moves the holder to the recorded place and drops a linking entity"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[5.5,1.0,0.5],\"yaw\":0.0}'}]"
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 40
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned ~5.5 ~1 ~0.5 if entity @s[distance=..1.5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned ~ ~1 ~ if entity @e[type=minecraft:item,distance=..4,nbt={Item:{id:\"mystcraft:linkbook\"}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the destination is taken as the scenario origin offset; the panel click position and size are guesses, and a dropped book with a link entity may not match the item id. Expected to fail until the link screen panel exists."
+    },
+    {
+      "name": "linkbook: a linked book shows its name line in the tooltip",
+      "level": 2,
+      "for": [
+        "linkbook"
+      ],
+      "covers": [
+        "tooltip lines: item name and the recorded link's display name"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[5.5,1.0,0.5],\"yaw\":0.0}'}]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_tooltip": {
+            "slot": 0,
+            "lines": 2,
+            "text": "Test"
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ],
+      "partial": "slot 0 is the first slot of the open screen; not checked in game"
+    }
+  ]
+}

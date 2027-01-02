@@ -1,0 +1,1433 @@
+{
+  "id": "black_warded_stone",
+  "name": "Warded Stone Block",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "thaumcraft/resources/ss_core.png#96"
+  },
+  "gui": null,
+  "energy": null,
+  "colour": "#1E1B1B",
+  "notes": "BlockWarded meta 0, rock, stone sounds. ss_core.png#96 on all six sides (#a:38-40), tinted 1973019 (BlockWardedItem.colors[0]), in the world and as an item; the drawn tint is not read by a scenario. allow_warded_stone on (the default): hardness -1, no drops, in the creative tab. Off: hardness 10, drops itself in its colour, any player's wand takes it, not put back, not in the tab: unit tests, the scenarios run with the default. setResistance(999), which the 1.4.7 engine turns into an explosion resistance of 999 * 3 / 5 = 599.4: unit test. Owner = the player who placed it (#a:53-60); saved: owner and access (a list of names). Unit tests: a second player's wand on an owned block (the scenario uses a block with no owner), the access list, the tooltip line \"Black\" (BlockWardedItem.colorNames[0]).",
+  "scenarios": [
+    {
+      "name": "black_warded_stone: a survival player mines it for 5 seconds in vain, a creative player breaks it for good",
+      "level": 3,
+      "covers": [
+        "a survival player cannot break it"
+      ],
+      "java": "BlockWarded#BlockWarded:20 (hardness -1), #a:62-64 (drops 0), #removeBlockByPlayer:81-90 (creative: safeToRemove)",
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "use": "thaumrust_3:black_warded_stone",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "minecraft:netherite_pickaxe[enchantments={\"minecraft:efficiency\":5}]"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..10]"
+        },
+        {
+          "break": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 6
+        }
+      ]
+    },
+    {
+      "name": "black_warded_stone: removed or replaced by a command it is back in its colour, and still its owner's: the owner's wand takes it",
+      "level": 4,
+      "covers": [
+        "comes back with its owner when something else removes it"
+      ],
+      "java": "BlockWarded#h:70-79, WorldTicker$RestorableWardedBlock:211-222 (id, metadata and NBT kept), WorldTicker#restoreTicks:76-98 (next world tick)",
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "use": "thaumrust_3:black_warded_stone",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..10] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:black_warded_stone",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "black_warded_stone: the owner's wand drops it as one item and it stays gone; one without that owner ignores the wand",
+      "level": 4,
+      "covers": [
+        "only its owner's casting wand takes it back as an item"
+      ],
+      "java": "ItemWandCasting#onItemUseFirst:150-162 (the player's name equals TileOwned.owner), TileOwned:11 (a block no player placed has owner \"\")",
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..10]"
+        },
+        {
+          "break": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "use": "thaumrust_3:black_warded_stone",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..10] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:black_warded_stone",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "black_warded_stone: a powered piston that pushes stone does not push it",
+      "level": 4,
+      "covers": [
+        "pistons cannot push it"
+      ],
+      "java": "BlockWarded#q_:92-94 (mobility 2), #BlockWarded:20 (hardness -1)",
+      "area": [
+        4,
+        5
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:piston[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:piston[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            3,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            2,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "break": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:piston_head"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "black_warded_stone: after a chunk reload its owner's wand still takes it back",
+      "level": 5,
+      "covers": [
+        "keeps its owner when its chunk reloads"
+      ],
+      "java": "TileOwned#a:19-29, #b:31-43",
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "W"
+              ]
+            ],
+            "key": {
+              "W": {
+                "item": "thaumrust_3:black_warded_stone",
+                "by_player": true
+              }
+            },
+            "at": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..10] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:black_warded_stone",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "black_warded_stone B: 100 ticks of a netherite pickaxe leave it in survival and break the stone beside it; a creative player removes it for good, with no drop [b]",
+      "level": 3,
+      "covers": [
+        "a survival player cannot break it"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "use": "thaumrust_3:black_warded_stone",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "minecraft:netherite_pickaxe"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..12]"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        }
+      ]
+    },
+    {
+      "name": "black_warded_stone B: set to air, then to stone, it is back both times without a drop, and its owner's wand still takes it; one without an owner comes back without one [b]",
+      "level": 4,
+      "covers": [
+        "comes back with its owner when something else removes it"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:black_warded_stone",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "remove": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..8] @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:black_warded_stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "break": [
+            2,
+            0,
+            0
+          ]
+        }
+      ],
+      "java": "ItemWandCasting#onItemUseFirst:150-162 (the item drops at the click, so the inventory is cleared before it)"
+    },
+    {
+      "name": "black_warded_stone B: its owner's wand gives back one of its colour and it stays gone; a stick does nothing, nor the wand on one without an owner [b]",
+      "level": 4,
+      "covers": [
+        "only its owner's casting wand takes it back as an item"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:black_warded_stone",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:black_warded_stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "break": [
+            2,
+            0,
+            0
+          ]
+        }
+      ],
+      "java": "ItemWandCasting#onItemUseFirst:150-162 (the item drops at the click, so the inventory is cleared before it)"
+    },
+    {
+      "name": "black_warded_stone B: a powered piston pushes stone and not the warded stone [b]",
+      "level": 4,
+      "covers": [
+        "pistons cannot push it"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "use": "thaumrust_3:black_warded_stone",
+          "on": [
+            1,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:piston[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:piston[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            2,
+            "minecraft:piston_head"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "break": [
+            1,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "black_warded_stone B: after a chunk reload its owner's wand takes it, and still not one without an owner [b]",
+      "level": 5,
+      "covers": [
+        "keeps its owner when its chunk reloads"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:black_warded_stone",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "thaumrust_3:black_warded_stone"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:black_warded_stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "break": [
+            2,
+            0,
+            0
+          ]
+        }
+      ],
+      "java": "ItemWandCasting#onItemUseFirst:150-162 (the item drops at the click, so the inventory is cleared before it)"
+    }
+  ],
+  "java": "BlockWarded (TileOwned) meta 0"
+}

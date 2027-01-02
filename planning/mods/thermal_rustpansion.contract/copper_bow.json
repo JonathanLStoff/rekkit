@@ -1,0 +1,125 @@
+{
+  "id": "copper_bow",
+  "name": "Copper Bow",
+  "java": "Equipment Copper (tool.bow)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/tool/copper/CopperBow.png",
+  "durability": 175,
+  "scenarios": [
+    {
+      "for": [
+        "copper_bow"
+      ],
+      "name": "copper_bow has 175 durability (2)",
+      "level": 2,
+      "covers": [
+        "lasts 175 uses"
+      ],
+      "steps": [
+        {
+          "give": "thermal_rustpansion:copper_bow",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 175\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_bow"
+      ],
+      "name": "copper_bow has enchantability 6 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 6"
+      ],
+      "steps": [
+        {
+          "give": "thermal_rustpansion:copper_bow",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:copper_bow"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_rustpansion:copper_bow[minecraft:enchantable={value:6}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_bow"
+      ],
+      "name": "copper_bow shoots arrows of damage 2.1875 at full speed (2)",
+      "level": 2,
+      "covers": [
+        "arrow damage 1 + 0.75/8, arrow speed 2.0"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "give": "thermal_rustpansion:copper_bow",
+          "count": 1
+        },
+        {
+          "give": "minecraft:arrow",
+          "count": 8
+        },
+        {
+          "hold": "thermal_rustpansion:copper_bow"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "1.5"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:arrow,limit=1]",
+            "path": "Motion[1]"
+          },
+          "save": "up"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:arrow,limit=1]",
+            "path": "damage"
+          },
+          "save": "damage"
+        },
+        {
+          "expect_value": "$up > 1.6"
+        },
+        {
+          "expect_value": "$damage == 2.1875"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        }
+      ]
+    }
+  ]
+}

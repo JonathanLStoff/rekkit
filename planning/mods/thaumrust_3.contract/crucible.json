@@ -1,0 +1,8430 @@
+{
+  "id": "crucible",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "top": "thaumcraft/resources/ss_core.png#9",
+    "bottom": "thaumcraft/resources/ss_core.png#10",
+    "side": "thaumcraft/resources/ss_core.png#11"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "one bucket fills it and comes back empty, a pipe then adds nothing",
+      "level": 3,
+      "covers": [
+        "fills with a water bucket up to 1000 mB"
+      ],
+      "java": "BlockCrucible#a:174-196, Utils#getWaterContainer:705-715, TileCrucible#fill:397-418",
+      "area": [
+        7,
+        4
+      ],
+      "proves": [
+        "stall"
+      ],
+      "with": [
+        "buildrust"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "give": "minecraft:water_bucket",
+          "count": 1
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:bucket",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:water_bucket",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:8000}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "buildrust:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:4.0f}}"
+          ],
+          "at": [
+            3,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 260
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "fluids[0].Amount"
+          ],
+          "save": "mine"
+        },
+        {
+          "expect_value": "$mine == 1000"
+        },
+        {
+          "data": [
+            4,
+            1,
+            1,
+            "fluids[0].Amount"
+          ],
+          "save": "left"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": [
+            4,
+            1,
+            1,
+            "fluids[0].Amount"
+          ],
+          "save": "later"
+        },
+        {
+          "expect_value": "$later == $left"
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "fluids[0].Amount"
+          ],
+          "save": "mine2"
+        },
+        {
+          "expect_value": "$mine2 == 1000"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 1"
+        }
+      ]
+    },
+    {
+      "name": "a pipe on each of the six sides gives it 1000 mB and no more",
+      "level": 4,
+      "covers": [
+        "takes water from pipes on any side and never drains"
+      ],
+      "java": "TileCrucible#fill:397-418 (the side is not looked at; the two pipe sections keep at most 250 mB each)",
+      "area": [
+        7,
+        7
+      ],
+      "proves": [
+        "sides",
+        "stall"
+      ],
+      "with": [
+        "buildrust"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            3,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:8000}}]}}"
+          ],
+          "at": [
+            0,
+            3,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            3,
+            3,
+            "buildrust:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:4.0f}}"
+          ],
+          "at": [
+            1,
+            3,
+            3
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": [
+            0,
+            3,
+            3,
+            "fluids[0].Amount"
+          ],
+          "save": "west"
+        },
+        {
+          "expect_value": "$west <= 7000"
+        },
+        {
+          "expect_value": "$west >= 6450"
+        },
+        {
+          "setblock": [
+            1,
+            3,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            3,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            3,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:8000}}]}}"
+          ],
+          "at": [
+            6,
+            3,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            3,
+            3,
+            "buildrust:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:4.0f}}"
+          ],
+          "at": [
+            5,
+            3,
+            3
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": [
+            6,
+            3,
+            3,
+            "fluids[0].Amount"
+          ],
+          "save": "east"
+        },
+        {
+          "expect_value": "$east <= 7000"
+        },
+        {
+          "expect_value": "$east >= 6450"
+        },
+        {
+          "setblock": [
+            5,
+            3,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            3,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            3,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            3,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:8000}}]}}"
+          ],
+          "at": [
+            3,
+            3,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            2,
+            "buildrust:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:4.0f}}"
+          ],
+          "at": [
+            3,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": [
+            3,
+            3,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "north"
+        },
+        {
+          "expect_value": "$north <= 7000"
+        },
+        {
+          "expect_value": "$north >= 6450"
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            3,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:8000}}]}}"
+          ],
+          "at": [
+            3,
+            3,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            4,
+            "buildrust:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:4.0f}}"
+          ],
+          "at": [
+            3,
+            3,
+            5
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": [
+            3,
+            3,
+            6,
+            "fluids[0].Amount"
+          ],
+          "save": "south"
+        },
+        {
+          "expect_value": "$south <= 7000"
+        },
+        {
+          "expect_value": "$south >= 6450"
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            5,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            4,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            6,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            3,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:8000}}]}}"
+          ],
+          "at": [
+            3,
+            6,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            4,
+            3,
+            "buildrust:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:4.0f}}"
+          ],
+          "at": [
+            3,
+            5,
+            3
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": [
+            3,
+            6,
+            3,
+            "fluids[0].Amount"
+          ],
+          "save": "top"
+        },
+        {
+          "expect_value": "$top <= 7000"
+        },
+        {
+          "expect_value": "$top >= 6450"
+        },
+        {
+          "setblock": [
+            3,
+            5,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            4,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            6,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            3,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:8000}}]}}"
+          ],
+          "at": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            3,
+            "buildrust:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:4.0f}}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": [
+            3,
+            0,
+            3,
+            "fluids[0].Amount"
+          ],
+          "save": "bottom"
+        },
+        {
+          "expect_value": "$bottom <= 7000"
+        },
+        {
+          "expect_value": "$bottom >= 6450"
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            3,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a wooden pipe draws nothing out of a full one",
+      "level": 4,
+      "covers": [
+        "takes water from pipes on any side and never drains"
+      ],
+      "java": "TileCrucible#drain:424-430",
+      "area": [
+        7,
+        4
+      ],
+      "proves": [
+        "sides"
+      ],
+      "with": [
+        "buildrust"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:500}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "buildrust:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:4.0f}}"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 260
+        },
+        {
+          "data": [
+            4,
+            1,
+            1,
+            "fluids[0].Amount"
+          ],
+          "save": "tank"
+        },
+        {
+          "expect_value": "$tank == 500"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 1"
+        }
+      ]
+    },
+    {
+      "name": "it boils after 151 ticks over lava and over fire, not over stone and not without water",
+      "level": 4,
+      "covers": [
+        "heats up and boils over lava or fire"
+      ],
+      "java": "TileCrucible#g:94-111 (+1 a tick over agi.i lava or agi.o fire), BlockCrucible#a:54 (heat > 150 and liquid)",
+      "area": [
+        8,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            1,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            2,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            1,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            2,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            1,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            2,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            1,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            2,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            2,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            2,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            1
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "tp": [
+            4,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            4,
+            2,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            3,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1},PickupDelay:32767}"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            3,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1},PickupDelay:32767}"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            4,
+            3,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1},PickupDelay:32767}"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            6,
+            3,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1},PickupDelay:32767}"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "early_lava"
+        },
+        {
+          "expect_value": "$early_lava == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "save": "early_fire"
+        },
+        {
+          "expect_value": "$early_fire == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            4,
+            2,
+            1
+          ],
+          "save": "early_stone"
+        },
+        {
+          "expect_value": "$early_stone == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            6,
+            2,
+            1
+          ],
+          "save": "early_dry"
+        },
+        {
+          "expect_value": "$early_dry == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..3,nbt={Item:{id:\"minecraft:cobblestone\"}}]"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 130
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "late_lava"
+        },
+        {
+          "expect_value": "$late_lava == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "save": "late_fire"
+        },
+        {
+          "expect_value": "$late_fire == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            4,
+            2,
+            1
+          ],
+          "save": "late_stone"
+        },
+        {
+          "expect_value": "$late_stone == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            6,
+            2,
+            1
+          ],
+          "save": "late_dry"
+        },
+        {
+          "expect_value": "$late_dry == 0"
+        }
+      ]
+    },
+    {
+      "name": "one bellows on any of the four sides boils it in 51 ticks instead of 151",
+      "level": 4,
+      "covers": [
+        "heats faster with bellows beside it"
+      ],
+      "java": "TileCrucible#g:106 (heat + 1 + bellows * 2), #getBellows:382-395, BlockCrucible#a:152-159 (neighbour change)",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "rock_none"
+        },
+        {
+          "expect_value": "$rock_none == 0"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "rock_north"
+        },
+        {
+          "expect_value": "$rock_north == 1"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "rock_south"
+        },
+        {
+          "expect_value": "$rock_south == 1"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "rock_west"
+        },
+        {
+          "expect_value": "$rock_west == 1"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "rock_east"
+        },
+        {
+          "expect_value": "$rock_east == 1"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        }
+      ]
+    },
+    {
+      "name": "it stays hot for 50 ticks without its heat source, then stops melting, and boils again",
+      "level": 3,
+      "covers": [
+        "cools when the heat source is gone"
+      ],
+      "java": "TileCrucible#g:97-104 (-1 a tick from 200)",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "hot"
+        },
+        {
+          "expect_value": "$hot == 1"
+        },
+        {
+          "wait": 70
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:dirt\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} earth"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "cold"
+        },
+        {
+          "expect_value": "$cold == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..3,nbt={Item:{id:\"minecraft:dirt\"}}]"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} earth"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "again"
+        },
+        {
+          "expect_value": "$again == 2"
+        }
+      ]
+    },
+    {
+      "name": "a stack melts whole: its aspects times its size",
+      "level": 3,
+      "covers": [
+        "melts items thrown in into their aspects when boiling"
+      ],
+      "java": "TileCrucible#attemptSmelt:240-262; Config#initTags:1844 (cobblestone rock 1, destruction 1), :1892 (coal rock 1, power 2, fire 2)",
+      "area": [
+        4,
+        4
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:coal\",count:3},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} power"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "power"
+        },
+        {
+          "expect_value": "$power == 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "fire"
+        },
+        {
+          "expect_value": "$fire == 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=minecraft:item,distance=..3,nbt={Item:{id:\"minecraft:coal\"}}]"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:64},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "rock2"
+        },
+        {
+          "expect_value": "$rock2 == 67"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} destruction"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "destruction"
+        },
+        {
+          "expect_value": "$destruction == 64"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} power"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "power2"
+        },
+        {
+          "expect_value": "$power2 == 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=minecraft:item,distance=..3,nbt={Item:{id:\"minecraft:cobblestone\"}}]"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "a stack without aspects is thrown back whole and adds nothing",
+      "level": 3,
+      "covers": [
+        "throws back items that have no aspects"
+      ],
+      "java": "Departs from TileCrucible#attemptSmelt:240-262 by decision: there getBonusTags (ThaumcraftCraftingManager:480-597) never returns null, so the throw-back branch (:246-250, up at 0.35, up to 0.2 sideways, random.pop at 0.2) never runs, and the stack was already set to 0 (:243). The port runs that branch and gives the whole stack back. No step can hear the pop",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 5"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:nautilus_shell\",count:12}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz unless entity @e[type=minecraft:item,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..12,nbt={{Item:{{id:\"minecraft:nautilus_shell\",count:12}}}}]"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..24] @s"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..4] run data merge entity @s {PickupDelay:0s}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:nautilus_shell",
+            "==12"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "a_rock"
+        },
+        {
+          "expect_value": "$a_rock == 5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "a_magic"
+        },
+        {
+          "expect_value": "$a_magic == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} crystal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "a_crystal"
+        },
+        {
+          "expect_value": "$a_crystal == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "a_rock"
+        },
+        {
+          "expect_value": "$a_rock == 6"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a villager in it loses about 1 health every 10 ticks, but only while it boils",
+      "level": 3,
+      "covers": [
+        "hurts creatures standing in it while boiling"
+      ],
+      "java": "BlockCrucible#a:57-71 (1 damage each 10th contact, one contact a tick; lh.m)",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:villager {x} {y}.4 {z} {Tags:[\"tc_pot\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:jump_strength\",base:0.0d}]}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_pot,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "a"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_pot,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "b"
+        },
+        {
+          "expect_value": "$a == $b"
+        },
+        {
+          "command": "kill @e[tag=tc_pot]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:villager {x} {y}.4 {z} {Tags:[\"tc_pot\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:jump_strength\",base:0.0d}]}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_pot,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_pot,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "d"
+        },
+        {
+          "expect_value": "$c - $d >= 7"
+        },
+        {
+          "expect_value": "$c - $d <= 14"
+        },
+        {
+          "command": "kill @e[tag=tc_pot]"
+        }
+      ]
+    },
+    {
+      "name": "a tallow golem stands in the boiling crucible unhurt",
+      "level": 3,
+      "covers": [
+        "hurts creatures standing in it while boiling"
+      ],
+      "java": "BlockCrucible#a:63 (not EntityGolemTallow)",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "ctl": [
+            "command",
+            "summon thaumrust_3:tallow_golem {x} {y}.4 {z} {Tags:[\"tc_pot\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_pot,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "a"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_pot,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "b"
+        },
+        {
+          "expect_value": "$a == $b"
+        },
+        {
+          "command": "kill @e[tag=tc_pot]"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:villager {x} {y}.4 {z} {Tags:[\"tc_pot\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_pot,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_pot,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "d"
+        },
+        {
+          "expect_value": "$c - $d >= 3"
+        },
+        {
+          "command": "kill @e[tag=tc_pot]"
+        }
+      ]
+    },
+    {
+      "name": "500 stay, each point above goes to the nearest node, one a tick",
+      "level": 4,
+      "covers": [
+        "leaks aspects above 500 as flux"
+      ],
+      "java": "TileCrucible#g:117-123, #takeRandomFromSource:295-304 (no water or heat needed)",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 40 40 normal"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 500"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "at500"
+        },
+        {
+          "expect_value": "$at500 == 500"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 509"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "after"
+        },
+        {
+          "expect_value": "$after == 500"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ],
+          "expect": "(?i)fire\\W{0,6}9\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "what leaks is picked at random among its aspects",
+      "level": 4,
+      "covers": [
+        "leaks aspects above 500 as flux"
+      ],
+      "java": "TileCrucible#takeRandomFromSource:295-304",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 270"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} water 270"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "f"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} water"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "w"
+        },
+        {
+          "expect_value": "$f + $w == 500"
+        },
+        {
+          "expect_value": "$f < 270"
+        },
+        {
+          "expect_value": "$w < 270"
+        }
+      ]
+    },
+    {
+      "name": "broken, it tops up the alembic of that aspect, then an empty one, and the rest is flux",
+      "level": 4,
+      "covers": [
+        "spills leftover aspects into alembics beside it, then as flux"
+      ],
+      "java": "TileCrucible#spillRemnants:164-217, BlockCrucible#a:161-165",
+      "area": [
+        4,
+        4
+      ],
+      "proves": [
+        "sides"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            4,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 40 40 normal"
+          ],
+          "at": [
+            1,
+            4,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 4"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} water 16"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 37"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "break": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "save": "same"
+        },
+        {
+          "expect_value": "$same == 16"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "save": "empty"
+        },
+        {
+          "expect_value": "$empty == 16"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} water"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "other"
+        },
+        {
+          "expect_value": "$other == 16"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "mixed"
+        },
+        {
+          "expect_value": "$mixed == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "save": "above"
+        },
+        {
+          "expect_value": "$above == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            4,
+            1
+          ],
+          "expect": "(?i)fire\\W{0,6}9\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            4,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reloaded, it is still full, boiling and holds its aspects",
+      "level": 5,
+      "covers": [
+        "keeps its water, heat and aspects when its chunk reloads"
+      ],
+      "java": "TileCrucible#a:44-60, #b:62-78",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:7},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "before"
+        },
+        {
+          "expect_value": "$before == 7"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} destruction"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "destr"
+        },
+        {
+          "expect_value": "$destr == 7"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:dirt\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} earth"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "earth"
+        },
+        {
+          "expect_value": "$earth == 2"
+        }
+      ]
+    },
+    {
+      "name": "crucible: a water bucket fills it; dry it never heats, and full it boils after 151 ticks [b]",
+      "level": 3,
+      "covers": [
+        "fills with a water bucket up to 1000 mB"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:3}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "dry"
+        },
+        {
+          "expect_value": "$dry == 0"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bucket",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:water_bucket",
+            "==0"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "warm"
+        },
+        {
+          "expect_value": "$warm == 0"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "wait": 140
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} destruction"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "destr"
+        },
+        {
+          "expect_value": "$destr == 3"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bucket",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:water_bucket",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "still"
+        },
+        {
+          "expect_value": "$still == 4"
+        }
+      ]
+    },
+    {
+      "name": "crucible: when full it leaves a second bucket to the game, which pours it out beside it [b]",
+      "level": 3,
+      "covers": [
+        "fills with a water bucket up to 1000 mB"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -3,
+            2,
+            4,
+            3,
+            "minecraft:water",
+            "==0"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -3,
+            2,
+            4,
+            3,
+            "minecraft:water",
+            ">=1"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crucible: takes water from a pipe on its top side until it is full [b]",
+      "level": 4,
+      "covers": [
+        "takes water from pipes on any side and never drains"
+      ],
+      "area": [
+        9,
+        9
+      ],
+      "proves": [
+        "sides"
+      ],
+      "with": [
+        "buildrust"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -4
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:4000}}]}}"
+          ],
+          "at": [
+            0,
+            6,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "buildrust:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:2.0f}}"
+          ],
+          "at": [
+            0,
+            5,
+            0
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "remove": [
+            0,
+            5,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            6,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 1"
+        }
+      ]
+    },
+    {
+      "name": "crucible: takes water from a pipe on its bottom side until it is full [b]",
+      "level": 4,
+      "covers": [
+        "takes water from pipes on any side and never drains"
+      ],
+      "area": [
+        9,
+        9
+      ],
+      "proves": [
+        "sides"
+      ],
+      "with": [
+        "buildrust"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -4
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:4000}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "buildrust:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:2.0f}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "remove": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 1"
+        }
+      ]
+    },
+    {
+      "name": "crucible: takes water from a pipe on its north side until it is full [b]",
+      "level": 4,
+      "covers": [
+        "takes water from pipes on any side and never drains"
+      ],
+      "area": [
+        9,
+        9
+      ],
+      "proves": [
+        "sides"
+      ],
+      "with": [
+        "buildrust"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -4
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:4000}}]}}"
+          ],
+          "at": [
+            0,
+            3,
+            -3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            -1,
+            "buildrust:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:2.0f}}"
+          ],
+          "at": [
+            0,
+            3,
+            -2
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "remove": [
+            0,
+            3,
+            -2
+          ]
+        },
+        {
+          "remove": [
+            0,
+            3,
+            -1
+          ]
+        },
+        {
+          "remove": [
+            0,
+            3,
+            -3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 1"
+        }
+      ]
+    },
+    {
+      "name": "crucible: takes water from a pipe on its south side until it is full [b]",
+      "level": 4,
+      "covers": [
+        "takes water from pipes on any side and never drains"
+      ],
+      "area": [
+        9,
+        9
+      ],
+      "proves": [
+        "sides"
+      ],
+      "with": [
+        "buildrust"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -4
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:4000}}]}}"
+          ],
+          "at": [
+            0,
+            3,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            1,
+            "buildrust:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:2.0f}}"
+          ],
+          "at": [
+            0,
+            3,
+            2
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "remove": [
+            0,
+            3,
+            2
+          ]
+        },
+        {
+          "remove": [
+            0,
+            3,
+            1
+          ]
+        },
+        {
+          "remove": [
+            0,
+            3,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 1"
+        }
+      ]
+    },
+    {
+      "name": "crucible: takes water from a pipe on its west side until it is full [b]",
+      "level": 4,
+      "covers": [
+        "takes water from pipes on any side and never drains"
+      ],
+      "area": [
+        9,
+        9
+      ],
+      "proves": [
+        "sides"
+      ],
+      "with": [
+        "buildrust"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -4
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:4000}}]}}"
+          ],
+          "at": [
+            -3,
+            3,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            3,
+            0,
+            "buildrust:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:2.0f}}"
+          ],
+          "at": [
+            -2,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "remove": [
+            -2,
+            3,
+            0
+          ]
+        },
+        {
+          "remove": [
+            -1,
+            3,
+            0
+          ]
+        },
+        {
+          "remove": [
+            -3,
+            3,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 1"
+        }
+      ]
+    },
+    {
+      "name": "crucible: takes water from a pipe on its east side until it is full [b]",
+      "level": 4,
+      "covers": [
+        "takes water from pipes on any side and never drains"
+      ],
+      "area": [
+        9,
+        9
+      ],
+      "proves": [
+        "sides"
+      ],
+      "with": [
+        "buildrust"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -4
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:4000}}]}}"
+          ],
+          "at": [
+            3,
+            3,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            3,
+            0,
+            "buildrust:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:2.0f}}"
+          ],
+          "at": [
+            2,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "remove": [
+            2,
+            3,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            3,
+            0
+          ]
+        },
+        {
+          "remove": [
+            3,
+            3,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 1"
+        }
+      ]
+    },
+    {
+      "name": "crucible: powered pipes on all six sides draw nothing out of a full one [b]",
+      "level": 4,
+      "covers": [
+        "takes water from pipes on any side and never drains"
+      ],
+      "area": [
+        9,
+        9
+      ],
+      "proves": [
+        "sides"
+      ],
+      "with": [
+        "buildrust"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -4
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "buildrust:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:1.0f}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildrust:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:1.0f}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            -2,
+            "buildrust:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:1.0f}}"
+          ],
+          "at": [
+            0,
+            2,
+            -1
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            2,
+            "buildrust:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:1.0f}}"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            2,
+            0,
+            "buildrust:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:1.0f}}"
+          ],
+          "at": [
+            -1,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            0,
+            "buildrust:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:1.0f}}"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "remove": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            2,
+            -1
+          ]
+        },
+        {
+          "remove": [
+            0,
+            2,
+            1
+          ]
+        },
+        {
+          "remove": [
+            -1,
+            2,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 1"
+        }
+      ]
+    },
+    {
+      "name": "crucible: half the water by pipe is not enough to boil, and is still there after a reload [b]",
+      "level": 5,
+      "covers": [
+        "keeps its water, heat and aspects when its chunk reloads"
+      ],
+      "area": [
+        9,
+        9
+      ],
+      "with": [
+        "buildrust"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -4
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:500}}]}}"
+          ],
+          "at": [
+            3,
+            3,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            3,
+            0,
+            "buildrust:pipe_liquids_cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:4.0f}}"
+          ],
+          "at": [
+            2,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": [
+            0,
+            3,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "in"
+        },
+        {
+          "expect_value": "$in == 500"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "save": "half"
+        },
+        {
+          "expect_value": "$half == 0"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            3,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "kept"
+        },
+        {
+          "expect_value": "$kept == 500"
+        },
+        {
+          "remove": [
+            3,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{{fluids:[{{Fluid:\"minecraft:water\",Amount:4000}}]}}"
+          ],
+          "at": [
+            3,
+            3,
+            0
+          ]
+        },
+        {
+          "remove": [
+            2,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:pipe_liquids_wood{{mj:4.0f}}"
+          ],
+          "at": [
+            2,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 500
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 1"
+        }
+      ]
+    },
+    {
+      "name": "crucible: boils over fire and over lava, not over a magma block [b]",
+      "level": 4,
+      "covers": [
+        "heats up and boils over lava or fire"
+      ],
+      "area": [
+        11,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            1,
+            0,
+            "minecraft:magma_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            0.5,
+            2,
+            -0.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "tp": [
+            3.5,
+            2,
+            -0.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            3,
+            2,
+            0
+          ]
+        },
+        {
+          "tp": [
+            -2.5,
+            2,
+            -0.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            -3,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            3,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            -3,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "fire"
+        },
+        {
+          "expect_value": "$fire == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            3,
+            2,
+            0
+          ],
+          "save": "lava"
+        },
+        {
+          "expect_value": "$lava == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            -3,
+            2,
+            0
+          ],
+          "save": "magma"
+        },
+        {
+          "expect_value": "$magma == 0"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 10
+        }
+      ]
+    },
+    {
+      "name": "crucible: with one bellows it boils after 51 ticks, without after 151 [b]",
+      "level": 4,
+      "covers": [
+        "heats faster with bellows beside it"
+      ],
+      "area": [
+        9,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            0,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            2,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            -2,
+            3,
+            0
+          ]
+        },
+        {
+          "tp": [
+            -2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            -2,
+            2,
+            0
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            2,
+            2,
+            0
+          ],
+          "save": "with"
+        },
+        {
+          "expect_value": "$with == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            -2,
+            2,
+            0
+          ],
+          "save": "without"
+        },
+        {
+          "expect_value": "$without == 0"
+        },
+        {
+          "wait": 160
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            -2,
+            2,
+            0
+          ],
+          "save": "later"
+        },
+        {
+          "expect_value": "$later == 1"
+        }
+      ]
+    },
+    {
+      "name": "crucible: without its fire it still boils for 50 ticks, then not; relit it boils again [b]",
+      "level": 3,
+      "covers": [
+        "cools when the heat source is gone"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "remove": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "hot"
+        },
+        {
+          "expect_value": "$hot == 1"
+        },
+        {
+          "wait": 90
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "cool"
+        },
+        {
+          "expect_value": "$cool == 1"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "wait": 170
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "again"
+        },
+        {
+          "expect_value": "$again == 2"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        }
+      ]
+    },
+    {
+      "name": "crucible: melts whole stacks, each item's aspects times the count [b]",
+      "level": 3,
+      "covers": [
+        "melts items thrown in into their aspects when boiling"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:16}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:glass\",count:5}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:dirt\",count:3}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:gravel\",count:2}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 18"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} destruction"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "destr"
+        },
+        {
+          "expect_value": "$destr == 16"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} crystal"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "crystal"
+        },
+        {
+          "expect_value": "$crystal == 10"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} earth"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "earth"
+        },
+        {
+          "expect_value": "$earth == 8"
+        }
+      ]
+    },
+    {
+      "name": "crucible: an item without aspects lies in a cold one; a boiling one throws the whole stack back and gains nothing [b]",
+      "level": 3,
+      "covers": [
+        "throws back items that have no aspects"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:echo_shard\",count:16}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz if entity @e[type=minecraft:item,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz if entity @e[type=minecraft:item,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -5
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} align xyz unless entity @e[type=minecraft:item,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..12,nbt={{Item:{{id:\"minecraft:echo_shard\",count:16}}}}]"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..24] @s"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..4] run data merge entity @s {PickupDelay:0s}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:echo_shard",
+            "==16"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "a_rock"
+        },
+        {
+          "expect_value": "$a_rock == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "a_magic"
+        },
+        {
+          "expect_value": "$a_magic == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} crystal"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "a_crystal"
+        },
+        {
+          "expect_value": "$a_crystal == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "works"
+        },
+        {
+          "expect_value": "$works == 1"
+        }
+      ],
+      "java": "Departs from TileCrucible#attemptSmelt:240-262 by decision: there getBonusTags (ThaumcraftCraftingManager:480-597) never returns null, so the throw-back branch (:246-250, up at 0.35, up to 0.2 sideways, random.pop at 0.2) never runs, and the stack was already set to 0 (:243). The port runs that branch and gives the whole stack back. No step can hear the pop"
+    },
+    {
+      "name": "crucible: a creature in it is safe while it is cold and loses about 1 health every 10 ticks while it boils [b]",
+      "level": 3,
+      "covers": [
+        "hurts creatures standing in it while boiling"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:villager {x} {y} {z} {{attributes:[{{id:\"minecraft:movement_speed\",base:0.0}},{{id:\"minecraft:max_health\",base:200.0}}],Health:200.0f,PersistenceRequired:1b,Silent:1b}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:villager,distance=..10,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:villager,distance=..10,limit=1]",
+            "path": "Health"
+          },
+          "save": "cold"
+        },
+        {
+          "expect_value": "$cold == $h0"
+        },
+        {
+          "wait": 140
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:villager,distance=..10,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:villager,distance=..10,limit=1]",
+            "path": "Health"
+          },
+          "save": "h2"
+        },
+        {
+          "expect_value": "$h1 - $h2 >= 4"
+        },
+        {
+          "expect_value": "$h1 - $h2 <= 13"
+        },
+        {
+          "command": "kill @e[type=minecraft:villager,distance=..10]"
+        }
+      ]
+    },
+    {
+      "name": "crucible: a tallow golem stands in it unhurt while it boils [b]",
+      "level": 3,
+      "covers": [
+        "hurts creatures standing in it while boiling"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "ctl": [
+            "command",
+            "summon thaumrust_3:tallow_golem {x} {y} {z} {{attributes:[{{id:\"minecraft:movement_speed\",base:0.0}},{{id:\"minecraft:max_health\",base:20.0}}],Health:20.0f,PersistenceRequired:1b,Silent:1b}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:tallow_golem,distance=..10,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:tallow_golem,distance=..10,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 >= $h0"
+        },
+        {
+          "expect_value": "$h1 > 0"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:tallow_golem,distance=..10]"
+        }
+      ]
+    },
+    {
+      "name": "crucible: 1 in 25 of its burns adds 1 Flesh [b]",
+      "level": 3,
+      "covers": [
+        "hurts creatures standing in it while boiling"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} flesh"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "f0"
+        },
+        {
+          "expect_value": "$f0 == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:villager {x} {y} {z} {{attributes:[{{id:\"minecraft:movement_speed\",base:0.0}},{{id:\"minecraft:max_health\",base:1000.0}}],Health:1000.0f,PersistenceRequired:1b,Silent:1b}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 6000
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} flesh"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "f1"
+        },
+        {
+          "expect_value": "$f1 >= 1"
+        },
+        {
+          "expect_value": "$f1 <= 40"
+        },
+        {
+          "command": "kill @e[type=minecraft:villager,distance=..10]"
+        }
+      ]
+    },
+    {
+      "name": "crucible: above 500 it loses 1 a tick to the node as flux, and stops at 500 [b]",
+      "level": 4,
+      "covers": [
+        "leaks aspects above 500 as flux"
+      ],
+      "area": [
+        9,
+        7
+      ],
+      "proves": [
+        "stall"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 300"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 208"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "r"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "f"
+        },
+        {
+          "expect_value": "$r + $f == 500"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} rock 0"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ],
+          "save": "nr"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} fire 0"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ],
+          "save": "nf"
+        },
+        {
+          "expect_value": "$nr + $nf == 8"
+        },
+        {
+          "expect_value": "$r + $nr == 300"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "r2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "f2"
+        },
+        {
+          "expect_value": "$r2 + $f2 == 500"
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} earth 900"
+          ],
+          "at": [
+            3,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} earth"
+          ],
+          "at": [
+            3,
+            2,
+            0
+          ],
+          "save": "e1"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} earth"
+          ],
+          "at": [
+            3,
+            2,
+            0
+          ],
+          "save": "e2"
+        },
+        {
+          "expect_value": "$e1 - $e2 >= 90"
+        },
+        {
+          "expect_value": "$e1 - $e2 <= 130"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crucible: broken, it gives each aspect to the alembic on whichever side holds it [b]",
+      "level": 4,
+      "covers": [
+        "spills leftover aspects into alembics beside it, then as flux"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "proves": [
+        "sides"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            -1,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 1"
+          ],
+          "at": [
+            0,
+            2,
+            -1
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            1,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 1"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            2,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} earth 1"
+          ],
+          "at": [
+            -1,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 1"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 5"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 5"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} earth 5"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 5"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            2,
+            -1
+          ],
+          "save": "fire"
+        },
+        {
+          "expect_value": "$fire == 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} earth"
+          ],
+          "at": [
+            -1,
+            2,
+            0
+          ],
+          "save": "earth"
+        },
+        {
+          "expect_value": "$earth == 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ],
+          "save": "metal"
+        },
+        {
+          "expect_value": "$metal == 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} fire 0"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ],
+          "save": "flux"
+        },
+        {
+          "expect_value": "$flux == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crucible: broken, it fills the alembic that holds the aspect before an empty one, and the rest is flux [b]",
+      "level": 4,
+      "covers": [
+        "spills leftover aspects into alembics beside it, then as flux"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            -1,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 4"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 10"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ],
+          "save": "e1"
+        },
+        {
+          "expect_value": "$e1 == 14"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            2,
+            -1
+          ],
+          "save": "n1"
+        },
+        {
+          "expect_value": "$n1 == 0"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 24"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ],
+          "save": "e2"
+        },
+        {
+          "expect_value": "$e2 == 16"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            2,
+            -1
+          ],
+          "save": "n2"
+        },
+        {
+          "expect_value": "$n2 == 16"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} fire 0"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ],
+          "save": "flux"
+        },
+        {
+          "expect_value": "$flux == 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crucible: alembics above it, below it and at its corner get nothing; mined, its aspects are flux [b]",
+      "level": 4,
+      "covers": [
+        "spills leftover aspects into alembics beside it, then as flux"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 7"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "break": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "save": "up"
+        },
+        {
+          "expect_value": "$up == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": "down"
+        },
+        {
+          "expect_value": "$down == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "save": "corner"
+        },
+        {
+          "expect_value": "$corner == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} fire 0"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ],
+          "save": "flux"
+        },
+        {
+          "expect_value": "$flux == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crucible: after a wand recipe the rest spills, and it is empty, dry and cold [b]",
+      "level": 4,
+      "covers": [
+        "spills leftover aspects into alembics beside it, then as flux"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 research @s give all"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 3"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 8"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 9"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 7"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "m"
+        },
+        {
+          "expect_value": "$m == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "g"
+        },
+        {
+          "expect_value": "$g == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "r"
+        },
+        {
+          "expect_value": "$r == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ],
+          "save": "al"
+        },
+        {
+          "expect_value": "$al == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} rock 0"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ],
+          "save": "flux"
+        },
+        {
+          "expect_value": "$flux == 7"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "dry"
+        },
+        {
+          "expect_value": "$dry == 0"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "cold"
+        },
+        {
+          "expect_value": "$cold == 0"
+        },
+        {
+          "wait": 140
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "again"
+        },
+        {
+          "expect_value": "$again == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crucible: after a reload its aspects are there and it still boils [b]",
+      "level": 5,
+      "covers": [
+        "keeps its water, heat and aspects when its chunk reloads"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 12"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 37"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 13"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} destruction"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "destr"
+        },
+        {
+          "expect_value": "$destr == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "magic"
+        },
+        {
+          "expect_value": "$magic == 37"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        }
+      ]
+    }
+  ],
+  "name": "Crucible",
+  "java": "BlockCrucible (TileCrucible) meta 0; BlockCrucibleRenderer"
+}

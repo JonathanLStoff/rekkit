@@ -1,0 +1,111 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {},
+  "scenarios": [
+    {
+      "name": "drops a rubber sapling when broken",
+      "for": [
+        "rubber_leaves"
+      ],
+      "level": 3,
+      "covers": [
+        "drops a rubber sapling when broken"
+      ],
+      "steps": [
+        {
+          "command": "fill ~0 ~ ~2 ~7 ~4 ~7 rustpower_2:rubber_leaves[persistent=true]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "fill ~0 ~ ~2 ~7 ~4 ~7 minecraft:air destroy"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute if entity @e[type=item,distance=..24,nbt={Item:{id:\"rustpower_2:rubber_sapling\"}}] run say saplings fell"
+        },
+        {
+          "expect_message": "saplings fell"
+        }
+      ],
+      "area": [
+        9,
+        7
+      ]
+    },
+    {
+      "name": "drops a rubber sapling when broken",
+      "for": [
+        "rubber_leaves"
+      ],
+      "level": 1,
+      "covers": [
+        "drops a rubber sapling when broken"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rustpower_2:rubber_leaves"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "rustpower_2:rubber_leaves"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "decays when no rubber log is near",
+      "for": [
+        "rubber_leaves"
+      ],
+      "level": 3,
+      "covers": [
+        "decays when no rubber log is near"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustpower_2:rubber_leaves[persistent=false,distance=7]"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 1000"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            "rustpower_2:rubber_leaves",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": " Sprite 48 of eloraam/world/world1.png, coloured as foliage (ColorizerFoliage), so no face equals a sprite."
+}

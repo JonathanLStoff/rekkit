@@ -1,0 +1,57 @@
+{
+  "id": "cmd_agebook",
+  "name": "Command myst-agebook: descriptive book for a Mystcraft dimension",
+  "java": "CommandCreateAgebook",
+  "version": "0.10.1.00",
+  "command": "myst-agebook",
+  "usage": "/myst-agebook [dimension]",
+  "permission_level": 2,
+  "arguments": [
+    {"name": "dimension", "type": "dimension id", "optional": true, "default": "the sender's dimension"}
+  ],
+  "attributes": [
+    "player only: a non-player sender gets the error 'Only a player can receive a Descriptive Book.'",
+    "a dimension that is not a Mystcraft age is refused with an error",
+    "gives one Descriptive Book bound to the age of that dimension, named after its link options",
+    "the book goes into the sender's inventory and the sender is told it was created"
+  ],
+  "scenarios": [
+    {
+      "name": "myst-agebook: an op with an age dimension gets a bound Descriptive Book",
+      "level": 3,
+      "for": ["cmd_agebook"],
+      "covers": [
+        "player only: a non-player sender gets the error 'Only a player can receive a Descriptive Book.'",
+        "gives one Descriptive Book bound to the age of that dimension, named after its link options",
+        "the book goes into the sender's inventory and the sender is told it was created"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "myst-create 5"},
+        {"command": "myst-agebook mystcraft:age_5"},
+        {"wait": 5},
+        {
+          "ctl": ["command", "execute if items entity @s container.* mystcraft:agebook[minecraft:custom_data~{mystcraft_age:5}]"],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "myst-agebook: a dimension that is not a Mystcraft age gives no book",
+      "level": 3,
+      "for": ["cmd_agebook"],
+      "covers": [
+        "a dimension that is not a Mystcraft age is refused with an error"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "myst-agebook minecraft:overworld"},
+        {"wait": 5},
+        {
+          "ctl": ["command", "execute unless items entity @s container.* mystcraft:agebook"],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

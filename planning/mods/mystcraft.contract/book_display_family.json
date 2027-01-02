@@ -1,0 +1,83 @@
+{
+  "id": "book_display_family",
+  "name": "Lectern, bookstand, receptacle: single book displays",
+  "java": "see planning/mods/mystcraft.features.json",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "book_display_family: receptacle portal colour follows its book",
+      "level": 4,
+      "for": [
+        "book_display_family"
+      ],
+      "covers": [
+        "the receptacle portal colour follows the book it holds"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:receptacle"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "look": [
+            180,
+            20
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "empty"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mystcraft:agebook[minecraft:custom_data={mystcraft_pages:\"[\\\"nature\\\"]\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "with_book"
+        },
+        {
+          "expect_photo": {
+            "name": "book_colour",
+            "diff_from": "empty",
+            "region": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "min_changed": 1
+          }
+        }
+      ],
+      "partial": "a photo of the block only; colour not read from block data"
+    }
+  ],
+  "decisions": [
+    "L3 shows the book it holds, rotated: rotation proved by lectern 'lectern: placed turned to face the placer in four steps' and bookstand 'bookstand: placed turned to face the placer in eight steps of 45 degrees'; the rendered book is UNOBSERVABLE here (no expect_screen form exists in any contract, no photo check tried)",
+    "L4 receptacle portal colour follows its book: UNPROVED and UNOBSERVABLE here (no command or screen check tried beyond a grep of mods/mystcraft/hooks/src/holders.rs)",
+    "mystcraft-contractc-4: L4 receptacle colour written as photo diff empty vs holding a book; not run"
+  ]
+}

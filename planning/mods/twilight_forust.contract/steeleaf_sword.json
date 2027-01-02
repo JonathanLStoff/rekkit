@@ -1,0 +1,268 @@
+{
+  "type": "item",
+  "id": "steeleaf_sword",
+  "durability": 131,
+  "sprite": "twilightforest/items.png#114",
+  "max_stack": 1,
+  "scenarios": [
+    {
+      "name": "steeleaf_sword has durability 131",
+      "level": 2,
+      "covers": [
+        "durability 131"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:steeleaf_sword",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:steeleaf_sword"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "select",
+            "twilight_forust:steeleaf_sword"
+          ],
+          "save": {
+            "name": "max",
+            "path": "held.max_damage"
+          }
+        },
+        {
+          "expect_value": "$max == 131"
+        }
+      ]
+    },
+    {
+      "name": "steeleaf_sword hits 6 more than a bare hand",
+      "level": 2,
+      "covers": [
+        "damage 3"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1b: steeleaf_sword is a sword of 4 plus material damage 3, so 7 in total; bare hand 1; difference 6.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,attributes:[{id:\"minecraft:armor\",base:0d}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attack": "minecraft:zombie"
+        },
+        {
+          "command": "data get entity @e[type=minecraft:zombie,limit=1] Health",
+          "save": {
+            "name": "bare",
+            "regex": "([0-9.]+)f"
+          }
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:steeleaf_sword",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:steeleaf_sword"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,attributes:[{id:\"minecraft:armor\",base:0d}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attack": "minecraft:zombie"
+        },
+        {
+          "command": "data get entity @e[type=minecraft:zombie,limit=1] Health",
+          "save": {
+            "name": "sword",
+            "regex": "([0-9.]+)f"
+          }
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_value": "$bare - $sword == 6"
+        }
+      ]
+    },
+    {
+      "name": "steeleaf_sword has Looting II",
+      "level": 2,
+      "covers": [
+        "Looting II"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1a/1b and 1c: steeleaf_sword is enchanted Looting II when fresh.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:steeleaf_sword",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:steeleaf_sword"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand twilight_forust:steeleaf_sword[minecraft:enchantments={\"minecraft:looting\":2}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "steeleaf sword breaks obsidian without a drop (a sword cannot harvest it)",
+      "level": 2,
+      "covers": [
+        "harvest 3"
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:steeleaf_sword",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:steeleaf_sword"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "effect give @s minecraft:haste 60 255"
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:obsidian",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

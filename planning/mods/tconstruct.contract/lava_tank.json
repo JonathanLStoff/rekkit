@@ -1,0 +1,523 @@
+{
+  "id": "lava_tank",
+  "name": "Lava Tank",
+  "type": "block",
+  "java": "LavaTankBlock (registered LavaTank), variants by metadata 0-2",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "side": "blocks/lavatank_side.png",
+    "top": "blocks/lavatank_top.png",
+    "bottom": "blocks/lavatank_top.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 3.0,
+  "sound": "stone",
+  "attributes": [
+    "L1: places as a tank with its tank model, hardness 3.0, resistance 20.0",
+    "L1: variant 0 Lava Tank, 1 Gauge Tank, 2 Window Tank, each with its own sprites",
+    "L3: right-click with a fluid container fills the tank when the whole amount fits, one container used per fill",
+    "L3: right-click with an empty bucket drains the tank into it",
+    "L2: breaking costs the player 0.025 exhaustion and drops the tank with its fluid in its NBT",
+    "L2: in creative mode breaking drops one tank, so no creative break loses fluid",
+    "L5: placing an item with a Fluid tag restores that fluid into the tank"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:lava_tank: places as a tank, hardness 3.0, timed dig with iron_pickaxe still there at 7 ticks, gone at 25",
+      "level": 1,
+      "covers": [
+        "places as a tank with its tank model, hardness 3.0, resistance 20.0"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:lava_tank"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:lava_tank\\b.*"
+          ]
+        },
+        {
+          "wait": 18
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:lava_tank: variant 1 places as the Gauge Tank",
+      "level": 1,
+      "covers": [
+        "variant 0 Lava Tank, 1 Gauge Tank, 2 Window Tank, each with its own sprites"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:lava_tank[variant=gauge]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:lava_tank\\[variant=gauge\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:lava_tank: a bucket of lava fills the tank to 1000 mB",
+      "level": 3,
+      "covers": [
+        "right-click with a fluid container fills the tank when the whole amount fits, one container used per fill"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:lava_tank"
+          ]
+        },
+        {
+          "command": "give @s minecraft:lava_bucket"
+        },
+        {
+          "hold": "minecraft:lava_bucket"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "minecraft:lava_bucket",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "Amount\\W+1000\\b"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bucket",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:lava_tank: an empty bucket drains the tank into it",
+      "level": 3,
+      "covers": [
+        "right-click with an empty bucket drains the tank into it"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:lava_tank{fluids:[{Fluid:\"minecraft:lava\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "give @s minecraft:bucket"
+        },
+        {
+          "hold": "minecraft:bucket"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "minecraft:bucket",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:lava_bucket",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:lava_tank: breaking drops the tank with its fluid in its NBT",
+      "level": 2,
+      "covers": [
+        "breaking costs the player 0.025 exhaustion and drops the tank with its fluid in its NBT"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "clear @s"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:lava_tank{fluids:[{Fluid:\"minecraft:lava\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:lava_tank",
+            "==1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:lava_tank: in creative breaking still drops one tank",
+      "level": 2,
+      "covers": [
+        "in creative mode breaking drops one tank, so no creative break loses fluid"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "clear @s"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:lava_tank"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "tconstruct:lava_tank",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:lava_tank: placing a stack with a Fluid tag restores the fluid",
+      "level": 5,
+      "covers": [
+        "placing an item with a Fluid tag restores that fluid into the tank"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "give @s tconstruct:lava_tank[minecraft:custom_data={fluid:\"minecraft:lava\",amount:\"1000\"}]"
+        },
+        {
+          "hold": "tconstruct:lava_tank"
+        },
+        {
+          "look": [
+0,
+17.2
+]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "tconstruct:lava_tank",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "Amount\\W+1000\\b"
+          ]
+        }
+      ]
+    }
+  ]
+}

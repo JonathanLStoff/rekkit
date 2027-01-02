@@ -1,0 +1,8996 @@
+{
+  "id": "infernal_furnace",
+  "name": "Infernal Furnace",
+  "java": "BlockArcaneFurnace (TileArcaneFurnace) meta 0-10; BlockArcaneFurnaceRenderer; WandManager#fitArcaneFurnace, #replaceArcaneFurnace",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    4,
+    16
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "minecraft:block/lava_still"
+  },
+  "gui": null,
+  "energy": null,
+  "notes": [
+    "shape and faces are the default state's, meta 0, the lava in the middle: a still lava cube (BlockArcaneFurnaceRenderer:15-19), selection box and collision 4 pixels high (BlockArcaneFurnace:39, 60). Its ray-trace bounds are 0 (:31). Metas 1-10 have a full outline; the grate (10) collides only in the half next to the lava (:44-53). No item, light 13 from metas 0 and 10 (:25), hardness 10.",
+    "Cells: meta = 3 * z + x + 1 in each layer from the north-west corner (1 NW, 2 N, 3 NE, 4 W, 5 centre, 6 E, 7 SW, 8 S, 9 SE), WandManager:195-224.",
+    "Shell sprites, thaumcraft/resources/ss_core.png#n (calculateTexture:198-293). Top and bottom faces: (meta - 1) % 3 + (meta - 1) / 3 * 16, so 0 1 2 / 16 17 18 / 32 33 34 from the north-west; the bottom's centre is 7. Outer sides, left to right as seen from outside: top layer 0 1 2, middle 16 17 18, bottom 32 33 34. On the side with the bars the cells around them add 3: 3 4 5 / 19 grate 21 / 35 36 37. Inner faces: 7, in the middle layer 6.",
+    "Grate (meta 10), only its outward face: sprite 20 at the front, fire behind it, sprite 22 at the back (BlockArcaneFurnaceRenderer:27-60).",
+    "The next item starts the tick after the last came out, so the real period is 81 - 20 x bellows ticks (TileArcaneFurnace:109-140); every count here allows for that.",
+    "Broken: every cell turns back to nether brick, obsidian or bars, the lava is gone and one Blaze appears (BlockArcaneFurnace:99-158). The items inside are lost. The neighbour check's loop as decompiled (:121) never looks at the south middle cell or the one above it; not tested, the decompiler may have misread it."
+  ],
+  "multiblocks": [
+    {
+      "id": "infernal_furnace",
+      "name": "Infernal Furnace",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "java": "WandManager#fitArcaneFurnace:167-193, #replaceArcaneFurnace:195-224, BlockArcaneFurnace#restoreBlocks:99-114, #a:116-158",
+      "before": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 1000"
+        }
+      ],
+      "build": {
+        "at": [
+          0,
+          0,
+          0
+        ],
+        "layers": [
+          [
+            "NON",
+            "OOO",
+            "NON"
+          ],
+          [
+            "NON",
+            "OLO",
+            "NBN"
+          ],
+          [
+            "NON",
+            "O O",
+            "NON"
+          ]
+        ],
+        "key": {
+          "N": "minecraft:nether_bricks",
+          "O": "minecraft:obsidian",
+          "L": "minecraft:lava",
+          "B": "minecraft:iron_bars"
+        }
+      },
+      "trigger": [
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        }
+      ],
+      "wait": 10,
+      "formed": [
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            "minecraft:air",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:blaze",
+            "==0"
+          ]
+        }
+      ],
+      "break": [
+        0,
+        0,
+        0
+      ],
+      "broken": [
+        {
+          "wait": 3
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "minecraft:nether_bricks",
+            "==11"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "minecraft:obsidian",
+            "==12"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "minecraft:iron_bars",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "minecraft:lava",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:blaze",
+            "==1"
+          ],
+          "radius": 12
+        }
+      ],
+      "omit": [
+        0,
+        0,
+        0
+      ],
+      "incomplete": [
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "minecraft:nether_bricks",
+            "==11"
+          ]
+        }
+      ],
+      "covers": [
+        "smelts items dropped in from the top without fuel, one per 80 ticks"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "infernal furnace: 100 vis in an Adept wand build it with the bars in the west, and a broken top corner takes it apart",
+      "level": 4,
+      "covers": [
+        "smelts items dropped in from the top without fuel, one per 80 ticks"
+      ],
+      "java": "WandManager#fitArcaneFurnace:167-193, :152 (100 vis), BlockArcaneFurnace#a:116-136, #restoreBlocks:99-114",
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "command": "kill @e[type=minecraft:blaze,distance=..24]"
+        },
+        {
+          "build": {
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "layers": [
+              [
+                "NON",
+                "OOO",
+                "NON"
+              ],
+              [
+                "NBN",
+                "OLO",
+                "NON"
+              ],
+              [
+                "NON",
+                "O O",
+                "NON"
+              ]
+            ],
+            "key": {
+              "N": "minecraft:nether_bricks",
+              "O": "minecraft:obsidian",
+              "B": "minecraft:iron_bars",
+              "L": "minecraft:lava"
+            }
+          }
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            "minecraft:air",
+            "==1"
+          ]
+        },
+        {
+          "break": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "minecraft:nether_bricks",
+            "==11"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "minecraft:obsidian",
+            "==12"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "minecraft:iron_bars",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "minecraft:lava",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:blaze",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "command": "kill @e[type=minecraft:blaze,distance=..24]"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: the wand needs the research INFERNALFURNACE and 100 vis, and spends them",
+      "level": 4,
+      "covers": [
+        "smelts items dropped in from the top without fuel, one per 80 ticks"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==0"
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "command": "thaumrust_3 vis @s 99"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The wand does not have enough charge to do that"
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==0"
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 199"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:air"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:air"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:air"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:air"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:air"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:air"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:air"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:air"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:air"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:air"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:air"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:air"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:air"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:air"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:air"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:air"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:air"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:air"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:air"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:air"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:air"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:air"
+            ],
+            [
+              1,
+              2,
+              1,
+              "minecraft:air"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:air"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:air"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:air"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:air"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: four cobblestone make four stone without fuel, one every 80 ticks",
+      "level": 3,
+      "covers": [
+        "smelts items dropped in from the top without fuel, one per 80 ticks"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:4}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 48
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "wait": 54
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "wait": 66
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==2"
+          ]
+        },
+        {
+          "wait": 66
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==3"
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==4"
+          ]
+        },
+        {
+          "wait": 180
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==4"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: 1 bellows two blocks from the lava: one item every 60 ticks",
+      "level": 4,
+      "covers": [
+        "smelts 20 ticks faster per bellows, up to three"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:40}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            ">=9"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "<=11"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: 2 bellows two blocks from the lava: one item every 40 ticks",
+      "level": 4,
+      "covers": [
+        "smelts 20 ticks faster per bellows, up to three"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:40}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 500
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            ">=11"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "<=14"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: 3 bellows two blocks from the lava: one item every 20 ticks",
+      "level": 4,
+      "covers": [
+        "smelts 20 ticks faster per bellows, up to three"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:40}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 430
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            ">=18"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "<=22"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: 4 bellows two blocks from the lava: one item every 20 ticks",
+      "level": 4,
+      "covers": [
+        "smelts 20 ticks faster per bellows, up to three"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            -1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:40}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 430
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            ">=18"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "<=22"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: without a node it keeps its items and tries again until there is vis",
+      "level": 4,
+      "covers": [
+        "waits without vis and spends 1 vis per item"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "proves": [
+        "stall"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:2}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 260
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 190
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: a node with 2 vis pays for two items, not six",
+      "level": 4,
+      "covers": [
+        "waits without vis and spends 1 vis per item"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "proves": [
+        "stall"
+      ],
+      "notes": "3 only if the node regained its 1 vis per 1200 ticks meanwhile.",
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 2 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:6}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 440
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            ">=2"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "<=3"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==6"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: five items cost the closest node 5 vis",
+      "level": 4,
+      "covers": [
+        "waits without vis and spends 1 vis per item"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "notes": "4 only if the node regained its 1 vis per 1200 ticks meanwhile.",
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "v0"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:5}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 450
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==5"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "v1"
+        },
+        {
+          "expect_value": "$v0 == 100"
+        },
+        {
+          "expect_value": "$v0 - $v1 >= 4"
+        },
+        {
+          "expect_value": "$v0 - $v1 <= 5"
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: sticks and glass are burnt: gone at once, nothing comes out, no vis spent",
+      "level": 3,
+      "covers": [
+        "burns items that do not smelt"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:stick\",count:5}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:glass\",count:3}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "expect_item": [
+            "minecraft:stick",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:glass",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "v"
+        },
+        {
+          "expect_value": "$v == 100"
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: iron bars in the north side: the result flies out there and nowhere else",
+      "level": 3,
+      "covers": [
+        "throws results and xp out of the front"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "proves": [
+        "sides"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:2}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,x={x},y={y},z={z},dx=4,dy=2,dz=4,nbt={{Item:{{id:\"minecraft:stone\"}}}}]"
+          ],
+          "at": [
+            -1,
+            0,
+            -5
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:item,x={x},y={y},z={z},dx=4,dy=2,dz=4]"
+          ],
+          "at": [
+            -1,
+            0,
+            -5
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 14
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: iron bars in the south side: the result flies out there and nowhere else",
+      "level": 3,
+      "covers": [
+        "throws results and xp out of the front"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "proves": [
+        "sides"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:2}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,x={x},y={y},z={z},dx=4,dy=2,dz=4,nbt={{Item:{{id:\"minecraft:stone\"}}}}]"
+          ],
+          "at": [
+            -1,
+            0,
+            3
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:item,x={x},y={y},z={z},dx=4,dy=2,dz=4]"
+          ],
+          "at": [
+            -1,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 14
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: iron bars in the west side: the result flies out there and nowhere else",
+      "level": 3,
+      "covers": [
+        "throws results and xp out of the front"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "proves": [
+        "sides"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            7,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:2}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,x={x},y={y},z={z},dx=4,dy=2,dz=4,nbt={{Item:{{id:\"minecraft:stone\"}}}}]"
+          ],
+          "at": [
+            -5,
+            0,
+            -1
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:item,x={x},y={y},z={z},dx=4,dy=2,dz=4]"
+          ],
+          "at": [
+            -5,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 14
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: iron bars in the east side: the result flies out there and nowhere else",
+      "level": 3,
+      "covers": [
+        "throws results and xp out of the front"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "proves": [
+        "sides"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:iron_bars"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            -5,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:2}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,x={x},y={y},z={z},dx=4,dy=2,dz=4,nbt={{Item:{{id:\"minecraft:stone\"}}}}]"
+          ],
+          "at": [
+            3,
+            0,
+            -1
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:item,x={x},y={y},z={z},dx=4,dy=2,dz=4]"
+          ],
+          "at": [
+            3,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 14
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: three gold ingots throw out 3 xp",
+      "level": 3,
+      "covers": [
+        "throws results and xp out of the front"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "command": "xp set @s 0 levels"
+        },
+        {
+          "command": "xp set @s 0 points"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:raw_gold\",count:3}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 330
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:gold_ingot",
+            "==3"
+          ]
+        },
+        {
+          "command": "xp query @s points",
+          "save": {
+            "name": "xp",
+            "regex": "has (\\d+) experience"
+          }
+        },
+        {
+          "expect_value": "$xp == 3"
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: 32 gold with no bellows give a nugget about one time in four",
+      "level": 3,
+      "covers": [
+        "sometimes gives bonus nuggets, more with bellows"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "notes": "Mean 8; none at all happens once in 10,000 runs.",
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:raw_gold\",count:32}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 2660
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:gold_ingot",
+            "==32"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:gold_nugget",
+            ">=1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:gold_nugget",
+            "<=20"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: 32 gold with three bellows give a nugget per coin flip, three flips each",
+      "level": 3,
+      "covers": [
+        "sometimes gives bonus nuggets, more with bellows"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "notes": "Mean 48, deviation 4.9.",
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:raw_gold\",count:32}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 730
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:gold_ingot",
+            "==32"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:gold_nugget",
+            ">=28"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:gold_nugget",
+            "<=68"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: each result with a bonus gives its own nugget, stone gives none",
+      "level": 3,
+      "covers": [
+        "sometimes gives bonus nuggets, more with bellows"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "thaumrust_3:arcane_bellows"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:raw_iron\",count:8}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:raw_copper\",count:8}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:chicken\",count:8}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:beef\",count:8}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:porkchop\",count:8}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"thaumrust_3:cinnabar_ore\",count:8}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:8}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 1240
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_ingot",
+            "==8"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_nugget",
+            ">=1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_nugget",
+            "<=24"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:copper_ingot",
+            "==8"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:copper_nugget",
+            ">=1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:copper_nugget",
+            "<=24"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cooked_chicken",
+            "==8"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:chicken_nugget",
+            ">=1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:chicken_nugget",
+            "<=24"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cooked_beef",
+            "==8"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:beef_nugget",
+            ">=1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:beef_nugget",
+            "<=24"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cooked_porkchop",
+            "==8"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:pork_nugget",
+            ">=1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:pork_nugget",
+            "<=24"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:quicksilver",
+            "==8"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:quicksilver_drop",
+            ">=1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:quicksilver_drop",
+            "<=24"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==8"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:gold_nugget",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: 32 stacks fill it, the 33rd stays on top until a smelt makes room",
+      "level": 3,
+      "covers": [
+        "holds 32 stacks and leaves the rest on top"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "proves": [
+        "stall"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 125
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=minecraft:item,distance=..12,nbt={{Item:{{id:\"minecraft:cobblestone\"}}}}]"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "[Pp]assed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,x={x},y={y},z={z},dx=4,dy=2,dz=4,nbt={{Item:{{id:\"minecraft:stone\"}}}}]"
+          ],
+          "at": [
+            -1,
+            0,
+            -5
+          ],
+          "expect": "[Pp]assed"
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: with all 32 slots taken even a stick is left lying, not burnt",
+      "level": 3,
+      "covers": [
+        "holds 32 stacks and leaves the rest on top",
+        "burns items that do not smelt"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:64}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:stick\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 10
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: a pig in it takes 3 at a time and burns 10 seconds, a strider is unharmed",
+      "level": 3,
+      "covers": [
+        "burns creatures that fall in"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "notes": "Vanilla lava would set 300 ticks of fire; BlockArcaneFurnace:93-94 sets 200.",
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:pig {x} {y} {z} {{Tags:[\"inf_pig\"],attributes:[{{id:\"minecraft:max_health\",base:100.0d}}],Health:100.0f}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": {
+            "entity": "@e[tag=inf_pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=inf_pig,limit=1]",
+            "path": "Fire"
+          },
+          "save": "fire"
+        },
+        {
+          "expect_value": "$h <= 82"
+        },
+        {
+          "expect_value": "$h >= 55"
+        },
+        {
+          "expect_value": "$fire > 150"
+        },
+        {
+          "expect_value": "$fire <= 200"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[tag=inf_pig] {x} {y} {z}"
+          ],
+          "at": [
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "data": {
+            "entity": "@e[tag=inf_pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "h2"
+        },
+        {
+          "expect_value": "$h2 < $h"
+        },
+        {
+          "expect_value": "$h - $h2 <= 8"
+        },
+        {
+          "command": "kill @e[tag=inf_pig]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:strider {x} {y} {z} {{Tags:[\"inf_strider\"],attributes:[{{id:\"minecraft:max_health\",base:100.0d}}],Health:100.0f}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": {
+            "entity": "@e[tag=inf_strider,limit=1]",
+            "path": "Health"
+          },
+          "save": "s"
+        },
+        {
+          "expect_value": "$s == 100"
+        },
+        {
+          "command": "kill @e[tag=inf_strider]"
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: a reload in the middle of an item keeps the items and the time already cooked",
+      "level": 5,
+      "covers": [
+        "keeps its items and progress when its chunk reloads"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "notes": "66 ticks after the drop about 55 of 80 are done, so the stone comes within 30 ticks of the reload; begun again it would need 80.",
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:sand\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 66
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:glass",
+            "==0"
+          ]
+        },
+        {
+          "wait": 90
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:glass",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: hoppers cannot push into it from the top or any side",
+      "level": 6,
+      "covers": [
+        "smelts items dropped in from the top without fuel, one per 80 ticks"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "proves": [
+        "sides"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper[facing=down]{{Items:[{{Slot:0b,id:\"minecraft:cobblestone\",count:5}}]}}"
+          ],
+          "at": [
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper[facing=north]{{Items:[{{Slot:0b,id:\"minecraft:cobblestone\",count:5}}]}}"
+          ],
+          "at": [
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper[facing=east]{{Items:[{{Slot:0b,id:\"minecraft:cobblestone\",count:5}}]}}"
+          ],
+          "at": [
+            -1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper[facing=west]{{Items:[{{Slot:0b,id:\"minecraft:cobblestone\",count:5}}]}}"
+          ],
+          "at": [
+            3,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper[facing=south]{{Items:[{{Slot:0b,id:\"minecraft:cobblestone\",count:5}}]}}"
+          ],
+          "at": [
+            1,
+            1,
+            -1
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_container": [
+            1,
+            2,
+            1,
+            "minecraft:cobblestone",
+            "==5"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            1,
+            3,
+            "minecraft:cobblestone",
+            "==5"
+          ]
+        },
+        {
+          "expect_container": [
+            -1,
+            1,
+            1,
+            "minecraft:cobblestone",
+            "==5"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            1,
+            1,
+            "minecraft:cobblestone",
+            "==5"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            1,
+            -1,
+            "minecraft:cobblestone",
+            "==5"
+          ]
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infernal furnace: broken, what it held is lost",
+      "level": 3,
+      "covers": [
+        "holds 32 stacks and leaves the rest on top"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:iron_bars"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:nether_bricks"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:obsidian"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:obsidian"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:nether_bricks"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:lava"
+            ]
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cobblestone\",count:20}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "break": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=minecraft:item,distance=..12,nbt={{Item:{{id:\"minecraft:cobblestone\"}}}}]"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "[Pp]assed"
+        }
+      ]
+    }
+  ]
+}

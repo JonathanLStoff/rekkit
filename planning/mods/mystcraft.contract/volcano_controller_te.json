@@ -1,0 +1,185 @@
+{
+ "id": "volcano_controller_te",
+ "name": "Volcano controller tile entity",
+ "java": "see planning/mods/mystcraft.features.json",
+ "version": "0.10.1.00",
+ "scenarios": [
+  {
+   "name": "volcano controller: its pipe top is a 3x3 lava ring one block above it",
+   "level": 4,
+   "covers": [
+    "topOfPipe"
+   ],
+   "steps": [
+    {
+     "command": "gamerule random_tick_speed 100"
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "setblock": [
+      3,
+      1,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "mystcraft:volcanocontroller"
+     ]
+    },
+    {
+     "wait": 400
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} positioned ~ ~1 ~ if block ~ ~ ~ mystcraft:lavaflow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} positioned ~1 ~1 ~1 if block ~ ~ ~ mystcraft:lavaflow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} positioned ~3 ~1 ~ if block ~ ~ ~ minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "command": "gamerule random_tick_speed 3"
+    }
+   ],
+   "partial": "the controller's random tick queues it (volcano.rs part, drained on the server tick); wait 400 gives a 1 in 10000 chance of no random tick at random_tick_speed 100; not run in game"
+  },
+  {
+   "name": "volcano controller: its updated pipe runs down through the cells beneath it",
+   "level": 4,
+   "covers": [
+    "updated pipe"
+   ],
+   "steps": [
+    {
+     "command": "gamerule random_tick_speed 100"
+    },
+    {
+     "setblock": [
+      0,
+      -1,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "setblock": [
+      -1,
+      -1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      -1,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "mystcraft:volcanocontroller"
+     ]
+    },
+    {
+     "wait": 400
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} positioned ~ ~-1 ~ if block ~ ~ ~ mystcraft:lavaflow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} positioned ~-1 ~-1 ~1 if block ~ ~ ~ mystcraft:lavaflow"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} positioned ~2 ~-1 ~ unless block ~ ~ ~ mystcraft:lavaflow[level=0]"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "command": "gamerule random_tick_speed 3"
+    }
+   ],
+   "partial": "the controller's random tick queues it (volcano.rs part, drained on the server tick); wait 400 gives a 1 in 10000 chance of no random tick at random_tick_speed 100; not run in game"
+  }
+ ],
+ "decisions": [
+  "Decision: the controller builds its lava pipe as this contract says (not the spec's note that it only saves PipeTop). L4 builds and runs the pipe and its effects: proved by volcanocontroller 'volcano controller: on a random tick it raises lava above it' (covers 'on a random tick, runs its tile entity's pipe update and effects', level 4)"
+ ]
+}

@@ -1,0 +1,102 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#80",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "red_matter_armor"
+      ],
+      "name": "red_matter_armor reduces other damage (2)",
+      "level": 2,
+      "covers": [
+        "worn on the chest, reduces damage by 30%, up to 225 points"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "item replace entity @s armor.head with air"
+        },
+        {
+          "command": "item replace entity @s armor.chest with air"
+        },
+        {
+          "command": "item replace entity @s armor.legs with air"
+        },
+        {
+          "command": "item replace entity @s armor.feet with air"
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic",
+          "save": "bare"
+        },
+        {
+          "equip": "equivalent_rust_2:red_matter_armor",
+          "slot": "chest"
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic",
+          "save": "worn"
+        },
+        {
+          "expect_value": "$worn <= $bare * 0.70"
+        }
+      ]
+    },
+    {
+      "for": [
+        "red_matter_armor"
+      ],
+      "name": "red_matter_armor takes no durability (2)",
+      "level": 2,
+      "covers": [
+        "it takes no durability damage"
+      ],
+      "steps": [
+        {
+          "equip": "equivalent_rust_2:red_matter_armor[damage=100]",
+          "slot": "chest"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "save": {
+            "name": "dur_before",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic",
+          "save": "worn"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "save": {
+            "name": "dur_after",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$dur_before == 100"
+        },
+        {
+          "expect_value": "$worn > 0"
+        },
+        {
+          "expect_value": "$dur_after == $dur_before"
+        }
+      ]
+    }
+  ]
+}

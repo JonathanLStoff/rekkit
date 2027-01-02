@@ -1,0 +1,138 @@
+{
+  "id": "lava_sigil",
+  "name": "Lava Sigil",
+  "java": "SigilLava extends ItemBucket",
+  "sprite": "textures/items/LavaSigil.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "Right-click on a block places lava beside the clicked face; LP is taken on placement.",
+  "attributes": [
+    "L2: sprite LavaSigil",
+    "L3: places lava, LP cost from sigilLavaCost (default not read)"
+  ],
+  "notes": "Energy used is sigilLavaCost. Default 1000 is from the outline's config list, not re-read. UNTESTED [sprite LavaSigil]: the sprite is a pixel compare of the icon the Java registers; no step reads an item's or block's icon",
+  "scenarios": [
+    {
+      "name": "lava_sigil: sprite",
+      "level": 2,
+      "covers": [
+        "sprite LavaSigil"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:lava_sigil",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:lava_sigil"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "lava_sigil places lava beside the clicked stone and takes LP",
+      "level": 3,
+      "covers": [
+        "places lava, LP cost from sigilLavaCost (default not read)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0.5,
+            0,
+            1.5
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:lava_sigil",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:lava_sigil"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use": "blood_rust:lava_sigil",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a > 0"
+        }
+      ]
+    }
+  ]
+}

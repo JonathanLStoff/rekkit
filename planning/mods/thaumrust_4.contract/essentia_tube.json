@@ -1,0 +1,216 @@
+{
+  "id": "essentia_tube",
+  "shape": [
+    6,
+    6,
+    6,
+    10,
+    10,
+    10
+  ],
+  "facing": "none",
+  "faces": {
+    "essentia_tube": "block/essentia_tube.png",
+    "particle": "block/essentia_tube.png"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "looks: essentia",
+      "for": [
+        "essentia_tube"
+      ],
+      "level": 2,
+      "covers": [
+        "looks: essentia"
+      ],
+      "steps": [
+        {
+          "command": "time set day"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~8 ~ ~2 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~1 ~-2 ~8 ~6 ~2 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            2,
+            1,
+            -4
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_4:jar_label"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "thaumrust_4:arcane_alembic"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "thaumrust_4:essentia_tube"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "thaumrust_4:essentia_buffer"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "thaumrust_4:essentia_valve"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "essentia"
+        },
+        {
+          "expect_photo": {
+            "name": "essentia",
+            "no_magenta": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "essentia_tube: carries essentia from one jar to a labelled one and loses none",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_4:warded_jar{Jar:'{\"aspect\":\"ignis\",\"amount\":16,\"filter\":null,\"void\":false}'}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Changed the block"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_4:warded_jar{Jar:'{\"aspect\":null,\"amount\":0,\"filter\":\"ignis\",\"void\":false}'}"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ],
+          "expect": "Changed the block"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_4:essentia_tube"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "thaumrust_4:essentia_tube"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            0,
+            "thaumrust_4:essentia_tube"
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Jar"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": {
+            "name": "first",
+            "regex": "amount\\\\*\":(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Jar"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ],
+          "save": {
+            "name": "second",
+            "regex": "amount\\\\*\":(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$second >= 4"
+        },
+        {
+          "expect_value": "$first + $second >= 13"
+        },
+        {
+          "expect_value": "$first + $second <= 16"
+        }
+      ]
+    }
+  ]
+}

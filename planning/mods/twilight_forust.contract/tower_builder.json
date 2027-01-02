@@ -1,0 +1,394 @@
+{
+  "type": "block",
+  "id": "tower_builder",
+  "facing": "none",
+  "gui": null,
+  "java": "BlockTFTowerDevice builder meta 6 idle (sprite 150), meta 7 active (sprite 151), meta 8 timed out (sprite 153)",
+  "faces_by_meta": {
+    "6": "twilightforest/terrain.png#150",
+    "7": "twilightforest/terrain.png#151",
+    "8": "twilightforest/terrain.png#153"
+  },
+  "shape": "full",
+  "faces": {
+    "side": "twilightforest/terrain.png#150"
+  },
+  "scenarios": [
+    {
+      "name": "tower_builder places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:tower_builder"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:tower_builder\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tower_builder emits light 4",
+      "level": 3,
+      "covers": [
+        "light 4"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:tower_builder[state=active]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:4,max:4}}}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:tower_builder: redstone makes it active",
+      "level": 3,
+      "covers": [
+        "powered becomes builder active"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:tower_builder"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[state=active\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:tower_builder: places walls toward the player",
+      "level": 3,
+      "covers": [
+        "runs tower builder: one wall per 10 ticks, up to 17, 32 cube, stops on blocked cell"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:tower_builder"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            -17,
+            0,
+            -17,
+            17,
+            4,
+            17,
+            "twilight_forust:built_tower_block",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tower builder goes back to idle when its signal is removed",
+      "level": 3,
+      "covers": [
+        "unpowered goes back to builder_block"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3.2 (builder_block_timed_out): unpowered goes back to builder_block.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:tower_builder"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[state=active\\]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[state=idle\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tower builder times out 60 ticks after it stops on a blocked cell",
+      "level": 3,
+      "covers": [
+        "set 60 ticks after builder stops"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3.2 (builder_block_timed_out): set 60 ticks after the builder stops.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:tower_builder"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[state=active\\]"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[state=timeout\\]"
+          ]
+        }
+      ]
+    }
+  ]
+}

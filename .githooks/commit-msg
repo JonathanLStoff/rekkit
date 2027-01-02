@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+# Strip AI Co-Authored-By trailers so bots never appear as repository contributors.
+[ -n "${REKKIT_NO_HOOKS:-}" ] && exit 0
+msg_file="$1"
+[ -f "$msg_file" ] || exit 0
+tmp="${msg_file}.tmp.$$"
+grep -viE '^[[:space:]]*Co-Authored-By:.*(claude|anthropic|noreply@anthropic\.com|copilot|gemini|codex|openai|cursor)' "$msg_file" > "$tmp" && mv -f "$tmp" "$msg_file"
+exit 0

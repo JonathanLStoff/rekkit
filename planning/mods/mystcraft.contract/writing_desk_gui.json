@@ -1,0 +1,184 @@
+{
+  "id": "writing_desk_gui",
+  "name": "Writing desk: notebook tabs, page slots, ink tank",
+  "java": "see planning/mods/mystcraft.features.json",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "writing_desk_gui: ink tank keeps its ink after closing and a chunk reload",
+      "level": 5,
+      "for": [
+        "writing_desk_gui"
+      ],
+      "covers": [
+        "keeps its ink tank after closing and a chunk reload"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "clear @s"
+          ]
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=foot]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=head]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with mystcraft:notebook[minecraft:custom_data={mystcraft_pages:\"[\\\"nature\\\"]\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mystcraft:page 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with mystcraft:vial 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [0,
+            17
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "minecraft:air",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "Writing Desk"
+        },
+        {
+          "click_at": [
+            296,
+            48
+          ],
+          "size": [
+            404,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data block {x} {y} {z} {fluids:[{Fluid:\"mystcraft:liquid\",Amount:950}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "last check reads the foot cell that was written; the head holds no tank"
+    }
+  ],
+  "decisions": [
+    "L5 keeps pages, notebooks and ink on chunk reload: items proved by writing_desk 'writing desk: stored items stay after a chunk reload'; the ink tank is not in that scenario, so ink persistence is UNPROVED",
+    "L3 opens the tabbed GUI with 4 page slots and 4 notebook tabs: proved by writing_desk 'writing desk: right-click on the head opens the writing desk GUI' and 'writing_desk: each notebook tab and page slot keeps what is put in it, and a wrong item is refused'",
+    "L4 writing a symbol drains ink: proved by writing_desk 'writing_desk: with ink in the tank the same click writes the symbol and takes 50 mB of ink' (that scenario is level 3)",
+    "mystcraft-contractc-4: L5 ink tank persistence is written (writing_desk_gui scenario): ink 950 after close and reload_chunk; not run"
+  ]
+}

@@ -1,0 +1,246 @@
+{
+  "blocks": [],
+  "items": [],
+  "entities": [],
+  "multiblocks": [
+    {
+      "id": "smeltery",
+      "name": "Smeltery: brick rectangle controller with fuel, melting and molten storage",
+      "java": "SmelteryLogic, SmelteryDrainLogic, LavaTankLogic",
+      "attributes": [
+        "L3: a closed brick rectangle on a bottom layer of brick forms the smeltery; an open one stays inactive",
+        "L4: a lava tank of smeltery fuel lights it; burn time drains 15 mB of fuel per refill",
+        "L4: a meltable item in a slot melts into molten metal at its melting temperature and mixes into alloys",
+        "L4: entities inside it take 5 damage and melt into 40 or 5 mB of fluid (villager, enderman, iron golem, horse, other living)",
+        "L4: with no room for molten metal, dropped items inside go one per empty slot",
+        "L5: keeps molten metal, slots, fuel timer and structure when its chunk reloads",
+        "L6: a drain on its wall hands out molten metal only from its master"
+      ],
+      "build": {
+        "layers": [
+          [
+            "BBB",
+            "BBB",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "B B",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "BCB",
+            "BBB"
+          ]
+        ],
+        "key": {
+          "B": "tconstruct:smeltery_brick",
+          "C": "tconstruct:smeltery_controller"
+        }
+      },
+      "wait": 10,
+      "formed": [
+        {
+          "expect_data": [
+            1,
+            2,
+            1,
+            "formed\\W+true\\b"
+          ]
+        }
+      ],
+      "broken": [
+        {
+          "expect_data": [
+            1,
+            2,
+            1,
+            "formed\\W+false\\b"
+          ]
+        }
+      ],
+      "incomplete": [
+        {
+          "expect_data": [
+            1,
+            2,
+            1,
+            "formed\\W+false\\b"
+          ]
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "smeltery_gui",
+      "name": "Smeltery GUI: molten list, item grid and fuel bars",
+      "java": "SmelteryGui, ActiveContainerGui, SmelteryContainer",
+      "attributes": [
+        "L3: opens with the item grid, molten list and fuel bars",
+        "L3: the molten list scrolls"
+      ]
+    },
+    {
+      "id": "casting_table",
+      "name": "Casting table: one cast slot, one result slot, pours and cools",
+      "java": "CastingTableLogic, CastingBlockLogic",
+      "attributes": [
+        "L3: accepts a cast and shows the matching recipe result after a pour",
+        "L4: a full pour starts the recipe cool time, then the result replaces the cast slot contents",
+        "L4: a pattern result swaps into the cast slot and the old cast moves to the result slot",
+        "L5: keeps its cast, result and liquid when its chunk reloads"
+      ]
+    },
+    {
+      "id": "casting_basin",
+      "name": "Casting basin: larger pour, same cast and result slots",
+      "java": "CastingBasinLogic, CastingBlockLogic",
+      "attributes": [
+        "L3: opens as a casting block with a cast and a result slot",
+        "L4: pours and cools with basin recipes at the recipe capacity"
+      ]
+    },
+    {
+      "id": "casting_channel",
+      "name": "Casting channel: splits up to 144 mB per tick to its outputs",
+      "java": "CastingChannelLogic",
+      "attributes": [
+        "L4: holds up to 432 mB and splits it evenly among chosen outputs each tick",
+        "L4: the side it was fed from is never an output",
+        "L5: keeps its tank and chosen outputs when its chunk reloads"
+      ]
+    },
+    {
+      "id": "faucet",
+      "name": "Faucet: moves up to 144 mB from the front tank to the tank below",
+      "java": "FaucetLogic",
+      "attributes": [
+        "L4: pours 6 mB per tick from its buffer while a redstone signal holds it active",
+        "L4: refills its buffer from the handler in front at the same height",
+        "L5: keeps its buffer and facing when its chunk reloads"
+      ]
+    },
+    {
+      "id": "drying_rack",
+      "name": "Drying rack: one slot, timed result",
+      "java": "DryingRackLogic",
+      "attributes": [
+        "L3: holds one item and shows its drying progress",
+        "L4: after its drying time the item becomes its drying result",
+        "L5: keeps the item and progress when its chunk reloads"
+      ]
+    },
+    {
+      "id": "tool_station",
+      "name": "Tool station: output, base tool and two part slots",
+      "java": "ToolStationLogic, ToolStationGui, ToolStationContainer",
+      "attributes": [
+        "L3: opens with output, base and two part slots and a name field",
+        "L4: a modifiable base gets the parts applied as modifiers",
+        "L4: a non-modifiable base and parts build a new tool with the given name",
+        "L4: a built tool is not overwritten by another build in the output",
+        "L5: keeps its parts, name and output when its chunk reloads"
+      ]
+    },
+    {
+      "id": "tool_forge",
+      "name": "Tool forge: same as the tool station with a third part slot",
+      "java": "ToolForgeLogic",
+      "attributes": [
+        "L3: opens with output, base and three part slots",
+        "L4: always rebuilds the output from base and parts"
+      ]
+    },
+    {
+      "id": "part_builder",
+      "name": "Part builder: top and bottom pattern and material, take-only outputs",
+      "java": "PartBuilderLogic, PartCrafterContainer, PartCrafterChestContainer, PartCrafterGui",
+      "attributes": [
+        "L3: opens with two pattern slots, two material slots and four take-only output slots",
+        "L4: a pattern and material pair produces parts in the output slots",
+        "L4: taking a part removes the material needed for its pattern cost, rounded up",
+        "L4: after both outputs of a half are taken the half can build again",
+        "L5: keeps its patterns, materials and outputs when its chunk reloads"
+      ]
+    },
+    {
+      "id": "stencil_table",
+      "name": "Stencil table: pattern selection grid",
+      "java": "StencilTableLogic, StencilTableGui, GuiButtonStencil",
+      "attributes": [
+        "L3: opens with a grid of stencil buttons and a pattern slot",
+        "L4: choosing a stencil button sets the selected pattern",
+        "L5: keeps the selected pattern when its chunk reloads"
+      ]
+    },
+    {
+      "id": "pattern_chest",
+      "name": "Pattern chest: pattern-only storage",
+      "java": "PatternChestLogic, PatternChestContainer, PatternChestGui",
+      "attributes": [
+        "L3: opens as a chest with pattern slots in a grid",
+        "L4: accepts pattern items only",
+        "L5: keeps its patterns when its chunk reloads"
+      ]
+    },
+    {
+      "id": "furnace",
+      "name": "Furnace: tool-side input, fuel and output with a flame gauge",
+      "java": "FurnaceLogic, FurnaceGui, FurnaceContainer",
+      "attributes": [
+        "L3: opens with input, fuel and output slots and two gauges",
+        "L4: smelts the input with furnace recipes and burns fuel from the fuel slot",
+        "L4: the output slot is take-only",
+        "L5: keeps its progress and fuel when its chunk reloads"
+      ]
+    },
+    {
+      "id": "frypan",
+      "name": "Frypan: fuel slot and an 8-slot cook grid",
+      "java": "FrypanLogic, FrypanGui, FrypanContainer",
+      "attributes": [
+        "L3: opens with a fuel slot and an 8-slot cook grid",
+        "L4: cooks grid items into their results and stacks matching results up to the stack limit",
+        "L4: a result with no room stays in the grid",
+        "L5: keeps its grid and fuel when its chunk reloads"
+      ]
+    },
+    {
+      "id": "crafting_station",
+      "name": "Crafting station: tinker table with linked chests and furnace",
+      "java": "CraftingStationLogic, CraftingStationGui, CraftingStationContainer",
+      "attributes": [
+        "L3: opens with a crafting grid, result and a linked chest panel",
+        "L6: links a chest or double chest on each side, a pattern chest and a furnace nearby"
+      ]
+    },
+    {
+      "id": "battlesign",
+      "name": "Battlesign: five lines of text",
+      "java": "BattlesignLogic, BattlesignGui",
+      "attributes": [
+        "L3: opens a text editor for five lines",
+        "L5: keeps its text when its chunk reloads"
+      ]
+    },
+    {
+      "id": "equip_base",
+      "name": "Equip slot base: one equipped item",
+      "java": "EquipLogic",
+      "attributes": [
+        "L4: holds one equipped item that other tool blocks read"
+      ]
+    },
+    {
+      "id": "liquid_texture",
+      "name": "Liquid texture helper: stores the texture index of a fluid block",
+      "java": "LiquidTextureLogic",
+      "attributes": [
+        "L4: the block shows the liquid texture chosen by its stored index",
+        "L5: keeps the index when its chunk reloads"
+      ]
+    }
+  ]
+}
