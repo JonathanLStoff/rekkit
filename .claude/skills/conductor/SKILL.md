@@ -114,5 +114,7 @@ The only commands you need (`issuectl` keeps its own help: run `issuectl <comman
   Step 3 is not done until the mod's core tasks are closed; a core change must
   keep every mod that uses it passing. Never `make fleet-start MOD=rekkit_core`
   while a mod is in progress.
+- An ore, ingot, dust, gear, plate or gem another mod could want belongs in
+  `mods/rekkit_materials`, not in this mod (AGENTS.md): add it there in this run.
 - Never take an irreversible action (push, sign, release, rewrite history,
   delete what you did not create): those are the human's, after step 9.

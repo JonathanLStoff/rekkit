@@ -1,7 +1,7 @@
 use mod_api::*;
 
 pub fn register(r: &mut dyn Registrar) {
-    let key = r.block_key("thermal_foundation:signalum_block");
+    let key = r.block_key("rekkit_materials:signalum_block");
     r.block_part(key, SignalumSignal);
 }
 

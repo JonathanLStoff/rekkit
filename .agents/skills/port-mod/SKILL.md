@@ -40,6 +40,8 @@ rekkit_core = { path = "../../crates/rekkit_core" }
 
 Use core types (energy units, stacks, tanks, grids, side config, multiblock patterns, frequency keys) instead of redefining them. If core lacks something, report `CORE-NEEDS` to the conductor; do not add a local copy.
 
+**Ores, ingots, nuggets, dusts, gears, plates, gems and metal blocks come from `mods/rekkit_materials` (Rekkit Core).** If another mod could ever want it, it goes there, never into the mod: tin, silver, bronze, steel, ruby, rubber, silicon. Missing there: add it there first. The mod names `rekkit_materials` under `[dependencies]` in `content/horizon-mod.toml`; its recipes take the tag (`#c:ingots/silver`), its results and drops name the item (`rekkit_materials:silver_ingot`). Only a material no other mod would use (thaumium, ironwood) stays in its mod, with the reason in the outline: `"only_here": {"ingots/thaumium": "why"}`. `scripts/crack_checks.py` holds the release of a mod with its own copy ("belongs in the core"); `python scripts/qa/use_core.py <id>` moves an existing one (`--keep-old` when it was ever released).
+
 ## Commands
 
 | What | Command |

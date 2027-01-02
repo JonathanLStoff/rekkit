@@ -24,3 +24,7 @@ Seen 12-30 in advanced_rustchines run am4e (advanced_rustchines + inrustrialcraf
 ### 2027-01-02T16:08:39Z · @conductor
 
 Seen again on 2027-01-02 in a run with inrustrialcraft_2 alone: the same line in the game log, and the run fails on it. Acceptance: that run's log no longer has the line, and with a mod that gives silver the recipe still loads.
+
+### 2027-01-02T16:39:41Z · @conductor
+
+Do this with core-materials-inrustrialcraft-2: once IC2 needs rekkit_materials, silver is always there and the recipe needs no condition.

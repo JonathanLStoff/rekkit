@@ -42,11 +42,21 @@ def screen(arrow: int) -> dict:
 
 
 HIDDEN = [{"type": "neoforge:not", "value": {"type": "neoforge:tag_empty", "tag": "c:plates/steel"}}]
+SILVER = {"mods/rekkit_materials/content/data/rekkit_materials/horizon/item/silver_ingot.json": {},
+          "mods/rekkit_materials/content/data/c/tags/item/ingots/silver.json": {"values": ["rekkit_materials:silver_ingot"]}}
+ORE = {**BLOCK, "mods/m/content/data/c/tags/item/ores/b.json": {"values": ["m:b"]}, f"{ASSETS}/textures/block/b.png": (200, 180, 0, 0)}
 # what got through, the kind of the finding, the faulty files, the repaired ones
 CASES = [
     ("a part no mod gives (RustBM)", "needs another mod", recipe(key={"#": "#c:plates/steel"}), recipe(key={"#": "#c:ingots/iron"})),
     ("the same recipe, hidden while the part is missing", "needs another mod", recipe(key={"#": "#c:plates/steel"}, **{"neoforge:conditions": HIDDEN}),
      recipe(key={"#": ["#c:plates/steel", "minecraft:iron_block"]})),
+    ("a mod's own silver ingot", "belongs in the core", {**BLOCK, **SILVER, "mods/m/content/data/c/tags/item/ingots/silver.json": {"values": ["m:b"]}},
+     {**BLOCK, **SILVER, "mods/m/content/data/c/tags/item/ingots/odd.json": {"values": ["m:b"]},
+      "planning/mods/m.features.json": {"blocks": [{"id": "b"}], "only_here": {"ingots/odd": "nobody else has it"}}}),
+    ("an ore vein that names a feature that is not there", "never generates", {**BLOCK, f"{DATA}/worldgen/placed_feature/ore_b.json": {"feature": "m:b_ore"}},
+     {**BLOCK, f"{DATA}/worldgen/placed_feature/ore_b.json": {"feature": "m:ore_b"}, f"{DATA}/worldgen/feature/ore_b.json": {}}),
+    ("an ore that is only its specks (Rustyrails)", "see-through", {**ORE, f"{ASSETS}/models/block/b.json": {"textures": {"all": "m:block/b"}}},
+     {**ORE, f"{ASSETS}/models/block/b.json": {"textures": {"stone": "minecraft:block/stone", "all": "m:block/b"}}}),
     ("a screen no file declares (the uncrafting table)", "never opens", {**BLOCK, CODE: MENU}, {**BLOCK, CODE: MENU, f"{DATA}/horizon/menu/b.json": {"slots": 1}}),
     ("a screen the contract denies", "screen denied", {**BLOCK, f"{PLAN}/b.json": {"gui": None}, f"{DATA}/horizon/menu/b.json": {"slots": 1}},
      {**BLOCK, f"{PLAN}/b.json": {"gui": {"slots": []}}, f"{DATA}/horizon/menu/b.json": {"slots": 1}}),
