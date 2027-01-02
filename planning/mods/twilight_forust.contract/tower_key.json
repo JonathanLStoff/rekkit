@@ -1,0 +1,67 @@
+{
+  "type": "item",
+  "id": "tower_key",
+  "sprite": "twilightforest/items.png#39",
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "name": "tower key is kept on death",
+      "level": 2,
+      "covers": [
+        "looked for only, never taken, kept on death"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 4 death: any tower key in the inventory is kept on death regardless of charms.",
+      "steps": [
+        {
+          "command": "gamerule keep_inventory false"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:tower_key",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:tower_key"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 100 minecraft:generic"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "respawn"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* twilight_forust:tower_key"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

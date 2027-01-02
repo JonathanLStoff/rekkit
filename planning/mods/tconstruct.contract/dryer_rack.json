@@ -1,0 +1,426 @@
+{
+  "id": "dryer_rack",
+  "name": "Drying Rack",
+  "type": "block",
+  "java": "DryingRackLogic (one slot, timed drying)",
+  "shape_by_facing": {
+    "floor_x": [
+      0,
+      0,
+      6,
+      16,
+      4,
+      10
+    ],
+    "floor_z": [
+      6,
+      0,
+      0,
+      10,
+      4,
+      16
+    ],
+    "wall_south": [
+      0,
+      12,
+      12,
+      16,
+      16,
+      16
+    ],
+    "wall_north": [
+      0,
+      12,
+      0,
+      16,
+      16,
+      4
+    ],
+    "wall_east": [
+      12,
+      12,
+      0,
+      16,
+      16,
+      16
+    ],
+    "wall_west": [
+      0,
+      12,
+      0,
+      4,
+      16,
+      16
+    ]
+  },
+  "facing": "none",
+  "faces": {
+    "up": "minecraft:block/oak_log_top",
+    "down": "minecraft:block/oak_log_top",
+    "sides": "minecraft:block/oak_log"
+  },
+  "gui": "drying_rack",
+  "energy": null,
+  "hardness": null,
+  "sound": "wood",
+  "attributes": [
+    "L1: places as a drying rack with one item slot",
+    "L3: a raw item on the rack becomes its dried result after 6000 ticks"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:dryer_rack: places as a drying rack",
+      "level": 1,
+      "covers": [
+        "places as a drying rack with one item slot"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:dryer_rack"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:dryer_rack\\b.*"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:dryer_rack: a raw beef dries after 6000 ticks",
+      "level": 3,
+      "covers": [
+        "a raw item on the rack becomes its dried result after 6000 ticks"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:dryer_rack{Items:[{Slot:0b,id:\"minecraft:beef\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick sprint 6000"
+        },
+        {
+          "wait": 6000
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "jerky_beef"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:dryer_rack: keeps its contents on chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its contents on chunk reload"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:dryer_rack{Items:[{Slot:0b,id:\"minecraft:beef\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:beef",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:dryer_rack: breaking it with a timed dig gives the block and its contents, each exactly once",
+      "level": 3,
+      "covers": [
+        "breaking gives the block and its contents once"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:dryer_rack{Items:[{Slot:0b,id:\"minecraft:beef\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            14
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "tp @e[type=item,distance=..8] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:dryer_rack",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:beef",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:dryer_rack: a beef put on the rack by right-click is given back once when the rack breaks",
+      "level": 4,
+      "covers": [
+        "right-click puts the held item on the rack",
+        "breaking the rack returns the rack and its one item, no duplicate"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:dryer_rack"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:beef"
+        },
+        {
+          "look": [
+            180,
+            14
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "tp @e[type=item,distance=..8] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:dryer_rack",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:beef",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "mystcraft_config",
+  "name": "Mystcraft config file",
+  "java": "Mystcraft.java config keys (general, entity, block, item sections)",
+  "attributes": [
+    "L2: options.instability defaults to true",
+    "L2: options.renderlabels defaults to false",
+    "L2: options.providerId defaults to 5",
+    "L2: options.difficultyoverride defaults to empty",
+    "L2: options.crafting.<name>.enabled defaults to true for linkbook, notebook, receptacle, lectern, bookstand, desk and binder"
+  ],
+  "defaults": {
+    "options.instability": true,
+    "options.renderlabels": false,
+    "options.providerId": 5,
+    "options.difficultyoverride": "",
+    "options.crafting.linkbook.enabled": true,
+    "options.crafting.notebook.enabled": true,
+    "options.crafting.receptacle.enabled": true,
+    "options.crafting.lectern.enabled": true,
+    "options.crafting.bookstand.enabled": true,
+    "options.crafting.desk.enabled": true,
+    "options.crafting.binder.enabled": true
+  },
+  "scenarios": [
+    {
+      "for": ["notebook"],
+      "name": "mystcraft_config: crafting toggle defaults on",
+      "level": 2,
+      "covers": ["options.crafting.<name>.enabled defaults to true for linkbook, notebook, receptacle, lectern, bookstand, desk and binder"],
+      "steps": [
+        {"ctl": ["command", "recipe give @s mystcraft:notebook"], "expect": "(?i)unlocked|no new recipes"}
+      ]
+    },
+    {
+      "for": ["notebook"],
+      "name": "mystcraft_config: crafting toggle off hides the notebook recipe",
+      "level": 2,
+      "covers": ["options.crafting.<name>.enabled defaults to true for linkbook, notebook, receptacle, lectern, bookstand, desk and binder"],
+      "unproven": "the toggle is read when config and server data load; the harness has no restart after a settings change",
+      "steps": [
+        {"settings": {"options.crafting.notebook.enabled": false}},
+        {"ctl": ["command", "recipe give @s mystcraft:notebook"], "expect": "(?i)unlocked|no new recipes"},
+        {"settings": null}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "id": "invar_boots",
+  "name": "Invar Boots",
+  "java": "Equipment Invar (armor.boots)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/armor/invar/InvarBoots.png",
+  "durability": 273,
+  "scenarios": [
+    {
+      "for": [
+        "invar_boots"
+      ],
+      "name": "invar_boots has 273 durability and 2 armour when worn (2)",
+      "level": 2,
+      "covers": [
+        "durability multiplier 21; damage reduction 2"
+      ],
+      "steps": [
+        {
+          "give": "thermal_rustpansion:invar_boots",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 273\\b"
+        },
+        {
+          "equip": "thermal_rustpansion:invar_boots",
+          "slot": "feet"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 2"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_boots"
+      ],
+      "name": "hand craft: invar_boots, crafted from 4 invar ingots (2)",
+      "level": 2,
+      "covers": [
+        "crafted from 4 invar ingots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_rustpansion:invar_ingot\",count:1},{Slot:2b,id:\"thermal_rustpansion:invar_ingot\",count:1},{Slot:3b,id:\"thermal_rustpansion:invar_ingot\",count:1},{Slot:5b,id:\"thermal_rustpansion:invar_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:invar_boots",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_boots"
+      ],
+      "name": "invar_boots has enchantability 16 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 16"
+      ],
+      "steps": [
+        {
+          "give": "thermal_rustpansion:invar_boots",
+          "count": 1
+        },
+        {
+          "equip": "thermal_rustpansion:invar_boots",
+          "slot": "feet"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.feet thermal_rustpansion:invar_boots[minecraft:enchantable={value:16}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

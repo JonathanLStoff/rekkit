@@ -1,0 +1,359 @@
+{
+  "type": "block",
+  "id": "moonworm",
+  "facing": "none",
+  "gui": null,
+  "shape_by_facing": {
+    "west": [
+      0,
+      4,
+      4,
+      4,
+      12,
+      12
+    ],
+    "east": [
+      12,
+      4,
+      4,
+      16,
+      12,
+      12
+    ],
+    "north": [
+      4,
+      4,
+      0,
+      12,
+      12,
+      4
+    ],
+    "south": [
+      4,
+      4,
+      12,
+      12,
+      12,
+      16
+    ],
+    "down": [
+      4,
+      0,
+      4,
+      12,
+      4,
+      12
+    ],
+    "up": [
+      4,
+      12,
+      4,
+      12,
+      16,
+      12
+    ]
+  },
+  "faces": {
+    "side": "twilightforest/terrain.png#52"
+  },
+  "java": "BlockTFMoonworm; floating box (critter base), sprite 52",
+  "scenarios": [
+    {
+      "name": "moonworm places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:moonworm"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:moonworm\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "moonworm breaks and drops nothing",
+      "level": 2,
+      "covers": [
+        "drops nothing when unsupported"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:moonworm"
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "moonworm emits light 14",
+      "level": 2,
+      "covers": [
+        "light 14"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:moonworm"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:14,max:14}}}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:moonworm: stays in a closed dark box after a long wait at night",
+      "level": 2,
+      "covers": [
+        "stays in the dark"
+      ],
+      "area": [
+        12,
+        12
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 4096"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "setblock": [
+            4,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "twilight_forust:moonworm"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_blocks": [
+            4,
+            1,
+            0,
+            4,
+            1,
+            0,
+            "twilight_forust:moonworm",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:moonworm: goes when its support is removed",
+      "level": 2,
+      "covers": [
+        "goes when its support is removed"
+      ],
+      "area": [
+        12,
+        12
+      ],
+      "steps": [
+        {
+          "setblock": [
+            6,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            0,
+            "twilight_forust:moonworm"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            6,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            6,
+            1,
+            0,
+            6,
+            1,
+            0,
+            "twilight_forust:moonworm",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

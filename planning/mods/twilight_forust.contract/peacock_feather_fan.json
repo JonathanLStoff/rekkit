@@ -1,0 +1,394 @@
+{
+  "type": "item",
+  "id": "peacock_feather_fan",
+  "durability": 1024,
+  "sprite": "twilightforest/items.png#29",
+  "max_stack": 1,
+  "scenarios": [
+    {
+      "name": "peacock_feather_fan has durability 1024",
+      "level": 2,
+      "covers": [
+        "durability 1024"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:peacock_feather_fan",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:peacock_feather_fan"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "select",
+            "twilight_forust:peacock_feather_fan"
+          ],
+          "save": {
+            "name": "max",
+            "path": "held.max_damage"
+          }
+        },
+        {
+          "expect_value": "$max == 1024"
+        }
+      ]
+    },
+    {
+      "name": "peacock fan sneaking use clears flowers in front",
+      "level": 2,
+      "covers": [
+        "sneaking clears flowers"
+      ],
+      "text": "twilight_forust.partK3 line 179: sneaking with the fan blows flowers 3 blocks ahead; ItemTFPeacockFan blow radius 2, each harvestable flower removed one in three.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:peacock_feather_fan",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:peacock_feather_fan"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            1,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            1,
+            1,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            2,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            1,
+            2,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            1,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            2,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:dandelion"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            -2,
+            0,
+            1,
+            2,
+            1,
+            2,
+            "minecraft:dandelion"
+          ],
+          "save": "flowers_before"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "blocks": [
+            -2,
+            0,
+            1,
+            2,
+            1,
+            2,
+            "minecraft:dandelion"
+          ],
+          "save": "flowers_after"
+        },
+        {
+          "expect_value": "$flowers_after < $flowers_before"
+        }
+      ]
+    },
+    {
+      "name": "peacock fan loses 1 durability per sneaking use",
+      "level": 2,
+      "covers": [
+        "1 durability per sneaking use"
+      ],
+      "text": "twilight_forust.partK3 line 178: sneaking use costs 1 durability per use; the block removal does not cost durability.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:peacock_feather_fan",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:peacock_feather_fan"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand twilight_forust:peacock_feather_fan[minecraft:damage=1]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "peacock fan right click gives Jump Boost 1 for 45 ticks",
+      "level": 2,
+      "covers": [
+        "Jump Boost 1 for 45 ticks"
+      ],
+      "text": "planning/mods/twilight_forust.partK3.md: right click without sneaking gives jump boost amplifier 0 for 45 ticks (ItemTFPeacockFan JUMP_TICKS 45).",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:peacock_feather_fan",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:peacock_feather_fan"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "\\{(?![^}]*amplifier:[1-9])[^}]*duration: (2[5-9]|3[0-9]|4[0-5]), show_icon: 1b, id: .{0,2}minecraft:jump_boost"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless data entity @s active_effects[{id:\"minecraft:jump_boost\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

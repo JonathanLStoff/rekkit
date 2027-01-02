@@ -1,0 +1,1505 @@
+{
+ "shape": [
+  4,
+  4,
+  4,
+  12,
+  12,
+  12
+ ],
+ "facing": "none",
+ "faces": {
+  "all": "net/minecraft/src/buildcraft/additionalpipes/gui/AdvancedWood.png"
+ },
+ "gui": {
+  "size": [
+   175,
+   156
+  ],
+  "slots": [
+   [
+    8,
+    18
+   ],
+   [
+    26,
+    18
+   ],
+   [
+    44,
+    18
+   ],
+   [
+    62,
+    18
+   ],
+   [
+    80,
+    18
+   ],
+   [
+    98,
+    18
+   ],
+   [
+    116,
+    18
+   ],
+   [
+    134,
+    18
+   ],
+   [
+    152,
+    18
+   ]
+  ],
+  "gauges": []
+ },
+ "energy": {
+  "role": "consumer",
+  "in": [
+   "all"
+  ],
+  "out": []
+ },
+ "scenarios": [
+  {
+   "name": "5 MJ pull 5 coal and no stone",
+   "level": 3,
+   "covers": [
+    "pulls only the items in its filter, 1 MJ an item"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:chest{{Items:[{{Slot:0b,id:\"minecraft:stone\",count:4}},{{Slot:1b,id:\"minecraft:coal\",count:10}}]}}"
+     ],
+     "at": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "buildrust:pipe_items_cobblestone"
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      0,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} extra_rustpipes:pipe_items_advanced_wood[facing=west]{{filters:'[{{\"item_id\":\"minecraft:coal\",\"count\":1,\"max_stack_size\":64}},null,null,null,null,null,null,null,null]',exclude:0b,mj:5.0f}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 350
+    },
+    {
+     "expect_container": [
+      -1,
+      0,
+      0,
+      "minecraft:coal",
+      "==5"
+     ]
+    },
+    {
+     "expect_container": [
+      -1,
+      0,
+      0,
+      "minecraft:stone",
+      "==4"
+     ]
+    },
+    {
+     "expect_container": [
+      2,
+      0,
+      0,
+      "minecraft:coal",
+      "==5"
+     ]
+    },
+    {
+     "expect_container": [
+      2,
+      0,
+      0,
+      "minecraft:stone",
+      "==0"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_items_advanced_wood"
+   ]
+  },
+  {
+   "name": "a swiftness potion in the filter leaves the water bottle",
+   "level": 3,
+   "covers": [
+    "pulls only the items in its filter, 1 MJ an item"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:chest{{Items:[{{id:\"minecraft:potion\",count:1,components:{{\"minecraft:potion_contents\":{{potion:\"minecraft:water\"}}}},Slot:0b}},{{id:\"minecraft:potion\",count:1,components:{{\"minecraft:potion_contents\":{{potion:\"minecraft:swiftness\"}}}},Slot:1b}}]}}"
+     ],
+     "at": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "buildrust:pipe_items_cobblestone"
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      0,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} extra_rustpipes:pipe_items_advanced_wood[facing=west]{{filters:'[{{\"item_id\":\"minecraft:potion\",\"count\":1,\"max_stack_size\":1,\"extra\":\"[[\\\\\"minecraft:potion_contents\\\\\",[10,[[\\\\\"potion\\\\\",[8,\\\\\"minecraft:swiftness\\\\\"]]]]]]\"}},null,null,null,null,null,null,null,null]',exclude:0b,mj:5.0f}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 350
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "^(?![\\s\\S]*swiftness)[\\s\\S]*minecraft:water"
+     ]
+    },
+    {
+     "expect_data": [
+      2,
+      0,
+      0,
+      "minecraft:swiftness"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_items_advanced_wood"
+   ]
+  },
+  {
+   "name": "takes MJ from every side",
+   "level": 3,
+   "covers": [
+    "pulls only the items in its filter, 1 MJ an item"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:chest{{Items:[{{Slot:0b,id:\"minecraft:coal\",count:64}}]}}"
+     ],
+     "at": [
+      -1,
+      3,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} extra_rustpipes:pipe_items_advanced_wood[facing=west]{{filters:'[{{\"item_id\":\"minecraft:coal\",\"count\":1,\"max_stack_size\":64}},null,null,null,null,null,null,null,null]',exclude:0b,mj:0.0f}}"
+     ],
+     "at": [
+      0,
+      3,
+      0
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      -1,
+      3,
+      0,
+      "Items[0].count"
+     ],
+     "save": "a0"
+    },
+    {
+     "setblock": [
+      1,
+      3,
+      0,
+      "buildrust:engine_wood[facing=west]"
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      3,
+      0,
+      "minecraft:redstone_block"
+     ]
+    },
+    {
+     "wait": 300
+    },
+    {
+     "data": [
+      -1,
+      3,
+      0,
+      "Items[0].count"
+     ],
+     "save": "b0"
+    },
+    {
+     "expect_value": "$b0 < $a0"
+    },
+    {
+     "setblock": [
+      2,
+      3,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      3,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "wait": 40
+    },
+    {
+     "data": [
+      -1,
+      3,
+      0,
+      "Items[0].count"
+     ],
+     "save": "a1"
+    },
+    {
+     "setblock": [
+      0,
+      4,
+      0,
+      "buildrust:engine_wood[facing=down]"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      5,
+      0,
+      "minecraft:redstone_block"
+     ]
+    },
+    {
+     "wait": 300
+    },
+    {
+     "data": [
+      -1,
+      3,
+      0,
+      "Items[0].count"
+     ],
+     "save": "b1"
+    },
+    {
+     "expect_value": "$b1 < $a1"
+    },
+    {
+     "setblock": [
+      0,
+      5,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      4,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "wait": 40
+    },
+    {
+     "data": [
+      -1,
+      3,
+      0,
+      "Items[0].count"
+     ],
+     "save": "a2"
+    },
+    {
+     "setblock": [
+      0,
+      2,
+      0,
+      "buildrust:engine_wood[facing=up]"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "minecraft:redstone_block"
+     ]
+    },
+    {
+     "wait": 300
+    },
+    {
+     "data": [
+      -1,
+      3,
+      0,
+      "Items[0].count"
+     ],
+     "save": "b2"
+    },
+    {
+     "expect_value": "$b2 < $a2"
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      2,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "wait": 40
+    },
+    {
+     "data": [
+      -1,
+      3,
+      0,
+      "Items[0].count"
+     ],
+     "save": "a3"
+    },
+    {
+     "setblock": [
+      0,
+      3,
+      -1,
+      "buildrust:engine_wood[facing=south]"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      3,
+      -2,
+      "minecraft:redstone_block"
+     ]
+    },
+    {
+     "wait": 300
+    },
+    {
+     "data": [
+      -1,
+      3,
+      0,
+      "Items[0].count"
+     ],
+     "save": "b3"
+    },
+    {
+     "expect_value": "$b3 < $a3"
+    },
+    {
+     "setblock": [
+      0,
+      3,
+      -2,
+      "minecraft:air"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      3,
+      -1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "wait": 40
+    },
+    {
+     "data": [
+      -1,
+      3,
+      0,
+      "Items[0].count"
+     ],
+     "save": "a4"
+    },
+    {
+     "setblock": [
+      0,
+      3,
+      1,
+      "buildrust:engine_wood[facing=north]"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      3,
+      2,
+      "minecraft:redstone_block"
+     ]
+    },
+    {
+     "wait": 300
+    },
+    {
+     "data": [
+      -1,
+      3,
+      0,
+      "Items[0].count"
+     ],
+     "save": "b4"
+    },
+    {
+     "expect_value": "$b4 < $a4"
+    },
+    {
+     "setblock": [
+      0,
+      3,
+      2,
+      "minecraft:air"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      3,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "wait": 40
+    }
+   ],
+   "proves": [
+    "sides"
+   ],
+   "for": [
+    "pipe_items_advanced_wood"
+   ]
+  },
+  {
+   "name": "excluded: 5 MJ pull 5 stone and no coal",
+   "level": 3,
+   "covers": [
+    "pulls everything but the filter's items when set to excluded"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:chest{{Items:[{{Slot:0b,id:\"minecraft:coal\",count:4}},{{Slot:1b,id:\"minecraft:stone\",count:10}}]}}"
+     ],
+     "at": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "buildrust:pipe_items_cobblestone"
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      0,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} extra_rustpipes:pipe_items_advanced_wood[facing=west]{{filters:'[{{\"item_id\":\"minecraft:coal\",\"count\":1,\"max_stack_size\":64}},null,null,null,null,null,null,null,null]',exclude:1b,mj:5.0f}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 350
+    },
+    {
+     "expect_container": [
+      -1,
+      0,
+      0,
+      "minecraft:coal",
+      "==4"
+     ]
+    },
+    {
+     "expect_container": [
+      -1,
+      0,
+      0,
+      "minecraft:stone",
+      "==5"
+     ]
+    },
+    {
+     "expect_container": [
+      2,
+      0,
+      0,
+      "minecraft:stone",
+      "==5"
+     ]
+    },
+    {
+     "expect_container": [
+      2,
+      0,
+      0,
+      "minecraft:coal",
+      "==0"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_items_advanced_wood"
+   ]
+  },
+  {
+   "name": "the wrench turns it between two chests",
+   "level": 2,
+   "covers": [
+    "the wrench turns it to the next inventory"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      -1,
+      0,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "extra_rustpipes:pipe_items_advanced_wood[facing=west]"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "use": "buildrust:wrench",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      0,
+      "pipe_items_advanced_wood.*facing[^a-z]+east"
+     ]
+    },
+    {
+     "use": "buildrust:wrench",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      0,
+      "pipe_items_advanced_wood.*facing[^a-z]+west"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_items_advanced_wood"
+   ]
+  },
+  {
+   "name": "nine filter slots and the mode button",
+   "level": 3,
+   "covers": [
+    "opens a GUI with 9 filter slots and the required/excluded button"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "extra_rustpipes:pipe_items_advanced_wood"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "give": "minecraft:coal",
+     "count": 2
+    },
+    {
+     "wait": 4
+    },
+    {
+     "interact": [
+      0,
+      0,
+      0
+     ],
+     "keep": true
+    },
+    {
+     "wait": 5
+    },
+    {
+     "click_slot": 0
+    },
+    {
+     "wait": 4
+    },
+    {
+     "click_at": [
+      16,
+      26
+     ],
+     "size": [
+      175,
+      156
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "click_at": [
+      160,
+      26
+     ],
+     "size": [
+      175,
+      156
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "filters.*coal.*(null,){7}.*coal"
+     ]
+    },
+    {
+     "click_slot": 1
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_slot": [
+      1,
+      "minecraft:coal",
+      "==2"
+     ]
+    },
+    {
+     "click_at": [
+      78,
+      50
+     ],
+     "size": [
+      175,
+      156
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "exclude\\W+1b"
+     ]
+    },
+    {
+     "click_at": [
+      78,
+      50
+     ],
+     "size": [
+      175,
+      156
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "exclude\\W+0b"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_items_advanced_wood"
+   ]
+  },
+  {
+   "name": "joins no wooden or advanced wooden pipe",
+   "level": 4,
+   "covers": [
+    "joins no wooden pipe"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "extra_rustpipes:pipe_items_advanced_wood"
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "buildrust:pipe_items_wood"
+     ]
+    },
+    {
+     "setblock": [
+      -1,
+      0,
+      0,
+      "extra_rustpipes:pipe_items_advanced_wood"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      1,
+      "buildrust:pipe_items_cobblestone"
+     ]
+    },
+    {
+     "wait": 45
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      0,
+      "pipe_items_advanced_wood.*east[^a-z]+false"
+     ]
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      0,
+      "pipe_items_advanced_wood.*west[^a-z]+false"
+     ]
+    },
+    {
+     "expect_block": [
+      0,
+      0,
+      0,
+      "pipe_items_advanced_wood.*south[^a-z]+true"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_items_advanced_wood"
+   ]
+  },
+  {
+   "name": "filter and mode survive a reload",
+   "level": 5,
+   "covers": [
+    "keeps its filter and mode when its chunk reloads"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} extra_rustpipes:pipe_items_advanced_wood{{filters:'[{{\"item_id\":\"minecraft:coal\",\"count\":1,\"max_stack_size\":64}},null,null,null,null,null,null,null,null]',exclude:1b}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "filters.*coal"
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "exclude\\W+1b"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "reload_chunk": true
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "filters.*coal"
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "exclude\\W+1b"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_items_advanced_wood"
+   ]
+  },
+  {
+   "name": "pipe_items_advanced_wood: broken in survival it drops itself",
+   "level": 2,
+   "covers": [
+    "drops itself when broken by hand"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "for": [
+    "pipe_items_advanced_wood"
+   ],
+   "steps": [
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "extra_rustpipes:pipe_items_advanced_wood"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "break": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if block {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "tp": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "expect_item": [
+      "extra_rustpipes:pipe_items_advanced_wood",
+      "==1"
+     ]
+    },
+    {
+     "expect_entity": [
+      "minecraft:item",
+      "==0"
+     ],
+     "radius": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "clear @s"
+     ],
+     "expect": "Removed 1\\b"
+    },
+    {
+     "command": "gamemode creative @s"
+    }
+   ]
+  },
+  {
+   "name": "pipe_items_advanced_wood: broken with 5 coal inside it drops them too, and nothing for its filter",
+   "level": 2,
+   "covers": [
+    "drops the items inside it when broken"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "for": [
+    "pipe_items_advanced_wood"
+   ],
+   "steps": [
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "buildrust:pipe_items_stone"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} extra_rustpipes:pipe_items_advanced_wood{{filters:'[{{\"item_id\":\"minecraft:iron_ingot\",\"count\":1,\"max_stack_size\":64}},null,null,null,null,null,null,null,null]',exclude:1b,state:'{{\"next_id\":1,\"items\":[{{\"id\":0,\"stack\":{{\"item_id\":\"minecraft:coal\",\"count\":5}},\"from\":\"West\",\"to\":\"East\",\"progress\":0.001,\"speed\":0.0001,\"toward_center\":true,\"blacklist\":[\"West\"],\"color\":null}}]}}'}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "expect_data": [
+      0,
+      0,
+      0,
+      "minecraft:coal"
+     ]
+    },
+    {
+     "break": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if block {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "tp": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "expect_item": [
+      "extra_rustpipes:pipe_items_advanced_wood",
+      "==1"
+     ]
+    },
+    {
+     "expect_item": [
+      "minecraft:coal",
+      "==5"
+     ]
+    },
+    {
+     "expect_item": [
+      "minecraft:iron_ingot",
+      "==0"
+     ]
+    },
+    {
+     "expect_entity": [
+      "minecraft:item",
+      "==0"
+     ],
+     "radius": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "clear @s"
+     ],
+     "expect": "Removed 6\\b"
+    },
+    {
+     "command": "gamemode creative @s"
+    }
+   ]
+  },
+  {
+   "name": "pipe_items_advanced_wood: 8 crafted from redstone, planks and glass",
+   "level": 4,
+   "covers": [
+    "crafted by its recipe"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:crafter[orientation=up_north]"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.1 with minecraft:redstone"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.3 with minecraft:oak_planks"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.4 with minecraft:glass"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.5 with minecraft:oak_planks"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "minecraft:redstone_block"
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "expect_container": [
+      0,
+      1,
+      0,
+      "extra_rustpipes:pipe_items_advanced_wood",
+      "==8"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_items_advanced_wood"
+   ]
+  },
+  {
+   "name": "pulls again only after 50 ticks",
+   "level": 3,
+   "covers": [
+    "pulls only the items in its filter, 1 MJ an item"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:chest{{Items:[{{Slot:0b,id:\"minecraft:coal\",count:10}}]}}"
+     ],
+     "at": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "setblock": [
+      1,
+      0,
+      0,
+      "buildrust:pipe_items_cobblestone"
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      0,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} extra_rustpipes:pipe_items_advanced_wood[facing=west]{{filters:'[{{\"item_id\":\"minecraft:coal\",\"count\":1,\"max_stack_size\":64}},null,null,null,null,null,null,null,null]',exclude:0b,mj:1.0f}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_container": [
+      -1,
+      0,
+      0,
+      "minecraft:coal",
+      "==9"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "command",
+      "data merge block {x} {y} {z} {{mj:5.0f}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_container": [
+      -1,
+      0,
+      0,
+      "minecraft:coal",
+      "==9"
+     ]
+    },
+    {
+     "wait": 45
+    },
+    {
+     "ctl": [
+      "command",
+      "data merge block {x} {y} {z} {{mj:5.0f}}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_container": [
+      -1,
+      0,
+      0,
+      "minecraft:coal",
+      "==4"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_items_advanced_wood"
+   ]
+  },
+  {
+   "name": "placed between a chest below and one above it takes from the one below",
+   "level": 2,
+   "covers": [
+    "the wrench turns it to the next inventory"
+   ],
+   "with": [
+    "buildrust"
+   ],
+   "steps": [
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      2,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "extra_rustpipes:pipe_items_advanced_wood"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      0,
+      "pipe_items_advanced_wood.*facing[^a-z]+down"
+     ]
+    },
+    {
+     "use": "buildrust:wrench",
+     "on": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      0,
+      "pipe_items_advanced_wood.*facing[^a-z]+up"
+     ]
+    }
+   ],
+   "for": [
+    "pipe_items_advanced_wood"
+   ]
+  }
+ ]
+}

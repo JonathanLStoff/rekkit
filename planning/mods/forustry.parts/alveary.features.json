@@ -1,0 +1,247 @@
+{
+  "blocks": [
+    {
+      "id": "alveary_plain",
+      "java": "BlockAlveary meta 0 (Type.PLAIN), TileAlvearyPlain",
+      "shape": "cube",
+      "facing": null,
+      "gui": null,
+      "energy": null,
+      "attributes": [
+        "L1: placed as a structure part; the cube of 27 (3x3x3) forms when every cell is an alveary part and the checks pass",
+        "L3: structure part only; top layer and centre of a formed alveary must be plain or entrance; no tick work",
+        "L4: no gui of its own (TileAlveary getGui, body not read)",
+        "L5: meta only; becomes entrance on forming when on the top layer's edge-middle or top centre",
+        "L6: allowsAutomation overridden (TileAlvearyPlain 42-44, body not read: expected no automation)"
+      ],
+      "notes": [
+        "the alveary bee modifiers and listeners are not touched by a plain tile"
+      ]
+    },
+    {
+      "id": "alveary_entrance",
+      "java": "BlockAlveary meta 1 (Type.ENTRANCE), TileAlvearyPlain (set by TileAlvearyPlain.onMachineAssembled)",
+      "shape": "cube",
+      "facing": null,
+      "gui": null,
+      "energy": null,
+      "attributes": [
+        "L1: only made by forming: a top-layer plain cell at x==1 or z==1 becomes meta 1; never placed directly from the creative tab",
+        "L3: counts as plain for the top layer and centre checks; no tick work",
+        "L4: no gui of its own",
+        "L5: returns to plain (meta 0) when the machine breaks",
+        "L6: sides and top use the entrance textures (icon 1 on sides, 2 on top and bottom)",
+        "L3: an entrance is still a TileAlvearyPlain, so bees and the controller treat it as plain"
+      ]
+    },
+    {
+      "id": "alveary_swarmer",
+      "java": "BlockAlveary meta 2 (Type.SWARMER), TileAlvearySwarmer, InventorySwarmer",
+      "shape": "cube",
+      "facing": null,
+      "gui": {
+        "size": "not read",
+        "title": "swarmer",
+        "slots": [
+          {
+            "index": 0,
+            "x": 79,
+            "y": 52,
+            "accepts": "bee inducers (BeeManager.inducers keys)"
+          },
+          {
+            "index": 1,
+            "x": 100,
+            "y": 39,
+            "accepts": "bee inducers"
+          },
+          {
+            "index": 2,
+            "x": 58,
+            "y": 39,
+            "accepts": "bee inducers"
+          },
+          {
+            "index": 3,
+            "x": 79,
+            "y": 26,
+            "accepts": "bee inducers"
+          }
+        ]
+      },
+      "energy": null,
+      "attributes": [
+        "L1: a structure part; placed in the bottom layer or middle ring of the cube",
+        "L2: an inducer placed in its slots is used up by the swarmer every 500 ticks while the queen is mated",
+        "L3: every 500 ticks with a mated queen and an inducer, rolls nextInt(1000) against the inducer's chance and queues an ignoble princess (natural=false); every 1000 ticks tries to place the queued swarm with HiveDecorator.genHive within 40 blocks; active while the queue is not empty",
+        "L4: gui swarmer.png with four inducer slots, player inventory at 8,87",
+        "L5: saves Active and PendingSpawns (list of stacks with Slot)",
+        "L6: allowsAutomation true; sides through the inventory adapter (default, not read); side texture 6 when active, 5 when idle, 2 top and bottom",
+        "L3: the queen is read from the controller's bee inventory and is not consumed; the princess goes into the world as a swarm, not into a slot"
+      ]
+    },
+    {
+      "id": "alveary_fan",
+      "java": "BlockAlveary meta 3 (Type.FAN), TileAlvearyFan (extends TileAlvearyClimatiser)",
+      "shape": "cube",
+      "facing": null,
+      "gui": null,
+      "energy": {
+        "type": "receive-only",
+        "capacity": 1000,
+        "max_receive": 2000,
+        "use": "50 RF per 5 ticks of work (10 RF per tick average while running)"
+      },
+      "attributes": [
+        "L1: a structure part; placed on the bottom layer or middle ring",
+        "L3: while running, each controller tick changes temperature by -0.01, bounded below at 0.05 and above at 2.5 (absolute biome temperature plus change); starts a 5-tick run for every 50 RF while the counter is below 20",
+        "L4: no gui of its own (TileAlveary getGui, body not read)",
+        "L5: saves EnergyManager and Heating (work counter)",
+        "L6: receives RF on any side (receive-only; side rules in EnergyManager, not read); icon 10 on, 9 off on every face",
+        "L3: lowers the controller's temperature change, which fades 5 percent per tick once the source stops"
+      ]
+    },
+    {
+      "id": "alveary_heater",
+      "java": "BlockAlveary meta 4 (Type.HEATER), TileAlvearyHeater (extends TileAlvearyClimatiser)",
+      "shape": "cube",
+      "facing": null,
+      "gui": null,
+      "energy": {
+        "type": "receive-only",
+        "capacity": 1000,
+        "max_receive": 2000,
+        "use": "50 RF per 5 ticks of work (10 RF per tick average while running)"
+      },
+      "attributes": [
+        "L1: a structure part; placed on the bottom layer or middle ring",
+        "L3: while running, each controller tick changes temperature by +0.01, bounded below at 0.0 and above at 2.5; same energy rule as the fan",
+        "L4: no gui of its own",
+        "L5: saves EnergyManager and Heating",
+        "L6: receives RF on any side; icon 8 on, 7 off on every face",
+        "L3: raises the controller's temperature change; fades 5 percent per tick once the source stops"
+      ]
+    },
+    {
+      "id": "alveary_hygroregulator",
+      "java": "BlockAlveary meta 5 (Type.HYGRO), TileAlvearyHygroregulator, InventoryHygroregulator",
+      "shape": "cube",
+      "facing": null,
+      "gui": {
+        "size": "not read",
+        "title": "hygroregulator",
+        "slots": [
+          {
+            "index": 0,
+            "x": 56,
+            "y": 38,
+            "accepts": "a container of water, lava or liquid ice"
+          },
+          {
+            "index": "tank 0",
+            "x": 104,
+            "y": 17,
+            "accepts": "water, lava, liquid ice; 10000 mB (TankWidget, size not read)"
+          }
+        ]
+      },
+      "energy": null,
+      "attributes": [
+        "L1: a structure part; placed on the bottom layer or middle ring",
+        "L2: a filled container in slot 0 is emptied into the tank every 20 ticks (FluidHelper.drainContainers)",
+        "L3: water 1 mB per tick gives humidity +0.01 and temperature -0.005 per tick; lava 0.1 mB per tick gives humidity -0.01 and temperature +0.005; liquid ice 0.1 mB per tick gives humidity +0.02 and temperature -0.01; humidity bounded 0 to 1, temperature bounded 0 to 2",
+        "L4: gui hygroregulator.png with the input slot at 56,38 and tank gauge at 104,17, player inventory at 8,84",
+        "L5: saves tank, TransferTime and CurrentLiquid",
+        "L6: allowsAutomation true; fills through the tank manager (accepts only water, lava, liquid ice); icon 11 on every face",
+        "L3: the only part that changes humidity; the humidity change fades 5 percent per tick"
+      ]
+    },
+    {
+      "id": "alveary_stabiliser",
+      "java": "BlockAlveary meta 6 (Type.STABILIZER), TileAlvearyStabiliser, AlvearyStabiliserBeeModifier",
+      "shape": "cube",
+      "facing": null,
+      "gui": null,
+      "energy": null,
+      "attributes": [
+        "L1: a structure part; placed on the bottom layer or middle ring",
+        "L3: its bee modifier returns mutation 0.0 for every bee in a formed alveary; no tick work",
+        "L4: no gui of its own",
+        "L5: TileAlveary base only",
+        "L6: no sides or slots; icon 12 on sides, 2 on top and bottom",
+        "L3: mutation is multiplied by the bee logic's modifiers (bee_housing slice), so 0.0 stops mutation in the alveary"
+      ]
+    },
+    {
+      "id": "alveary_sieve",
+      "java": "BlockAlveary meta 7 (Type.SIEVE), TileAlvearySieve, InventoryAlvearySieve, AlvearySieveBeeListener",
+      "shape": "cube",
+      "facing": null,
+      "gui": {
+        "size": "not read",
+        "title": "sieve",
+        "slots": [
+          {
+            "index": 0,
+            "x": 94,
+            "y": 52,
+            "accepts": "output: pollen"
+          },
+          {
+            "index": 1,
+            "x": 115,
+            "y": 39,
+            "accepts": "output: pollen"
+          },
+          {
+            "index": 2,
+            "x": 73,
+            "y": 39,
+            "accepts": "output: pollen"
+          },
+          {
+            "index": 3,
+            "x": 94,
+            "y": 26,
+            "accepts": "output: pollen"
+          },
+          {
+            "index": 4,
+            "x": 43,
+            "y": 39,
+            "accepts": "woven silk only"
+          }
+        ]
+      },
+      "energy": null,
+      "attributes": [
+        "L1: a structure part; placed on the bottom layer or middle ring",
+        "L2: a pollen stack stored from bees goes into the first empty slot 0..3 while woven silk is in slot 4",
+        "L3: a bee's pollen is stored when silk is present and a slot is free; otherwise the listener returns false; taking a pollen clears the silk, taking the silk clears all pollen",
+        "L4: gui sieve.png, 5 slots, player inventory at 8,87",
+        "L5: inventory saved through its adapter (not read)",
+        "L6: no RF or fluids; icon 13 on sides, 2 on top and bottom; automation default (not read)",
+        "L3: the only place pollen is kept in an alveary; silk is the consumable"
+      ]
+    }
+  ],
+  "multiblocks": [
+    {
+      "id": "alveary",
+      "java": "AlvearyController (RectangularMultiblockControllerBase), MultiblockLogicAlveary, AlvearyMultiblockSizeLimits, TileAlveary, AlvearyBeeModifier",
+      "build": "a solid 3x3x3 cube of the eight alveary block types (27 of 27 cells as parts): centre cell and the whole top layer must be plain or entrance; bottom layer and middle ring take any part; above the top, a 3x3 layer of bottom-half wood slabs; the 5x5 ring at the top layer height around the footprint must not be opaque",
+      "trigger": "placing or breaking an alveary block runs getController().reassemble() on its neighbours (BlockAlveary.func_149695_a)",
+      "formed": "each part re-renders; top-layer plain cells at edge-middles and top centre become entrance (meta 1); the controller adds AlvearyBeeModifier (territory x2.0), registers modifiers, listeners, climatisers and active components, and runs its tick (bee logic, climate sums, swarmers)",
+      "broken": "each part re-renders; entrances return to plain; the controller removes the part from its sets; the bee logic and climate stop",
+      "incomplete": "the first failed check throws a validation message (error keys needPlainOnTop, needPlainInterior, needSlabs, needSpace, error.small and error.large/small per axis, error.invalid.part): the machine stays unformed and no part is altered",
+      "attributes": [
+        "L1: cube 3x3x3 exactly (min and max 3 on each axis, 27 parts); slabs layer and air ring as above",
+        "L3: the controller runs every tick: active components (swarmers), the bee logic (canWork, doWork), each climatiser's changeClimate, then equalises the temperature and humidity changes by 0.95 per tick",
+        "L4: GuiAlveary shows the health meter at guiLeft+20, guiTop+37; the bee slots are the 9-slot bee inventory (ContainerAlveary at 8,108)",
+        "L5: saves TempChange and HumidChange floats, the bee logic and bee inventory",
+        "L6: allowsAutomation only on swarmer and hygroregulator; the controller is ISidedInventory through the bee inventory",
+        "L7: the climate sums and the territory and mutation modifiers change bee behaviour for every bee housed"
+      ]
+    }
+  ]
+}

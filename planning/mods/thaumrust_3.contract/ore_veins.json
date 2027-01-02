@@ -1,0 +1,4567 @@
+{
+  "id": "ore_veins",
+  "java": "ThaumcraftWorldGenerator:178-214; B: ThaumcraftWorldGenerator#generateSurface:178-214, ThaumcraftApi#getBiomeTag:447-453",
+  "facts": {
+    "a": {
+      "cinnabar_ore": {
+        "tries": 15,
+        "size": 1,
+        "y": "random(world height / 5): 0 to 50 at the original's 256",
+        "replaces": "stone"
+      },
+      "amber_bearing_stone": {
+        "tries": 15,
+        "size": 1,
+        "y": "surface height - 5 - random(25): 5 to 29 below",
+        "replaces": "stone"
+      },
+      "infused_stone": {
+        "tries": 8,
+        "size": 4,
+        "y": "random(60): 0 to 59",
+        "replaces": "stone",
+        "kind": "one of the five evenly; then 1 time in 3 the biome's element instead",
+        "share_of_the_biomes_element": "1/3 + 2/3 * 1/5 = 7/15",
+        "share_of_each_other": "2/15",
+        "elements": {
+          "1": "air",
+          "2": "fire",
+          "3": "water",
+          "4": "earth",
+          "5": "vis"
+        },
+        "never": "dull_infused_stone"
+      },
+      "dimensions": "every one but the Nether and the End",
+      "flat_worlds": "yes"
+    },
+    "b": {
+      "cinnabar": {
+        "block": "thaumrust_3:cinnabar_ore",
+        "feature": "thaumrust_3:ore_cinnabar",
+        "tries_per_chunk": 15,
+        "blocks_per_try": 1,
+        "y": "0 to world height / 5, exclusive: 0-50 at the original's 256",
+        "replaces": "stone"
+      },
+      "amber": {
+        "block": "thaumrust_3:amber_bearing_stone",
+        "feature": "thaumrust_3:ore_amber",
+        "tries_per_chunk": 15,
+        "blocks_per_try": 1,
+        "y": "surface height - 5 - (0 to 24); the surface height is the first free y, so 4 to 28 under the top block",
+        "replaces": "stone"
+      },
+      "infused_stone": {
+        "feature": "thaumrust_3:ore_infused_stone",
+        "veins_per_chunk": 8,
+        "size": 4,
+        "y": "0-59",
+        "kinds": [
+          "thaumrust_3:air_infused_stone",
+          "thaumrust_3:fire_infused_stone",
+          "thaumrust_3:water_infused_stone",
+          "thaumrust_3:earth_infused_stone",
+          "thaumrust_3:vis_infused_stone"
+        ],
+        "odds": "even over the five; then 1 in 3 the biome's element instead",
+        "odds_of_the_biomes_element": "7/15",
+        "odds_of_each_other": "2/15",
+        "replaces": "stone"
+      },
+      "never_generated": "thaumrust_3:dull_infused_stone",
+      "dimensions": {
+        "overworld": "all three, flat worlds too",
+        "nether": "none",
+        "end": "none"
+      }
+    }
+  },
+  "notes": "How it is shown: the test world is superflat and has no stone, so a far square of chunks is force-loaded, filled, released until it is saved, and loaded again with a World_Regeneration switch on and a new regen_key; that runs the same step a new chunk runs (ThaumcraftWorldGenerator:126-215). Blocks are counted by the reply of /fill ... replace. Every scenario has its own place and key, and sets all switches first. Unit tests: that new overworld chunks get the same three steps without a switch, that the Nether and the End get none, and the y ranges and the share of the biome's element over many seeds. The regen_key and the switches change only once the chunks are seen to be unloaded: every chunk is saved with the current key (EventHandler:96-100) and only one without it is queued (EventHandler:176-191).",
+  "scenarios": [
+    {
+      "name": "15 single cinnabar ores a chunk in stone at y 0 to 50, none above, below or in dirt",
+      "level": 4,
+      "covers": [
+        "cinnabar ore generates in stone"
+      ],
+      "java": "ThaumcraftWorldGenerator:178-188",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule max_block_modifications 4000000"
+        },
+        {
+          "command": "thaumrust_3 config set aura_nodes false"
+        },
+        {
+          "command": "thaumrust_3 config set structures false"
+        },
+        {
+          "command": "thaumrust_3 config set trees false"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "forceload add 15984 15984 16079 16079"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "fill 16000 64 16000 16031 199 16063 minecraft:air"
+        },
+        {
+          "command": "fill 16000 -16 16000 16031 63 16063 minecraft:stone"
+        },
+        {
+          "command": "fill 16032 64 16000 16063 199 16063 minecraft:air"
+        },
+        {
+          "command": "fill 16032 -16 16000 16063 63 16063 minecraft:dirt"
+        },
+        {
+          "command": "forceload remove 15984 15984 16079 16079"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 16000 20 16000"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key ore_cinnabar"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore true"
+        },
+        {
+          "command": "forceload add 15984 15984 16079 16079"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 16000 20 16000"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 16000 -16 16000 16031 -1 16063 minecraft:diamond_block replace thaumrust_3:cinnabar_ore"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 16000 51 16000 16031 63 16063 minecraft:diamond_block replace thaumrust_3:cinnabar_ore"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 16032 -16 16000 16063 63 16063 minecraft:diamond_block replace thaumrust_3:cinnabar_ore"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 16000 -16 16000 16031 63 16063 minecraft:diamond_block replace thaumrust_3:amber_bearing_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "fill 16000 0 16000 16031 50 16063 minecraft:diamond_block replace thaumrust_3:cinnabar_ore",
+          "save": {
+            "name": "ore",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$ore >= 112"
+        },
+        {
+          "expect_value": "$ore <= 120"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key DEFAULT"
+        },
+        {
+          "command": "thaumrust_3 config set node_rarity 23"
+        },
+        {
+          "command": "gamerule max_block_modifications 32768"
+        },
+        {
+          "command": "forceload remove 15984 15984 16079 16079"
+        }
+      ]
+    },
+    {
+      "name": "15 single amber bearing stones a chunk in stone, 5 to 29 below the surface height, none in dirt",
+      "level": 4,
+      "covers": [
+        "amber bearing stone generates in stone below the surface"
+      ],
+      "java": "ThaumcraftWorldGenerator:190-200",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule max_block_modifications 4000000"
+        },
+        {
+          "command": "thaumrust_3 config set aura_nodes false"
+        },
+        {
+          "command": "thaumrust_3 config set structures false"
+        },
+        {
+          "command": "thaumrust_3 config set trees false"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "forceload add 17584 15984 17679 16079"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "fill 17600 64 16000 17631 199 16063 minecraft:air"
+        },
+        {
+          "command": "fill 17600 0 16000 17631 63 16063 minecraft:stone"
+        },
+        {
+          "command": "fill 17632 64 16000 17663 199 16063 minecraft:air"
+        },
+        {
+          "command": "fill 17632 0 16000 17663 63 16063 minecraft:dirt"
+        },
+        {
+          "command": "forceload remove 17584 15984 17679 16079"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 17600 20 16000"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key ore_amber"
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore true"
+        },
+        {
+          "command": "forceload add 17584 15984 17679 16079"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 17600 20 16000"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 17600 60 16000 17631 63 16063 minecraft:diamond_block replace thaumrust_3:amber_bearing_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 17600 0 16000 17631 34 16063 minecraft:diamond_block replace thaumrust_3:amber_bearing_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 17632 0 16000 17663 63 16063 minecraft:diamond_block replace thaumrust_3:amber_bearing_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 17600 0 16000 17631 63 16063 minecraft:diamond_block replace thaumrust_3:cinnabar_ore"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "fill 17600 35 16000 17631 59 16063 minecraft:diamond_block replace thaumrust_3:amber_bearing_stone",
+          "save": {
+            "name": "ore",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$ore >= 112"
+        },
+        {
+          "expect_value": "$ore <= 120"
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key DEFAULT"
+        },
+        {
+          "command": "thaumrust_3 config set node_rarity 23"
+        },
+        {
+          "command": "gamerule max_block_modifications 32768"
+        },
+        {
+          "command": "forceload remove 17584 15984 17679 16079"
+        }
+      ]
+    },
+    {
+      "name": "all five infused stones in stone, most of them air in plains, never a dull one",
+      "level": 4,
+      "covers": [
+        "all five infused stones generate in stone",
+        "infused stone favours the biome's element"
+      ],
+      "java": "ThaumcraftWorldGenerator:202-214; CommonProxy:299-322",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule max_block_modifications 4000000"
+        },
+        {
+          "command": "thaumrust_3 config set aura_nodes false"
+        },
+        {
+          "command": "thaumrust_3 config set structures false"
+        },
+        {
+          "command": "thaumrust_3 config set trees false"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "forceload add 19184 15984 19343 16143"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "fill 19200 64 16000 19327 199 16127 minecraft:air"
+        },
+        {
+          "command": "fill 19200 0 16000 19327 63 16127 minecraft:stone"
+        },
+        {
+          "command": "fillbiome 19184 0 15984 19343 79 16143 minecraft:plains"
+        },
+        {
+          "command": "forceload remove 19184 15984 19343 16143"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 19200 20 16000"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key ore_infused_plains"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone true"
+        },
+        {
+          "command": "forceload add 19184 15984 19343 16143"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 19200 20 16000"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 19200 62 16000 19327 63 16127 minecraft:diamond_block replace thaumrust_3:air_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 19200 62 16000 19327 63 16127 minecraft:diamond_block replace thaumrust_3:fire_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 19200 62 16000 19327 63 16127 minecraft:diamond_block replace thaumrust_3:water_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 19200 62 16000 19327 63 16127 minecraft:diamond_block replace thaumrust_3:earth_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 19200 62 16000 19327 63 16127 minecraft:diamond_block replace thaumrust_3:vis_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 19200 0 16000 19327 63 16127 minecraft:diamond_block replace thaumrust_3:dull_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "fill 19200 0 16000 19327 63 16127 minecraft:diamond_block replace thaumrust_3:air_infused_stone",
+          "save": {
+            "name": "air",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 19200 0 16000 19327 63 16127 minecraft:diamond_block replace thaumrust_3:fire_infused_stone",
+          "save": {
+            "name": "fire",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 19200 0 16000 19327 63 16127 minecraft:diamond_block replace thaumrust_3:water_infused_stone",
+          "save": {
+            "name": "water",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 19200 0 16000 19327 63 16127 minecraft:diamond_block replace thaumrust_3:earth_infused_stone",
+          "save": {
+            "name": "earth",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 19200 0 16000 19327 63 16127 minecraft:diamond_block replace thaumrust_3:vis_infused_stone",
+          "save": {
+            "name": "vis",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$air >= ($air + $fire + $water + $earth + $vis) * 0.33"
+        },
+        {
+          "expect_value": "$air > $fire * 1.5"
+        },
+        {
+          "expect_value": "$air > $water * 1.5"
+        },
+        {
+          "expect_value": "$air > $earth * 1.5"
+        },
+        {
+          "expect_value": "$air > $vis * 1.5"
+        },
+        {
+          "expect_value": "$fire >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "expect_value": "$water >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "expect_value": "$earth >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "expect_value": "$vis >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key DEFAULT"
+        },
+        {
+          "command": "thaumrust_3 config set node_rarity 23"
+        },
+        {
+          "command": "gamerule max_block_modifications 32768"
+        },
+        {
+          "command": "forceload remove 19184 15984 19343 16143"
+        }
+      ]
+    },
+    {
+      "name": "all five infused stones in stone, most of them fire in desert, never a dull one",
+      "level": 4,
+      "covers": [
+        "all five infused stones generate in stone",
+        "infused stone favours the biome's element"
+      ],
+      "java": "ThaumcraftWorldGenerator:202-214; CommonProxy:299-322",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule max_block_modifications 4000000"
+        },
+        {
+          "command": "thaumrust_3 config set aura_nodes false"
+        },
+        {
+          "command": "thaumrust_3 config set structures false"
+        },
+        {
+          "command": "thaumrust_3 config set trees false"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "forceload add 20784 15984 20943 16143"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "fill 20800 64 16000 20927 199 16127 minecraft:air"
+        },
+        {
+          "command": "fill 20800 0 16000 20927 63 16127 minecraft:stone"
+        },
+        {
+          "command": "fillbiome 20784 0 15984 20943 79 16143 minecraft:desert"
+        },
+        {
+          "command": "forceload remove 20784 15984 20943 16143"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 20800 20 16000"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key ore_infused_desert"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone true"
+        },
+        {
+          "command": "forceload add 20784 15984 20943 16143"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 20800 20 16000"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 20800 62 16000 20927 63 16127 minecraft:diamond_block replace thaumrust_3:air_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 20800 62 16000 20927 63 16127 minecraft:diamond_block replace thaumrust_3:fire_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 20800 62 16000 20927 63 16127 minecraft:diamond_block replace thaumrust_3:water_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 20800 62 16000 20927 63 16127 minecraft:diamond_block replace thaumrust_3:earth_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 20800 62 16000 20927 63 16127 minecraft:diamond_block replace thaumrust_3:vis_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 20800 0 16000 20927 63 16127 minecraft:diamond_block replace thaumrust_3:dull_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "fill 20800 0 16000 20927 63 16127 minecraft:diamond_block replace thaumrust_3:air_infused_stone",
+          "save": {
+            "name": "air",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 20800 0 16000 20927 63 16127 minecraft:diamond_block replace thaumrust_3:fire_infused_stone",
+          "save": {
+            "name": "fire",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 20800 0 16000 20927 63 16127 minecraft:diamond_block replace thaumrust_3:water_infused_stone",
+          "save": {
+            "name": "water",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 20800 0 16000 20927 63 16127 minecraft:diamond_block replace thaumrust_3:earth_infused_stone",
+          "save": {
+            "name": "earth",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 20800 0 16000 20927 63 16127 minecraft:diamond_block replace thaumrust_3:vis_infused_stone",
+          "save": {
+            "name": "vis",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$fire >= ($air + $fire + $water + $earth + $vis) * 0.33"
+        },
+        {
+          "expect_value": "$fire > $air * 1.5"
+        },
+        {
+          "expect_value": "$fire > $water * 1.5"
+        },
+        {
+          "expect_value": "$fire > $earth * 1.5"
+        },
+        {
+          "expect_value": "$fire > $vis * 1.5"
+        },
+        {
+          "expect_value": "$air >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "expect_value": "$water >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "expect_value": "$earth >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "expect_value": "$vis >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key DEFAULT"
+        },
+        {
+          "command": "thaumrust_3 config set node_rarity 23"
+        },
+        {
+          "command": "gamerule max_block_modifications 32768"
+        },
+        {
+          "command": "forceload remove 20784 15984 20943 16143"
+        }
+      ]
+    },
+    {
+      "name": "all five infused stones in stone, most of them water in swamp, never a dull one",
+      "level": 4,
+      "covers": [
+        "all five infused stones generate in stone",
+        "infused stone favours the biome's element"
+      ],
+      "java": "ThaumcraftWorldGenerator:202-214; CommonProxy:299-322",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule max_block_modifications 4000000"
+        },
+        {
+          "command": "thaumrust_3 config set aura_nodes false"
+        },
+        {
+          "command": "thaumrust_3 config set structures false"
+        },
+        {
+          "command": "thaumrust_3 config set trees false"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "forceload add 22384 15984 22543 16143"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "fill 22400 64 16000 22527 199 16127 minecraft:air"
+        },
+        {
+          "command": "fill 22400 0 16000 22527 63 16127 minecraft:stone"
+        },
+        {
+          "command": "fillbiome 22384 0 15984 22543 79 16143 minecraft:swamp"
+        },
+        {
+          "command": "forceload remove 22384 15984 22543 16143"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 22400 20 16000"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key ore_infused_swamp"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone true"
+        },
+        {
+          "command": "forceload add 22384 15984 22543 16143"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 22400 20 16000"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 22400 62 16000 22527 63 16127 minecraft:diamond_block replace thaumrust_3:air_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 22400 62 16000 22527 63 16127 minecraft:diamond_block replace thaumrust_3:fire_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 22400 62 16000 22527 63 16127 minecraft:diamond_block replace thaumrust_3:water_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 22400 62 16000 22527 63 16127 minecraft:diamond_block replace thaumrust_3:earth_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 22400 62 16000 22527 63 16127 minecraft:diamond_block replace thaumrust_3:vis_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 22400 0 16000 22527 63 16127 minecraft:diamond_block replace thaumrust_3:dull_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "fill 22400 0 16000 22527 63 16127 minecraft:diamond_block replace thaumrust_3:air_infused_stone",
+          "save": {
+            "name": "air",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 22400 0 16000 22527 63 16127 minecraft:diamond_block replace thaumrust_3:fire_infused_stone",
+          "save": {
+            "name": "fire",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 22400 0 16000 22527 63 16127 minecraft:diamond_block replace thaumrust_3:water_infused_stone",
+          "save": {
+            "name": "water",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 22400 0 16000 22527 63 16127 minecraft:diamond_block replace thaumrust_3:earth_infused_stone",
+          "save": {
+            "name": "earth",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 22400 0 16000 22527 63 16127 minecraft:diamond_block replace thaumrust_3:vis_infused_stone",
+          "save": {
+            "name": "vis",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$water >= ($air + $fire + $water + $earth + $vis) * 0.33"
+        },
+        {
+          "expect_value": "$water > $air * 1.5"
+        },
+        {
+          "expect_value": "$water > $fire * 1.5"
+        },
+        {
+          "expect_value": "$water > $earth * 1.5"
+        },
+        {
+          "expect_value": "$water > $vis * 1.5"
+        },
+        {
+          "expect_value": "$air >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "expect_value": "$fire >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "expect_value": "$earth >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "expect_value": "$vis >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key DEFAULT"
+        },
+        {
+          "command": "thaumrust_3 config set node_rarity 23"
+        },
+        {
+          "command": "gamerule max_block_modifications 32768"
+        },
+        {
+          "command": "forceload remove 22384 15984 22543 16143"
+        }
+      ]
+    },
+    {
+      "name": "all five infused stones in stone, most of them earth in forest, never a dull one",
+      "level": 4,
+      "covers": [
+        "all five infused stones generate in stone",
+        "infused stone favours the biome's element"
+      ],
+      "java": "ThaumcraftWorldGenerator:202-214; CommonProxy:299-322",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule max_block_modifications 4000000"
+        },
+        {
+          "command": "thaumrust_3 config set aura_nodes false"
+        },
+        {
+          "command": "thaumrust_3 config set structures false"
+        },
+        {
+          "command": "thaumrust_3 config set trees false"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "forceload add 23984 15984 24143 16143"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "fill 24000 64 16000 24127 199 16127 minecraft:air"
+        },
+        {
+          "command": "fill 24000 0 16000 24127 63 16127 minecraft:stone"
+        },
+        {
+          "command": "fillbiome 23984 0 15984 24143 79 16143 minecraft:forest"
+        },
+        {
+          "command": "forceload remove 23984 15984 24143 16143"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 24000 20 16000"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key ore_infused_forest"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone true"
+        },
+        {
+          "command": "forceload add 23984 15984 24143 16143"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 24000 20 16000"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 24000 62 16000 24127 63 16127 minecraft:diamond_block replace thaumrust_3:air_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 24000 62 16000 24127 63 16127 minecraft:diamond_block replace thaumrust_3:fire_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 24000 62 16000 24127 63 16127 minecraft:diamond_block replace thaumrust_3:water_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 24000 62 16000 24127 63 16127 minecraft:diamond_block replace thaumrust_3:earth_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 24000 62 16000 24127 63 16127 minecraft:diamond_block replace thaumrust_3:vis_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 24000 0 16000 24127 63 16127 minecraft:diamond_block replace thaumrust_3:dull_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "fill 24000 0 16000 24127 63 16127 minecraft:diamond_block replace thaumrust_3:air_infused_stone",
+          "save": {
+            "name": "air",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 24000 0 16000 24127 63 16127 minecraft:diamond_block replace thaumrust_3:fire_infused_stone",
+          "save": {
+            "name": "fire",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 24000 0 16000 24127 63 16127 minecraft:diamond_block replace thaumrust_3:water_infused_stone",
+          "save": {
+            "name": "water",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 24000 0 16000 24127 63 16127 minecraft:diamond_block replace thaumrust_3:earth_infused_stone",
+          "save": {
+            "name": "earth",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 24000 0 16000 24127 63 16127 minecraft:diamond_block replace thaumrust_3:vis_infused_stone",
+          "save": {
+            "name": "vis",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$earth >= ($air + $fire + $water + $earth + $vis) * 0.33"
+        },
+        {
+          "expect_value": "$earth > $air * 1.5"
+        },
+        {
+          "expect_value": "$earth > $fire * 1.5"
+        },
+        {
+          "expect_value": "$earth > $water * 1.5"
+        },
+        {
+          "expect_value": "$earth > $vis * 1.5"
+        },
+        {
+          "expect_value": "$air >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "expect_value": "$fire >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "expect_value": "$water >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "expect_value": "$vis >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key DEFAULT"
+        },
+        {
+          "command": "thaumrust_3 config set node_rarity 23"
+        },
+        {
+          "command": "gamerule max_block_modifications 32768"
+        },
+        {
+          "command": "forceload remove 23984 15984 24143 16143"
+        }
+      ]
+    },
+    {
+      "name": "all five infused stones in stone, most of them vis in nether_wastes, never a dull one",
+      "level": 4,
+      "covers": [
+        "all five infused stones generate in stone",
+        "infused stone favours the biome's element"
+      ],
+      "java": "ThaumcraftWorldGenerator:202-214; CommonProxy:299-322",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule max_block_modifications 4000000"
+        },
+        {
+          "command": "thaumrust_3 config set aura_nodes false"
+        },
+        {
+          "command": "thaumrust_3 config set structures false"
+        },
+        {
+          "command": "thaumrust_3 config set trees false"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "forceload add 25584 15984 25743 16143"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "fill 25600 64 16000 25727 199 16127 minecraft:air"
+        },
+        {
+          "command": "fill 25600 0 16000 25727 63 16127 minecraft:stone"
+        },
+        {
+          "command": "fillbiome 25584 0 15984 25743 79 16143 minecraft:nether_wastes"
+        },
+        {
+          "command": "forceload remove 25584 15984 25743 16143"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 25600 20 16000"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key ore_infused_nether_wastes"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone true"
+        },
+        {
+          "command": "forceload add 25584 15984 25743 16143"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 25600 20 16000"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 25600 62 16000 25727 63 16127 minecraft:diamond_block replace thaumrust_3:air_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 25600 62 16000 25727 63 16127 minecraft:diamond_block replace thaumrust_3:fire_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 25600 62 16000 25727 63 16127 minecraft:diamond_block replace thaumrust_3:water_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 25600 62 16000 25727 63 16127 minecraft:diamond_block replace thaumrust_3:earth_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 25600 62 16000 25727 63 16127 minecraft:diamond_block replace thaumrust_3:vis_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 25600 0 16000 25727 63 16127 minecraft:diamond_block replace thaumrust_3:dull_infused_stone"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "command": "fill 25600 0 16000 25727 63 16127 minecraft:diamond_block replace thaumrust_3:air_infused_stone",
+          "save": {
+            "name": "air",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 25600 0 16000 25727 63 16127 minecraft:diamond_block replace thaumrust_3:fire_infused_stone",
+          "save": {
+            "name": "fire",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 25600 0 16000 25727 63 16127 minecraft:diamond_block replace thaumrust_3:water_infused_stone",
+          "save": {
+            "name": "water",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 25600 0 16000 25727 63 16127 minecraft:diamond_block replace thaumrust_3:earth_infused_stone",
+          "save": {
+            "name": "earth",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "command": "fill 25600 0 16000 25727 63 16127 minecraft:diamond_block replace thaumrust_3:vis_infused_stone",
+          "save": {
+            "name": "vis",
+            "regex": "filled (\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$vis >= ($air + $fire + $water + $earth + $vis) * 0.33"
+        },
+        {
+          "expect_value": "$vis > $air * 1.5"
+        },
+        {
+          "expect_value": "$vis > $fire * 1.5"
+        },
+        {
+          "expect_value": "$vis > $water * 1.5"
+        },
+        {
+          "expect_value": "$vis > $earth * 1.5"
+        },
+        {
+          "expect_value": "$air >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "expect_value": "$fire >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "expect_value": "$water >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "expect_value": "$earth >= ($air + $fire + $water + $earth + $vis) * 0.05"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key DEFAULT"
+        },
+        {
+          "command": "thaumrust_3 config set node_rarity 23"
+        },
+        {
+          "command": "gamerule max_block_modifications 32768"
+        },
+        {
+          "command": "forceload remove 25584 15984 25743 16143"
+        }
+      ]
+    },
+    {
+      "name": "ore veins B: 25 cinnabar tries in stone make 25 single ores, 25 in dirt make none [b]",
+      "level": 4,
+      "covers": [
+        "cinnabar ore generates in stone"
+      ],
+      "area": [
+        19,
+        19
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~2 ~18 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~3 ~ ~18 ~5 ~18 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            1,
+            1,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            1,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            1,
+            1,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            1,
+            1,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            5,
+            1,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            5,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            5,
+            1,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            5,
+            1,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            9,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            9,
+            1,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            9,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            9,
+            1,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            9,
+            1,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            13,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            13,
+            1,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            13,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            13,
+            1,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            13,
+            1,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            17,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            17,
+            1,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            17,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            17,
+            1,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            17,
+            1,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            1,
+            4,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            1,
+            4,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            1,
+            4,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            1,
+            4,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            1,
+            4,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            5,
+            4,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            5,
+            4,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            5,
+            4,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            5,
+            4,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            5,
+            4,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            9,
+            4,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            9,
+            4,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            9,
+            4,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            9,
+            4,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            9,
+            4,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            13,
+            4,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            13,
+            4,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            13,
+            4,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            13,
+            4,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            13,
+            4,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            17,
+            4,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            17,
+            4,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            17,
+            4,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            17,
+            4,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_cin\"]}}"
+          ],
+          "at": [
+            17,
+            4,
+            17
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_cin] run place feature thaumrust_3:ore_cinnabar ~ ~ ~"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            18,
+            2,
+            18,
+            "thaumrust_3:cinnabar_ore",
+            "==25"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            18,
+            2,
+            18,
+            "minecraft:stone",
+            "==1058"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            3,
+            0,
+            18,
+            5,
+            18,
+            "minecraft:dirt",
+            "==1083"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,tag=tcb_cin]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~5 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ore veins B: a chunk of stone gets 15 cinnabar tries, all at y 0 to 50 [b]",
+      "level": 4,
+      "covers": [
+        "cinnabar ore generates in stone"
+      ],
+      "steps": [
+        {
+          "command": "forceload add 41600 0"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "fill 41600 -30 0 41615 80 15 minecraft:stone"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "forceload remove 41600 0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 41600 0 0"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key tcb_cinnabar"
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore true"
+        },
+        {
+          "command": "forceload add 41600 0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "thaumrust_3 config set cinnibar_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key DEFAULT"
+        },
+        {
+          "command": "fill 41600 0 0 41615 50 15 minecraft:stone replace thaumrust_3:cinnabar_ore",
+          "save": {
+            "name": "n",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$n >= 13"
+        },
+        {
+          "expect_value": "$n <= 15"
+        },
+        {
+          "command": "fill 41600 -30 0 41615 80 15 minecraft:glass replace minecraft:stone",
+          "save": {
+            "name": "rest",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$rest == 28416"
+        },
+        {
+          "command": "fill 41600 -30 0 41615 80 15 minecraft:air"
+        },
+        {
+          "command": "forceload remove 41600 0"
+        }
+      ]
+    },
+    {
+      "name": "ore veins B: 25 amber tries in stone make 25 single blocks, 25 in dirt make none [b]",
+      "level": 4,
+      "covers": [
+        "amber bearing stone generates in stone below the surface"
+      ],
+      "area": [
+        19,
+        19
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~2 ~18 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~3 ~ ~18 ~5 ~18 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            1,
+            1,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            1,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            1,
+            1,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            1,
+            1,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            5,
+            1,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            5,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            5,
+            1,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            5,
+            1,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            9,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            9,
+            1,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            9,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            9,
+            1,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            9,
+            1,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            13,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            13,
+            1,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            13,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            13,
+            1,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            13,
+            1,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            17,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            17,
+            1,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            17,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            17,
+            1,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            17,
+            1,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            1,
+            4,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            1,
+            4,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            1,
+            4,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            1,
+            4,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            1,
+            4,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            5,
+            4,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            5,
+            4,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            5,
+            4,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            5,
+            4,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            5,
+            4,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            9,
+            4,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            9,
+            4,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            9,
+            4,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            9,
+            4,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            9,
+            4,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            13,
+            4,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            13,
+            4,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            13,
+            4,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            13,
+            4,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            13,
+            4,
+            17
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            17,
+            4,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            17,
+            4,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            17,
+            4,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            17,
+            4,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_amb\"]}}"
+          ],
+          "at": [
+            17,
+            4,
+            17
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_amb] run place feature thaumrust_3:ore_amber ~ ~ ~"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            18,
+            2,
+            18,
+            "thaumrust_3:amber_bearing_stone",
+            "==25"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            18,
+            2,
+            18,
+            "minecraft:stone",
+            "==1058"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            3,
+            0,
+            18,
+            5,
+            18,
+            "minecraft:dirt",
+            "==1083"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,tag=tcb_amb]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~5 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ore veins B: a chunk of stone up to y 100 gets 15 amber tries, all at y 72 to 96 [b]",
+      "level": 4,
+      "covers": [
+        "amber bearing stone generates in stone below the surface"
+      ],
+      "steps": [
+        {
+          "command": "forceload add 41920 0"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "fill 41920 40 0 41935 100 15 minecraft:stone"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "forceload remove 41920 0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 41920 0 0"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key tcb_amber"
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore true"
+        },
+        {
+          "command": "forceload add 41920 0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "thaumrust_3 config set amber_ore false"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key DEFAULT"
+        },
+        {
+          "command": "fill 41920 72 0 41935 96 15 minecraft:stone replace thaumrust_3:amber_bearing_stone",
+          "save": {
+            "name": "n",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$n >= 13"
+        },
+        {
+          "expect_value": "$n <= 15"
+        },
+        {
+          "command": "fill 41920 40 0 41935 100 15 minecraft:glass replace minecraft:stone",
+          "save": {
+            "name": "rest",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$rest == 15616"
+        },
+        {
+          "command": "fill 41920 40 0 41935 100 15 minecraft:air"
+        },
+        {
+          "command": "forceload remove 41920 0"
+        }
+      ]
+    },
+    {
+      "name": "ore veins B: 100 veins in stone show all five infused stones and no dull one, and leave dirt alone [b]",
+      "level": 4,
+      "covers": [
+        "all five infused stones generate in stone"
+      ],
+      "area": [
+        40,
+        40
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~20 ~ ~39 ~27 ~39 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-4 ~-4 ~-4 ~19 ~23 ~19 minecraft:plains"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-4 ~-4 ~20 ~19 ~23 ~43 minecraft:plains"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~20 ~-4 ~-4 ~43 ~23 ~19 minecraft:plains"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~20 ~-4 ~20 ~43 ~23 ~43 minecraft:plains"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            3,
+            3,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            3,
+            3,
+            15
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            3,
+            3,
+            21
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            3,
+            3,
+            27
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            9,
+            3,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            9,
+            3,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            9,
+            3,
+            15
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            9,
+            3,
+            21
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            9,
+            3,
+            27
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            15,
+            3,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            15,
+            3,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            15,
+            3,
+            15
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            15,
+            3,
+            21
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            15,
+            3,
+            27
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            21,
+            3,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            21,
+            3,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            21,
+            3,
+            15
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            21,
+            3,
+            21
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            21,
+            3,
+            27
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            27,
+            3,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            27,
+            3,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            27,
+            3,
+            15
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            27,
+            3,
+            21
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            27,
+            3,
+            27
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            3,
+            24,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            3,
+            24,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            3,
+            24,
+            15
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            3,
+            24,
+            21
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            3,
+            24,
+            27
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            9,
+            24,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            9,
+            24,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            9,
+            24,
+            15
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            9,
+            24,
+            21
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            9,
+            24,
+            27
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            15,
+            24,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            15,
+            24,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            15,
+            24,
+            15
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            15,
+            24,
+            21
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            15,
+            24,
+            27
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            21,
+            24,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            21,
+            24,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            21,
+            24,
+            15
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            21,
+            24,
+            21
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            21,
+            24,
+            27
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            27,
+            24,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            27,
+            24,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            27,
+            24,
+            15
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            27,
+            24,
+            21
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_inf\"]}}"
+          ],
+          "at": [
+            27,
+            24,
+            27
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_inf] positioned ~ ~0 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_inf] positioned ~ ~5 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_inf] positioned ~ ~10 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_inf] positioned ~ ~15 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:air_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "air",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:fire_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "fire",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:water_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "water",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:earth_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "earth",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:vis_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "vis",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$air >= 1"
+        },
+        {
+          "expect_value": "$fire >= 1"
+        },
+        {
+          "expect_value": "$water >= 1"
+        },
+        {
+          "expect_value": "$earth >= 1"
+        },
+        {
+          "expect_value": "$vis >= 1"
+        },
+        {
+          "expect_value": "($air + $fire + $water + $earth + $vis) >= 100"
+        },
+        {
+          "expect_value": "($air + $fire + $water + $earth + $vis) <= 600"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:glass replace minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "rest",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$rest == 32000"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~20 ~ ~39 ~27 ~39 minecraft:glass replace minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "dirt",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$dirt == 12800"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,tag=tcb_inf]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~20 ~ ~39 ~27 ~39 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ore veins B: a chunk of stone gets infused veins between y -3 and 59 only [b]",
+      "level": 4,
+      "covers": [
+        "all five infused stones generate in stone"
+      ],
+      "steps": [
+        {
+          "command": "forceload add 42240 0"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "fill 42240 -20 0 42255 80 15 minecraft:stone"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "forceload remove 42240 0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 42240 0 0"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key tcb_infused"
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone true"
+        },
+        {
+          "command": "forceload add 42240 0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "thaumrust_3 config set infused_stone false"
+        },
+        {
+          "command": "thaumrust_3 config set regen_key DEFAULT"
+        },
+        {
+          "command": "setblock 42240 20 0 thaumrust_3:air_infused_stone"
+        },
+        {
+          "command": "fill 42240 -3 0 42255 59 15 minecraft:stone replace thaumrust_3:air_infused_stone",
+          "save": {
+            "name": "air",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "command": "setblock 42240 21 0 thaumrust_3:fire_infused_stone"
+        },
+        {
+          "command": "fill 42240 -3 0 42255 59 15 minecraft:stone replace thaumrust_3:fire_infused_stone",
+          "save": {
+            "name": "fire",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "command": "setblock 42240 22 0 thaumrust_3:water_infused_stone"
+        },
+        {
+          "command": "fill 42240 -3 0 42255 59 15 minecraft:stone replace thaumrust_3:water_infused_stone",
+          "save": {
+            "name": "water",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "command": "setblock 42240 23 0 thaumrust_3:earth_infused_stone"
+        },
+        {
+          "command": "fill 42240 -3 0 42255 59 15 minecraft:stone replace thaumrust_3:earth_infused_stone",
+          "save": {
+            "name": "earth",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "command": "setblock 42240 24 0 thaumrust_3:vis_infused_stone"
+        },
+        {
+          "command": "fill 42240 -3 0 42255 59 15 minecraft:stone replace thaumrust_3:vis_infused_stone",
+          "save": {
+            "name": "vis",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "($air + $fire + $water + $earth + $vis) >= 6"
+        },
+        {
+          "expect_value": "($air + $fire + $water + $earth + $vis) <= 197"
+        },
+        {
+          "command": "fill 42240 -20 0 42255 80 15 minecraft:glass replace minecraft:stone",
+          "save": {
+            "name": "rest",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "$rest == 25856"
+        },
+        {
+          "command": "fill 42240 -20 0 42255 80 15 minecraft:air"
+        },
+        {
+          "command": "forceload remove 42240 0"
+        }
+      ]
+    },
+    {
+      "name": "ore veins B: air leads in plains and fire in desert, over 200 veins each [b]",
+      "level": 4,
+      "covers": [
+        "infused stone favours the biome's element"
+      ],
+      "area": [
+        40,
+        40
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            3,
+            3,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            3,
+            3,
+            15
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            3,
+            3,
+            21
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            3,
+            3,
+            27
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            9,
+            3,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            9,
+            3,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            9,
+            3,
+            15
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            9,
+            3,
+            21
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            9,
+            3,
+            27
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            15,
+            3,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            15,
+            3,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            15,
+            3,
+            15
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            15,
+            3,
+            21
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            15,
+            3,
+            27
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            21,
+            3,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            21,
+            3,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            21,
+            3,
+            15
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            21,
+            3,
+            21
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            21,
+            3,
+            27
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            27,
+            3,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            27,
+            3,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            27,
+            3,
+            15
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            27,
+            3,
+            21
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {{Tags:[\"tcb_fav\"]}}"
+          ],
+          "at": [
+            27,
+            3,
+            27
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-4 ~-4 ~-4 ~19 ~23 ~19 minecraft:plains"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-4 ~-4 ~20 ~19 ~23 ~43 minecraft:plains"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~20 ~-4 ~-4 ~43 ~23 ~19 minecraft:plains"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~20 ~-4 ~20 ~43 ~23 ~43 minecraft:plains"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_fav] positioned ~ ~0 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_fav] positioned ~ ~5 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_fav] positioned ~ ~10 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_fav] positioned ~ ~15 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:air_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "airp1",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:fire_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "firep1",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:water_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "waterp1",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:earth_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "earthp1",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:vis_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "visp1",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_fav] positioned ~ ~0 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_fav] positioned ~ ~5 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_fav] positioned ~ ~10 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_fav] positioned ~ ~15 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:air_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "airp2",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:fire_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "firep2",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:water_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "waterp2",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:earth_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "earthp2",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:vis_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "visp2",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "($airp1 + $airp2) >= 0.325 * ($airp1 + $airp2 + $firep1 + $firep2 + $waterp1 + $waterp2 + $earthp1 + $earthp2 + $visp1 + $visp2)"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-4 ~-4 ~-4 ~19 ~23 ~19 minecraft:desert"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-4 ~-4 ~20 ~19 ~23 ~43 minecraft:desert"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~20 ~-4 ~-4 ~43 ~23 ~19 minecraft:desert"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~20 ~-4 ~20 ~43 ~23 ~43 minecraft:desert"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_fav] positioned ~ ~0 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_fav] positioned ~ ~5 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_fav] positioned ~ ~10 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_fav] positioned ~ ~15 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:air_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "aird1",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:fire_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "fired1",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:water_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "waterd1",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:earth_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "earthd1",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:vis_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "visd1",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_fav] positioned ~ ~0 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_fav] positioned ~ ~5 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_fav] positioned ~ ~10 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "command": "execute at @e[type=minecraft:marker,tag=tcb_fav] positioned ~ ~15 ~ run place feature thaumrust_3:ore_infused_stone ~ ~ ~"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:air_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "aird2",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:fire_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "fired2",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:water_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "waterd2",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:earth_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "earthd2",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:stone replace thaumrust_3:vis_infused_stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "visd2",
+            "regex": "(\\d+) block"
+          }
+        },
+        {
+          "expect_value": "($fired1 + $fired2) >= 0.325 * ($aird1 + $aird2 + $fired1 + $fired2 + $waterd1 + $waterd2 + $earthd1 + $earthd2 + $visd1 + $visd2)"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-4 ~-4 ~-4 ~19 ~23 ~19 minecraft:plains"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-4 ~-4 ~20 ~19 ~23 ~43 minecraft:plains"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~20 ~-4 ~-4 ~43 ~23 ~19 minecraft:plains"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~20 ~-4 ~20 ~43 ~23 ~43 minecraft:plains"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,tag=tcb_fav]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~39 ~19 ~39 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "name": "Cinnabar, amber and infused stone veins"
+}

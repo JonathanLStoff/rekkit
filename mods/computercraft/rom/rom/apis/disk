@@ -1,0 +1,57 @@
+-- Every call does nothing and returns the default when the side is not a drive.
+local function call(side, method, default, ...)
+    if peripheral.getType(side) ~= "drive" then
+        return default
+    end
+    return peripheral.call(side, method, ...)
+end
+
+function isPresent(side)
+    return call(side, "isDiskPresent", false)
+end
+
+function getLabel(side)
+    return call(side, "getDiskLabel", nil)
+end
+
+function setLabel(side, label)
+    call(side, "setDiskLabel", nil, label)
+end
+
+function hasData(side)
+    return call(side, "hasData", false)
+end
+
+function getMountPath(side)
+    return call(side, "getMountPath", nil)
+end
+
+function hasAudio(side)
+    return call(side, "hasAudio", false)
+end
+
+function getAudioTitle(side)
+    return call(side, "getAudioTitle", nil)
+end
+
+function playAudio(side)
+    call(side, "playAudio", nil)
+end
+
+function stopAudio(side)
+    if side then
+        call(side, "stopAudio", nil)
+        return
+    end
+    for _, s in ipairs(redstone.getSides()) do
+        stopAudio(s)
+    end
+end
+
+function eject(side)
+    call(side, "ejectDisk", nil)
+end
+
+function getID(side)
+    return call(side, "getDiskID", nil)
+end

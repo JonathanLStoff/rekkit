@@ -1,0 +1,189 @@
+{
+  "id": "speed_slab_5",
+  "name": "Speed Slab (smooth fancy)",
+  "type": "item",
+  "java": "SpeedSlab item of variant 5 (smooth fancy)",
+  "sprite": "blocks/speed_block_5.png (the variant's picture, shown by the block item model)",
+  "max_stack": 64,
+  "attributes": [
+    "L1: placing it puts the slab of variant 5 (smooth fancy) on the clicked face and uses up one item",
+    "L1: breaking that block returns the same variant's item"
+  ],
+  "decisions": [
+    "Variant item shares the block's 7 pictures; one item per variant, stacks to 64 like the other brownstone items"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:speed_slab_5: placing it puts the slab of variant 5 (smooth fancy) on the clicked face and uses up one item",
+      "level": 1,
+      "covers": [
+        "placing it puts the slab of variant 5 (smooth fancy) on the clicked face and uses up one item"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            57.3
+          ]
+        },
+        {
+          "command": "give @s tconstruct:speed_slab_5 1"
+        },
+        {
+          "hold": "tconstruct:speed_slab_5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:speed_slab\\[variant=5\\].*"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:speed_slab_5",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:speed_slab_5: breaking that block returns the same variant's item",
+      "level": 1,
+      "covers": [
+        "breaking that block returns the same variant's item"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:speed_slab[variant=5]"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "tp @e[type=item,distance=..8] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:speed_slab_5",
+            "==1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    }
+  ]
+}

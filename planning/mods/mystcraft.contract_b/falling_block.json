@@ -1,0 +1,89 @@
+{
+  "id": "falling_block",
+  "name": "Falling Block",
+  "java": "EntityFallingBlock",
+  "renderer": "RenderFallingBlock",
+  "type": "mystcraft:falling_block",
+  "scenarios": [
+    {
+      "name": "falling block lands one cell down as its block",
+      "level": 4,
+      "covers": [
+        "falls under gravity and lands as its block, keeping tile data"
+      ],
+      "partial": "keeping tile data is not checked: no step reads a block's metadata after it lands",
+      "steps": [
+        {
+          "command": "myst-create 62"
+        },
+        {
+          "command": "myst-toggleworldinstability true mystcraft:age_62"
+        },
+        {
+          "command": "execute in mystcraft:age_62 run forceload add 992 1022 1018 1027"
+        },
+        {
+          "command": "execute in mystcraft:age_62 run tp @s 994.5 100 1022.5"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "mystcraft:unstable"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "mystcraft:unstable",
+            ">=1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "mystcraft:unstable",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "a block that cannot be placed drops as an item": "the drop branch needs a falling entity over a blocked cell; the only spawn path is the decay handler, which needs an unstable block under it and cannot be arranged to land on bedrock, and no step summons one with its block set",
+    "a column of cascade blocks falls together on its first tick": "the neighbour rule of the cascade call is not read; written when that rule is read and a step can show it"
+  }
+}

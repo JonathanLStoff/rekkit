@@ -1,0 +1,659 @@
+{
+  "id": "dynamo_enervation",
+  "name": "Enervation Dynamo",
+  "java": "BlockDynamo meta 4 (TileDynamoEnervation)",
+  "facing": "all",
+  "shape": "full",
+  "faces": {
+    "all": "thermalexpansion/textures/blocks/dynamo/Dynamo_Enervation.png"
+  },
+  "gui": {
+    "slots": [
+      [
+        44,
+        35
+      ]
+    ]
+  },
+  "scenarios": [
+    {
+      "for": [
+        "dynamo_enervation"
+      ],
+      "name": "hand craft: dynamo_enervation, crafted from electrum gears (2)",
+      "level": 2,
+      "covers": [
+        "crafted from electrum gears, electrum ingots and redstone dust"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"thermal_rustpansion:power_coil_silver\",count:1},{Slot:3b,id:\"thermal_rustpansion:electrum_gear\",count:1},{Slot:4b,id:\"thermal_rustpansion:electrum_ingot\",count:1},{Slot:5b,id:\"thermal_rustpansion:electrum_gear\",count:1},{Slot:6b,id:\"thermal_rustpansion:electrum_ingot\",count:1},{Slot:7b,id:\"minecraft:redstone\",count:1},{Slot:8b,id:\"thermal_rustpansion:electrum_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:dynamo_enervation",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_enervation"
+      ],
+      "name": "dynamo_enervation pushes its stored RF into the receiver on its facing side (3)",
+      "level": 3,
+      "covers": [
+        "pushes its stored RF into the energy receiver on its facing side"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_enervation{Items:[{Slot:0b,id:\"minecraft:redstone\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "thermal_rustpansion:cell_basic"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            -1,
+            "stored_rf\\W+[1-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_enervation"
+      ],
+      "name": "keeps dynamo_enervation's RF (5)",
+      "level": 5,
+      "covers": [
+        "keeps dynamo_enervation's RF when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_enervation{Items:[{Slot:0b,id:\"minecraft:redstone\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+[1-9]"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+[1-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_enervation"
+      ],
+      "name": "dynamo_enervation turns redstone dust in its slot into 64000 RF (3)",
+      "level": 3,
+      "covers": [
+        "turns redstone dust in its slot into 64000 RF"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "tick freeze"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_enervation{Items:[{Slot:0b,id:\"minecraft:redstone\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick step 4"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "fuel_rf\\W+63[0-9]{3}\\D"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick unfreeze"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_enervation"
+      ],
+      "name": "dynamo_enervation keeps its RF in the item it drops when broken (2)",
+      "level": 2,
+      "covers": [
+        "keeps its energy and augments in its item NBT when broken"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_enervation{Items:[{Slot:0b,id:\"minecraft:redstone\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "dynamo\\W+\\[[1-9][0-9]*,"
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_enervation"
+      ],
+      "name": "dynamo_enervation keeps its efficiency augment in the item it drops (2)",
+      "level": 2,
+      "covers": [
+        "keeps its energy and augments in its item NBT when broken"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_enervation{Items:[{Slot:0b,id:\"minecraft:redstone\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "give": "thermal_rustpansion:augment_dynamo_efficiency_1",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:augment_dynamo_efficiency_1"
+        },
+        {
+          "use": "thermal_rustpansion:augment_dynamo_efficiency_1",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Efficiency\\W+1\\D"
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_enervation"
+      ],
+      "name": "dynamo_enervation takes the whole energy of an energy item in its slot (3)",
+      "level": 3,
+      "covers": [
+        "an energy item in its slot gives its whole stored energy"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:dynamo_enervation"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with thermal_rustpansion:capacitor_basic[custom_data={energy:1000}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+(?:9|10)[0-9]{2}\\D"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "energy:\\W*0\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_enervation"
+      ],
+      "name": "dynamo_enervation: ignores redstone by default (control mode DISABLED); a redst (3)",
+      "level": 3,
+      "covers": [
+        "ignores redstone by default (control mode DISABLED); a redstone-control augment adds a mode"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_enervation{Items:[{Slot:0b,id:\"minecraft:redstone\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+[1-9]"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            256,
+            14
+          ],
+          "size": [
+            284,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "redstone\\W+Disabled"
+          ]
+        },
+        {
+          "give": "thermal_rustpansion:augment_general_redstone_control",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:augment_general_redstone_control"
+        },
+        {
+          "use": "thermal_rustpansion:augment_general_redstone_control",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            256,
+            14
+          ],
+          "size": [
+            284,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "redstone\\W+Low"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "a",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "b",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$b == $a"
+        }
+      ]
+    }
+  ]
+}

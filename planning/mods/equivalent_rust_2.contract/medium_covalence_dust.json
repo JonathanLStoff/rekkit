@@ -1,0 +1,107 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#40",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "medium_covalence_dust"
+      ],
+      "name": "medium covalence dust is used by the talisman (4)",
+      "level": 4,
+      "covers": [
+        "the Talisman of Repair uses one medium covalence dust to repair iron, gold, chainmail, flint and steel and shears"
+      ],
+      "steps": [
+        {
+          "give": "equivalent_rust_2:talisman_of_repair",
+          "count": 1
+        },
+        {
+          "give": "equivalent_rust_2:medium_covalence_dust",
+          "count": 10
+        },
+        {
+          "hold": "minecraft:iron_pickaxe[damage=85]",
+          "count": 1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "save": {
+            "name": "dur",
+            "regex": "durability_left\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$dur == 250"
+        },
+        {
+          "expect_item": [
+            "equivalent_rust_2:medium_covalence_dust",
+            "==9"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "medium_covalence_dust"
+      ],
+      "name": "medium_covalence_dust stacks and does not use (2)",
+      "level": 2,
+      "covers": [
+        "stacks; right click does nothing"
+      ],
+      "steps": [
+        {
+          "hold": "equivalent_rust_2:medium_covalence_dust",
+          "count": 64
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "use": "equivalent_rust_2:medium_covalence_dust",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "equivalent_rust_2:medium_covalence_dust",
+            "==64"
+          ]
+        }
+      ]
+    }
+  ]
+}

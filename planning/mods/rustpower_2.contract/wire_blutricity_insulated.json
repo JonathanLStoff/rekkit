@@ -1,0 +1,286 @@
+{
+  "shape": [
+    5,
+    0,
+    4,
+    11,
+    4,
+    12
+  ],
+  "facing": "none",
+  "faces": {
+    "up": "eloraam/wiring/redpower1.png#11",
+    "down": "eloraam/wiring/redpower1.png#11",
+    "east": "eloraam/wiring/redpower1.png#11",
+    "west": "eloraam/wiring/redpower1.png#11",
+    "north": "eloraam/wiring/redpower1.png#12",
+    "south": "eloraam/wiring/redpower1.png#12"
+  },
+  "scenarios": [
+    {
+      "name": "conducts 10kV blutricity between transformers and joins nothing at 100V",
+      "for": [
+        "wire_blutricity_insulated"
+      ],
+      "level": 4,
+      "covers": [
+        "conducts 10kV blutricity between transformers and joins nothing at 100V"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rustpower_2:battery_box"
+          ]
+        },
+        {
+          "command": "data merge block ~0 ~ ~2 {charge:\"400.0\",stored:\"6000\"}"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "rustpower_2:transformer[facing=west]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "rustpower_2:wire_blutricity_insulated"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "rustpower_2:wire_blutricity_insulated"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "rustpower_2:transformer[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "rustpower_2:blulectric_furnace"
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "command": "data merge block ~5 ~ ~2 {Items:[{Slot:0b,id:\"minecraft:raw_iron\",count:1}]}"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_container": [
+            5,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "name": "conducts 10kV blutricity between transformers and joins nothing at 100V",
+      "for": [
+        "wire_blutricity_insulated"
+      ],
+      "level": 3,
+      "covers": [
+        "conducts 10kV blutricity between transformers and joins nothing at 100V"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rustpower_2:battery_box"
+          ]
+        },
+        {
+          "command": "data merge block ~0 ~ ~2 {charge:\"400.0\",stored:\"6000\"}"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "rustpower_2:wire_blutricity_insulated"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "rustpower_2:blulectric_furnace"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "voltage: (0|\"0\\.0000)"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "rustpower_2:wire_blutricity_insulated.*east[^a-z]+false.*west[^a-z]+false"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "name": "wire_blutricity_insulated keeps state across chunk reload",
+      "for": [
+        "wire_blutricity_insulated"
+      ],
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rustpower_2:battery_box"
+          ]
+        },
+        {
+          "command": "data merge block ~0 ~ ~2 {charge:\"400.0\",stored:\"6000\"}"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "rustpower_2:transformer[facing=west]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "rustpower_2:wire_blutricity_insulated"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "rustpower_2:wire_blutricity_insulated"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "rustpower_2:transformer[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "rustpower_2:blulectric_furnace"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "voltage: \"([1-9]|0\\.[1-9])"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "name": "conducts 10kV blutricity between transformers and joins nothing at 100V",
+      "for": [
+        "wire_blutricity_insulated"
+      ],
+      "level": 1,
+      "covers": [
+        "conducts 10kV blutricity between transformers and joins nothing at 100V"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rustpower_2:wire_blutricity_insulated"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "rustpower_2:wire_blutricity_insulated"
+          ]
+        }
+      ]
+    }
+  ],
+  "energy": {
+    "role": "conductor"
+  }
+}

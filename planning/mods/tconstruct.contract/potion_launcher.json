@@ -1,0 +1,248 @@
+{
+  "id": "potion_launcher",
+  "name": "Potion Launcher",
+  "type": "item",
+  "java": "PotionLauncher",
+  "shape": "item",
+  "faces": {
+    "all": "tconstruct:item/potion_launcher"
+  },
+  "stack_size": 1,
+  "durability": 3,
+  "attributes": [
+    "L2: right-click loads one potion from inventory",
+    "L2: swing fires the loaded potion and clears it",
+    "L2: with no potion in inventory nothing loads"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:potion_launcher: right-click loads one potion from inventory",
+      "level": 2,
+      "covers": [
+        "right-click loads one potion from inventory"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s minecraft:splash_potion 3"
+        },
+        {
+          "command": "give @s tconstruct:potion_launcher"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "tconstruct:potion_launcher"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:splash_potion",
+            "==2"
+          ]
+        },
+        {
+          "command": "data get entity @s SelectedItem",
+          "expect": "tconstruct_loaded_potion"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:potion_launcher: swing fires the loaded potion and clears it",
+      "level": 2,
+      "covers": [
+        "swing fires the loaded potion and clears it"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s minecraft:splash_potion 3"
+        },
+        {
+          "command": "give @s tconstruct:potion_launcher"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "tconstruct:potion_launcher"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:splash_potion",
+            ">=1"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_item": [
+            "minecraft:splash_potion",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless data entity @s SelectedItem.components.\"minecraft:custom_data\".tconstruct_loaded_potion"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:potion_launcher: with no potion in inventory nothing loads",
+      "level": 2,
+      "covers": [
+        "with no potion in inventory nothing loads"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:potion_launcher"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "tconstruct:potion_launcher"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:splash_potion",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:potion_launcher",
+            "==2"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    }
+  ],
+  "max_stack": 1,
+  "sprite": "potionlauncher.png"
+}

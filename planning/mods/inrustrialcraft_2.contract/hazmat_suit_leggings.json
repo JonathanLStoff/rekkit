@@ -1,0 +1,80 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#230",
+  "max_stack": 1,
+  "durability": 64,
+  "scenarios": [
+    {
+      "for": [
+        "hazmat_suit_leggings"
+      ],
+      "name": "hazmat_suit_leggings has max damage 64 (not shown: nothing) (2)",
+      "level": 2,
+      "covers": [
+        "64 durability"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "inrustrialcraft_2:hazmat_suit_leggings",
+          "count": 1
+        },
+        {
+          "hold": "inrustrialcraft_2:hazmat_suit_leggings"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "max_damage\\W+64\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "hazmat_suit_leggings"
+      ],
+      "name": "without the leggings a hazmat piece still takes the electric hit whole and wears (not shown: the durability cost) (2)",
+      "level": 2,
+      "covers": [
+        "one of the four full hazmat pieces"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "equip": "inrustrialcraft_2:hazmat_suit",
+          "slot": "chest"
+        },
+        {
+          "equip": "inrustrialcraft_2:rubber_boots",
+          "slot": "feet"
+        },
+        {
+          "equip": "inrustrialcraft_2:scuba_helmet",
+          "slot": "head"
+        },
+        {
+          "damage": 10,
+          "type": "inrustrialcraft_2:electricity",
+          "save": "e"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "damage\\W+\\d"
+        },
+        {
+          "expect_value": "$e < 0.5"
+        }
+      ]
+    }
+  ]
+}

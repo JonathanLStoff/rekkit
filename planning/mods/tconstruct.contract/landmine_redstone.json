@@ -1,0 +1,220 @@
+{
+  "id": "landmine_redstone",
+  "name": "Landmine (Redstone)",
+  "type": "item",
+  "java": "ItemBlockLandmine with the trigger variant",
+  "sprite": "items/landmine_redstone.png (the landmine look with one coloured mark)",
+  "attributes": [
+    "L1: places a redstone-trigger landmine on the clicked face and uses up one item",
+    "L2: breaking it, or its support going, drops the redstone-trigger item back",
+    "L3: the redstone trigger sets it off only for its own kind of entity or redstone"
+  ],
+  "decisions": [
+    "The item is the landmine of one trigger; its recipe is a landmine plus bone (mobs), leather (players) or redstone (redstone)",
+    "Placed only on a clicked face whose cell beside it is air; facing is the opposite of the clicked face"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:landmine_redstone: places a redstone-trigger landmine on the clicked face",
+      "level": 1,
+      "covers": [
+        "places a redstone-trigger landmine on the clicked face and uses up one item"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "give @s tconstruct:landmine_redstone"
+        },
+        {
+          "hold": "tconstruct:landmine_redstone"
+        },
+        {
+          "look": [
+            0,
+            17.2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "tconstruct:landmine_redstone",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine\\[[^\\]]*trigger=redstone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:landmine_redstone: breaking it gives back the redstone-trigger item",
+      "level": 2,
+      "covers": [
+        "breaking it, or its support going, drops the redstone-trigger item back"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run setblock ~ ~ ~ minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)(set|changed|placed)"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run setblock ~ ~1 ~ tconstruct:landmine[facing=down,trigger=redstone]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)(set|changed|placed)"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "tp @e[type=item,distance=..8] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:landmine_redstone",
+            ">=1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:landmine_redstone: stepping does nothing, a redstone block beside it sets it off",
+      "level": 3,
+      "covers": [
+        "the redstone trigger sets it off only for its own kind of entity or redstone"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine[facing=down,trigger=redstone]"
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:landmine\\[[^\\]]*trigger=redstone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    }
+  ],
+  "max_stack": 64
+}

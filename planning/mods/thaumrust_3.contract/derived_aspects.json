@@ -1,0 +1,4131 @@
+{
+  "id": "derived_aspects",
+  "notes": "Aspects are read by melting one item in a boiling crucible, which counts the bonus aspects as the hover display does. One aspect given twice by `merge` keeps the larger amount, it is not added up (ObjectTags#merge:96-106): Sharpness V on an iron sword is Weapon 10, not 18. No item of the original has recipes of two kinds and no entry of its own, so the order of the kinds is a unit test with made-up recipes; the scenario shows each kind at work. Unit tests: that order, the last recipe on a tie of arcane or infusion sums and the smallest sum above 0 of crafting ones, the stop at 100 items, a tag giving its first item with aspects, the remembered result, an NBT infusion recipe giving nothing, the 0.5 limit, every potion effect and enchantment of the tables below, books' stored enchantments, armour, bows and tools, the filled jar's essentia, and the text and place of the hover display. An item without aspects is thrown back whole (the crucible's port rule), which the loop scenario uses.",
+  "facts": {
+    "a": {
+      "lookup": [
+        "the item's own entry",
+        "its entry for any damage",
+        "its recipes, and the result is remembered"
+      ],
+      "kinds": [
+        "crucible",
+        "arcane",
+        "infusion",
+        "crafting"
+      ],
+      "share": 0.8,
+      "dropped_at_or_below": 0.5,
+      "at_least": 1,
+      "history_limit": 100,
+      "aspects_kept": 5,
+      "formula": "x = amount x number / output count; nothing at x <= 0.5, else max(round(0.8 x), 1); not for an aspect the ingredient's container has",
+      "crucible": {
+        "magic": "round(cost / 10)",
+        "aspects": "amount / output count, whole division"
+      },
+      "arcane": {
+        "magic": "round(cost / 10 / output count)",
+        "of_several": "the largest sum of ingredient aspects, the last on a tie"
+      },
+      "infusion": {
+        "magic": "round(cost / 10 / output count)",
+        "recipe_aspects": "round(amount / output count)",
+        "of_several": "the largest sum of ingredient aspects, the last on a tie",
+        "with_nbt": "gives nothing"
+      },
+      "crafting": {
+        "of_several": "the smallest sum above 0, the first on a tie",
+        "tag": "its first item with aspects",
+        "smelting": "not used"
+      },
+      "worked_examples": {
+        "thaumrust_3:thaumium_ingot": {
+          "kind": "crucible",
+          "aspects": {
+            "metal": 8,
+            "magic": 5
+          },
+          "why": "metal 8, magic 4, and Magic round(5 / 10) = 1"
+        },
+        "thaumrust_3:arcane_stone_block": {
+          "kind": "arcane",
+          "aspects": {
+            "metal": 3,
+            "magic": 2,
+            "rock": 1
+          },
+          "why": "4 thaumium ingots and 5 stone make 8: metal 32/8, magic 20/8, rock 10/8, each x 0.8; Magic round(20 / 10 / 8) = 0"
+        },
+        "thaumrust_3:arcane_wood_block": {
+          "kind": "arcane",
+          "aspects": {
+            "wood": 29,
+            "magic": 1
+          },
+          "why": "9 logs (wood 8) make 2: 36 x 0.8 = 29, more than 4 greatwood logs making 4 (wood 6, magic 1); Magic round(20 / 10 / 2) = 1"
+        },
+        "thaumrust_3:air_crystal_cluster": {
+          "kind": "infusion",
+          "aspects": {
+            "magic": 26,
+            "crystal": 16,
+            "wind": 8,
+            "motion": 8,
+            "exchange": 8
+          },
+          "why": "5 air shards: 8 each of magic, wind, motion, crystal; Magic 100 / 10; the recipe's crystal, exchange and magic 8"
+        },
+        "minecraft:iron_sword": {
+          "kind": "crafting",
+          "aspects": {
+            "metal": 13,
+            "wood": 1
+          },
+          "why": "2 ingots of metal 8 x 0.8; a stick of wood 1"
+        },
+        "minecraft:oak_planks": {
+          "kind": "crafting",
+          "aspects": {
+            "wood": 2
+          },
+          "why": "a log (wood 8) makes 4"
+        },
+        "minecraft:stick": {
+          "kind": "crafting",
+          "aspects": {
+            "wood": 1
+          },
+          "why": "2 planks (wood 2) make 4"
+        },
+        "minecraft:cake": {
+          "kind": "crafting",
+          "aspects": {
+            "life": 10,
+            "heal": 5,
+            "exchange": 3
+          },
+          "why": "3 milk buckets without the bucket's metal and void: life 6 and heal 6 x 0.8; wheat life 6 x 0.8; an egg exchange 4 x 0.8"
+        }
+      },
+      "merge": "the larger amount of the two",
+      "potion": {
+        "water": 1,
+        "thrown": {
+          "destruction": 2
+        },
+        "magic_per_level": 2,
+        "per_level": 3,
+        "effects": {
+          "speed": "motion",
+          "slowness": "trap",
+          "haste": "tool",
+          "mining_fatigue": "trap",
+          "strength": "weapon",
+          "instant_health": "heal",
+          "instant_damage": "death",
+          "jump_boost": "flight",
+          "nausea": "eldritch",
+          "regeneration": "heal",
+          "resistance": "armor",
+          "water_breathing": "wind",
+          "invisibility": "vision",
+          "blindness": "dark",
+          "night_vision": "vision",
+          "hunger": "death",
+          "weakness": "death",
+          "poison": "poison"
+        },
+        "fire_resistance_per_level": {
+          "armor": 1,
+          "fire": 2
+        }
+      },
+      "gear": {
+        "armor": "Armor points + 1",
+        "sword": "Weapon damage x 2 - 4 (iron: 6, so 8)",
+        "bow": {
+          "weapon": 6,
+          "flight": 2
+        },
+        "tools": "Tool (harvest level + 1) x 2",
+        "enchantment_x2": {
+          "respiration": "wind",
+          "aqua_affinity": "water",
+          "bane_of_arthropods": "insect",
+          "efficiency": "tool",
+          "feather_falling": "flight",
+          "fire_aspect": "fire",
+          "flame": "fire",
+          "fortune": "valuable",
+          "infinity": "craft",
+          "knockback": "wind",
+          "looting": "valuable",
+          "power": "weapon",
+          "protection": "armor",
+          "punch": "wind",
+          "sharpness": "weapon",
+          "silk_touch": "exchange",
+          "smite": "destruction",
+          "unbreaking": "rock",
+          "charging": "exchange",
+          "frugal": "control",
+          "haste": "motion",
+          "potency": "power",
+          "wand_fortune": "valuable"
+        },
+        "enchantment_x1": {
+          "blast_protection": [
+            "armor",
+            "destruction"
+          ],
+          "fire_protection": [
+            "armor",
+            "fire"
+          ],
+          "projectile_protection": [
+            "armor",
+            "flight"
+          ],
+          "thorns": [
+            "weapon",
+            "plant"
+          ],
+          "repair": [
+            "craft",
+            "tool"
+          ]
+        },
+        "magic": "2 x the sum of all levels"
+      }
+    },
+    "b": {
+      "order": [
+        "own entry",
+        "any-damage entry",
+        "crucible",
+        "arcane",
+        "infusion",
+        "crafting"
+      ],
+      "ingredient_share": 0.8,
+      "ingredient_dropped_at": 0.5,
+      "ingredient_minimum": 1,
+      "aspects_kept": 5,
+      "search_limit": 100,
+      "crucible_magic": "round(cost / 10)",
+      "arcane_and_infusion_magic": "round(cost / 10 / output count)",
+      "recipe_choice": {
+        "arcane": "largest sum, last on a tie",
+        "infusion": "largest sum, last on a tie",
+        "crafting": "smallest sum above 0, first on a tie"
+      },
+      "joining": {
+        "ingredients": "sum",
+        "bonus and potion aspects": "the larger amount"
+      },
+      "gear": {
+        "armor": "Armor points + 1",
+        "sword": "Weapon damage x 2 - 4",
+        "bow": {
+          "weapon": 6,
+          "flight": 2
+        },
+        "tool": "Tool (harvest level + 1) x 2"
+      },
+      "enchantment_at_2_per_level": {
+        "respiration": "wind",
+        "aqua_affinity": "water",
+        "bane_of_arthropods": "insect",
+        "efficiency": "tool",
+        "feather_falling": "flight",
+        "fire_aspect": "fire",
+        "flame": "fire",
+        "fortune": "valuable",
+        "infinity": "craft",
+        "knockback": "wind",
+        "looting": "valuable",
+        "power": "weapon",
+        "protection": "armor",
+        "punch": "wind",
+        "sharpness": "weapon",
+        "silk_touch": "exchange",
+        "smite": "destruction",
+        "unbreaking": "rock",
+        "charging": "exchange",
+        "frugal": "control",
+        "haste": "motion",
+        "potency": "power",
+        "wand_fortune": "valuable"
+      },
+      "enchantment_at_1_per_level": {
+        "blast_protection": [
+          "armor",
+          "destruction"
+        ],
+        "fire_protection": [
+          "armor",
+          "fire"
+        ],
+        "projectile_protection": [
+          "armor",
+          "flight"
+        ],
+        "thorns": [
+          "weapon",
+          "plant"
+        ],
+        "repair": [
+          "craft",
+          "tool"
+        ]
+      },
+      "enchantment_magic": "2 x the sum of all levels",
+      "potion": {
+        "water": 1,
+        "thrown_destruction": 2,
+        "magic_per_level": 2
+      },
+      "potion_at_3_per_level": {
+        "speed": "motion",
+        "slowness": "trap",
+        "haste": "tool",
+        "mining_fatigue": "trap",
+        "strength": "weapon",
+        "instant_health": "heal",
+        "instant_damage": "death",
+        "jump_boost": "flight",
+        "nausea": "eldritch",
+        "regeneration": "heal",
+        "resistance": "armor",
+        "water_breathing": "wind",
+        "invisibility": "vision",
+        "blindness": "dark",
+        "night_vision": "vision",
+        "hunger": "death",
+        "weakness": "death",
+        "poison": "poison"
+      },
+      "potion_fire_resistance": {
+        "armor": 1,
+        "fire": 2
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "name": "one item of each kind: thaumium from the crucible, arcane stone, a crystal cluster by infusion, an iron sword by hand",
+      "level": 1,
+      "covers": [
+        "crucible, arcane, infusion and crafting recipes are tried in that order"
+      ],
+      "java": "ThaumcraftCraftingManager#generateTagsFromRecipes:1013-1028, :632-736, :738-829, :831-1011; Config:849-852, 1203-1215, 1821",
+      "area": [
+        5,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"thaumrust_3:thaumium_ingot\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i1_metal"
+        },
+        {
+          "expect_value": "$i1_metal == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i1_magic"
+        },
+        {
+          "expect_value": "$i1_magic == 5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"thaumrust_3:arcane_stone_block\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i2_metal"
+        },
+        {
+          "expect_value": "$i2_metal == 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i2_magic"
+        },
+        {
+          "expect_value": "$i2_magic == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i2_rock"
+        },
+        {
+          "expect_value": "$i2_rock == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"thaumrust_3:arcane_wood_block\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wood"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i3_wood"
+        },
+        {
+          "expect_value": "$i3_wood == 29"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i3_magic"
+        },
+        {
+          "expect_value": "$i3_magic == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} wood 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"thaumrust_3:air_crystal_cluster\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i4_magic"
+        },
+        {
+          "expect_value": "$i4_magic == 26"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} crystal"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i4_crystal"
+        },
+        {
+          "expect_value": "$i4_crystal == 16"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wind"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i4_wind"
+        },
+        {
+          "expect_value": "$i4_wind == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i4_motion"
+        },
+        {
+          "expect_value": "$i4_motion == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} exchange"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i4_exchange"
+        },
+        {
+          "expect_value": "$i4_exchange == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} crystal 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} wind 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} motion 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} exchange 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:iron_sword\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i5_metal"
+        },
+        {
+          "expect_value": "$i5_metal == 13"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wood"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i5_wood"
+        },
+        {
+          "expect_value": "$i5_wood == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} weapon"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i5_weapon"
+        },
+        {
+          "expect_value": "$i5_weapon == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i5_magic"
+        },
+        {
+          "expect_value": "$i5_magic == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} wood 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} weapon 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "planks, sticks and a cake: 0.8 of each ingredient over the output count, and nothing of the milk's buckets",
+      "level": 1,
+      "covers": [
+        "an ingredient's aspects pass on at 0.8, divided by the output count, without those of its container"
+      ],
+      "java": "ThaumcraftCraftingManager:978-1002 (bucket metal 13, void 1: Config:1991, 1994; log 1915; wheat 1889; egg 1910)",
+      "area": [
+        5,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:oak_planks\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wood"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i6_wood"
+        },
+        {
+          "expect_value": "$i6_wood == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} wood 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:stick\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wood"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i7_wood"
+        },
+        {
+          "expect_value": "$i7_wood == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} wood 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cake\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} life"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i8_life"
+        },
+        {
+          "expect_value": "$i8_life == 10"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} heal"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i8_heal"
+        },
+        {
+          "expect_value": "$i8_heal == 5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} exchange"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i8_exchange"
+        },
+        {
+          "expect_value": "$i8_exchange == 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i8_metal"
+        },
+        {
+          "expect_value": "$i8_metal == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} void"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i8_void"
+        },
+        {
+          "expect_value": "$i8_void == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} life 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} heal 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} exchange 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"thaumrust_3:arcane_stone_block\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i9_metal"
+        },
+        {
+          "expect_value": "$i9_metal == 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i9_magic"
+        },
+        {
+          "expect_value": "$i9_magic == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i9_rock"
+        },
+        {
+          "expect_value": "$i9_rock == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "resin and its block are made of each other: no aspects, both come back out, and the next item still melts",
+      "level": 1,
+      "covers": [
+        "a recipe loop ends and gives nothing"
+      ],
+      "java": "ThaumcraftCraftingManager#generateTags:604-630 (an item already looked at gives nothing); the crucible's port rule for items without aspects",
+      "area": [
+        5,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:resin_block\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[distance=..7,nbt={Item:{id:\"minecraft:resin_block\",count:1}}]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test passed. Count: 1\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "block_magic"
+        },
+        {
+          "expect_value": "$block_magic == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} plant"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "block_plant"
+        },
+        {
+          "expect_value": "$block_plant == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wood"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "block_wood"
+        },
+        {
+          "expect_value": "$block_wood == 0"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:resin_clump\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[distance=..7,nbt={Item:{id:\"minecraft:resin_clump\",count:1}}]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test passed. Count: 1\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "clump_magic"
+        },
+        {
+          "expect_value": "$clump_magic == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} plant"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "clump_plant"
+        },
+        {
+          "expect_value": "$clump_plant == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wood"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "clump_wood"
+        },
+        {
+          "expect_value": "$clump_wood == 0"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:oak_planks\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wood"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i10_wood"
+        },
+        {
+          "expect_value": "$i10_wood == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} wood 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sharpness V and Knockback II on an iron sword: Weapon 10, Magic 14, Wind 4 beside its metal and wood",
+      "level": 3,
+      "covers": [
+        "an enchanted sword shows Weapon, Magic and the enchantment's aspects"
+      ],
+      "java": "ThaumcraftCraftingManager#getBonusTags:479-598; ObjectTags#merge:96-106; TileCrucible#attemptSmelt:240-262",
+      "area": [
+        5,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:iron_sword\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} weapon"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i11_weapon"
+        },
+        {
+          "expect_value": "$i11_weapon == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i11_metal"
+        },
+        {
+          "expect_value": "$i11_metal == 13"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wood"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i11_wood"
+        },
+        {
+          "expect_value": "$i11_wood == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i11_magic"
+        },
+        {
+          "expect_value": "$i11_magic == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wind"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i11_wind"
+        },
+        {
+          "expect_value": "$i11_wind == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} weapon 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} wood 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:iron_sword\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:sharpness\":5,\"minecraft:knockback\":2}}},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} weapon"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i12_weapon"
+        },
+        {
+          "expect_value": "$i12_weapon == 10"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i12_magic"
+        },
+        {
+          "expect_value": "$i12_magic == 14"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wind"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i12_wind"
+        },
+        {
+          "expect_value": "$i12_wind == 4"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i12_metal"
+        },
+        {
+          "expect_value": "$i12_metal == 13"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wood"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i12_wood"
+        },
+        {
+          "expect_value": "$i12_wood == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} weapon 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} wind 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} wood 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:iron_sword\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:fire_aspect\":1}}},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} weapon"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i13_weapon"
+        },
+        {
+          "expect_value": "$i13_weapon == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i13_magic"
+        },
+        {
+          "expect_value": "$i13_magic == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i13_fire"
+        },
+        {
+          "expect_value": "$i13_fire == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i13_metal"
+        },
+        {
+          "expect_value": "$i13_metal == 13"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wood"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i13_wood"
+        },
+        {
+          "expect_value": "$i13_wood == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wind"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i13_wind"
+        },
+        {
+          "expect_value": "$i13_wind == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} weapon 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} metal 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} wood 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "strength, swiftness II, fire resistance and thrown harming II",
+      "level": 3,
+      "covers": [
+        "a potion shows the aspects of its effect"
+      ],
+      "java": "ThaumcraftCraftingManager#getObjectTags:417-474; ObjectTags#merge:96-106",
+      "area": [
+        5,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:potion\",count:1,components:{\"minecraft:potion_contents\":{potion:\"minecraft:strength\"}}},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} weapon"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i14_weapon"
+        },
+        {
+          "expect_value": "$i14_weapon == 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i14_magic"
+        },
+        {
+          "expect_value": "$i14_magic == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} water"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i14_water"
+        },
+        {
+          "expect_value": "$i14_water == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} destruction"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i14_destruction"
+        },
+        {
+          "expect_value": "$i14_destruction == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i14_motion"
+        },
+        {
+          "expect_value": "$i14_motion == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} weapon 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} water 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:potion\",count:1,components:{\"minecraft:potion_contents\":{potion:\"minecraft:strong_swiftness\"}}},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i15_motion"
+        },
+        {
+          "expect_value": "$i15_motion == 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i15_magic"
+        },
+        {
+          "expect_value": "$i15_magic == 4"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} water"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i15_water"
+        },
+        {
+          "expect_value": "$i15_water == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} destruction"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i15_destruction"
+        },
+        {
+          "expect_value": "$i15_destruction == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} weapon"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i15_weapon"
+        },
+        {
+          "expect_value": "$i15_weapon == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} motion 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} water 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:potion\",count:1,components:{\"minecraft:potion_contents\":{potion:\"minecraft:fire_resistance\"}}},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i16_fire"
+        },
+        {
+          "expect_value": "$i16_fire == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} armor"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i16_armor"
+        },
+        {
+          "expect_value": "$i16_armor == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i16_magic"
+        },
+        {
+          "expect_value": "$i16_magic == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} water"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i16_water"
+        },
+        {
+          "expect_value": "$i16_water == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} armor 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} water 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:splash_potion\",count:1,components:{\"minecraft:potion_contents\":{potion:\"minecraft:strong_harming\"}}},PickupDelay:32767}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} death"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i17_death"
+        },
+        {
+          "expect_value": "$i17_death == 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i17_magic"
+        },
+        {
+          "expect_value": "$i17_magic == 4"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} destruction"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i17_destruction"
+        },
+        {
+          "expect_value": "$i17_destruction == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} water"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "save": "i17_water"
+        },
+        {
+          "expect_value": "$i17_water == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} death 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} destruction 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} water 0"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "melted: magic tallow by its crucible recipe, arcane stone, a golem core by infusion, a stick by hand [b]",
+      "level": 1,
+      "covers": [
+        "crucible, arcane, infusion and crafting recipes are tried in that order"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"thaumrust_3:magic_tallow\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} flesh"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "flesh"
+        },
+        {
+          "expect_value": "$flesh == 4"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "magic"
+        },
+        {
+          "expect_value": "$magic == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"thaumrust_3:arcane_stone_block\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "metal"
+        },
+        {
+          "expect_value": "$metal == 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "magic"
+        },
+        {
+          "expect_value": "$magic == 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"thaumrust_3:golem_animation_core_basic\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "motion"
+        },
+        {
+          "expect_value": "$motion == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} control"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "control"
+        },
+        {
+          "expect_value": "$control == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} earth"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "earth"
+        },
+        {
+          "expect_value": "$earth == 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "fire"
+        },
+        {
+          "expect_value": "$fire == 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} light"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "light"
+        },
+        {
+          "expect_value": "$light == 5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} power"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "power"
+        },
+        {
+          "expect_value": "$power == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "magic"
+        },
+        {
+          "expect_value": "$magic == 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:stick\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wood"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "wood"
+        },
+        {
+          "expect_value": "$wood == 1"
+        }
+      ]
+    },
+    {
+      "name": "melted: planks, iron bars, a glass pane and a torch hold 0.8 of their share, and what is 0.5 or less is dropped [b]",
+      "level": 1,
+      "covers": [
+        "an ingredient's aspects pass on at 0.8, divided by the output count, without those of its container"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:oak_planks\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wood"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "wood"
+        },
+        {
+          "expect_value": "$wood == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:iron_bars\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "metal"
+        },
+        {
+          "expect_value": "$metal == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:glass_pane\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} crystal"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "crystal"
+        },
+        {
+          "expect_value": "$crystal == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:torch\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} light"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "light"
+        },
+        {
+          "expect_value": "$light == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "fire"
+        },
+        {
+          "expect_value": "$fire == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} power"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "power"
+        },
+        {
+          "expect_value": "$power == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wood"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "wood"
+        },
+        {
+          "expect_value": "$wood == 2"
+        }
+      ]
+    },
+    {
+      "name": "melted: a cake holds nothing of the milk's buckets [b]",
+      "level": 1,
+      "covers": [
+        "an ingredient's aspects pass on at 0.8, divided by the output count, without those of its container"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:cake\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "metal"
+        },
+        {
+          "expect_value": "$metal == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} void"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "void"
+        },
+        {
+          "expect_value": "$void == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} life"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "life"
+        },
+        {
+          "expect_value": "$life == 10"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} water"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "water"
+        },
+        {
+          "expect_value": "$water == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} crop"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "crop"
+        },
+        {
+          "expect_value": "$crop == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} heal"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "heal"
+        },
+        {
+          "expect_value": "$heal == 5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} exchange"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "exchange"
+        },
+        {
+          "expect_value": "$exchange == 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} flesh"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "flesh"
+        },
+        {
+          "expect_value": "$flesh == 0"
+        }
+      ]
+    },
+    {
+      "name": "melted: dried kelp and its block are made of each other: neither melts, and the next item still does [b]",
+      "level": 1,
+      "covers": [
+        "a recipe loop ends and gives nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:dried_kelp\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:dried_kelp_block\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"thaumrust_3:magic_tallow\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} flesh"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "flesh"
+        },
+        {
+          "expect_value": "$flesh == 4"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 6
+        }
+      ]
+    },
+    {
+      "name": "melted: iron swords with Fire Aspect II, with Sharpness V, and plain [b]",
+      "level": 3,
+      "covers": [
+        "an enchanted sword shows Weapon, Magic and the enchantment's aspects"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:iron_sword\",count:1,components:{{\"minecraft:enchantments\":{{\"minecraft:fire_aspect\":2}}}}}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} weapon"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "weapon"
+        },
+        {
+          "expect_value": "$weapon == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "magic"
+        },
+        {
+          "expect_value": "$magic == 4"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "fire"
+        },
+        {
+          "expect_value": "$fire == 4"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "metal"
+        },
+        {
+          "expect_value": "$metal == 13"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wood"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "wood"
+        },
+        {
+          "expect_value": "$wood == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:iron_sword\",count:1,components:{{\"minecraft:enchantments\":{{\"minecraft:sharpness\":5}}}}}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} weapon"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "weapon"
+        },
+        {
+          "expect_value": "$weapon == 18"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "magic"
+        },
+        {
+          "expect_value": "$magic == 14"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "metal"
+        },
+        {
+          "expect_value": "$metal == 26"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:iron_sword\",count:1}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} weapon"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "weapon"
+        },
+        {
+          "expect_value": "$weapon == 26"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "magic"
+        },
+        {
+          "expect_value": "$magic == 14"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} metal"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "metal"
+        },
+        {
+          "expect_value": "$metal == 39"
+        }
+      ]
+    },
+    {
+      "name": "melted: potions of Swiftness, Swiftness II and a thrown one of Harming [b]",
+      "level": 3,
+      "covers": [
+        "a potion shows the aspects of its effect"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:potion\",count:1,components:{{\"minecraft:potion_contents\":{{potion:\"minecraft:swiftness\"}}}}}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} water"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "water"
+        },
+        {
+          "expect_value": "$water == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "magic"
+        },
+        {
+          "expect_value": "$magic == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "motion"
+        },
+        {
+          "expect_value": "$motion == 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} destruction"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "destruction"
+        },
+        {
+          "expect_value": "$destruction == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:potion\",count:1,components:{{\"minecraft:potion_contents\":{{potion:\"minecraft:strong_swiftness\"}}}}}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} water"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "water"
+        },
+        {
+          "expect_value": "$water == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "magic"
+        },
+        {
+          "expect_value": "$magic == 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "motion"
+        },
+        {
+          "expect_value": "$motion == 9"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"minecraft:splash_potion\",count:1,components:{{\"minecraft:potion_contents\":{{potion:\"minecraft:harming\"}}}}}},PickupDelay:32767s,Age:-32768s}}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} water"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "water"
+        },
+        {
+          "expect_value": "$water == 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} magic"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "magic"
+        },
+        {
+          "expect_value": "$magic == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} destruction"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "destruction"
+        },
+        {
+          "expect_value": "$destruction == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} death"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "save": "death"
+        },
+        {
+          "expect_value": "$death == 3"
+        }
+      ]
+    }
+  ],
+  "name": "Aspects worked out from recipes and enchantments",
+  "java": "ThaumcraftCraftingManager:386-1028, #getBonusTags; ObjectTags#merge, #add; Config:2023-2034"
+}

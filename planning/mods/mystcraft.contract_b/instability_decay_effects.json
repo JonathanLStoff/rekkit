@@ -1,0 +1,32 @@
+{
+  "id": "instability_decay_effects",
+  "name": "Instability decay effects (chunk populate)",
+  "java": "EffectDecayBasic, EffectDecayBlack (instability providers)",
+  "version": "0.10.1.00",
+  "attributes": {
+    "roll": "1 to 1000 (roll + 1 < score succeeds)",
+    "basic": {
+      "decay_white": {"meta": 6, "min": 20, "max": null},
+      "decay_blue": {"meta": 3, "min": 25, "max": null},
+      "decay_red": {"meta": 1, "min": 25, "max": null},
+      "decay_purple": {"meta": 4, "min": 25, "max": 54}
+    },
+    "basic_height": "random from min (inclusive) to top (exclusive); top is the max, else the surface at that column (ground level when the surface is 1 or less); top forced to min + 1 when not above min",
+    "black": {"min": 0, "max": 12, "place_meta": 0, "passable": ["air", "fluid_a", "fluid_b"]}
+  },
+  "scenarios": [
+    {
+      "name": "instability decay: a black decay walks down through air and fluid to the first solid block",
+      "level": 3,
+      "for": ["instability_decay_effects"],
+      "covers": ["black", "basic"],
+      "steps": [
+        {"command": "myst-toggleworldinstability true"},
+        {"setblock": [0, 0, 0, "minecraft:stone"]},
+        {"setblock": [0, 1, 0, "minecraft:water"]},
+        {"wait": 200},
+        {"expect_blocks": [-8, 0, -8, 8, 12, 8, "mystcraft:decay", ">=1"]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2101 @@
+{
+ "id": "held_gun",
+ "name": "Holding the gun stops mining, hitting and using",
+ "java": "ItemGraviGun, EventHandler#onInteract, TickHandlerClient#preRenderTick",
+ "scenarios": [
+  {
+   "name": "held_gun B: gravity gun digs no dirt in survival or creative, a shovel does in both (2)",
+   "level": 2,
+   "covers": [
+    "a held gun stops digging, hitting, block use and entity use, on the client and on the server"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      1,
+      "minecraft:dirt"
+     ]
+    },
+    {
+     "hold": "gravrust_gun:gravity_gun"
+    },
+    {
+     "command": "gamemode survival"
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "down"
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "up"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      1,
+      "minecraft:dirt"
+     ]
+    },
+    {
+     "hold": "minecraft:diamond_shovel"
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "down"
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "up"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      1,
+      "minecraft:dirt"
+     ]
+    },
+    {
+     "hold": "gravrust_gun:gravity_gun"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      1,
+      "minecraft:dirt"
+     ]
+    },
+    {
+     "hold": "minecraft:diamond_shovel"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    }
+   ],
+   "for": [
+    "held_gun"
+   ]
+  },
+  {
+   "name": "held_gun B: gravity gun takes no health from a cow, a sword does (2)",
+   "level": 2,
+   "covers": [
+    "a held gun stops digging, hitting, block use and entity use, on the client and on the server"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "summon": "minecraft:cow",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{Tags:[\"ggb_cow_n\"],PersistenceRequired:1b,Health:1000f,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:1000.0}]}"
+    },
+    {
+     "hold": "gravrust_gun:gravity_gun"
+    },
+    {
+     "wait": 20
+    },
+    {
+     "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=ggb_cow_n,limit=1] eyes"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 2
+    },
+    {
+     "data": {
+      "entity": "@e[tag=ggb_cow_n,limit=1]",
+      "path": "Health"
+     },
+     "save": "whole"
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": {
+      "entity": "@e[tag=ggb_cow_n,limit=1]",
+      "path": "Health"
+     },
+     "save": "creative"
+    },
+    {
+     "expect_value": "$creative == $whole"
+    },
+    {
+     "command": "gamemode survival"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": {
+      "entity": "@e[tag=ggb_cow_n,limit=1]",
+      "path": "Health"
+     },
+     "save": "survival"
+    },
+    {
+     "expect_value": "$survival == $whole"
+    },
+    {
+     "hold": "minecraft:iron_sword"
+    },
+    {
+     "wait": 20
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": {
+      "entity": "@e[tag=ggb_cow_n,limit=1]",
+      "path": "Health"
+     },
+     "save": "sword"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "expect_value": "$sword < $whole"
+    },
+    {
+     "command": "kill @e[tag=ggb_cow_n]"
+    }
+   ],
+   "area": [
+    16,
+    24,
+    6
+   ],
+   "for": [
+    "held_gun"
+   ]
+  },
+  {
+   "name": "held_gun B: gravity gun moves no door and no lever, a stick does (2)",
+   "level": 2,
+   "covers": [
+    "a held gun stops digging, hitting, block use and entity use, on the client and on the server"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      1,
+      "minecraft:oak_door[facing=north,half=lower,open=false]"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      1,
+      "minecraft:oak_door[facing=north,half=upper,open=false]"
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      0,
+      0,
+      "minecraft:lever[face=floor,facing=north,powered=false]"
+     ]
+    },
+    {
+     "hold": "gravrust_gun:gravity_gun"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      1,
+      "open=false"
+     ]
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.2",
+      "{z}.5"
+     ],
+     "at": [
+      2,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      2,
+      0,
+      0,
+      "powered=false"
+     ]
+    },
+    {
+     "hold": "minecraft:stick"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      1,
+      "open=true"
+     ]
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.2",
+      "{z}.5"
+     ],
+     "at": [
+      2,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      2,
+      0,
+      0,
+      "powered=true"
+     ]
+    }
+   ],
+   "for": [
+    "held_gun"
+   ]
+  },
+  {
+   "name": "held_gun B: a stick opens a trader's offers, gravity gun does not (2)",
+   "level": 2,
+   "covers": [
+    "a held gun stops digging, hitting, block use and entity use, on the client and on the server"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "summon": "minecraft:wandering_trader",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{Tags:[\"ggb_trader_n\"],PersistenceRequired:1b,Health:1000f,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:1000.0}]}"
+    },
+    {
+     "hold": "minecraft:stick"
+    },
+    {
+     "wait": 20
+    },
+    {
+     "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=ggb_trader_n,limit=1] eyes"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "ui"
+     ],
+     "expect": "slot-"
+    },
+    {
+     "key": "escape"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "hold": "gravrust_gun:gravity_gun"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=ggb_trader_n,limit=1] eyes"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "ui"
+     ],
+     "expect": "^(?![\\s\\S]*slot-)"
+    },
+    {
+     "hold": "minecraft:stick"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "command": "kill @e[tag=ggb_trader_n]"
+    }
+   ],
+   "for": [
+    "held_gun"
+   ]
+  },
+  {
+   "name": "held_gun B: gravity gun in the main hand stops the off hand, in the off hand it stops and lifts nothing (2)",
+   "level": 2,
+   "covers": [
+    "a held gun stops digging, hitting, block use and entity use, on the client and on the server"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      1,
+      "minecraft:bedrock"
+     ]
+    },
+    {
+     "hold": "gravrust_gun:gravity_gun"
+    },
+    {
+     "equip": "minecraft:stone",
+     "slot": "offhand"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "down"
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "up"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_blocks": [
+      -2,
+      0,
+      -1,
+      2,
+      3,
+      3,
+      "minecraft:stone",
+      "==0"
+     ]
+    },
+    {
+     "hold": "minecraft:stick"
+    },
+    {
+     "command": "gamemode survival"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "down"
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "up"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_blocks": [
+      -2,
+      0,
+      -1,
+      2,
+      3,
+      3,
+      "minecraft:stone",
+      "==1"
+     ]
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "equip": "gravrust_gun:gravity_gun",
+     "slot": "offhand"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      1,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "down"
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "up"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      1,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "expect_entity": [
+      "gravrust_gun:block",
+      "==0"
+     ],
+     "radius": 8
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    }
+   ],
+   "for": [
+    "held_gun"
+   ]
+  },
+  {
+   "name": "held_gun B: gravity gun goes down and up on a slot change, stays up, and changes at once in its own slot (2)",
+   "level": 2,
+   "covers": [
+    "the hand rises on a slot change and stays up, and the equip sound plays once it is up"
+   ],
+   "steps": [
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "gamerule advance_time false"
+    },
+    {
+     "command": "weather clear"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "look": [
+      0,
+      45
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "photo": "ggb_raise_n_empty"
+    },
+    {
+     "command": "item replace entity @s hotbar.0 with minecraft:stick"
+    },
+    {
+     "command": "item replace entity @s hotbar.1 with gravrust_gun:gravity_gun"
+    },
+    {
+     "key": "1"
+    },
+    {
+     "wait": 20
+    },
+    {
+     "command": "tick rate 2"
+    },
+    {
+     "wait": 2
+    },
+    {
+     "key": "2"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "photo": "ggb_raise_n_down"
+    },
+    {
+     "wait": 20
+    },
+    {
+     "data": {
+      "entity": "@s",
+      "path": "SelectedItemSlot"
+     },
+     "save": "slot"
+    },
+    {
+     "expect_value": "$slot == 1"
+    },
+    {
+     "expect_photo": {
+      "name": "ggb_raise_n_up",
+      "diff_from": "ggb_raise_n_down",
+      "region": [
+       0.7,
+       0.45,
+       0.95,
+       0.65
+      ],
+      "no_magenta": true
+     }
+    },
+    {
+     "expect_photo": {
+      "name": "ggb_raise_n_up2",
+      "diff_from": "ggb_raise_n_empty",
+      "region": [
+       0.7,
+       0.45,
+       0.95,
+       0.65
+      ],
+      "no_magenta": true
+     }
+    },
+    {
+     "wait": 20
+    },
+    {
+     "expect_photo": {
+      "name": "ggb_raise_n_stays",
+      "diff_from": "ggb_raise_n_down",
+      "region": [
+       0.7,
+       0.45,
+       0.95,
+       0.65
+      ],
+      "no_magenta": true
+     }
+    },
+    {
+     "command": "item replace entity @s hotbar.1 with gravrust_gun:supercharged_gravity_gun"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "expect_photo": {
+      "name": "ggb_raise_n_changed",
+      "diff_from": "ggb_raise_n_empty",
+      "region": [
+       0.7,
+       0.45,
+       0.95,
+       0.65
+      ],
+      "no_magenta": true
+     }
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "gamerule advance_time true"
+    }
+   ],
+   "for": [
+    "held_gun"
+   ]
+  },
+  {
+   "name": "held_gun B: supercharged gun digs no dirt in survival or creative, a shovel does in both (2)",
+   "level": 2,
+   "covers": [
+    "a held gun stops digging, hitting, block use and entity use, on the client and on the server"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      1,
+      "minecraft:dirt"
+     ]
+    },
+    {
+     "hold": "gravrust_gun:supercharged_gravity_gun"
+    },
+    {
+     "command": "gamemode survival"
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "down"
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "up"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      1,
+      "minecraft:dirt"
+     ]
+    },
+    {
+     "hold": "minecraft:diamond_shovel"
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "down"
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "up"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      1,
+      "minecraft:dirt"
+     ]
+    },
+    {
+     "hold": "gravrust_gun:supercharged_gravity_gun"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      1,
+      "minecraft:dirt"
+     ]
+    },
+    {
+     "hold": "minecraft:diamond_shovel"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    }
+   ],
+   "for": [
+    "held_gun"
+   ]
+  },
+  {
+   "name": "held_gun B: supercharged gun takes no health from a cow, a sword does (2)",
+   "level": 2,
+   "covers": [
+    "a held gun stops digging, hitting, block use and entity use, on the client and on the server"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "summon": "minecraft:cow",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{Tags:[\"ggb_cow_s\"],PersistenceRequired:1b,Health:1000f,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:1000.0}]}"
+    },
+    {
+     "hold": "gravrust_gun:supercharged_gravity_gun"
+    },
+    {
+     "wait": 20
+    },
+    {
+     "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=ggb_cow_s,limit=1] eyes"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "wait": 2
+    },
+    {
+     "data": {
+      "entity": "@e[tag=ggb_cow_s,limit=1]",
+      "path": "Health"
+     },
+     "save": "whole"
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": {
+      "entity": "@e[tag=ggb_cow_s,limit=1]",
+      "path": "Health"
+     },
+     "save": "creative"
+    },
+    {
+     "expect_value": "$creative == $whole"
+    },
+    {
+     "command": "gamemode survival"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": {
+      "entity": "@e[tag=ggb_cow_s,limit=1]",
+      "path": "Health"
+     },
+     "save": "survival"
+    },
+    {
+     "expect_value": "$survival == $whole"
+    },
+    {
+     "hold": "minecraft:iron_sword"
+    },
+    {
+     "wait": 20
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": {
+      "entity": "@e[tag=ggb_cow_s,limit=1]",
+      "path": "Health"
+     },
+     "save": "sword"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "expect_value": "$sword < $whole"
+    },
+    {
+     "command": "kill @e[tag=ggb_cow_s]"
+    }
+   ],
+   "area": [
+    16,
+    24,
+    6
+   ],
+   "for": [
+    "held_gun"
+   ]
+  },
+  {
+   "name": "held_gun B: supercharged gun moves no door and no lever, a stick does (2)",
+   "level": 2,
+   "covers": [
+    "a held gun stops digging, hitting, block use and entity use, on the client and on the server"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      1,
+      "minecraft:oak_door[facing=north,half=lower,open=false]"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      1,
+      "minecraft:oak_door[facing=north,half=upper,open=false]"
+     ]
+    },
+    {
+     "setblock": [
+      2,
+      0,
+      0,
+      "minecraft:lever[face=floor,facing=north,powered=false]"
+     ]
+    },
+    {
+     "hold": "gravrust_gun:supercharged_gravity_gun"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      1,
+      "open=false"
+     ]
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.2",
+      "{z}.5"
+     ],
+     "at": [
+      2,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      2,
+      0,
+      0,
+      "powered=false"
+     ]
+    },
+    {
+     "hold": "minecraft:stick"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      1,
+      "open=true"
+     ]
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.2",
+      "{z}.5"
+     ],
+     "at": [
+      2,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      2,
+      0,
+      0,
+      "powered=true"
+     ]
+    }
+   ],
+   "for": [
+    "held_gun"
+   ]
+  },
+  {
+   "name": "held_gun B: a stick opens a trader's offers, supercharged gun does not (2)",
+   "level": 2,
+   "covers": [
+    "a held gun stops digging, hitting, block use and entity use, on the client and on the server"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "summon": "minecraft:wandering_trader",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "nbt": "{Tags:[\"ggb_trader_s\"],PersistenceRequired:1b,Health:1000f,attributes:[{id:\"minecraft:movement_speed\",base:0.0},{id:\"minecraft:max_health\",base:1000.0}]}"
+    },
+    {
+     "hold": "minecraft:stick"
+    },
+    {
+     "wait": 20
+    },
+    {
+     "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=ggb_trader_s,limit=1] eyes"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "ui"
+     ],
+     "expect": "slot-"
+    },
+    {
+     "key": "escape"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "hold": "gravrust_gun:supercharged_gravity_gun"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "execute anchored eyes run tp @s ~ ~ ~ facing entity @e[tag=ggb_trader_s,limit=1] eyes"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "ui"
+     ],
+     "expect": "^(?![\\s\\S]*slot-)"
+    },
+    {
+     "hold": "minecraft:stick"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "command": "kill @e[tag=ggb_trader_s]"
+    }
+   ],
+   "for": [
+    "held_gun"
+   ]
+  },
+  {
+   "name": "held_gun B: supercharged gun in the main hand stops the off hand, in the off hand it stops and lifts nothing (2)",
+   "level": 2,
+   "covers": [
+    "a held gun stops digging, hitting, block use and entity use, on the client and on the server"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      1,
+      "minecraft:bedrock"
+     ]
+    },
+    {
+     "hold": "gravrust_gun:supercharged_gravity_gun"
+    },
+    {
+     "equip": "minecraft:stone",
+     "slot": "offhand"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "down"
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "up"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_blocks": [
+      -2,
+      0,
+      -1,
+      2,
+      3,
+      3,
+      "minecraft:stone",
+      "==0"
+     ]
+    },
+    {
+     "hold": "minecraft:stick"
+    },
+    {
+     "command": "gamemode survival"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "down"
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "up"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_blocks": [
+      -2,
+      0,
+      -1,
+      2,
+      3,
+      3,
+      "minecraft:stone",
+      "==1"
+     ]
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "equip": "gravrust_gun:supercharged_gravity_gun",
+     "slot": "offhand"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      1,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "down"
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "right",
+      "up"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      1,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "expect_entity": [
+      "gravrust_gun:block",
+      "==0"
+     ],
+     "radius": 8
+    },
+    {
+     "ctl": [
+      "look-at",
+      "{x}.5",
+      "{y}.5",
+      "{z}.5"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "ctl": [
+      "mouse",
+      "left",
+      "click"
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      0,
+      1,
+      1,
+      "minecraft:air"
+     ]
+    }
+   ],
+   "for": [
+    "held_gun"
+   ]
+  },
+  {
+   "name": "held_gun B: supercharged gun goes down and up on a slot change, stays up, and changes at once in its own slot (2)",
+   "level": 2,
+   "covers": [
+    "the hand rises on a slot change and stays up, and the equip sound plays once it is up"
+   ],
+   "steps": [
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "gamerule advance_time false"
+    },
+    {
+     "command": "weather clear"
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "gamemode creative"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "look": [
+      0,
+      45
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "photo": "ggb_raise_s_empty"
+    },
+    {
+     "command": "item replace entity @s hotbar.0 with minecraft:stick"
+    },
+    {
+     "command": "item replace entity @s hotbar.1 with gravrust_gun:supercharged_gravity_gun"
+    },
+    {
+     "key": "1"
+    },
+    {
+     "wait": 20
+    },
+    {
+     "command": "tick rate 2"
+    },
+    {
+     "wait": 2
+    },
+    {
+     "key": "2"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "photo": "ggb_raise_s_down"
+    },
+    {
+     "wait": 20
+    },
+    {
+     "data": {
+      "entity": "@s",
+      "path": "SelectedItemSlot"
+     },
+     "save": "slot"
+    },
+    {
+     "expect_value": "$slot == 1"
+    },
+    {
+     "expect_photo": {
+      "name": "ggb_raise_s_up",
+      "diff_from": "ggb_raise_s_down",
+      "region": [
+       0.7,
+       0.45,
+       0.95,
+       0.65
+      ],
+      "no_magenta": true
+     }
+    },
+    {
+     "expect_photo": {
+      "name": "ggb_raise_s_up2",
+      "diff_from": "ggb_raise_s_empty",
+      "region": [
+       0.7,
+       0.45,
+       0.95,
+       0.65
+      ],
+      "no_magenta": true
+     }
+    },
+    {
+     "wait": 20
+    },
+    {
+     "expect_photo": {
+      "name": "ggb_raise_s_stays",
+      "diff_from": "ggb_raise_s_down",
+      "region": [
+       0.7,
+       0.45,
+       0.95,
+       0.65
+      ],
+      "no_magenta": true
+     }
+    },
+    {
+     "command": "item replace entity @s hotbar.1 with gravrust_gun:gravity_gun"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "expect_photo": {
+      "name": "ggb_raise_s_changed",
+      "diff_from": "ggb_raise_s_empty",
+      "region": [
+       0.7,
+       0.45,
+       0.95,
+       0.65
+      ],
+      "no_magenta": true
+     }
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "gamerule advance_time true"
+    }
+   ],
+   "for": [
+    "held_gun"
+   ]
+  }
+ ]
+}

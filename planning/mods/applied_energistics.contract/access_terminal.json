@@ -1,0 +1,305 @@
+{
+  "id": "access_terminal",
+  "name": "ME Access Terminal",
+  "java": "BlockTerminal (TileTerminal)",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "top": "appeng/gfx/block.png#6",
+    "bottom": "appeng/gfx/block.png#0",
+    "front": "appeng/gfx/block.png#15",
+    "side": "appeng/gfx/block.png#5"
+  },
+  "gui": null,
+  "energy": {
+    "role": "consumer"
+  },
+  "attributes": [
+    "L3: gives out and takes in the network's items",
+    "L4: says so when it has no controller",
+    "L5: shines again when its chunk loads"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "access_terminal"
+      ],
+      "name": "access_terminal: gives out and takes in the network's items (3)",
+      "level": 3,
+      "covers": [
+        "gives out and takes in the network's items"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "applied_energistics:drive[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with applied_energistics:storage_cell_1k[custom_data={cell:'{\"i\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":3}]}'}] 1"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "applied_energistics:access_terminal[facing=north]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_slot": 300,
+          "shift": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "3"
+          ]
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "0"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            0,
+            "diamond.*count\\W+3"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "for": [
+        "access_terminal"
+      ],
+      "name": "access_terminal: says so when it has no controller (4)",
+      "level": 4,
+      "covers": [
+        "says so when it has no controller"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "applied_energistics:access_terminal[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "Unable to communicate with controller"
+        }
+      ]
+    },
+    {
+      "for": [
+        "access_terminal"
+      ],
+      "name": "access_terminal: shines again when its chunk loads (5)",
+      "level": 5,
+      "covers": [
+        "shines again when its chunk loads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "applied_energistics:drive[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with applied_energistics:storage_cell_1k[custom_data={cell:'{\"i\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":3}]}'}] 1"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "applied_energistics:access_terminal[facing=north]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "\\[.*powered=true"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "\\[.*powered=true"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    }
+  ]
+}

@@ -1,0 +1,319 @@
+{
+  "id": "radioactive_block",
+  "name": "Radioactive Block",
+  "java": "ZhuYao#init; atomicscience/api/BlockRadioactive",
+  "facing": "none",
+  "faces": {
+    "all": "rustbm/textures/blocks.png#4"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L1: placed from the 'Radioactive Block' config id (default BlockRadioactive.RECOMMENDED_ID, value not found), cube, hardness 0.2 (blast resistance 0.2), light value 0.1, texture 4 of blocks.png (BlockRadioactive ctor)",
+    "L4: the decay blast (decayLand, id 29) sets stone (3%) to it (blasts_waves decay blast)",
+    "L4: the decay blast (decayLand, id 29) sets grass or sand (10%) and tilled field to it (blasts_waves decay blast)"
+  ],
+  "scenarios": [
+    {
+      "name": "radioactive block is placed as a cube",
+      "for": [
+        "radioactive_block"
+      ],
+      "level": 1,
+      "covers": [
+        "placed from the 'Radioactive Block' config id (default BlockRadioactive.RECOMMENDED_ID, value not found), cube, hardness 0.2 (blast resistance 0.2), light value 0.1, texture 4 of blocks.png (BlockRadioactive ctor)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:radioactive_block"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "radioactive_block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "radioactive block drops itself as one item when broken",
+      "for": [
+        "radioactive_block"
+      ],
+      "level": 1,
+      "covers": [
+        "placed from the 'Radioactive Block' config id (default BlockRadioactive.RECOMMENDED_ID, value not found), cube, hardness 0.2 (blast resistance 0.2), light value 0.1, texture 4 of blocks.png (BlockRadioactive ctor)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:radioactive_block"
+          ]
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "rustbm:radioactive_block",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "radioactive block: the decay of a nuclear explosive sets stone to it",
+      "for": [
+        "radioactive_block"
+      ],
+      "level": 4,
+      "covers": [
+        "the decay blast (decayLand, id 29) sets stone (3%) to it (blasts_waves decay blast)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-40 ~ ~-40 ~40 ~ ~40 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_blocks": [
+            -40,
+            0,
+            -40,
+            40,
+            0,
+            40,
+            "rustbm:radioactive_block",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "radioactive block: the decay of a nuclear explosive sets grass, sand and tilled field to it",
+      "for": [
+        "radioactive_block"
+      ],
+      "level": 4,
+      "covers": [
+        "the decay blast (decayLand, id 29) sets grass or sand (10%) and tilled field to it (blasts_waves decay blast)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-40 ~-1 ~-40 ~40 ~-1 ~40 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-40 ~ ~-40 ~-1 ~ ~40 minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~-40 ~40 ~ ~-1 minecraft:sand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~40 ~ ~40 minecraft:farmland"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:nuclear_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -40,
+            0,
+            -40,
+            -1,
+            0,
+            40,
+            "minecraft:grass_block",
+            ">=1"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_blocks": [
+            -40,
+            0,
+            -40,
+            -1,
+            0,
+            40,
+            "rustbm:radioactive_block",
+            ">=1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            -40,
+            40,
+            0,
+            -1,
+            "rustbm:radioactive_block",
+            ">=1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            40,
+            0,
+            40,
+            "rustbm:radioactive_block",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ],
+  "shape": "full"
+}

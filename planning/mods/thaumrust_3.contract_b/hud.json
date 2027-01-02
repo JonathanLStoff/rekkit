@@ -1,0 +1,901 @@
+{
+  "facts": {
+    "a": {},
+    "b": {
+      "goggles": {
+        "java": "GUITicker#renderGogglesHUD:229-274",
+        "anchor": "bottom left",
+        "sheet": "particles.png",
+        "level_text": {
+          "text": "A: <level>/<base>",
+          "at": [
+            18,
+            "height-28"
+          ],
+          "color": "FFFFFF"
+        },
+        "flux_text": {
+          "text": "F: <word>",
+          "at": [
+            18,
+            "height-18"
+          ],
+          "words": [
+            [
+              "None",
+              0,
+              "888888"
+            ],
+            [
+              "Minimal",
+              ">0",
+              "8888AA"
+            ],
+            [
+              "Moderate",
+              ">50",
+              "AA8888"
+            ],
+            [
+              "High",
+              ">150",
+              "FF8888"
+            ],
+            [
+              "Dangerous",
+              ">500",
+              "FF1111"
+            ]
+          ]
+        },
+        "frame": {
+          "at": [
+            5,
+            "height-61"
+          ],
+          "from": [
+            240,
+            0
+          ],
+          "size": [
+            10,
+            56
+          ]
+        },
+        "gauge": {
+          "at": [
+            6,
+            "height-9-h"
+          ],
+          "from": [
+            224,
+            "48-h"
+          ],
+          "size": [
+            8,
+            "h"
+          ],
+          "h": "int(level / (2 * base) * 48), capped at 48",
+          "grow": "up"
+        },
+        "arrow": {
+          "at": [
+            6,
+            "height-37"
+          ],
+          "size": [
+            8,
+            8
+          ],
+          "level_rose": [
+            208,
+            0
+          ],
+          "level_fell": [
+            216,
+            0
+          ]
+        },
+        "bubble": {
+          "when": "flux rose",
+          "at": [
+            2,
+            "height-(65-int(ms%1250/50)*2)"
+          ],
+          "from": [
+            "16*int(ms%700/50)",
+            32
+          ],
+          "size": [
+            16,
+            16
+          ]
+        }
+      },
+      "casting_wand": {
+        "java": "GUITicker#renderCastingWandHud:135-173",
+        "at": [
+          "width/2+10",
+          "height-28.5-s"
+        ],
+        "s": {
+          "creative": 6,
+          "survival": 20,
+          "under_water": 29
+        },
+        "full": {
+          "from": [
+            0,
+            248
+          ],
+          "size": [
+            "int(vis/max*80)",
+            8
+          ]
+        },
+        "rest": {
+          "from": [
+            "full",
+            240
+          ],
+          "size": [
+            "80-full",
+            8
+          ]
+        },
+        "grow": "right",
+        "text": "<vis> vis",
+        "discount": "-<n>%, only above 0",
+        "text_scale": 0.5
+      },
+      "trade_wand": {
+        "java": "GUITicker#renderWandTradeHud:285-326",
+        "icon_at": [
+          "width/2-88+20*slot",
+          "height-50-s"
+        ],
+        "glow_at": [
+          "width/2-96+20*slot",
+          "height-58-s"
+        ],
+        "s": {
+          "creative": 0,
+          "otherwise": 20
+        },
+        "glow": {
+          "from": [
+            0,
+            96
+          ],
+          "size": [
+            32,
+            32
+          ],
+          "frames": 32
+        }
+      },
+      "aspects": {
+        "java": "GUITicker#guiTicker:364-407",
+        "spacing": 18,
+        "order": "sorted by name",
+        "bonus": true
+      },
+      "thaumometer": {
+        "java": "HandheldItemRenderer#renderThaumometer:249-346",
+        "scale": 2,
+        "ease": "1/33 a frame",
+        "bob": [
+          0,
+          0.03
+        ]
+      },
+      "bolts": {
+        "java": "GUITicker#tickEnd:87-130",
+        "chance_a_tick": "flux/1000",
+        "nodes": 10,
+        "reach": 5,
+        "type": 5
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "name": "goggles read out the nearest node",
+      "for": [
+        "hud",
+        "goggles_of_revealing"
+      ],
+      "level": 5,
+      "covers": [
+        "goggles show the nearest node's level, base, flux word and gauge"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            2,
+            -14
+          ]
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "look": [
+            0,
+            60
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "no_node"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            0,
+            2,
+            -14
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            2,
+            -14
+          ],
+          "expect": "100"
+        },
+        {
+          "expect_photo": {
+            "name": "half_full",
+            "diff_from": "no_node",
+            "no_magenta": true
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node drain {x} {y} {z} 90"
+          ],
+          "at": [
+            0,
+            2,
+            -14
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "drained",
+            "diff_from": "half_full",
+            "no_magenta": true
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} flux 30"
+          ],
+          "at": [
+            0,
+            2,
+            -14
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "minimal",
+            "diff_from": "drained",
+            "no_magenta": true
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} flux 70"
+          ],
+          "at": [
+            0,
+            2,
+            -14
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "moderate",
+            "diff_from": "minimal",
+            "no_magenta": true
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} flux 200"
+          ],
+          "at": [
+            0,
+            2,
+            -14
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "high",
+            "diff_from": "moderate",
+            "no_magenta": true
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} flux 300"
+          ],
+          "at": [
+            0,
+            2,
+            -14
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "dangerous",
+            "diff_from": "high",
+            "no_magenta": true
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            2,
+            -14
+          ]
+        }
+      ]
+    },
+    {
+      "name": "casting wand shows its vis and discount",
+      "for": [
+        "hud",
+        "wand_of_the_apprentice",
+        "thaumaturges_robe"
+      ],
+      "level": 5,
+      "covers": [
+        "a casting wand shows its vis bar and discount"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "look": [
+            0,
+            60
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "empty"
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "half",
+            "diff_from": "empty",
+            "no_magenta": true
+          }
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "full",
+            "diff_from": "half",
+            "no_magenta": true
+          }
+        },
+        {
+          "equip": "thaumrust_3:thaumaturges_robe",
+          "slot": "chest"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "discount",
+            "diff_from": "full",
+            "no_magenta": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "trade wand shows the picked block",
+      "for": [
+        "hud",
+        "wand_of_equal_trade"
+      ],
+      "level": 5,
+      "covers": [
+        "the Wand of Equal Trade shows the picked block over its slot"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade"
+        },
+        {
+          "look": [
+            0,
+            45
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "nothing_picked"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "look": [
+            0,
+            45
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "stone_picked",
+            "diff_from": "nothing_picked",
+            "no_magenta": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shift shows aspects in a chest",
+      "for": [
+        "hud"
+      ],
+      "level": 5,
+      "covers": [
+        "Shift in a container screen shows the aspects of the item under the cursor"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:grass_block",
+            1
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            16,
+            26
+          ],
+          "size": [
+            176,
+            168
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            16,
+            26
+          ],
+          "size": [
+            176,
+            168
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:grass_block",
+            "==1"
+          ]
+        },
+        {
+          "photo": "no_shift"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "earth_2_plant_1",
+            "diff_from": "no_shift",
+            "no_magenta": true
+          }
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "thaumometer needle turns to the node",
+      "for": [
+        "hud",
+        "thaumometer"
+      ],
+      "level": 5,
+      "covers": [
+        "the Thaumometer's needle turns to the nearest node"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            -2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -14,
+            1,
+            -2
+          ]
+        },
+        {
+          "hold": "thaumrust_3:thaumometer"
+        },
+        {
+          "look": [
+            0,
+            60
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "photo": "upright"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            14,
+            1,
+            -2
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_photo": {
+            "name": "points_east",
+            "diff_from": "upright",
+            "no_magenta": true
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            -2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            -14,
+            1,
+            -2
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_photo": {
+            "name": "points_west",
+            "diff_from": "points_east",
+            "no_magenta": true
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -14,
+            1,
+            -2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fluxed node throws bolts",
+      "for": [
+        "hud",
+        "goggles_of_revealing"
+      ],
+      "level": 5,
+      "covers": [
+        "fluxed nodes throw bolts while goggles are worn"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 1 1 normal"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "look": [
+            0,
+            45
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "key": "f1",
+          "action": "tap"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "no_flux"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} flux 1000"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "bolts",
+            "diff_from": "no_flux",
+            "no_magenta": true
+          }
+        },
+        {
+          "key": "f1",
+          "action": "tap"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "id": "hud",
+  "name": "HUD, particles and sounds",
+  "java": "GUITicker, HandheldItemRenderer#renderThaumometer"
+}

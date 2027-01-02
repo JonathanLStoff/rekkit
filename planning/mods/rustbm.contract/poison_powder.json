@@ -1,0 +1,177 @@
+{
+  "id": "poison_powder",
+  "name": "Poison Powder",
+  "java": "ItemID2 3900",
+  "sprite": "rustbm/textures/items.png#0",
+  "use": null,
+  "attributes": [
+    "L1: item poison_powder, texture 0, unlocalised poisonPowder",
+    "L4: shapeless input of rcp-poison-powder inputs",
+    "L4: input of rcp-poison-spikes"
+  ],
+  "scenarios": [
+    {
+      "name": "poison powder is an item",
+      "for": [
+        "poison_powder"
+      ],
+      "level": 1,
+      "covers": [
+        "item poison_powder, texture 0, unlocalised poisonPowder"
+      ],
+      "steps": [
+        {
+          "give": "rustbm:poison_powder",
+          "count": 1
+        },
+        {
+          "expect_item": [
+            "rustbm:poison_powder",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "poison_powder"
+      ],
+      "name": "poison_powder: crafted from its recipe",
+      "level": 4,
+      "covers": [
+        "shapeless input of rcp-poison-powder inputs"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:spider_eye"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:rotten_flesh"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:poison_powder",
+            "==3"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "poison_powder"
+      ],
+      "name": "poison_spikes: crafted from its recipe",
+      "level": 4,
+      "covers": [
+        "input of rcp-poison-spikes"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustbm:poison_powder"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with rustbm:spikes"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:poison_spikes",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ],
+  "max_stack": 64
+}

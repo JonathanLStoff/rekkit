@@ -1,0 +1,47 @@
+local args = { ... }
+
+local function usage()
+    print("Usages:")
+    print("redset <side> <true/false>")
+    print("redset <side> <number>")
+    print("redset <side> <color> <true/false>")
+end
+
+if #args < 2 or #args > 3 then
+    usage()
+    return
+end
+
+local side = args[1]
+
+if #args == 2 then
+    local number = tonumber(args[2])
+    if number then
+        redstone.setBundledOutput(side, number)
+    elseif args[2] == "true" then
+        redstone.setOutput(side, true)
+    elseif args[2] == "false" then
+        redstone.setOutput(side, false)
+    else
+        print("Value must be a number or true/false")
+    end
+    return
+end
+
+local colour = colors[args[2]]
+if type(colour) ~= "number" then
+    colour = colours[args[2]]
+end
+if type(colour) ~= "number" then
+    print("No such color")
+    return
+end
+
+local current = redstone.getBundledOutput(side)
+if args[3] == "true" then
+    redstone.setBundledOutput(side, colors.combine(current, colour))
+elseif args[3] == "false" then
+    redstone.setBundledOutput(side, colors.subtract(current, colour))
+else
+    print("Value must be true/false")
+end

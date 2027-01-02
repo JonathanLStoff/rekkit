@@ -1,0 +1,1395 @@
+{
+  "id": "hellfish_swarm",
+  "scenarios": [
+    {
+      "name": "a hurt hellfish calls two out of each block, after 20 ticks, not from 7 blocks up",
+      "for": [
+        "hellfish_swarm"
+      ],
+      "level": 4,
+      "covers": [
+        "a hurt hellfish calls others out of hellfish netherrack within 10 blocks (5 up or down) after 20 ticks"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=rusty_nether_ores:hellfish] at @s run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~10 ~0 ~12 minecraft:obsidian"
+          ],
+          "at": [
+            -5,
+            -1,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~ ~ rusty_nether_ores:hellfish_netherrack"
+          ],
+          "at": [
+            -1,
+            0,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            7,
+            0,
+            "rusty_nether_ores:hellfish_netherrack"
+          ]
+        },
+        {
+          "hold": "minecraft:iron_sword"
+        },
+        {
+          "summon": "rusty_nether_ores:hellfish",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{PersistenceRequired:1b}"
+        },
+        {
+          "command": "effect give @e[type=rusty_nether_ores:hellfish] minecraft:slowness 60 10 true"
+        },
+        {
+          "attack": "rusty_nether_ores:hellfish"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            3,
+            1,
+            0,
+            3,
+            "rusty_nether_ores:hellfish_netherrack",
+            "==3"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "blocks": [
+            -1,
+            0,
+            3,
+            1,
+            0,
+            3,
+            "rusty_nether_ores:hellfish_netherrack"
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$left < 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=rusty_nether_ores:hellfish]"
+          ],
+          "save": {
+            "name": "n",
+            "regex": "[Cc]ount\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$n == 1 + 2 * (3 - $left)"
+        },
+        {
+          "expect_blocks": [
+            0,
+            7,
+            0,
+            0,
+            7,
+            0,
+            "rusty_nether_ores:hellfish_netherrack",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            7,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~ ~ minecraft:stone"
+          ],
+          "at": [
+            -1,
+            0,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=rusty_nether_ores:hellfish] at @s run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        }
+      ],
+      "area": [
+        8,
+        11,
+        8
+      ]
+    },
+    {
+      "name": "with mobGriefing off a called block turns to netherrack",
+      "for": [
+        "hellfish_swarm"
+      ],
+      "level": 4,
+      "covers": [
+        "with mobGriefing off a called block turns to netherrack"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=rusty_nether_ores:hellfish] at @s run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~10 ~0 ~12 minecraft:obsidian"
+          ],
+          "at": [
+            -5,
+            -1,
+            -4
+          ]
+        },
+        {
+          "command": "gamerule mob_griefing false"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 30 4 true"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~ ~ rusty_nether_ores:hellfish_netherrack"
+          ],
+          "at": [
+            -1,
+            0,
+            3
+          ]
+        },
+        {
+          "summon": "rusty_nether_ores:hellfish",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{PersistenceRequired:1b}"
+        },
+        {
+          "command": "effect give @e[type=rusty_nether_ores:hellfish] minecraft:slowness 60 10 true"
+        },
+        {
+          "hold": "minecraft:iron_sword"
+        },
+        {
+          "attack": "rusty_nether_ores:hellfish"
+        },
+        {
+          "wait": 28
+        },
+        {
+          "blocks": [
+            -1,
+            0,
+            3,
+            1,
+            0,
+            3,
+            "minecraft:netherrack"
+          ],
+          "save": "turned"
+        },
+        {
+          "blocks": [
+            -1,
+            0,
+            3,
+            1,
+            0,
+            3,
+            "rusty_nether_ores:hellfish_netherrack"
+          ],
+          "save": "left"
+        },
+        {
+          "command": "gamerule mob_griefing true"
+        },
+        {
+          "expect_value": "$turned >= 1"
+        },
+        {
+          "expect_value": "$turned + $left == 3"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~ ~ minecraft:stone"
+          ],
+          "at": [
+            -1,
+            0,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=rusty_nether_ores:hellfish] at @s run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        }
+      ],
+      "area": [
+        8,
+        11,
+        4
+      ]
+    },
+    {
+      "name": "an idle hellfish hides in the netherrack beside it",
+      "for": [
+        "hellfish_swarm"
+      ],
+      "level": 4,
+      "covers": [
+        "an idle hellfish hides in netherrack beside it"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=rusty_nether_ores:hellfish] at @s run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~3 ~4 minecraft:netherrack"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~1 ~2 minecraft:air"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            4,
+            "rusty_nether_ores:hellfish_netherrack",
+            "==0"
+          ]
+        },
+        {
+          "summon": "rusty_nether_ores:hellfish",
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "nbt": "{PersistenceRequired:1b}"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            4,
+            "rusty_nether_ores:hellfish_netherrack",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            4,
+            "minecraft:netherrack",
+            "==81"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=rusty_nether_ores:hellfish]"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~3 ~4 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=rusty_nether_ores:hellfish] at @s run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        }
+      ],
+      "area": [
+        7,
+        7
+      ]
+    },
+    {
+      "name": "idle, it hides in the stone around it",
+      "for": [
+        "hellfish_swarm"
+      ],
+      "level": 4,
+      "covers": [
+        "like a silverfish it also hides in stone and calls silverfish out of infested blocks"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule mob_griefing true"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=rusty_nether_ores:hellfish] at @s run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:silverfish] run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~2 ~2 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "minecraft:stone",
+            "==26"
+          ]
+        },
+        {
+          "summon": "rusty_nether_ores:hellfish",
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "nbt": "{PersistenceRequired:1b}"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "minecraft:infested_stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "minecraft:stone",
+            "==25"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "rusty_nether_ores:hellfish_netherrack",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=rusty_nether_ores:hellfish,distance=..12]"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=minecraft:silverfish,distance=..12]"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~2 ~2 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=rusty_nether_ores:hellfish] at @s run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        }
+      ]
+    },
+    {
+      "name": "hurt, it calls two out of each block it finds, 20 ticks later [b]",
+      "level": 4,
+      "covers": [
+        "a hurt hellfish calls others out of hellfish netherrack within 10 blocks (5 up or down) after 20 ticks"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "kill @e[type=rusty_nether_ores:hellfish]"
+        },
+        {
+          "command": "gamerule mob_griefing true"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~16 ~0 ~12 minecraft:obsidian"
+          ],
+          "at": [
+            -4,
+            -1,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~2 ~2 rusty_nether_ores:hellfish_netherrack"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:iron_sword"
+        },
+        {
+          "summon": "rusty_nether_ores:hellfish",
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect give @e[type=rusty_nether_ores:hellfish] minecraft:slowness 60 10 true"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "attack": "rusty_nether_ores:hellfish"
+        },
+        {
+          "command": "tick step 10"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "blocks": [
+            5,
+            0,
+            0,
+            7,
+            2,
+            2,
+            "rusty_nether_ores:hellfish_netherrack"
+          ],
+          "save": "b0"
+        },
+        {
+          "expect_value": "$b0 == 27"
+        },
+        {
+          "expect_entity": [
+            "rusty_nether_ores:hellfish",
+            "==1"
+          ],
+          "radius": 24
+        },
+        {
+          "command": "tick step 24"
+        },
+        {
+          "wait": 110
+        },
+        {
+          "blocks": [
+            5,
+            0,
+            0,
+            7,
+            2,
+            2,
+            "rusty_nether_ores:hellfish_netherrack"
+          ],
+          "save": "b1"
+        },
+        {
+          "expect_value": "$b1 < 27"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=rusty_nether_ores:hellfish,distance=..24]"
+          ],
+          "save": {
+            "name": "h",
+            "regex": "[Cc]ount\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$h == 1 + 2 * (27 - $b1)"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 24
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=rusty_nether_ores:hellfish]"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ],
+      "area": [
+        15,
+        11,
+        4
+      ],
+      "for": [
+        "hellfish_swarm"
+      ]
+    },
+    {
+      "name": "does not call from more than 10 blocks away or 5 up [b]",
+      "level": 4,
+      "covers": [
+        "a hurt hellfish calls others out of hellfish netherrack within 10 blocks (5 up or down) after 20 ticks"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "kill @e[type=rusty_nether_ores:hellfish]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~22 ~0 ~10 minecraft:obsidian"
+          ],
+          "at": [
+            -4,
+            -1,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~1 ~2 ~2 rusty_nether_ores:hellfish_netherrack"
+          ],
+          "at": [
+            16,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~2 rusty_nether_ores:hellfish_netherrack"
+          ],
+          "at": [
+            0,
+            8,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:iron_sword"
+        },
+        {
+          "summon": "rusty_nether_ores:hellfish",
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect give @e[type=rusty_nether_ores:hellfish] minecraft:slowness 60 10 true"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attack": "rusty_nether_ores:hellfish"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "blocks": [
+            16,
+            0,
+            0,
+            17,
+            2,
+            2,
+            "rusty_nether_ores:hellfish_netherrack"
+          ],
+          "save": "far"
+        },
+        {
+          "expect_value": "$far == 18"
+        },
+        {
+          "blocks": [
+            0,
+            8,
+            0,
+            2,
+            8,
+            2,
+            "rusty_nether_ores:hellfish_netherrack"
+          ],
+          "save": "high"
+        },
+        {
+          "expect_value": "$high == 9"
+        },
+        {
+          "expect_entity": [
+            "rusty_nether_ores:hellfish",
+            "==1"
+          ],
+          "radius": 24
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=rusty_nether_ores:hellfish]"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ],
+      "area": [
+        21,
+        9,
+        9
+      ],
+      "for": [
+        "hellfish_swarm"
+      ]
+    },
+    {
+      "name": "with mobGriefing off a called block becomes netherrack [b]",
+      "level": 4,
+      "covers": [
+        "with mobGriefing off a called block turns to netherrack"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~20 ~10 ~20 minecraft:obsidian replace rusty_nether_ores:hellfish_netherrack"
+          ],
+          "at": [
+            -10,
+            -5,
+            -10
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=rusty_nether_ores:hellfish]"
+        },
+        {
+          "command": "gamerule mob_griefing false"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~16 ~0 ~12 minecraft:obsidian"
+          ],
+          "at": [
+            -4,
+            -1,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~2 ~4 minecraft:obsidian"
+          ],
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            1,
+            "rusty_nether_ores:hellfish_netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            3,
+            "rusty_nether_ores:hellfish_netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            1,
+            1,
+            "rusty_nether_ores:hellfish_netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            1,
+            3,
+            "rusty_nether_ores:hellfish_netherrack"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:iron_sword"
+        },
+        {
+          "summon": "rusty_nether_ores:hellfish",
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect give @e[type=rusty_nether_ores:hellfish] minecraft:slowness 60 10 true"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "attack": "rusty_nether_ores:hellfish"
+        },
+        {
+          "command": "tick step 23"
+        },
+        {
+          "wait": 110
+        },
+        {
+          "blocks": [
+            5,
+            0,
+            0,
+            9,
+            2,
+            4,
+            "minecraft:netherrack"
+          ],
+          "save": "n"
+        },
+        {
+          "blocks": [
+            5,
+            0,
+            0,
+            9,
+            2,
+            4,
+            "rusty_nether_ores:hellfish_netherrack"
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$n >= 1"
+        },
+        {
+          "expect_value": "$n + $b == 4"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=rusty_nether_ores:hellfish,distance=..24]"
+          ],
+          "save": {
+            "name": "h",
+            "regex": "[Cc]ount\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$h == 1 + 2 * $n"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "gamerule mob_griefing true"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=rusty_nether_ores:hellfish]"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ],
+      "area": [
+        15,
+        11,
+        4
+      ],
+      "for": [
+        "hellfish_swarm"
+      ]
+    },
+    {
+      "name": "idle, it hides in the netherrack under it [b]",
+      "level": 4,
+      "covers": [
+        "an idle hellfish hides in netherrack beside it"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "kill @e[type=rusty_nether_ores:hellfish]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~6 ~0 ~24 minecraft:obsidian"
+          ],
+          "at": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~6 ~0 ~6 minecraft:netherrack"
+          ],
+          "at": [
+            0,
+            -1,
+            16
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~6 ~1 ~8 minecraft:obsidian"
+          ],
+          "at": [
+            0,
+            0,
+            15
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~1 ~6 minecraft:air"
+          ],
+          "at": [
+            1,
+            0,
+            16
+          ]
+        },
+        {
+          "summon": "rusty_nether_ores:hellfish",
+          "at": [
+            3,
+            0,
+            19
+          ],
+          "nbt": "{PersistenceRequired:1b}"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=rusty_nether_ores:hellfish,distance=..12]"
+          ],
+          "at": [
+            3,
+            0,
+            19
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "blocks": [
+            0,
+            -1,
+            16,
+            6,
+            -1,
+            22,
+            "rusty_nether_ores:hellfish_netherrack"
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$b == 1"
+        },
+        {
+          "blocks": [
+            0,
+            -1,
+            16,
+            6,
+            -1,
+            22,
+            "minecraft:netherrack"
+          ],
+          "save": "n"
+        },
+        {
+          "expect_value": "$n == 48"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=rusty_nether_ores:hellfish]"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ],
+      "area": [
+        9,
+        27,
+        4
+      ],
+      "for": [
+        "hellfish_swarm"
+      ]
+    },
+    {
+      "name": "hurt, it calls silverfish out of infested stone, 20 ticks later [b]",
+      "level": 4,
+      "covers": [
+        "like a silverfish it also hides in stone and calls silverfish out of infested blocks"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule mob_griefing true"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=rusty_nether_ores:hellfish] at @s run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:silverfish] run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~16 ~0 ~12 minecraft:obsidian"
+          ],
+          "at": [
+            -4,
+            -1,
+            -4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~1 ~1 ~2 minecraft:infested_stone"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "minecraft:iron_sword"
+        },
+        {
+          "summon": "rusty_nether_ores:hellfish",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{PersistenceRequired:1b}"
+        },
+        {
+          "command": "effect give @e[type=rusty_nether_ores:hellfish] minecraft:slowness 60 10 true"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "attack": "rusty_nether_ores:hellfish"
+        },
+        {
+          "command": "tick step 10"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            4,
+            0,
+            0,
+            5,
+            1,
+            2,
+            "minecraft:infested_stone",
+            "==12"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:silverfish",
+            "==0"
+          ],
+          "radius": 24
+        },
+        {
+          "command": "tick step 24"
+        },
+        {
+          "wait": 110
+        },
+        {
+          "blocks": [
+            4,
+            0,
+            0,
+            5,
+            1,
+            2,
+            "minecraft:infested_stone"
+          ],
+          "save": "j"
+        },
+        {
+          "expect_value": "$j < 12"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:silverfish,distance=..24]"
+          ],
+          "save": {
+            "name": "s",
+            "regex": "[Cc]ount\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$s == 12 - $j"
+        },
+        {
+          "expect_entity": [
+            "rusty_nether_ores:hellfish",
+            "==1"
+          ],
+          "radius": 24
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:silverfish] run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=rusty_nether_ores:hellfish]"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ],
+      "area": [
+        15,
+        11,
+        4
+      ],
+      "for": [
+        "hellfish_swarm"
+      ]
+    }
+  ],
+  "spec": "2.5",
+  "attributes": [
+    "L4: a hurt hellfish calls others out of hellfish netherrack within 10 blocks (5 up or down) after 20 ticks",
+    "L4: with mobGriefing off a called block turns to netherrack",
+    "L4: an idle hellfish hides in netherrack beside it",
+    "L4: like a silverfish it also hides in stone and calls silverfish out of infested blocks"
+  ]
+}

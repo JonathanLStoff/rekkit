@@ -1,0 +1,572 @@
+# Repo-versioned release pipeline for Rekkit 26.4.1 single-package .hmod mods:
+#   - Push to `rel-<num>` (e.g. `rel-0.1.0`): builds every complete mod, and creates GitHub release `v<num>`
+#     on this repo for the modpacks (`.hpack`, which only list mods by version and hash).
+#   - Push to `main`: builds every complete mod whose version is newer than its last release.
+#
+# Where a build goes:
+#   - The mod's own repo, release `v<version>`: `<id>-<version>.hmod` + `.minisig` + screenshots, with our new textures.
+#     Held while any texture still looks like the original (`scripts/original_art.py <id> --check`).
+#   - This repo, draft release `internal-original-art`: `<id>-<version>-original-art.hmod`, the same build wearing the
+#     original textures, for internal testing (the plain build where no original picture matches), newest version only,
+#     and `rekkit-internal.mrpack`: all of them and the other authors' mods of the combined pack in one file, for the
+#     launcher's Import button. It holds other authors' art: only for people who may see this repo.
+#   The original archives come from the runner's disk, `jars/assets/` beside CARGO_TARGET_DIR.
+#
+# Release gates (enforced by scripts/release_plan.py):
+#   1. Complete 26.4.1 hooks/ crate + content/horizon-mod.toml
+#   2. Human-approved Rust rename (`mods/<id>/rekkit-release.json` brand_approved=true)
+#   3. 0 copied original assets remaining (`make assets-inf`)
+#
+# Per-mod Horizon registry PR gates (enforced by scripts/publish_registry_pr.py):
+#   4. A release `v<version>` on the mod's own repo holding `<id>-<version>.hmod` + `mods/<id>/screenshots/*`
+#   5. Human playtest approval (`human_approved=true` via `python scripts/rename_mod.py <id> --approve`)
+#   6. At least 1 valid screenshot (<= 1 MiB PNG/JPG) in `mods/<id>/screenshots/` uploaded to that release
+name: Release mods
+
+on:
+  push:
+    branches:
+      - "rel-*"
+      - "main"
+  pull_request:
+    paths:
+      - "mods/**"
+      - "crates/**"
+      - "scripts/package_hooks.py"
+      - "scripts/pack_hpack.py"
+      - "scripts/publish_registry_pr.py"
+      - "scripts/release_plan.py"
+      - ".github/workflows/release-mods.yml"
+  workflow_dispatch:
+    inputs:
+      horizon_rev:
+        description: "Published Horizon commit SHA (or 'registry' to read horizon-rust/horizon-mods/.github/horizon-rev)"
+        required: false
+        type: string
+      open_registry_pr:
+        description: "Open/update 1 PR per mod on horizon-rust/horizon-mods (requires HORIZON_MODS_PR_TOKEN secret)"
+        required: false
+        default: false
+        type: boolean
+      registry_pr_ready:
+        description: "Open registry PRs as ready for review instead of draft"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: release-mods-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: [self-hosted, windows, x64, rekkit]
+    permissions:
+      contents: write # drafts are hidden from read-only tokens
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      release_tag: ${{ steps.plan.outputs.release_tag }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: true
+          persist-credentials: false
+      - id: plan
+        run: |
+          branch="${GITHUB_REF_NAME:-main}"
+          if [[ "$branch" == rel-* ]]; then
+            num="${branch#rel-}"
+            tag="${num}"
+            [[ "$tag" == v* ]] || tag="v${tag}"
+            echo "mode=rel" >> "$GITHUB_OUTPUT"
+            python scripts/release_plan.py --mode rel --release-tag "$tag" --exclude example_mod
+          else
+            echo "mode=main" >> "$GITHUB_OUTPUT"
+            python scripts/release_plan.py --mode main --exclude example_mod
+          fi
+
+  ensure-release:
+    needs: plan
+    if: github.event_name != 'pull_request' && needs.plan.outputs.mode == 'rel' && needs.plan.outputs.release_tag != ''
+    runs-on: [self-hosted, windows, x64, rekkit]
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ needs.plan.outputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create repo release if missing
+        run: |
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            num="${RELEASE_TAG#v}"
+            printf '%s\n' \
+              "Rekkit release $num: modpacks for Horizon 26.4.1." \
+              "" \
+              "Each mod is released on its own repository, or install it from the Mods browser in the Horizon Launcher." \
+              > "$RUNNER_TEMP/release-notes.md"
+            gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --title "Rekkit $num" \
+              --notes-file "$RUNNER_TEMP/release-notes.md"
+          fi
+
+  release:
+    needs: [plan, ensure-release]
+    if: |
+      always() &&
+      github.event_name != 'pull_request' &&
+      needs.plan.result == 'success' &&
+      (needs.ensure-release.result == 'success' || needs.ensure-release.result == 'skipped') &&
+      needs.plan.outputs.count != '0'
+    runs-on: [self-hosted, windows, x64, rekkit]
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      ID: ${{ matrix.id }}
+      VERSION: ${{ matrix.version }}
+      RELEASE_TAG: ${{ matrix.release_tag }}
+      GH_TOKEN: ${{ github.token }}
+      CARGO_TARGET_DIR: X:/rekkit-build/cargo-target
+      # The release builds have a launcher home of their own, apart from the test runs on this computer.
+      REKKIT_BUILD_ROOT: X:/rekkit-build/release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: true
+          persist-credentials: false
+
+      - name: Test
+        run: cargo test --manifest-path "mods/$ID/Cargo.toml"
+
+      # Horizon's launcher builds the package here, as a player's does. If it cannot, nothing below runs:
+      # no signature, no upload, no registry PR.
+      - name: Package 26.4.1 single-package .hmod and prove it builds
+        env:
+          HORIZON_REV: ${{ inputs.horizon_rev || vars.HORIZON_REV }}
+        run: |
+          if [ "$HORIZON_REV" = "registry" ]; then
+            HORIZON_REV="$(gh api repos/horizon-rust/horizon-mods/contents/.github/horizon-rev --jq '.content' | python -c 'import base64,sys; print(base64.b64decode(sys.stdin.read()).decode().strip())')"
+            echo "Resolved HORIZON_REV from horizon-rust/horizon-mods/.github/horizon-rev: $HORIZON_REV"
+          fi
+          if [ -z "$HORIZON_REV" ]; then
+            echo "::warning::HORIZON_REV is not set; pinning to horizon/ submodule HEAD. Set repo variable HORIZON_REV (or 'registry') or dispatch input horizon_rev to pin a published Horizon build."
+            HORIZON_REV="$(git -C horizon rev-parse HEAD)"
+          fi
+          echo "Pinning native mod package to Horizon revision: $HORIZON_REV"
+          bash scripts/qa/native_build.sh "$ID" "$HORIZON_REV"
+          # A cached build prints no build output to show as proof, so make it again.
+          if ! grep -q "Your mods are built" "tmp/qa/native_build_${ID}.log"; then
+            built="$(basename "$(cat "tmp/qa/bins_${ID}.txt")")"
+            case "$built" in native-?*) rm -rf "${REKKIT_BUILD_ROOT:?}/launcher/versions/$built" ;; *) echo "::error::Unexpected build name: $built"; exit 1 ;; esac
+            bash scripts/qa/native_build.sh "$ID" "$HORIZON_REV"
+          fi
+          mkdir -p target/release-artifacts
+          python - "$ID" "$VERSION" "$HORIZON_REV" <<'PY'
+          import hashlib, sys, zipfile
+          from pathlib import Path
+          mod_id, version, rev = sys.argv[1:4]
+          log = Path(f"tmp/qa/native_build_{mod_id}.log").read_text(encoding="utf-8", errors="replace").strip()
+          if "Your mods are built" not in log:
+              raise SystemExit(f"ERROR: horizon-launcher native-build did not report a finished build of {mod_id}")
+          src = Path("target/package") / mod_id
+          out = Path("target/release-artifacts") / f"{mod_id}-{version}.hmod"
+          with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+              for p in sorted(src.rglob("*")):
+                  if p.is_file():
+                      zi = zipfile.ZipInfo(p.relative_to(src).as_posix(), date_time=(2026, 1, 1, 0, 0, 0))
+                      zf.writestr(zi, p.read_bytes())
+          print(f"Built {out} ({out.stat().st_size} bytes)")
+          sha = hashlib.sha256(out.read_bytes()).hexdigest()
+          Path(f"{out}.proof.txt").write_text(
+              f"Output of `horizon-launcher native-build` for `{mod_id}` `{version}` (sha256 `{sha}`) against the published "
+              f"Horizon build of `{rev}`, on Windows:\n\n```\n{log}\n```\n", encoding="utf-8", newline="\n")
+          PY
+
+      - name: Validate .hmod package
+        run: |
+          art="target/release-artifacts/${ID}-${VERSION}.hmod"
+          python - "$art" "$ID" "$VERSION" <<'PY'
+          import sys, tomllib, zipfile
+          art, mod_id, version = sys.argv[1], sys.argv[2], sys.argv[3]
+          with zipfile.ZipFile(art) as zf:
+              names = set(zf.namelist())
+              for required in ("horizon-mod.toml", "Cargo.toml", "Cargo.lock"):
+                  if required not in names:
+                      raise SystemExit(f"ERROR: {art} is missing {required}")
+              if not any(n.startswith("src/") and n.endswith(".rs") for n in names):
+                  raise SystemExit(f"ERROR: {art} has no Rust sources under src/")
+              manifest = tomllib.loads(zf.read("horizon-mod.toml").decode("utf-8"))
+          if manifest.get("id") != mod_id:
+              raise SystemExit(f"ERROR: manifest id {manifest.get('id')!r} != {mod_id!r}")
+          if str(manifest.get("version")) != version:
+              raise SystemExit(f"ERROR: manifest version {manifest.get('version')!r} != {version!r}")
+          native = manifest.get("native") or {}
+          for key in ("game", "horizon", "mixins"):
+              if not native.get(key):
+                  raise SystemExit(f"ERROR: manifest [native].{key} is missing")
+          print(f"Validated {art}: native-1/{native['horizon']}/{native['mixins']} (game {native['game']})")
+          PY
+          # Built from the pinned Horizon: an installed copy goes stale and refuses newer content fields.
+          (cd horizon && CARGO_TARGET_DIR="$CARGO_TARGET_DIR/checker" cargo build --release -p cargo-horizon-mod)
+          "$CARGO_TARGET_DIR/checker/release/cargo-horizon-mod" horizon-mod check "$art"
+
+      - name: Sign with minisign (when key & secret are configured)
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+          MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
+        run: |
+          art="target/release-artifacts/${ID}-${VERSION}.hmod"
+          if [ -f minisign.pub ] && [ -n "$MINISIGN_SECRET_KEY" ]; then
+            minisign_bin="$(command -v minisign 2>/dev/null || true)"
+            if [ -z "$minisign_bin" ]; then
+              ms_dir="${RUNNER_TEMP}/minisign"
+              mkdir -p "$ms_dir"
+              curl -fsSL "https://github.com/jedisct1/minisign/releases/download/0.12/minisign-0.12-win64.zip" -o "$ms_dir/minisign.zip"
+              python - "$ms_dir/minisign.zip" "$ms_dir" <<'PY'
+          import sys, zipfile
+          from pathlib import Path
+          zf_path, dest = Path(sys.argv[1]), Path(sys.argv[2])
+          with zipfile.ZipFile(zf_path) as zf:
+              for name in zf.namelist():
+                  if name.replace("\\", "/").endswith("/x86_64/minisign.exe"):
+                      (dest / "minisign.exe").write_bytes(zf.read(name))
+                      break
+              else:
+                  raise SystemExit("x86_64/minisign.exe not found in minisign zip")
+          PY
+              if command -v cygpath >/dev/null 2>&1; then
+                minisign_bin="$(cygpath -u "$ms_dir")/minisign.exe"
+              else
+                minisign_bin="$ms_dir/minisign.exe"
+              fi
+              chmod +x "$minisign_bin" || true
+            fi
+            key="$RUNNER_TEMP/minisign.key"
+            (umask 077; printf '%s\n' "$MINISIGN_SECRET_KEY" > "$key")
+            trap 'rm -f "$key"' EXIT
+            printf '%s\n' "$MINISIGN_PASSWORD" | "$minisign_bin" -S -s "$key" -m "$art" -t "$ID $VERSION $(basename "$art")"
+            "$minisign_bin" -V -p minisign.pub -m "$art"
+          else
+            echo "::notice::Skipping minisign signature (configure minisign.pub + MINISIGN_SECRET_KEY to enable)."
+          fi
+
+      - name: Check that the build proof is for this exact package
+        run: |
+          art="target/release-artifacts/${ID}-${VERSION}.hmod"
+          sha="$(python -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$art" | tr -d '\r')"
+          grep -q "$sha" "${art}.proof.txt" || { echo "::error::No build proof for this exact ${art}; not releasing it."; exit 1; }
+
+      - name: Attach the original-texture build to the internal draft release
+        env:
+          DRAFT: internal-original-art
+        run: |
+          export REKKIT_JARS="${CARGO_TARGET_DIR%/*}/jars"
+          python -c "import PIL, numpy" 2>/dev/null || python -m pip install --quiet pillow numpy
+          art="target/release-artifacts/${ID}-${VERSION}-original-art.hmod"
+          if ! python scripts/original_art.py "$ID" "target/release-artifacts/${ID}-${VERSION}.hmod" "$art"; then
+            echo "::warning::No original-texture build for ${ID}: its original archive is missing from $REKKIT_JARS or has no matching pictures. The draft gets the plain build."
+            art="target/release-artifacts/${ID}-${VERSION}.hmod"
+          fi
+          if ! gh release view "$DRAFT" >/dev/null 2>&1; then
+            gh release create "$DRAFT" --draft --target "$GITHUB_SHA" --title "Internal test builds with original textures" \
+              --notes "For testing only. These builds hold other authors' textures."
+          fi
+          gh release upload "$DRAFT" "$art" --clobber
+          gh release view "$DRAFT" --json assets --jq '.assets[].name' | tr -d '\r' | { grep -E "^${ID}-[0-9].*\.hmod$" || true; } | while IFS= read -r old; do
+            [ "$old" = "$(basename "$art")" ] || gh release delete-asset "$DRAFT" "$old" -y </dev/null
+          done
+          echo "### Attached \`$(basename "$art")\` to the draft \`$DRAFT\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check that every texture is new
+        run: |
+          export REKKIT_JARS="${CARGO_TARGET_DIR%/*}/jars"
+          if old="$(python scripts/original_art.py "$ID" --check 2>&1)"; then
+            echo "TEXTURES_NEW=true" >> "$GITHUB_ENV"
+          else
+            echo "::warning::${ID} ${VERSION} is not published: $(printf '%s\n' "$old" | wc -l) line(s) from the texture check, listed in the summary."
+            printf '### %s %s held: textures that still look like the original\n\n```\n%s\n```\n' "$ID" "$VERSION" "$old" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Capture fresh in-game & creative inventory screenshots
+        run: |
+          # Five or more pictures saved with the mod were picked by a person: they are published, not new ones.
+          kept="$(find "mods/${ID}/screenshots" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) 2>/dev/null | wc -l)"
+          [ "$kept" -lt 5 ] || { rm -rf "target/registry/${ID}/screenshots"; exit 0; }
+          python scripts/registry_bundle.py --mod "$ID" --ai none || \
+            echo "::warning::registry_bundle.py screenshot capture failed for ${ID}; falling back to mods/${ID}/screenshots if present."
+
+      - name: Publish release v${VERSION} on the mod's own repo
+        if: env.TEXTURES_NEW == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.HORIZON_MODS_PR_TOKEN }}
+        run: |
+          [ -n "$GH_TOKEN" ] || { echo "::warning::${ID} is not published: secret HORIZON_MODS_PR_TOKEN is not set."; exit 0; }
+          standalone_url="$(python -c "import json,pathlib; p=pathlib.Path('mods/${ID}/rekkit-release.json'); print(json.loads(p.read_text()).get('standalone_repo','') if p.is_file() else '')" 2>/dev/null || true)"
+          [ -n "$standalone_url" ] || { echo "::warning::${ID} is not published: it has no repo of its own yet (run the graduate-mod workflow)."; exit 0; }
+          standalone_slug="${standalone_url#https://github.com/}"
+          standalone_slug="${standalone_slug%.git}"
+          standalone_slug="${standalone_slug%/}"
+          tag="v${VERSION}"
+          art="target/release-artifacts/${ID}-${VERSION}.hmod"
+          if gh release view "$tag" --repo "$standalone_slug" --json assets --jq '.assets[].name' 2>/dev/null | tr -d '\r' | grep -qx "$(basename "$art")"; then
+            echo "::notice::${standalone_slug} ${tag} already has $(basename "$art"); a published file is never replaced, raise the version instead."
+            exit 0
+          fi
+          mod_files=("$art" "${art}.proof.txt")
+          [ -f "${art}.minisig" ] && mod_files+=("${art}.minisig")
+          shot_dir="target/registry/${ID}/screenshots"
+          if [ ! -d "$shot_dir" ] || [ -z "$(ls -A "$shot_dir" 2>/dev/null)" ]; then
+            shot_dir="mods/${ID}/screenshots"
+          fi
+          shot_count=0
+          if [ -d "$shot_dir" ]; then
+            shopt -s nullglob nocaseglob
+            for shot in "${shot_dir}/"*.png "${shot_dir}/"*.jpg "${shot_dir}/"*.jpeg; do
+              [ -f "$shot" ] || continue
+              mod_files+=("$shot")
+              shot_count=$((shot_count + 1))
+            done
+            shopt -u nullglob nocaseglob
+          fi
+          printf '%s\n' \
+            "Release \`${tag}\` for \`${ID}\` (Horizon 26.4.1 native \`.hmod\`)." \
+            "" \
+            "Place \`$(basename "$art")\` in \`horizon-native-mods/\` or install via the Horizon Launcher." \
+            > "$RUNNER_TEMP/standalone-release-notes.md"
+          if gh release view "$tag" --repo "$standalone_slug" >/dev/null 2>&1; then
+            gh release edit "$tag" --repo "$standalone_slug" --latest --title "${ID} ${VERSION}" \
+              --notes-file "$RUNNER_TEMP/standalone-release-notes.md"
+          else
+            gh release create "$tag" --repo "$standalone_slug" --target main --latest --title "${ID} ${VERSION}" \
+              --notes-file "$RUNNER_TEMP/standalone-release-notes.md"
+          fi
+          gh release upload "$tag" "${mod_files[@]}" --repo "$standalone_slug" --clobber
+          echo "MOD_SHOTS_UPLOADED=$shot_count" >> "$GITHUB_ENV"
+          echo "STANDALONE_RELEASE_REPO=$standalone_slug" >> "$GITHUB_ENV"
+          echo "STANDALONE_RELEASE_TAG=$tag" >> "$GITHUB_ENV"
+          echo "### Published \`${tag}\` on \`${standalone_slug}\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Prepare / open Horizon registry PR (1 PR per mod)
+        if: env.STANDALONE_RELEASE_TAG != ''
+        env:
+          PLAN_MODE: ${{ needs.plan.outputs.mode }}
+          HORIZON_MODS_PR_TOKEN: ${{ secrets.HORIZON_MODS_PR_TOKEN }}
+          AUTO_OPEN_REGISTRY_PR: ${{ inputs.open_registry_pr || vars.AUTO_OPEN_REGISTRY_PR }}
+          REGISTRY_PR_READY: ${{ inputs.registry_pr_ready != '' && inputs.registry_pr_ready || vars.REGISTRY_PR_READY || 'true' }}
+        run: |
+          art="target/release-artifacts/${ID}-${VERSION}.hmod"
+          args=(--mod "$ID" --artifact "$art" --release-tag "$STANDALONE_RELEASE_TAG" --repo "$STANDALONE_RELEASE_REPO")
+          should_open="false"
+          if [ "$PLAN_MODE" = "rel" ] || [ "$AUTO_OPEN_REGISTRY_PR" = "true" ]; then
+            should_open="true"
+          fi
+          if [ "$should_open" = "true" ]; then
+            if [ "${MOD_SHOTS_UPLOADED:-0}" -lt 1 ]; then
+              echo "::notice::Holding Horizon registry PR for ${ID}: no screenshots uploaded to its release."
+              args+=(--dry-run)
+            elif [ -n "$HORIZON_MODS_PR_TOKEN" ]; then
+              args+=(--open-pr)
+              [ "${REGISTRY_PR_READY:-true}" != "false" ] && args+=(--ready)
+            else
+              echo "::warning::Horizon registry PR auto-open is active (${PLAN_MODE}), but secret HORIZON_MODS_PR_TOKEN is not set. Running dry-run preview only."
+              args+=(--dry-run)
+            fi
+          else
+            args+=(--dry-run)
+          fi
+          python scripts/publish_registry_pr.py "${args[@]}"
+
+  internal-pack:
+    needs: [plan, release]
+    if: always() && github.event_name != 'pull_request' && needs.plan.result == 'success' && needs.release.result != 'skipped' && needs.release.result != 'cancelled'
+    runs-on: [self-hosted, windows, x64, rekkit]
+    permissions:
+      contents: write
+    env:
+      DRAFT: internal-original-art
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Pack every mod of the internal draft release into one importable file
+        run: |
+          work="$(mktemp -d)"
+          gh release download "$DRAFT" -p "*.hmod" -D "$work/mods"
+          python scripts/internal_pack.py "$work/mods" "$work/rekkit-internal.mrpack"
+          gh release upload "$DRAFT" "$work/rekkit-internal.mrpack" --clobber
+          rm -rf "$work"
+
+  hpack:
+    needs: [plan, ensure-release, release]
+    if: |
+      always() &&
+      github.event_name != 'pull_request' &&
+      needs.plan.outputs.mode == 'rel' &&
+      needs.plan.result == 'success' &&
+      needs.ensure-release.result == 'success' &&
+      needs.release.result != 'cancelled'
+    runs-on: [self-hosted, windows, x64, rekkit]
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ needs.plan.outputs.release_tag }}
+      GH_TOKEN: ${{ github.token }}
+      REPO_SLUG: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: true
+          persist-credentials: false
+
+      - name: Download release .hmod assets
+        run: |
+          mkdir -p "$RUNNER_TEMP/hmods"
+          # A mod that failed in this release keeps its newest earlier file; the pack builder takes the newest version.
+          for tag in $(gh release list --limit 100 --json tagName --jq '.[].tagName' | grep -E '^v[0-9]' | grep -vx "$RELEASE_TAG" | sort -V) "$RELEASE_TAG"; do
+            gh release download "$tag" -p "*.hmod" -D "$RUNNER_TEMP/hmods" --clobber || echo "::notice::$tag has no .hmod files"
+          done
+          # The mods' own repos come last, so their files win.
+          python - <<'PY' | tr -d '\r' | while IFS= read -r slug; do
+          import json
+          from pathlib import Path
+          for p in sorted(Path("mods").glob("*/rekkit-release.json")):
+              url = json.loads(p.read_text(encoding="utf-8")).get("standalone_repo") or ""
+              if url:
+                  print(url.removeprefix("https://github.com/").rstrip("/").removesuffix(".git"))
+          PY
+            gh release download --repo "$slug" -p "*.hmod" -D "$RUNNER_TEMP/hmods" --clobber </dev/null || echo "::notice::$slug has no .hmod release"
+          done
+          ls -la "$RUNNER_TEMP/hmods"
+
+      - name: Build 4 rekkit .hpack modpacks (tekkit, direwolf20, agrarian, combined)
+        run: |
+          ver="${RELEASE_TAG#v}"
+          mkdir -p target/release-artifacts
+          python scripts/pack_hpack.py --pack tekkit --version "$ver" --hmods-dir "$RUNNER_TEMP/hmods" --out "target/release-artifacts/rekkit-tekkit-${ver}.hpack"
+          python scripts/pack_hpack.py --pack direwolf20 --version "$ver" --hmods-dir "$RUNNER_TEMP/hmods" --out "target/release-artifacts/rekkit-direwolf20-${ver}.hpack"
+          python scripts/pack_hpack.py --pack agrarian --version "$ver" --hmods-dir "$RUNNER_TEMP/hmods" --out "target/release-artifacts/rekkit-agrarian-${ver}.hpack"
+          python scripts/pack_hpack.py --pack all --version "$ver" --hmods-dir "$RUNNER_TEMP/hmods" --out "target/release-artifacts/rekkit-${ver}.hpack"
+
+      - name: Sign all 4 .hpack archives with minisign (when key & secret are configured)
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+          MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
+        run: |
+          ver="${RELEASE_TAG#v}"
+          packs=(
+            "target/release-artifacts/rekkit-tekkit-${ver}.hpack"
+            "target/release-artifacts/rekkit-direwolf20-${ver}.hpack"
+            "target/release-artifacts/rekkit-agrarian-${ver}.hpack"
+            "target/release-artifacts/rekkit-${ver}.hpack"
+          )
+          if [ -f minisign.pub ] && [ -n "$MINISIGN_SECRET_KEY" ]; then
+            minisign_bin="$(command -v minisign 2>/dev/null || true)"
+            if [ -z "$minisign_bin" ]; then
+              ms_dir="${RUNNER_TEMP}/minisign"
+              mkdir -p "$ms_dir"
+              curl -fsSL "https://github.com/jedisct1/minisign/releases/download/0.12/minisign-0.12-win64.zip" -o "$ms_dir/minisign.zip"
+              python - "$ms_dir/minisign.zip" "$ms_dir" <<'PY'
+          import sys, zipfile
+          from pathlib import Path
+          zf_path, dest = Path(sys.argv[1]), Path(sys.argv[2])
+          with zipfile.ZipFile(zf_path) as zf:
+              for name in zf.namelist():
+                  if name.replace("\\", "/").endswith("/x86_64/minisign.exe"):
+                      (dest / "minisign.exe").write_bytes(zf.read(name))
+                      break
+              else:
+                  raise SystemExit("x86_64/minisign.exe not found in minisign zip")
+          PY
+              if command -v cygpath >/dev/null 2>&1; then
+                minisign_bin="$(cygpath -u "$ms_dir")/minisign.exe"
+              else
+                minisign_bin="$ms_dir/minisign.exe"
+              fi
+              chmod +x "$minisign_bin" || true
+            fi
+            key="$RUNNER_TEMP/minisign.key"
+            (umask 077; printf '%s\n' "$MINISIGN_SECRET_KEY" > "$key")
+            trap 'rm -f "$key"' EXIT
+            for art in "${packs[@]}"; do
+              printf '%s\n' "$MINISIGN_PASSWORD" | "$minisign_bin" -S -s "$key" -m "$art" -t "rekkit $ver $(basename "$art")"
+              "$minisign_bin" -V -p minisign.pub -m "$art"
+            done
+          else
+            echo "::notice::Skipping minisign signature for .hpack archives (configure minisign.pub + MINISIGN_SECRET_KEY to enable)."
+          fi
+
+      - name: Upload all 4 .hpack archives to repo release
+        run: |
+          ver="${RELEASE_TAG#v}"
+          packs=(
+            "target/release-artifacts/rekkit-tekkit-${ver}.hpack"
+            "target/release-artifacts/rekkit-direwolf20-${ver}.hpack"
+            "target/release-artifacts/rekkit-agrarian-${ver}.hpack"
+            "target/release-artifacts/rekkit-${ver}.hpack"
+          )
+          files=()
+          for art in "${packs[@]}"; do
+            files+=("$art")
+            [ -f "${art}.minisig" ] && files+=("${art}.minisig")
+          done
+          gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
+          for art in "${packs[@]}"; do
+            python - "$art" "$RELEASE_TAG" "$REPO_SLUG" <<'PY'
+          import datetime, hashlib, os, sys, tomllib, zipfile
+          from pathlib import Path
+
+          art = Path(sys.argv[1])
+          tag, repo = sys.argv[2], sys.argv[3]
+          data = art.read_bytes()
+          sha256 = hashlib.sha256(data).hexdigest()
+          with zipfile.ZipFile(art) as zf:
+              manifest = tomllib.loads(zf.read("horizon-modpack.toml").decode("utf-8"))
+          sig_path = Path(f"{art}.minisig")
+          sig_block = ""
+          if sig_path.is_file():
+              sig_text = sig_path.read_text(encoding="utf-8").strip().replace('"""', '\\"\\"\\"')
+              sig_block = f'signature = """\n{sig_text}\n"""\n'
+          url = f"https://github.com/{repo}/releases/download/{tag}/{art.name}"
+          snippet = (
+              "[[versions]]\n"
+              f'version = "{manifest["version"]}"\n'
+              f'published = "{datetime.date.today().isoformat()}"\n'
+              f'game = "{manifest["game"]}"\n'
+              'api = "1"\n'
+              'changelog = ""\n\n'
+              "[versions.file]\n"
+              f'name = "{art.name}"\n'
+              f'url = "{url}"\n'
+              f"size = {len(data)}\n"
+              f'sha256 = "{sha256}"\n'
+              + sig_block
+          )
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as sf:
+                  sf.write(
+                      f"### Uploaded `{art.name}` to `{tag}` ({len(manifest['mods'])} mods)\n\n"
+                      "```toml\n" + snippet + "```\n"
+                  )
+          PY
+          done

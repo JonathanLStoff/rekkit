@@ -1,0 +1,790 @@
+{
+  "id": "thaumium_helmet",
+  "sprite": "thaumcraft/resources/ss_core.png#145",
+  "max_stack": 1,
+  "durability": 275,
+  "armor": 2,
+  "armor_slot": "head",
+  "notes": "Uncommon; enchantability 25; worn layer thaumium_1.png: unit tests on the item's data. The original broke armour one use past its maximum; here max_damage with the engine's rule. No powers of its own.",
+  "scenarios": [
+    {
+      "name": "thaumium_helmet gives 2 armour points only while worn, and its last use of 275 breaks it",
+      "level": 2,
+      "covers": [
+        "gives 2 armour points when worn"
+      ],
+      "java": "ThaumcraftApi:24 (armorMatThaumium: factor 25, points 2/6/5/2), ItemThaumiumArmor:10-13",
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "bare"
+        },
+        {
+          "hold": "thaumrust_3:thaumium_helmet"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "held"
+        },
+        {
+          "expect_value": "$held == $bare"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "equip": "thaumrust_3:thaumium_helmet[damage=273]",
+          "slot": "head"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "worn"
+        },
+        {
+          "expect_value": "$worn - $bare == 2"
+        },
+        {
+          "damage": 4,
+          "type": "minecraft:cactus",
+          "save": "hit1"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.head"
+          ],
+          "save": {
+            "name": "wear",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$wear == 274"
+        },
+        {
+          "damage": 4,
+          "type": "minecraft:cactus",
+          "save": "hit2"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_helmet",
+            "==0"
+          ]
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "gone"
+        },
+        {
+          "expect_value": "$gone == $bare"
+        }
+      ]
+    },
+    {
+      "name": "two thaumium ingots mend 136 of the 275 uses of thaumium_helmet on an anvil, an iron ingot nothing",
+      "level": 2,
+      "covers": [
+        "is repaired with thaumium ingots on an anvil"
+      ],
+      "java": "ItemThaumiumArmor#a(ur,ur):31-33 (itemResource meta 2); a quarter of the uses an ingot, rounded down: 250 - 2 x 68 = 114",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "give": "thaumrust_3:thaumium_helmet[damage=250]"
+        },
+        {
+          "give": "minecraft:iron_ingot"
+        },
+        {
+          "give": "thaumrust_3:thaumium_ingot",
+          "count": 2
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            650,
+            "thaumrust_3:thaumium_helmet",
+            "==0"
+          ]
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 2,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            650,
+            "thaumrust_3:thaumium_helmet",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 650,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_helmet",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_ingot",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "damage\\D+114\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "thaumium_helmet: worn with Repair I it mends 1 for 1 vis every 40 ticks, carried with Repair II every 20, without it or without vis nothing",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "proves": [
+        "repeat",
+        "stall"
+      ],
+      "java": "EventHandler#livingTick:222-241, #doRepair:194-211 (60 - 20 x level ticks), ItemThaumiumArmor#doRepair:36-40",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s armor.head with thaumrust_3:thaumium_helmet[damage=100,enchantments={\"thaumrust_3:repair\":1}]"
+        },
+        {
+          "command": "item replace entity @s hotbar.7 with thaumrust_3:thaumium_helmet[damage=100,enchantments={\"thaumrust_3:repair\":2}]"
+        },
+        {
+          "command": "item replace entity @s hotbar.8 with thaumrust_3:thaumium_helmet[damage=100]"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.head"
+          ],
+          "save": {
+            "name": "wdry",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory[{Slot:7b}]"
+          ],
+          "save": {
+            "name": "cdry",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$wdry == 100"
+        },
+        {
+          "expect_value": "$cdry == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 60 60 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.head"
+          ],
+          "save": {
+            "name": "w0",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory[{Slot:7b}]"
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "n0"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.head"
+          ],
+          "save": {
+            "name": "w1",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory[{Slot:7b}]"
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory[{Slot:8b}]"
+          ],
+          "save": {
+            "name": "plain",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "n1"
+        },
+        {
+          "expect_value": "abs(($w0 - $w1) - 10) <= 1"
+        },
+        {
+          "expect_value": "abs(($c0 - $c1) - 20) <= 2"
+        },
+        {
+          "expect_value": "$plain == 100"
+        },
+        {
+          "expect_value": "abs(($w0 - $w1) + ($c0 - $c1) - ($n0 - $n1)) <= 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "thaumium_helmet: gives 2 armour when worn, none when only carried [b]",
+      "level": 2,
+      "covers": [
+        "gives 2 armour points when worn"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:armor",
+          "save": "bare"
+        },
+        {
+          "give": "thaumrust_3:thaumium_helmet",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:armor",
+          "save": "carried"
+        },
+        {
+          "equip": "thaumrust_3:thaumium_helmet",
+          "slot": "head"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:armor",
+          "save": "worn"
+        },
+        {
+          "expect_value": "$carried == $bare"
+        },
+        {
+          "expect_value": "$worn - $bare == 2"
+        }
+      ]
+    },
+    {
+      "name": "thaumium_helmet: a thaumium ingot mends a quarter on an anvil, an iron ingot nothing [b]",
+      "level": 2,
+      "covers": [
+        "is repaired with thaumium ingots on an anvil"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "give": "thaumrust_3:thaumium_helmet[damage=200]",
+          "count": 1
+        },
+        {
+          "give": "minecraft:iron_ingot",
+          "count": 1
+        },
+        {
+          "give": "thaumrust_3:thaumium_ingot",
+          "count": 1
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 600
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            650,
+            "thaumrust_3:thaumium_helmet",
+            "==0"
+          ]
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            650,
+            "thaumrust_3:thaumium_helmet",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 650
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_helmet",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_ingot",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[0].components.\"minecraft:damage\""
+          },
+          "save": "after"
+        },
+        {
+          "expect_value": "$after == 132"
+        }
+      ]
+    },
+    {
+      "name": "thaumium_helmet: Repair I mends 1 wear for 1 vis every 40 ticks, and nothing without a node [b]",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "equip": "thaumrust_3:thaumium_helmet[damage=60,enchantments={\"thaumrust_3:repair\":1}]",
+          "slot": "head"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "equipment.head.components.\"minecraft:damage\""
+          },
+          "save": "dry"
+        },
+        {
+          "expect_value": "$dry == 60"
+        },
+        {
+          "command": "thaumrust_3 node add ~ ~3 ~ 80 80 normal"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n0"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "equipment.head.components.\"minecraft:damage\""
+          },
+          "save": "a"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "equipment.head.components.\"minecraft:damage\""
+          },
+          "save": "b"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n1"
+        },
+        {
+          "expect_value": "$a - $b >= 9"
+        },
+        {
+          "expect_value": "$a - $b <= 12"
+        },
+        {
+          "expect_value": "abs(($n0 - $n1) - ($a - $b)) <= 1"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "thaumium_helmet: Repair II mends every 20 ticks, also unworn [b]",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "thaumrust_3:thaumium_helmet[damage=60,enchantments={\"thaumrust_3:repair\":2}]",
+          "count": 1
+        },
+        {
+          "command": "thaumrust_3 node add ~ ~3 ~ 80 80 normal"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n0"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[0].components.\"minecraft:damage\""
+          },
+          "save": "a"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[0].components.\"minecraft:damage\""
+          },
+          "save": "b"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n1"
+        },
+        {
+          "expect_value": "$a - $b >= 18"
+        },
+        {
+          "expect_value": "$a - $b <= 23"
+        },
+        {
+          "expect_value": "abs(($n0 - $n1) - ($a - $b)) <= 1"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "thaumium_helmet: without Repair it does not mend and takes no vis [b]",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "equip": "thaumrust_3:thaumium_helmet[damage=60]",
+          "slot": "head"
+        },
+        {
+          "command": "thaumrust_3 node add ~ ~3 ~ 80 80 normal"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "equipment.head.components.\"minecraft:damage\""
+          },
+          "save": "b"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n1"
+        },
+        {
+          "expect_value": "$b == 60"
+        },
+        {
+          "expect_value": "$n1 >= $n0"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    }
+  ],
+  "name": "Thaumium Helm",
+  "java": "ItemThaumiumArmor (Config:565)",
+  "use": "right-click puts it on, as any armour"
+}

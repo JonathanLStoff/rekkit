@@ -1,0 +1,48 @@
+{
+  "id": "link_options_flags",
+  "name": "Link option flags",
+  "java": "ILinkInfo flag names (Generate Platform, Intra Linking, Disarm, Maintain Momentum, Op-TP) read by the link listeners",
+  "version": "0.10.1.00",
+  "attributes": [
+    "L4: a book's Generate Platform flag (true on age books) makes the arrival spot get a platform block under it",
+    "L4: Intra Linking lets a book link to the dimension the player is already in; without it the link is refused",
+    "L4: Disarm keeps mobs and link books from going through the link",
+    "L4: Maintain Momentum keeps the horizontal velocity on arrival, rotated by the spawn yaw",
+    "L4: Op-TP skips the permission checks for the link"
+  ],
+  "custom_data": {
+    "flags": "Generate Platform, Intra Linking, Disarm, Maintain Momentum, Op-TP; stored as named boolean flags in the book's link options"
+  },
+  "scenarios": [
+    {
+      "name": "link flags: Intra Linking allows a link into the current dimension",
+      "level": 4,
+      "for": ["linkbook"],
+      "covers": [
+        "Intra Linking lets a book link to the dimension the player is already in; without it the link is refused"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:{dim:0,flags:{\"Intra Linking\":true}}}]"},
+        {"hold": "mystcraft:linkbook"},
+        {"ctl": ["link", "use", "{x} {y} {z}"], "at": [0, 0, 0]},
+        {"expect_message": "(?i)linked"}
+      ]
+    },
+    {
+      "name": "link flags: without Intra Linking a same-dimension link is refused",
+      "level": 4,
+      "for": ["linkbook"],
+      "covers": [
+        "Intra Linking lets a book link to the dimension the player is already in; without it the link is refused"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:{dim:0,flags:{}}}]"},
+        {"hold": "mystcraft:linkbook"},
+        {"ctl": ["link", "use", "{x} {y} {z}"], "at": [0, 0, 0]},
+        {"expect_dimension": "overworld"}
+      ]
+    }
+  ]
+}

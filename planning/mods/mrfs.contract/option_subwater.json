@@ -1,0 +1,120 @@
+{
+  "max_stack": 8,
+  "sprite": "chb/mods/mrfs/sprites/items.png#35",
+  "scenarios": [
+    {
+      "name": "option_subwater: a wall field replaces water on its shell",
+      "level": 3,
+      "for": [
+        "module_wall",
+        "option_subwater"
+      ],
+      "covers": [
+        "clears replaceable blocks inside the field"
+      ],
+      "steps": [
+        {
+          "tp": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -2,
+            "minecraft:water"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:projector[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:infinite_power_card 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:module_wall 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with mrfs:option_subwater 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -2,
+            "minecraft:water(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

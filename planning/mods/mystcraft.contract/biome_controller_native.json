@@ -1,0 +1,462 @@
+{
+  "id": "biome_controller_native",
+  "name": "biome controller native",
+  "java": "see planning/mods/mystcraft.features.json",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "biome_controller_native: the world type's own layout",
+      "level": 4,
+      "for": [
+        "biome_controller_native"
+      ],
+      "covers": [
+        "uses the world type's own biome layout"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"biocon_native\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if biome ~ ~ ~ #minecraft:is_overworld"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
+        }
+      ],
+      "partial": "weak: only proves an overworld biome"
+    },
+    {
+      "name": "biome_controller_native: the world type's own layout gives a biome that is not desert",
+      "level": 4,
+      "for": [
+        "biome_controller_native"
+      ],
+      "covers": [
+        "uses the world type's own biome layout"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_normal\",\"biocon_native\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "scoreboard objectives add biome_native dummy"
+        },
+        {
+          "command": "scoreboard players set #far biome_native 0"
+        },
+        {
+          "command": "tp @s 2000 80 2000"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless biome ~ ~ ~ minecraft:desert run scoreboard players add #far biome_native 1"
+          ]
+        },
+        {
+          "command": "tp @s -2000 80 -2000"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless biome ~ ~ ~ minecraft:desert run scoreboard players add #far biome_native 1"
+          ]
+        },
+        {
+          "command": "tp @s 2000 80 -2000"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless biome ~ ~ ~ minecraft:desert run scoreboard players add #far biome_native 1"
+          ]
+        },
+        {
+          "command": "tp @s -2000 80 2000"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless biome ~ ~ ~ minecraft:desert run scoreboard players add #far biome_native 1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score #far biome_native matches 1.."
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
+        }
+      ],
+      "partial": "Changed, not seen in game. The control scenario below is the same measurement in a single-desert age; a native layout that reads desert at all four far points fails here too, which the vanilla layout makes unlikely."
+    },
+    {
+      "name": "biome_controller_native control: a single desert age has no non-desert biome at the far points",
+      "level": 4,
+      "for": [
+        "biome_controller_native"
+      ],
+      "covers": [
+        "uses the world type's own biome layout"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_normal\",\"biome_desert\",\"biocon_single\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "scoreboard objectives add biome_native dummy"
+        },
+        {
+          "command": "scoreboard players set #far biome_native 0"
+        },
+        {
+          "command": "tp @s 2000 80 2000"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless biome ~ ~ ~ minecraft:desert run scoreboard players add #far biome_native 1"
+          ]
+        },
+        {
+          "command": "tp @s -2000 80 -2000"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless biome ~ ~ ~ minecraft:desert run scoreboard players add #far biome_native 1"
+          ]
+        },
+        {
+          "command": "tp @s 2000 80 -2000"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless biome ~ ~ ~ minecraft:desert run scoreboard players add #far biome_native 1"
+          ]
+        },
+        {
+          "command": "tp @s -2000 80 2000"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless biome ~ ~ ~ minecraft:desert run scoreboard players add #far biome_native 1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score #far biome_native matches 0"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
+        }
+      ],
+      "partial": "Changed, not seen in game. Control for biome_controller_native."
+    },
+    {
+      "name": "biome_controller_native: a chosen desert biome symbol is ignored, the world type's layout still gives non-desert far points",
+      "level": 5,
+      "for": [
+        "biome_controller_native"
+      ],
+      "covers": [
+        "uses the world type's own biome layout"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_normal\",\"biome_desert\",\"biocon_native\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "scoreboard objectives add biome_native dummy"
+        },
+        {
+          "command": "scoreboard players set #far biome_native 0"
+        },
+        {
+          "command": "tp @s 2000 80 2000"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless biome ~ ~ ~ minecraft:desert run scoreboard players add #far biome_native 1"
+          ]
+        },
+        {
+          "command": "tp @s -2000 80 -2000"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless biome ~ ~ ~ minecraft:desert run scoreboard players add #far biome_native 1"
+          ]
+        },
+        {
+          "command": "tp @s 2000 80 -2000"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless biome ~ ~ ~ minecraft:desert run scoreboard players add #far biome_native 1"
+          ]
+        },
+        {
+          "command": "tp @s -2000 80 2000"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless biome ~ ~ ~ minecraft:desert run scoreboard players add #far biome_native 1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score #far biome_native matches 2.."
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
+        }
+      ],
+      "partial": "Changed, not seen in game. The desert symbol is in the outline but the native controller takes no biome symbols, so a controller that used the chosen list would read desert at the far points and fail. Threshold 2 of 4 far points, not 4 of 4, to leave room for the native layout's own desert patches."
+    }
+  ]
+}

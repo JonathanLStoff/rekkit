@@ -1,0 +1,224 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#31",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "talisman_of_repair"
+      ],
+      "name": "talisman_of_repair while carried, repairs every item #1 (2)",
+      "level": 2,
+      "covers": [
+        "while carried, repairs every item in the inventory by its table cost, one repair per item per tick"
+      ],
+      "steps": [
+        {
+          "give": "minecraft:iron_pickaxe[damage=200]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "give": "equivalent_rust_2:medium_covalence_dust",
+          "count": 10
+        },
+        {
+          "give": "equivalent_rust_2:talisman_of_repair",
+          "count": 1
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after >= 85"
+        }
+      ]
+    },
+    {
+      "for": [
+        "talisman_of_repair"
+      ],
+      "name": "talisman_of_repair each repair uses one covalence dust #1 (4)",
+      "level": 4,
+      "covers": [
+        "each repair uses one covalence dust of the type the item needs; with no dust it does nothing"
+      ],
+      "steps": [
+        {
+          "give": "minecraft:iron_pickaxe[damage=200]",
+          "count": 1
+        },
+        {
+          "give": "equivalent_rust_2:medium_covalence_dust",
+          "count": 10
+        },
+        {
+          "give": "equivalent_rust_2:talisman_of_repair",
+          "count": 1
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_item": [
+            "equivalent_rust_2:medium_covalence_dust",
+            "<=9"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "talisman_of_repair"
+      ],
+      "name": "talisman of repair mends a diamond_pickaxe with high covalence dust (2)",
+      "level": 2,
+      "covers": [
+        "each repair uses one covalence dust of the type the item needs; with no dust it does nothing"
+      ],
+      "steps": [
+        {
+          "give": "equivalent_rust_2:talisman_of_repair",
+          "count": 1
+        },
+        {
+          "give": "equivalent_rust_2:high_covalence_dust",
+          "count": 10
+        },
+        {
+          "hold": "minecraft:diamond_pickaxe[damage=600]",
+          "count": 1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "save": {
+            "name": "dur",
+            "regex": "durability_left\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$dur == 1481"
+        },
+        {
+          "expect_item": [
+            "equivalent_rust_2:high_covalence_dust",
+            "==9"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "talisman_of_repair"
+      ],
+      "name": "talisman of repair mends a iron_pickaxe with medium covalence dust (2)",
+      "level": 2,
+      "covers": [
+        "each repair uses one covalence dust of the type the item needs; with no dust it does nothing"
+      ],
+      "steps": [
+        {
+          "give": "equivalent_rust_2:talisman_of_repair",
+          "count": 1
+        },
+        {
+          "give": "equivalent_rust_2:medium_covalence_dust",
+          "count": 10
+        },
+        {
+          "hold": "minecraft:iron_pickaxe[damage=85]",
+          "count": 1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "save": {
+            "name": "dur",
+            "regex": "durability_left\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$dur == 250"
+        },
+        {
+          "expect_item": [
+            "equivalent_rust_2:medium_covalence_dust",
+            "==9"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "talisman_of_repair"
+      ],
+      "name": "talisman of repair mends a fishing_rod with low covalence dust (2)",
+      "level": 2,
+      "covers": [
+        "each repair uses one covalence dust of the type the item needs; with no dust it does nothing"
+      ],
+      "steps": [
+        {
+          "give": "equivalent_rust_2:talisman_of_repair",
+          "count": 1
+        },
+        {
+          "give": "equivalent_rust_2:low_covalence_dust",
+          "count": 10
+        },
+        {
+          "hold": "minecraft:fishing_rod[damage=60]",
+          "count": 1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "save": {
+            "name": "dur",
+            "regex": "durability_left\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$dur == 64"
+        },
+        {
+          "expect_item": [
+            "equivalent_rust_2:low_covalence_dust",
+            "==9"
+          ]
+        }
+      ]
+    }
+  ]
+}

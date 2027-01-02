@@ -1,0 +1,186 @@
+{
+  "id": "simple_catalyst",
+  "name": "Simple Catalyst",
+  "java": "potion.AlchemyReagent (reg simple_catalyst)",
+  "sprite": "textures/items/SimpleCatalyst.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "Alchemy reagent (effect not part of this slice)",
+  "attributes": [
+    "L4: makes the reagent alchemy recipes (writing table input)",
+    "L2: max stack 64",
+    "L2: sprite SimpleCatalyst"
+  ],
+  "notes": "Java sprite AlchemicalWizardry:SimpleCatalyst (registration in the item's own code, not re-read). Not a reagent source: initReagentRegistries (AlchemicalWizardry.java:3051-3066) does not list it. Tested: the writing table makes it from its five inputs with one apprentice orb. | UNTESTED [sprite SimpleCatalyst]: the sprite is a pixel compare of the icon the Java registers; no scenario step reads an item's icon",
+  "scenarios": [
+    {
+      "name": "stack holds 64, the one past it starts a second stack [simple_catalyst]",
+      "for": [
+        "simple_catalyst"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 64"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:simple_catalyst",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:simple_catalyst",
+            "==64"
+          ]
+        }
+      ],
+      "notes": "AlchemyReagent.java:20 sets max stack 64; the inventory reply must show a stack of 64."
+    },
+    {
+      "name": "simple_catalyst: L2: sprite SimpleCatalyst [w]",
+      "for": [
+        "simple_catalyst"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite SimpleCatalyst"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:simple_catalyst",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:simple_catalyst"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "writing table makes a simple catalyst from five inputs and an orb [simple_catalyst]",
+      "level": 4,
+      "covers": [
+        "makes the reagent alchemy recipes (writing table input)"
+      ],
+      "steps": [
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemic_chemistry_set"
+          ]
+        },
+        {
+          "give": "blood_rust:apprentice_blood_orb"
+        },
+        {
+          "hold": "blood_rust:apprentice_blood_orb"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 from entity @s weapon.mainhand"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:sugar",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:redstone",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:redstone",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:glowstone_dust",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:gunpowder",
+            1
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "blood_rust:simple_catalyst",
+            ">=1"
+          ]
+        }
+      ],
+      "for": [
+        "simple_catalyst"
+      ]
+    }
+  ]
+}

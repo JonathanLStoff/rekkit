@@ -1,0 +1,180 @@
+{
+  "id": "writing_desk_item",
+  "name": "Writing Desk",
+  "java": "ItemWritingDesk",
+  "version": "0.10.1.00",
+  "sprite": "myst/items.png#3",
+  "max_stack": 64,
+  "durability": null,
+  "use": "right-click on a top face places a two-block writing desk facing the player",
+  "tooltip": "none (default item tooltip)",
+  "placement": {
+    "face": "top only",
+    "second_block": "one block to the side of the first, in the player's facing",
+    "needs": "solid block below both cells and both cells replaceable (air, plants, snow, water, lava, fire)"
+  },
+  "scenarios": [
+    {
+      "name": "writing desk item: placed on a top face it makes a two-block desk and is consumed",
+      "level": 1,
+      "for": [
+        "writing_desk_item"
+      ],
+      "covers": [
+        "places a two-block writing desk on a top face, facing the player",
+        "consumes one item per placement"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:writing_desk_item 2"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "mystcraft:writing_desk_item",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            1,
+            -1,
+            1,
+            1,
+            1,
+            "mystcraft:writing_desk",
+            ">=2"
+          ]
+        },
+        {
+          "expect_item": [
+            "mystcraft:writing_desk_item",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "writing desk item: refused where the second cell has no solid block below",
+      "level": 1,
+      "for": [
+        "writing_desk_item"
+      ],
+      "covers": [
+        "refuses placement on side or bottom faces and where a block is missing below"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:writing_desk_item 1"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "mystcraft:writing_desk_item",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            1,
+            -1,
+            1,
+            1,
+            1,
+            "mystcraft:writing_desk",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "mystcraft:writing_desk_item",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "writing desk item: one placement consumes one item",
+      "level": 2,
+      "covers": [
+        "consumes one item per placement"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:writing_desk_item 4"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "mystcraft:writing_desk_item",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "mystcraft:writing_desk_item",
+            "==3"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

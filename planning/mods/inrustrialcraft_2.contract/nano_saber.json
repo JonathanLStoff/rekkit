@@ -1,0 +1,524 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#77",
+  "max_stack": 1,
+  "durability": null,
+  "max_charge": 40000,
+  "tier": 2,
+  "transfer": 128,
+  "scenarios": [
+    {
+      "for": [
+        "nano_saber"
+      ],
+      "name": "a nano saber toggles on for 16 EU and hits harder (2)",
+      "level": 2,
+      "covers": [
+        "right-click toggles it on for at least 16 EU"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "inrustrialcraft_2:nano_saber[custom_data={charge:40000}]",
+          "count": 1
+        },
+        {
+          "hold": "inrustrialcraft_2:nano_saber[custom_data={charge:40000}]"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "attack": "minecraft:iron_golem",
+          "save": {
+            "name": "off",
+            "path": "health"
+          }
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "attack": "minecraft:iron_golem",
+          "save": {
+            "name": "on",
+            "path": "health"
+          }
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$off - $on > (100 - $off) * 2"
+        },
+        {
+          "expect_value": "$after <= $before - 16"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nano_saber"
+      ],
+      "name": "nano_saber stores 40000 EU (2)",
+      "level": 2,
+      "covers": [
+        "holds 40000 EU at tier 2"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:mfe{energy:60000,Items:[{Slot:0b,id:\"inrustrialcraft_2:nano_saber\",count:1,components:{\"minecraft:custom_data\":{charge:39999}}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 == 40000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nano_saber"
+      ],
+      "name": "nano_saber charges 128 EU a tick (2)",
+      "level": 2,
+      "covers": [
+        "128 per tick"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "ta",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:mfe{energy:60000,Items:[{Slot:0b,id:\"inrustrialcraft_2:nano_saber\",count:1,components:{\"minecraft:custom_data\":{charge:0}}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c0 >= 128 * ($t1 - $t0 - 2)"
+        },
+        {
+          "expect_value": "$c0 <= 128 * ($t2 - $ta + 2)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nano_saber"
+      ],
+      "name": "nano saber hits for 4 off and 20 on (not shown: mining speed 4) (2)",
+      "level": 2,
+      "covers": [
+        "on mines at speed 4 and hits for 20 (off: speed 1, hits for 4)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "inrustrialcraft_2:nano_saber[custom_data={charge:40000}]",
+          "count": 1
+        },
+        {
+          "hold": "inrustrialcraft_2:nano_saber[custom_data={charge:40000}]"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "attack": "minecraft:iron_golem",
+          "save": {
+            "name": "off",
+            "path": "health"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "attack": "minecraft:iron_golem",
+          "save": {
+            "name": "on",
+            "path": "health"
+          }
+        },
+        {
+          "expect_value": "$off == 96"
+        },
+        {
+          "expect_value": "$on == $off - 20"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nano_saber"
+      ],
+      "name": "nano saber drains 80 EU per block broken (not shown: nothing) (2)",
+      "level": 2,
+      "covers": [
+        "80 EU per block broken"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:torch"
+          ]
+        },
+        {
+          "give": "inrustrialcraft_2:nano_saber[custom_data={charge:40000}]",
+          "count": 1
+        },
+        {
+          "hold": "inrustrialcraft_2:nano_saber[custom_data={charge:40000}]"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after >= 80"
+        },
+        {
+          "expect_value": "($before - $after - 80) % 512 == 0"
+        },
+        {
+          "expect_value": "$before - $after <= 80 + 512 * (($t1 - $t0) / 16 + 1)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nano_saber"
+      ],
+      "name": "nano saber in the hotbar drains 512 EU every 16 ticks (not shown: nothing) (3)",
+      "level": 3,
+      "covers": [
+        "in the hotbar it drains 512 EU every 16 ticks"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "inrustrialcraft_2:nano_saber[custom_data={charge:40000}]",
+          "count": 1
+        },
+        {
+          "hold": "inrustrialcraft_2:nano_saber[custom_data={charge:40000}]"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 64
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after >= 32 * ($t1 - $t0 - 17)"
+        },
+        {
+          "expect_value": "$before - $after <= 32 * ($t1 - $t0 + 2)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nano_saber"
+      ],
+      "name": "nano saber outside the hotbar drains 128 EU every 64 ticks (not shown: nothing) (3)",
+      "level": 3,
+      "covers": [
+        "elsewhere 128 EU every 64 ticks"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "inrustrialcraft_2:nano_saber[custom_data={charge:40000}]"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.9 from entity @s weapon.mainhand"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 128
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after >= 2 * ($t1 - $t0 - 64)"
+        },
+        {
+          "expect_value": "$before - $after <= 2 * ($t1 - $t0 + 2)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2563 @@
+{
+  "id": "straw_golem_worker",
+  "sprite": "thaumcraft/resources/ss_core.png#217",
+  "max_stack": 16,
+  "durability": null,
+  "use": "right-click a block: puts a straw golem in the block on that side, owned by the player, home there; one used up outside creative; on any block",
+  "notes": "ItemGolemPlacer meta 64-68; the original's creative tab leaves out strength (68). Health 8 is EntityGolemStraw#aT:51-53, 13 with a Top Hat. Sprite: core sheet 213 + kind; with a core other than basic the original also draws #196 + core over it (ItemGolemPlacer#a:32-34, #b:27-29). The tooltip (Fast, Smart, Perceptive, Strong, the accessories in dark green, #a:64-112) is not tested in play. Golem data is read under the original's saved keys, as in the golem entity contracts. Cores get onto the item with a casting wand, so no component name is assumed.",
+  "scenarios": [
+    {
+      "name": "straw_golem_worker puts its golem on the clicked side with the player as owner and its home there",
+      "level": 2,
+      "covers": [
+        "places a straw golem owned by the player, home where it stands"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemGolemPlacer#onItemUseFirst:135-148, #spawnCreature:190-204 (home b(x,y,z,32), setOwner), EntityGolemBase#setup:59-66 (homeFacing = the side), #b(bq):216-236",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:straw_golem,distance=..1.2,limit=1,sort=nearest] add tcplaced"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "summon": "minecraft:marker",
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "HomeX"
+          },
+          "save": "hx0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "mx0"
+        },
+        {
+          "expect_value": "$mx0 - $hx0 >= 0"
+        },
+        {
+          "expect_value": "$mx0 - $hx0 < 1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "HomeY"
+          },
+          "save": "hy0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "my0"
+        },
+        {
+          "expect_value": "$my0 - $hy0 >= 0"
+        },
+        {
+          "expect_value": "$my0 - $hy0 < 1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "HomeZ"
+          },
+          "save": "hz0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "mz0"
+        },
+        {
+          "expect_value": "$mz0 - $hz0 >= 0"
+        },
+        {
+          "expect_value": "$mz0 - $hz0 < 1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "HomeFacing"
+          },
+          "save": "f0"
+        },
+        {
+          "expect_value": "$f0 == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=thaumrust_3:straw_golem,limit=1,sort=nearest] Owner"
+          ],
+          "expect": "data:\\W*(I;\\W*)?\\w{3,}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "GolemType"
+          },
+          "save": "t0"
+        },
+        {
+          "expect_value": "$t0 == 0"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+          "save": "hp0"
+        },
+        {
+          "expect_value": "$hp0 == 8"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:straw_golem,distance=..1.2,limit=1,sort=nearest] add tcplaced"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "summon": "minecraft:marker",
+          "at": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "HomeX"
+          },
+          "save": "hx1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "mx1"
+        },
+        {
+          "expect_value": "$mx1 - $hx1 >= 0"
+        },
+        {
+          "expect_value": "$mx1 - $hx1 < 1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "HomeY"
+          },
+          "save": "hy1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "my1"
+        },
+        {
+          "expect_value": "$my1 - $hy1 >= 0"
+        },
+        {
+          "expect_value": "$my1 - $hy1 < 1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "HomeZ"
+          },
+          "save": "hz1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "mz1"
+        },
+        {
+          "expect_value": "$mz1 - $hz1 >= 0"
+        },
+        {
+          "expect_value": "$mz1 - $hz1 < 1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "HomeFacing"
+          },
+          "save": "f1"
+        },
+        {
+          "expect_value": "$f1 == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=thaumrust_3:straw_golem,limit=1,sort=nearest] Owner"
+          ],
+          "expect": "data:\\W*(I;\\W*)?\\w{3,}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "GolemType"
+          },
+          "save": "t1"
+        },
+        {
+          "expect_value": "$t1 == 0"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+          "save": "hp1"
+        },
+        {
+          "expect_value": "$hp1 == 8"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            1,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:straw_golem,distance=..1.2,limit=1,sort=nearest] add tcplaced"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "summon": "minecraft:marker",
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "HomeX"
+          },
+          "save": "hx2"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "mx2"
+        },
+        {
+          "expect_value": "$mx2 - $hx2 >= 0"
+        },
+        {
+          "expect_value": "$mx2 - $hx2 < 1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "HomeY"
+          },
+          "save": "hy2"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "my2"
+        },
+        {
+          "expect_value": "$my2 - $hy2 >= 0"
+        },
+        {
+          "expect_value": "$my2 - $hy2 < 1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "HomeZ"
+          },
+          "save": "hz2"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "mz2"
+        },
+        {
+          "expect_value": "$mz2 - $hz2 >= 0"
+        },
+        {
+          "expect_value": "$mz2 - $hz2 < 1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "HomeFacing"
+          },
+          "save": "f2"
+        },
+        {
+          "expect_value": "$f2 == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=thaumrust_3:straw_golem,limit=1,sort=nearest] Owner"
+          ],
+          "expect": "data:\\W*(I;\\W*)?\\w{3,}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "GolemType"
+          },
+          "save": "t2"
+        },
+        {
+          "expect_value": "$t2 == 0"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+          "save": "hp2"
+        },
+        {
+          "expect_value": "$hp2 == 8"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        }
+      ]
+    },
+    {
+      "name": "straw_golem_worker stacks to 16 and uses one up in survival, none in creative",
+      "level": 2,
+      "covers": [
+        "is used up outside creative"
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemGolemPlacer:18 (stack 16), #onItemUseFirst:144-146",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "thaumrust_3:straw_golem_worker",
+          "count": 17
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:straw_golem_worker",
+            "==16"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "thaumrust_3:straw_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "thaumrust_3:straw_golem_worker",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==2"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "thaumrust_3:straw_golem_worker",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==2"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==2"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        }
+      ]
+    },
+    {
+      "name": "straw_golem_worker from a reclaimed golem gives its core and accessories to the next one",
+      "level": 2,
+      "covers": [
+        "keeps its core and gives it to the golem"
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemWandCasting#a:91-130 (core and deco go on the item), ItemGolemPlacer#spawnCreature:194-202 (setup(meta % 16), decoration)",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "summon": "thaumrust_3:straw_golem",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,GolemType:1s,Decoration:\"H\"}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:straw_golem_worker"
+          ]
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "GolemType"
+          },
+          "save": "core0"
+        },
+        {
+          "expect_value": "$core0 == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=thaumrust_3:straw_golem,limit=1,sort=nearest] Decoration"
+          ],
+          "expect": "\\b(?=\\w*H)[H]{1}\\b"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+          "save": "hp0"
+        },
+        {
+          "expect_value": "$hp0 == 13"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "summon": "thaumrust_3:straw_golem",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,GolemType:3s,Decoration:\"G\"}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:straw_golem_worker"
+          ]
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "GolemType"
+          },
+          "save": "core1"
+        },
+        {
+          "expect_value": "$core1 == 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=thaumrust_3:straw_golem,limit=1,sort=nearest] Decoration"
+          ],
+          "expect": "\\b(?=\\w*G)[G]{1}\\b"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+          "save": "hp1"
+        },
+        {
+          "expect_value": "$hp1 == 8"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        }
+      ]
+    },
+    {
+      "name": "straw_golem_worker goes on plain blocks, containers and fences alike",
+      "level": 2,
+      "covers": [
+        "is placed on any block"
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemGolemPlacer#onItemUseFirst:120 (kinds 4 and 7 skip the check), :139-142 (half a block up on a fence)",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:oak_fence"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "HomeY"
+          },
+          "save": "h0"
+        },
+        {
+          "expect_value": "abs($y0 - $h0 - 0.5) < 0.1"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:nether_brick_fence"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "HomeY"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "abs($y1 - $h1 - 0.5) < 0.1"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y2"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "HomeY"
+          },
+          "save": "h2"
+        },
+        {
+          "expect_value": "abs($y2 - $h2 - 0) < 0.1"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        }
+      ]
+    },
+    {
+      "name": "straw_golem_worker puts one golem in the block on the clicked side: north and east of the same block (ItemGolemPlacer:135-144) [b]",
+      "level": 2,
+      "covers": [
+        "places a straw golem owned by the player, home where it stands"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "nx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "ny"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "nz"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "ex"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "ey"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "ez"
+        },
+        {
+          "expect_value": "abs($ex - $nx - 1) < 0.3"
+        },
+        {
+          "expect_value": "abs($ez - $nz - 1) < 0.3"
+        },
+        {
+          "expect_value": "abs($ey - $ny) < 0.1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "straw_golem_worker golem walks back to where it was placed when moved 8 blocks away (home, ItemGolemPlacer:193) [b]",
+      "level": 2,
+      "covers": [
+        "places a straw golem owned by the player, home where it stands"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "x0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z0"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:straw_golem,limit=1,sort=nearest] ~ ~ ~9.5"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z1"
+        },
+        {
+          "expect_value": "$z1 - $z0 > 5"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "x2"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z2"
+        },
+        {
+          "expect_value": "abs($x2 - $x0) <= 2"
+        },
+        {
+          "expect_value": "abs($z2 - $z0) <= 2"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "straw_golem_worker golem is the player's: a Sword of the Zephyr sweep hurts the cow beside it, not the golem (ItemGolemPlacer:203, ItemElementalSword:87) [b]",
+      "level": 2,
+      "covers": [
+        "places a straw golem owned by the player, home where it stands"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            3
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -0.5
+          ]
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:sword_of_the_zephyr 1"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:straw_golem,limit=1,sort=nearest] run summon minecraft:pig ~ ~ ~-0.9 {NoAI:1b,PersistenceRequired:1b,Tags:[\"gp_pig\"]}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:straw_golem,limit=1,sort=nearest] run summon minecraft:cow ~0.6 ~ ~-0.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"gp_cow\"]}"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gp_cow,limit=1]",
+            "path": "Health"
+          },
+          "save": "c0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "g0"
+        },
+        {
+          "expect_value": "$g0 == 8"
+        },
+        {
+          "attack": "minecraft:pig"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gp_cow,limit=1]",
+            "path": "Health"
+          },
+          "save": "c1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "g1"
+        },
+        {
+          "expect_value": "$c1 < $c0"
+        },
+        {
+          "expect_value": "$g1 == $g0"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[tag=gp_pig] run kill @s"
+        },
+        {
+          "command": "execute as @e[tag=gp_cow] run kill @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "straw_golem_worker is used up one at a time in survival and not in creative (ItemGolemPlacer:144) [b]",
+      "level": 2,
+      "covers": [
+        "is used up outside creative"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "thaumrust_3:straw_golem_worker",
+          "count": 3
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==3"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==2"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "thaumrust_3:straw_golem_worker",
+          "count": 3
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==2"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==3"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "straw_golem_worker gives the golem its core: a casting wand turns it back into the same item, perception then speed (ItemGolemPlacer:194, ItemWandCasting:101-126) [b]",
+      "level": 2,
+      "covers": [
+        "keeps its core and gives it to the golem"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker[custom_data={core:3}]",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:wand_of_the_apprentice 1"
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:straw_golem_worker[custom_data~{core:3}] 0",
+          "save": {
+            "name": "three",
+            "regex": "Found ([0-9]+)"
+          }
+        },
+        {
+          "expect_value": "$three == 1"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker[custom_data={core:1}]",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:wand_of_the_apprentice 1"
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:straw_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:straw_golem_worker[custom_data~{core:1}] 0",
+          "save": {
+            "name": "one",
+            "regex": "Found ([0-9]+)"
+          }
+        },
+        {
+          "expect_value": "$one == 1"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "straw_golem_worker goes on stone, dirt and glass, none with an inventory (ItemGolemPlacer:120) [b]",
+      "level": 2,
+      "covers": [
+        "is placed on any block"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            3,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==2"
+          ],
+          "radius": 12
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "tp": [
+            6,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            6,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==3"
+          ],
+          "radius": 12
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "straw_golem_worker golem stands half a block higher on a fence and a nether brick fence than on stone (ItemGolemPlacer:139-142) [b]",
+      "level": 2,
+      "covers": [
+        "is placed on any block"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "stone"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:oak_fence"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "fence"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:nether_brick_fence"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "nether"
+        },
+        {
+          "expect_value": "abs($fence - $stone - 0.5) < 0.1"
+        },
+        {
+          "expect_value": "abs($nether - $stone - 0.5) < 0.1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "right-click any block: puts a straw golem with the item's core in the block on the clicked side, facing at random, owned by the player, home there; one is used outside creative"
+    }
+  },
+  "name": "Straw Golem Worker",
+  "java": "ItemGolemPlacer meta 64-68"
+}

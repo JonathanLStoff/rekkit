@@ -1,0 +1,215 @@
+-- Pixel paint for advanced computers. Saves one hex digit per pixel (colour = 2^digit).
+
+if not term.isColour() then
+    print("Requires an Advanced Computer")
+    return
+end
+
+local args = { ... }
+if #args < 1 then
+    print("Usage: paint <path>")
+    return
+end
+
+local path = shell.resolve(args[1])
+if fs.isDir(path) then
+    print("Cannot edit a directory.")
+    return
+end
+
+local w, h = term.getSize()
+local canvasW, canvasH = w - 2, h - 1
+local leftColour, rightColour = colours.black, colours.white
+local menuOpen = false
+local menuItems = { "Save", "Exit" }
+local menuSel = 1
+local status = "Press Ctrl to access menu"
+local running = true
+
+local hexOf = {}
+local colourOfHex = {}
+for digit = 0, 15 do
+    local colour = 2 ^ digit
+    hexOf[colour] = string.format("%x", digit)
+    colourOfHex[string.format("%x", digit)] = colour
+end
+
+-- canvas[y][x] is a colour, or nil for transparent.
+local canvas = {}
+for y = 1, canvasH do
+    canvas[y] = {}
+end
+if fs.exists(path) then
+    local file = fs.open(path, "r")
+    if file then
+        for y = 1, canvasH do
+            local line = file.readLine()
+            if not line then
+                break
+            end
+            for x = 1, math.min(#line, canvasW) do
+                canvas[y][x] = colourOfHex[string.sub(line, x, x)]
+            end
+        end
+        file.close()
+    end
+end
+
+local function save()
+    if fs.isReadOnly(path) then
+        return false, "Access Denied"
+    end
+    local parent = string.match(path, "^(.*)/[^/]*$")
+    if parent and parent ~= "" and not fs.isDir(parent) then
+        fs.makeDir(parent)
+    end
+    local file = fs.open(path, "w")
+    if not file then
+        return false, "Error saving to " .. path
+    end
+    for y = 1, canvasH do
+        local row = {}
+        for x = 1, canvasW do
+            row[x] = canvas[y][x] and hexOf[canvas[y][x]] or " "
+        end
+        file.write(table.concat(row) .. "\n")
+    end
+    file.close()
+    return true
+end
+
+local function drawCell(x, y)
+    local colour = canvas[y][x]
+    term.setCursorPos(x, y)
+    if colour then
+        term.setBackgroundColour(colour)
+        term.write(" ")
+    else
+        term.setBackgroundColour(colours.white)
+        term.setTextColour(colours.lightGrey)
+        term.write((leftColour == nil or rightColour == nil) and "-" or " ")
+    end
+end
+
+local function drawPalette()
+    for y = 1, 16 do
+        term.setCursorPos(w - 1, y)
+        term.setBackgroundColour(2 ^ (y - 1))
+        term.write("  ")
+    end
+    term.setCursorPos(w - 1, 17)
+    term.setBackgroundColour(colours.white)
+    term.setTextColour(colours.black)
+    term.write("XX")
+    term.setCursorPos(w - 1, 18)
+    term.setBackgroundColour(leftColour or colours.white)
+    term.setTextColour(colours.black)
+    term.write(leftColour and " " or "X")
+    term.setCursorPos(w, 18)
+    term.setBackgroundColour(rightColour or colours.white)
+    term.write(rightColour and " " or "X")
+    term.setBackgroundColour(colours.lightGrey)
+    for y = 20, h - 1 do
+        term.setCursorPos(w - 1, y)
+        term.write("  ")
+    end
+end
+
+local function drawFooter()
+    term.setCursorPos(1, h)
+    term.setBackgroundColour(colours.lightGrey)
+    term.setTextColour(colours.white)
+    term.clearLine()
+    term.setCursorPos(1, h)
+    if menuOpen then
+        term.setTextColour(colours.black)
+        term.write(" ")
+        for i, name in ipairs(menuItems) do
+            if i == menuSel then
+                term.setTextColour(colours.yellow)
+                term.write("[" .. name .. "]")
+            else
+                term.setTextColour(colours.black)
+                term.write(" " .. name .. " ")
+            end
+        end
+    else
+        term.write(status)
+    end
+end
+
+local function drawAll()
+    term.setBackgroundColour(colours.white)
+    term.clear()
+    for y = 1, canvasH do
+        for x = 1, canvasW do
+            drawCell(x, y)
+        end
+    end
+    drawPalette()
+    drawFooter()
+    term.setCursorBlink(false)
+end
+
+local function runMenu(item)
+    menuOpen = false
+    if item == 1 then
+        local ok, err = save()
+        status = ok and ("Saved to " .. path) or err
+    else
+        running = false
+    end
+end
+
+drawAll()
+while running do
+    local event, p1, p2, p3 = os.pullEvent()
+    if event == "char" then
+        if menuOpen then
+            local letter = string.lower(p1)
+            if letter == "s" then
+                runMenu(1)
+            elseif letter == "e" then
+                runMenu(2)
+            end
+        end
+    elseif event == "key" then
+        local key = p1
+        if key == keys.leftCtrl or key == keys.rightCtrl then
+            menuOpen = not menuOpen
+            menuSel = 1
+        elseif menuOpen then
+            if key == keys.left then
+                menuSel = math.max(1, menuSel - 1)
+            elseif key == keys.right then
+                menuSel = menuSel % #menuItems + 1
+            elseif key == keys.enter then
+                runMenu(menuSel)
+            end
+        end
+    elseif event == "mouse_click" or event == "mouse_drag" then
+        local button, x, y = p1, p2, p3
+        if y <= canvasH and x <= canvasW then
+            -- Canvas: button 1 paints with the left colour, button 2 with the right.
+            if button == 1 then
+                canvas[y][x] = leftColour
+            elseif button == 2 then
+                canvas[y][x] = rightColour
+            end
+        elseif event == "mouse_click" and x >= w - 1 and y <= 17 then
+            -- Palette: row 17 is transparent.
+            local picked = y <= 16 and 2 ^ (y - 1) or nil
+            if button == 1 then
+                leftColour = picked
+            elseif button == 2 then
+                rightColour = picked
+            end
+        end
+    end
+    drawAll()
+end
+
+term.setBackgroundColour(colours.black)
+term.setTextColour(colours.white)
+term.clear()
+term.setCursorPos(1, 1)

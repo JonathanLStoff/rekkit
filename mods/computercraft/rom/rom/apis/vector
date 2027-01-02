@@ -1,0 +1,61 @@
+-- 3D vectors with x, y, z fields. Build them with vector.new.
+
+local methods = {}
+
+local mt = {
+    __index = methods,
+    __add = function(a, b) return a:add(b) end,
+    __sub = function(a, b) return a:sub(b) end,
+    __mul = function(a, b)
+        if type(a) == "number" then
+            return b:mul(a)
+        end
+        return a:mul(b)
+    end,
+    __unm = function(a) return a:mul(-1) end,
+    __tostring = function(a) return a:tostring() end,
+}
+
+function new(x, y, z)
+    return setmetatable({ x = x or 0, y = y or 0, z = z or 0 }, mt)
+end
+
+function methods.add(a, b)
+    return new(a.x + b.x, a.y + b.y, a.z + b.z)
+end
+
+function methods.sub(a, b)
+    return new(a.x - b.x, a.y - b.y, a.z - b.z)
+end
+
+function methods.mul(a, k)
+    return new(a.x * k, a.y * k, a.z * k)
+end
+
+function methods.dot(a, b)
+    return a.x * b.x + a.y * b.y + a.z * b.z
+end
+
+function methods.cross(a, b)
+    return new(
+        a.y * b.z - a.z * b.y,
+        a.z * b.x - a.x * b.z,
+        a.x * b.y - a.y * b.x
+    )
+end
+
+function methods.length(a)
+    return math.sqrt(a:dot(a))
+end
+
+function methods.normalize(a)
+    return a:mul(1 / a:length())
+end
+
+function methods.round(a)
+    return new(math.floor(a.x + 0.5), math.floor(a.y + 0.5), math.floor(a.z + 0.5))
+end
+
+function methods.tostring(a)
+    return a.x .. "," .. a.y .. "," .. a.z
+end

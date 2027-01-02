@@ -1,0 +1,461 @@
+{
+  "id": "slime_explosive",
+  "name": "Explosive Slime Block",
+  "type": "block",
+  "java": "",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "north": "blocks/sdx_side_green.png",
+    "east": "blocks/sdx_side_green.png",
+    "south": "blocks/sdx_side_green.png",
+    "west": "blocks/sdx_side_green.png",
+    "up": "blocks/sdx_bottom_green.png",
+    "down": "blocks/sdx_top_green.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": null,
+  "sound": "minecraft:slime_block",
+  "attributes": [
+    "L1: full cube with a green slimy texture on every side",
+    "L1: places as a block of its own",
+    "L3: redstone power beside it primes it: the block is removed and a primed TNT (fuse 80, power 5) appears in its place",
+    "L3: redstone power beside it primes it in the Nether too: the check runs in the level the block stands in, never the overworld",
+    "L3: a burning arrow that hits it primes it the same way: the block is removed and a primed TNT appears in its place"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:slime_explosive: places as a full green slime cube",
+      "level": 1,
+      "covers": [
+        "places as a block of its own",
+        "full cube with a green slimy texture on every side"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:slime_explosive"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:slime_explosive\\b.*"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:slime_explosive: redstone power beside it primes it: the block is removed and a primed TNT appears",
+      "level": 3,
+      "covers": [
+        "redstone power beside it primes it: the block is removed and a primed TNT (fuse 80, power 5) appears in its place"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-1 ~1 ~-1 ~1 ~3 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:slime_explosive"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,distance=..3]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:tnt]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~1 ~1 ~ ~1 ~1 ~ minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "partial": "The neighbour change schedules a block tick; tick_block queues (dimension, position) (bounded, 4096); the next server tick looks the block up in that dimension, checks has_neighbor_signal and summons the TNT (fuse 80, power 5) before removing the block, so the block is never lost without a primed TNT."
+    },
+    {
+      "name": "tconstruct:slime_explosive: redstone power in the Nether primes it in that level",
+      "level": 3,
+      "covers": [
+        "redstone power beside it primes it in the Nether too: the check runs in the level the block stands in, never the overworld"
+      ],
+      "steps": [
+        {
+          "command": "execute in minecraft:the_nether positioned 0 100 0 run forceload add ~-8 ~-8 ~8 ~8"
+        },
+        {
+          "command": "execute in minecraft:the_nether positioned 0 100 0 run fill ~-2 ~-1 ~-2 ~2 ~3 ~2 minecraft:air"
+        },
+        {
+          "command": "execute in minecraft:the_nether positioned 0 100 0 run setblock ~ ~ ~ tconstruct:slime_explosive"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "execute in minecraft:the_nether positioned 0 100 0 run setblock ~1 ~ ~ minecraft:redstone_block"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned 0 100 0 if block 0 100 0 minecraft:air"
+          ],
+          "at": [
+            0,
+            100,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned 0 100 0 if entity @e[type=minecraft:tnt,distance=..3]"
+          ],
+          "at": [
+            0,
+            100,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "execute in minecraft:the_nether run kill @e[type=minecraft:tnt]"
+        },
+        {
+          "command": "execute in minecraft:the_nether positioned 0 100 0 run fill ~-2 ~-1 ~-2 ~2 ~3 ~2 minecraft:air"
+        },
+        {
+          "command": "execute in minecraft:the_nether positioned 0 100 0 run forceload remove ~-8 ~-8 ~8 ~8"
+        }
+      ],
+      "partial": "Unverified in game: the Nether lookup relies on execute in minecraft:the_nether working for setblock and ctl checks, the same form finished mods use (blood_rust tool_forger.json). The overworld block is not checked here."
+    },
+    {
+      "name": "tconstruct:slime_explosive: a burning vanilla arrow primes it: block removed, TNT appears",
+      "level": 3,
+      "covers": [
+        "a burning arrow that hits it primes it the same way: the block is removed and a primed TNT appears in its place"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-1 ~1 ~-4 ~1 ~3 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:slime_explosive"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:arrow ~0.5 ~1.5 ~-3 {Fire:200s,Motion:[0.0d,0.0d,0.5d]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,distance=..3]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:tnt]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-1 ~1 ~-4 ~1 ~3 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "Unverified in game. Covers a vanilla burning arrow from the north face: fire ticks > 0 read through entity.fire_ticks, handled by projectile_impact, which needs one line in hooks/src/lib.rs. Our own arrows from a flame-modifier bow ignite on the block they enter next along their velocity (ranged/projectile.rs tick); no scenario for that yet."
+    },
+    {
+      "name": "tconstruct:slime_explosive: a burning arrow that hits the west side primes it",
+      "level": 3,
+      "covers": [
+        "a burning arrow that hits it primes it the same way: the block is removed and a primed TNT appears in its place"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-4 ~1 ~-1 ~1 ~3 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:slime_explosive"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:arrow ~-3 ~1.5 ~0.5 {Fire:200s,Motion:[0.5d,0.0d,0.0d]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:tnt,distance=..3]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:tnt]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-4 ~1 ~-1 ~1 ~3 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "Unverified in game. The arrow enters through the west face at z 0.5; the same next-cell check as the north face (ranged/projectile.rs tick, slime_tnt::strike) primes it."
+    },
+    {
+      "name": "tconstruct:slime_explosive: an arrow that is not burning leaves it alone",
+      "level": 3,
+      "covers": [
+        "a burning arrow that hits it primes it the same way: the block is removed and a primed TNT appears in its place"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-1 ~1 ~-4 ~1 ~3 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:slime_explosive"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:arrow ~0.5 ~1.5 ~-3 {Fire:0s,Motion:[0.0d,0.0d,0.5d]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:slime_explosive\\b.*"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=minecraft:tnt,distance=..3]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-1 ~1 ~-4 ~1 ~3 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "Unverified in game. Fire 0 on the arrow: the block stays and no TNT is summoned."
+    }
+  ],
+  "shared_with": null
+}

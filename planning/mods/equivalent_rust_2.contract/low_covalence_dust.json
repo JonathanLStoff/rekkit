@@ -1,0 +1,107 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#39",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "low_covalence_dust"
+      ],
+      "name": "low covalence dust is used by the talisman (4)",
+      "level": 4,
+      "covers": [
+        "the Talisman of Repair uses one low covalence dust to repair wooden, stone, leather and fishing rod items"
+      ],
+      "steps": [
+        {
+          "give": "equivalent_rust_2:talisman_of_repair",
+          "count": 1
+        },
+        {
+          "give": "equivalent_rust_2:low_covalence_dust",
+          "count": 10
+        },
+        {
+          "hold": "minecraft:fishing_rod[damage=60]",
+          "count": 1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "save": {
+            "name": "dur",
+            "regex": "durability_left\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$dur == 64"
+        },
+        {
+          "expect_item": [
+            "equivalent_rust_2:low_covalence_dust",
+            "==9"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "low_covalence_dust"
+      ],
+      "name": "low_covalence_dust stacks and does not use (2)",
+      "level": 2,
+      "covers": [
+        "stacks; right click does nothing"
+      ],
+      "steps": [
+        {
+          "hold": "equivalent_rust_2:low_covalence_dust",
+          "count": 64
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "use": "equivalent_rust_2:low_covalence_dust",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "equivalent_rust_2:low_covalence_dust",
+            "==64"
+          ]
+        }
+      ]
+    }
+  ]
+}

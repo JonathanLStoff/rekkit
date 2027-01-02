@@ -1,0 +1,221 @@
+{
+  "id": "blank_slate",
+  "name": "Blank Slate",
+  "java": "AWBaseItems",
+  "sprite": "textures/items/BlankSlate.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "",
+  "attributes": [
+    "L2: max stack 64",
+    "L2: sprite BlankSlate",
+    "L2: tooltip reads \"Infused stone inside of\" then \"a blood altar\""
+  ],
+  "scenarios": [
+    {
+      "name": "blank_slate holds 64 to a slot",
+      "for": [
+        "blank_slate"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 64"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:blank_slate",
+          "count": 64
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:blank_slate",
+            "==64"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blank_slate: L2: max stack 64 [b]",
+      "for": [
+        "blank_slate"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 64"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:blank_slate",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:blank_slate",
+            "==64"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "blood_rust:blank_slate",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blank_slate: L2: sprite [b]",
+      "for": [
+        "blank_slate"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite BlankSlate"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:blank_slate",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:blank_slate"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "blank_slate shows its two tooltip lines, paper of the same name does not",
+      "for": [
+        "blank_slate"
+      ],
+      "level": 2,
+      "covers": [
+        "tooltip reads \"Infused stone inside of\" then \"a blood altar\""
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:paper[item_name=\"Blank Slate\"]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "name_only"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with blood_rust:blank_slate"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "slate_lines",
+            "diff_from": "name_only",
+            "region": [
+              0.36,
+              0.78,
+              0.62,
+              0.86
+            ],
+            "min_changed": 600
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    }
+  ]
+}

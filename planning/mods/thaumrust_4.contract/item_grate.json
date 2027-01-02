@@ -1,0 +1,120 @@
+{
+  "id": "item_grate",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    2,
+    16
+  ],
+  "facing": "none",
+  "faces": {
+    "item_grate": "block/item_grate.png",
+    "particle": "block/item_grate.png"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "item_grate: a closed grate holds an item and an open grate drops it below",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            -2,
+            0,
+            3
+          ],
+          "expect": "Teleported"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_4:item_grate[open=false]"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "expect": "Changed the block"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            4.1,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:coal\",count:1},Motion:[0.0,0.0,0.0]}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,dx=0,dy=0,dz=0,nbt={Item:{id:\"minecraft:coal\"}}]"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_4:item_grate[open=true]"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "expect": "Changed the block"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=minecraft:item,dx=0,dy=0,dz=0,nbt={Item:{id:\"minecraft:coal\"}}]"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,dx=5,dy=2,dz=5,nbt={Item:{id:\"minecraft:coal\"}}]"
+          ],
+          "at": [
+            -2,
+            0,
+            -2
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..8]"
+        }
+      ]
+    }
+  ]
+}

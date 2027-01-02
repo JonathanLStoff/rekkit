@@ -1,0 +1,177 @@
+{
+  "type": "block",
+  "id": "sortingwood_engine",
+  "facing": "none",
+  "gui": null,
+  "shape": "full",
+  "faces": {
+    "side": "twilightforest/terrain.png#124",
+    "top": "twilightforest/terrain.png#125",
+    "front": "twilightforest/terrain.png#127"
+  },
+  "java": "magic log core, meta 3; sprites from planning/mods/twilight_forust.partA2.md (outline, not re-read in Java); core off 127, on 126",
+  "scenarios": [
+    {
+      "name": "sortingwood_engine places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:sortingwood_engine"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:sortingwood_engine\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sortingwood_engine emits light 15",
+      "level": 3,
+      "covers": [
+        "light 15"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:sortingwood_engine[active=true]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:15,max:15}}}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:sortingwood_engine: right click switches active on, then off",
+      "level": 3,
+      "covers": [
+        "right click switches active (true, false)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:sortingwood_engine"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[active=true\\b"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[active=false\\b"
+          ]
+        }
+      ]
+    }
+  ]
+}

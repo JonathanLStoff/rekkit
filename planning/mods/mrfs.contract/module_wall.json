@@ -1,0 +1,346 @@
+{
+  "max_stack": 8,
+  "sprite": "chb/mods/mrfs/sprites/items.png#49",
+  "scenarios": [
+    {
+      "name": "module_wall: with no focus, one block stands at distance 1 on the facing side",
+      "level": 2,
+      "for": [
+        "module_wall"
+      ],
+      "covers": [
+        "each focus count (1 to 4) bounds one arm; a zero focus drops that arm"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:projector[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "give": "mrfs:infinite_power_card",
+          "count": 1
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "mrfs:infinite_power_card",
+            1
+          ]
+        },
+        {
+          "give": "mrfs:module_wall",
+          "count": 1
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "mrfs:module_wall",
+            1
+          ]
+        },
+        {
+          "tp": [
+            8,
+            1,
+            5
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            -1,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -2,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "module_wall: a plus of surface blocks at distance 2 with one extra layer, focus 2 up, 1 left, 2 right",
+      "level": 2,
+      "for": [
+        "module_wall"
+      ],
+      "covers": [
+        "draws a plus of surface blocks per layer, S+1 layers at distance D+k"
+      ],
+      "steps": [
+        {
+          "tp": [
+            5,
+            1,
+            4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~-4 ~-2 ~13 ~-2 ~13 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)filled"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "mrfs:projector[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:infinite_power_card 1"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:module_wall 1"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with mrfs:distance_modulator 1"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with mrfs:strength_modulator 1"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with mrfs:focus_matrix 2"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.9 with mrfs:focus_matrix 2"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 with mrfs:focus_matrix 1"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            0,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            -1,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            -1,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            -1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            -2,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -2,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

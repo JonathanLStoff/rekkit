@@ -1,0 +1,518 @@
+{
+  "id": "master_ritual_stone",
+  "name": "Master Ritual Stone",
+  "java": "BlockMasterStone (registry masterStone)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "textures/blocks/MasterStone.png"
+  },
+  "gui": null,
+  "energy": null,
+  "tile_entity": "TEMasterStone",
+  "notes": "BlockMasterStone.java:19-74. Right-click with an ActivationCrystal (not sneaking) calls TEMasterStone#activateRitual (TEMasterStone.java:173-243): charges the ritual's activation cost (Rituals.getCostForActivation, 500 for AW001Water) once, from the owner's network, after startRitual is true. Breaking calls useOnRitualBroken (BREAK_MRS, func_149681_a, lines 32-39); explosion calls useOnRitualBrokenExplosion (EXPLOSION, lines 41-47, TEMasterStone 253-255). The block does not explode itself. Explosion scenario not written: the harness cannot force a blast over one block. Ritual_* attributes belong to the ritual tickets.",
+  "scenarios": [
+    {
+      "name": "a bound weak crystal starts the water ritual and pays its 500 LP",
+      "level": 3,
+      "covers": [
+        "L3: right-click with an activation crystal (ActivationCrystal) starts the ritual in the TE; the crystal's level and owner are passed"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 1000"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "S S",
+                " M ",
+                "S S"
+              ]
+            ],
+            "key": {
+              "S": "blood_rust:ritual_stone[meta=1]",
+              "W": "blood_rust:ritual_stone[meta=2]",
+              "M": "blood_rust:master_ritual_stone"
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            2,
+            "Active:\\s*1b"
+          ]
+        },
+        {
+          "expect_value": "$before - $after >= 500"
+        },
+        {
+          "expect_value": "$before - $after < 600"
+        }
+      ],
+      "for": [
+        "blood_rust:master_ritual_stone",
+        "weak_activation_crystal"
+      ]
+    },
+    {
+      "name": "a crystal whose owner has 100 LP does not start it",
+      "level": 3,
+      "covers": [
+        "L3: right-click with an activation crystal (ActivationCrystal) starts the ritual in the TE; the crystal's level and owner are passed"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 100"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "S S",
+                " M ",
+                "S S"
+              ]
+            ],
+            "key": {
+              "S": "blood_rust:ritual_stone[meta=1]",
+              "W": "blood_rust:ritual_stone[meta=2]",
+              "M": "blood_rust:master_ritual_stone"
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            2,
+            "Active:\\s*0b"
+          ]
+        },
+        {
+          "expect_value": "$before == $after"
+        }
+      ],
+      "for": [
+        "blood_rust:master_ritual_stone",
+        "weak_activation_crystal"
+      ]
+    },
+    {
+      "name": "an unbound crystal does not start the ritual",
+      "level": 3,
+      "covers": [
+        "L3: right-click with an activation crystal (ActivationCrystal) starts the ritual in the TE; the crystal's level and owner are passed"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic network set {player} 1000"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "S S",
+                " M ",
+                "S S"
+              ]
+            ],
+            "key": {
+              "S": "blood_rust:ritual_stone[meta=1]",
+              "W": "blood_rust:ritual_stone[meta=2]",
+              "M": "blood_rust:master_ritual_stone"
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            2,
+            "Active:\\s*0b"
+          ]
+        },
+        {
+          "expect_value": "$before == $after"
+        }
+      ],
+      "for": [
+        "blood_rust:master_ritual_stone",
+        "weak_activation_crystal"
+      ]
+    },
+    {
+      "name": "breaking an active master stone removes it",
+      "level": 3,
+      "covers": [
+        "L3: breaking or exploding it calls useOnRitualBroken / useOnRitualBrokenExplosion on the TE"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 1000"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "S S",
+                " M ",
+                "S S"
+              ]
+            ],
+            "key": {
+              "S": "blood_rust:ritual_stone[meta=1]",
+              "W": "blood_rust:ritual_stone[meta=2]",
+              "M": "blood_rust:master_ritual_stone"
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            2,
+            "Active:\\s*1b"
+          ]
+        },
+        {
+          "expect_value": "$before - $after >= 500"
+        },
+        {
+          "expect_value": "$before - $after < 600"
+        },
+        {
+          "break": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        }
+      ],
+      "for": [
+        "blood_rust:master_ritual_stone",
+        "weak_activation_crystal"
+      ]
+    }
+  ],
+  "attributes": [
+    "L3: right-click with an activation crystal (ActivationCrystal) starts the ritual in the TE; the crystal's level and owner are passed",
+    "L3: breaking or exploding it calls useOnRitualBroken / useOnRitualBrokenExplosion on the TE",
+    "L2: ritual_water: starts from its 4-stone layout for 500 LP with a level 1 activation crystal",
+    "L3: ritual_water: Hydrates soil around (aquasalus), drowns living entities in range 10 (offensa, reductus spares players), fills a fluid tile above or places water on air above (sanctus), freezes water within 2 (crystallos).",
+    "L2: ritual_lava: starts from its 4-stone layout for 10000 LP with a level 1 activation crystal",
+    "L3: ritual_lava: Range 5 living entities (not owner) get Fire Fuse 100 ticks, costs offensa 50 and 1000 LP per hit (reductus spares players except every 100 ticks). Places lava on air above, or fills a fluid tile with 1000 mB (sanctus 20).",
+    "L2: ritual_green_grove: starts from its 8-stone layout for 1000 LP with a level 1 activation crystal",
+    "L3: ritual_green_grove: Ticks plants and growables at y+2 in range 1 (4 with virtus); hydrates soil at y+1 with aquasalus; costs terrae 20, orbis terrae 20, virtus 10 and refresh per plant; needs essence >= 9 x refresh.",
+    "L2: ritual_interdiction: starts from its 8-stone layout for 1000 LP with a level 1 activation crystal",
+    "L3: ritual_interdiction: Pushes living entities in range 5 away from the stone (velocity 0.1 x offset, fall distance cleared); owner players skipped unless magicales; aether pushes dropped items in radius 5, 1 aether per 10 ticks.",
+    "L2: ritual_containment: starts from its 16-stone layout for 2000 LP with a level 1 activation crystal",
+    "L3: ritual_containment: Pulls non-player living entities in range 5 (10 with terrae) to (x+0.5, y+3, z+0.5) at factor -0.05; magicales (10 per entity) gives Planar Binding 100 ticks; crepitous (1) defuses creepers' fuse target.",
+    "L2: ritual_binding: starts from its 24-stone layout for 5000 LP with a level 1 activation crystal",
+    "L3: ritual_binding: Two phases: accepts one item on y+1 that BindingRegistry takes (lightning, sets var1), then counts cooldown down with lightning and drops BindingRegistry output on y+1 and goes inactive. Output and cooldown values: not read.",
+    "L2: ritual_unbinding: starts from its 32-stone layout for 30000 LP with a level 1 activation crystal",
+    "L3: ritual_unbinding: Takes an item on y+1: unowns an IBindable with sanctus 1000 (ends); bound helmet/plate/leggings/boots (5/8/7/4) are unpacked to their sockets and contents (ends); a BindingRegistry-style unbinding item drops its output (ends).",
+    "L2: ritual_high_jump: starts from its 12-stone layout for 1000 LP with a level 1 activation crystal",
+    "L3: ritual_high_jump: Lifts living entities in the small box above the centre (motionY 1.5, 3.0 with aether at 10 per entity), clears fall distance; terrae (10) gives Feather Fall 100 ticks; refresh x entities lifted.",
+    "L2: ritual_magnetism: starts from its 16-stone layout for 5000 LP with a level 1 activation crystal",
+    "L3: ritual_magnetism: Swaps the next ore found in a radius (set by terrae and orbis terrae, not read) from y-1 into an empty slot in the 3x3 at y+1..y+3 via BlockTeleposer; refresh per swap; cursor saved per ritual.",
+    "L2: ritual_crusher: starts from its 16-stone layout for 2500 LP with a level 1 activation crystal",
+    "L3: ritual_crusher: Needs an inventory on y+1 with a free slot; mines one block per cycle from the 3x3 column at y-3..y-1 into it (silk touch with crystallos, fortune from orbis terrae/potentia/virtus, incendium smelts drops); refresh per block.",
+    "L2: ritual_speed: starts from its 9-stone layout for 1000 LP with a level 1 activation crystal",
+    "L3: ritual_speed: Lifts living entities within 2 blocks of the stone (range 2.0). Vertical speed 1.2, or 0.6 with Terrae; horizontal speed 3.0 along the stone facing, 6.0 with Aether. Players are moved by a server speed packet; mobs have velocity set directly. Tenebrae (non-players): launches only baby mobs, sanctus: launches only adult mobs (the other kind is skipped). Reductus gives Feather Fall for 60 ticks. Sneaking entities are skipped. Each launched entity costs the refresh cost; nausea if essence is below cost times entity count.",
+    "L2: ritual_animal_growth: starts from its 16-stone layout for 10000 LP with a level 1 activation crystal",
+    "L3: ritual_animal_growth: Box x..x+1, y+1..y+3, z..z+1 grown 2 horizontally: babies get an age setter (func_110195_a(5), name not identified), adults with a breeding cooldown lose 40 ticks with reductus; virtus (10) plus 50 LP breeds an adult in love with an item from the inventory on y+1 or y-1.",
+    "L2: ritual_suffering: starts from its 36-stone layout for 50000 LP with a level 1 activation crystal",
+    "L3: ritual_suffering: Needs a blood altar within x,z ±5 and y ±10; damages living non-player entities in a box around the stone (2 damage with offensa), each hit feeds the altar sacrificialDaggerCall (x2 tenebrae, x2 offensa); refresh x hits.",
+    "L2: ritual_regen: starts from its 44-stone layout for 25000 LP with a level 1 activation crystal",
+    "L3: ritual_regen: Gives Regeneration (52 ticks, level 1 with virtus) to living entities in range 15 (x3 with praesidium) below max health; players worth 10 in the count, others 1; reductus restricts to players; refresh x count.",
+    "L2: ritual_feathered_knife: starts from its 40-stone layout for 50000 LP with a level 1 activation crystal",
+    "L3: ritual_feathered_knife: Needs a blood altar within x,z ±5 and y ±10; takes 1 HP from players above a health threshold (0.7 with sanctus, else 0.3) and feeds the altar sacrificialDaggerCall(100); reductus narrows range to 8, magicales to the owner only; refresh x hits.",
+    "L2: ritual_feathered_earth: starts from its 40-stone layout for 100000 LP with a level 2 activation crystal",
+    "L3: ritual_feathered_earth: Lightning on the four corners when the cooldown is set; clears fall distance for living entities in range (terrae/orbis terrae range, vertical 30, 60 with aether); refresh x entities.",
+    "L2: ritual_gaia: starts from its 116-stone layout for 1000000 LP with a level 2 activation crystal",
+    "L3: ritual_gaia: While the cooldown is above 0 it counts down, with lightning on 1 tick in 15 above the stone. At 0 it floods a 21 by 21 area (radius 10) at y+1, bounded by blood stone bricks, and sets each column biome to the first biome whose rainfall and temperature are within 0.1 of the humidity and temperature. Temperature and humidity start at 0.5 and are changed by items on 8 plinths around the stone (each consumed with lightning). Biome skip counts from the items. No match gives biome 1. Cost is charged once at the end.",
+    "L2: ritual_condor: starts from its 88-stone layout for 1000000 LP with a level 2 activation crystal",
+    "L3: ritual_condor: Players in a column of x,z ±20 from the stone up to y 256 get the custom Flight potion (600 ticks with aether, else 20 ticks); reductus restricts to the owner; refresh x players.",
+    "L3: ritual_falling_tower: stone runs and checks essence each tick",
+    "L4: ritual_falling_tower: spawns a meteor from the item above, drains the reagents it sets",
+    "L2: ritual_falling_tower: starts from its 108-stone layout for 1000000 LP with a level 2 activation crystal",
+    "L3: ritual_falling_tower: Each refresh: essence < refresh cost gives the owner an 80-tick potion (field_76431_k; name not confirmed) and stops. Otherwise takes the first EntityItem in the column above the stone (x..x+1, y+1..y+2) that is a valid paradigm item, spawns an EntityMeteor at (x+0.5, 257, z+0.5) with that paradigm id falling at vy=-1, consumes the item, sets the stone inactive. Terrae, orbis terrae, crystallos, incendium and tenebrae each drain 1000 if present and set the matching meteor flag. Refresh cost syphoned on the non-nausea branch.",
+    "L3: ritual_ballad_of_alchemy: fills the altar recipe slots from the input inventories",
+    "L4: ritual_ballad_of_alchemy: moves table output to the output inventory and syphons refresh per run",
+    "L2: ritual_ballad_of_alchemy: starts from its 16-stone layout for 20000 LP with a level 1 activation crystal",
+    "L3: ritual_ballad_of_alchemy: Essence < 6x refresh: nausea. Else reads the altar at (x,y+1,z) slot 0, finds AlchemyRecipeRegistry recipe, finds a TEWritingTable on N/S/E/W with inventories on the other sides. Potentia 2 (if present) sets table acceleration 5 and drains 2 while working. Moves table output slot 6 into the output inventory and refills table slots 1..5 from the input inventories. Every 10 ticks with nothing moved, refills recipe items from input inventory 1 (branch past line 215 not read).",
+    "L3: ritual_expulsion: teleports non-owner players out of range",
+    "L4: ritual_expulsion: needs an owned bindable item to stay put",
+    "L2: ritual_expulsion: starts from its 48-stone layout for 1000000 LP with a level 1 activation crystal",
+    "L3: ritual_expulsion: Essence < refresh cost: nausea. Else range 25 (50 with potentia), teleport distance 100 (300 with virtus). Owner and creative players are never moved. Other players are teleported randomly unless the block above (IInventory) holds a bindable item owned by them. If any moved: virtus 10 and potentia 10 drained if present, refresh cost syphoned. Tenebrae 5 with network >= 1000: non-player living entities in range are teleported the same way; if any moved, virtus 10, potentia 10, tenebrae 5 drained and 1000 syphoned.",
+    "L3: ritual_supression: replaces fluid and spectral containers in a sphere",
+    "L4: ritual_supression: cost modifier 1 and radius from aquasalus/aether drains",
+    "L2: ritual_supression: starts from its 12-stone layout for 10000 LP with a level 1 activation crystal",
+    "L3: ritual_supression: Block below sets cost modifier and radius (getCostModifier, getRadiusForReagents not read). Aquasalus 15 and aether 15 reagents change radius; they drain every 100 world ticks. Each run replaces fluid blocks and spectral containers inside a sphere with TESpectralContainer (duration 3 x master radius); radius grows one step per run up to full. Essence < refresh x cost modifier: nausea. Syphons refresh x cost modifier per run.",
+    "L3: ritual_zephyr: pulls item entities in range 10 into the inventory above",
+    "L4: ritual_zephyr: reductus gates pickup at age 60",
+    "L2: ritual_zephyr: starts from its 12-stone layout for 25000 LP with a level 1 activation crystal",
+    "L3: ritual_zephyr: Needs an IInventory above (x,y+1,z) with slots. Essence < refresh x 100: nausea. Else pulls EntityItems within 10 blocks into that inventory (insert DOWN). Reductus 1 (if present) gates pickup: item only taken once its age >= 60 ticks, drains 1 per item. Syphons refresh x min(count, 100) when count > 0.",
+    "L3: ritual_harvest: harvests up to 100 blocks per run in the modifier radius",
+    "L4: ritual_harvest: radius from the modifier block below",
+    "L2: ritual_harvest: starts from its 24-stone layout for 20000 LP with a level 1 activation crystal",
+    "L3: ritual_harvest: Essence < refresh x 100: owner gets an 80-tick potion. Else every 5 world ticks: range from the modifier block below (getRadiusForModifierBlock not read), vertical +-4; calls HarvestRegistry.harvestBlock on each position, max 100 per run. Syphons refresh x min(100, harvested).",
+    "L3: ritual_conduit: fills an IFluidHandler blood altar with life essence",
+    "L4: ritual_conduit: needs an owner within 15/20 blocks",
+    "L2: ritual_conduit: starts from its 76-stone layout for 2000000 LP with a level 2 activation crystal",
+    "L3: ritual_conduit: Scans x+-5, z+-5, y-10..+10 for an IBloodAltar that is an IFluidHandler (last found wins). Owner player within 15 blocks horizontally and 20 vertically: fills the altar with life essence fill = min(essence/2, accepted), sets owner health to 2 if below 2 and fill > 0, syphons 2 x fill.",
+    "L3: ritual_ellipsoid: places ItemBlocks into an ellipsoid shell",
+    "L4: ritual_ellipsoid: essence 5 per block, resumes from a stored position",
+    "L2: ritual_ellipsoid: starts from its 36-stone layout for 25000 LP with a level 1 activation crystal",
+    "L3: ritual_ellipsoid: Needs an IInventory above with >= 3 slots: stack sizes in slots 0,1,2 give xSize, ySize, zSize. Essence < 5: owner potion 80 ticks. Else takes ItemBlocks from the inventory below (y-1) and places them into air cells of an ellipsoid shell (between inner and outer boundaries), up to 10 cells per run, 5 essence each, resuming from a stored last position.",
+    "L3: ritual_evaporation: removes spectral containers in a flood fill",
+    "L4: ritual_evaporation: one shot, sets the stone inactive",
+    "L2: ritual_evaporation: starts from its 36-stone layout for 20000 LP with a level 1 activation crystal",
+    "L3: ritual_evaporation: Essence < 0 never true, so always active. Reads range from the modifier block below. Flood-fills from the centre through air and spectral-container cells inside a (2r+1) cube; removes every spectral container reached; syphons refresh cost once and sets the stone inactive (one shot).",
+    "L3: ritual_spawn_ward: map entry used by the spawn check",
+    "L4: ritual_spawn_ward: denies mob spawns in range 32 while running",
+    "L2: ritual_spawn_ward: starts from its 32-stone layout for 150000 LP with a level 1 activation crystal",
+    "L3: ritual_spawn_ward: Essence < refresh: nausea. Else registers this stone in AlchemicalWizardryEventHooks.respawnMap for its dimension with range 32 horizontal / 32 vertical (replacing an old entry at the same coords); syphons refresh cost each run. Effect of the map consumer not read.",
+    "L3: ritual_veil_of_evil: map entry used by the spawn check",
+    "L4: ritual_veil_of_evil: forces mob spawns in range 32 while running",
+    "L2: ritual_veil_of_evil: starts from its 56-stone layout for 150000 LP with a level 1 activation crystal",
+    "L3: ritual_veil_of_evil: Essence < refresh: nausea. Else registers this stone in AlchemicalWizardryEventHooks.forceSpawnMap for its dimension with range 32 / 32 (same pattern as the ward); syphons refresh cost each run. Consumer of the map not read.",
+    "L3: ritual_full_stomach: players eat food from the inventory above",
+    "L4: ritual_full_stomach: one item per player per run",
+    "L2: ritual_full_stomach: starts from its 28-stone layout for 100000 LP with a level 1 activation crystal",
+    "L3: ritual_full_stomach: Every 20 world ticks: players within 16 blocks. Essence < refresh x player count: nausea. Else inventory above (or below) is scanned for ItemFood; each player with saturation + heal <= 20 eats one food (one item per player per run); syphons refresh x items eaten.",
+    "L3: ritual_convocation: fills 8 reagents to 16000 at 50 per run",
+    "L4: ritual_convocation: places the demon portal only with all 8 jars and the altar's demon blood",
+    "L2: ritual_convocation: starts from its 128-stone layout for 15000000 LP with a level 10 if isDemonRitualCreativeOnly else 2 activation crystal",
+    "L3: ritual_convocation: Essence < refresh: nausea. Else for each reagent in the reagents list (list not read) with stored amount < 16000 in the ritual tag, drains up to 50 per run (one reagent per run, lightning 1 in 10). When all reagents are full and checkCreatePortal (not read) passes: places blockDemonPortal at y+1, calls TEDemonPortal.start, sets stone inactive. Syphons refresh cost per run. Jars (checkJars, jarLocations) not read.",
+    "L3: ritual_symmetry: reads 4 reagent jars and the structure stability",
+    "L4: ritual_symmetry: sets the player's reagent and extra HP, drains 32000 from the jars",
+    "L2: ritual_symmetry: starts from its 116-stone layout for 15000000 LP with a level 2 activation crystal",
+    "L3: ritual_symmetry: Every 200 world ticks: OmegaStructureHandler.getStructureStabilityFactor(5 radius, up) gives stability, enchantability, enchantmentLevel (structure rules not read). If stability > 0 and one reagent totals >= 32000 across the 4 jars (getJarLocation not read): tickDuration = 18000 + 18000 x sqrt(stab/700). For a player on the stone (0.5 box at y+1.5) whose omega paradigm converts their armour: sets reagent amount, max, type and additional max HP, sends the reagent bar packet, drains 32000 from the jars with lightning, sets stone inactive.",
+    "L3: ritual_stalling: needs a beacon of level 4 at y+5",
+    "L4: ritual_stalling: sets omega stalling on players in range 100",
+    "L2: ritual_stalling: starts from its 124-stone layout for 15000000 LP with a level 2 activation crystal",
+    "L3: ritual_stalling: Every 20 world ticks: beacon at (x,y+5,z) must be TileEntityBeacon with levels >= 4. For each player within 100 blocks horizontally and vertically, if the network can syphon refresh: gets their reagent's omega paradigm and sets omega stalling 100; syphons refresh x min(paradigm cost per tick, 1).",
+    "L3: ritual_crafting: crafts the 3x3 grid from the input inventories into the output",
+    "L4: ritual_crafting: syphons refresh; one craft per run; didLastCraftFail on a miss",
+    "L2: ritual_crafting: starts from its 26-stone layout for 15000 LP with a level 1 activation crystal",
+    "L3: ritual_crafting: Runs every tick if potentia present, else every 4 ticks. Essence < refresh: nausea. Reads 3x3 grid items from inventories around the stone at slot slotDesignation (ritual tag) via getSlotPositionForDirection (not read); a failed craft sets didLastCraftFail and the next run advances the slot. Output side is chosen by stone direction 1 south, 2 west, 3 north, 4 east at 2 blocks off; other sides are inputs; virtus adds output to inputs. Requires the output to accept the whole stack. Syphon loop past line 204 not read.",
+    "L3: ritual_phantom_hands: moves items from input buffer chests to output chests by routing focus",
+    "L4: ritual_phantom_hands: no refresh cost in performEffect",
+    "L2: ritual_phantom_hands: starts from its 24-stone layout for 10000 LP with a level 1 activation crystal",
+    "L3: ritual_phantom_hands: Every 20 world ticks: up to 4 output-focus buffer chests (getOutputBufferChestLocation, not read) are scanned for OutputRoutingFocus items; each focus group defines a RoutingFocusParadigm. Input buffer chests (getInputBufferChestLocation, not read) feed InputRoutingFocus items; items matching the paradigm are moved to the output chest with maximumAmount limits. Rest of performEffect (line 168 on) not read.",
+    "L3: ritual_sphere_island: swaps blocks through a sphere from the inventory above",
+    "L4: ritual_sphere_island: syphons refresh per swap; terrae turns the spot to dirt",
+    "L2: ritual_sphere_island: starts from its 16-stone layout for 10000 LP with a level 2 activation crystal",
+    "L3: ritual_sphere_island: Every tick at essence >= refresh (else nausea). Needs an IInventory above: slot 0 stack size is the radius (capped at MAX_RADIUS), slot 1 stack size an extra vertical offset (min radius+3). Walks a sphere; a solid block at y-offset with air or fluid at y+offset is swapped (BlockTeleposer.swapBlocks), syphons refresh per swap; terrae 1 converts the emptied spot to dirt. Stone set inactive when the sweep ends."
+  ],
+  "data": {
+    "Ritual": "the ritual's id as in the outline, e.g. ritual_water (Java: currentRitualString)",
+    "Owner": "uuid (Java: owner)",
+    "Active": "byte (Java: isActive)",
+    "Cooldown": "int (Java: cooldown)",
+    "Reagents": "[{id, amount}] (Java: reagentTanks)",
+    "Facing": "int (Java: direction)"
+  },
+  "tile_entity_id": "containerMasterStone"
+}

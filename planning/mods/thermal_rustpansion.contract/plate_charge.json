@@ -1,0 +1,926 @@
+{
+  "id": "plate_charge",
+  "name": "Charge Plate",
+  "java": "BlockPlate meta 4 (TilePlateCharge)",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    1,
+    16
+  ],
+  "facing": "all",
+  "gui": {
+    "slots": []
+  },
+  "faces": {
+    "bottom": "thermalexpansion/textures/blocks/plate/Plate_Bottom.png",
+    "top": "thermalexpansion/textures/blocks/plate/Plate_Top_Circle.png"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "plate_charge"
+      ],
+      "name": "plate_charge: keeps its settings when its chunk reloads (5)",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_charge[facing=up]"
+          ]
+        },
+        {
+          "give": "thermal_rustpansion:multimeter",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:multimeter"
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            130,
+            46
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            127,
+            74
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "charge_items\\W+false"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "access\\W+Friends"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "charge_items\\W+false"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "access\\W+Friends"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_charge"
+      ],
+      "name": "plate_charge: a thin plate on the clicked face with no collision (2)",
+      "level": 2,
+      "covers": [
+        "a thin plate (1/16) that lies on the clicked face, with no collision"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:plate_charge",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:plate_charge[facing=up]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:pig ~0.5 ~ ~0.5 {}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:pig,distance=..2,nbt={OnGround:1b}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_charge"
+      ],
+      "name": "plate_charge: upgraded from a signalum plate (2)",
+      "level": 2,
+      "covers": [
+        "upgraded from a signalum plate with electrum ingots, a diamond, silver coils and a gold coil"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_rustpansion:electrum_ingot\",count:1},{Slot:1b,id:\"minecraft:diamond\",count:1},{Slot:2b,id:\"thermal_rustpansion:electrum_ingot\",count:1},{Slot:3b,id:\"thermal_rustpansion:power_coil_silver\",count:1},{Slot:4b,id:\"thermal_rustpansion:plate_signal\",count:1},{Slot:5b,id:\"thermal_rustpansion:power_coil_silver\",count:1},{Slot:6b,id:\"thermal_rustpansion:electrum_ingot\",count:1},{Slot:7b,id:\"thermal_rustpansion:power_coil_gold\",count:1},{Slot:8b,id:\"thermal_rustpansion:electrum_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_charge",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_charge"
+      ],
+      "name": "plate_charge: takes RF from a neighbour into its buffer (3)",
+      "level": 3,
+      "covers": [
+        "takes RF from its neighbours into its buffer"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_charge[facing=up]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy\\W+80000\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_charge"
+      ],
+      "name": "plate_charge: charges a dropped RF item and one a mob holds (4)",
+      "level": 4,
+      "covers": [
+        "charges the held and worn RF items of a living thing on it, and dropped RF items, up to 1000 RF a tick from its buffer"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_charge[facing=up]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thermal_rustpansion:plate_charge[facing=up]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:item ~0.5 ~ ~0.5 {Item:{id:\"thermal_rustpansion:capacitor_basic\",count:1},PickupDelay:32767s}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:armor_stand ~0.5 ~ ~0.5 {equipment:{mainhand:{id:\"thermal_rustpansion:capacitor_basic\",count:1}}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:item,limit=1,distance=..8] Item.components.\"minecraft:custom_data\".energy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\\d"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:armor_stand,limit=1,distance=..8] equipment.mainhand.components.\"minecraft:custom_data\".energy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\\d"
+        },
+        {
+          "command": "kill @e[type=minecraft:armor_stand,distance=..16]"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_charge"
+      ],
+      "name": "plate_charge: a private plate charges only what its owner holds (4)",
+      "level": 4,
+      "covers": [
+        "a private one charges only what its owner holds, wears or threw"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_charge[facing=up]"
+          ]
+        },
+        {
+          "give": "thermal_rustpansion:multimeter",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:multimeter"
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            127,
+            74
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            127,
+            74
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "access\\W+Private"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:armor_stand ~0.5 ~ ~0.5 {equipment:{mainhand:{id:\"thermal_rustpansion:capacitor_basic\",count:1}}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @e[type=minecraft:armor_stand,limit=1,distance=..8] equipment.mainhand.id"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless data entity @e[type=minecraft:armor_stand,limit=1,distance=..8] equipment.mainhand.components.\"minecraft:custom_data\".energy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:armor_stand,distance=..16]"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_charge"
+      ],
+      "name": "plate_charge: a stranger's plate for friends charges nothing of the player's, the player's own does (4)",
+      "level": 4,
+      "covers": [
+        "one for friends charges what its owner and the players on the owner's friends list hold, wear or threw"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:plate_charge[facing=up]{state:'{\"owner\":\"00000000000000000000000000000001\",\"access\":\"Friends\",\"charge_items\":true}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:plate_charge",
+          "on": [
+            3,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "thermal_rustpansion:multimeter",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:multimeter"
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            3,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            127,
+            74
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            0,
+            "access\\W+Friends"
+          ]
+        },
+        {
+          "command": "clear"
+        },
+        {
+          "give": "thermal_rustpansion:capacitor_basic",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:capacitor_basic"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless data entity @p SelectedItem.components.\"minecraft:custom_data\".energy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data entity @p SelectedItem.components.\"minecraft:custom_data\".energy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_charge"
+      ],
+      "name": "plate_charge: its screen turns the charging of dropped items off (3)",
+      "level": 3,
+      "covers": [
+        "its GUI (opened with a multimeter) turns the charging of dropped items on and off, and sets who may use it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_charge[facing=up]"
+          ]
+        },
+        {
+          "give": "thermal_rustpansion:multimeter",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:multimeter"
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            130,
+            46
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "charge_items\\W+false"
+          ]
+        }
+      ]
+    }
+  ]
+}

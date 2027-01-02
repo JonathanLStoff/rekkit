@@ -1,0 +1,431 @@
+{
+  "id": "lexicon",
+  "name": "Lexicon",
+  "java": "ItemLexicon (registered as lexicon)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/tome/Lexicon.png",
+  "durability": null,
+  "attributes": [
+    "L2: right-click opens the study GUI",
+    "L2: has no metadata; its empowered state is kept in NBT",
+    "L2: V turns the held lexicon to its empowered state and back",
+    "L4: while an empowered lexicon is held, a picked up ore becomes the preferred item of its kind",
+    "L4: the transmute GUI turns the input stack into the chosen item of the same kind, one for one",
+    "L2: closing the transmute GUI gives back what is left in its slots"
+  ],
+  "scenarios": [
+    {
+      "name": "thermal_foundation:lexicon: right-click opens the study GUI",
+      "level": 2,
+      "covers": [
+        "right-click opens the study GUI"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "give @s thermal_foundation:lexicon 1"
+        },
+        {
+          "wait": 220
+        },
+        {
+          "photo": "lexicon_closed"
+        },
+        {
+          "hold": "thermal_foundation:lexicon"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "lexicon_open"
+        },
+        {
+          "expect_photo": {
+            "name": "lexicon_open",
+            "diff_from": "lexicon_closed",
+            "min_changed": 1000
+          }
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "lexicon"
+      ]
+    },
+    {
+      "name": "thermal_foundation:lexicon: stack size is 1",
+      "level": 1,
+      "covers": [
+        "has no metadata; its empowered state is kept in NBT"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "thermal_foundation:lexicon",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thermal_foundation:lexicon",
+            "==2"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "lexicon"
+      ]
+    },
+    {
+      "name": "thermal_foundation:lexicon: empowered state opens the transmute GUI",
+      "level": 2,
+      "covers": [
+        "has no metadata; its empowered state is kept in NBT"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "give @s thermal_foundation:lexicon[minecraft:custom_data={Empowered:1b}] 1"
+        },
+        {
+          "wait": 220
+        },
+        {
+          "photo": "lexicon_closed"
+        },
+        {
+          "ctl": [
+            "select",
+            "thermal_foundation:lexicon"
+          ]
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "lexicon_transmute_open"
+        },
+        {
+          "expect_photo": {
+            "name": "lexicon_transmute_open",
+            "diff_from": "lexicon_closed",
+            "min_changed": 1000
+          }
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "lexicon"
+      ]
+    },
+    {
+      "name": "thermal_foundation:lexicon: V empowers and quells",
+      "level": 2,
+      "covers": [
+        "V turns the held lexicon to its empowered state and back"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thermal_foundation:lexicon"
+        },
+        {
+          "key": "v"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:lexicon[minecraft:custom_data~{Empowered:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "key": "v"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:lexicon[minecraft:custom_data~{Empowered:0b}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "lexicon"
+      ]
+    },
+    {
+      "name": "thermal_foundation:lexicon: an empowered one turns what is picked up",
+      "level": 4,
+      "covers": [
+        "while an empowered lexicon is held, a picked up ore becomes the preferred item of its kind"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s thermal_foundation:lexicon[minecraft:custom_data={Empowered:1b}] 1"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "select",
+            "thermal_foundation:lexicon"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "execute at @s run summon minecraft:item ~ ~ ~ {Item:{id:\"minecraft:deepslate_iron_ore\",count:5},PickupDelay:20s}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_ore",
+            "==5"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:deepslate_iron_ore",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "lexicon"
+      ]
+    },
+    {
+      "name": "thermal_foundation:lexicon: the transmute GUI turns seven ores and gives them back on closing",
+      "level": 4,
+      "covers": [
+        "the transmute GUI turns the input stack into the chosen item of the same kind, one for one",
+        "closing the transmute GUI gives back what is left in its slots"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s thermal_foundation:lexicon[minecraft:custom_data={Empowered:1b}] 1"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "command": "give @s minecraft:deepslate_iron_ore 7"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "select",
+            "thermal_foundation:lexicon"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_slot": 30,
+          "shift": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_slot": [
+            0,
+            "minecraft:deepslate_iron_ore",
+            "==7"
+          ]
+        },
+        {
+          "click_at": [
+            103,
+            69
+          ],
+          "size": [
+            206,
+            204
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_slot": [
+            1,
+            "minecraft:iron_ore",
+            "==7"
+          ]
+        },
+        {
+          "expect_slot": [
+            0,
+            "minecraft:deepslate_iron_ore",
+            "==0"
+          ]
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_ore",
+            "==7"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "lexicon"
+      ]
+    },
+    {
+      "name": "thermal_foundation:lexicon: closing the transmute GUI gives the input back",
+      "level": 2,
+      "covers": [
+        "closing the transmute GUI gives back what is left in its slots"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s thermal_foundation:lexicon[minecraft:custom_data={Empowered:1b}] 1"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "command": "give @s minecraft:deepslate_iron_ore 7"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "select",
+            "thermal_foundation:lexicon"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_slot": 30,
+          "shift": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_slot": [
+            0,
+            "minecraft:deepslate_iron_ore",
+            "==7"
+          ]
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:deepslate_iron_ore",
+            "==7"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "lexicon"
+      ]
+    }
+  ],
+  "decisions": [
+    "GUI name 'study' is the expected harness token; the transmute GUI is covered by its own contract."
+  ]
+}

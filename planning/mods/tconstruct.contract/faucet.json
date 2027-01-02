@@ -1,0 +1,380 @@
+{
+  "id": "faucet",
+  "name": "Faucet",
+  "type": "block",
+  "java": "FaucetLogic (facing block, redstone active flag)",
+  "shape": [
+    4,
+    4,
+    0,
+    12,
+    10,
+    6
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "all": "blocks/faucet.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": null,
+  "sound": "stone",
+  "attributes": [
+    "L1: places facing its front",
+    "L4: moves up to 144 mB from the front tank to the tank below",
+    "L4: pours 6 mB per tick from its buffer while a redstone signal holds it active",
+    "L4: refills its buffer from the handler in front at the same height",
+    "L5: keeps its buffer and facing when its chunk reloads"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:faucet: places facing its front",
+      "level": 1,
+      "covers": [
+        "places facing its front"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:faucet[facing=north]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:faucet\\[facing=north\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:faucet: with redstone on, 10 ticks move 60 mB from the front tank to the tank below",
+      "level": 4,
+      "covers": [
+        "pours 6 mB per tick from its buffer while a redstone signal holds it active"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:lava_tank{fluids:[{Fluid:\"minecraft:lava\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "tconstruct:faucet[facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:lava_tank"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            -1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "command": "tick step 10"
+        },
+        {
+          "data": [0, 1, 0, "fluids[0].Amount"],
+          "save": "poured"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$poured == 60"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:faucet: a faucet over a casting table fills it with 144 mB of molten iron",
+      "level": 4,
+      "covers": [
+        "refills its buffer from the handler in front at the same height"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:lava_tank{fluids:[{Fluid:\"tconstruct:molten_iron\",Amount:144}]}"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "tconstruct:faucet[facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:casting_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            -1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "molten_iron[\\s\\S]{0,40}144\\b"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:faucet: moves up to 144 mB from the front tank to the tank below",
+      "level": 4,
+      "covers": [
+        "moves up to 144 mB from the front tank to the tank below"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:lava_tank{fluids:[{Fluid:\"tconstruct:molten_iron\",Amount:144}]}"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "tconstruct:faucet[facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:lava_tank"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            -1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "command": "tick step 30"
+        },
+        {
+          "data": [0, 1, 0, "fluids[0].Amount"],
+          "save": "moved"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$moved == 144"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:faucet: keeps its buffer and facing when its chunk reloads",
+      "level": 5,
+      "covers": [
+        "keeps its buffer and facing when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:lava_tank{fluids:[{Fluid:\"minecraft:lava\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            2,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "tconstruct:faucet[facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:lava_tank"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            -1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "command": "tick step 10"
+        },
+        {
+          "data": [0, 1, 0, "fluids[0].Amount"],
+          "save": "poured"
+        },
+        {
+          "expect_value": "$poured == 60"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "tconstruct:faucet\\[facing=south\\]"
+          ]
+        },
+        {
+          "data": [0, 1, 0, "fluids[0].Amount"],
+          "save": "reloaded"
+        },
+        {
+          "expect_value": "$reloaded == 60"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    }
+  ],
+  "shape_by_facing": {
+    "north": [
+      4,
+      4,
+      0,
+      12,
+      10,
+      6
+    ],
+    "south": [
+      4,
+      4,
+      10,
+      12,
+      10,
+      16
+    ],
+    "east": [
+      10,
+      4,
+      4,
+      16,
+      10,
+      12
+    ],
+    "west": [
+      0,
+      4,
+      4,
+      6,
+      10,
+      12
+    ]
+  }
+}

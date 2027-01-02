@@ -1,0 +1,38 @@
+{
+  "id": "render_rainbow",
+  "name": "Rainbow render",
+  "java": "RenderRainbow",
+  "version": "0.10.1.00",
+  "attributes": {
+    "strips": "50 strips of hue from 0 to 240 (red to blue), each a 200-long quadratic arc",
+    "colour": "HSV with saturation 255, value 200, alpha 0.5",
+    "pair": "two arcs: one, and its opposite 180 degrees round",
+    "rain": "not faded in rain (kept as read)",
+    "gate": "drawn only in an age that has the rainbow symbol"
+  },
+  "scenarios": [
+    {
+      "name": "rainbow: an age with the rainbow symbol shows the arcs in the sky",
+      "level": 4,
+      "for": ["render_rainbow"],
+      "covers": ["strips", "colour", "pair", "gate"],
+      "partial": "the age with the rainbow symbol is made by the age scenarios; this step only checks the arc's picture",
+      "steps": [
+        {"command": "weather clear"},
+        {"wait": 20},
+        {"photo": "rainbow_sky"},
+        {
+          "expect_photo": {
+            "name": "rainbow_sky",
+            "region": [0.0, 0.0, 1.0, 0.5],
+            "min_colors": 8
+          }
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "rain": "kept as read: the rainbow does not fade in rain, so no step checks a fade",
+    "hue sectors": "the hue walk beyond the first sectors is not read in this pass"
+  }
+}

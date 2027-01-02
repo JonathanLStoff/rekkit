@@ -1,0 +1,251 @@
+{
+  "shape": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "drawn by the original's code"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "starfissure: an entity entering it travels through a link and keeps its yaw",
+      "level": 4,
+      "covers": [
+        "an entity that enters it is sent through a link with the fissure sound and keeps its yaw"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:starfissure"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in mystcraft:age_0 if entity @s[y_rotation=89..91]"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "starfissure: breaking it drops nothing",
+      "level": 2,
+      "covers": [
+        "drops nothing"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:starfissure"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:starfissure"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "look": [
+            180,
+            35
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:starfissure"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=item,nbt={Item:{id:\"mystcraft:starfissure\"}},distance=..5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "mystcraft:starfissure",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "partial": "aim geometry (pitch 28 from [0,1,4] at the stone at [0,0,-1]) is computed, not seen; a removal by setblock is the only drop path tested"
+    },
+    {
+      "name": "starfissure: no collision, an item is not held on top of it",
+      "level": 1,
+      "covers": [
+        "no collision box and no visible outline"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:starfissure"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:starfissure"
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~ ~0.5 ~ unless entity @e[type=minecraft:item,dx=1,dy=1.2,dz=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "passes whether the item falls through or the fissure moves it away; the structure is unknown so the guard may fail until a fissure can be built"
+    }
+  ],
+  "id": "starfissure",
+  "name": "Star Fissure",
+  "java": "BlockStarFissure",
+  "attributes": [
+    "L1: no collision box and no visible outline",
+    "L4: an entity that enters it is sent through a link with the fissure sound and keeps its yaw",
+    "L2: drops nothing"
+  ],
+  "hardness": null,
+  "notes": [
+    "Java: zero-size box, no outline; the constructor's 0.4 value is not a hardness setter as read, so hardness stays open"
+  ]
+}

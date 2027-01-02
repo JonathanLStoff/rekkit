@@ -1,0 +1,103 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#37",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "mobius_fuel"
+      ],
+      "name": "mobius_fuel lights the furnace (3)",
+      "level": 3,
+      "covers": [
+        "burns 6400 ticks in the dark matter furnace and 2133 in the red matter furnace"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:dark_matter_furnace{{Items:[{{Slot:0b,id:\"equivalent_rust_2:mobius_fuel\",count:1}},{{Slot:1b,id:\"minecraft:sand\",count:64}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "equivalent_rust_2:dark_matter_furnace\\[.*lit=true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "mobius_fuel"
+      ],
+      "name": "mobius_fuel gives 256 fuel points to a dark matter hoe (2)",
+      "level": 2,
+      "covers": [
+        "adds 256 fuel points to a charged item that uses fuel"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "give": "equivalent_rust_2:mobius_fuel",
+          "count": 1
+        },
+        {
+          "hold": "equivalent_rust_2:dark_matter_hoe[custom_data={charged:'{\"charge\":1}'}]"
+        },
+        {
+          "use": "equivalent_rust_2:dark_matter_hoe[custom_data={charged:'{\"charge\":1}'}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "left",
+            "regex": "[Ff]uel\\w*\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$left == 256 - 1"
+        },
+        {
+          "expect_item": [
+            "equivalent_rust_2:mobius_fuel",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

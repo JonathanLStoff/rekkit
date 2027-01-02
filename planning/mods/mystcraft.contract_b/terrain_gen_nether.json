@@ -1,0 +1,37 @@
+{
+  "id": "terrain_gen_nether",
+  "name": "Nether Terrain",
+  "version": "0.10.1.00",
+  "symbol": "terrain_gen_nether",
+  "display": "Cave World",
+  "rarity": 0.56,
+  "poem_words": ["Terrain", "Form", "Constraint", "Entropy"],
+  "use": "age terrain: a cave world with a ceiling and floor near the top and bottom of the height range",
+  "attributes": {
+    "terrain_block": "TERRAIN block from the modifiers before it (optional); default fill is OPEN (block table)",
+    "sea_block": "SEA block from the modifiers before it (optional); default water when absent",
+    "bedrock": "on",
+    "scales": {"horizontal": 684.412, "vertical": 2053.236},
+    "ripple": "cosine, amplitude 2, 3 full periods over the column",
+    "floor_penalty": "cubic, minus 10 within 4 layers of the bottom",
+    "ceiling_taper": "top 4 layers taper to -10 over 3 layers",
+    "cloud_height": 200,
+    "horizon": 128,
+    "sea_level": 32,
+    "instability_cost": "100 per block taken, times the block's instability factor"
+  },
+  "scenarios": [
+    {
+      "name": "terrain_gen_nether: an age with this symbol has bedrock at the bottom and clouds at height 200",
+      "level": 3,
+      "for": ["terrain_gen_nether"],
+      "covers": ["bedrock on at the bottom", "cloud height 200", "sea level 32"],
+      "steps": [
+        {"command": "tp @s 0 100 0"},
+        {"wait": 40},
+        {"expect_block": [0, 0, 0, "minecraft:bedrock"]},
+        {"expect_block": [0, 250, 0, "minecraft:air"]}
+      ]
+    }
+  ]
+}

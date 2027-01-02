@@ -1,0 +1,24 @@
+local args = { ... }
+local path = shell.dir()
+if args[1] then
+    path = shell.resolve(args[1])
+end
+
+local dirs, files = {}, {}
+for _, name in ipairs(fs.list(path)) do
+    if name:sub(1, 1) ~= "." then
+        if fs.isDir(fs.combine(path, name)) then
+            table.insert(dirs, name)
+        else
+            table.insert(files, name)
+        end
+    end
+end
+table.sort(dirs)
+table.sort(files)
+
+if term.isColour() then
+    textutils.pagedTabulate(colors.lime, dirs, colours.white, files)
+else
+    textutils.pagedTabulate(dirs, files)
+end

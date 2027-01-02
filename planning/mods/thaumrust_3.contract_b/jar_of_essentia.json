@@ -1,0 +1,906 @@
+{
+  "id": "jar_of_essentia",
+  "name": "Jar of Essentia",
+  "java": "ItemJarFilledItem; ItemJarFilledRenderer",
+  "sprite": "thaumcraft/resources/jar.png",
+  "max_stack": 1,
+  "use": "right-click a block: a warded jar holding the item's aspect and amount stands on that side, or in place of grass, vines, a dead bush or snow; the item is used up.",
+  "notes": "No flat icon: drawn as the warded jar's model (jar.png) with its contents inside, a box of ss_world.png#18 in the aspect's colour, 0.5 wide from 1 pixel up, 10 pixels high at 64 (ItemJarFilledRenderer:20-36, TileJarRenderer:46-74). Without data it is called Jar of Essentia and places an empty jar. Unit test: the tooltip, the aspect's meaning and then 'Holds N essentia' (ItemJarFilledItem:110-117). The name scenario reads the item entity's displayed name with /say.",
+  "scenarios": [
+    {
+      "name": "jar of essentia: named after its aspect, keeps the amount, and without data is just Jar of Essentia",
+      "level": 2,
+      "covers": [
+        "shows its aspect and amount in name and tooltip"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemJarFilledItem.java:100-108; BlockJar.java:56-60; Config.java:631",
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s minecraft:dirt 2304"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 24"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "say @e[type=minecraft:item,distance=..14,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_message": "Jar of Ignis\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:item,distance=..14,limit=1,sort=nearest] Item"
+          ],
+          "expect": "(?is)jar_of_essentia.*(?<!\\d)24(?!\\d)"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} wind 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "say @e[type=minecraft:item,distance=..14,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_message": "Jar of Aura\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:item,distance=..14,limit=1,sort=nearest] Item"
+          ],
+          "expect": "(?is)jar_of_essentia.*(?<!\\d)64(?!\\d)"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "say @e[type=minecraft:item,distance=..14,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_message": "Jar of Saxum\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:item,distance=..14,limit=1,sort=nearest] Item"
+          ],
+          "expect": "(?is)jar_of_essentia.*(?<!\\d)1(?!\\d)"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:item {x} {y} {z} {{Item:{{id:\"thaumrust_3:jar_of_essentia\",count:1}},PickupDelay:32767s}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "say @e[type=minecraft:item,distance=..14,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_message": "Jar of Essentia"
+        },
+        {
+          "command": "clear @s"
+        }
+      ]
+    },
+    {
+      "name": "jar of essentia: placed on stone it is a jar of 24 Fire, which a phial draws from and Rock cannot enter",
+      "level": 4,
+      "covers": [
+        "places a warded jar with its contents"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemJarFilledItem.java:64-81",
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 24"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "break": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..14] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:jar_of_essentia",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:jar_of_essentia",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true,
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:jar_of_essentia",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 24"
+        },
+        {
+          "give": "thaumrust_3:glass_phial",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$b == 16"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 5"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:essentia_phial",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": "c"
+        },
+        {
+          "expect_value": "$c == 5"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jar of essentia: on a block's north side it goes beside it with its 64 Aura",
+      "level": 4,
+      "covers": [
+        "places a warded jar with its contents"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "java": "ItemJarFilledItem.java:35-37",
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} wind 64"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "break": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..14] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:jar_of_essentia",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -3
+          ]
+        },
+        {
+          "use": "thaumrust_3:jar_of_essentia",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true,
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:jar_of_essentia",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} wind"
+          ],
+          "at": [
+            0,
+            1,
+            -1
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 64"
+        }
+      ]
+    },
+    {
+      "name": "jar of essentia: takes the place of short grass",
+      "level": 4,
+      "covers": [
+        "places a warded jar with its contents"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemJarFilledItem.java:26",
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 1"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "break": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..14] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:jar_of_essentia",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:short_grass"
+          ]
+        },
+        {
+          "use": "thaumrust_3:jar_of_essentia",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:jar_of_essentia",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 1"
+        }
+      ]
+    },
+    {
+      "name": "jar of essentia: without data it places an empty jar",
+      "level": 4,
+      "covers": [
+        "places a warded jar with its contents"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemJarFilledItem.java:70",
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "thaumrust_3:jar_of_essentia",
+          "count": 1
+        },
+        {
+          "use": "thaumrust_3:jar_of_essentia",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true,
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:jar_of_essentia",
+            "==0"
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..14] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:warded_jar",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:jar_of_essentia",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jar of essentia: is not placed against another jar, which takes the click",
+      "level": 4,
+      "covers": [
+        "places a warded jar with its contents"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "BlockJar.java:136-186",
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 24"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "break": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..14] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:jar_of_essentia",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "use": "thaumrust_3:jar_of_essentia",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            2,
+            3,
+            2,
+            "thaumrust_3:warded_jar",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:jar_of_essentia",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 0"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "right-click a block: puts down a warded jar holding the item's aspect and amount"
+    }
+  }
+}

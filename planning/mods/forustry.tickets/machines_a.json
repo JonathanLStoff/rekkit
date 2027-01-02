@@ -1,0 +1,356 @@
+{
+ "tickets": [
+  {
+   "key": "machines_a-contract-a",
+   "title": "Contracts: bottler, carpenter, centrifuge (set A)",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "bottler",
+    "carpenter",
+    "centrifuge"
+   ],
+   "files": [
+    "planning/mods/forestry.contract/bottler.json",
+    "planning/mods/forestry.contract/carpenter.json",
+    "planning/mods/forestry.contract/centrifuge.json"
+   ],
+   "spec": [
+    "machines_a: Bottler",
+    "machines_a: Carpenter",
+    "machines_a: Centrifuge"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write one contract per block: shape, facing, face sprites, GUI slots and sides from the parts outline, and a scenario per attribute at its level. Done: make contract-check clean for bottler, carpenter and centrifuge; their scenarios pass at their levels."
+  },
+  {
+   "key": "machines_a-contract-b",
+   "title": "Contracts: bottler, carpenter, centrifuge (set B)",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "bottler",
+    "carpenter",
+    "centrifuge"
+   ],
+   "files": [
+    "planning/mods/forestry.contract_b/bottler.json",
+    "planning/mods/forestry.contract_b/carpenter.json",
+    "planning/mods/forestry.contract_b/centrifuge.json"
+   ],
+   "spec": [
+    "machines_a: Bottler",
+    "machines_a: Carpenter",
+    "machines_a: Centrifuge"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write one contract per block: shape, facing, face sprites, GUI slots and sides from the parts outline, and a scenario per attribute at its level. Done: make contract-check clean for bottler, carpenter and centrifuge; their scenarios pass at their levels."
+  },
+  {
+   "key": "machines_a-contract-c",
+   "title": "Contract: thermionic fabricator (set A)",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 50,
+   "covers": [
+    "fabricator"
+   ],
+   "files": [
+    "planning/mods/forestry.contract/fabricator.json"
+   ],
+   "spec": [
+    "machines_a: Thermionic fabricator",
+    "machines_a: Recipe managers"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for the fabricator: shape, facing, face sprites, GUI slots and sides from the parts outline, and a scenario per attribute at its level. Done: make contract-check clean for fabricator; its scenarios pass at their levels."
+  },
+  {
+   "key": "machines_a-contract-d",
+   "title": "Contract: thermionic fabricator (set B)",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 50,
+   "covers": [
+    "fabricator"
+   ],
+   "files": [
+    "planning/mods/forestry.contract_b/fabricator.json"
+   ],
+   "spec": [
+    "machines_a: Thermionic fabricator",
+    "machines_a: Recipe managers"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for the fabricator: shape, facing, face sprites, GUI slots and sides from the parts outline, and a scenario per attribute at its level. Done: make contract-check clean for fabricator; its scenarios pass at their levels."
+  },
+  {
+   "key": "machines_a-content",
+   "title": "Content: four machine blocks",
+   "role": "content-author",
+   "step": 3,
+   "effort_k": 80,
+   "covers": [
+    "bottler",
+    "carpenter",
+    "centrifuge",
+    "fabricator"
+   ],
+   "files": [
+    "mods/forestry/gen_machines_a.py"
+   ],
+   "spec": [
+    "machines_a: Bottler",
+    "machines_a: Carpenter",
+    "machines_a: Centrifuge",
+    "machines_a: Thermionic fabricator"
+   ],
+   "java": [],
+   "after": [
+    "engines-powered-base",
+    "machines_a-contract-a",
+    "machines_a-contract-b",
+    "machines_a-contract-c",
+    "machines_a-contract-d"
+   ],
+   "description": "Block JSON for bottler, carpenter, centrifuge and thermionic fabricator: model type (TESR or plain), facings, face sprites, sprite and stack size from their contracts. No GUI here. Done: make contract-check clean for the four blocks; their level 1 scenarios pass."
+  },
+  {
+   "key": "machines_a-bottler-logic",
+   "title": "Bottler: fill, drain and recipe rules",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "bottler"
+   ],
+   "files": [
+    "mods/forestry/src/machines/bottler.rs"
+   ],
+   "spec": [
+    "machines_a: Bottler"
+   ],
+   "java": [
+    "TileBottler#workCycle",
+    "TileBottler#checkRecipe",
+    "TileBottler#hasWork",
+    "FluidHelper:97-160"
+   ],
+   "after": [
+    "engines-powered-base",
+    "machines_a-contract-a",
+    "machines_a-contract-b"
+   ],
+   "description": "Pure rules for the bottler in src/machines/bottler.rs: recipe from tank fluid and empty can, energy and ticks per cycle from the viscosity formula (set on recipe match), fill of empty cans with the fill status rules, drain of full cans every 20 ticks, no engine types. Done: make contract-check clean for bottler; its level 3 and 6 scenarios pass."
+  },
+  {
+   "key": "machines_a-bottler-glue",
+   "title": "Bottler: slots, GUI and hook",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "bottler"
+   ],
+   "files": [
+    "mods/forestry/hooks/src/glue/bottler.rs"
+   ],
+   "spec": [
+    "machines_a: Bottler"
+   ],
+   "java": [
+    "ContainerBottler",
+    "GuiBottler"
+   ],
+   "after": [
+    "machines_a-bottler-logic",
+    "machines_a-content",
+    "machines_a-contract-a",
+    "machines_a-contract-b",
+    "engines-powered-base"
+   ],
+   "description": "The 26.4.1 side of the bottler: slot layout (0 at 116,19; 1 at 116,55; 2 at 26,38), sided access (insert 0 and 2, extract 1), tank widget at 53,17, progress bar at 80,39 (24 px, from 176,74). Done: make contract-check clean for bottler; its level 4 and 6 scenarios pass."
+  },
+  {
+   "key": "machines_a-carpenter-logic",
+   "title": "Carpenter: craft cycle and recipe matching",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 180,
+   "covers": [
+    "carpenter"
+   ],
+   "files": [
+    "mods/forestry/src/machines/carpenter.rs"
+   ],
+   "spec": [
+    "machines_a: Carpenter",
+    "machines_a: Recipe managers"
+   ],
+   "java": [
+    "TileCarpenter#workCycle",
+    "TileCarpenter#hasWork",
+    "TileCarpenter#removeItemResources",
+    "TileCarpenter#checkRecipe",
+    "CarpenterRecipeManager#matches"
+   ],
+   "after": [
+    "engines-powered-base",
+    "machines_a-contract-a",
+    "machines_a-contract-b"
+   ],
+   "description": "Pure rules for the carpenter in src/machines/carpenter.rs: matching (fluid, box, ghost grid), per-recipe ticks and energy (204 per tick of packaging time), the four error gates in hasWork, and the cycle that drains fluid, takes box and ingredients, and adds the product only after room is checked. Done: make contract-check clean for carpenter; its level 3 and 6 scenarios pass."
+  },
+  {
+   "key": "machines_a-carpenter-glue",
+   "title": "Carpenter: slots, ghost grid, preview and hook",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "carpenter"
+   ],
+   "files": [
+    "mods/forestry/hooks/src/glue/carpenter.rs"
+   ],
+   "spec": [
+    "machines_a: Carpenter"
+   ],
+   "java": [
+    "ContainerCarpenter",
+    "GuiCarpenter"
+   ],
+   "after": [
+    "machines_a-carpenter-logic",
+    "machines_a-content",
+    "machines_a-contract-a",
+    "machines_a-contract-b",
+    "engines-powered-base"
+   ],
+   "description": "The 26.4.1 side of the carpenter: 30 slots at the listed positions, sided rules (box 9, can 11 and storage 12-29 in; product 10 out), 3x3 ghost grid at 10,20, locked preview at 80,51, tank widget at 150,17, progress bar at 98,51. Done: make contract-check clean for carpenter; its level 4 and 6 scenarios pass."
+  },
+  {
+   "key": "machines_a-centrifuge-logic",
+   "title": "Centrifuge: cycle, pending products and rolls",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 130,
+   "covers": [
+    "centrifuge"
+   ],
+   "files": [
+    "mods/forestry/src/machines/centrifuge.rs"
+   ],
+   "spec": [
+    "machines_a: Centrifuge",
+    "machines_a: Recipe managers"
+   ],
+   "java": [
+    "TileCentrifuge#workCycle",
+    "TileCentrifuge#tryAddPending",
+    "TileCentrifuge#hasWork",
+    "CentrifugeRecipe#getProducts",
+    "CentrifugeRecipeManager#findMatchingRecipe"
+   ],
+   "after": [
+    "engines-powered-base",
+    "machines_a-contract-a",
+    "machines_a-contract-b"
+   ],
+   "description": "Pure rules for the centrifuge in src/machines/centrifuge.rs: input match, ticks and energy per recipe (160 per tick of processing time), one roll per output per cycle with rekkit_core::util::XorShift64, pending list placed into slots 1-9 before any new input is used. Done: make contract-check clean for centrifuge; its level 3 and 6 scenarios pass."
+  },
+  {
+   "key": "machines_a-centrifuge-glue",
+   "title": "Centrifuge: slots, socket, GUI and hook",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 110,
+   "covers": [
+    "centrifuge"
+   ],
+   "files": [
+    "mods/forestry/hooks/src/glue/centrifuge.rs"
+   ],
+   "spec": [
+    "machines_a: Centrifuge"
+   ],
+   "java": [
+    "ContainerCentrifuge",
+    "GuiCentrifuge"
+   ],
+   "after": [
+    "machines_a-centrifuge-logic",
+    "machines_a-content",
+    "machines_a-contract-a",
+    "machines_a-contract-b",
+    "engines-powered-base"
+   ],
+   "description": "The 26.4.1 side of the centrifuge: input at 30,37, outputs 3x3 at 98,19 (slots 1-9), one MACHINE circuit socket at 71,37, progress bar at 58,36 (4 px wide, up to 16 px). Done: make contract-check clean for centrifuge; its level 4 and 6 scenarios pass."
+  },
+  {
+   "key": "machines_a-fabricator-logic",
+   "title": "Thermionic fabricator: heat, smelting and craft",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 200,
+   "covers": [
+    "fabricator"
+   ],
+   "files": [
+    "mods/forestry/src/machines/fabricator.rs"
+   ],
+   "spec": [
+    "machines_a: Thermionic fabricator",
+    "machines_a: Recipe managers"
+   ],
+   "java": [
+    "TileFabricator#updateServerSide",
+    "TileFabricator#trySmelting",
+    "TileFabricator#workCycle",
+    "TileFabricator#craftResult",
+    "TileFabricator#getRecipe",
+    "TileFabricator#hasWork"
+   ],
+   "after": [
+    "engines-powered-base",
+    "machines_a-contract-c",
+    "machines_a-contract-d"
+   ],
+   "description": "Pure rules for the fabricator in src/machines/fabricator.rs: heat (+100 per cycle, cap 5000, cooling 2 or 1 per tick), smelting gate on heat, molten tank 8000 mB of glass, cooling loss of 5 mB per tick, craft with plan usage, and the Java's NPE in getRecipe guarded. Done: make contract-check clean for fabricator; its level 3 and 6 scenarios pass."
+  },
+  {
+   "key": "machines_a-fabricator-glue",
+   "title": "Thermionic fabricator: slots, gauges and hook",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 140,
+   "covers": [
+    "fabricator"
+   ],
+   "files": [
+    "mods/forestry/hooks/src/glue/fabricator.rs"
+   ],
+   "spec": [
+    "machines_a: Thermionic fabricator"
+   ],
+   "java": [
+    "ContainerFabricator",
+    "GuiFabricator"
+   ],
+   "after": [
+    "machines_a-fabricator-logic",
+    "machines_a-content",
+    "machines_a-contract-c",
+    "machines_a-contract-d",
+    "engines-powered-base"
+   ],
+   "description": "The 26.4.1 side of the fabricator: metal 26,21, plan 139,17, result 139,53 (extract only), 3x3 ghost grid at 67,17, storage 12-29, reservoir at 26,48, heat bar at 55,17 (4 px, up to 52 px), melting point marker at 52,15 (10x5). Done: make contract-check clean for fabricator; its level 4 and 6 scenarios pass."
+  }
+ ]
+}

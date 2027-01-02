@@ -1,0 +1,770 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "front": "chb/mods/mrfs/sprites/Converter.png#0",
+    "side": "chb/mods/mrfs/sprites/Converter.png#1",
+    "top": "chb/mods/mrfs/sprites/Converter.png#2",
+    "bottom": "chb/mods/mrfs/sprites/Converter.png#2"
+  },
+  "gui": {
+    "size": [
+      256,
+      216
+    ],
+    "title": "Force Energy Converter",
+    "texture": "chb/mods/mrfs/sprites/GuiConvertor.png",
+    "slots": [
+      [
+        44,
+        28
+      ]
+    ],
+    "gauges": [
+      {
+        "at": [
+          14,
+          65
+        ],
+        "from": [
+          0,
+          233
+        ],
+        "size": [
+          76,
+          23
+        ],
+        "grow": "right",
+        "shows": "energy",
+        "full": 100
+      }
+    ]
+  },
+  "energy": {
+    "role": "storage",
+    "in": [],
+    "out": [
+      "all"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "converter: placed facing the player",
+      "level": 1,
+      "covers": [
+        "placed facing the player; output goes out of the facing side"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:converter[facing=east]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing=east"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "converter: FE to EU into an IC2 battery box, 3 FE per EU",
+      "level": 3,
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "covers": [
+        "takes FE from its power link card and gives EU when IC2 is present, in packets of 1, 32, 128, 512 or 2048 EU, 1 to 9 packets per tick",
+        "costs 3 FE per EU, multiplying before dividing (12,000 / 4000 rounded down)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:converter[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "inrustrialcraft_2:batbox"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"12000\",\"mrfs:id\":\"7\",\"mrfs:switch_mode\":\"2\",\"mrfs:switch_value\":\"1\"}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:power_link_card[custom_data={\"mrfs:target\":\"7\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:ic_size\":\"1\",\"mrfs:ic_on\":\"true\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            -1,
+            "energy\\D+4000\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "stored\\D+0\\b"
+          ]
+        }
+      ],
+      "for": [
+        "converter"
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "converter: outputs only while switched on with a power link card",
+      "level": 3,
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "covers": [
+        "only outputs while active (switch on and a power link card present)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:converter[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "inrustrialcraft_2:batbox"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"12000\",\"mrfs:id\":\"7\",\"mrfs:switch_mode\":\"2\",\"mrfs:switch_value\":\"1\"}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:power_link_card[custom_data={\"mrfs:target\":\"7\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            -1,
+            "energy\\D+0\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "stored\\D+12000\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:ic_size\":\"1\",\"mrfs:ic_on\":\"true\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            -1,
+            "energy\\D+[1-9]\\d*\\b"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "converter: gives UE at 60 V and MJ when those mods are present",
+      "level": 3,
+      "with": [
+        "buildrust"
+      ],
+      "covers": [
+        "gives UE power when UE is present at 60, 120 or 240 V and 1 to 50 A, costing 3 FE per 50 W",
+        "gives MJ when MJ is present"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:converter[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"12000\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "buildrust:mj_conduit"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            1,
+            "energy\\D+\\d+"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "converter: IC2 and UE not found markers show when a mod is missing",
+      "level": 3,
+      "covers": [
+        "GUI shows the capacity bar (76 px) and the output settings; 'IC2 not found' and 'UE not found' when a mod is missing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:converter"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "IC2 not found"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "converter: output settings are locked while output is on",
+      "level": 3,
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "covers": [
+        "its output settings are locked while output is on"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:converter[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:ic_size\":\"1\",\"mrfs:ic_amount\":\"2\",\"mrfs:ic_on\":\"true\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            148,
+            58
+          ],
+          "size": [
+            256,
+            216
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            148,
+            78
+          ],
+          "size": [
+            256,
+            216
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "ic_size\\D+1\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "ic_amount\\D+2\\b"
+          ]
+        },
+        {
+          "click_at": [
+            148,
+            38
+          ],
+          "size": [
+            256,
+            216
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            148,
+            58
+          ],
+          "size": [
+            256,
+            216
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "ic_size\\D+2\\b"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "converter: settings and link survive reload_chunk",
+      "level": 5,
+      "covers": [
+        "keeps its settings and link through reload_chunk"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:converter"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"5000\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored\\D+5000\\b"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "converter: broken by a player drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:converter"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @s ~ ~ ~6"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)teleported"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute store result score emerald mffs_drop run clear @s minecraft:emerald 0"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "converter: blown up by TNT beside it drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:converter"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:tnt ~1.5 ~0.5 ~0.5 {fuse:1}"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute store result score emerald mffs_drop run clear @s minecraft:emerald 0"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ],
+  "ports": {
+    "none": "gives out on every face (IC2 accepts on any side), so every face looks the same and needs no mark; UE alone leaves through the facing side"
+  },
+  "active_ports": {
+    "none": "same as the idle model: every face gives out, so no marks"
+  }
+}

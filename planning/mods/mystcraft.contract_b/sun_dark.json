@@ -1,0 +1,55 @@
+{
+  "id": "sun_dark",
+  "name": "Dark Sun symbol",
+  "java": "symbol_SunDark, SymbolData",
+  "version": "0.10.1.00",
+  "attributes": {
+    "symbol": "registers an age symbol with rarity 0.73",
+    "sky": "the age shows no sun and keeps sunrise timing"
+  },
+  "scenarios": [
+    {
+      "name": "sun_dark: at noon looking straight up, the dark-sun age shows no sun where the sun-normal control age does",
+      "level": 4,
+      "for": ["sun_dark"],
+      "covers": ["sky"],
+      "steps": [
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"sun_normal\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"look": [0, -90]},
+        {"wait": 40},
+        {"expect_photo": {"name": "sun_dark_control_zenith"}},
+        {"command": "execute in minecraft:overworld run tp @s 0 64 0"},
+        {"wait": 40},
+        {"ctl": ["command", "execute if entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"sun_dark\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"look": [0, -90]},
+        {"wait": 40},
+        {"expect_photo": {"name": "sun_dark_zenith", "region": [0.375, 0.375, 0.625, 0.625], "diff_from": "sun_dark_control_zenith", "min_changed": 1000}}
+      ],
+      "proves": ["photo_diff"],
+      "partial": "the photo shows the centre of the sky loses the sun against the sun-normal control at the same time and look; the sunrise timing is not checked. Changed, not seen in game."
+    }
+  ],
+  "not_observable": {
+    "rarity 0.73": "age rarity is only seen in the random age roll, which no command prints",
+    "sunrise timing": "sunrise timing is seen only as the time the sky changes; no command reports the sunrise tick"
+  }
+}

@@ -1,0 +1,287 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#154",
+  "max_stack": 1,
+  "durability": null,
+  "max_charge": 10000,
+  "tier": 1,
+  "transfer": 100,
+  "scenarios": [
+    {
+      "for": [
+        "electric_hoe"
+      ],
+      "name": "electric_hoe charges at 100 per tick (2)",
+      "level": 2,
+      "covers": [
+        "holds 10000 EU at tier 1",
+        "charges at 100 EU per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "ta",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox{energy:40000,Items:[{Slot:0b,id:\"inrustrialcraft_2:electric_hoe\",count:1,components:{\"minecraft:custom_data\":{charge:0}}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c0 >= 100 * ($t1 - $t0 - 2)"
+        },
+        {
+          "expect_value": "$c0 <= 100 * ($t2 - $ta + 2)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_hoe"
+      ],
+      "name": "electric_hoe holds 10000 EU (2)",
+      "level": 2,
+      "covers": [
+        "holds 10000 EU at tier 1",
+        "charges at 100 EU per tick"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox{energy:40000,Items:[{Slot:0b,id:\"inrustrialcraft_2:electric_hoe\",count:1,components:{\"minecraft:custom_data\":{charge:9999}}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 == 10000"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_hoe"
+      ],
+      "name": "electric_hoe costs 50 EU (2)",
+      "level": 2,
+      "covers": [
+        "speed 16 on its dirt, grass and plant set"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "give": "inrustrialcraft_2:electric_hoe[custom_data={charge:10000}]",
+          "count": 1
+        },
+        {
+          "hold": "inrustrialcraft_2:electric_hoe[custom_data={charge:10000}]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "hold": "inrustrialcraft_2:electric_hoe[custom_data={charge:10000}]"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after == $before - 50"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electric_hoe"
+      ],
+      "name": "electric_hoe drains 50 EU a break started (not shown: nothing) (2)",
+      "level": 2,
+      "covers": [
+        "50 EU per break started"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "inrustrialcraft_2:electric_hoe[custom_data={charge:10000}]",
+          "count": 1
+        },
+        {
+          "hold": "inrustrialcraft_2:electric_hoe[custom_data={charge:10000}]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 50"
+        }
+      ]
+    }
+  ]
+}

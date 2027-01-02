@@ -1,0 +1,82 @@
+{
+  "id": "slime_channel",
+  "name": "Slime Channel",
+  "type": "block",
+  "java": "CastingChannelBlock",
+  "shape": [
+    0,
+    6,
+    0,
+    16,
+    10,
+    16
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "all": "blocks/searedstone.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": null,
+  "sound": "minecraft:metal",
+  "attributes": [],
+  "scenarios": [
+    {
+      "name": "tconstruct:slime_channel: pushes an entity in its facing direction",
+      "level": 3,
+      "covers": [
+        "pushes an entity in its direction (facing)"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:pig ~0.5 ~2 ~0.5"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:slime_channel[facing=east]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=pig,limit=1] Pos"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Pos.*\\[(1|2|3)\\.\\d+d?,"
+        }
+      ],
+      "partial": "attributes empty in the outline; push direction follows the facing property, a guess until the spec names it"
+    }
+  ]
+}

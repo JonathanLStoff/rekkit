@@ -1,0 +1,46 @@
+{
+  "id": "effect_confusion",
+  "name": "Confusion (instability effect)",
+  "java": "EffectConfusion (ProviderConfusion)",
+  "version": "0.10.1.00",
+  "attributes": [
+    "L3: at instability 300 or more, confusion is picked and a random living entity standing where the sky can see it gets nausea (confusion) for 200 ticks",
+    "L3: the confusion it applies is level I (amplifier 0)"
+  ],
+  "custom_data": {
+    "provider": "confusion: stabilization 75, minimum instability 300, max level 1, weight 1",
+    "potion": "the game's nausea effect, 200 ticks, amplifier 0"
+  },
+  "scenarios": [
+    {
+      "name": "confusion: an entity under open sky in an unstable age gets nausea for 200 ticks",
+      "level": 3,
+      "for": ["age"],
+      "covers": [
+        "at instability 300 or more, confusion is picked and a random living entity standing where the sky can see it gets nausea (confusion) for 200 ticks"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "effect clear @s"},
+        {"ctl": ["instability", "set", "{x} {y} {z}", "score", "350"], "at": [0, 0, 0]},
+        {"wait": 600},
+        {"expect_effect": {"entity": "@s", "effect": "minecraft:nausea", "amplifier": 0, "duration_max": 200}}
+      ]
+    },
+    {
+      "name": "confusion: an entity under a roof is not given nausea",
+      "level": 3,
+      "for": ["age"],
+      "covers": [
+        "at instability 300 or more, confusion is picked and a random living entity standing where the sky can see it gets nausea (confusion) for 200 ticks"
+      ],
+      "steps": [
+        {"command": "effect clear @s"},
+        {"setblock": [0, 4, 0, "minecraft:stone"], "at": [0, 0, 0]},
+        {"ctl": ["instability", "set", "{x} {y} {z}", "score", "350"], "at": [0, 0, 0]},
+        {"wait": 600},
+        {"expect_effect": {"entity": "@s", "effect": "minecraft:nausea", "present": false}}
+      ]
+    }
+  ]
+}

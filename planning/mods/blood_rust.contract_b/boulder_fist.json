@@ -1,0 +1,620 @@
+{
+  "id": "boulder_fist",
+  "size": [
+    0.8,
+    1.2
+  ],
+  "attributes_values": {
+    "minecraft:movement_speed": 0.3,
+    "minecraft:max_health": 50
+  },
+  "quirks": [
+    "melee only, leaps 0.4: the outline's ranged boulder attack does not exist",
+    "players are ignored until they hurt it (aggro only comes from the summoning ritual), against the outline",
+    "weak_blood_orb always tames; the tame click sets health to the tamed maximum",
+    "drops a demon crystal only with dropCrystal true"
+  ],
+  "scenarios": [
+    {
+      "name": "boulder_fist: untamed health and speed",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Boulder Fist, speed 0.3, melee collide 1.2 plus ranged boulder attack"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:boulder_fist,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "blood_rust:boulder_fist",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=blood_rust:boulder_fist,limit=1,sort=nearest]",
+          "save": "max_health"
+        },
+        {
+          "expect_value": "abs($max_health - 50) < 0.001"
+        },
+        {
+          "attribute": "minecraft:movement_speed",
+          "target": "@e[type=blood_rust:boulder_fist,limit=1,sort=nearest]",
+          "save": "movement_speed"
+        },
+        {
+          "expect_value": "abs($movement_speed - 0.3) < 0.001"
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_rust:boulder_fist,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 50"
+        }
+      ]
+    },
+    {
+      "name": "boulder_fist: attack damage",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Boulder Fist, speed 0.3, melee collide 1.2 plus ranged boulder attack"
+      ],
+      "area": [
+        8,
+        14
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:boulder_fist,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,Health:500f,attributes:[{id:\"minecraft:max_health\",base:500d}]}"
+        },
+        {
+          "summon": "blood_rust:boulder_fist",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "a"
+        },
+        {
+          "command": "damage @e[type=blood_rust:boulder_fist,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[type=minecraft:iron_golem,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 75
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "b"
+        },
+        {
+          "expect_value": "$a - $b >= 7 and $a - $b <= 28"
+        }
+      ]
+    },
+    {
+      "name": "boulder_fist: ignores an unhurt survival player",
+      "level": 4,
+      "covers": [
+        "L4: attacks players in aggro range"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:boulder_fist,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 2 true"
+        },
+        {
+          "summon": "blood_rust:boulder_fist",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "state": "health",
+          "save": "p"
+        },
+        {
+          "expect_value": "$p == 20"
+        }
+      ]
+    },
+    {
+      "name": "boulder_fist: weak blood orb tames",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Boulder Fist, speed 0.3, melee collide 1.2 plus ranged boulder attack"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:boulder_fist,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "blood_rust:boulder_fist",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "blood_rust:weak_blood_orb"
+        },
+        {
+          "hold": "blood_rust:weak_blood_orb"
+        },
+        {
+          "interact_entity": "blood_rust:boulder_fist"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "blood_rust:weak_blood_orb",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_rust:boulder_fist,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 60"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=blood_rust:boulder_fist,limit=1,sort=nearest]",
+          "save": "m"
+        },
+        {
+          "expect_value": "$m == 60"
+        },
+        {
+          "interact_entity": "blood_rust:boulder_fist"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "I shall follow and protect you!"
+        },
+        {
+          "interact_entity": "blood_rust:boulder_fist"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "I will stay here for now, Master\\."
+        }
+      ]
+    },
+    {
+      "name": "boulder_fist: tamed demon fights what hurts its owner",
+      "level": 4,
+      "covers": [
+        "L4: attacks players in aggro range"
+      ],
+      "area": [
+        8,
+        14
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:boulder_fist,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 2 true"
+        },
+        {
+          "summon": "blood_rust:boulder_fist",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "blood_rust:weak_blood_orb"
+        },
+        {
+          "hold": "blood_rust:weak_blood_orb"
+        },
+        {
+          "interact_entity": "blood_rust:boulder_fist"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact_entity": "blood_rust:boulder_fist"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,Health:500f,attributes:[{id:\"minecraft:max_health\",base:500d}]}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "a"
+        },
+        {
+          "command": "damage @s 1 minecraft:mob_attack by @e[type=minecraft:iron_golem,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "b"
+        },
+        {
+          "expect_value": "$b < $a"
+        }
+      ]
+    },
+    {
+      "name": "boulder_fist: crystal with dropCrystal",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Boulder Fist, speed 0.3, melee collide 1.2 plus ranged boulder attack"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:boulder_fist,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "blood_rust:boulder_fist",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,dropCrystal:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=blood_rust:boulder_fist,limit=1,sort=nearest] 10000 minecraft:generic"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"blood_rust:demon_crystal\"}}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "boulder_fist: no crystal without dropCrystal",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Boulder Fist, speed 0.3, melee collide 1.2 plus ranged boulder attack"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:boulder_fist,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "blood_rust:boulder_fist",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,dropCrystal:0b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=blood_rust:boulder_fist,limit=1,sort=nearest] 10000 minecraft:generic"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"blood_rust:demon_crystal\"}}]"
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "name": "boulder_fist: fights back when the player hurts it",
+      "level": 4,
+      "covers": [
+        "L4: attacks players in aggro range"
+      ],
+      "area": [
+        8,
+        14
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:boulder_fist,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 2 true"
+        },
+        {
+          "summon": "blood_rust:boulder_fist",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "damage @e[type=blood_rust:boulder_fist,limit=1,sort=nearest] 1 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 75
+        },
+        {
+          "state": "health",
+          "save": "p"
+        },
+        {
+          "expect_value": "$p < 20"
+        }
+      ]
+    },
+    {
+      "name": "boulder_fist: no ranged attack",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Boulder Fist, speed 0.3, melee collide 1.2 plus ranged boulder attack"
+      ],
+      "area": [
+        8,
+        14
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:boulder_fist,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            10
+          ],
+          "nbt": "{NoAI:1b,Health:500f,attributes:[{id:\"minecraft:max_health\",base:500d}]}"
+        },
+        {
+          "summon": "blood_rust:boulder_fist",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:0b,attributes:[{id:\"minecraft:movement_speed\",base:0d}]}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "a"
+        },
+        {
+          "command": "damage @e[type=blood_rust:boulder_fist,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[type=minecraft:iron_golem,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "b"
+        },
+        {
+          "expect_value": "$a == $b"
+        }
+      ]
+    }
+  ]
+}

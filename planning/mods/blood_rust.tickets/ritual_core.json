@@ -1,0 +1,279 @@
+{
+ "tickets": [
+  {
+   "key": "ritual_core-framework",
+   "title": "Ritual framework: trait, registry, layout check, performRitual, costs, tanks, saved state",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 190,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/ritual/mod.rs",
+    "mods/blood_magic/hooks/src/glue/ritual.rs"
+   ],
+   "spec": [
+    "Blood Magic rituals A: framework, registration table, AW001-AW018",
+    "Framework",
+    "Registration table (`AlchemicalWizardry#initRituals`, costs from `BloodMagicConfiguration#syncConfig`)"
+   ],
+   "java": [
+    "AlchemicalWizardry#initRituals",
+    "BloodMagicConfiguration#syncConfig"
+   ],
+   "after": [
+    "core-world",
+    "core-network",
+    "core-acts",
+    "core-network-hooks",
+    "scaffold-mod"
+   ],
+   "description": "Framework in src/ritual/mod.rs: trait Ritual {id, layout() -> &[Rune{offset, kind}], activation, refresh, period, crystal_level, tick(&mut World)}; registry keyed by the original's AW0nn id, each module's register fn (scaffold declares them, the registry calls them). Layout check every 100 ticks (a broken layout deactivates the stone); performRitual every tick while active, per-ritual cooldown. Crystal levels from the activation crystal. Activation and refresh LP from the registration table (config defaults in the spec). Refresh is syphoned through the core network: LP only, never EU. Reagent tanks as rekkit_core fluid tanks with hooks in ritual.rs. One saved state per master stone keyed by dimension and coords. Area scans budgeted per tick and resumed next tick; may_change(owner, pos) before any block changes. Done: builds; the layout check and the tick path are the only tick hooks; contract-check clean once the master and ritual stone tickets land."
+  },
+  {
+   "key": "ritual_core-master-stone",
+   "title": "Master ritual stone block and its hooks",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 170,
+   "covers": [
+    "master_ritual_stone"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/mod.rs",
+    "mods/blood_magic/hooks/src/glue/ritual.rs"
+   ],
+   "spec": [
+    "Blood Magic: block registry (blocks part)",
+    "Tile entities, renderers and GUIs (gap pass)"
+   ],
+   "java": [
+    "BlockMasterStone#func_149727_a",
+    "BlockMasterStone#func_149681_a",
+    "BlockMasterStone#func_149723_a",
+    "BlockMasterStone#func_149915_a"
+   ],
+   "after": [
+    "ritual_core-framework",
+    "contracts-rituals-a",
+    "contracts-rituals-b"
+   ],
+   "description": "Master ritual stone (BlockMasterStone, registry masterStone) with its tile entity: owner, running ritual, crystal level, saved state through the framework. Right-click (func_149727_a, 49-69), placement (func_149681_a), explosion (func_149723_a) and tile creation (func_149915_a) as the Java. The ritual runs only through the framework. Done: make contract-check clean for master_ritual_stone; its scenarios pass at their levels."
+  },
+  {
+   "key": "ritual_core-imperfect",
+   "title": "Imperfect ritual stone block and right-click",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "imperfect_ritual_stone"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/imperfect.rs",
+    "mods/blood_magic/hooks/src/glue/ritual.rs"
+   ],
+   "spec": [
+    "Imperfect ritual stone (ImperfectRitualStone#func_149727_a)"
+   ],
+   "java": [
+    "ImperfectRitualStone#func_149727_a",
+    "ImperfectRitualStone#func_149651_a"
+   ],
+   "after": [
+    "ritual_core-master-stone",
+    "contracts-rituals-a",
+    "contracts-rituals-b"
+   ],
+   "description": "Imperfect ritual stone (ImperfectRitualStone, registry imperfectRitualStone). Right-click hook (func_149727_a, 33-97) in ritual.rs follows the Java for what it does to the stone and the player. Done: make contract-check clean for imperfect_ritual_stone; its scenarios pass at their levels."
+  },
+  {
+   "key": "ritual_core-ritual-stone",
+   "title": "Ritual stone block (meta 0-6) and its hook",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "ritual_stone"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/mod.rs",
+    "mods/blood_magic/hooks/src/glue/ritual.rs"
+   ],
+   "spec": [
+    "Blood Magic: block registry (blocks part)",
+    "Tile entities, renderers and GUIs (gap pass)"
+   ],
+   "java": [
+    "RitualStone"
+   ],
+   "after": [
+    "ritual_core-imperfect",
+    "contracts-rituals-a",
+    "contracts-rituals-b"
+   ],
+   "description": "Ritual stone (RitualStone, registry ritualStone, meta 0-6, one variant per meta as the outline). Placed around the master stone inside the layout; its shape and faces come from the contract, never a cube stand-in. Hook in ritual.rs. Done: make contract-check clean for ritual_stone; its scenarios pass at their levels."
+  },
+  {
+   "key": "ritual_core-crystals",
+   "title": "Activation crystals: weak, awakened, creative",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "weak_activation_crystal",
+    "awakened_activation_crystal",
+    "creative_activation_crystal"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/mod.rs",
+    "mods/blood_magic/hooks/src/glue/ritual_items.rs"
+   ],
+   "spec": [
+    "Blood Magic: item registry (slice: items)"
+   ],
+   "java": [
+    "ModItems#init"
+   ],
+   "after": [
+    "ritual_core-ritual-stone",
+    "contracts-rituals-a",
+    "contracts-rituals-b"
+   ],
+   "description": "Three activation crystals: weak (level 1), awakened (level 2), creative. The crystal's level is what the framework reads for a ritual's crystal_level; the creative crystal is not consumed. Hook in ritual_items.rs. Done: make contract-check clean for the three ids; scenarios pass at their levels."
+  },
+  {
+   "key": "ritual_core-inscription-tools",
+   "title": "Six elemental inscription tools",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "elemental_inscription_tool_water",
+    "elemental_inscription_tool_fire",
+    "elemental_inscription_tool_earth",
+    "elemental_inscription_tool_air",
+    "elemental_inscription_tool_dusk",
+    "elemental_inscription_tool_dawn"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/mod.rs",
+    "mods/blood_magic/hooks/src/glue/ritual_items.rs"
+   ],
+   "spec": [
+    "Blood Magic: item registry (slice: items)"
+   ],
+   "java": [
+    "ScribeTool"
+   ],
+   "after": [
+    "ritual_core-crystals",
+    "contracts-rituals-a",
+    "contracts-rituals-b"
+   ],
+   "description": "Six inscription tools, ScribeTool with the element argument: water 1, fire 2, earth 3, dusk 5, dawn 6 (air's argument not read in the outline: check the Java). Each sets its element on the ritual stone as the Java does. Hook in ritual_items.rs. Done: make contract-check clean for the six ids; scenarios pass at their levels."
+  },
+  {
+   "key": "ritual_core-diviner",
+   "title": "Ritual diviner: places the ritual stone and takes LP together or neither",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 180,
+   "covers": [
+    "ritual_diviner"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/diviner.rs",
+    "mods/blood_magic/hooks/src/glue/ritual_items.rs"
+   ],
+   "spec": [
+    "Gap fill: routing ritual tick (RitualEffectItemRouting#performEffect, lines 30-168)",
+    "Gaia cooldown (AW017, rituals_a) and the ritual diviner"
+   ],
+   "java": [
+    "ItemRitualDiviner#func_77648_a",
+    "ItemRitualDiviner#placeRitualStoneAtMasterStone",
+    "ItemRitualDiviner#rotateRituals",
+    "ItemRitualDiviner#onEntitySwing",
+    "ItemRitualDiviner#func_77624_a",
+    "ItemRitualDiviner#func_77659_a"
+   ],
+   "after": [
+    "ritual_core-inscription-tools",
+    "ritual_core-master-stone",
+    "ritual_core-ritual-stone",
+    "core-network",
+    "core-acts",
+    "contracts-rituals-a",
+    "contracts-rituals-b"
+   ],
+   "description": "Ritual diviner (ItemRitualDiviner, energy 100 from setEnergyUsed in the constructor, max meta 4). Right-click and placeRitualStoneAtMasterStone (152-215) place a ritual stone at a master stone; rotateRituals on swing cycles rituals; the stored location and current ritual live on the item. The stone and the LP go together or neither: test the LP first, then remove the stone and syphon. The original removes the stone before it tests the LP (an item loss): fixed here. Done: contract-check clean for ritual_diviner; scenarios pass, and a short LP leaves the stone in the hand."
+  },
+  {
+   "key": "ritual_core-dismantler",
+   "title": "Ritual dismantler: breaks a ritual stone at a master stone",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 110,
+   "covers": [
+    "ritual_dismantler"
+   ],
+   "files": [
+    "mods/blood_magic/src/ritual/mod.rs",
+    "mods/blood_magic/hooks/src/glue/ritual_items.rs"
+   ],
+   "spec": [
+    "Blood Magic: item registry (slice: items)"
+   ],
+   "java": [
+    "ItemRitualDismantler#func_77648_a",
+    "ItemRitualDismantler#breakRitualStoneAtMasterStone"
+   ],
+   "after": [
+    "ritual_core-diviner",
+    "ritual_core-inscription-tools",
+    "contracts-rituals-a",
+    "contracts-rituals-b"
+   ],
+   "description": "Ritual dismantler (ItemRitualDismantler, EnergyItems): breakRitualStoneAtMasterStone (42-73) breaks a ritual stone at a master stone and returns it. may_change(owner, pos) before the break. Done: make contract-check clean for ritual_dismantler; its scenarios pass at their levels."
+  },
+  {
+   "key": "ritual_core-content",
+   "title": "Content of the ritual_core ids: recipes, lang, creative tab",
+   "role": "content-author",
+   "step": 4,
+   "effort_k": 120,
+   "covers": [
+    "ritual_stone",
+    "master_ritual_stone",
+    "imperfect_ritual_stone",
+    "weak_activation_crystal",
+    "awakened_activation_crystal",
+    "creative_activation_crystal",
+    "elemental_inscription_tool_water",
+    "elemental_inscription_tool_fire",
+    "elemental_inscription_tool_earth",
+    "elemental_inscription_tool_air",
+    "elemental_inscription_tool_dusk",
+    "elemental_inscription_tool_dawn",
+    "ritual_diviner",
+    "ritual_dismantler"
+   ],
+   "files": [
+    "mods/blood_magic/content/data/blood_magic/recipes/ritual_core.json",
+    "mods/blood_magic/content/assets/blood_magic/lang/en_us.json"
+   ],
+   "spec": [
+    "Blood Magic 1.3.3-17 (1.7.10): crafting recipes, smelting, fuel, loot, bindings, compression"
+   ],
+   "java": [
+    "ModItems#init"
+   ],
+   "after": [
+    "contracts-rituals-a",
+    "contracts-rituals-b",
+    "ritual_core-dismantler"
+   ],
+   "description": "Crafting recipes for the ritual_core ids (exact item stacks, minecraft or c: tags as the spec's crafting section) and their lang names. Lang and creative tab files are shared: ordered by the chain. Done: make contract-check clean for these ids."
+  }
+ ]
+}

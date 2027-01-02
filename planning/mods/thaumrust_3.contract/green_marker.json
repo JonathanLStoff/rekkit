@@ -1,0 +1,734 @@
+{
+  "id": "green_marker",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "thaumcraft/resources/ss_core.png#64"
+  },
+  "gui": null,
+  "notes": "BlockMarker meta 13. Hardness 2.5, resistance 10, wood. BlockMarkerRenderer:23-39 draws sprite 64 untinted on all six sides, then sprite 65 of the same sheet over it on all six, tinted 3887386 (BlockMarkerItem.colors[13]); faces has no field for the overlay. The marker saves nothing. The level 4 scenario needs the stone golem and its screen; once the marker is gone the golem still empties its home chest (AITakeHomeInv asks for no target) and keeps the load.",
+  "scenarios": [
+    {
+      "name": "green marker mined in survival gives one green marker",
+      "level": 3,
+      "covers": [
+        "drops itself in its colour"
+      ],
+      "java": "BlockMarker#b(int):21-23 (the damage dropped is the metadata)",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:green_marker"
+          ]
+        },
+        {
+          "hold": "minecraft:iron_axe"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:green_marker",
+            "==0"
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..8] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:green_marker",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:white_marker",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a green golem fills only the chest with a green marker west of it, and nothing once that marker is gone",
+      "level": 4,
+      "covers": [
+        "marks the container beside it for golems of its colour"
+      ],
+      "area": [
+        11,
+        8
+      ],
+      "java": "TileMarker#getAdjacentContainers:72-88 (any side), BlockMarker#a:48-56 (off the list when broken), Utils#getContainersWithRoom:345-366 and #getMarkedContainerAdjacentToEntity:392-421 (metadata == golem colour), AITakeHomeInv#a:19-75, AIGotoProvideInv#a:24-67, AIPlaceProvideInv#a:19-42 and #c:63-95, ContainerGolemStone#a:36-51 and GuiGolemStone#a:104-119 (minus button at 139, 10; from -1 it wraps to 15)",
+      "steps": [
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            4,
+            "thaumrust_3:green_marker"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            5,
+            "thaumrust_3:red_marker"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            0,
+            4,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            4,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            5,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "tp": [
+            4,
+            0,
+            -0.5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            4,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Color"
+          },
+          "save": "any"
+        },
+        {
+          "expect_value": "$any == -1"
+        },
+        {
+          "interact_entity": "thaumrust_3:stone_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            143,
+            14
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            143,
+            14
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            143,
+            14
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Color"
+          },
+          "save": "colour"
+        },
+        {
+          "expect_value": "$colour == 13"
+        },
+        {
+          "insert": [
+            4,
+            0,
+            2,
+            "minecraft:cobblestone",
+            16
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_container": [
+            8,
+            0,
+            4,
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            4,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            4,
+            0,
+            5,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            4,
+            0,
+            2,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "remove": [
+            7,
+            0,
+            4
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "insert": [
+            4,
+            0,
+            2,
+            "minecraft:cobblestone",
+            16
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_container": [
+            4,
+            0,
+            2,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            8,
+            0,
+            4,
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            4,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            4,
+            0,
+            5,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "remove": [
+            1,
+            0,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "green_marker mined by hand drops itself in its colour [b]",
+      "level": 3,
+      "covers": [
+        "drops itself in its colour"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:green_marker"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:green_marker"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "thaumrust_3:green_marker",
+            "==0"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..8] @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:green_marker",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:brown_marker",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:red_marker",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "green_marker marks the barrel beside it for a golem of its colour only [b]",
+      "level": 4,
+      "covers": [
+        "marks the container beside it for golems of its colour"
+      ],
+      "area": [
+        9,
+        5
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:barrel"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:barrel"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "thaumrust_3:red_marker"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            4,
+            "minecraft:barrel"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            4,
+            "thaumrust_3:brown_marker"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            4,
+            "minecraft:barrel"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            1,
+            "minecraft:barrel"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            2,
+            "thaumrust_3:green_marker"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "interact_entity": "thaumrust_3:stone_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            143,
+            14
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "click_at": [
+            143,
+            14
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "click_at": [
+            143,
+            14
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            16
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_container": [
+            7,
+            0,
+            1,
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            1,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            4,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            5,
+            0,
+            4,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "remove": [
+            7,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            16
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_container": [
+            7,
+            0,
+            1,
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            1,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            4,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            5,
+            0,
+            4,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ],
+  "energy": null
+}

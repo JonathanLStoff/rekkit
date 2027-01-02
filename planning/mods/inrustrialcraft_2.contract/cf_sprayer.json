@@ -1,0 +1,186 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#45",
+  "max_stack": 1,
+  "durability": 1602,
+  "scenarios": [
+    {
+      "for": [
+        "cf_sprayer"
+      ],
+      "name": "right-click with the sprayer sprays foam and, with no pack, takes 100 damage (not shown: a pellet from a pack) (2)",
+      "level": 2,
+      "covers": [
+        "right-click a block sprays 13 mass of foam: one CF pellet from the backpack, or 100 damage with none"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "inrustrialcraft_2:cf_sprayer"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "use": "inrustrialcraft_2:cf_sprayer",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 100\\b"
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            2,
+            2,
+            2,
+            "inrustrialcraft_2:construction_foam",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "cf_sprayer"
+      ],
+      "name": "clicking a scaffold with the sprayer turns it to foam and drops the scaffold (not shown: the pack's pellets) (2)",
+      "level": 2,
+      "covers": [
+        "clicking a scaffold sprays foam in the directions the player faces"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "inrustrialcraft_2:scaffold"
+          ]
+        },
+        {
+          "hold": "inrustrialcraft_2:cf_sprayer"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "use": "inrustrialcraft_2:cf_sprayer",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "inrustrialcraft_2:construction_foam",
+            ">=1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "for": [
+        "cf_sprayer"
+      ],
+      "name": "a sprayer with no pellet refuses above 1501 damage (2)",
+      "level": 2,
+      "covers": [
+        "refuses above 1501 damage without a pellet"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "inrustrialcraft_2:cf_sprayer[damage=1502]",
+          "count": 1
+        },
+        {
+          "hold": "inrustrialcraft_2:cf_sprayer[damage=1502]"
+        },
+        {
+          "use": "inrustrialcraft_2:cf_sprayer",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            2,
+            2,
+            2,
+            "inrustrialcraft_2:construction_foam",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 1502\\b"
+        }
+      ]
+    }
+  ]
+}

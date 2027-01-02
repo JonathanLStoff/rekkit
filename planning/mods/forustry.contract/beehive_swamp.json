@@ -1,0 +1,250 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "top": "forustry/textures/blocks/beehives/beehive.7.top.png",
+    "bottom": "forustry/textures/blocks/beehives/beehive.7.top.png",
+    "side": "forustry/textures/blocks/beehives/beehive.7.side.png"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "beehive_swamp"
+      ],
+      "name": "beehive_swamp 1 (2)",
+      "level": 2,
+      "covers": [
+        "scoop harvests it and drops its contained bees"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:beehive_swamp"
+          ]
+        },
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "hold": "forustry:scoop"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "gamemode creative @a"
+        }
+      ]
+    },
+    {
+      "for": [
+        "beehive_swamp"
+      ],
+      "name": "beehive_swamp 2 (3)",
+      "level": 3,
+      "covers": [
+        "hardness 1.0, light 0.8; no bees without a scoop, breaking drops nothing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:beehive_swamp"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:10}}}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:beehive_swamp"
+          ]
+        },
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "gamemode creative @a"
+        }
+      ]
+    },
+    {
+      "for": [
+        "beehive_swamp"
+      ],
+      "name": "beehive_swamp 3 (3)",
+      "level": 3,
+      "covers": [
+        "harvest drops follow the hive drop table"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:beehive_swamp"
+          ]
+        },
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forustry:scoop"
+        },
+        {
+          "command": "give @a minecraft:cobblestone 2240"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,limit=1,nbt={Item:{id:\"forustry:bee_princess_ge\"}}] Item"
+          ],
+          "expect": "speciesMarshy"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "command": "gamemode creative @a"
+        }
+      ]
+    }
+  ]
+}

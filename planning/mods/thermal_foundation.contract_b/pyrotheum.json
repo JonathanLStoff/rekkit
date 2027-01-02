@@ -1,0 +1,151 @@
+{
+  "id": "pyrotheum",
+  "name": "Pyrotheum (fluid)",
+  "type": "fluid",
+  "java": "BlockFluid Pyrotheum",
+  "block": "thermal_foundation:fluid_pyrotheum",
+  "bucket": "thermal_foundation:bucket_pyrotheum",
+  "attributes": [
+    "L1: places as the pyrotheum fluid block",
+    "L2: a creeper in the fluid explodes and is removed",
+    "L2: ignites the flammable block it lands on"
+  ],
+  "scenarios": [
+    {
+      "name": "thermal_foundation:fluid_pyrotheum: places as a fluid block of its own",
+      "level": 1,
+      "covers": [
+        "places as the pyrotheum fluid block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_foundation:bucket_pyrotheum",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "thermal_foundation:fluid_pyrotheum",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "pyrotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:fluid_pyrotheum: a creeper in the fluid explodes and is removed",
+      "level": 2,
+      "covers": [
+        "a creeper in the fluid explodes and is removed"
+      ],
+      "steps": [
+        {
+          "summon": [
+            "minecraft:creeper",
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "minecraft:creeper",
+            "==0"
+          ],
+          "radius": 8
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "pyrotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:fluid_pyrotheum: ignites the flammable block it lands on",
+      "level": 2,
+      "covers": [
+        "ignites the flammable block it lands on"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:fluid_pyrotheum"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:grass"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "minecraft:stone\\b.*|minecraft:air\\b.*"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "pyrotheum"
+      ]
+    }
+  ],
+  "decisions": [
+    "Effects are written from the behaviour spec parts/fluids.md; numbers not in the spec are not tested."
+  ]
+}

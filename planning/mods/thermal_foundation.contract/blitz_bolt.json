@@ -1,0 +1,29 @@
+{
+  "id": "blitz_bolt",
+  "name": "Blitz Bolt",
+  "type": "entity",
+  "java": "ThermalFoundation EntityBlitzBolt (EntityThrowable)",
+  "shape": "item",
+  "attributes": [
+    "L3: a hit on a living entity deals 5 damage and gives it Nausea 3 for 100 ticks"
+  ],
+  "scenarios": [
+    {
+      "for": ["blitz_bolt"],
+      "name": "blitz bolt hitting a pig gives it Nausea 3 (3)",
+      "level": 3,
+      "covers": ["a hit on a living entity deals 5 damage and gives it Nausea 3 for 100 ticks"],
+      "steps": [
+        {"command": "difficulty easy"},
+        {"summon": "minecraft:pig", "at": [0, 1, 2], "nbt": "{NoAI:1b,Tags:[\"te_bolt_pig\"]}"},
+        {"summon": "thermal_foundation:blitz_bolt", "at": [0, 1, 0], "nbt": "{Motion:[0.0d,0.0d,0.5d]}"},
+        {"wait": 3},
+        {"expect_entity": ["thermal_foundation:blitz_bolt", "==1"], "radius": 3},
+        {"wait": 30},
+        {"ctl": ["command", "execute positioned {x} {y} {z} if entity @e[type=pig,tag=te_bolt_pig,distance=..4,nbt={active_effects:[{id:\"minecraft:nausea\",amplifier:2b}]}]"], "at": [0, 1, 2], "expect": "Test passed"},
+        {"command": "kill @e[tag=te_bolt_pig]"}
+      ],
+      "area": [6, 6]
+    }
+  ]
+}

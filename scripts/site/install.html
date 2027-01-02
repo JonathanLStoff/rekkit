@@ -1,0 +1,63 @@
+<style>
+.install { position: relative; z-index: 2; width: 100%; max-width: 82rem; margin: 0 auto; padding: 1rem clamp(1.5rem, 4vw, 3.25rem) 2rem; color: #fff; }
+.install h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 800; font-stretch: 112%; line-height: 1.1; }
+.install .need { margin: .5rem 0 1.2rem; color: var(--line); max-width: 52rem; }
+.install ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 1rem; }
+.install li { background: rgb(13 44 124 / .6); border: 1px solid var(--hair); padding: .8rem; display: flex; flex-direction: column; gap: .6rem; }
+.install li b { font-weight: 750; }
+.install li img { width: 100%; height: 11rem; object-fit: contain; background: #14101f; border: 1px solid var(--hair); display: block; margin-top: auto; }
+.install h3 { margin: 1.5rem 0 .6rem; font-size: 1.15rem; font-weight: 750; }
+.copy-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: .5rem; }
+.copy-row { display: flex; align-items: center; gap: .8rem; background: #fff; color: var(--deep); padding: .4rem .4rem .4rem .75rem; }
+.copy-row span { flex: 1; min-width: 0; }
+.copy-row strong { display: block; }
+.copy-row small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.copy-btn { font: inherit; font-weight: 700; cursor: pointer; padding: .5rem .95rem; min-width: 5.6rem; background: var(--plan); color: #fff; border: 1px solid var(--plan); }
+.copy-btn:hover { background: var(--deep); }
+.copy-btn:focus-visible { outline: 3px solid var(--laser); outline-offset: 2px; }
+</style>
+<section class="install" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">How to install a mod</h2>
+  <p class="need">Update the Horizon Launcher first: older launchers refuse some of these mods. Version 0.2.159 and newer work. Your version is at the bottom left of the launcher.</p>
+  <ol>
+    <li><span><b>1. Open the launcher and click Mods.</b></span><a href="__ROOT__install/1-mods.png"><img src="__ROOT__install/1-mods.png" alt="Horizon Launcher home page with the Mods tab in the top bar" loading="lazy"></a></li>
+    <li><span><b>2. Scroll to the bottom,</b> to "Add a native mod from GitHub".</span><a href="__ROOT__install/2-box.png"><img src="__ROOT__install/2-box.png" alt="The Add a native mod from GitHub box, empty" loading="lazy"></a></li>
+    <li><span><b>3. Paste a link from below and click Add from GitHub.</b> Then click "I read it and trust it: install".</span><a href="__ROOT__install/3-trust.png"><img src="__ROOT__install/3-trust.png" alt="A pasted link, with the button I read it and trust it: install" loading="lazy"></a></li>
+    <li><span><b>4. Wait for the download.</b></span><a href="__ROOT__install/4-download.png"><img src="__ROOT__install/4-download.png" alt="The launcher saying it is downloading the mod" loading="lazy"></a></li>
+    <li><span><b>5. Click Build,</b> then play. Adding several mods? Add them all first and build once.</span><a href="__ROOT__install/5-build.png"><img src="__ROOT__install/5-build.png" alt="The installed mod in the list, with the Build button" loading="lazy"></a></li>
+  </ol>
+  <h3>Links to paste</h3>
+  <div class="copy-list" id="copy-list"></div>
+</section>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const list = document.getElementById("copy-list");
+  for (const m of JSON.parse(document.getElementById("downloads").textContent).mods.filter(m => m.install_url)) {
+    const row = document.createElement("div");
+    row.className = "copy-row";
+    const text = document.createElement("span");
+    const name = document.createElement("strong");
+    const link = document.createElement("small");
+    name.textContent = m.name;
+    link.textContent = m.install_url;
+    text.append(name, link);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copy";
+    btn.setAttribute("aria-label", `Copy the link for ${m.name}`);
+    btn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(m.install_url);
+        btn.textContent = "Copied";
+      } catch {
+        getSelection().selectAllChildren(link);
+        btn.textContent = "Ctrl+C";
+      }
+      setTimeout(() => { btn.textContent = "Copy"; }, 2000);
+    };
+    row.append(text, btn);
+    list.append(row);
+  }
+});
+</script>

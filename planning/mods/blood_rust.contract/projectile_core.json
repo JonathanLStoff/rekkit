@@ -1,0 +1,87 @@
+{
+  "id": "projectile_core",
+  "name": "Projectile Core",
+  "java": "ItemComponents meta 5",
+  "sprite": "textures/items/baseItemProjectileCore.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "crafting component; right-click does nothing (ItemComponents.java:70-72 returns the stack)",
+  "attributes": [
+    "L2: sprite baseItemProjectileCore",
+    "L2: max stack 64"
+  ],
+  "notes": "Java: ItemComponents meta 5 (ITEM_NAMES[5] = ProjectileCore, ItemComponents.java:17-51). UNTESTED [L2: sprite baseItemProjectileCore]: sprite is a pixel compare of the icon named in ItemComponents.java:66; no scenario step reads an item's icon",
+  "scenarios": [
+    {
+      "name": "stack holds 64, the one past it goes to a second stack [projectile_core]",
+      "for": [
+        "projectile_core"
+      ],
+      "level": 2,
+      "covers": [
+        "max stack 64"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:projectile_core",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:projectile_core",
+            "==64"
+          ]
+        }
+      ],
+      "notes": "ItemComponents.java:56 sets the max stack 64; the inventory reply must show a stack of 64."
+    },
+    {
+      "name": "projectile_core: L2: sprite baseItemProjectileCore [w]",
+      "for": [
+        "projectile_core"
+      ],
+      "level": 2,
+      "covers": [
+        "sprite baseItemProjectileCore"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:projectile_core",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:projectile_core"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ],
+            "no_magenta": false
+          }
+        }
+      ]
+    }
+  ]
+}

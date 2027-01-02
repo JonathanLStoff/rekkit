@@ -1,0 +1,690 @@
+{
+  "id": "plate_excursion",
+  "name": "Excursion Plate",
+  "java": "BlockPlate meta 5 (TilePlateExcursion)",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    1,
+    16
+  ],
+  "facing": "all",
+  "gui": {
+    "slots": []
+  },
+  "faces": {
+    "bottom": "thermalexpansion/textures/blocks/plate/Plate_Bottom.png",
+    "top": "thermalexpansion/textures/blocks/plate/Plate_Top_Circle.png"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "plate_excursion"
+      ],
+      "name": "plate_excursion: keeps its settings when its chunk reloads (5)",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_excursion[facing=up]"
+          ]
+        },
+        {
+          "give": "thermal_rustpansion:multimeter",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:multimeter"
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            53,
+            73
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "distance\\W+23\\b"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "distance\\W+23\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_excursion"
+      ],
+      "name": "plate_excursion: a thin plate on the clicked face with no collision (2)",
+      "level": 2,
+      "covers": [
+        "a thin plate (1/16) that lies on the clicked face, with no collision"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:plate_excursion",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:plate_excursion[facing=up]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:pig ~0.5 ~ ~0.5 {}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:pig,distance=..2,nbt={OnGround:1b}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_excursion"
+      ],
+      "name": "plate_excursion: upgraded from an impulse plate (2)",
+      "level": 2,
+      "covers": [
+        "upgraded from an impulse plate with signalum ingots, quartz blocks and a gold coil"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_rustpansion:signalum_ingot\",count:1},{Slot:1b,id:\"minecraft:quartz_block\",count:1},{Slot:2b,id:\"thermal_rustpansion:signalum_ingot\",count:1},{Slot:3b,id:\"minecraft:quartz_block\",count:1},{Slot:4b,id:\"thermal_rustpansion:plate_impulse\",count:1},{Slot:5b,id:\"minecraft:quartz_block\",count:1},{Slot:6b,id:\"thermal_rustpansion:signalum_ingot\",count:1},{Slot:7b,id:\"thermal_rustpansion:power_coil_gold\",count:1},{Slot:8b,id:\"thermal_rustpansion:signalum_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_excursion",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_excursion"
+      ],
+      "name": "plate_excursion: a beam carries a pig up and ends at a block (4)",
+      "level": 4,
+      "covers": [
+        "makes a beam of up to its distance (0-25 blocks) that carries entities along it, for 1 RF a block each tick, and a block in the way ends it"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            6,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_excursion[facing=up]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:air_force[facing=up]"
+          ],
+          "at": [
+            0,
+            5,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:stone[]"
+          ],
+          "at": [
+            0,
+            6,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            7,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:pig ~0.5 ~ ~0.5 {NoAI:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=minecraft:pig,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_excursion"
+      ],
+      "name": "plate_excursion: a redstone signal under High control missing turns the beam to pull (4)",
+      "level": 4,
+      "covers": [
+        "the beam pulls instead of pushes when redstone control forbids"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_excursion[facing=up]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "give": "thermal_rustpansion:multimeter",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:multimeter"
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            144,
+            73
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            144,
+            73
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:air_force[facing=down]"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_excursion"
+      ],
+      "name": "plate_excursion: holds 200000 RF (3)",
+      "level": 3,
+      "covers": [
+        "holds 200000 RF taken from its neighbours"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_excursion[facing=up]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy\\W+200000\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "plate_excursion"
+      ],
+      "name": "plate_excursion: its screen's distance button shortens the beam (3)",
+      "level": 3,
+      "covers": [
+        "its GUI (opened with a multimeter) sets the distance and the redstone control"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_excursion[facing=up]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "give": "thermal_rustpansion:multimeter",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:multimeter"
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            53,
+            73
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:air_force[facing=up]"
+          ],
+          "at": [
+            0,
+            23,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            24,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

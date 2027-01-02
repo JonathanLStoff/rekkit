@@ -1,0 +1,520 @@
+{
+  "shape": [
+    6.4,
+    0,
+    6.4,
+    9.6,
+    9.6,
+    9.6
+  ],
+  "facing": "none",
+  "faces": {
+    "side": "forustry/textures/blocks/candleStumpUnlit.png",
+    "top": "forustry/textures/blocks/candleTipUnlit.png"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "candle"
+      ],
+      "name": "candle 0 (1)",
+      "level": 1,
+      "covers": [
+        "placed as a candle, unlit or lit, plain or dyed (meta 0 unlit, 1 lit), tile TileCandle"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "forustry:candle",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            1,
+            1,
+            1,
+            "forustry:candle",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "forustry:candle[lit=true]"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "forustry:candle"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "candle"
+      ],
+      "name": "candle 2 (3)",
+      "level": 3,
+      "covers": [
+        "lit candle gives light 14; lit candles show the torch particle tick"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:candle[lit=true]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:13}}}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:candle[lit=false]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:1}}}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "candle"
+      ],
+      "name": "flint and steel lights a candle (4)",
+      "level": 4,
+      "covers": [
+        "right click with flint and steel, flint or a torch lights it; right click with a dye dyes it (replace when lit, mix when unlit); right click with a candle copies its colour"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:candle[lit=false]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "forustry:candle.*lit[^a-z]+false"
+          ]
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "forustry:candle.*lit[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "candle"
+      ],
+      "name": "dye colours a candle (4)",
+      "level": 4,
+      "covers": [
+        "right click with flint and steel, flint or a torch lights it; right click with a dye dyes it (replace when lit, mix when unlit); right click with a candle copies its colour"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative @a"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:candle[lit=true]"
+          ]
+        },
+        {
+          "use": "minecraft:blue_dye",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "colour\\W+1316095\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "forustry:candle.*lit[^a-z]+true"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "forustry:candle"
+          ]
+        },
+        {
+          "use": "minecraft:blue_dye",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "colour\\W+(9013759|5132031)\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "candle"
+      ],
+      "name": "candle 4 (5)",
+      "level": 5,
+      "covers": [
+        "saves colour (int) and lit (boolean); breaking keeps colour and lit state on the drop"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:candle[lit=true]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "forustry:candle.*lit[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "candle"
+      ],
+      "name": "a placed candle keeps its item's colour and flame (2)",
+      "level": 2,
+      "covers": [
+        "a placed candle takes its colour and lit state from the item's NBT colour and meta"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "forustry:candle[custom_data={colour:1316095},block_state={lit:\"true\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "colour\\W+1316095\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "forustry:candle.*lit[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "candle"
+      ],
+      "name": "a stump lit by steel, flint or a torch is a candle (3)",
+      "level": 3,
+      "covers": [
+        "the candle stump (below) turns into a candle when lit by flint and steel, flint or a torch"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:candle_stump"
+          ]
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "forustry:candle\\b.*lit[^a-z]+true"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "forustry:candle_stump"
+          ]
+        },
+        {
+          "use": "minecraft:flint",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "forustry:candle\\b.*lit[^a-z]+true"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "forustry:candle_stump"
+          ]
+        },
+        {
+          "use": "minecraft:torch",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "forustry:candle\\b.*lit[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "candle"
+      ],
+      "name": "a hopper gives a candle nothing (6)",
+      "level": 6,
+      "covers": [
+        "no side or automation rules"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:candle"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper{Items:[{Slot:0b,id:\"minecraft:stick\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:stick",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "type": "item",
+  "id": "fiery_sword",
+  "durability": 1024,
+  "sprite": "twilightforest/items.png#116",
+  "max_stack": 1,
+  "scenarios": [
+    {
+      "name": "fiery_sword hits 7 more than a bare hand",
+      "level": 2,
+      "covers": [
+        "damage 4"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1b: fiery_sword is a sword of 4 plus material damage 4, so 8 in total; bare hand 1; difference 7.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,attributes:[{id:\"minecraft:armor\",base:0d}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "command": "data get entity @e[type=minecraft:cow,limit=1] Health",
+          "save": {
+            "name": "bare",
+            "regex": "([0-9.]+)f"
+          }
+        },
+        {
+          "command": "kill @e[type=minecraft:cow]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:fiery_sword",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:fiery_sword"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,attributes:[{id:\"minecraft:armor\",base:0d}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "command": "data get entity @e[type=minecraft:cow,limit=1] Health",
+          "save": {
+            "name": "sword",
+            "regex": "([0-9.]+)f"
+          }
+        },
+        {
+          "command": "kill @e[type=minecraft:cow]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_value": "$bare - $sword == 7"
+        }
+      ]
+    },
+    {
+      "name": "fiery_sword has max damage 1024",
+      "level": 2,
+      "covers": [
+        "durability 1024 (mining level 4 has no effect on a sword)"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3: fiery sword durability 1024; harvest level 4 does nothing on a sword.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s twilight_forust:fiery_sword 1"
+        },
+        {
+          "hold": "twilight_forust:fiery_sword"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand twilight_forust:fiery_sword[max_damage=1024]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "fiery_sword has enchantability 10",
+      "level": 2,
+      "covers": [
+        "enchantability 10"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3: the fiery material has enchantability 10 and the tool uses it.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s twilight_forust:fiery_sword 1"
+        },
+        {
+          "hold": "twilight_forust:fiery_sword"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand twilight_forust:fiery_sword[enchantable={value:10}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "fiery sword is crafted from fiery ingots and a blaze rod with fire aspect 2",
+      "level": 2,
+      "covers": [
+        "enchant level 2"
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "twilight_forust:fiery_ingot",
+          "count": 2
+        },
+        {
+          "give": "minecraft:blaze_rod",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100,
+          "right": true
+        },
+        {
+          "click_slot": 103,
+          "right": true
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 106,
+          "right": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "twilight_forust:fiery_sword",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "twilight_forust:fiery_sword",
+            "==1"
+          ]
+        },
+        {
+          "hold": "twilight_forust:fiery_sword"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand twilight_forust:fiery_sword[minecraft:enchantments={\"minecraft:fire_aspect\":2}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

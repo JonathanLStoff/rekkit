@@ -1,0 +1,234 @@
+{
+  "id": "slime_leaves",
+  "name": "Slime Leaves",
+  "type": "block",
+  "java": "SlimeLeaves",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "blocks/slime_leaves.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 0.3,
+  "sound": "minecraft:oak_leaves",
+  "attributes": [
+    "L1: places as leaves with no tint, hardness 0.3",
+    "L2: breaking drops a slime sapling at 1 in 35 (fortune lowers it to 1 in 15 at best)",
+    "L2: breaking drops strange food at 1 in 80 on the bits 0-1 zero variant (fortune lowers it to 1 in 20 at best)",
+    "L3: decays like leaves when unsupported"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:slime_leaves: places",
+      "level": 1,
+      "covers": [
+        "places as leaves with no tint, hardness 0.3"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:slime_leaves"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:slime_leaves\\b.*"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:slime_leaves: breaking drops a slime sapling, 1 in 35",
+      "level": 2,
+      "covers": [
+        "breaking drops a slime sapling at 1 in 35 (fortune lowers it to 1 in 15 at best)"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:slime_leaves"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "partial": "1 in 35 roll: one break cannot prove the drop; this checks the leaf is removed"
+    },
+    {
+      "name": "tconstruct:slime_leaves: breaking drops strange food, 1 in 80",
+      "level": 2,
+      "covers": [
+        "breaking drops strange food at 1 in 80 on the bits 0-1 zero variant (fortune lowers it to 1 in 20 at best)"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:slime_leaves"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "partial": "1 in 80 roll: one break cannot prove the drop; this checks the leaf is removed"
+    },
+    {
+      "name": "tconstruct:slime_leaves: decays like leaves when unsupported",
+      "level": 3,
+      "covers": [
+        "decays like leaves when unsupported"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:slime_leaves"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "tconstruct:slime_leaves\\b.*"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 200"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    }
+  ]
+}

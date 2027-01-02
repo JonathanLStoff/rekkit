@@ -1,0 +1,657 @@
+{
+  "id": "multiblock_filler",
+  "name": "MultiBlock filler",
+  "java": "bJia",
+  "facing": "none",
+  "faces": {},
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L1: placed only by a multiblock's onCreate through makeFakeBlock; hitbox and collision are the full cube; no model is drawn (render -1, not opaque)",
+    "L2: no item in hand; a middle-click pick returns the main block's item at the main position",
+    "L3: hardness 0.8; breaking it drops nothing and calls the main block's onDestroy first",
+    "L4: right click (or wrench) on any filler cell is the main block's onActivated; the result is returned as is; with no main, nothing happens",
+    "L5: saves mainBlockPosition (Vector3) in the tile NBT; the Java crashes when saving a filler with no main (fixed: skip when unset)",
+    "L6: no sides, no inventory, no power, no ticking (canUpdate false)",
+    "L4: the radar (3x3 top layer) and launcher platforms place fillers; a filler from one machine never acts on another"
+  ],
+  "scenarios": [
+    {
+      "name": "multiblock filler is placed as a block",
+      "for": [
+        "multiblock_filler"
+      ],
+      "level": 1,
+      "covers": [
+        "placed only by a multiblock's onCreate through makeFakeBlock; hitbox and collision are the full cube; no model is drawn (render -1, not opaque)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:multiblock_filler"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "multiblock_filler"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "breaking a multiblock filler drops nothing",
+      "for": [
+        "multiblock_filler"
+      ],
+      "level": 3,
+      "covers": [
+        "hardness 0.8; breaking it drops nothing and calls the main block's onDestroy first"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:multiblock_filler"
+          ]
+        },
+        {
+          "break": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_item": [
+            "rustbm:multiblock_filler",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "right click on a filler with no main block does nothing",
+      "for": [
+        "multiblock_filler"
+      ],
+      "level": 4,
+      "covers": [
+        "right click (or wrench) on any filler cell is the main block's onActivated; the result is returned as is; with no main, nothing happens"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:multiblock_filler"
+          ]
+        },
+        {
+          "interact": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            "rustbm:multiblock_filler",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "multiblock filler holds no inventory",
+      "for": [
+        "multiblock_filler"
+      ],
+      "level": 6,
+      "covers": [
+        "no sides, no inventory, no power, no ticking (canUpdate false)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:multiblock_filler"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "insert": [
+            1,
+            2,
+            1,
+            "minecraft:stone",
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            1,
+            2,
+            1,
+            "minecraft:stone",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "breaking a filler breaks its launcher platform and all its cells",
+      "for": [
+        "multiblock_filler"
+      ],
+      "level": 3,
+      "covers": [
+        "hardness 0.8; breaking it drops nothing and calls the main block's onDestroy first"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            -1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "rustbm:launcher_platform_t1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "break": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            1,
+            3,
+            2,
+            3,
+            "rustbm:launcher_platform_t1",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            1,
+            3,
+            2,
+            3,
+            "rustbm:multiblock_filler",
+            "==0"
+          ]
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "rustbm:launcher_platform_t1",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "right click on a filler opens its launcher platform's screen",
+      "for": [
+        "multiblock_filler"
+      ],
+      "level": 4,
+      "covers": [
+        "right click (or wrench) on any filler cell is the main block's onActivated; the result is returned as is; with no main, nothing happens"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            -1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "rustbm:multiblock_filler"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "rustbm:launcher_platform_t1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            2,
+            "rustbm:multiblock_filler"
+          ]
+        },
+        {
+          "photo": "closed"
+        },
+        {
+          "interact": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "open",
+            "diff_from": "closed",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a filler's main survives a reload; a lone filler with no main survives too",
+      "area": [10, 10],
+      "for": [
+        "multiblock_filler"
+      ],
+      "level": 5,
+      "covers": [
+        "saves mainBlockPosition (Vector3) in the tile NBT; the Java crashes when saving a filler with no main (fixed: skip when unset)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            -1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "rustbm:multiblock_filler"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "rustbm:launcher_platform_t1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            5,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            5,
+            "rustbm:multiblock_filler"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            5,
+            1,
+            5,
+            "multiblock_filler"
+          ]
+        },
+        {
+          "photo": "closed"
+        },
+        {
+          "interact": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "open",
+            "diff_from": "closed",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "breaking one of two side-by-side platforms leaves the other whole",
+      "for": [
+        "multiblock_filler"
+      ],
+      "level": 4,
+      "covers": [
+        "the radar (3x3 top layer) and launcher platforms place fillers; a filler from one machine never acts on another"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            -1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "rustbm:launcher_platform_t1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~1 ~2 ~1 minecraft:air"
+          ],
+          "at": [
+            6,
+            0,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            -1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            2,
+            "rustbm:launcher_platform_t1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "break": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            6,
+            0,
+            2,
+            "rustbm:launcher_platform_t1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            5,
+            0,
+            2,
+            7,
+            2,
+            2,
+            "rustbm:multiblock_filler",
+            "==6"
+          ]
+        }
+      ],
+      "area": [
+        10,
+        10
+      ]
+    },
+    {
+      "name": "multiblock filler: a middle-click pick on a filler gives the main block's item",
+      "for": [
+        "multiblock_filler"
+      ],
+      "level": 2,
+      "covers": [
+        "no item in hand; a middle-click pick returns the main block's item at the main position"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            -1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "rustbm:launcher_platform_t1",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:launcher_platform_t1"
+        },
+        {
+          "use": "rustbm:launcher_platform_t1",
+          "on": [
+            2,
+            -1,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "middle",
+            "click"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "rustbm:launcher_platform_t1",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "rustbm:multiblock_filler",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ],
+  "shape": "full"
+}

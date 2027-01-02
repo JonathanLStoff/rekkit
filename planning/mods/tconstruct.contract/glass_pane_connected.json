@@ -1,0 +1,162 @@
+{
+  "id": "glass_pane_connected",
+  "name": "Connected Clear Glass Pane",
+  "type": "block",
+  "java": "BlockGlassPaneConnected (pane joins to neighbours)",
+  "shape": [
+    7,
+    0,
+    7,
+    9,
+    16,
+    9
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "blocks/glass/glass_clear.png",
+    "edge": "blocks/glass/glass_clear_side.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 0.3,
+  "sound": "glass",
+  "attributes": [
+    "L1: places as a thin clear glass pane, hardness 0.3",
+    "L1: connects to a neighbouring pane of the same kind, not to a stone wall"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:glass_pane_connected: places as a thin clear glass pane, hardness 0.3",
+      "level": 1,
+      "covers": [
+        "places as a thin clear glass pane, hardness 0.3"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:glass_pane_connected"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 1
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:glass_pane_connected\\b.*"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "partial": "checks the timed window and the drop-free state only, not exact tick counts or the other tool tiers"
+    },
+    {
+      "name": "tconstruct:glass_pane_connected: connects to a neighbouring pane of the same kind, not to a stone wall",
+      "level": 1,
+      "covers": [
+        "connects to a neighbouring pane of the same kind, not to a stone wall"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:glass_pane_connected"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "tconstruct:glass_pane_connected"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:glass_pane_connected\\[.*east=true.*\\]"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "partial": "checks the neighbour blockstate, not the sprite"
+    }
+  ]
+}

@@ -1,0 +1,441 @@
+{
+  "id": "spell_frozen_water",
+  "name": "Frozen Water",
+  "java": "SpellFrozenWater",
+  "for": [
+    "spell_table"
+  ],
+  "notes": "cost checked on ranged use only; the other paradigms need a sneak cycle step that the contract vocabulary does not have (UNTESTED)",
+  "scenarios": [
+    {
+      "name": "spell_frozen_water ranged: effect and LP cost 200",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_frozen_water: energy use 100 / 200 / 150 / 100"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:skeleton_skull"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:ice",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item_display,limit=1,nbt={item:{components:{\"minecraft:item_model\":\"blood_rust:projectile_ice\"}}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 200"
+        }
+      ],
+      "notes": "Energy 2x: the spell draws once (spell_frozen_water castSpell), TEHomHeart.castSpell returns the same energy for the caller (TEHomHeart.java:34-54); the second draw is the caller's, not read. Projectile count from the Java's ranged method."
+    },
+    {
+      "name": "spell_frozen_water melee: effect and LP cost 400",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_frozen_water: energy use 100 / 200 / 150 / 100",
+        "spell_frozen_water: melee use fires five ice projectiles; environmental use turns water within 3 blocks into the frozen block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:wither_skeleton_skull"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:ice",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item_display,limit=1,nbt={item:{components:{\"minecraft:item_model\":\"blood_rust:projectile_ice\"}}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 400"
+        }
+      ],
+      "notes": "Melee projectile count from the Java's melee method."
+    },
+    {
+      "name": "spell_frozen_water defensive: LP cost 300 (cast draws twice)",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_frozen_water: energy use 100 / 200 / 150 / 100"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:zombie_head"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:ice",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 300"
+        }
+      ],
+      "notes": " Cost only: the effect is not checked this pass."
+    },
+    {
+      "name": "spell_frozen_water environmental: effect and LP cost 200",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_frozen_water: energy use 100 / 200 / 150 / 100",
+        "spell_frozen_water: melee use fires five ice projectiles; environmental use turns water within 3 blocks into the frozen block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:creeper_head"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:ice",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -2,
+            "minecraft:water"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            -2,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 200"
+        }
+      ],
+      "notes": ""
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "type": "item",
+  "id": "mazebreaker_pick",
+  "durability": 1561,
+  "sprite": "twilightforest/items.png#144",
+  "max_stack": 1,
+  "scenarios": [
+    {
+      "name": "mazebreaker_pick has durability 1561",
+      "level": 2,
+      "covers": [
+        "durability 1561"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:mazebreaker_pick",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:mazebreaker_pick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "select",
+            "twilight_forust:mazebreaker_pick"
+          ],
+          "save": {
+            "name": "max",
+            "path": "held.max_damage"
+          }
+        },
+        {
+          "expect_value": "$max == 1561"
+        }
+      ]
+    },
+    {
+      "name": "mazebreaker takes no damage on mazestone",
+      "level": 2,
+      "covers": [
+        "no tool damage on mazestone"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1c: mazebreaker mining mazestone costs no durability.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:mazebreaker_pick",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:mazebreaker_pick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "twilight_forust:mazestone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand twilight_forust:mazebreaker_pick[minecraft:damage=0]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "mazebreaker_pick uses diamond-tier durability",
+      "level": 2,
+      "covers": [
+        "diamond-tier numbers (open)"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1b: mazebreaker_pick uses the diamond tier uses, 1561 (durability only is checked here).",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:mazebreaker_pick",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:mazebreaker_pick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand twilight_forust:mazebreaker_pick[minecraft:max_damage=1561]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

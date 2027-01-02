@@ -1,0 +1,47 @@
+{
+  "id": "env_scorch",
+  "name": "Scorched environment symbol (scorched ground and fire at level 1)",
+  "java": "symbol_EnvScorched, SymbolData (other_b2)",
+  "version": "0.10.1.00",
+  "attributes": {
+    "registration": {"rarity": 0.4, "instability_first_three": -75, "instability_after": 0},
+    "effect": "scorched ground and burning in loaded chunks while the age holds this symbol, at level 1"
+  },
+  "custom_data": {
+    "scope": "the scorched effect itself is the one in environment_effects; this file covers the age symbol only",
+    "rate": "per server tick, per player's chunk: 1 in 10 chance to set a living entity above the surface on fire for 4 s x level (80 ticks at level 1)",
+    "gap": "the instability code only ignites living entities; it places no scorched blocks. The scorched-ground part of the spec has no code behind it yet (follow_up)"
+  },
+  "scenarios": [
+    {
+      "name": "env_scorch: an age holding the scorched symbol sets the player on fire within a few seconds",
+      "level": 3,
+      "for": ["env_scorch"],
+      "covers": [
+        "sets a living entity above the surface on fire, 1 in 10 ticks, so the player is burning at any check after the first 100 ticks"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "myst-toggleworldinstability true"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"env_scorch\", \"terrain_gen_flat\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"command": "scoreboard objectives add myst_fire dummy"},
+        {"wait": 200},
+        {"ctl": ["command", "execute store result score @s myst_fire run data get entity @s Fire"]},
+        {"ctl": ["command", "execute if score @s myst_fire matches 1.."], "expect": "Test passed"}
+      ],
+      "proves": ["fire_ticks_on_player"],
+      "partial": "the check reads the player's remaining fire ticks; scorched ground is not checked because the code does not place it."
+    }
+  ],
+  "not_observable": {
+    "scorched ground under the player": "no code places scorched blocks yet (see custom_data.gap); nothing to read off the world"
+  }
+}

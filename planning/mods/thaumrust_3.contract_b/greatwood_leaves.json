@@ -1,0 +1,959 @@
+{
+  "id": "greatwood_leaves",
+  "name": "Greatwood Leaves",
+  "java": "BlockMagicalLeaves meta 0",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "thaumcraft/resources/ss_world.png#80"
+  },
+  "gui": null,
+  "energy": null,
+  "notes": [
+    "Sprite 80 is the fancy-graphics one, 81 the opaque one of fast graphics (:227-230). Tint: the biome's foliage colour, the mean of 3x3 columns (:50-71). Hardness 0.2, light opacity 1.",
+    "Sapling: 1 in 300, no fortune in the draw (:197-205); the bounds are 4 standard deviations around 328. That fortune does not help: unit test on the loot table.",
+    "Decay: updateTick:94-167 asks only leaves marked (bit 8) by a leaf broken beside them (:77-92) or a log broken within 4 blocks, so every scenario breaks one first. A log holds through leaves, 4 steps at most.",
+    "Placed by hand they never decay: the item places meta | 4 (BlockMagicalLeavesItem:23-25) and updateTick:97 skips bit 4. The spec says they follow the same rule; the Java does not.",
+    "No burn properties, so fire does not spread to it: unit test."
+  ],
+  "scenarios": [
+    {
+      "name": "greatwood_leaves B: shears take three leaves from three blocks",
+      "level": 3,
+      "covers": [
+        "drops itself with shears"
+      ],
+      "area": [
+        5,
+        3
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "hold": "minecraft:shears"
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "break": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "break": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "tp": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:greatwood_leaves",
+            "==3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "greatwood_leaves B: 98304 broken leaves give 255 to 400 saplings of their own kind and no leaves",
+      "level": 3,
+      "covers": [
+        "drops a greatwood sapling 1 time in 300"
+      ],
+      "area": [
+        32,
+        32
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~31 ~31 ~31 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~31 ~31 ~31 thaumrust_3:greatwood_leaves"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~31 ~31 ~31 minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..80] @s"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~31 ~31 ~31 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~31 ~31 ~31 thaumrust_3:greatwood_leaves"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~31 ~31 ~31 minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..80] @s"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~31 ~31 ~31 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~31 ~31 ~31 thaumrust_3:greatwood_leaves"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~31 ~31 ~31 minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..80] @s"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:greatwood_sapling",
+            ">=255"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:greatwood_sapling",
+            "<=400"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:silverwood_sapling",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:greatwood_leaves",
+            "==0"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "greatwood_leaves B: beside greatwood_log the fifth leaf goes when the sixth is taken, four stay; without the log they go too",
+      "level": 4,
+      "covers": [
+        "decays without a log within 4 blocks"
+      ],
+      "area": [
+        9,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~7 ~0 ~0 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "thaumrust_3:greatwood_log[axis=y]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            1,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            1,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            1,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~7 ~0 ~0 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            5
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            5,
+            "thaumrust_3:greatwood_log[axis=x]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            5,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            5,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            5,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            5,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            5,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            5,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            5,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamerule random_tick_speed 2000"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_block": [
+            5,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            1,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            1,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            1,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            1,
+            5,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            5,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            5,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            5,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            5,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            5,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            5,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            5,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            5,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            5,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        }
+      ]
+    },
+    {
+      "name": "greatwood_leaves B: an air block between log and leaves breaks the hold",
+      "level": 4,
+      "covers": [
+        "decays without a log within 4 blocks"
+      ],
+      "area": [
+        8,
+        3
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~7 ~0 ~0 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "thaumrust_3:greatwood_log"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            1,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamerule random_tick_speed 2000"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "thaumrust_3:greatwood_log"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        }
+      ]
+    },
+    {
+      "name": "greatwood_leaves B: a leaf placed by hand stays when the log beside it goes, a grown one does not",
+      "level": 4,
+      "covers": [
+        "decays without a log within 4 blocks"
+      ],
+      "area": [
+        4,
+        3
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~0 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:greatwood_leaves",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "thaumrust_3:greatwood_log"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamerule random_tick_speed 2000"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_leaves"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        }
+      ]
+    }
+  ]
+}

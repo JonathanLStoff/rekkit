@@ -1,0 +1,143 @@
+{
+  "id": "weather_slow",
+  "name": "weather slow",
+  "java": "symbol_WeatherSlow",
+  "scenarios": [
+    {
+      "name": "slow sky differs from the flat base age",
+      "level": 3,
+      "covers": [
+        "rain 24000 on, 336000 cooldown; thunder 24000 on, 336000 cooldown"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\"]'}]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "time set 6000"
+        },
+        {
+          "command": "tp @s 0 64 0"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "base"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"weather_slow\"]'}]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "time set 6000"
+        },
+        {
+          "command": "tp @s 0 64 0"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "slow",
+            "diff_from": "base"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        }
+      ],
+      "proves": [
+        "photo_diff"
+      ],
+      "partial": "photo compares the age with the flat base at the same spot; it shows the drawn slow change, not its exact shape"
+    }
+  ]
+}

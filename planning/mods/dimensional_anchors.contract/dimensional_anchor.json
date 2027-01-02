@@ -1,0 +1,160 @@
+{
+  "name": "Dimensional Anchor",
+  "java": "BlockChunkLoader meta 0 + TileChunkLoader",
+  "shape": "full",
+  "facing": "none",
+  "faces": {"all": "immibis/chunkloader/world.png#0"},
+  "gui": {
+    "size": [186, 116],
+    "title": "Dimensional Anchor",
+    "slots": [],
+    "gauges": []
+  },
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "placed by a player: owns itself with radius 0 and one chunk",
+      "level": 1,
+      "covers": ["placed by a player it owns itself, radius 0, one chunk"],
+      "steps": [
+        {"give": "dimensional_rustanchors:dimensional_anchor", "count": 1},
+        {"place": "dimensional_rustanchors:dimensional_anchor", "at": [0, 0, 0], "by": "@p"},
+        {"interact": [0, 0, 0]},
+        {"expect_container": {"text": "Owner: ", "area": "Area: 1x1"}}
+      ]
+    },
+    {
+      "name": "placed by setblock: inert, no owner, Area: None",
+      "level": 1,
+      "covers": ["placed by anything else it is inert (radius -1, no owner)"],
+      "steps": [
+        {"setblock": [0, 0, 0, "dimensional_rustanchors:dimensional_anchor"]},
+        {"interact": [0, 0, 0]},
+        {"expect_container": {"text": "Owner: null", "area": "Area: None"}}
+      ]
+    },
+    {
+      "name": "forced chunk keeps falling sand falling while the player is away",
+      "level": 3,
+      "covers": ["keeps its own chunk loaded: entities in it keep ticking while the player is far away", "keeps the chunks of its area (2r+1 square, r up to 4) loaded"],
+      "steps": [
+        {"command": "time set noon"},
+        {"place": "dimensional_rustanchors:dimensional_anchor", "at": [0, 0, 0], "by": "@p"},
+        {"setblock": [4, 200, 4, "minecraft:sand"]},
+        {"tp": [300, 80, 300]},
+        {"wait": 200},
+        {"expect_block": [4, 200, 4, "minecraft:air"]}
+      ],
+      "area": [20, 20],
+      "proofs": ["gauge"],
+      "unproven": "the control (same sand, no anchor) needs the far chunk to unload in the harness; forceload query does not list mod tickets"
+    },
+    {
+      "name": "quota: a player's fourth anchor comes out inert",
+      "level": 3,
+      "area": [64, 20],
+      "covers": ["a player's anchors together hold at most 3 chunks (default config)"],
+      "steps": [
+        {"give": "dimensional_rustanchors:dimensional_anchor", "count": 4},
+        {"place": "dimensional_rustanchors:dimensional_anchor", "at": [0, 0, 0], "by": "@p"},
+        {"place": "dimensional_rustanchors:dimensional_anchor", "at": [16, 0, 0], "by": "@p"},
+        {"place": "dimensional_rustanchors:dimensional_anchor", "at": [32, 0, 0], "by": "@p"},
+        {"place": "dimensional_rustanchors:dimensional_anchor", "at": [48, 0, 0], "by": "@p"},
+        {"expect_data": {"block": [48, 0, 0], "path": "radius", "value": -1}}
+      ],
+      "unproven": "the expect_data block-entity form is not in planning/harness.md yet; the GUI text Area: None is the fallback"
+    },
+    {
+      "name": "owner, radius and server flag survive a chunk reload",
+      "level": 5,
+      "covers": ["keeps owner, radius and server flag through reload_chunk and a server restart"],
+      "steps": [
+        {"place": "dimensional_rustanchors:dimensional_anchor", "at": [0, 0, 0], "by": "@p"},
+        {"reload_chunk": true},
+        {"interact": [0, 0, 0]},
+        {"expect_container": {"text": "Owner: ", "area": "Area: 1x1"}}
+      ],
+      "unproven": "a real server restart is not in the harness; only reload_chunk is checked here"
+    },
+    {
+      "name": "gives no redstone signal",
+      "level": 3,
+      "covers": ["gives no redstone signal"],
+      "steps": [
+        {"place": "dimensional_rustanchors:dimensional_anchor", "at": [0, 0, 0], "by": "@p"},
+        {"setblock": [1, 0, 0, "minecraft:redstone_lamp"]},
+        {"setblock": [-1, 0, 0, "minecraft:redstone_block"]},
+        {"wait": 10},
+        {"expect_block": [1, 0, 0, "minecraft:redstone_lamp[lit=false]"]}
+      ]
+    },
+    {
+      "name": "GUI buttons change the radius within the quota",
+      "level": 3,
+      "covers": ["the GUI shows owner, quota, area; - and + change the radius within the quota"],
+      "steps": [
+        {"place": "dimensional_rustanchors:dimensional_anchor", "at": [0, 0, 0], "by": "@p"},
+        {"interact": [0, 0, 0]},
+        {"expect_container": {"area": "Area: 1x1"}},
+        {"click_slot": 0, "button": 4},
+        {"expect_container": {"area": "Area: 1x1"}, "note": "+ refused: a second chunk would be over the default limit of 3 only with 3 anchors; with one anchor and limit 3, + to 3x3 (9 chunks) is refused"}
+      ]
+    },
+    {
+      "name": "an op toggles server ownership and edits any anchor",
+      "level": 3,
+      "covers": ["an op toggles server ownership, and an op can edit any anchor"],
+      "steps": [
+        {"command": "op @s"},
+        {"place": "dimensional_rustanchors:dimensional_anchor", "at": [0, 0, 0], "by": "@p"},
+        {"interact": [0, 0, 0]},
+        {"click_slot": 0, "button": 5},
+        {"expect_container": {"text": "Owner: (server)"}},
+        {"click_slot": 0, "button": 4},
+        {"expect_container": {"area": "Area: 3x3"}}
+      ]
+    },
+    {
+      "name": "keeps working while the owner is offline",
+      "level": 3,
+      "covers": ["keeps working while its owner is offline"],
+      "steps": [
+        {"place": "dimensional_rustanchors:dimensional_anchor", "at": [0, 0, 0], "by": "@p"},
+        {"ctl": ["command", "kick @s"]},
+        {"wait": 100},
+        {"expect_block": [0, 0, 0, "dimensional_rustanchors:dimensional_anchor"]}
+      ],
+      "unproven": "the harness cannot keep a player offline and read the chunk state; the forced-chunk scenario is the real proof"
+    },
+    {
+      "name": "breaking it releases its chunks about a second later",
+      "level": 3,
+      "covers": ["removing it releases its chunks about one second later"],
+      "steps": [
+        {"place": "dimensional_rustanchors:dimensional_anchor", "at": [0, 0, 0], "by": "@p"},
+        {"setblock": [0, 0, 0, "minecraft:air"]},
+        {"wait": 30}
+      ],
+      "unproven": "the release is seen only through a far chunk unloading, which the harness does not read"
+    },
+    {
+      "name": "crafted from gold ingots around an iron block",
+      "level": 1,
+      "covers": ["a shaped recipe of gold ingots around an iron block gives one anchor"],
+      "steps": [
+        {"command": "clear @s"},
+        {"setblock": [0, 0, 0, "minecraft:crafting_table"]},
+        {"give": "minecraft:gold_ingot", "count": 4},
+        {"give": "minecraft:iron_block", "count": 1},
+        {"wait": 5},
+        {"interact": [0, 0, 0], "keep": true},
+        {"wait": 10},
+        {"click_slot": 2, "right": true}, {"click_slot": 4, "right": true},
+        {"click_slot": 6, "right": true}, {"click_slot": 8, "right": true},
+        {"click_slot": 5, "right": true},
+        {"wait": 5},
+        {"expect_slot": [0, "dimensional_rustanchors:dimensional_anchor", "==1"]}
+      ]
+    }
+  ]
+}

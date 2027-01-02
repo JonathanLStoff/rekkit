@@ -1,0 +1,142 @@
+{
+  "id": "agebook",
+  "name": "Descriptive Book",
+  "java": "ItemAgebook (ItemLinking)",
+  "version": "0.10.1.00",
+  "sprite": "myst/items.png#0",
+  "max_stack": 1,
+  "durability": 10,
+  "use": "right-click opens the link GUI (container 4); travelling with a bound book sends the holder into its age when the link is permitted",
+  "tooltip": "the age's display name from its link options; a new book shows its generated name",
+  "custom_data": {
+    "mystcraft_age": "slot number of the bound age, set on first update (key name chosen by this contract)"
+  },
+  "scenarios": [
+    {
+      "name": "agebook: a blank book binds a new age on its first update and keeps the binding",
+      "level": 2,
+      "for": [
+        "agebook"
+      ],
+      "covers": [
+        "first update binds a new age dimension to the book and keeps the binding"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mystcraft:agebook[minecraft:custom_data~{mystcraft_age:0}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "agebook: a bound book with an age that no longer exists is bound again on its next update",
+      "level": 2,
+      "for": [
+        "agebook"
+      ],
+      "covers": [
+        "first update binds a new age dimension to the book and keeps the binding"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_age:63}]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mystcraft:agebook[minecraft:custom_data~{mystcraft_age:63}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "agebook: right-click opens the link GUI",
+      "level": 2,
+      "for": [
+        "agebook"
+      ],
+      "covers": [
+        "right-click opens the link GUI (container 4)"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={OpenContainer:4}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "agebook: a book with 9 durability left breaks on its next use",
+      "level": 2,
+      "for": [
+        "agebook"
+      ],
+      "covers": [
+        "loses 1 durability per use and breaks at 0"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[damage=9]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "mystcraft:agebook",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

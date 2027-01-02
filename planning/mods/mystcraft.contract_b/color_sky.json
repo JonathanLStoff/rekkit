@@ -1,0 +1,102 @@
+{
+  "id": "color_sky",
+  "name": "Sky Color symbol",
+  "source": "planning/mods/mystcraft.md, sky colour (color_sky)",
+  "version": "0.10.1.00",
+  "attributes": {
+    "rarity": 0.96,
+    "colour_source": "gradient, else one colour, else white",
+    "value": "gradient(t) x clamp(2 cos(2 pi c) + 0.5, 0, 1), c = day fraction; default white",
+    "providers": "several providers fold by pairwise average per channel",
+    "instability": 0
+  },
+  "scenarios": [
+    {
+      "name": "color_sky: at noon a red colour symbol tints the sky",
+      "level": 4,
+      "for": ["color_sky"],
+      "covers": [
+        "value = gradient(t) x clamp(2 cos(2 pi c) + 0.5, 0, 1), c = day fraction; default white",
+        "sky colour comes from the gradient, else one colour, else white"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, -30]},
+        {"wait": 40},
+        {"photo": "color_sky_noon_base"},
+        {"ctl": ["command", "execute in minecraft:overworld run tp @s {x} {y} {z}"], "at": [0, 1, 0], "expect": "Teleported"},
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"mod_color_red\", \"color_sky\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, -30]},
+        {"wait": 40},
+        {"expect_photo": {"name": "color_sky_noon", "diff_from": "color_sky_noon_base", "min_changed": 200}}
+      ],
+      "proves": ["photo_diff"],
+      "partial": "the photo shows the sky changed against the same age without the symbol; the exact value from the gradient and day fraction is not read off the image. Changed, not seen in game."
+    },
+    {
+      "name": "color_sky: with no colour provider the sky is white at noon, not the biome blue",
+      "level": 4,
+      "for": ["color_sky"],
+      "covers": [
+        "sky colour comes from the gradient, else one colour, else white"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, -30]},
+        {"wait": 40},
+        {"photo": "color_sky_default_base"},
+        {"ctl": ["command", "execute in minecraft:overworld run tp @s {x} {y} {z}"], "at": [0, 1, 0], "expect": "Teleported"},
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"color_sky\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, -30]},
+        {"wait": 40},
+        {"expect_photo": {"name": "color_sky_default_white", "diff_from": "color_sky_default_base", "min_changed": 200}}
+      ],
+      "proves": ["photo_diff"],
+      "partial": "the photo shows the sky changed from the biome blue to the default; that it is pure white is not read off the image. Changed, not seen in game."
+    }
+  ]
+}

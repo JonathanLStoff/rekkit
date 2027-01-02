@@ -1,0 +1,113 @@
+{
+  "id": "lavastill",
+  "name": "Still Myst Lava",
+  "java": "BlockMystLavaStill",
+  "shape": "fluid",
+  "facing": "none",
+  "faces": {
+    "all": "minecraft:block/lava_still"
+  },
+  "gui": null,
+  "energy": null,
+  "light": 255,
+  "scenarios": [
+    {
+      "name": "still myst lava placed as its block",
+      "level": 1,
+      "covers": [
+        "stays still as lava"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lavastill"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:lavastill"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "still myst lava does not spread into an air neighbour",
+      "level": 3,
+      "covers": [
+        "stays still as lava"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lavastill"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "mystcraft:lava.*",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "breaking still myst lava drops no lava item",
+      "level": 2,
+      "covers": [
+        "breaking it drops nothing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lavastill"
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "mystcraft:lavastill",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "light 255": "no harness step reads a block's light level; the Java's light is 255 (the lava light)"
+  }
+}

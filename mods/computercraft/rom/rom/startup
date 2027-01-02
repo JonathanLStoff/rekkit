@@ -1,0 +1,33 @@
+-- Run by the shell before the first prompt: search path, help path, aliases, autorun.
+
+local searchPath = ".:/rom/programs"
+if turtle then
+    searchPath = searchPath .. ":/rom/programs/turtle"
+else
+    searchPath = searchPath .. ":/rom/programs/computer"
+end
+if http then
+    searchPath = searchPath .. ":/rom/programs/http"
+end
+if term.isColour() then
+    searchPath = searchPath .. ":/rom/programs/color"
+end
+shell.setPath(searchPath)
+help.setPath("/rom/help")
+
+shell.setAlias("ls", "list")
+shell.setAlias("dir", "list")
+shell.setAlias("cp", "copy")
+shell.setAlias("mv", "move")
+shell.setAlias("rm", "delete")
+
+if fs.isDir("/rom/autorun") then
+    local names = fs.list("/rom/autorun")
+    table.sort(names)
+    for _, name in ipairs(names) do
+        local path = "/rom/autorun/" .. name
+        if string.sub(name, 1, 1) ~= "." and not fs.isDir(path) then
+            shell.run(path)
+        end
+    end
+end

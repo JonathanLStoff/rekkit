@@ -1,0 +1,1133 @@
+{
+  "id": "spell_lightning_bolt",
+  "name": "Lightning Bolt",
+  "for": [
+    "spell_table"
+  ],
+  "java": "SpellLightningBolt.java:15-138, LightningBoltProjectile.java:51-84, BlankSpell.java:49-80",
+  "notes": "Ranged and melee are dead (quirk, original quirk: `!checkAndSetItemOwner(..) && !isSneaking()` (SoulNetworkHandler.java:271-287 is true for any bound stack), so the effect never runs; the table still charges (BlankSpell.java:62-63)). Defensive bolts land 1 to 8 blocks BELOW the player (nextInt(8)-8, SpellLightningBolt.java:94). Environmental projectile strikes lightning instead of damage. Predicate syntax and vanilla lightning_bolt entity are assumed.",
+  "attributes": [
+    "L3: defensive use strikes five lightning bolts within 32 blocks",
+    "L3: ranged and melee uses have inverted owner check (verify in play)",
+    "L3: energy use 75 / 200 / 700 / 700"
+  ],
+  "scenarios": [
+    {
+      "name": "spell_lightning_bolt: defensive strikes five bolts",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_lightning_bolt: defensive use strikes five lightning bolts within 32 blocks"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            1,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            1,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            1,
+            "minecraft:zombie_head"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:glowstone_dust",
+          "on": [
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            6,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 10000"
+        },
+        {
+          "tp": [
+            6,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:lightning_bolt",
+            "==0"
+          ],
+          "radius": 64
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "tick rate 2"
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_entity": [
+            "minecraft:lightning_bolt",
+            "==5"
+          ],
+          "radius": 64
+        },
+        {
+          "command": "tick rate 20"
+        }
+      ],
+      "area": [
+        14,
+        16
+      ]
+    },
+    {
+      "name": "spell_lightning_bolt: ranged is paid but hurts nothing (quirk)",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_lightning_bolt: ranged and melee uses have inverted owner check (verify in play)"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:husk]"
+        },
+        {
+          "summon": "minecraft:husk",
+          "at": [
+            6,
+            0,
+            8
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            1,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            1,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            1,
+            "minecraft:skeleton_skull"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:glowstone_dust",
+          "on": [
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            6,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 10000"
+        },
+        {
+          "tp": [
+            6,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before > $after"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h0 == $h1"
+        }
+      ],
+      "area": [
+        14,
+        16
+      ]
+    },
+    {
+      "name": "spell_lightning_bolt: melee is paid but starts no rain (quirk)",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_lightning_bolt: ranged and melee uses have inverted owner check (verify in play)"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker]"
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            1,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            1,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            1,
+            "minecraft:wither_skeleton_skull"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:glowstone_dust",
+          "on": [
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            6,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 10000"
+        },
+        {
+          "tp": [
+            6,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before > $after"
+        },
+        {
+          "command": "execute at @p run execute if predicate {condition:\"minecraft:weather_check\",raining:true} run summon minecraft:marker ~ ~ ~"
+        },
+        {
+          "expect_entity": [
+            "minecraft:marker",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "weather clear"
+        }
+      ],
+      "area": [
+        14,
+        16
+      ]
+    },
+    {
+      "name": "spell_lightning_bolt: environmental strikes lightning on the target",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_lightning_bolt: energy use 75 / 200 / 700 / 700"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:husk]"
+        },
+        {
+          "summon": "minecraft:husk",
+          "at": [
+            6,
+            0,
+            8
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            1,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            1,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            1,
+            "minecraft:creeper_head"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:glowstone_dust",
+          "on": [
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            6,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 10000"
+        },
+        {
+          "tp": [
+            6,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before > $after"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:husk,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h0 > $h1"
+        }
+      ],
+      "area": [
+        14,
+        16
+      ]
+    },
+    {
+      "name": "spell_lightning_bolt: ranged costs 75 LP, charged twice",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_lightning_bolt: energy use 75 / 200 / 700 / 700"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:skeleton_skull"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:glowstone_dust",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 10000"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 150"
+        }
+      ]
+    },
+    {
+      "name": "spell_lightning_bolt: melee costs 200 LP, charged twice",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_lightning_bolt: energy use 75 / 200 / 700 / 700"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:wither_skeleton_skull"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:glowstone_dust",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 10000"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 400"
+        }
+      ]
+    },
+    {
+      "name": "spell_lightning_bolt: defensive costs 700 LP, charged twice",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_lightning_bolt: energy use 75 / 200 / 700 / 700"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:zombie_head"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:glowstone_dust",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 10000"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 1400"
+        }
+      ]
+    },
+    {
+      "name": "spell_lightning_bolt: environmental costs 700 LP, charged twice",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_lightning_bolt: energy use 75 / 200 / 700 / 700"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:creeper_head"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:glowstone_dust",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 10000"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 1400"
+        }
+      ]
+    },
+    {
+      "name": "spell_lightning_bolt: short LP is paid in health",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_lightning_bolt: energy use 75 / 200 / 700 / 700"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:wither_skeleton_skull"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "minecraft:glowstone_dust",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 199"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "health",
+          "save": "h0"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "expect_value": "$before == $after"
+        },
+        {
+          "expect_value": "$h0 - $h1 >= 4"
+        }
+      ]
+    }
+  ]
+}

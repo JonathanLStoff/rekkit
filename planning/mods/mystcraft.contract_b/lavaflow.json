@@ -1,0 +1,147 @@
+{
+  "id": "lavaflow",
+  "name": "Flowing Myst Lava",
+  "java": "BlockMystLavaMoving",
+  "shape": "fluid",
+  "facing": "none",
+  "faces": {
+    "all": "minecraft:block/lava_flow"
+  },
+  "gui": null,
+  "energy": null,
+  "light": 255,
+  "scenarios": [
+    {
+      "name": "flowing myst lava placed as its block",
+      "level": 1,
+      "covers": [
+        "flows as lava"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lavaflow[level=0]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:lavaflow\\[level=0\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flowing myst lava flows into an air neighbour",
+      "level": 3,
+      "covers": [
+        "flows as lava"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lavaflow[level=0]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "mystcraft:lavaflow\\[level=\\d\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "breaking flowing myst lava drops no lava item",
+      "level": 2,
+      "covers": [
+        "breaking it drops nothing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lavaflow[level=0]"
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "mystcraft:lavaflow",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flowing myst lava can turn into basalt",
+      "level": 4,
+      "covers": [
+        "on a random tick, 1 in 200 chance to turn its cell into basalt (non-zero metadata only)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lavaflow[level=1]"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 200000"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:basalt",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "light 255": "no harness step reads a block's light level; the Java's light is 255 (the lava light)"
+  }
+}

@@ -1,0 +1,814 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "down": "ee/art/sprites/eqexterra.png#7",
+    "up": "ee/art/sprites/eqexterra.png#8",
+    "north": "ee/art/sprites/eqexterra.png#6",
+    "south": "ee/art/sprites/eqexterra.png#7",
+    "west": "ee/art/sprites/eqexterra.png#7",
+    "east": "ee/art/sprites/eqexterra.png#7"
+  },
+  "gui": {
+    "size": [
+      175,
+      176
+    ],
+    "slots": [
+      [
+        67,
+        43
+      ],
+      [
+        27,
+        17
+      ],
+      [
+        27,
+        35
+      ],
+      [
+        27,
+        53
+      ],
+      [
+        45,
+        17
+      ],
+      [
+        45,
+        35
+      ],
+      [
+        45,
+        53
+      ],
+      [
+        127,
+        43
+      ]
+    ]
+  },
+  "light": 7,
+  "scenarios": [
+    {
+      "for": [
+        "antimatter_relay_mk1"
+      ],
+      "name": "Anti-Matter Relay is placed with its shape",
+      "level": 1,
+      "covers": [
+        "keeps its shape"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "equivalent_rust_2:antimatter_relay_mk1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "equivalent_rust_2:antimatter_relay_mk1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "antimatter_relay_mk1"
+      ],
+      "name": "antimatter_relay_mk1 screen shows its slots (3)",
+      "level": 3,
+      "covers": [
+        "right click opens an 8-slot relay: slot 0 klein star drain, slots 1-6 fuel inputs, slot 7 klein star charge"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:antimatter_relay_mk1{{Items:[{{Slot:0b,id:\"equivalent_rust_2:klein_star_ein\",count:1}},{{Slot:1b,id:\"minecraft:iron_ingot\",count:1}},{{Slot:2b,id:\"minecraft:iron_ingot\",count:1}},{{Slot:3b,id:\"minecraft:iron_ingot\",count:1}},{{Slot:4b,id:\"minecraft:iron_ingot\",count:1}},{{Slot:5b,id:\"minecraft:iron_ingot\",count:1}},{{Slot:6b,id:\"minecraft:iron_ingot\",count:1}},{{Slot:7b,id:\"equivalent_rust_2:klein_star_zwei\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "equivalent_rust_2:klein_star_ein",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            307,
+            "equivalent_rust_2:klein_star_zwei",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            301,
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            302,
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            303,
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            304,
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            305,
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            306,
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "antimatter_relay_mk1"
+      ],
+      "name": "antimatter_relay_mk1 destroys one fuel item every 20 ticks and stores its EMC (3)",
+      "level": 3,
+      "covers": [
+        "destroys one fuel item every 20 ticks and stores its EMC, up to 100000 EMC"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:antimatter_relay_mk1{{state:'{{\"scaled_energy\":0}}',Items:[{{Slot:1b,id:\"minecraft:iron_ingot\",count:50}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "n0",
+            "regex": "count:\\s*(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "before",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "n1",
+            "regex": "count:\\s*(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "after",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t3",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$n0 - $n1 >= ($t2 - $t1) / 20 - 1"
+        },
+        {
+          "expect_value": "$n0 - $n1 <= ($t3 - $t0) / 20 + 1"
+        },
+        {
+          "expect_value": "$after > $before"
+        }
+      ]
+    },
+    {
+      "for": [
+        "antimatter_relay_mk1"
+      ],
+      "name": "antimatter_relay_mk1 stops destroying fuel at its cap (3)",
+      "level": 3,
+      "covers": [
+        "destroys one fuel item every 20 ticks and stores its EMC, up to 100000 EMC"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:antimatter_relay_mk1{{state:'{{\"scaled_energy\":8000000}}',Items:[{{Slot:1b,id:\"minecraft:iron_ingot\",count:5}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==5"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "antimatter_relay_mk1"
+      ],
+      "name": "antimatter_relay_mk1 sends its energy to a condenser (4)",
+      "level": 4,
+      "covers": [
+        "sends up to 64 energy units per tick to adjacent non-relay power acceptors, never to another relay"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:antimatter_relay_mk1{{state:'{{\"scaled_energy\":1000000}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:energy_condenser{{state:'{{\"scaled_energy\":0}}',Items:[{{Slot:0b,id:\"minecraft:diamond\",count:1}}]}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "save": {
+            "name": "before",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "save": {
+            "name": "after",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t3",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after - $before >= 64 * ($t2 - $t1 - 1)"
+        },
+        {
+          "expect_value": "$after - $before <= 64 * ($t3 - $t0 + 1)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "antimatter_relay_mk1"
+      ],
+      "name": "antimatter_relay_mk1 sends nothing to another relay (4)",
+      "level": 4,
+      "covers": [
+        "sends up to 64 energy units per tick to adjacent non-relay power acceptors, never to another relay"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:antimatter_relay_mk1{{state:'{{\"scaled_energy\":1000000}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:antimatter_relay_mk1{{state:'{{\"scaled_energy\":0}}'}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "save": {
+            "name": "other",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$other <= 0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "antimatter_relay_mk1"
+      ],
+      "name": "antimatter_relay_mk1 keeps its stored energy (5)",
+      "level": 5,
+      "covers": [
+        "keeps its stored energy and items across a chunk reload"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:antimatter_relay_mk1{{state:'{{\"scaled_energy\":1234567}}',Items:[{{Slot:1b,id:\"minecraft:bedrock\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "scaled_energy\\W+1234567\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "id:\\W+minecraft:bedrock"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "scaled_energy\\W+1234567\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "id:\\W+minecraft:bedrock"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "antimatter_relay_mk1"
+      ],
+      "name": "antimatter_relay_mk1 drains a klein star in slot 0 into its store (4)",
+      "level": 4,
+      "covers": [
+        "a klein star in slot 0 drains its points into the store, a klein star in slot 7 is charged from it"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:antimatter_relay_mk1{{state:'{{\"scaled_energy\":0}}',Items:[{{Slot:0b,id:\"equivalent_rust_2:klein_star_ein\",count:1,components:{{\"minecraft:custom_data\":{{points:\"50000\"}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "p0",
+            "regex": "points\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "p1",
+            "regex": "points\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t3",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$p0 - $p1 >= 64 * ($t2 - $t1 - 1)"
+        },
+        {
+          "expect_value": "$p0 - $p1 <= 64 * ($t3 - $t0 + 1)"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "s1",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$s1 >= 80 * (50000 - $p1)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "antimatter_relay_mk1"
+      ],
+      "name": "antimatter_relay_mk1 charges a klein star in slot 7 from its store (4)",
+      "level": 4,
+      "covers": [
+        "a klein star in slot 0 drains its points into the store, a klein star in slot 7 is charged from it"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:antimatter_relay_mk1{{state:'{{\"scaled_energy\":800000}}',Items:[{{Slot:7b,id:\"equivalent_rust_2:klein_star_ein\",count:1,components:{{\"minecraft:custom_data\":{{points:\"0\"}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "p0",
+            "regex": "points\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "p1",
+            "regex": "points\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t3",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$p1 - $p0 >= 64 * ($t2 - $t1 - 1)"
+        },
+        {
+          "expect_value": "$p1 - $p0 <= 64 * ($t3 - $t0 + 1)"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "s1",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$s1 <= 800000 - 80 * $p1"
+        }
+      ]
+    }
+  ]
+}

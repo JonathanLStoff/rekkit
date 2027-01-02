@@ -1,0 +1,177 @@
+{
+ "tickets": [
+  {
+   "key": "structure_gen-contracts-a",
+   "title": "Contracts A: caves, ravines, library, archivist, trades, villages",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "caves",
+    "ravines",
+    "small_library",
+    "archivist_house",
+    "archivist_trades",
+    "villages_symbol"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract/caves.json",
+    "planning/mods/mystcraft.contract/ravines.json",
+    "planning/mods/mystcraft.contract/small_library.json",
+    "planning/mods/mystcraft.contract/archivist_house.json",
+    "planning/mods/mystcraft.contract/archivist_trades.json",
+    "planning/mods/mystcraft.contract/villages_symbol.json"
+   ],
+   "spec": [
+    "World generation & resources"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the first contract of each pair for these six features from the part spec: one level 3 or 4 scenario per attribute in structure_gen.features.json (library chest and lectern counts, house count roll, trade prices, cave and ravine rules). Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "structure_gen-contracts-b",
+   "title": "Contracts B: caves, ravines, library, archivist, trades, villages",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "caves",
+    "ravines",
+    "small_library",
+    "archivist_house",
+    "archivist_trades",
+    "villages_symbol"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract_b/caves.json",
+    "planning/mods/mystcraft.contract_b/ravines.json",
+    "planning/mods/mystcraft.contract_b/small_library.json",
+    "planning/mods/mystcraft.contract_b/archivist_house.json",
+    "planning/mods/mystcraft.contract_b/archivist_trades.json",
+    "planning/mods/mystcraft.contract_b/villages_symbol.json"
+   ],
+   "spec": [
+    "World generation & resources"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the second, independent contract of each pair for the same six features, from the part spec alone and without copying structure_gen-contracts-a. Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "structure_gen-chunk-caves-ravines",
+   "title": "Mystcraft caves and ravines: chunk carvers",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "caves",
+    "ravines"
+   ],
+   "files": [
+    "mods/mystcraft/hooks/src/worldgen/carvers.rs",
+    "mods/mystcraft/hooks/src/worldgen/mod.rs"
+   ],
+   "spec": [
+    "World generation & resources"
+   ],
+   "java": [
+    "MapGenCavesMyst#recursiveGenerate",
+    "MapGenCavesMyst#generateCaveNode",
+    "MapGenRavineMyst#recursiveGenerate",
+    "MapGenRavineMyst#generateRavine"
+   ],
+   "after": [
+    "structure_gen-contracts-a",
+    "structure_gen-contracts-b"
+   ],
+   "description": "Carve tunnels (1 in 15 chunks, up to 40 each, rare large caves) and ravines (1 in 50 chunks) through stone, dirt and gravel, never removing water or lava; skip ravines that meet water; below y 10 fill ravine space with lava. Done: level 4 scenarios for caves and ravines pass (carved space visible in a placed patch)."
+  },
+  {
+   "key": "structure_gen-small-library",
+   "title": "Small library scattered feature",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "small_library"
+   ],
+   "files": [
+    "mods/mystcraft/hooks/src/worldgen/library.rs",
+    "mods/mystcraft/hooks/src/worldgen/mod.rs"
+   ],
+   "spec": [
+    "World generation & resources"
+   ],
+   "java": [
+    "ComponentScatteredFeatureSmallLibrary#a",
+    "ComponentScatteredFeatureMyst#shouldBuildHere",
+    "MapGenScatteredFeatureMyst#a"
+   ],
+   "after": [
+    "structure_gen-chunk-caves-ravines",
+    "structure_gen-contracts-a",
+    "structure_gen-contracts-b"
+   ],
+   "description": "Place a 10x10x10 rotated library at ground level on a 32-block grid with 8-block minimum gap, using the distance key. One chest at local (4,1,2) rolls 4 to 8 items from the mystcraft treasure table. Five lectern spots (6,2,2), (8,2,4), (8,2,5), (8,2,6), (6,2,8) are placed when inside the box; each has a 60 percent chance of one table item, rerolled until the lectern accepts it. Done: level 4 scenario places a library and finds its lecterns with books (expect_blocks)."
+  },
+  {
+   "key": "structure_gen-archivist-house",
+   "title": "Archivist house village building and villager trades",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "archivist_house",
+    "archivist_trades",
+    "villages_symbol"
+   ],
+   "files": [
+    "mods/mystcraft/hooks/src/worldgen/archivist_house.rs",
+    "mods/mystcraft/hooks/src/villager/archivist.rs"
+   ],
+   "spec": [
+    "World generation & resources"
+   ],
+   "java": [
+    "ComponentVillageArchivistHouse#a",
+    "ComponentVillageArchivistHouse#placeDeskAt",
+    "VillageCreationHandlerArchivistHouse#getVillagePieceWeight",
+    "VillagerArchivist#manipulateTradesForVillager",
+    "symbol_Villages#registerLogic"
+   ],
+   "after": [
+    "structure_gen-small-library",
+    "structure_gen-contracts-a",
+    "structure_gen-contracts-b"
+   ],
+   "description": "Add the archivist house (9x12x7, piece weight 20, per-village count rolled between the village tier value and that value plus one) that levels to ground and skips water, with a writing desk and two lecterns. Add archivist trades in this order: one per age symbol with rarity above zero; buy 1 emerald for 1 blank page; two 80 percent paper and book trades; four enchanted-book trades (random enchantment, level uniform in its range, buy 1 book plus 2+n+3L emeralds with n uniform 0 to 4+10L). The villages symbol turns village generation on (instability 100 above three symbols). Done: level 4 scenario finds the house in a village; level 3 scenario reads the trade list and one enchanted-book price range."
+  },
+  {
+   "key": "structure_gen-treasure-loot",
+   "title": "Mystcraft treasure loot table",
+   "role": "content-author",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "small_library",
+    "archivist_house",
+    "treasure_loot"
+   ],
+   "files": [
+    "mods/mystcraft/content/loot/mystcraftTreasure.json"
+   ],
+   "spec": [
+    "World generation & resources"
+   ],
+   "java": [],
+   "after": [
+    "structure_gen-contracts-a",
+    "structure_gen-contracts-b",
+    "umbrella-gaps-contracts-a",
+    "umbrella-gaps-contracts-b"
+   ],
+   "description": "The mystcraftTreasure table with roll count 4 to 8. Entries: plain book 1 to 8 [weight 50]; plain paper 1 to 32 [weight 50]; notebook with 3 to 8 random age-symbol pages [weight 100]; notebook with 6 to 16 random age-symbol pages [weight 40]; one page per age symbol with rarity above zero, weight max(1, int(rarity x 100)), rarity default 1.0. Done: its table lists only items the mod registers or the vanilla book and paper, and the weights match structure_gen.md."
+  }
+ ]
+}

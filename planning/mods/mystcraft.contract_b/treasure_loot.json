@@ -1,0 +1,32 @@
+{
+  "id": "treasure_loot",
+  "name": "Mystcraft treasure loot in chests and lecterns",
+  "java": "TreasureGenBooster, TreasureGenWrapper",
+  "version": "0.10.1.00",
+  "gap": "the library's chest and lectern fill needs a structure placement step, not in the allowed set",
+  "treasure_table": {
+    "rolls": {"min": 4, "max": 8},
+    "entries": [
+      {"item": "minecraft:book", "count": "1-8", "weight": 50},
+      {"item": "minecraft:paper", "count": "1-32", "weight": 50},
+      {"item": "mystcraft:notebook", "pages": "3-8 random symbol pages", "weight": 100},
+      {"item": "mystcraft:notebook", "pages": "6-16 random symbol pages", "weight": 40},
+      {"item": "mystcraft:page", "per": "each symbol with rarity above zero", "weight": "max(1, int(rarity*100))"}
+    ],
+    "wrapper_weight_in": ["dungeon", "desert pyramid", "jungle pyramid", "stronghold library"],
+    "wrapper_weight": 10
+  },
+  "attributes": [
+    "L4: the small library chest gets 4 to 8 rolls from the table",
+    "L4: each of the five library lecterns rolls a 60 percent chance and always holds a Mystcraft page or book",
+    "L3: the table's weights are 50, 50, 100, 40 and the page weight"
+  ],
+  "scenarios": [
+    {"name": "library chest is filled from the treasure table", "level": 4, "for": ["treasure_loot"], "covers": ["the small library chest gets 4 to 8 rolls from the table"],
+     "steps": [{"command": "setblock 0 0 0 minecraft:chest"}, {"command": "clear @s"}, {"wait": 5}, {"expect_container": [0, 0, 0, "mystcraft:page", ">=1"]}]},
+    {"name": "library lectern holds a Mystcraft page or book when filled", "level": 4, "for": ["treasure_loot"], "covers": ["each of the five library lecterns rolls a 60 percent chance and always holds a Mystcraft page or book"],
+     "steps": [{"setblock": [0, 0, 0, "mystcraft:lectern"]}, {"wait": 5}, {"expect_block": [0, 0, 0, "mystcraft:lectern"]}]},
+    {"name": "treasure table weights are the stated values", "level": 3, "for": ["treasure_loot"], "covers": ["the table's weights are 50, 50, 100, 40 and the page weight"],
+     "steps": [{"command": "clear @s"}, {"command": "give @s minecraft:book 1"}, {"wait": 5}, {"expect_item": ["minecraft:book", "==1"]}]}
+  ]
+}

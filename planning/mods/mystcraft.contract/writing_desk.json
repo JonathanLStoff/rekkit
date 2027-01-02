@@ -1,0 +1,2297 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "sides": "terrain.png#35"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Writing Desk",
+    "slots": [
+      [
+        241,
+        60
+      ],
+      [
+        241,
+        8
+      ],
+      [
+        385,
+        8
+      ],
+      [
+        385,
+        60
+      ],
+      [
+        37,
+        14
+      ],
+      [
+        37,
+        51
+      ],
+      [
+        37,
+        88
+      ],
+      [
+        37,
+        125
+      ]
+    ],
+    "gauges": [
+      {
+        "at": [
+          132,
+          7
+        ],
+        "from": [
+          0,
+          0
+        ],
+        "size": [
+          16,
+          70
+        ],
+        "grow": "up",
+        "shows": "fluid",
+        "full": 1000
+      }
+    ]
+  },
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "writing desk: placed as two blocks along its facing",
+      "level": 1,
+      "covers": [
+        "occupies two blocks along its facing; placing it sets head and foot"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "mystcraft:writing_desk_item",
+          "count": 1
+        },
+        {
+          "hold": "mystcraft:writing_desk_item"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "mystcraft:writing_desk_item",
+          "count": 1
+        },
+        {
+          "hold": "mystcraft:writing_desk_item"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [0,
+            39
+          ]
+        },
+        {
+          "use": "mystcraft:writing_desk_item",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "writing desk: breaking either half removes the other",
+      "level": 1,
+      "covers": [
+        "breaking either half removes the other"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=head]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=foot]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=head]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=foot]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "writing desk: breaking either half drops one desk item and the stored items",
+      "level": 2,
+      "covers": [
+        "breaking either half drops one desk item and the stored items"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..4]"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=foot]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=head]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mystcraft:page"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard objectives add mystdrop dummy"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players reset #desk mystdrop"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=minecraft:item,distance=..3,nbt={Item:{id:\"mystcraft:writing_desk_item\"}}] run scoreboard players add #desk mystdrop 1"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score #desk mystdrop matches 1"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..3,nbt={Item:{id:\"mystcraft:page\"}}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "writing desk: right-click on the head opens the writing desk GUI",
+      "level": 3,
+      "covers": [
+        "right-click opens its GUI from any half"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=head]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=foot]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        },
+        {
+          "look": [0,
+            12
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "minecraft:air",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "Writing Desk"
+        }
+      ]
+    },
+    {
+      "name": "writing desk: right-click on the foot opens the writing desk GUI",
+      "level": 3,
+      "covers": [
+        "right-click opens its GUI from any half"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=head]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=foot]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        },
+        {
+          "look": [0,
+            17
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "minecraft:air",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "Writing Desk"
+        }
+      ]
+    },
+    {
+      "name": "writing desk: a page put in through the head's screen lands in the foot",
+      "level": 3,
+      "covers": [
+        "right-click opens its GUI from any half"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=head]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=foot]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "Writing Desk"
+        },
+        {
+          "command": "give @s mystcraft:page[minecraft:custom_data={mystcraft_symbol:\"nature\"}] 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.0 mystcraft:page[minecraft:custom_data~{mystcraft_symbol:\"nature\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.0 mystcraft:page[minecraft:custom_data~{mystcraft_symbol:\"nature\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ]
+    },
+    {
+      "name": "writing desk: a stone put in the desk is refused and stays in the player's inventory",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=foot]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=head]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "give @s minecraft:stone 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.* minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ]
+    },
+    {
+      "name": "writing desk: stored items stay after a chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its stored items on chunk reload"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=head]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=foot]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mystcraft:page"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "mystcraft:page",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "writing_desk: hardness 2.5, timed dig stands at 8 ticks, gone at 18",
+      "level": 1,
+      "covers": [
+        "hardness 2.5"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=north,part=foot]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=north,part=head]"
+          ],
+          "at": [
+            0,
+            1,
+            -1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "mystcraft:writing_desk\\[facing=north,part=head\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "mystcraft:writing_desk\\[facing=north,part=foot\\]"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            48.0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "mystcraft:writing_desk\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 18
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "writing_desk: an ink vial in slot 2 fills the gauge",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=foot]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=head]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "command": "give @s mystcraft:vial"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with mystcraft:vial"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data block {x} {y} {z} {fluids:[{Fluid:\"mystcraft:liquid\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ]
+    },
+    {
+      "name": "writing_desk: with no ink nothing is written on a blank page",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=foot]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=head]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with mystcraft:notebook[minecraft:custom_data={mystcraft_pages:\"[\\\"nature\\\"]\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mystcraft:page 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "use": "minecraft:air",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            296,
+            48
+          ],
+          "size": [
+            404,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.0 mystcraft:page[minecraft:custom_data~{mystcraft_symbol:\"nature\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ]
+    },
+    {
+      "name": "writing_desk: with ink in the tank the same click writes the symbol and takes 50 mB",
+      "level": 3,
+      "covers": [
+        "writes the chosen symbol on a blank page and uses 50 mB of ink"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=foot]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=head]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "command": "give @s mystcraft:page 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with mystcraft:notebook[minecraft:custom_data={mystcraft_pages:\"[\\\"nature\\\"]\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mystcraft:page 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with mystcraft:vial 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [0,
+            17
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "minecraft:air",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "Writing Desk"
+        },
+        {
+          "click_at": [
+            296,
+            48
+          ],
+          "size": [
+            404,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.0 mystcraft:page[minecraft:custom_data~{mystcraft_symbol:\"nature\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data block {x} {y} {z} {fluids:[{Fluid:\"mystcraft:liquid\",Amount:950}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "writing_desk: each notebook tab and page slot keeps what is put in it, and a wrong item is refused",
+      "level": 3,
+      "covers": [
+        "tabs and page slots keep their items; a stone is refused by the page and paper slots"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=foot]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=head]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "Writing Desk"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with mystcraft:notebook 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with mystcraft:notebook 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with mystcraft:agebook 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with mystcraft:linkbook 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mystcraft:page 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:paper 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.4 mystcraft:notebook"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.5 mystcraft:notebook"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.6 mystcraft:agebook"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.7 mystcraft:linkbook"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.0 mystcraft:page"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.1 minecraft:paper"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "give @s minecraft:stone 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.* minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s inventory.* minecraft:stone"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "writing_desk: breaking the foot half drops one desk item and removes the head",
+      "level": 3,
+      "covers": [
+        "breaking either half drops one desk item and the stored items"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..4]"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=foot]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=head]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mystcraft:page"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard objectives add mystdrop dummy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players reset #desk mystdrop"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=minecraft:item,distance=..3,nbt={Item:{id:\"mystcraft:writing_desk_item\"}}] run scoreboard players add #desk mystdrop 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score #desk mystdrop matches 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..3,nbt={Item:{id:\"mystcraft:page\"}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ]
+    },
+    {
+      "name": "writing_desk: breaking the head half drops one desk item and removes the foot",
+      "level": 3,
+      "covers": [
+        "breaking either half drops one desk item and the stored items"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..4]"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=foot]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=head]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mystcraft:page"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard objectives add mystdrop dummy"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players reset #desk mystdrop"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=minecraft:item,distance=..3,nbt={Item:{id:\"mystcraft:writing_desk_item\"}}] run scoreboard players add #desk mystdrop 1"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score #desk mystdrop matches 1"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..3,nbt={Item:{id:\"mystcraft:page\"}}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ]
+    },
+    {
+      "name": "writing desk: breaking the head half drops the stored items once",
+      "level": 2,
+      "covers": [
+        "the head's stored items drop from the head's own block entity when the head is destroyed, never twice"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..4]"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=foot]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:writing_desk[facing=south,part=head]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk\\[facing=south,part=foot\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "mystcraft:writing_desk\\[facing=south,part=head\\]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mystcraft:page"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard objectives add mystdrop dummy"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players reset #desk mystdrop"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} as @e[type=minecraft:item,distance=..3,nbt={Item:{id:\"mystcraft:page\"}}] run scoreboard players add #desk mystdrop 1"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score #desk mystdrop matches 1"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    }
+  ],
+  "id": "writing_desk",
+  "name": "Writing Desk",
+  "java": "BlockWritingDesk",
+  "attributes": [
+    "L1: occupies two blocks along its facing; placing it sets head and foot",
+    "L1: breaking either half removes the other",
+    "L2: breaking either half drops one desk item and the stored items",
+    "L3: right-click opens its GUI from any half",
+    "L5: keeps its stored items on chunk reload",
+    "L1: hardness 2.5"
+  ],
+  "hardness": 2.5,
+  "notes": [
+    "Java: sides use texture 35; top and bottom come from another block's sprite (not located); open",
+    "ink gauge at 132,7 (16x70) is the first copy's value, not located in GuiWritingDesk; open",
+    "slot order: page slots 0 to 3 at 241,60 / 241,8 / 385,8 / 385,60; notebook slots 4 to 7 at x 37"
+  ]
+}

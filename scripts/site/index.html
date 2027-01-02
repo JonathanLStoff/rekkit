@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rekkit — Classic Minecraft mods, rebuilt in Rust</title>
+<meta name="description" content="Rekkit is rebuilding Tekkit Classic, Direwolf20, Voltz, and Agrarian Skies 2 in Rust for Horizon. Full pack coming soon — download individual mods and early .hpack bundles now.">
+<meta name="theme-color" content="#1a4bc0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%231a4bc0' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23fff' d='M2 10h12v4H2zM4 6h8v3H4zM6 2h4v3H6z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,400..800&display=swap">
+<style>
+:root {
+  --plan: #1a4bc0;
+  --deep: #0d2c7c;
+  --ink: #0a2261;
+  --line: #d5e2ff;
+  --paper: #f1f5ff;
+  --laser: #ff4433;
+  --hair: rgb(213 226 255 / .38);
+  --grid-sm: rgb(213 226 255 / .08);
+  --grid-lg: rgb(213 226 255 / .19);
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font: 400 1rem/1.5 Saira, "Bahnschrift", "DIN Alternate", sans-serif;
+  background: var(--plan);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.paper :focus-visible { outline-color: var(--plan); }
+
+/* Blueprint cover sheet */
+.sheet {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--plan);
+  background-image:
+    radial-gradient(ellipse 90% 80% at 72% 40%, rgb(46 105 240 / .35), transparent 65%),
+    radial-gradient(ellipse 80% 90% at 10% 90%, rgb(13 44 124 / .55), transparent 65%),
+    linear-gradient(to right, var(--grid-lg) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-lg) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-sm) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-sm) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+  overflow: hidden;
+}
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: .85rem;
+  border: 1px solid var(--hair);
+  pointer-events: none;
+}
+
+/* Shared blueprint top bar */
+.top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1.5rem;
+  align-items: baseline;
+  padding: 1.55rem clamp(1.5rem, 4vw, 3.25rem) 1rem;
+}
+.top .brand { margin-right: auto; text-decoration: none; display: inline-flex; align-items: baseline; gap: .6rem; }
+.top strong { font-size: 1.45rem; font-weight: 800; font-stretch: 125%; letter-spacing: .01em; }
+.top .rev-tag { font-size: .78rem; font-stretch: 88%; color: var(--line); border: 1px solid var(--hair); padding: .05rem .45rem; letter-spacing: .06em; }
+.top nav { display: flex; flex-wrap: wrap; gap: .35rem 1.35rem; align-items: baseline; }
+.top nav a { text-decoration: none; padding-bottom: .18rem; border-bottom: 2px solid transparent; opacity: .88; }
+.top nav a:hover { opacity: 1; border-bottom-color: var(--hair); }
+.top nav a.current { opacity: 1; font-weight: 700; border-bottom-color: #fff; }
+
+/* Hero grid */
+.hero {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: 100%;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vh, 3.5rem) clamp(1.5rem, 4vw, 3.25rem) 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .95fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: center;
+}
+
+.sheet-code {
+  display: inline-flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: .82rem;
+  font-weight: 650;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--line);
+}
+.sheet-code::before {
+  content: "";
+  width: 1.75rem;
+  height: 1px;
+  background: var(--line);
+}
+
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  margin-top: 1.1rem;
+  padding: .45rem .95rem .45rem .75rem;
+  border: 2px solid #fff;
+  background: rgb(13 44 124 / .65);
+  font-size: .95rem;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  box-shadow: 4px 4px 0 rgb(10 34 97 / .65);
+}
+.stamp .dot {
+  width: .62rem;
+  height: .62rem;
+  background: var(--laser);
+  box-shadow: 0 0 0 3px rgb(255 68 51 / .32);
+  animation: pulse 2.2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: .72; }
+}
+
+.hero h1 {
+  margin-top: 1.25rem;
+  font-size: clamp(2.4rem, 5.1vw, 4.5rem);
+  line-height: .97;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.hero .lede {
+  margin-top: 1.25rem;
+  max-width: 34rem;
+  font-size: clamp(1.04rem, 1.35vw, 1.2rem);
+  color: var(--line);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .9rem;
+  margin-top: 1.9rem;
+}
+.btn-primary, .btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .88rem 1.45rem;
+  font-size: 1.05rem;
+  font-weight: 750;
+  font-stretch: 105%;
+  text-decoration: none;
+  transition: transform .12s ease, background-color .12s ease;
+}
+.btn-primary {
+  background: #fff;
+  color: var(--deep);
+  border: 2px solid #fff;
+  box-shadow: 5px 5px 0 rgb(10 34 97 / .55);
+}
+.btn-primary:hover { background: var(--paper); transform: translate(-1px, -1px); }
+.btn-outline {
+  background: rgb(13 44 124 / .45);
+  color: #fff;
+  border: 1.5px solid var(--line);
+}
+.btn-outline:hover { background: var(--deep); }
+
+.sub-readout {
+  margin-top: 1.15rem;
+  font-size: .92rem;
+  color: var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1.25rem;
+}
+.sub-readout strong { color: #fff; font-weight: 700; }
+
+/* Architectural blueprint SVG plate */
+.plate {
+  position: relative;
+  border: 1px solid var(--hair);
+  background: rgb(13 44 124 / .36);
+  padding: 1rem;
+}
+.plate-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: .75rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--line);
+  border-bottom: 1px solid var(--hair);
+  padding-bottom: .45rem;
+  margin-bottom: .65rem;
+}
+.plate svg { display: block; width: 100%; height: auto; }
+.plate-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: .65rem;
+  padding-top: .45rem;
+  border-top: 1px solid var(--hair);
+  font-size: .78rem;
+  color: var(--line);
+}
+.plate-foot a { color: #fff; font-weight: 650; }
+.laser-beam { animation: beam 3s ease-in-out infinite; }
+@keyframes beam {
+  0%, 100% { opacity: .95; }
+  50% { opacity: .35; }
+}
+
+/* Title block strip */
+.title-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0 clamp(1.5rem, 4vw, 3.25rem) 2rem;
+  display: flex;
+  justify-content: flex-end;
+}
+.block {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(7.2rem, auto));
+  background: rgb(26 75 192 / .92);
+  border: 1px solid var(--line);
+}
+.block div { padding: .5rem 1rem .55rem; border-left: 1px solid var(--hair); }
+.block div:first-child { border-left: 0; }
+.block dt { font-size: .78rem; font-stretch: 88%; color: var(--line); text-transform: uppercase; letter-spacing: .04em; }
+.block dd { font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+.block .rev {
+  grid-column: 1 / -1;
+  border-left: 0;
+  border-top: 1px solid var(--hair);
+  font-size: .86rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .35rem 1.5rem;
+  color: var(--line);
+}
+.block .rev a { color: #fff; }
+
+/* Paper section: early access packs preview */
+.paper {
+  background: var(--paper);
+  color: var(--deep);
+  padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 4vw, 3.25rem);
+}
+.paper > * { max-width: 78rem; margin-inline: auto; }
+.sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--plan);
+}
+.sec-head .kicker {
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--plan);
+}
+.sec-head h2 {
+  font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+  line-height: 1.05;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -.015em;
+  margin-top: .2rem;
+}
+.sec-head p { max-width: 34rem; color: #364e8c; }
+
+.packs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17.5rem, 100%), 1fr));
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+.pack-card {
+  background: #fff;
+  border: 1px solid #9db4eb;
+  border-top: 4px solid var(--plan);
+  padding: 1.25rem 1.3rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+.pack-card .p-top { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; }
+.pack-card h3 { font-size: 1.22rem; font-weight: 750; line-height: 1.15; }
+.pack-card .p-ver { font-size: .82rem; font-weight: 700; color: var(--plan); white-space: nowrap; }
+.pack-card .p-desc { font-size: .92rem; color: #3a508c; flex: 1; }
+.p-meter { height: .48rem; background: #dfe8ff; border: 1px solid #9db4eb; overflow: hidden; }
+.p-meter > i { display: block; height: 100%; background: var(--plan); }
+.p-stats { font-size: .86rem; color: #3a508c; display: flex; justify-content: space-between; gap: .5rem; }
+.p-stats strong { color: var(--deep); }
+.p-btns { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .35rem; }
+.dl-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .48rem .85rem;
+  background: var(--plan);
+  color: #fff;
+  font-size: .9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.dl-mini:hover { background: var(--deep); }
+.dl-mini.muted { background: #dfe8ff; color: #4c629c; pointer-events: none; }
+.link-mini {
+  display: inline-flex;
+  align-items: center;
+  padding: .48rem .75rem;
+  border: 1px solid var(--plan);
+  color: var(--plan);
+  font-size: .9rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.link-mini:hover { background: #dfe8ff; }
+
+.bottom-cta {
+  margin-top: 2.25rem;
+  padding: 1.35rem 1.5rem;
+  background: var(--plan);
+  color: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+.bottom-cta h3 { font-size: 1.3rem; font-weight: 750; font-stretch: 110%; }
+.bottom-cta p { color: var(--line); font-size: .95rem; }
+.bottom-cta a {
+  background: #fff;
+  color: var(--deep);
+  padding: .68rem 1.2rem;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bottom-cta a:hover { background: var(--paper); }
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 2rem;
+  padding: 2rem clamp(1.25rem, 4vw, 3.25rem);
+  background: var(--deep);
+  color: var(--line);
+}
+footer a { color: #fff; }
+
+@media (max-width: 920px) {
+  .hero { grid-template-columns: 1fr; padding-top: 1.25rem; }
+  .block { width: 100%; grid-template-columns: repeat(2, 1fr); }
+  .block div:nth-child(3) { border-left: 0; border-top: 1px solid var(--hair); }
+  .block div:nth-child(4) { border-top: 1px solid var(--hair); }
+}
+@media (max-width: 600px) {
+  .sheet::before { inset: .45rem; }
+  .actions a { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .stamp .dot, .laser-beam { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<section class="sheet" aria-label="Rekkit overview">
+  <header class="top">
+    <a class="brand" href="./">
+      <strong>Rekkit</strong>
+      <span class="rev-tag">HORIZON 26.4.1</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="./" class="current" aria-current="page">Home</a>
+      <a href="progress/">Progress</a>
+      <a href="downloads/">Downloads</a>
+    </nav>
+  </header>
+
+__INSTALL__
+  <div class="hero">
+    <div>
+      <div class="sheet-code" id="sheet-code">SHEET RK-001 · FULL MODPACK BLUEPRINT</div>
+      <div class="stamp"><span class="dot" aria-hidden="true"></span>Coming Soon — Full Pack</div>
+      <h1>Classic Minecraft mods, rebuilt in Rust.</h1>
+      <p class="lede" id="hero-lede">
+        Rekkit is rebuilding Tekkit Classic, Direwolf20, Voltz, and Agrarian Skies 2 from scratch for Horizon. The full pack is under construction — download individual mods and early .hpack bundles right now.
+      </p>
+      <div class="actions">
+        <a class="btn-primary" href="#install">How to install</a>
+        <a class="btn-outline" href="downloads/">Download Individual Mods &amp; Packs →</a>
+        <a class="btn-outline" href="progress/">View Live 3D Progress</a>
+      </div>
+      <div class="sub-readout" id="sub-readout"></div>
+    </div>
+
+    <figure class="plate" aria-label="Architectural isometric blueprint of Rekkit modpack towers">
+      <div class="plate-head">
+        <span>ISO PROJECTION · 11-STEP BUILD</span>
+        <span>SCALE 1:100</span>
+      </div>
+      <svg viewBox="0 0 520 360" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Blueprint isometric tower schematic">
+        <!-- Isometric ground diamond grid -->
+        <g stroke="#d5e2ff" stroke-opacity=".24" stroke-width="1">
+          <path d="M260 175 L460 275 L260 355 L60 275 Z"/>
+          <path d="M110 250 L310 335 M160 225 L360 315 M210 200 L410 295"/>
+          <path d="M410 250 L210 335 M360 225 L160 315 M310 200 L110 295"/>
+        </g>
+
+        <!-- Back wireframe towers (coming soon skyline) -->
+        <g stroke="#d5e2ff" stroke-opacity=".48" stroke-width="1.2" stroke-dasharray="4 4">
+          <!-- Left rear -->
+          <polygon points="150,150 185,133 220,150 185,167"/>
+          <path d="M150,150 V245 L185,262 L220,245 V150 M185,167 V262"/>
+          <!-- Right rear -->
+          <polygon points="315,128 355,108 395,128 355,148"/>
+          <path d="M315,128 V248 L355,268 L395,248 V128 M355,148 V268"/>
+          <!-- Far right small -->
+          <polygon points="380,192 410,177 440,192 410,207"/>
+          <path d="M380,192 V262 L410,277 L440,262 V192 M410,207 V277"/>
+        </g>
+
+        <!-- Central flagship tower (solid completed lower floors + blueprint planned top) -->
+        <g>
+          <!-- Solid built base (floors 1-6) -->
+          <polygon points="212,186 260,162 308,186 260,210" fill="#f1f5ff" fill-opacity=".92" stroke="#0d2c7c" stroke-width="1.2"/>
+          <polygon points="212,186 260,210 260,296 212,272" fill="#d5e2ff" fill-opacity=".86" stroke="#0d2c7c" stroke-width="1.2"/>
+          <polygon points="260,210 308,186 308,272 260,296" fill="#8fb0f5" fill-opacity=".82" stroke="#0d2c7c" stroke-width="1.2"/>
+          <!-- Floor divisions -->
+          <g stroke="#1a4bc0" stroke-width="1" stroke-opacity=".65">
+            <path d="M212,208 L260,232 L308,208"/>
+            <path d="M212,230 L260,254 L308,230"/>
+            <path d="M212,252 L260,276 L308,252"/>
+          </g>
+          <!-- Planned upper floors wireframe -->
+          <g stroke="#fff" stroke-width="1.35">
+            <polygon points="224,92 260,74 296,92 260,110" fill="#1a4bc0" fill-opacity=".35"/>
+            <path d="M224,92 V180 M296,92 V180 M260,110 V204"/>
+            <path d="M224,122 L260,140 L296,122" stroke-opacity=".65" stroke-dasharray="3 3"/>
+            <path d="M224,152 L260,170 L296,152" stroke-opacity=".65" stroke-dasharray="3 3"/>
+          </g>
+          <!-- Laser construction beam -->
+          <line class="laser-beam" x1="286" y1="22" x2="286" y2="176" stroke="#ff4433" stroke-width="2.5"/>
+          <line class="laser-beam" x1="286" y1="22" x2="286" y2="176" stroke="#ff4433" stroke-opacity=".28" stroke-width="10"/>
+          <circle cx="286" cy="176" r="4.5" fill="#ff4433"/>
+        </g>
+
+        <!-- Foreground finished mod tower (left) -->
+        <g>
+          <polygon points="104,218 140,200 176,218 140,236" fill="#fff" stroke="#0d2c7c" stroke-width="1.2"/>
+          <polygon points="104,218 140,236 140,288 104,270" fill="#d5e2ff" stroke="#0d2c7c" stroke-width="1.2"/>
+          <polygon points="140,236 176,218 176,270 140,288" fill="#9bb8f5" stroke="#0d2c7c" stroke-width="1.2"/>
+          <path d="M104,244 L140,262 L176,244" stroke="#1a4bc0" stroke-width="1"/>
+        </g>
+
+        <!-- Foreground active mod tower (right) -->
+        <g>
+          <polygon points="326,226 360,209 394,226 360,243" fill="#fff" fill-opacity=".9" stroke="#0d2c7c" stroke-width="1.2"/>
+          <polygon points="326,226 360,243 360,295 326,278" fill="#d5e2ff" fill-opacity=".88" stroke="#0d2c7c" stroke-width="1.2"/>
+          <polygon points="360,243 394,226 394,278 360,295" fill="#8fb0f5" fill-opacity=".85" stroke="#0d2c7c" stroke-width="1.2"/>
+        </g>
+
+        <!-- Architectural callouts & dimension lines -->
+        <g fill="#d5e2ff" font-family="Saira, sans-serif" font-size="11" font-weight="650" letter-spacing="1">
+          <!-- Elevation ruler left -->
+          <path d="M44 74 V296 M38 74 H50 M38 186 H50 M38 296 H50" stroke="#d5e2ff" stroke-opacity=".75" stroke-width="1"/>
+          <text x="16" y="78">EL+11</text>
+          <text x="16" y="190">EL+06</text>
+          <text x="16" y="300">EL+00</text>
+          <!-- Callout leaders -->
+          <path d="M296 92 L352 54 H486" stroke="#d5e2ff" stroke-width="1"/>
+          <text x="356" y="48" fill="#fff">FULL PACK · COMING SOON</text>
+          <path d="M140 200 L96 156 H20" stroke="#d5e2ff" stroke-width="1"/>
+          <text x="20" y="150" fill="#fff">SOLO .HMOD READY</text>
+          <path d="M394 226 L432 164 H498" stroke="#d5e2ff" stroke-width="1"/>
+          <text x="410" y="158">.HPACK BUNDLES</text>
+        </g>
+      </svg>
+      <div class="plate-foot">
+        <span id="plate-status">Live site plan updated on every push to main</span>
+        <a href="progress/">Open interactive 3D city →</a>
+      </div>
+    </figure>
+  </div>
+
+  <div class="title-wrap">
+    <dl class="block" aria-label="Live build summary">
+      <div><dt>Ready .hmods</dt><dd id="s-ready">—</dd></div>
+      <div><dt>.hpack Bundles</dt><dd id="s-packs">—</dd></div>
+      <div><dt>Floors Built</dt><dd id="s-floors">—</dd></div>
+      <div><dt>Tickets Closed</dt><dd id="s-tickets">—</dd></div>
+      <div class="rev">
+        <span id="rev-info">Follows main</span>
+        <span><a href="progress/">See full 3D progress →</a></span>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<main class="paper">
+  <section id="packs-preview">
+    <div class="sec-head">
+      <div>
+        <div class="kicker">Early Access Modpack Bundles</div>
+        <h2>Download .hpack bundles now — rest coming soon</h2>
+      </div>
+      <p>Horizon's launcher installs packs from its own Modpacks page once Horizon lists them. Until then, add the mods one by one with the links at the top. Every pack ships with Horizon Registry companions plus every completed Rekkit port for that pack. Remaining mods roll in automatically as ports finish.</p>
+    </div>
+    <div class="packs-grid" id="packs-grid"></div>
+    <div class="bottom-cta">
+      <div>
+        <h3>Want just one mod?</h3>
+        <p id="solo-summary">Direct one-click .hmod downloads — always linked to the newest GitHub release, with no detour through GitHub.</p>
+      </div>
+      <a href="downloads/#mods">Download Individual Mods →</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Rekkit — classic Minecraft mods rebuilt in Rust for Horizon.</span>
+  <a href="progress/">Live 3D Progress</a>
+  <a href="downloads/">Downloads (.hpack &amp; .hmod)</a>
+</footer>
+
+<script id="world" type="application/json">__WORLD_JSON__</script>
+<script id="downloads" type="application/json">__DOWNLOADS_JSON__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+let world = JSON.parse($("world").textContent);
+let dl = JSON.parse($("downloads").textContent);
+
+const built = m => m.floors.filter(f => f === 1).length;
+const planned = m => m.floors.filter(f => f !== null).length;
+
+function render() {
+  const mods = world.mods;
+  const portCount = mods.filter(m => m.id !== "rekkit_core").length;
+  const readyMods = dl.mods || [];
+  const packs = dl.packs || [];
+  const livePacks = packs.filter(p => p.download_url).length;
+  const floorsBuilt = mods.reduce((n, m) => n + built(m), 0);
+  const floorsTotal = mods.reduce((n, m) => n + planned(m), 0);
+
+  $("sheet-code").textContent = `SHEET RK-001 · FULL MODPACK BLUEPRINT · REV ${world.meta.sha.toUpperCase()}`;
+  $("hero-lede").textContent = `Rekkit is rebuilding ${portCount} mods from Tekkit Classic, Direwolf20, Voltz, and Agrarian Skies 2 in Rust for Horizon. The full pack is coming soon — grab ${readyMods.length} ready individual mods and ${livePacks} early .hpack bundles right now.`;
+  $("sub-readout").innerHTML = `
+    <span><strong>${readyMods.length}</strong> individual .hmod downloads ready</span>
+    <span><strong>${livePacks}</strong> early .hpack bundles available</span>
+    <span><strong>${mods.filter(m => m.state === "active").length}</strong> mods under active construction</span>`;
+
+  $("s-ready").textContent = readyMods.length;
+  $("s-packs").textContent = `${livePacks} of ${packs.length}`;
+  $("s-floors").textContent = `${floorsBuilt} of ${floorsTotal}`;
+  $("s-tickets").textContent = world.tickets.closed.toLocaleString();
+  const drawn = new Date(world.meta.built_at.replace(" UTC", "Z").replace(" ", "T")).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  $("rev-info").textContent = `Build ${world.meta.sha} · updated ${drawn}`;
+  $("plate-status").textContent = `${floorsBuilt} of ${floorsTotal} blueprint floors built across ${portCount} mods`;
+  $("solo-summary").textContent = `${readyMods.length} individual .hmod files ready for direct download — clicking downloads straight from the newest GitHub release without opening GitHub.`;
+
+  $("packs-grid").innerHTML = packs.map(p => {
+    const incRekkit = (p.included_rekkit || []).length;
+    const incExt = (p.included_external || []).length;
+    const incTotal = incRekkit + incExt;
+    const soon = (p.coming_soon || []).length;
+    const pct = (incTotal + soon) ? Math.round((incTotal / (incTotal + soon)) * 100) : 0;
+    const dlBtn = p.download_url
+      ? `<a class="dl-mini" href="${esc(p.download_url)}" download="${esc(p.filename || "")}">↓ Download .hpack</a>`
+      : `<span class="dl-mini muted">Coming soon</span>`;
+    return `<article class="pack-card">
+      <div class="p-top">
+        <h3>${esc(p.name)}</h3>
+        <span class="p-ver">${p.version ? `v${esc(p.version)}` : "Planned"}</span>
+      </div>
+      <p class="p-desc">${esc(p.description)}</p>
+      <div>
+        <div class="p-meter" aria-hidden="true"><i style="width:${Math.max(pct, incTotal ? 8 : 0)}%"></i></div>
+        <div class="p-stats" style="margin-top:.35rem">
+          <span><strong>${incTotal}</strong> in pack now</span>
+          <span><strong>${soon}</strong> coming soon</span>
+        </div>
+      </div>
+      <div class="p-btns">
+        ${dlBtn}
+        <a class="link-mini" href="downloads/#pack-${esc(p.key)}">Mod list →</a>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+render();
+
+if (location.protocol !== "file:") {
+  Promise.allSettled([
+    fetch(`world.json?t=${Date.now()}`, { cache: "no-store" }).then(r => r.ok ? r.json() : null),
+    fetch(`downloads.json?t=${Date.now()}`, { cache: "no-store" }).then(r => r.ok ? r.json() : null),
+  ]).then(([w, d]) => {
+    let changed = false;
+    if (w.status === "fulfilled" && w.value && w.value.meta) { world = w.value; changed = true; }
+    if (d.status === "fulfilled" && d.value && d.value.packs) { dl = d.value; changed = true; }
+    if (changed) render();
+  });
+}
+</script>
+</body>
+</html>
