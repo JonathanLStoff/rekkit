@@ -98,6 +98,7 @@ Known and accepted. A difference that is not here is a bug. Tickets are named wh
 - With `blocks.elevator` off rotating elevators still lift; the original's stop too.
 - With the thing off, the paint mixer makes no can of milk, the drawing table no stencil, an empty map no height map.
 - The creative tab keeps its flag icon with `blocks.flag` off; the original shows a sponge. `blocks.canvasglass` has no visible effect.
+- A glass canvas set with a command, with nothing painted over, shows its own picture (the one of its item); in the original it shows the plain canvas. In play there is no such block: a glass canvas is always glass that was painted.
 - `flimFlamEnchantmentId` of 0 or less also removes the recipes of its four books, as in the original.
 - A recipe of another mod that names a switched-off item as one of several choices is removed as a whole.
 
