@@ -189,7 +189,7 @@ def part(spec, plot_index=0):
     if a.only:
         groups = [g for g in groups if re.search(a.only, json.dumps([g[0].get("scenario"), g[0].get("for"), g[0].get("block")]))]
     if a.headless or a.drawn:
-        pixels = re.compile(r'click[-_](at|slot)|c_click_slot|photo_check|"key", "|"type", "|"cmd": "ui"|"ui"|"photo')
+        pixels = re.compile(r'click[-_](at|slot)|c_click_slot|photo_check|"key", "|"type", "|"cmd": "(ui|screen)"|"ui"|"screen"|"photo')
         kept = [g for g in groups if bool(pixels.search(json.dumps(g))) == a.drawn]
         if a.only and len(kept) < len(groups):
             dropped = [g[0].get("scenario") or g[0].get("block") or "?" for g in groups if g not in kept]
@@ -217,6 +217,9 @@ def part(spec, plot_index=0):
             def say(stage, cmd_text, _step=step):
                 return {**_step, "stage": stage, "cmd": "command", "args": {"command": cmd_text}}
             if st == "10_scenario_reset" and text == "gamemode creative":
+                # No platform is there yet: on a busy computer survival can last long enough for a deadly fall.
+                # The reset clears the effects right after.
+                out.append(say("10_scenario_land", "effect give @s minecraft:resistance 30 255 true"))
                 out.append(say("10_scenario_land", "gamemode survival"))
             if text.startswith("gamemode "):
                 mode = text.split()[1]
@@ -255,6 +258,8 @@ late = [0]  # ticks the waits so far ran over: a busy machine's few ticks each a
 own = {"scenario": None, "frozen": False}
 
 
+
+
 def rate_now():
     return max(20, speed[0])
 
@@ -282,7 +287,7 @@ def hung(words):
 
 
 def strict(self, *words, timeout=120):
-    began = time.time()
+    began, took = time.time(), None
     if a.headless and words[0] == "launch":
         words = tuple("--headless" if w == "--offscreen" else w for w in words)
     tick_command(self, words)
@@ -297,7 +302,7 @@ def strict(self, *words, timeout=120):
         code, r = call(self, "messages", 90, timeout=timeout)
         for key, v in list(r.items()):
             if isinstance(v, list):
-                r[key] = [m for m in v if "The game time is" not in json.dumps(m)][:int(words[1])]
+                r[key] = [m for m in v if not re.search("The game time is|Set the target tick rate", json.dumps(m))][:int(words[1])]
         return code, r
     # The harness's wait counts the client's ticks; a busy machine's server falls behind them.
     if words[0] == "wait" and int(words[1]) >= 4 and not own["frozen"] and (t0 := clock(self)) is not None:
@@ -349,7 +354,7 @@ def strict(self, *words, timeout=120):
                 break
             call(self, "wait", 10, timeout=60)
     with open(QA_OUT / f"trace_{a.name or k}.jsonl", "a", encoding="utf-8") as t:
-        t.write(json.dumps([seen[0], [str(w) for w in words], reply, round(time.time() - began, 2)]) + "\n")
+        t.write(json.dumps([seen[0], [str(w) for w in words], reply, round(took or time.time() - began, 2)]) + "\n")
     if code == 124 and words[0] != "quit":
         hung(words)
     return code, reply

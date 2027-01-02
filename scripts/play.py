@@ -5,7 +5,7 @@ Uses the newest build with the mods' code (scripts/qa/native_build.sh makes it) 
 mods' files; mods without code need none. Then opens Horizon in a window with the
 chosen mods (default: every mod) in a game folder that is kept between runs, target/play/<mods>/.
 A new world, "Rekkit test" (creative), gets a showcase plot first: every block of every mod placed
-in a row per mod at y=100, from x=0. Close the game window when done; run it again to come back.
+in a row per mod at y=100, from x=0 (not those in SHOWCASE_LEFT_OUT, which would wreck it). Close the game window when done; run it again to come back.
 
 Usage:
   make play MOD=rustpower_2         one mod
@@ -38,6 +38,11 @@ import pack_mod  # noqa: E402
 PLAY = h.TARGET_ROOT / "play"
 WORLD = "Rekkit test"
 SHOWCASE_STAGES = {"2_clear_plot", "2_floor_plot", "2_plot_ready", "2_place_mod_block", "2_block_lands"}
+# Blocks that wreck the plot by themselves once they are placed. What waits for redstone or a click (TNT, a nuke) stays.
+SHOWCASE_LEFT_OUT = {
+    "openblocks:goldenegg",  # hatches within minutes: lifts blocks up to 10 away and explodes
+}
+
 ADDON_DEPS: dict[str, tuple[str, ...]] = {
     "extra_rustpipes": ("buildrust",),
     "advanced_rustchines": ("inrustrialcraft_2",),
@@ -294,13 +299,16 @@ def main() -> int:
         return 1
 
     marker = home / ".showcase.json"
-    if not marker.is_file() or json.loads(marker.read_text(encoding="utf-8")).get("mods") != names:
+    left_out = sorted(b["id"] for spec in specs for b in spec["blocks"] if b["id"] in SHOWCASE_LEFT_OUT)
+    shown = {"mods": names, "left_out": left_out}
+    if not marker.is_file() or json.loads(marker.read_text(encoding="utf-8")) != shown:
         print("[play] Placing every block on the showcase plot")
         for plot, spec in enumerate(specs):
+            spec = {**spec, "blocks": [b for b in spec["blocks"] if b["id"] not in SHOWCASE_LEFT_OUT]}
             for step in h.build_action_plan(spec, plot_index=plot):
                 if step.get("stage") in SHOWCASE_STAGES:
                     ctl(*h.step_words(step, home), timeout=120)
-        marker.write_text(json.dumps({"mods": names}), encoding="utf-8")
+        marker.write_text(json.dumps(shown), encoding="utf-8")
     ctl("tp", 0.5, 100, -3.5)
 
     if args.offscreen:
@@ -315,8 +323,9 @@ def main() -> int:
         for mid in playtest_ids:
             print(f"  make greenlight MOD={mid}")
     else:
-        print(f"[play] Horizon is open in world \"{WORLD}\": every block is on the showcase plot in front of you "
-              f"(one row per mod, from x=0, y=100). Close the window when you are done; `make play"
+        print(f"[play] Horizon is open in world \"{WORLD}\": the showcase plot is in front of you "
+              f"(every block, one row per mod, from x=0, y=100"
+              f"{'; left out, because they would wreck it: ' + ', '.join(left_out) if left_out else ''}). Close the window when you are done; `make play"
               f"{' MOD=' + ','.join(names) if key != 'all' else ''}` brings you back.")
     return 0
 

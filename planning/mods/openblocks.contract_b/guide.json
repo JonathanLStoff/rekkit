@@ -1,0 +1,337 @@
+{
+  "id": "guide",
+  "name": "Building Guide",
+  "java": "BlockGuide (extends OpenBlock; ctor: setLightLevel 0.6 = light 9 of 15, THREE_FOUR_DIRECTIONS, SURFACE placement; no setHardness so OpenBlock's 1.0; isOpaqueCube false, renderAsNormalBlock true, getRenderType 1, no setBlockBounds so a full cube) with TileEntityGuide (NBT PosX PosY PosZ NegX NegY NegZ default 8 each; Mode is an int, the GuideShape ordinal (Sphere 0, Cylinder 1, Cuboid 2, FullCuboid 3, Dome 4, Triangle 5, Pentagon 6, Hexagon 7, Octagon 8, Axes 9, Planes 10; ItemGuide.java:56-63 reads it with getInt), default 0; Color default 16777215; active = redstone power, not stored). Orientations: THREE_FOUR_DIRECTIONS (BlockRotationMode.java:259-272) lists 12; the second name of each Orientation is its up(), so the valid states are facing up, north and west (up() = YP, ZN, XN), each with four turns 0 to 3. A north-face click gives facing=north (directionToOrientation NORTH = XP_ZN). Surface: top and bottom guide_top_new, the four sides guide_side_new (BlockGuide.java:159-163). Centre cube 0.375..0.625 on all six faces with the centre icon guide_center_normal (BlockGuideRenderer.java:25, getCenterIconName). Each shape cell is a marker cube 0.05..0.95 with texture openblocks/textures/blocks/guide.png, tinted by Color, blended (TileEntityGuideRenderer.java:24-31, 64-66). Buttons: 12 per side and 4 on top and bottom (BlockGuide.java:85-131); the central 6..10 x 6..10 texture area of the four sides has none, so a click there is the onItemUse of a dye. Button boxes: addButton (BlockGuide.java:79-83), texture (u, v) to world by BlockTextureTransform.textureCoordsToWorldVec (OpenModsLib BlockTextureTransform.java:69-116): on the north face the world point is (u, 1 - v, 0) in block units with the block's default orientation. Copy POS_Y on the north face, top strip (6,4,4,2): centre (0.5, 1.6875, 0); from the player at (0.5, 1.62, -1.5), yaw 0, pitch -2.58. Increment POS_Y (9,1,3,3): centre (0.65625, 1.84375, 0); yaw -5.95, pitch -8.44 (yaw is negative for +x). Decrement POS_Y (4,1,3,3): yaw +5.95, pitch -8.44. The rotation and mode buttons are on the top and bottom faces, out of the player's reach from the plot. Colour: TileEntityGuide.onItemUse takes the oredict colour stack (dye) and sets Color to its rgb (ColorMeta RED 11743532). Sizes: incrementHalfAxis (TileEntityGuide.java:191-196) modifies by 1 with no cap here; the port's cap is guide.maxHalfAxis. copyHalfAxis (TileEntityGuide.java:209-215) sets the opposite value equal, not negated. afterDimensionsChange (383-387): recreate the shape, sync, notifyPlayer. notifyPlayer (373-381): change_box_size with (-negX, -negY, -negZ, posX, posY, posZ), then the total block count. Redstone: TileEntityGuide.shouldRender: guideRedstone 0 always, 1 while powered, below 0 while unpowered (TileEntityGuide.java:237-239; base.md guide/redstoneSensitivity). Render distance guideRenderRangeSq 65536.0 (base.md guide/renderDistanceSq). Chat (en_US.lang): openblocks.misc.change_box_size 'Changing size to (%d,%d,%d):(%d,%d,%d)', total_blocks 'Total block count: %d', change_mode 'Changing to %s mode'. Display particles: smoke and flame at y + 0.7 (BlockGuide.java:255-258). No GUI: a right click opens nothing. The cell count for sizes 8 is not written here.",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "top": "openblocks/textures/blocks/guide_top_new.png",
+    "bottom": "openblocks/textures/blocks/guide_top_new.png",
+    "side": "openblocks/textures/blocks/guide_side_new.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 1.0,
+  "attributes": [
+    "L1: registered as guide with its tile entity, block item ItemGuide, not opaque, normal cube render, light level 0.6",
+    "L1: twelve orientations (three-four directions), placed on a surface; the orientation is the block's own state",
+    "L1: textures openblocks:guide (marker), guide_top_new (up and down), guide_side_new (sides), guide_center_normal (centre cube)",
+    "L3: six half-axis sizes (negX, negY, negZ, posX, posY, posZ) default 8 each, stored and dropped; each runs 0 .. guide.maxHalfAxis (default 64)",
+    "L3: the shape is regenerated from the sizes and mode, never stored; sorted and turned by the orientation",
+    "L3: colour default white (16777215), set by a dye or an oredict colour stack on any face that is not a button",
+    "L3: draws only while powered (guideRedstone 1), always with 0, unpowered with a value below 0",
+    "L3: the shape's marker boxes coloured by the colour, drawn in the translucent pass, with a 10-tick change animation",
+    "L3: render distance 256 blocks (guideRenderRangeSq 65536.0)",
+    "L4: a click on a face button changes one half axis, copies one half axis to the opposite one, or turns the block about an axis, or changes the mode; a chat line reports the sizes and the cell count",
+    "L5: sizes, mode and colour survive a save, a chunk reload and a break (the dropped item keeps them)"
+  ],
+  "scenarios": [
+    {
+      "name": "guide placed on the floor is a tile entity with its default sizes",
+      "level": 1,
+      "covers": [
+        "registered as guide with its tile entity, block item ItemGuide, not opaque, normal cube render, light level 0.6"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:guide"
+        },
+        {
+          "use": "openblocks:guide",
+          "on": [0, -1, 0]
+        },
+        {
+          "expect_block": [0, 0, 0, "guide"]
+        },
+        {
+          "expect_data": [0, 0, 0, "PosX\\W+8(?![0-9])"]
+        },
+        {
+          "expect_data": [0, 0, 0, "Color\\W+16777215(?![0-9])"]
+        }
+      ]
+    },
+    {
+      "name": "guide shows its marker, centre and side textures, no magenta",
+      "level": 1,
+      "covers": [
+        "textures openblocks:guide (marker), guide_top_new (up and down), guide_side_new (sides), guide_center_normal (centre cube)"
+      ],
+      "steps": [
+        {
+          "setblock": [0, 0, 0, "openblocks:guide[facing=up,turn=0]"]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "faces"
+        },
+        {
+          "expect_photo": {
+            "name": "faces",
+            "min_colors": 16
+          }
+        }
+      ]
+    },
+    {
+      "name": "guide shape is regenerated when its sizes change",
+      "level": 3,
+      "covers": [
+        "the shape is regenerated from the sizes and mode, never stored; sorted and turned by the orientation"
+      ],
+      "steps": [
+        {
+          "setblock": [0, 0, 0, "openblocks:guide[facing=up,turn=0]"]
+        },
+        {
+          "setblock": [1, 0, 0, "minecraft:redstone_block"]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "size8"
+        },
+        {
+          "ctl": ["command", "data merge block {x} {y} {z} {NegX:2,NegY:2,NegZ:2,PosX:2,PosY:2,PosZ:2}"],
+          "at": [0, 0, 0]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "size2"
+        },
+        {
+          "expect_photo": {
+            "name": "size2",
+            "diff_from": "size8",
+            "min_changed": 200
+          }
+        },
+        {
+          "setblock": [1, 0, 0, "minecraft:air"]
+        }
+      ]
+    },
+    {
+      "name": "guide draws its shape only while powered, always at sensitivity 0, unpowered at -1",
+      "level": 3,
+      "covers": [
+        "draws only while powered (guideRedstone 1), always with 0, unpowered with a value below 0"
+      ],
+      "steps": [
+        {
+          "setblock": [0, 0, 0, "openblocks:guide[facing=up,turn=0]"]
+        },
+        {
+          "setblock": [1, 0, 0, "minecraft:air"]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "dark"
+        },
+        {
+          "setblock": [1, 0, 0, "minecraft:redstone_block"]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "lit"
+        },
+        {
+          "expect_photo": {
+            "name": "lit",
+            "diff_from": "dark",
+            "min_changed": 200
+          }
+        },
+        {
+          "setblock": [1, 0, 0, "minecraft:air"]
+        },
+        {
+          "settings": {"guide.redstoneSensitivity": -1}
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "inverted"
+        },
+        {
+          "expect_photo": {
+            "name": "inverted",
+            "diff_from": "dark",
+            "min_changed": 200
+          }
+        },
+        {
+          "settings": {"guide.redstoneSensitivity": 0}
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "always"
+        },
+        {
+          "expect_photo": {
+            "name": "always",
+            "diff_from": "dark",
+            "min_changed": 200
+          }
+        },
+        {
+          "settings": {"guide.redstoneSensitivity": 1}
+        }
+      ]
+    },
+    {
+      "name": "guide's shape markers take the colour of the guide",
+      "level": 3,
+      "covers": [
+        "the shape's marker boxes coloured by the colour, drawn in the translucent pass, with a 10-tick change animation"
+      ],
+      "steps": [
+        {
+          "setblock": [0, 0, 0, "openblocks:guide[facing=up,turn=0]"]
+        },
+        {
+          "setblock": [1, 0, 0, "minecraft:redstone_block"]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "white"
+        },
+        {
+          "ctl": ["command", "data merge block {x} {y} {z} {Color:11743532}"],
+          "at": [0, 0, 0]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "photo": "red"
+        },
+        {
+          "expect_photo": {
+            "name": "red",
+            "diff_from": "white",
+            "min_changed": 200
+          }
+        },
+        {
+          "setblock": [1, 0, 0, "minecraft:air"]
+        }
+      ]
+    },
+    {
+      "name": "guide shape is hidden beyond guide.renderDistanceSq",
+      "level": 3,
+      "covers": [
+        "render distance 256 blocks (guideRenderRangeSq 65536.0)"
+      ],
+      "steps": [
+        {
+          "setblock": [0, 0, 0, "openblocks:guide[facing=up,turn=0]"]
+        },
+        {
+          "setblock": [1, 0, 0, "minecraft:redstone_block"]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "near"
+        },
+        {
+          "settings": {"guide.renderDistanceSq": 1.0}
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "far"
+        },
+        {
+          "expect_photo": {
+            "name": "far",
+            "diff_from": "near",
+            "min_changed": 200
+          }
+        },
+        {
+          "settings": {"guide.renderDistanceSq": 65536.0}
+        },
+        {
+          "setblock": [1, 0, 0, "minecraft:air"]
+        }
+      ]
+    },
+    {
+      "name": "guide keeps its sizes, mode and colour through a chunk reload and a break",
+      "level": 5,
+      "covers": [
+        "sizes, mode and colour survive a save, a chunk reload and a break (the dropped item keeps them)"
+      ],
+      "steps": [
+        {
+          "setblock": [0, 0, 0, "openblocks:guide[facing=up,turn=0]"]
+        },
+        {
+          "ctl": ["command", "data merge block {x} {y} {z} {NegX:2,PosZ:5,Mode:2,Color:255}"],
+          "at": [0, 0, 0]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [0, 0, 0, "NegX\\W+2(?![0-9])"]
+        },
+        {
+          "expect_data": [0, 0, 0, "PosZ\\W+5(?![0-9])"]
+        },
+        {
+          "expect_data": [0, 0, 0, "Mode\\W+2(?![0-9])"]
+        },
+        {
+          "expect_data": [0, 0, 0, "Color\\W+255(?![0-9])"]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "break": [0, 0, 0]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": ["minecraft:item", ">=1"],
+          "radius": 3
+        },
+        {
+          "ctl": ["command", "data get entity @e[type=item,distance=..6,limit=1]"],
+          "expect": "PosZ\\W+5(?![0-9])"
+        },
+        {
+          "ctl": ["command", "data get entity @e[type=item,distance=..6,limit=1]"],
+          "expect": "Color\\W+255(?![0-9])"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    }
+  ]
+}

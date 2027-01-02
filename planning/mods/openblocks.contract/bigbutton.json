@@ -1,0 +1,1281 @@
+{
+  "id": "bigbutton",
+  "name": "Big Button",
+  "java": "BlockBigButton (TileEntityBigButton, ContainerBigButton, GuiBigButton)",
+  "shape": [
+    1,
+    1,
+    0,
+    15,
+    15,
+    2
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "all": "openblocks/textures/blocks/bigbutton.png"
+  },
+  "gui": {
+    "size": [
+      176,
+      142
+    ],
+    "title": "Big Button",
+    "slots": [
+      [
+        80,
+        23
+      ]
+    ],
+    "gauges": []
+  },
+  "energy": null,
+  "use": "Right-click presses it for getTickTime() ticks (its one slot's stack count, 1 when empty). Click sounds: random.click at volume 0.3 and pitch 0.6 on press, pitch 0.5 on release, at the block; the sound is for a person to listen to. Sneak + right-click opens its one-slot screen (canOpenGui is false).",
+  "scenarios": [
+    {
+      "name": "placed on a solid wall face by a player, turned to the wall",
+      "level": 1,
+      "covers": [
+        "placed on a wall face (SURFACE placement, FOUR_DIRECTIONS rotation), only where the wall behind is solid; not opaque, not a cube; box 0.0625 to 0.9375 wide, 0.125 deep raised and 0.0625 pressed"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "openblocks:bigbutton",
+          "count": 1
+        },
+        {
+          "use": "openblocks:bigbutton",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "bigbutton.*facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "not placed on a wall that is not solid, placed on a solid one",
+      "level": 1,
+      "covers": [
+        "placed on a wall face (SURFACE placement, FOUR_DIRECTIONS rotation), only where the wall behind is solid; not opaque, not a cube; box 0.0625 to 0.9375 wide, 0.125 deep raised and 0.0625 pressed"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:iron_bars"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "openblocks:bigbutton",
+          "count": 2
+        },
+        {
+          "use": "openblocks:bigbutton",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "use": "openblocks:bigbutton",
+          "on": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "bigbutton"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a press holds for the slot's stack count of ticks (8): pressed at 6, released by 12",
+      "level": 3,
+      "covers": [
+        "right-click presses it for getTickTime() ticks (its one slot's stack count, 1 when empty; a 0 count must hold 1 tick, see the bug note); click sounds random.click 0.3 at 0.6 and 0.5"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard0",
+            "regex": "(?:minecraft:block\\.dispenser\\.dispense\\W+|(?![\\s\\S]*minecraft:block\\.dispenser\\.dispense)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:bigbutton[facing=north]"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            8
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "tick step 7"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+15\\b"
+          ]
+        },
+        {
+          "command": "tick step 5"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+0\\b"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard1",
+            "regex": "(?:minecraft:block\\.dispenser\\.dispense\\W+|(?![\\s\\S]*minecraft:block\\.dispenser\\.dispense)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$heard1 - $heard0 >= 1"
+        }
+      ]
+    },
+    {
+      "name": "an empty slot holds the press for 1 tick, not 0",
+      "level": 3,
+      "covers": [
+        "right-click presses it for getTickTime() ticks (its one slot's stack count, 1 when empty; a 0 count must hold 1 tick, see the bug note); click sounds random.click 0.3 at 0.6 and 0.5"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:bigbutton[facing=north]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+15\\b"
+          ]
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+0\\b"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "weak power 15 on each open side while pressed, 0 after release",
+      "level": 3,
+      "covers": [
+        "weak power 15 on every side while pressed; strong power 15 only on the wall side"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:bigbutton[facing=north]"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            8
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "tick step 7"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+15\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+15\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "redstone_wire.*power[^a-z0-9]+15\\b"
+          ]
+        },
+        {
+          "command": "tick step 5"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+0\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+0\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "redstone_wire.*power[^a-z0-9]+0\\b"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "sneak and right-click opens the one-slot screen with the slot's contents",
+      "level": 3,
+      "covers": [
+        "sneak + right-click opens the screen (canOpenGui is false, so the screen opens only through sneak)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:bigbutton[facing=north]"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            3
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a press lights the lamp it is attached to and the wire beside it",
+      "level": 4,
+      "covers": [
+        "powers the block it is attached to and the wire beside it through bluewire while pressed"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:bigbutton[facing=north]"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            8
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "redstone_lamp.*lit[^a-z]+false"
+          ]
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "tick step 7"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "redstone_lamp.*lit[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+15\\b"
+          ]
+        },
+        {
+          "command": "tick step 5"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "redstone_lamp.*lit[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+0\\b"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "the slot's contents and a press in progress survive a chunk reload, and the press ends after its time [b]",
+      "level": 5,
+      "covers": [
+        "the slot's contents and the pressed state save and sync to clients"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:bigbutton[facing=north]"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            64
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+15\\b"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==64"
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+0\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "covers": [],
+      "name": "a big button that is broken drops itself and what is in its slot",
+      "steps": [
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:bigbutton[facing=north]"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            3
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=2"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "covers": [],
+      "name": "a big button whose wall goes drops itself and what is in its slot",
+      "steps": [
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:bigbutton[facing=north]"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            3
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "remove": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,distance=..6,limit=1,nbt={Item:{id:\"minecraft:cobblestone\"}}] Item"
+          ],
+          "expect": "cobble"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=2"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a big button hangs on farmland, the back of stairs and stone, not on glass or a sea lantern, and falls when its wall turns to glass",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "hold": "openblocks:bigbutton"
+        },
+        {
+          "use": "openblocks:bigbutton",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:sea_lantern"
+          ]
+        },
+        {
+          "hold": "openblocks:bigbutton"
+        },
+        {
+          "use": "openblocks:bigbutton",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "hold": "openblocks:bigbutton"
+        },
+        {
+          "use": "openblocks:bigbutton",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "openblocks:bigbutton(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:oak_stairs[facing=north]"
+          ]
+        },
+        {
+          "hold": "openblocks:bigbutton"
+        },
+        {
+          "use": "openblocks:bigbutton",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "openblocks:bigbutton(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:oak_stairs[facing=east]"
+          ]
+        },
+        {
+          "hold": "openblocks:bigbutton"
+        },
+        {
+          "use": "openblocks:bigbutton",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:bigbutton"
+        },
+        {
+          "use": "openblocks:bigbutton",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "openblocks:bigbutton(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a big button is pressed and no torch of the off hand is placed",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:bigbutton[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:copper_bulb"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            20
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            0,
+            "lit\\W+true"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    }
+  ]
+}

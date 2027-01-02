@@ -25,6 +25,12 @@ After every round of subagents run `make fleet-inbox` (it files their reports:
 comments, closed issues, follow-ups as new issues; never move inbox files
 yourself) and act on what it filed.
 
+# At scale
+A whole mod ported with subagents in a tool that can choose their model: read
+`.agents/at-scale.md` before step 1. Its models, difficulty, groups and sample
+hold over the steps' text; code then goes to Opus subagents you start, with the
+prompt below, instead of the dispatcher.
+
 # The ticket loop
 Steps 3, 5 and 6, and any bug a check filed. Run `make fleet-dispatch MOD=<id>`
 in the background (it runs for hours) and end your turn; it starts a fresh
@@ -79,7 +85,7 @@ The only commands you need (`issuectl` keeps its own help: run `issuectl <comman
 - Record each decision in the tracker when you make it (`issuectl note <slug> --as conductor --message "<decision and why>"`): if you die, your successor has only the tracker and the
   resume page. Every make target is safe to run again after an interruption.
 - A ticket's limits are its agent's, never yours: an agent wraps up at 60 turns
-  or 500k tokens billed, writes its notes and a partial report, and a fresh one
+  or 500k tokens billed (more where `.agents/at-scale.md` raised it), writes its notes and a partial report, and a fresh one
   continues; a ticket partial twice is labelled needs-split and waits for you.
   You keep nothing a ticket needs in your head: its brief is in the tracker and the tickets files, its report in the inbox, its notes in target/fleet/progress/.
 - Your own context: when it is getting full, start nothing new, wait for

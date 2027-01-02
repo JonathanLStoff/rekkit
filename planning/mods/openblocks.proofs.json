@@ -1,0 +1,1647 @@
+[
+ {
+  "statement": "hidden from the creative tab and from NEI (no creative entry)",
+  "class": "unit",
+  "proof": "tests/creative_tab.rs it_lists_every_kind_once, the_books_have_every_level, it_leaves_out_only_the_glass_canvas_and_the_height_map: no canvasglass in the tab's file"
+ },
+ {
+  "statement": "the Donate button stays at (31, 60) with the text \"Donate to the author\", drawn as disabled; clicking it does nothing",
+  "class": "scenario",
+  "contract": "donation_station",
+  "scenario": "Donate button does nothing when clicked with an OpenBlocks item [b]",
+  "proof": "steps 8 and 9; with a vanilla item: \"the Donate button opens nothing with a vanilla item either\" step 8 (level 4); the button's text is \"Donate to the author\" as in Java (GuiDonationStation), no text says that no address is opened: the button is only drawn as disabled (decor.md:101)"
+ },
+ {
+  "statement": "creative lists 16 stacks, one per colour, each at amount 30",
+  "class": "unit",
+  "proof": "tests/creative_tab.rs it_lists_every_kind_once, the_books_have_every_level, it_leaves_out_only_the_glass_canvas_and_the_height_map: 16 paint cans of amount 30"
+ },
+ {
+  "statement": "each tick the stack's own onEntityItemUpdate runs first; a stack that answers true ends the tick there",
+  "class": "code",
+  "proof": "No item of today's game and none of the mod has such a hook (Forge's onEntityItemUpdate); hooks/src/world/projectile.rs tick() therefore has no such step. Nothing a player could see."
+ },
+ {
+  "statement": "on ground: horizontal motion x (slipperiness of the block below x 0.98; 0.588 on ordinary blocks), vertical motion x -0.5, once, in the tick it lands; the normal item it becomes keeps that motion",
+  "class": "unit",
+  "proof": "src/world/projectile.rs keeps_its_way_in_the_air_and_loses_it_on_the_ground (lands: x 0.588 on 0.6); the motion is handed to the item in hooks/src/world/projectile.rs lie_down"
+ },
+ {
+  "statement": "the server keeps the block's state (an attachment); every client sees it through a minecraft:block_display that follows the block; no hasGravity and no payload is sent",
+  "class": "corrected",
+  "proof": "Text, not a fault a player sees: no hasGravity and no payload is sent. The server keeps the state (hooks/src/crane/carried.rs, attachment) and every client sees it through a minecraft:block_display that follows the block (hooks/src/crane/draw_carried.rs:1-8). That every client draws the right state is proved by mounted_block \"a carried block is seen on the magnet, and nothing of it once it is put down\" (step 14, a chest). Text should say: shown by a block display, never saved."
+ },
+ {
+  "statement": "spawn data: the owner's entity id (int, -1 for none) and isMagic (false); the client binds the magnet to the player when the player's entity loads",
+  "class": "code",
+  "proof": "hooks/src/crane/magnet.rs:52 (SEEN, sync: true): owner's entity id, -1 for none, told with the magnet to whoever sees it; isMagic is never true in the original's crane and is not kept."
+ },
+ {
+  "statement": "despawns at 6000 ticks",
+  "class": "unit",
+  "proof": "src/xp/xp_orb_no_fly.rs lives_for_five_minutes (gone in the 6000th tick)"
+ },
+ {
+  "statement": "a hit's strength falls with its distance from the bullseye; the last-hit record is per block position in the port (the Java shares one field)",
+  "class": "unit",
+  "proof": "src/redstone/target.rs strength_falls_by_one_each_thirty_second, the_second_touch_in_a_row_scores; the record is kept per board: hooks/src/redstone/target.rs:49 BOARDS; in the game \"arrow at the bullseye gives strength 15\", \"arrow 0.30 blocks ...\", \"arrow 0.46 blocks ...\""
+ },
+ {
+  "statement": "key mapping openblocks.keybind.drop_brick, default key code 48 (B), category openblocks.keybind.category",
+  "class": "scenario",
+  "contract": "tasty_clay",
+  "scenario": "key B drops one brick, with its statistic and achievement, when the people are not serious",
+  "proof": "step 19 (one brick less after key b) shows the default key; level 3 where the statement is L1. Label and category: hooks/src/gadgets/brick_key.rs register"
+ },
+ {
+  "statement": "death drops min(brickCount, 16) bricks",
+  "class": "unit",
+  "proof": "src/gadgets/bricks.rs at_most_sixteen_come_out; in the game \"dying after two eaten tasty clay drops two bricks\""
+ },
+ {
+  "statement": "BOO action plays openblocks:best.feature.ever.fart, and when canDropBrick drops one brick with pickup delay 20, achievement and stat +1",
+  "class": "scenario",
+  "contract": "tasty_clay",
+  "scenario": "key B drops one brick, with its statistic and achievement, when the people are not serious",
+  "proof": "steps 19 to 22; the sound is counted in \"un5 in creative key B drops a brick though there is none inside\"; the delay of 20: hooks/src/gadgets/bricks.rs DELAY"
+ },
+ {
+  "statement": "brick drop 0.75 behind the player (the yaw less 90 degrees) with velocity 0.5 the same way and 0.2 up",
+  "class": "corrected",
+  "proof": "Text: the brick comes out BEHIND the player, not ahead: BrickManager#createBrick takes the yaw less 90 degrees (Math.toRadians(yaw) - PI/2), at yaw 0 (south) that is z -0.75. Speed 0.5 the same way and 0.2 up are right. Our code does as the Java: src/gadgets/bricks.rs they_come_out_behind"
+ },
+ {
+  "statement": "15 stencil patterns (creeperface, border, stripes, corner, corner2, corner3, hole, spiral, thickstripes, splat, storage, heart, heart2, music, balloon), ordinal as the item damage",
+  "class": "unit",
+  "proof": "src/paint/layers.rs stencils_have_the_originals_numbers_and_names; as items: stencil \"the stencil of pattern 14 is in the inventory with damage 14 ...\" (level 1)"
+ },
+ {
+  "statement": "an ordered layer list per side (bottom first); each layer has colour, rotation 0 to 3 (wraps at 4) and an optional stencil with a cover flag",
+  "class": "unit",
+  "proof": "src/paint/layers.rs paint_goes_through_a_stencil_which_then_lies_on_it, a_stencil_turns_back_to_the_start_after_four_clicks"
+ },
+ {
+  "statement": "operations: set colour of the top layer, set or push the top stencil, move the cover to a new top layer, remove the cover, rotate the cover, clear",
+  "class": "unit",
+  "proof": "src/paint/layers.rs another_stencil_takes_the_place_and_the_turn_of_the_first, without_a_stencil_nothing_is_painted_through, clearing_says_whether_there_was_anything, paint_goes_through_a_stencil_which_then_lies_on_it"
+ },
+ {
+  "statement": "writes to the network stream and to NBT; reads skip a bad stencil byte (layer kept, no stencil) and skip a layer with an unknown stencil name",
+  "class": "unit",
+  "proof": "src/paint/layers.rs layers_arrive_as_they_were_sent, an_unknown_pattern_arrives_as_none; from the save: canvas \"a layer with an unknown or missing stencil is skipped on load; the rest of the canvas loads [b]\""
+ },
+ {
+  "statement": "at most 127 layers per side; an add that would exceed it is refused",
+  "class": "unit",
+  "proof": "src/paint/layers.rs a_side_holds_127_layers_and_no_more; in the game canvas \"layers per side capped at 127 ...\""
+ },
+ {
+  "statement": "the canvas's render queries (colour, texture and rotation per layer) read this list",
+  "class": "unit",
+  "proof": "src/paint/canvas_draw.rs a_layer_turns_clockwise_by_quarters, a_layer_looks_outwards_and_lies_just_before_its_side (they draw from the list of layers)"
+ },
+ {
+  "statement": "texture openblocks:textures/models/cartographer.png, 32 x 32; body cube 5 x 2 x 5 px, base 3 x 1 x 3 px turning by eyeYaw, two arms 1 x 4 x 1 px; the eye is the vanilla ender eye sprite as a flat quad of 0.1875 blocks",
+  "class": "unit",
+  "proof": "src/maps/cartographer_draw.rs the_model_has_the_sizes_of_the_original, the_eye_is_thin_and_closed, the_eye_stands_over_the_body_and_nods"
+ },
+ {
+  "statement": "the eye moves 1/50 of the difference to a random target each frame (client only)",
+  "class": "unit",
+  "proof": "src/maps/cartographer_draw.rs the_eye_turns_away_from_its_target (a fiftieth of the difference each frame; in the original's sign it turns AWAY from the target, the statement's text says to it); in the game \"its eye moves between two pictures\" step 8"
+ },
+ {
+  "statement": "mapping view: a 64 x 64 dynamic texture with one cell per chunk (row x size + column), green 0xFF00FF19 mapped, dark green 0xFF00600B not, drawn as a 0.16 block quad",
+  "class": "scenario",
+  "contract": "cartographer",
+  "scenario": "looked at it shows where a map would begin, and while it maps its chunks",
+  "proof": "step 18; the two greens: src/maps/cartographer_draw.rs DONE and LEFT, the_chunks_are_one_face_for_each_run"
+ },
+ {
+  "statement": "not mapping: a 0.25 block quad (cartographer.png uv 0 to 0.5) and the centre text x,z (chunk-aligned), scaled to 12 of 16 units, at most 0.5",
+  "class": "scenario",
+  "contract": "cartographer",
+  "scenario": "looked at it shows where a map would begin, and while it maps its chunks",
+  "proof": "step 18 compares with the text of step 6; its size: src/maps/cartographer_draw.rs a_text_fits_in_twelve_of_sixteen, it_shows_its_picture_to_the_player"
+ },
+ {
+  "statement": "selection overlay when the player looks at it: drawn on 9 frames of 10 (random skip); a 0.09 square and a translucent cyan cone (alpha 0.125) to a 0.25 square",
+  "class": "scenario",
+  "contract": "cartographer",
+  "scenario": "looked at it shows where a map would begin, and while it maps its chunks",
+  "proof": "step 18 (the picture is there only while looked at); the cone: src/maps/cartographer_draw.rs the_beam_is_a_square_and_four_sides; one frame of ten left out: hooks/src/maps/cartographer_draw.rs:26 FLICKER 0.1"
+ },
+ {
+  "statement": "owner found each server tick by name (player_by_name), cached weakly; no owner: the target is not changed (it keeps hovering where it was)",
+  "class": "scenario",
+  "contract": "cartographer",
+  "scenario": "it stays one when its owner leaves and comes back, and follows him",
+  "proof": "steps 23 and 26 (it comes along to the new place of the owner found again by name)"
+ },
+ {
+  "statement": "target x = owner x + offsetX, y = owner y + owner eye height, z = owner z + offsetZ; the offset is (sin(-yaw), 0, cos(-yaw)), one block from the owner; while mapping the yaw is a random angle picked every 35 ticks",
+  "class": "unit",
+  "proof": "src/maps/cartographer.rs it_flies_in_front_of_its_owner and while_it_maps_it_turns_every_36_ticks (the countdown starts from 35 and turns in the tick after 0: Java 83-85, so 36 ticks)"
+ },
+ {
+  "statement": "server smoothing: damp 0.5, cutoff 5.0 blocks, panic 128 blocks, minimal 0.01; over 128 blocks or under 0.01 it teleports to the target and stops; else the step is capped to 5 blocks, times 0.5, moved with collision; top speed 2.5 blocks per tick",
+  "class": "unit",
+  "proof": "src/maps/cartographer.rs it_makes_half_of_the_way_and_at_most_two_blocks_and_a_half and it_jumps_when_it_is_far_or_there"
+ },
+ {
+  "statement": "client smoothing: damp 0.25, cutoff 1.0, panic 8.0, minimal 0.01",
+  "class": "unit",
+  "proof": "src/maps/cartographer.rs it_makes_half_of_the_way_and_at_most_two_blocks_and_a_half (client 0.25) and it_jumps_when_it_is_far_or_there (client over 8)"
+ },
+ {
+  "statement": "lost (logged out, other dimension, no name match): not removed, keeps mapping in place if it is in the mapping dimension",
+  "class": "scenario",
+  "contract": "cartographer",
+  "scenario": "its owner dies in the middle of the work and it goes on",
+  "proof": "step 20; without any owner it stays with its chunk: \"without an owner it is saved with its chunk\" steps 14 and 16; other dimension: \"in another dimension it waits with its map\" step 29"
+ },
+ {
+  "statement": "the owner, position and the sync of changed fields reach every client (the engine's entity sync)",
+  "class": "scenario",
+  "contract": "cartographer",
+  "scenario": "looked at it shows where a map would begin, and while it maps its chunks",
+  "proof": "step 18: the client draws the mapping state the server set (level 5)"
+ },
+ {
+  "statement": "when in the mapping dimension and mapping, a countdown of 5 ticks runs down; at 0 one chunk is mapped (the job nearest, compared in the original's way) and the countdown resets to 5",
+  "class": "scenario",
+  "contract": "cartographer",
+  "scenario": "a map of 16 chunks is finished in the 96th tick",
+  "proof": "steps 14 and 17; one chunk in every sixth tick: src/maps/mapping.rs a_chunk_is_due_every_sixth_tick. Nearest: the Java compares the chunk's centre in blocks with the entity's place in blocks (MapDataBuilder 103-104), no mixed units"
+ },
+ {
+  "statement": "progress is one bit per chunk (size = chunks per side, 4 x 2^scale); start resets the record at the centre and makes jobs for every chunk; stop clears the jobs and drops the progress (the record stays); the jobs are never null (fixed)",
+  "class": "scenario",
+  "contract": "cartographer",
+  "scenario": "taking the map stops the work, giving it again begins anew",
+  "proof": "steps 13, 25, 35 and 37; one bit a chunk: src/maps/builder.rs jobs_come_in_the_order_of_the_bits, mapping_goes_on_with_the_bits_that_are_clear"
+ },
+ {
+  "statement": "all chunks loaded takes 96 ticks at scale 0, 384 at 1, 1536 at 2, 6144 at 3 and 24576 at 4",
+  "class": "scenario",
+  "contract": "cartographer",
+  "scenario": "a map of 16 chunks is finished in the 96th tick",
+  "proof": "steps 14 and 17 for scale 0; the others are 6 ticks for each of src/maps/record.rs the_sizes_of_every_scale (64, 256, 1024, 4096 chunks)"
+ },
+ {
+  "statement": "saved with the entity (isMapping, bits, size, scale, MapItem, Dimension) and resumed on load; the item's use gives the entity back with the same bits",
+  "class": "scenario",
+  "contract": "cartographer",
+  "scenario": "hit in the middle of its work it goes on where it was",
+  "proof": "steps 23, 27 and 29; over a relog: \"mapping goes on after a relog\" step 18"
+ },
+ {
+  "statement": "a record that is missing when a job runs is created with its two layers before mapping (or the job is dropped with a log), never a crash",
+  "class": "unit",
+  "proof": "src/maps/data.rs a_missing_record_is_made_and_its_number_not_given_again"
+ },
+ {
+  "statement": "16 colours in ordinal order, rgb as in ColorUtils.ColorMeta (black 1973019 ... white 15790320), ore names dyeBlack ... dyeWhite (c:dyes/<name>)",
+  "class": "unit",
+  "proof": "src/transport/elevator.rs colours_are_numbered_from_white_to_black, tints_are_the_originals, a_dye_gives_its_colour_and_other_items_none (our Colour counts from white; the paint numbers from black are checked in src/paint)"
+ },
+ {
+  "statement": "nearest colour lookup: squared distance under 3 * 16 * 16 counts as a match, else none",
+  "class": "unit",
+  "proof": "src/paint/colours.rs nothing_is_near_from_a_squared_distance_of_768_on"
+ },
+ {
+  "statement": "vanilla block id to colour is ~id & 15; vanilla dye id to colour is id & 15",
+  "class": "unit",
+  "proof": "src/paint/colours.rs numbers_run_from_black_and_a_blocks_from_white"
+ },
+ {
+  "statement": "used by the brush (recolour), the mixer's palette and the paint can's tooltip",
+  "class": "scenario",
+  "contract": "paint_brush",
+  "scenario": "the tooltip of a blue brush shows #0000FF, a plain one no colour",
+  "proof": "level 3 where the statement is L4; recolour: \"sneak with a coloured brush paints all six sides ...\"; palette: src/paint/mixer_screen.rs every_part_follows_a_colour_from_the_palette"
+ },
+ {
+  "statement": "86 keys of the original (its 90 less the 4 of the turtle) and two of the port's own (guide.maxHalfAxis, golden_eye.structures); defaults as the table, the sponge stick range has its own key spongeStickRange (default 3)",
+  "class": "corrected",
+  "proof": "Text: the Java has 90 @ConfigProperty keys, 86 without the four of the turtle, not 87 of 91. The port has these 86 and two of its own (guide.maxHalfAxis, golden_eye.structures): src/base/config.rs every_key_of_the_table_has_its_default (TABLE.len() == 86 + 2). spongeStickRange with default 3 is right."
+ },
+ {
+  "statement": "online-modifiable keys take effect without restart; the rest need a restart (not checked which in the port)",
+  "class": "unit",
+  "proof": "src/base/config.rs a_running_game_follows_only_the_live_keys and four_keys_are_live_that_the_original_reads_once"
+ },
+ {
+  "statement": "cursorMaxDistance (cut at 128), projector lightLevel (clamped 0..15), elevator ignoreAllBlocks (world height) and the two formula strings (default written as Rust) keep the policy caps of base.md Hazards",
+  "class": "unit",
+  "proof": "src/base/config.rs values_are_cut_to_their_limits, an_elevator_looks_no_farther_than_the_world_is_high, another_formula_is_the_default_and_a_problem, the_formulas"
+ },
+ {
+  "statement": "probes at 2.0, 1.3333333333333333, 0.6666666666666666 blocks in the facing direction, at eye height + 0.2, boxes of half-width 0.1; a hit restores yaw and position and zeroes the motion",
+  "class": "scenario",
+  "contract": "crane_backpack",
+  "scenario": "crane collision check on: a wall two blocks ahead puts the player back to where it was",
+  "proof": "step 8 (back within 0.2 of where he stood; without the check he is 1.0 further, the twin scenario). The three distances, height and half-width: src/crane/backpack.rs three_places_along_the_arm_at_the_height_of_the_eyes, goes_back_to_where_the_arm_was_free"
+ },
+ {
+  "statement": "off by default; not on-line modifiable in the Java",
+  "class": "unit",
+  "proof": "src/base/config.rs, table of defaults (\"crane.doCraneCollisionCheck\", \"false\"); the port lets it change live, on purpose (head of config.rs:24)"
+ },
+ {
+  "statement": "per player per side: length 0.25 at start, isExtending, previous yaw and place (for the collision check); weak-key map, re-made on login",
+  "class": "unit",
+  "proof": "src/crane/smooth.rs the_line_goes_from_a_quarter_to_ten_blocks_and_back_in_98_ticks (starts at 0.25, not extending); src/crane/backpack.rs goes_back_to_where_the_arm_was_free (last place and yaw); made new on login: hooks/src/crane/magnet.rs player_leaving removes it, and scenario \"un5 a line let down is short again after a relog\""
+ },
+ {
+  "statement": "each server tick the right click is held (player wearing the backpack): +0.1 when extending and length below 10.0, -0.1 when retracting and length above 0.25",
+  "class": "scenario",
+  "contract": "crane_control",
+  "scenario": "the control works from the left hand: the right button lengthens the line, a left click takes nothing",
+  "proof": "steps 33 and 34 (20 ticks held: 1.5 to 3.0 blocks); without the backpack nothing: \"crane control right click with no backpack makes no magnet\" step 3; exact numbers in src/crane/smooth.rs the_line_goes_from_a_quarter_to_ten_blocks_and_back_in_98_ticks"
+ },
+ {
+  "statement": "the port clamps to [0.25, 10.0] exactly (the Java reaches 10.05; decision 3)",
+  "class": "scenario",
+  "contract": "crane_control",
+  "scenario": "crane line lengthens to 10.0 and shortens back to 0.25",
+  "proof": "step 31 (9.75 within 0.02, so 10.05 would fail) and step 39"
+ },
+ {
+  "statement": "entity pick box: the magnet's box grown 0.25 blocks in x and z, its bottom 1 block lower; the first matching entity",
+  "class": "unit",
+  "proof": "src/crane/control.rs reaches_a_block_lower_and_a_quarter_wider (Java EntityMagnet#detectEntityTargets, lines 191-195)"
+ },
+ {
+  "statement": "block pick cell: floor(x), floor(y - 0.5), floor(z); the block must pass the block whitelist; the block is taken out of the world and carried as an entity (answer 7)",
+  "class": "scenario",
+  "contract": "mounted_block",
+  "scenario": "a carried stone is not placed while it hangs and is placed in its own cell after release",
+  "proof": "steps 7 and 8 (block gone, one mounted_block); the cell: src/crane/control.rs reaches_a_block_lower_and_a_quarter_wider; the whitelist: player_magnet \"the magnet leaves bedrock, a spawner, ...\""
+ },
+ {
+  "statement": "magnet: position and motion by entity tracking; owner id and isMagic in the spawn data; nothing saved",
+  "class": "code",
+  "proof": "hooks/src/crane/magnet.rs: GeneralSavePolicy::NoSave in register, the owner in the synced attachment SEEN; isMagic is not kept (never true for a crane)"
+ },
+ {
+  "statement": "the click direction is toggled on both sides by the same click; the length is server only",
+  "class": "code",
+  "proof": "hooks/src/crane/control.rs use_item: server presses the line, the client turns its own copy for the picture; the length is only in magnet.rs CRANES on the server"
+ },
+ {
+  "statement": "on load, the carried block is free (no link) and is placed by its own tick; a magnet with no owner removes itself",
+  "class": "scenario",
+  "contract": "mounted_block",
+  "scenario": "a block without a player is placed once with all it holds after its chunk was away",
+  "proof": "steps 9 to 11 (level 4); the magnet without an owner: player_magnet \"owner-less player magnet removes itself on its first tick [b]\" step 2"
+ },
+ {
+  "statement": "carried block: no hasGravity and no payload, the client sees a block display; the block state and block entity data saved with the chunk (server)",
+  "class": "corrected",
+  "proof": "Text only, as 9: no hasGravity, no payload; the client sees a block display. State and contents saved with the chunk: mounted_block \"a block without a player is placed once with all it holds after its chunk was away\" steps 9, 10"
+ },
+ {
+  "statement": "paper and one imaginary item with uses >= 1 (a pencil allowed): result crayon glasses with that Color (0 for a pencil)",
+  "class": "scenario",
+  "contract": "crayon_glasses",
+  "scenario": "a red crayon and paper make crayon glasses of Color red; the crayon is left with 9 uses",
+  "proof": "the check of the glasses; a pencil makes pencil glasses, not crayon glasses of colour 0 (Java: the pencil's recipe is its own): \"a pencil and paper, shapeless, make pencil glasses ...\"; colour 0: \"a crayon of Color 0 and paper make crayon glasses with Color 0\""
+ },
+ {
+  "statement": "the imaginary item leaves uses - 1 (null at 0)",
+  "class": "scenario",
+  "contract": "crayon_glasses",
+  "scenario": "a red crayon and paper make crayon glasses of Color red; the crayon is left with 9 uses",
+  "proof": "the check of the 9 uses; none at 0: src/imaginary/modes.rs crafting_takes_one_use"
+ },
+ {
+  "statement": "3x3 grid, every non-empty slot an imaginary crayon; slots with uses < 1 not counted; at least 2 counted",
+  "class": "unit",
+  "proof": "src/imaginary/mixing.rs nine_at_most_and_two_at_least, nothing_else_may_lie_in_the_grid, a_used_up_one_does_not_count"
+ },
+ {
+  "statement": "result: colour = integer average of the counted crayons, uses = count * 0.9, mode BLOCK",
+  "class": "scenario",
+  "contract": "imaginary",
+  "scenario": "two crayons mixed in the crafter: one crayon whose Color is the average (127,0,127 = 8323199) with 1.8 uses; each input keeps a remainder of 9.0 uses [b]",
+  "proof": "the checks of Color and Uses; src/imaginary/mixing.rs the_colour_is_the_average"
+ },
+ {
+  "statement": "each counted input leaves a copy with uses - 1 (null at 0); no gain",
+  "class": "scenario",
+  "contract": "imaginary",
+  "scenario": "two crayons mixed in the crafter: one crayon whose Color is the average (127,0,127 = 8323199) with 1.8 uses; each input keeps a remainder of 9.0 uses [b]",
+  "proof": "the check of the remainders"
+ },
+ {
+  "statement": "one tab, label tabOpenBlocks, icon item openblocks:flag (grass until the flag exists)",
+  "class": "unit",
+  "proof": "tests/creative_tab.rs it_has_its_name_and_the_flag (written in this ticket)"
+ },
+ {
+  "statement": "lists every block and item of the mod, the eleven materials after the Items block in table order",
+  "class": "corrected",
+  "proof": "The code was wrong when I read it (materials first, blocks and items mixed; Java OpenBlocks.java:245-266, 454-612: blocks, items, materials after them, the three enchantments' books last). Mended meanwhile by commit 93d8299d9; what the tab holds and its order: tests/creative_tab.rs"
+ },
+ {
+  "statement": "the client list adds the enchanted books of explosive, lastStand and flimFlam when their enchantments exist (enchant group)",
+  "class": "unit",
+  "proof": "tests/creative_tab.rs it_lists_every_kind_once, the_books_have_every_level, it_leaves_out_only_the_glass_canvas_and_the_height_map: the books of explosive 1-3, last_stand 1-2 and flim_flam 1-4"
+ },
+ {
+  "statement": "one input slot at (30, 30) and the player inventory at y 90",
+  "class": "scenario",
+  "contract": "donation_station",
+  "scenario": "station slot takes a porkchop, shows it at slot 300 and keeps it through a reload",
+  "proof": "step 7; the places of the slots are compared with the contract's gui by the harness when the screen is open"
+ },
+ {
+  "statement": "the donate button stays, drawn as disabled, with the text \"Donate to the author\"; clicking it does nothing",
+  "class": "scenario",
+  "contract": "donation_station",
+  "scenario": "Donate button does nothing when clicked with an OpenBlocks item [b]",
+  "proof": "steps 8 and 9 (the screen stays, the item too); the button's text is \"Donate to the author\" as in Java (GuiDonationStation), no text says that no address is opened: the button is only drawn as disabled (decor.md:101)"
+ },
+ {
+  "statement": "the egg waits in four stages, floats for 400 ticks, falls for 10 ticks, explodes, and leaves one mini me with its owner",
+  "class": "scenario",
+  "contract": "goldenegg",
+  "scenario": "with egg/pickBlocks off an egg runs all stages: the turning ones last hundreds of ticks, the float 400, the fall 10, and nothing is lifted (not done in 1900 ticks: 1 in 100000)",
+  "proof": "its stage checks; the owner: goldenegg \"an egg placed by a player keeps its owner through a reload and hatches a mini me that carries that player\" (level 3); belongs to the egg's agent"
+ },
+ {
+  "statement": "during the float, about one try in six lifts a whitelisted block in a 20 by 2 by 20 area around the egg, rising 0.1 a tick without gravity",
+  "class": "scenario",
+  "contract": "goldenegg",
+  "scenario": "the float lifts blocks out of the floor and carries them up, the fall brings them back (float not begun in 600 ticks: 1 in 15000)",
+  "proof": "level 4; the numbers: src/egg/golden_egg_lift.rs a_try_in_six_for_a_cell_of_the_field, rises_a_tenth_a_tick_up_to_the_top"
+ },
+ {
+  "statement": "at the fall every lifted block falls from where it is; on break the same; on unload or server stop it falls too (fix), with a build-height cap on the rise",
+  "class": "scenario",
+  "contract": "goldenegg",
+  "scenario": "the chunk unloaded in the float: no lifted block hangs in the air afterwards (neither of two eggs floating: well under 1 in 10000)",
+  "proof": "level 4; on break: \"an egg destroyed 200 ticks into its float ...\" (level 3); the cap: src/egg/golden_egg_lift.rs rises_a_tenth_a_tick_up_to_the_top"
+ },
+ {
+  "statement": "the setting egg/pickBlocks turns the lift off",
+  "class": "scenario",
+  "contract": "goldenegg",
+  "scenario": "with egg/pickBlocks off an egg runs all stages: the turning ones last hundreds of ticks, the float 400, the fall 10, and nothing is lifted (not done in 1900 ticks: 1 in 100000)",
+  "proof": "nothing is lifted (level 4 where the statement is L3)"
+ },
+ {
+  "statement": "a rising edge of the jump key (client, movement_input) sends a payload; the server moves the player up to the next same-colour elevator; sneak moves down",
+  "class": "scenario",
+  "contract": "elevator",
+  "scenario": "a jump teleports the player up to the same-colour elevator 4 blocks above and the player stands on it [b]",
+  "proof": "step 9; down: \"a sneak from the upper elevator teleports the player down ...\" step 8; another colour: \"no teleport between elevators of different colours\""
+ },
+ {
+  "statement": "search steps up to elevatorTravelDistance blocks and the world's height; ABORT stops; solid blocks counted up to elevatorMaxBlockPassCount",
+  "class": "scenario",
+  "contract": "elevator",
+  "scenario": "5 solid blocks between the two elevators stop the search: the player stays at 1 [b]",
+  "proof": "the last step; the reach: \"a target 20 blocks up is reached ...\" and \"a target 21 blocks up is out of reach ...\"; ABORT: \"un5 a rule of the settings lets blocks pass or ends the search\" and src/transport/elevator_search.rs rules_let_blocks_pass_or_end_the_search"
+ },
+ {
+  "statement": "eraser recipe: lapis, slimeball and white wool (metadata 0), shapeless; counts not checked",
+  "class": "scenario",
+  "contract": "epic_eraser",
+  "scenario": "lapis, a slimeball and white wool, in any places, make an epic eraser; red wool makes none",
+  "proof": "steps 7 and 15"
+ },
+ {
+  "statement": "EpicEraserRecipe: one eraser and one item with Lore or SillyLore give a copy of that item with both removed; two erasers or two lore items: no match",
+  "class": "scenario",
+  "contract": "epic_eraser",
+  "scenario": "an eraser and a lore item give the item back; two erasers, or two lore items, make nothing",
+  "proof": "steps 6, 14 and 22; the lore is gone: \"an eraser and a lore item: the copy has lost its lore and keeps its other data ...\""
+ },
+ {
+  "statement": "the force is linear in distance and in power; only the horizontal velocity changes",
+  "class": "unit",
+  "proof": "src/transport/fan_push.rs weakens_with_the_distance_from_its_apex, a_weaker_signal_pushes_less_and_none_not_at_all; the push has only x and z"
+ },
+ {
+  "statement": "cost -125 (luck +125), weight 100, applies at luck <= -125, safe",
+  "class": "unit",
+  "proof": "src/enchant/choice.rs each_prank_costs_and_weighs_as_in_the_original (written in this ticket)"
+ },
+ {
+  "statement": "none: func_77956_u is the 'can be enchanted' test (conductor's answer)",
+  "class": "unit",
+  "proof": "src/enchant/pranks/items.rs the_bane_is_for_what_no_table_takes; in the game flim_flam \"the bane goes on the first thing of stack size 1 that no table enchants ...\" steps 15 and 16 (level 3)"
+ },
+ {
+  "statement": "attacker's held item's level L_tool and victim's armour total L_armour: diff = L_armour / 3 (integer) - L_tool; the one with the bad luck is the attacker if diff > 0, else the victim; |diff| rolls of d20",
+  "class": "unit",
+  "proof": "src/enchant/luck.rs the_better_protected_is_not_the_unlucky_one (Java onDamage 54-66)"
+ },
+ {
+  "statement": "a roll of 20 sets forceNext; each roll takes its value off luck; luck below -30 sets forceNext",
+  "class": "unit",
+  "proof": "src/enchant/luck.rs a_twenty_or_very_bad_luck_forces_a_prank and each_roll_is_taken_off"
+ },
+ {
+  "statement": "cost -50 (luck +50), weight 100, applies at luck <= -50, safe, not silent",
+  "class": "unit",
+  "proof": "src/enchant/choice.rs each_prank_costs_and_weighs_as_in_the_original (written in this ticket); not silent: the_numbers_of_the_original"
+ },
+ {
+  "statement": "17 pranks, keys and (cost, weight, safe, silent, luck range) in the prank features below; registry is empty when the enchantment is off",
+  "class": "unit",
+  "proof": "src/enchant/choice.rs each_prank_costs_and_weighs_as_in_the_original (written in this ticket) and the_numbers_of_the_original; off: flim_flam \"with the enchantment off there is no luck and no prank, and no crash\" steps 5 and 6 (level 5)"
+ },
+ {
+  "statement": "a prank whose action throws is logged and skipped, the next one is tried",
+  "class": "unit",
+  "proof": "hooks/src/enchant/registry.rs one_that_panics_is_passed_over"
+ },
+ {
+  "statement": "cost -125 (luck +125), weight 50, applies at luck <= -125, safe",
+  "class": "unit",
+  "proof": "src/enchant/choice.rs each_prank_costs_and_weighs_as_in_the_original (written in this ticket)"
+ },
+ {
+  "statement": "a world with the rule already set keeps its value",
+  "class": "scenario",
+  "contract": "game_rule_spawn_graves",
+  "scenario": "the spawn_graves rule is true in a new world, and a world that says false keeps it after a relog",
+  "proof": "step 5 (level 5 where the statement is L3)"
+ },
+ {
+  "statement": "read by the grave code (death group)",
+  "class": "scenario",
+  "contract": "grave",
+  "scenario": "openblocks:spawn_graves off: no grave, the 3 stacks drop as vanilla drops, each once [b]",
+  "proof": "level 4"
+ },
+ {
+  "statement": "on every world load the rule openblocks:spawn_graves is set to true when not already set",
+  "class": "scenario",
+  "contract": "game_rule_spawn_graves",
+  "scenario": "the spawn_graves rule is true in a new world, and a world that says false keeps it after a relog",
+  "proof": "step 0 (level 5 where the statement is L1)"
+ },
+ {
+  "statement": "openblocks:spawn_graves declared as a boolean game rule, default true, set on each world load when not set (base declares it, death reads it)",
+  "class": "scenario",
+  "contract": "game_rule_spawn_graves",
+  "scenario": "the spawn_graves rule is true in a new world, and a world that says false keeps it after a relog",
+  "proof": "steps 0 and 5 (level 5 where the statement is L1)"
+ },
+ {
+  "statement": "settings: debugGraves false, destructiveGraves false, graveSpawnRange 10, backupGraves true, spawnSkeletons true, skeletonSpawnRate 0.002, requiresGraveInInv false, graveSpecialAction 0.03, graveBase true, minGraveY 6, maxGraveY 249 (port -58, 313), dumpStiffsStuff true",
+  "class": "unit",
+  "proof": "src/base/config.rs every_key_of_the_table_has_its_default (the table has each of these keys with these numbers), every_key_is_read_from_the_file"
+ },
+ {
+  "statement": "deployed and falling faster than the glider's last target: vertical speed set to the target, the target applied on both sides (owner client moves the player, server mirrors it)",
+  "class": "scenario",
+  "contract": "hang_glider",
+  "scenario": "deployed in the air: the fall with a glider is about 0.052 a tick, where a bare fall is over four times as fast",
+  "proof": "steps 24 and 25. Text: only the owner's client moves the player, the server does not mirror it (hooks/src/glider/entity.rs, head of the file)"
+ },
+ {
+  "statement": "normal target: max(-0.052 + noise*coef, -0.32) blocks a tick; sneaking: max(-0.176 + noise*coef, -0.32); coef 0.4 when noise >= 0, else 0.32",
+  "class": "unit",
+  "proof": "src/glider/flight.rs in_still_air_it_sinks_slowly_and_faster_when_sneaking and it_rises_with_four_tenths_and_sinks_with_less_down_to_the_floor (Java EntityHangGlider 141-151); in the game at level 4: \"the flight moves a falling player forward ...\" steps 21, 22 and \"sneaking in the glider falls ...\" steps 18, 19"
+ },
+ {
+  "statement": "forward push added to the player's horizontal motion each such tick: 0.03 blocks a tick normal, 0.1 sneaking, along the head yaw plus 90 degrees (cos and sin)",
+  "class": "unit",
+  "proof": "src/glider/flight.rs the_push_goes_where_the_head_looks"
+ },
+ {
+  "statement": "the gate is the player's own vertical motion below the glider's last target (lastMotionY starts at 0), not a timer",
+  "class": "unit",
+  "proof": "src/glider/flight.rs it_acts_only_on_a_fall_faster_than_its_last_target and the_air_is_asked_only_when_it_acts"
+ },
+ {
+  "statement": "runs in the player's movement on the owner's client alone (not a packet); the server moves the glider after its player and clears the fall distance",
+  "class": "corrected",
+  "proof": "Text only: the flight runs on the owner's client alone (hooks/src/glider/entity.rs fly); the server moves the glider after its player and clears the fall distance (follow). A motion sent from the server each tick would jerk. No difference a player sees; the flight itself is proved at level 4."
+ },
+ {
+  "statement": "horizontal motion is not capped in the Java: the air drag alone holds it at about 0.3 blocks a tick, 1.0 sneaking; the port adds no cap",
+  "class": "scenario",
+  "contract": "hang_glider",
+  "scenario": "the flight moves a falling player forward: 20 ticks with the glider drift south more than 1 block",
+  "proof": "steps 23 and 24 (0.323 to 0.343 a tick over 100 ticks); sneaking: \"sneaking in the glider dives with the sneak numbers ...\" steps 18 and 19 (1.08 to 1.14)"
+ },
+ {
+  "statement": "the same draw zeroes three player body fields (field_70754_ba, field_70722_aY, field_70721_aZ; names not in names.md: not checked)",
+  "class": "unit",
+  "proof": "src/glider/render.rs arms_hang_still; the three fields are the walk's phase and its speed now and before (Java GliderPlayerRenderHandler 14-16), so arms and legs hang: hooks/src/glider/pose.rs set_player_pose sets the legs to 0"
+ },
+ {
+  "statement": "client only: nothing on the server; the event is PlayerBodyRenderEvent (OpenMods, fired by the body draw)",
+  "class": "code",
+  "proof": "hooks/src/glider/pose.rs set_player_pose: a client hook, nothing of it on the server"
+ },
+ {
+  "statement": "pure Rust smoother with the server numbers (damp 0.5, cutoff 5.0, snap 128.0, minimal 0.01) and the client numbers (0.25, 1.0, 8.0, 0.01)",
+  "class": "unit",
+  "proof": "src/maps/cartographer.rs it_makes_half_of_the_way_and_at_most_two_blocks_and_a_half and it_jumps_when_it_is_far_or_there: the eye uses the same Smoother (src/eye/flight.rs:4)"
+ },
+ {
+  "statement": "each step moves by clamped delta * damp and stores no velocity (half of the way left, at most 2.5 blocks on the server); under minimal or above the snap distance the position goes to the target",
+  "class": "unit",
+  "proof": "as 116; the flight itself: src/eye/flight.rs it_flies_six_blocks_towards_a_structure_far_away"
+ },
+ {
+  "statement": "the smoother stands once, in src/crane/smooth.rs; the eye uses it from there",
+  "class": "corrected",
+  "proof": "Text is out of date: there is no copy any more. The smoother stands once in src/maps/cartographer.rs, src/crane/smooth.rs and src/eye/flight.rs:4 take it from there."
+ },
+ {
+  "statement": "the structure list is golden_eye.structures; each entry is one engine search, radius 100 chunks, the nearest by squared distance wins",
+  "class": "scenario",
+  "contract": "golden_eye",
+  "scenario": "needs a village within 100 chunks and a stronghold: a sneak click learns nothing from a list with no structure here, then replaces the old tag with the nearest entry of the list",
+  "proof": "steps 15, 24 and the last ones; the squared distance: src/eye/golden_eye.rs it_learns_the_nearest"
+ },
+ {
+  "statement": "the throw searches again for the stored entry; a structure no longer found refuses the throw",
+  "class": "scenario",
+  "contract": "golden_eye",
+  "scenario": "needs a village within 100 chunks: no throw at damage 100, without a tag or for a structure that is not found; at damage 99 the eye leaves the hand and flies with damage 100",
+  "proof": "steps 19 to 21"
+ },
+ {
+  "statement": "polite test: loaded, mineable by the player, and air or replaceable (as in 1.7.10 lava and water are too)",
+  "class": "corrected",
+  "proof": "The text: lava is replaceable, in Java (PlayerDeathHandler.java:70 block.isReplaceable; liquid materials are replaceable) and in the port; the code is right: grave \"a death in lava and one in water: the grave takes the place of both\""
+ },
+ {
+  "statement": "a sync change of a size or the mode restarts timeSinceChange at 0",
+  "class": "unit",
+  "proof": "src/guide/shape_draw.rs a_new_shape_grows_as_the_old_one_shrinks (counted from the change); in the game \"guide shape is regenerated when its sizes change [b]\""
+ },
+ {
+  "statement": "each client tick adds 0.1 until 1.0 (10 ticks); the new shape draws at scale t and the previous at 1 - t, then the previous is removed",
+  "class": "unit",
+  "proof": "src/guide/shape_draw.rs a_new_shape_grows_as_the_old_one_shrinks (ten ticks, 1 - t for the old one)"
+ },
+ {
+  "statement": "the shape is made once per change on each side, not per frame",
+  "class": "code",
+  "proof": "hooks/src/guide/shape_draw.rs: the bits of a shape are kept with it and made again only when the block entity's values change"
+ },
+ {
+  "statement": "three cubes, side 0.06, orbit radius 0.4, colour RGB (6, 35, 32), no texture, no lighting",
+  "class": "unit",
+  "proof": "src/guide/builder_orbit.rs three_cubes_of_six_faces_in_the_block, every_cube_stays_on_its_ball"
+ },
+ {
+  "statement": "each cube at theta = 360 * sin(a * t + b) and phi = 360 * sin(c * t + d), t = ticks + partial tick, with the constants of the part outline",
+  "class": "unit",
+  "proof": "src/guide/builder_orbit.rs turns_go_the_way_of_the_original, every_cube_stays_on_its_ball"
+ },
+ {
+  "statement": "drawn in pass 0 (always); the axis mapping is open question 3 of the part",
+  "class": "scenario",
+  "contract": "builder_guide",
+  "scenario": "the three small cubes of an unpowered builder guide move around its centre [b]",
+  "proof": "the photo of an unpowered guide changes, so they are drawn always"
+ },
+ {
+  "statement": "creative with obsidian directly above (y + 1): every shape cell set to the held block and metadata with flag 3, no cost",
+  "class": "scenario",
+  "contract": "builder_guide",
+  "scenario": "creative with obsidian above fills every shape cell with the held block and costs nothing [b]",
+  "proof": "steps 8 and 9"
+ },
+ {
+  "statement": "survival: walks the sorted shape, places on the first loaded air cell through the player's normal use, one block per run, then the trigger to clients",
+  "class": "scenario",
+  "contract": "builder_guide",
+  "scenario": "survival: the lowest shape layer gets exactly one stone from the stack, the stack loses exactly one",
+  "proof": "steps 9 and 10; the order: src/guide/block_entity.rs the_lowest_layer_comes_first_and_the_shape_turns_with_the_block"
+ },
+ {
+  "statement": "no range check beyond the loaded-chunk check (the vanilla reach applies); held ItemBlock required",
+  "class": "code",
+  "proof": "hooks/src/guide/builder.rs place_next: the only questions are is_free (loaded and air) and a held block; the engine's use from any distance is taken. A stick in hand places nothing: \"un5 a stick on the builder guide or a guide's centre changes nothing\""
+ },
+ {
+  "statement": "a held dye-like stack (oredict colour) sets the colour to its colour & 0xFFFFFF; a random one when a stack gives several",
+  "class": "scenario",
+  "contract": "guide",
+  "scenario": "the colour is white by default and a red dye clicked on the centre sets it to the dye's red (11743532)",
+  "proof": "step 6; several colours: src/transport/elevator.rs a_dye_gives_its_colour_and_other_items_none (the same rule, hooks/src/guide/controls.rs:48)"
+ },
+ {
+  "statement": "the colour survives a save and the drop",
+  "class": "scenario",
+  "contract": "guide",
+  "scenario": "guide keeps its sizes, mode and colour through a chunk reload and when mined with a pickaxe [b]",
+  "proof": "steps 7 and 21"
+ },
+ {
+  "statement": "the four side faces each have three button boxes (increment, decrement, copy) in 1/16 units; the top and bottom faces have two rotation boxes and two mode boxes",
+  "class": "unit",
+  "proof": "src/guide/controls.rs every_button_answers_at_its_middle, top_and_bottom_turn_and_change_the_shape, the_north_face_as_who_looks_at_it_sees_it"
+ },
+ {
+  "statement": "a click on a button returns its manipulator's result; a click elsewhere with a held stack gives colour",
+  "class": "unit",
+  "proof": "src/guide/controls.rs beside_the_buttons_is_nothing; in the game \"the colour is white by default and a red dye clicked on the centre ...\" step 6 and \"a mouse click on the copy button ...\" step 7"
+ },
+ {
+  "statement": "rotation about an axis is refused when the new orientation is not valid for the mode (logged, nothing changes); the turn direction comes from the orientation table (open question 1 of the part)",
+  "class": "unit",
+  "proof": "src/guide/block_model.rs four_turns_lead_back_and_the_two_ways_undo_each_other (a turn that leads out of the twelve ways is refused)"
+ },
+ {
+  "statement": "button hit boxes are 0.01 deep on each face and inset by 1/16; only active when the held item is not a block (builder)",
+  "class": "unit",
+  "proof": "src/guide/controls.rs a_box_is_two_hundredths_deep; for the builder: \"with a block in hand a mouse click on the copy button does nothing, ...\" (level 1)"
+ },
+ {
+  "statement": "a click on a face button is sent to the server, which decides; the client draws the clicked box as the selection",
+  "class": "scenario",
+  "contract": "guide",
+  "scenario": "a mouse click on the copy button copies posY into negY, the chat line reports the sizes and the cell count",
+  "proof": "step 7 (the server's data changed by a click of the client)"
+ },
+ {
+  "statement": "ItemOpenBlock of guide and builder_guide",
+  "class": "scenario",
+  "contract": "guide",
+  "scenario": "guide placed on the floor is a tile entity with its default sizes [b]",
+  "proof": "the item places the guide; the other: \"builder guide placed on the floor is a tile entity with its default sizes [b]\""
+ },
+ {
+  "statement": "tooltip from the stored values: the box line (negX .. negZ, posX .. posZ) when all six are present, else width and height; then depth, colour and mode name",
+  "class": "unit",
+  "proof": "src/guide/item.rs a_dropped_one_tells_its_box_colour_and_shape, a_new_item_says_nothing, a_shape_nobody_knows_is_left_out"
+ },
+ {
+  "statement": "the stored values come from the dropped item and are cut to the cap",
+  "class": "unit",
+  "proof": "src/guide/block_entity.rs bad_data_is_cut_or_as_new; in the game \"guide keeps its sizes, mode and colour ... when mined with a pickaxe\" steps 20, 21"
+ },
+ {
+  "statement": "colour = the block's colour times the marker texture; scale t or 1 - t per the animation",
+  "class": "scenario",
+  "contract": "guide",
+  "scenario": "guide's shape markers take the colour of the guide [b]",
+  "proof": "the photo changes with the colour; the size: src/guide/shape_draw.rs a_new_shape_grows_as_the_old_one_shrinks"
+ },
+ {
+  "statement": "one drawing path only (instanced or batched); useAdvancedRenderer is not kept",
+  "class": "code",
+  "proof": "hooks/src/guide/shape_draw.rs: one pipeline, no setting useAdvancedRenderer"
+ },
+ {
+  "statement": "additive blending, as the original (a pipeline of the mod's own with PipelineBlend::Additive)",
+  "class": "code",
+  "proof": "hooks/src/guide/shape_draw.rs:69 PipelineBlend::Additive"
+ },
+ {
+  "statement": "active = the block is powered by the world; updated on placement and on each neighbour change, only when guideRedstone is not 0",
+  "class": "scenario",
+  "contract": "guide",
+  "scenario": "guide draws its shape only while powered, always at sensitivity 0, unpowered at -1 [b]",
+  "proof": "step 6 (a neighbour's power appears); src/guide/block_entity.rs redstone_decides_what_shows (listens)"
+ },
+ {
+  "statement": "shouldRender = (guideRedstone == 0) OR ((guideRedstone < 0) XOR active)",
+  "class": "unit",
+  "proof": "src/guide/block_entity.rs redstone_decides_what_shows; in the game \"guide draws its shape only while powered, ...\" steps 6, 10 and 13"
+ },
+ {
+  "statement": "a powered builder guide draws and places; the same guide with guideRedstone 0 never places (original rule kept, comment in the setting)",
+  "class": "scenario",
+  "contract": "builder_guide",
+  "scenario": "builder guide places only while powered, and never with guideRedstone 0 [b]",
+  "proof": "steps 9, 14 and 18 (the scenario is level 3, the statement L4)"
+ },
+ {
+  "statement": "eleven modes in ordinal order: Sphere, Cylinder, Cuboid, FullCuboid, Dome, Triangle, Pentagon, Hexagon, Octagon, Axes, Planes (the ordinal is the mode's stored value)",
+  "class": "unit",
+  "proof": "src/guide/block_entity.rs the_shapes_go_round (each shape's number is its place)"
+ },
+ {
+  "statement": "Sphere is the ellipsoid shell over all octants; Dome is its z >= 0 half; Cylinder is the ellipse shell over all quadrants from minY to maxY",
+  "class": "unit",
+  "proof": "src/guide/shape_solids.rs small_spheres_by_hand, sphere_and_cylinder_are_symmetric_and_the_dome_is_a_half, cylinder_is_a_ring_over_the_height"
+ },
+ {
+  "statement": "Cuboid is the 8 corners and 12 edges of the box; FullCuboid adds the 6 walls",
+  "class": "unit",
+  "proof": "src/guide/shape_solids.rs cuboid_has_corners_and_edges_only, full_cuboid_adds_the_walls"
+ },
+ {
+  "statement": "Triangle, Pentagon, Hexagon and Octagon are regular polygon outlines in x and z (3, 5, 6, 8 sides), extruded over y, with their symmetry by side count",
+  "class": "unit",
+  "proof": "src/guide/shape_polygons.rs small_outlines_by_hand, the_height_repeats_the_outline, mirrors_follow_the_side_count"
+ },
+ {
+  "statement": "Axes is the three axis lines through the origin across the box; Planes is the three planes x = 0, y = 0, z = 0",
+  "class": "unit",
+  "proof": "src/guide/shape_solids.rs axes_and_planes_lie_on_the_origin"
+ },
+ {
+  "statement": "unit tests on cell counts and symmetry (mirror in each axis) for every mode",
+  "class": "unit",
+  "proof": "src/guide/shape_solids.rs cuboid_has_corners_and_edges_only, sphere_and_cylinder_are_symmetric_and_the_dome_is_a_half, axes_and_planes_lie_on_the_origin; src/guide/shape_polygons.rs mirrors_follow_the_side_count"
+ },
+ {
+  "statement": "the cell list is unique and sorted by COORD_COMPARATOR (y, then angle, then radius squared descending, then x, then z)",
+  "class": "unit",
+  "proof": "src/guide/shape_solids.rs cells_are_sorted_as_the_original_sorts (one cell is given twice)"
+ },
+ {
+  "statement": "each half axis changes by one per click, stops at 0 going down; going up stops at guide.maxHalfAxis (port, default 64, allowed 1 to 128)",
+  "class": "unit",
+  "proof": "src/guide/block_entity.rs a_side_stops_at_nothing_and_at_the_cap; in the game \"with guide.maxHalfAxis at 3 ...\" step 7"
+ },
+ {
+  "statement": "a stored or placed value above the cap is cut to it",
+  "class": "unit",
+  "proof": "src/guide/block_entity.rs bad_data_is_cut_or_as_new"
+ },
+ {
+  "statement": "setSize checks each value against its own axis (the original's PosY and PosZ check typo is fixed)",
+  "class": "unit",
+  "proof": "src/guide/block_entity.rs each_side_is_checked_by_itself"
+ },
+ {
+  "statement": "each change sends the six values and the cell count as chat lines (openblocks.misc.change_box_size, openblocks.misc.total_blocks)",
+  "class": "scenario",
+  "contract": "guide",
+  "scenario": "a mouse click on the copy button copies posY into negY, the chat line reports the sizes and the cell count",
+  "proof": "steps 8 and 9 (level 4)"
+ },
+ {
+  "statement": "a double-sided quad in the horizontal plane, half-size 2.4 (4.8 blocks square), white, texture openblocks:textures/models/hangglider.png, UV (1,1),(0,1),(0,0),(1,0)",
+  "class": "unit",
+  "proof": "src/glider/render.rs the_wing_is_flat_over_a_flying_player (half-size 2.4, flat); which way the picture lies: its_front_is_where_the_body_faces with the full sprite in hooks/src/glider/render.rs:140"
+ },
+ {
+  "statement": "yaw = interpolated body yaw of the glider (previous to current by the partial tick, wrapped at 180), drawn as rotate 180 - yaw about y",
+  "class": "unit",
+  "proof": "src/glider/render.rs the_yaw_goes_the_short_way and its_front_is_where_the_body_faces"
+ },
+ {
+  "statement": "offsets for the owner in first person when deployed (0, 0.2, 0); owner in third person deployed (0, -0.8, -1.0); owner not deployed (0, -0.2, 0.3); others not deployed (0, 0.2, 0.3); others deployed (0, -0.5, -1.0)",
+  "class": "unit",
+  "proof": "src/glider/render.rs the_wing_is_flat_over_a_flying_player and on_the_ground_it_hangs_on_the_back_and_its_owner_does_not_see_it (0.82 = 1.62 - 0.8, 0.7 = 1.2 - 0.5, 1.42, 1.4)"
+ },
+ {
+  "statement": "not deployed: rotate 90 about x and scale x and z by 0.4 (folded on the back)",
+  "class": "unit",
+  "proof": "src/glider/render.rs on_the_ground_it_hangs_on_the_back_and_its_owner_does_not_see_it (0.96 = 2.4 x 0.4, upright)"
+ },
+ {
+  "statement": "hand: the hang glider item icon is drawn in equipped hands only while no glider is out for the holder (translate 0, -0.3, 0; scale 1.5; rotate 50 about y and 335 about z; translate -0.9375, -0.0625, 0; thickness 0.0625)",
+  "class": "scenario",
+  "contract": "hangglider",
+  "scenario": "the hand shows no hang glider item while a glider is out [b]",
+  "proof": "step 6; the place in the hand is that of every flat item (hooks/src/glider/hand.rs item_model_update)"
+ },
+ {
+  "statement": "state: Color (crayon only), IsInverted, Type (block, panel, stairs), PanelHeight, LowerPanelHeight, UpperPanelHeight, Orientation",
+  "class": "scenario",
+  "contract": "imaginary",
+  "scenario": "an inverted panel (Mode 5) survives a chunk reload with its IsInverted and PanelHeight",
+  "proof": "level 5; every field: src/imaginary/block_entity.rs each_shape_has_its_fields, the_drawing_comes_back"
+ },
+ {
+  "statement": "sent to clients with the chunk and on change; the client merges it",
+  "class": "scenario",
+  "contract": "crayon_glasses",
+  "scenario": "crayon glasses of red show a red crayon and an inverted green crayon, hide a green crayon and a red inverted one; pencils follow the pencil rule",
+  "proof": "what the client shows depends on the colour and inversion it was sent"
+ },
+ {
+  "statement": "an unknown Type is read as block; a missing Color is a pencil; no crash on load",
+  "class": "unit",
+  "proof": "src/imaginary/block_entity.rs an_unknown_shape_is_a_block; the item's side: \"bad data (Uses text, Mode 99, Color text) does not crash ...\" (level 3)"
+ },
+ {
+  "statement": "fade towards visible or hidden by 0.0075 a frame in the original: the port uses 0.45 a second at 60 frames, independent of the frame rate, clamped 0 to 1",
+  "class": "unit",
+  "proof": "src/imaginary/fade.rs a_second_is_the_same_at_every_frame_rate, it_ends_whole_or_gone"
+ },
+ {
+  "statement": "alpha 255 * visibility, pencil white, crayon from its Color; translucent pass only",
+  "class": "unit",
+  "proof": "src/imaginary/fade.rs colour_and_part"
+ },
+ {
+  "statement": "fade state is client only, kept per position and dropped when the block goes or the level unloads",
+  "class": "code",
+  "proof": "hooks/src/imaginary/draw.rs: the fade is kept in the client's memory by position (line 71 to 80) and dropped with the block and the level"
+ },
+ {
+  "statement": "mode table: eight modes, cost, shape, inverted (imaginary.md 'Item: imaginary')",
+  "class": "unit",
+  "proof": "src/imaginary/modes.rs the_table_of_modes"
+ },
+ {
+  "statement": "uses arithmetic: 10 uses give 10 block, 20 panel or half, 13 stairs, 6 inverted block, 10 inverted panel or half, 8 inverted stairs placements",
+  "class": "unit",
+  "proof": "src/imaginary/modes.rs ten_uses_place_so_many"
+ },
+ {
+  "statement": "creative keeps uses and the stack; survival subtracts cost and empties at 0",
+  "class": "scenario",
+  "contract": "imaginary",
+  "scenario": "creative placement keeps the uses at 10.0 [b]",
+  "proof": "last step; survival: \"a pencil block costs 1 use: ten placements in survival leave 0 uses, an empty stack, and ten blocks\""
+ },
+ {
+  "statement": "Uses and Mode clamped; a crayon with no Color is a pencil",
+  "class": "unit",
+  "proof": "src/imaginary/modes.rs bad_data_is_bounded"
+ },
+ {
+  "statement": "client_set_block puts the solid_only or ghost variant in place for this client when the helmet does not select it; client_reset_block when it does (glasses change, client_block_changed, chunk load)",
+  "class": "scenario",
+  "contract": "imaginary",
+  "scenario": "crayon glasses of the crayon's colour make the crayon solid (lands at y 1) [b]",
+  "proof": "last step; taken off again: \"un5 who takes the crayon glasses off falls through the crayon block he stands on\""
+ },
+ {
+  "statement": "fallback player_show_block if a test shows client_set_block does not change targeting and collision",
+  "class": "code",
+  "proof": "Not needed: hooks/src/imaginary/targeting.rs uses the block's own client state; the scenarios of who sees what pass without player_show_block"
+ },
+ {
+  "statement": "one pure function (helmet, pencil?, inverted?, crayon colour, property) -> yes or no; both sides call it",
+  "class": "unit",
+  "proof": "src/imaginary/rule.rs who_sees_what (one function, called by both sides)"
+ },
+ {
+  "statement": "the table in imaginary.md 'Who sees what' (six block rows, five helmet columns) is the test",
+  "class": "unit",
+  "proof": "src/imaginary/rule.rs who_sees_what"
+ },
+ {
+  "statement": "non-player entities: every property false; pencils are always solid for a player",
+  "class": "unit",
+  "proof": "src/imaginary/rule.rs mobs_and_things_meet_nothing; in the game \"a dropped item falls through a pencil block ...\" (level 4)"
+ },
+ {
+  "statement": "view: normal when selectable and solid, solid_only when solid only, ghost otherwise",
+  "class": "unit",
+  "proof": "src/imaginary/rule.rs the_view_of_each"
+ },
+ {
+  "statement": "no helmet or another helmet: inverted rule (pencil plain is solid and not visible: kept)",
+  "class": "unit",
+  "proof": "src/imaginary/rule.rs who_sees_what and black_glasses_do_not_show_the_pencil"
+ },
+ {
+  "statement": "the boxes of the blocks near the player that the player is not solid for (within about 6 blocks, neighbours joined, at most 64, nearest first)",
+  "class": "unit",
+  "proof": "src/imaginary/walk.rs neighbours_share_a_box, every_cell_is_in_one_box_only, the_nearest_ones_count_when_there_are_too_many"
+ },
+ {
+  "statement": "server sets entity_set_collision_exclusions; the client sets set_collision_exclusions with the same boxes",
+  "class": "scenario",
+  "contract": "imaginary",
+  "scenario": "a normal crayon block is not solid without glasses: the player drops through it to the floor (the ordinary collision is empty)",
+  "proof": "step 7 (level 3): the client falls and the server does not put him back"
+ },
+ {
+  "statement": "this player: local_equipment shows the glasses in the helmet slot; others: render_worn_equipment draws the glasses on each player in view",
+  "class": "scenario",
+  "contract": "pencil_glasses",
+  "scenario": "pencil glasses worn: the head from behind differs from the bare head",
+  "proof": "the photo from outside; crayon: \"crayon glasses of red: the worn look ...\""
+ },
+ {
+  "statement": "crayon glasses overlay dyed by Color; the worn texture is an equipment asset like vanilla armour",
+  "class": "scenario",
+  "contract": "crayon_glasses",
+  "scenario": "crayon glasses of red: the worn look is the base texture, and the overlay changes with the colour",
+  "proof": "the photos of two colours"
+ },
+ {
+  "statement": "server side, players only, when spamInfoBook is on",
+  "class": "unit",
+  "proof": "src/gadgets/info_book_join.rs a_player_gets_one_book (setting off: none); hooks/src/gadgets/info_book_join.rs runs on player_logged_in of the server"
+ },
+ {
+  "statement": "once per player through the persistent tag OpenBlocks / givenManual",
+  "class": "scenario",
+  "contract": "info_book",
+  "scenario": "book is not given again after a relog",
+  "proof": "step 4: without the saved flag the relog gives a book (features.infoBook is on by default)"
+ },
+ {
+  "statement": "book into the inventory, or dropped at the player's feet when full",
+  "class": "code",
+  "proof": "hooks/src/gadgets/info_book_join.rs: player.give_stack puts it into the inventory or lets it fall at the feet; the first join of the test world is over before a scenario begins"
+ },
+ {
+  "statement": "name ob_inventory, no aliases, permission level 4 (operators and the console); the usage text is the engine's, made from the arguments",
+  "class": "corrected",
+  "proof": "The text, last part: the usage text is not the original's one line (CommandInventory#func_71518_a) but what the engine writes from the arguments (hooks/src/death/command.rs:26); name, no aliases and level 4 are right (command.rs:15)"
+ },
+ {
+  "statement": "store <player> (2 args): a command file of the player's 36 main stacks; reply openblocks.misc.stored_inventory with the path, else cant_store",
+  "class": "scenario",
+  "contract": "ob_inventory",
+  "scenario": "a file that does not exist or leads out of the folder is refused",
+  "proof": "step 4; cant_store: hooks/src/death/store.rs a_disk_that_does_not_take_it_is_only_told"
+ },
+ {
+  "statement": "restore <player> <file> (3 args): main stacks into slots 0 to 35 by index, overwriting (port: a displaced stack is dropped at the player's feet, policy 1); reply restored_inventory, else cant_restore_player",
+  "class": "scenario",
+  "contract": "ob_inventory",
+  "scenario": "restore gives back what was stored, by the completed name; a second restore changes nothing",
+  "proof": "steps 26 to 32; the displaced stack: src/death/command.rs what_the_player_carries_by_now_moves_on, what_has_no_room_is_given_back"
+ },
+ {
+  "statement": "spawn <file> [main or sub-inventory key] [slot index] (2 to 4 args): drops the chosen stacks at the sender's block; no success reply; errors cant_restore_inventory, invalid_sub_inventory, invalid_index, empty_slot",
+  "class": "scenario",
+  "contract": "ob_inventory",
+  "scenario": "spawn throws one slot or all of a stored inventory on the ground, and says why it does not",
+  "proof": "its counts and messages"
+ },
+ {
+  "statement": "decided O1: restore and spawn may be run again and give the same stacks again (an operator's command, like /give)",
+  "class": "scenario",
+  "contract": "ob_inventory",
+  "scenario": "spawn throws one slot or all of a stored inventory on the ground, and says why it does not",
+  "proof": "step 40: the helmet comes a second time; restore: \"the copies of a death and of its grave ...\" (level 3 where the statement is L4)"
+ },
+ {
+  "statement": "20 mB per XP point (features.xpToLiquidRatio); mB to XP rounds down",
+  "class": "unit",
+  "proof": "src/xp/liquid_xp.rs twenty_mb_make_a_point_and_less_make_none"
+ },
+ {
+  "statement": "level tank sizes: getLiquidForLevel(level) = 20 x the points for that level",
+  "class": "unit",
+  "proof": "src/xp/liquid_xp.rs levels_take_what_they_took_in_the_original"
+ },
+ {
+  "statement": "task at priority 3",
+  "class": "code",
+  "proof": "hooks/src/luggage/mob.rs tick order: swimming is goal 1, following is asked before collecting (Java EntityLuggage 54-56: 1, 2, 3)"
+ },
+ {
+  "statement": "starts only when the navigator is idle; searches 11 blocks each way for alive, grounded, not-in-water item entities the inventory takes part of; the closest wins",
+  "class": "unit",
+  "proof": "src/luggage/ai/collect.rs looks_eleven_blocks_each_way, takes_the_nearest_and_the_first_of_two"
+ },
+ {
+  "statement": "active only when the luggage item exists",
+  "class": "code",
+  "proof": "hooks/src/luggage/mod.rs: the item is always registered in the port, there is no setting without it"
+ },
+ {
+  "statement": "task at priority 2 with move speed 0.7, start distance 10 blocks, stop distance 2 blocks",
+  "class": "unit",
+  "proof": "src/luggage/ai/follow.rs starts_at_ten_blocks_and_stops_at_two"
+ },
+ {
+  "statement": "follows the owner by its UUID from the start (the constructor's flag is tamed, not sitting)",
+  "class": "scenario",
+  "contract": "luggage_mob",
+  "scenario": "a placed luggage stays when its owner is 8.5 blocks away and comes within 4 when the owner is 10.5 away [b]",
+  "proof": "step 9: a new one follows at once (level 4); found again by UUID: \"a luggage follows its owner again after a relog\" (level 3)"
+ },
+ {
+  "statement": "mob to item: a new luggage with the inventory, the ItemTag and the name; always carries a tag",
+  "class": "scenario",
+  "contract": "luggage",
+  "scenario": "the stack's own tag and name go to the mob [b]",
+  "proof": "level 2; back again: \"item to mob to item to mob: an apple in slot 53, the extra tag, the name and the special form all come along [b]\" (level 4)"
+ },
+ {
+  "statement": "item to mob: the inventory from the tag, special above 27 slots, the rest of the tag as ItemTag, the stack's name as the mob's name",
+  "class": "scenario",
+  "contract": "luggage",
+  "scenario": "item to mob to item to mob: an apple in slot 53, the extra tag, the name and the special form all come along [b]",
+  "proof": "level 4 where the statement is L3; special above 27: src/luggage/inventory.rs more_than_27_slots_make_it_special"
+ },
+ {
+  "statement": "round trip keeps contents, extra tag, name and special form",
+  "class": "scenario",
+  "contract": "luggage",
+  "scenario": "item to mob to item to mob: an apple in slot 53, the extra tag, the name and the special form all come along [b]",
+  "proof": "all its checks"
+ },
+ {
+  "statement": "sneak click (server): the item goes to the player's inventory only when it all fits; the mob is then removed",
+  "class": "scenario",
+  "contract": "luggage_mob",
+  "scenario": "a sneak click with a full inventory leaves the luggage; with one slot free it becomes the item, with its contents [b]",
+  "proof": "both halves"
+ },
+ {
+  "statement": "the item form is the same whichever way it came back (use or pick up): no duplicate, no loss",
+  "class": "scenario",
+  "contract": "luggage",
+  "scenario": "a luggage given, placed, picked up and placed again never doubles",
+  "proof": "level 3; the contents: \"item to mob to item to mob ...\" (level 4)"
+ },
+ {
+  "statement": "a lightning strike sets the special flag: inventory becomes 54 slots, the texture changes, the body tints blue",
+  "class": "scenario",
+  "contract": "luggage_mob",
+  "scenario": "one lightning strike makes the luggage special: 54 slots, its contents kept, another look [b]",
+  "proof": "its checks; blue: src/luggage/render.rs only_the_special_one_is_blue"
+ },
+ {
+  "statement": "the special form stays on save and load, and on the item it takes back (size above 27)",
+  "class": "scenario",
+  "contract": "luggage_mob",
+  "scenario": "a special luggage without an owner keeps its form, an apple in slot 53 and its ItemTag when its chunk is reloaded [b]",
+  "proof": "its checks; on the item: luggage \"item to mob to item to mob ...\""
+ },
+ {
+  "statement": "the special look shows on the mob's model and the item's model alike",
+  "class": "scenario",
+  "contract": "luggage",
+  "scenario": "the held luggage is the 3D bag and follows its size: with 54 slots it is drawn with the special texture",
+  "proof": "level 1 where the statement is L4; the mob: \"one lightning strike makes the luggage special ...\" (another look)"
+ },
+ {
+  "statement": "entity and block register events are posted (no other mod adds here); the tile entity list has no register event",
+  "class": "code",
+  "proof": "src/crane/whitelist.rs: fixed lists and tags, no register event (nobody else listens in the port)"
+ },
+ {
+  "statement": "the first ACCEPT or REJECT wins; no answer means not liftable; a subclass matches (isAssignableFrom)",
+  "class": "unit",
+  "proof": "src/crane/whitelist.rs each_kind_of_block (a command block is a cube and is still refused by its hardness, a spawner is a cube and refused by its block entity) and each_kind_of_entity (chest minecart and chest raft as kinds of their own)"
+ },
+ {
+  "statement": "entities: EntityItem, EntityBoat, EntityMinecart (and subclasses) are accepted; plus every EntityLivingBase (the selector, other players included as in the original: answer 1); the owner of a player magnet is excluded",
+  "class": "unit",
+  "proof": "src/crane/whitelist.rs each_kind_of_entity; the owner is left out in hooks/src/crane/magnet.rs targets (one != owner); in the game: player_magnet \"the magnet takes a cow, a boat, ...\" (level 4)"
+ },
+ {
+  "statement": "blocks, in order: hardness below 0 refused (bedrock, command block); render type 0 accepted, which the port reads as a full collision shape or minecraft:leaves (glass, ice and leaves included: answer 4); sand and gravel, stairs (minecraft:stairs), fences (minecraft:fences), fence gates (minecraft:fence_gates) and cactus accepted (cactus by identity)",
+  "class": "unit",
+  "proof": "src/crane/whitelist.rs each_kind_of_block; in the game player_magnet \"the magnet takes an ore, glass, leaves, ...\" and \"the magnet leaves bedrock, ...\" (level 4)"
+ },
+ {
+  "statement": "containers (any block with a tile entity): the tile entity must be one of Beacon, BrewingStand, Chest, Dispenser, EnchantmentTable, EnderChest, Furnace, Hopper, Note, Jukebox (the Java's command block is refused by hardness); the blocks added since that extend these kinds (trapped chest, dropper, blast furnace, smoker, copper chests) are accepted; any other container is refused (no fall-through)",
+  "class": "unit",
+  "proof": "src/crane/whitelist.rs each_kind_of_block (chest, furnace, jukebox, copper chest yes; spawner, shulker box, barrel, our tank, another mod's chest no)"
+ },
+ {
+  "statement": "resetMap at (x, z): centre x >> 4 << 4, dimension id, two layers (terrain alpha -1, liquid alpha -128), record marked dirty; old bytes kept and overwritten chunk by chunk",
+  "class": "unit",
+  "proof": "src/maps/record.rs a_new_record_has_no_layers_and_a_reset_one_two and a_reset_keeps_what_was_drawn"
+ },
+ {
+  "statement": "column scan per pixel (2^s by 2^s columns, y 255 down to 0): a block counts when not air, its MapColor is not 0 and it is not in mapBlacklist (default Natura:Cloud); ground = the first non-liquid, liquid = the first liquid above the ground",
+  "class": "unit",
+  "proof": "src/maps/builder.rs a_column_ends_at_its_ground, hidden_blocks_are_ids, liquid_shows_when_more_than_half_has_it"
+ },
+ {
+  "statement": "ground colour = the most common colour of the pixel's columns (ties to the lower id); ground height = sum of heights over the column count (integer division; columns with no ground add 0)",
+  "class": "unit",
+  "proof": "src/maps/builder.rs the_ground_is_the_mean_height_and_the_commonest_colour"
+ },
+ {
+  "statement": "liquid colour and height only when more than half the columns have liquid; otherwise both stay 0",
+  "class": "unit",
+  "proof": "src/maps/builder.rs liquid_shows_when_more_than_half_has_it"
+ },
+ {
+  "statement": "jobs: one bit per chunk, the jobs are every chunk whose bit is not set, in chunk order; the job chosen is the nearest whose chunk is loaded, by its centre in blocks; no loaded chunk means nothing happens",
+  "class": "corrected",
+  "proof": "Text, last part: the original compares no chunk with block units: MapDataBuilder#doNextChunk (103-104) takes the chunk's centre in blocks (getCenterXPos) less the entity's x in blocks. Our code does the same: src/maps/builder.rs the_nearest_loaded_chunk_comes_first; the bits: jobs_come_in_the_order_of_the_bits, mapping_goes_on_with_the_bits_that_are_clear"
+ },
+ {
+  "statement": "mapping one chunk writes its pixels for both layers and marks the record dirty; pure logic with unit tests (no world in the pure part)",
+  "class": "unit",
+  "proof": "src/maps/builder.rs a_chunk_goes_to_its_own_pixels; marked: src/maps/data.rs only_what_changed_is_written"
+ },
+ {
+  "statement": "a map of a loaded area fills in the game (speed one chunk per 5 ticks)",
+  "class": "scenario",
+  "contract": "cartographer",
+  "scenario": "looked at it shows where a map would begin, and while it maps its chunks",
+  "proof": "step 18 (level 5); a chunk in every 6th tick, not 5th: see 37"
+ },
+ {
+  "statement": "matches a grid of exactly two items: one empty map and one height map; the height map's record must be VALID; both scales must be equal (empty map Scale and record scale); any other item makes it not match",
+  "class": "scenario",
+  "contract": "height_map",
+  "scenario": "a copy is made of a map of the same scale only, and both show one record",
+  "proof": "steps 29, 35 and the later count; without a record: \"a map without a record makes no copy\" step 6"
+ },
+ {
+  "statement": "result: a copy of the height map (same id), count 2; both inputs are used up; no remainder item; shapeless, registered after the shapeless recipes",
+  "class": "scenario",
+  "contract": "height_map",
+  "scenario": "the map clone recipe: a scale 0 empty map and the height map the cartographer made of it make two height maps (count 2)",
+  "proof": "step 28; the same number: \"a copy is made of a map of the same scale only, and both show one record\""
+ },
+ {
+  "statement": "getMapData: a negative id gives INVALID, no record gives EMPTY, else the record; the shared EMPTY and INVALID are never written into (fixed)",
+  "class": "unit",
+  "proof": "src/maps/data.rs a_number_that_is_none_and_one_without_a_map"
+ },
+ {
+  "statement": "createNewMap(scale) makes a new id from the world's counter and a record with that scale, marked dirty and saved",
+  "class": "unit",
+  "proof": "src/maps/data.rs every_new_map_has_its_own_number_and_record, maps_are_there_again_after_a_restart"
+ },
+ {
+  "statement": "markDataUpdated marks the record dirty and adds the id to the server's set of updates",
+  "class": "unit",
+  "proof": "src/maps/data.rs changes_are_told_every_eleventh_tick, only_what_changed_is_written"
+ },
+ {
+  "statement": "saved per map id as the record's custom data (level_set_map_custom_data / level_map_custom_data; server file or client copy)",
+  "class": "unit",
+  "proof": "src/maps/data.rs maps_are_there_again_after_a_restart; in the game height_map \"a map is drawn, taken back and the same after a relog\""
+ },
+ {
+  "statement": "the server tick sends one MapUpdatesEvent with all dirty ids to every player every 11 ticks, then clears the set (ids only)",
+  "class": "unit",
+  "proof": "src/maps/data.rs changes_are_told_every_eleventh_tick; the ids alone: messages_are_read_as_they_were_written"
+ },
+ {
+  "statement": "MapDataRequestEvent (client to server) answered with MapDataResponseEvent to the requester only, compressed, valid maps only; missing ids logged (report off by default)",
+  "class": "unit",
+  "proof": "src/maps/data.rs a_player_gets_what_he_asked_for_bit_by_bit; hooks/src/maps/data.rs answer() sends to the one player only"
+ },
+ {
+  "statement": "the client asks the server for the ids of a MapUpdatesEvent; a projector or a height map tooltip asks when the record is EMPTY; the client keeps a stub after a request",
+  "class": "unit",
+  "proof": "src/maps/data.rs a_client_asks_once_and_then_has_the_map"
+ },
+ {
+  "statement": "a map larger than one payload is sent in pieces",
+  "class": "code",
+  "proof": "hooks/src/maps/data.rs answer(): each map is squeezed to fewer bytes than one payload may hold (src/maps/squeeze.rs) and maps are sent a few at a time (src/maps/data.rs a_player_gets_what_he_asked_for_bit_by_bit)"
+ },
+ {
+  "statement": "fields: layers (2 after reset, 0 after createNewMap), dimension, centerX and centerZ (chunk aligned: x >> 4 << 4), scale 0 to 4",
+  "class": "unit",
+  "proof": "src/maps/record.rs a_new_record_has_no_layers_and_a_reset_one_two, the_sizes_of_every_scale"
+ },
+ {
+  "statement": "layer: alpha (-1 terrain, -128 liquid), height per pixel (16 bits: below 0 counts as 0, above 255 kept), colour id per pixel (MapColor 0 to 61; 0 means nothing)",
+  "class": "unit",
+  "proof": "src/maps/record.rs deep_ground_is_0_and_high_ground_stays, a_new_record_has_no_layers_and_a_reset_one_two (alphas), odd_values_are_put_right"
+ },
+ {
+  "statement": "sizes: pixels 64 x 64 always; blocks per pixel 2^scale; blocks per side 64 x 2^scale (64 to 1024); chunks per side 4 x 2^scale (4 to 64); chunk bits size squared (16 to 4096); coverage centre - 32 x 2^s to centre + 32 x 2^s - 1",
+  "class": "unit",
+  "proof": "src/maps/record.rs the_sizes_of_every_scale"
+ },
+ {
+  "statement": "four states: VALID (a real record), STUB (client placeholder after a request), EMPTY (no record), INVALID (negative id); a record that is missing when mapped is recreated with its two layers (never an index error)",
+  "class": "unit",
+  "proof": "src/maps/record.rs only_a_valid_state_has_a_record; src/maps/data.rs a_missing_record_is_made_and_its_number_not_given_again, a_client_asks_once_and_then_has_the_map"
+ },
+ {
+  "statement": "scale up only for an empty map (the resize recipe, up to 4); a height map keeps its scale",
+  "class": "unit",
+  "proof": "src/maps/recipes.rs memory_on_both_sides_makes_an_empty_map_larger (a height map in the middle: none)"
+ },
+ {
+  "statement": "shaped 3 x 3: corners empty; some row has map_memory on the left and on the right of an empty map with Scale below 4; other cells not checked (the original's loose match)",
+  "class": "corrected",
+  "proof": "Text has rows and columns exchanged: MapResizeRecipe#matches reads getStackInRowAndColumn(0, i), (1, i), (2, i), and in 1.7.10 the first number is the column. So the memory lies LEFT and RIGHT of the empty map, not above and below. Our code does that: src/maps/recipes.rs memory_on_both_sides_makes_an_empty_map_larger, the_corners_are_empty_and_the_grid_is_the_large_one"
+ },
+ {
+  "statement": "result: a copy of the middle empty map, count 1, Scale = min(scale + 1, 4); a scale-4 map does not resize",
+  "class": "scenario",
+  "contract": "empty_map",
+  "scenario": "map memory makes an empty map larger and keeps its name; the largest stays",
+  "proof": "steps 9 and 10 and the last check"
+ },
+ {
+  "statement": "registered as shaped, after the shaped recipes",
+  "class": "code",
+  "proof": "hooks/src/maps/recipes.rs register: a recipe of its own; today's game has no order of recipes, and no other recipe takes these things"
+ },
+ {
+  "statement": "owner from the egg's placer or the fallback profile, saved in its own NBT",
+  "class": "scenario",
+  "contract": "mini_me",
+  "scenario": "the owner and the pick-up cooldown come back with the chunk; the cooldown counts down",
+  "proof": "level 3; the fallback profile: goldenegg \"an egg nobody placed has no owner; ...\""
+ },
+ {
+  "statement": "a rename with a name tag looks the name up off the tick and changes the owner and skin for every client",
+  "class": "scenario",
+  "contract": "mini_me",
+  "scenario": "a name tag with another name takes the old owner away; one with the player's name makes it carry the player",
+  "proof": "level 3 where the statement is L4; the skin for other clients: \"without an owner it is drawn with the default skin\", the rest belongs to the egg's agent"
+ },
+ {
+  "statement": "entities whose class or registered name matches an entry of additional/disableMobNames are removed on join and the join is cancelled",
+  "class": "scenario",
+  "contract": "mob_blacklist",
+  "scenario": "a listed mob never enters the world, another one does, by its name of today and by the original's name",
+  "proof": "steps 6, 7, 13 and 14; level 3 where the statement is L1"
+ },
+ {
+  "statement": "a name that matches nothing is logged as a warning and ignored",
+  "class": "unit",
+  "proof": "hooks/src/base/blacklist.rs an_unknown_name_is_noted_and_the_others_count (the warning is written from list.unknown in is_kept_out)"
+ },
+ {
+  "statement": "the list is rebuilt when additional/disableMobNames changes",
+  "class": "scenario",
+  "contract": "mob_blacklist",
+  "scenario": "a listed mob never enters the world, another one does, by its name of today and by the original's name",
+  "proof": "steps 8 to 14 and 15 to 19: the setting changes twice while the game runs"
+ },
+ {
+  "statement": "a shut trap keeps its mob at the block centre every server tick (entity_teleport_to, entity_set_velocity zero)",
+  "class": "scenario",
+  "contract": "bear_trap",
+  "scenario": "a shut trap holds a cow at the block centre [b]",
+  "proof": "its position check"
+ },
+ {
+  "statement": "per-player state under the key Pedometer, created on demand",
+  "class": "code",
+  "proof": "hooks/src/gadgets/pedometer_tracker.rs: one record in the client's memory, made by the first click; no key Pedometer is needed because it is never saved"
+ },
+ {
+  "statement": "totalTime in ticks; average, straight line and last check speeds divide by ticks, 0 at 0 ticks",
+  "class": "unit",
+  "proof": "src/gadgets/pedometer_tracker.rs adds_up_the_way_walked and no_time_is_no_speed"
+ },
+ {
+  "statement": "update never moves lastCheckPos or lastCheckTime (as read)",
+  "class": "unit",
+  "proof": "src/gadgets/pedometer_tracker.rs adds_up_the_way_walked (straight line and its speed are measured from the start after two updates)"
+ },
+ {
+  "statement": "state lives on the client only",
+  "class": "code",
+  "proof": "hooks/src/gadgets/pedometer_tracker.rs: client only, nothing is sent or saved"
+ },
+ {
+  "statement": "shapeless: a pencil (any uses) and paper; the pencil leaves uses - 1 (null at 0)",
+  "class": "scenario",
+  "contract": "pencil_glasses",
+  "scenario": "a pencil and paper, shapeless, make pencil glasses; the pencil is left with 9 uses",
+  "proof": "both checks at the end; none at 0: imaginary \"pencil with 1 use leaves no remainder (null at 0) [b]\""
+ },
+ {
+  "statement": "death dump of the 36 main stacks to a death store file runs at LivingDeathEvent (HIGH) when dumpStiffsStuff is on (default true), for real players, even when no grave is made",
+  "class": "scenario",
+  "contract": "ob_inventory",
+  "scenario": "the copies of a death and of its grave give everything back and leave the grave",
+  "proof": "step 54: the death's file (level 3 where the statement is L1); without a grave: hooks/src/death/store.rs living_death asks for no grave"
+ },
+ {
+  "statement": "store files are written as gzipped NBT in the save's data folder (port: world_data_files, horizon-mod-data/openblocks/), name inventory-<player>-<yyyy-MM-dd_HH.mm.ss>-<type>-<n>.dat, <n> from 0 up to a free name",
+  "class": "unit",
+  "proof": "src/death/store.rs a_name_says_who_when_and_why, a_date_is_that_of_the_calendar; src/death/gzip.rs what_is_packed_comes_back; the folder: ob_inventory \"a file that does not exist ...\" step 4"
+ },
+ {
+  "statement": "types death (LivingDeathEvent dump, when dumpStiffsStuff), grave (the placed or unplaced grave backup, when backupGraves, default true) and command (/ob_inventory store)",
+  "class": "scenario",
+  "contract": "ob_inventory",
+  "scenario": "the copies of a death and of its grave give everything back and leave the grave",
+  "proof": "steps 34 (grave) and 54 (death); command: \"restore gives back what was stored ...\""
+ },
+ {
+  "statement": "contents: Inventory (36 main stacks; grave files hold the loot), Created (ms), Type, PlayerName, PlayerUUID; death and command files add Location (doubles) and SubInventories (empty in the port); grave files add PlayerLocation (ints), Placed, and GraveLocation when placed",
+  "class": "code",
+  "proof": "hooks/src/death/store.rs:108 to 116 (tags of every file), 280 (Location, SubInventories); hooks/src/death/drops.rs:217 to 221 (PlayerLocation, Placed, GraveLocation); read again: a_file_is_read_as_it_was_written"
+ },
+ {
+  "statement": "the store holds the 36 main stacks, the armour and today's off hand (the original copies the whole InventoryPlayer); it is a copy and removes nothing",
+  "class": "scenario",
+  "contract": "ob_inventory",
+  "scenario": "restore gives back what was stored, by the completed name; a second restore changes nothing",
+  "proof": "steps 30 and 31 (helmet and off hand)"
+ },
+ {
+  "statement": "restore and spawn read a file by its id (the name without inventory- and .dat); a missing file gives an error to the command, a file with no Inventory tag restores nothing and still reports success (the port reports it)",
+  "class": "scenario",
+  "contract": "ob_inventory",
+  "scenario": "a file that does not exist or leads out of the folder is refused",
+  "proof": "steps 5 and 7 (level 3 where the statement is L4)"
+ },
+ {
+  "statement": "decided O1: a store file is a copy; restore and spawn leave the file and put the copies into the player or the world (the displaced stack of a restore goes to a free slot or drops at the player's feet)",
+  "class": "scenario",
+  "contract": "ob_inventory",
+  "scenario": "the copies of a death and of its grave give everything back and leave the grave",
+  "proof": "steps 34, 36 and 54 (level 3 where the statement is L4)"
+ },
+ {
+  "statement": "every player has luck (int, starts 0), cooldown (int, starts 0) and forceNext (bool, starts false)",
+  "class": "unit",
+  "proof": "src/enchant/store.rs it_looks_every_301_ticks and a_forced_one_comes_at_once_and_the_pause_after_it start from Timer::default(); the luck 0 of a new player: flim_flam \"a death leaves the luck at 0\""
+ },
+ {
+  "statement": "canFlimFlam: forceNext -> true, cooldown 300, forceNext cleared; else luck <= 30 and cooldown-- <= 0 -> cooldown 300 and true with p = 1.5 * |atan(luck / 250)| / pi; else false",
+  "class": "unit",
+  "proof": "src/enchant/store.rs it_looks_every_301_ticks, it_waits_while_the_luck_is_good, a_forced_one_comes_at_once_and_the_pause_after_it (Java canFlimFlam 162-175); the chance: src/enchant/luck.rs worse_luck_is_more_probable"
+ },
+ {
+  "statement": "p is 0 at luck 0, 5.7% at -30, 18.2% at -100, 37.5% at -250, 52.9% at -500, 63.3% at -1000; never above 75%",
+  "class": "unit",
+  "proof": "src/enchant/luck.rs worse_luck_is_more_probable"
+ },
+ {
+  "statement": "one slot, stack limit 1, accepts only a height map or an empty map",
+  "class": "scenario",
+  "contract": "projector",
+  "scenario": "right click opens the projector's one-slot screen; the slot refuses a stone and takes an empty map, which becomes a height map",
+  "proof": "steps 8, 9 and 18; a height map: \"an empty projector is not active; a height map put in its slot sets the active bit\""
+ },
+ {
+  "statement": "a count-1 height map sets the map id to its damage; a count-1 empty map is replaced in the slot by upgradeToMap (a new id); anything else sets the id to -1; the active bit follows the id (id 0 or more)",
+  "class": "scenario",
+  "contract": "projector",
+  "scenario": "the active bit follows the map id: an empty map put in the slot is upgraded to a height map, the block turns active=true and mapId is 0 or more [b]",
+  "proof": "steps 4 to 6; -1 for the rest: src/maps/projector.rs an_empty_map_is_upgraded_and_the_rest_shows_nothing"
+ },
+ {
+  "statement": "rotation 0..3, rotate(delta) sets (rotation + delta) and 3; rotation and map id are synced fields and saved with the inventory (SyncedTileEntity saves them)",
+  "class": "scenario",
+  "contract": "projector",
+  "scenario": "the left rotate button (7, 130) turns the projector from rotation 0 to 3 (the wrap of -1 & 3) [b]",
+  "proof": "last step; saved with the map: \"a projector keeps its map and its turn over a relog\" steps 13 to 16 (level 5)"
+ },
+ {
+  "statement": "on sync with an id of 0 or more and no record on this client, asks the server for the map (requestMapData)",
+  "class": "unit",
+  "proof": "src/maps/data.rs a_client_asks_once_and_then_has_the_map; in the game: projector \"it is shown again after a relog\""
+ },
+ {
+  "statement": "markMapDirty marks only with a world and an id of 0 or more (the original's || is fixed to &&)",
+  "class": "code",
+  "proof": "No markMapDirty in the port: only the cartographer changes a record, and it marks it itself (src/maps/data.rs edit refuses a number that is none: a_number_that_is_none_and_one_without_a_map)"
+ },
+ {
+  "statement": "no tick (canUpdate false)",
+  "class": "code",
+  "proof": "hooks/src/maps/projector.rs: the block registers no tick; the hologram is drawn from the client's copy"
+ },
+ {
+  "statement": "opens from the projector block's right click; screen 176 x 234, texture openblocks:textures/gui/projector.png, player inventory at (8, 152)",
+  "class": "scenario",
+  "contract": "projector",
+  "scenario": "right click opens the projector's one-slot screen; the slot refuses a stone and takes an empty map, which becomes a height map",
+  "proof": "step 3 (level 3, the statement is L1); its size is what the clicks of \"the right rotate button (152, 130) ...\" are measured in"
+ },
+ {
+  "statement": "profession id 6156 (config radioVillagerId; -1 disables) with a trade handler on the engine's villager hook",
+  "class": "unit",
+  "proof": "hooks/src/base/radio_villager.rs minus_one_turns_the_merchant_off; that the profession is there: radio_villager \"a radio villager opens a trade screen ...\" step 4 (level 3)"
+ },
+ {
+  "statement": "per villager, (a) with chance 0.01 per music disc, buy 7-14 emeralds for the disc when radioVillagerRecords is true; (b) with chance above 0.5, buy 1 emerald for note_block; (c) with chance above 0.25 or an empty list, buy 3-6 emeralds for jukebox",
+  "class": "unit",
+  "proof": "hooks/src/base/radio_villager.rs a_record_is_offered_below_one_in_a_hundred, note_block_and_jukebox_are_offered_above_their_chances, a_merchant_with_nothing_else_sells_a_jukebox, prices_stay_in_the_originals_ranges"
+ },
+ {
+  "statement": "the profession is openblocks:radio (register_villager_professions); radioVillagerId only turns it off at -1",
+  "class": "unit",
+  "proof": "hooks/src/base/radio_villager.rs minus_one_turns_the_merchant_off; the profession openblocks:radio is summoned and trades in radio_villager \"a radio villager opens a trade screen ...\" steps 4 and 7 (level 3)"
+ },
+ {
+  "statement": "a mod pipeline with writes_depth() and nothing visible (alpha 0), drawn at RenderLevelStage::AfterSky: the world behind the active sky fails the depth test and the sky shows through",
+  "class": "scenario",
+  "contract": "sky",
+  "scenario": "an active sky shows the world's sky through it: a photo of the block's place matches the photo of open air taken before",
+  "proof": "level 3 where the statement is L4"
+ },
+ {
+  "statement": "an inactive sky is an ordinary cube with texture sky_inactive; the active sky's quads are drawn by the pipeline",
+  "class": "scenario",
+  "contract": "sky",
+  "scenario": "a redstone block turns a normal sky active after a tick, and off again [b]",
+  "proof": "level 4; the cube: \"normal sky with no signal is an inactive cube ...\" (level 3)"
+ },
+ {
+  "statement": "refuses when asleep or dead, silently",
+  "class": "unit",
+  "proof": "src/sleep/sleeping_bag.rs a_sleeper_is_left_alone"
+ },
+ {
+  "statement": "the port's own rule (may_sleep) with the original's answers; the game is asked only whether the sleep goes on",
+  "class": "corrected",
+  "proof": "Text: the port does not use the engine's can_player_sleep: that belongs to a bed. The reasons are our own rule (src/sleep/sleeping_bag.rs may_sleep, test the_first_reason_counts) and the game is asked can_continue_sleeping (hooks/src/sleep/sleeping_bag.rs:158). A player sees the original's answers."
+ },
+ {
+  "statement": "no class patch in the port; the vanilla isInBed read is not reproduced",
+  "class": "code",
+  "proof": "Not ported: hooks/src/sleep/sleeping_bag.rs, head of the file: no bed is there, can_continue_sleeping keeps the sleeper"
+ },
+ {
+  "statement": "branch 1 (the patch's IsInBedHookSuccess check, sleeping_bag_broken) has no port: the message is never shown",
+  "class": "code",
+  "proof": "Not ported: there is no patch that can fail, so nobody ever sends sleeping_bag_broken"
+ },
+ {
+  "statement": "chest armour model: panel 18x26x7, pillow 8x18x1, texture 128x64",
+  "class": "scenario",
+  "contract": "sleeping_bag",
+  "scenario": "a player asleep at night lies in the blue sleeping bag",
+  "proof": "step 7; the boxes: src/sleep/sleeping_bag_render.rs BAG and PILLOW, the_pillow_lies_across_behind_the_head"
+ },
+ {
+  "statement": "other players asleep in a bag: yOffset 1.7; the local player is unchanged",
+  "class": "person",
+  "proof": "Two players: one sleeps in a bag at night, the other looks at him: the sleeper lies on the ground in his bag, neither sunk into it nor floating far above it."
+ },
+ {
+  "statement": "the bag never sets a spawn point of its own",
+  "class": "scenario",
+  "contract": "sleeping_bag",
+  "scenario": "the bag keeps the spawn point the sleeper had and sets none of its own",
+  "proof": "step 7"
+ },
+ {
+  "statement": "icon table SoundIconRegistry defaults",
+  "class": "unit",
+  "proof": "src/gadgets/sound_events.rs steps_and_digging_show_the_ground, mobs_have_their_eggs_colours, what_is_not_in_the_table_is_unknown, someone_hurt_is_a_picture_in_a_picture, every_picture_is_listed_once"
+ },
+ {
+  "statement": "noise = 2-octave perlin sampled at (posX/20, posZ/20) divided by 4 (perlin algorithm not checked: vanilla 1.7.10 class, not in the jar)",
+  "class": "unit",
+  "proof": "src/glider/thermal.rs the_noise_is_the_same_as_when_written_a_second_time, the_random_is_javas, the_noise_is_smooth_and_within_its_bounds"
+ },
+ {
+  "statement": "strong when the divided value is above 0.7: the height top grows by 100 (bonus)",
+  "class": "unit",
+  "proof": "src/glider/thermal.rs a_strong_one_reaches_a_hundred_higher"
+ },
+ {
+  "statement": "height envelope: multiply by min(max(y - 70, 0)/40, 1), then by min(max(136 + bonus - y, 0)/(26 + bonus/4), 1): zero below 70, full at 110, zero from 136 (strong: full to 185, zero from 236)",
+  "class": "unit",
+  "proof": "src/glider/thermal.rs it_begins_at_70_is_full_at_110_and_ends_at_136 and a_strong_one_reaches_a_hundred_higher"
+ },
+ {
+  "statement": "day envelope on worldTime = time % 24000: multiply by min(t/1000, 1) and min(max(12000 - t, 0)/1000, 1): zero at 0, full 1000 to 11000, zero from 12000",
+  "class": "unit",
+  "proof": "src/glider/thermal.rs it_lasts_from_morning_to_evening"
+ },
+ {
+  "statement": "overworld only (player dimension 0); in any other dimension the noise is 0",
+  "class": "unit",
+  "proof": "src/glider/thermal.rs there_is_none_outside_the_overworld"
+ },
+ {
+  "statement": "rain (not strong): noise is -0.5 where the biome rains, 0 elsewhere (replaces the value)",
+  "class": "unit",
+  "proof": "src/glider/thermal.rs rain_presses_down_where_it_falls_but_not_on_a_strong_one; in the game: \"un5 rain presses a glider down ...\""
+ },
+ {
+  "statement": "the noise is read on the owner's client alone, by the flight and the variometer",
+  "class": "corrected",
+  "proof": "Text only, as 111: the noise is read by the owner's client alone, for the flight and the variometer (hooks/src/glider/entity.rs fly); the server never flies. That it reaches the flight: hang_glider \"un5 rain presses a glider down to 0.212 a tick, and does nothing with the thermals off\""
+ },
+ {
+  "statement": "squid: water in the player's head cell (air only), a sound in the Nether; mooshroom: 9 brown mushrooms in a 3 x 3 square where air; snowman: 9 snow layers with random 0..3 where air",
+  "class": "scenario",
+  "contract": "trophy",
+  "scenario": "a squid trophy click puts water in the player's head cell and counts its cooldown from 10",
+  "proof": "step 5; the mushrooms: \"a mooshroom trophy click grows brown mushrooms ...\" step 14; the snow: \"a snowman trophy click puts snow layers ...\" step 5; the nether's hiss: hooks/src/decor/trophy_behaviour_world_placement.rs"
+ },
+ {
+  "statement": "every behaviour is bounded (no loop longer than the 3 x 3 square)",
+  "class": "unit",
+  "proof": "src/decor/trophy_behaviour_world_placement.rs the_square_has_the_trophy_in_its_middle (nine cells, the only loop)"
+ },
+ {
+  "statement": "creeper: explosion at the block, power 2.0, no block damage; skeleton: arrow upward, spawned with summon (Motion, Owner)",
+  "class": "scenario",
+  "contract": "trophy",
+  "scenario": "a creeper trophy click explodes at its block (power 2): a chicken beside it dies, the glass and the trophy stay",
+  "proof": "steps 8 to 10; the arrow: \"a skeleton trophy click shoots an arrow up from its block\" step 5 and src/decor/trophy_behaviour_creeper_skeleton.rs the_arrow_flies_up_one_block_a_tick"
+ },
+ {
+  "statement": "enderman: an ender pearl owned by the player, spawned with summon (Owner, Motion) from the block centre, cooldown 10",
+  "class": "scenario",
+  "contract": "trophy",
+  "scenario": "an enderman trophy click throws an ender pearl and counts its cooldown from 10 down to 0",
+  "proof": "steps 4 and 6 (the scenario is level 4, the statement L3)"
+ },
+ {
+  "statement": "the default formula gives a chance of (looting + 0.125) * 0.001 per death; the trophy item of the mob drops with pickup delay 10",
+  "class": "unit",
+  "proof": "src/decor/trophy_drop.rs the_chance_is_the_originals; the delay 10 is read in \"un5 a cow killed by a player leaves its trophy, ...\""
+ },
+ {
+  "statement": "three key mappings, registered at client start only when hanggliderEnableThermal is on: openblocks.keybind.vario_switch (code 47), vario_vol_up (code 0, unbound), vario_vol_down (code 0, unbound), category openblocks.keybind.category",
+  "class": "code",
+  "proof": "hooks/src/glider/keys.rs register: nothing when enable_thermal is off; vario_switch on V (Java code 47), the two others unbound; same as Java KeyInputHandler#setup"
+ },
+ {
+  "statement": "switch key: each press (edge, not held) toggles the variometer on or off",
+  "class": "unit",
+  "proof": "src/glider/vario.rs it_sounds_only_when_on_and_with_a_glider (toggle); one press counts once: src/gadgets/brick_key.rs, the test of Key"
+ },
+ {
+  "statement": "volume up: +2 on press, to 20 at most; volume down: -2, to 2 at least; each sets the beeper volume at once",
+  "class": "unit",
+  "proof": "src/glider/vario.rs the_volume_has_ten_steps (beeper volume changes with each step)"
+ },
+ {
+  "statement": "the keys do nothing to the glider itself; the sound follows them while a glider is out",
+  "class": "person",
+  "proof": "Take a hang glider, jump off a high place and press V: a tone starts at once and follows the flight; bind the two volume keys and press them in the air: louder and quieter in steps, the flight itself does not change; V again: silence."
+ },
+ {
+  "statement": "client only: one Vario singleton, one controller per local glider (acquired when the spawn data names the local player)",
+  "class": "code",
+  "proof": "hooks/src/glider/audio.rs: one static VARIO in the client, fed only by the local player's glider (hooks/src/glider/entity.rs fly, called for host.local_player())"
+ },
+ {
+  "statement": "starts disabled; the switch key toggles it; disabled means silent, and the watchdog thread stops it within about 0.55 s",
+  "class": "unit",
+  "proof": "src/glider/vario.rs it_sounds_only_when_on_and_with_a_glider, it_falls_silent_when_the_glider_says_nothing (11 steps of 50 ms)"
+ },
+ {
+  "statement": "every fifth flying tick the average vertical speed is sent: the five-tick sum is divided by 4.0 (kept from the Java)",
+  "class": "unit",
+  "proof": "src/glider/flight.rs five_ticks_are_told_as_four; src/glider/vario.rs it_is_told_every_fifth_tick_of_flight"
+ },
+ {
+  "statement": "sink (average <= 0): clamped at -0.32, tone 300 Hz at -0.32 up to 600 Hz at 0, beep rate 0 (continuous tone)",
+  "class": "unit",
+  "proof": "src/glider/vario.rs a_sink_is_one_long_deep_tone"
+ },
+ {
+  "statement": "lift (average > 0): clamped at 0.4, tone 600 Hz at 0 up to 2000 Hz at 0.4, beep rate 4 to 24 (the gate is rate/2 per second, half on and half off)",
+  "class": "unit",
+  "proof": "src/glider/vario.rs a_climb_beeps_higher_and_faster; src/glider/beeper.rs beeps_are_half_on_and_half_off"
+ },
+ {
+  "statement": "output 44100 Hz, 16-bit signed mono big-endian; each 5512-sample buffer (0.125 s), tone gliding at most 50 Hz per buffer, phase kept across buffers",
+  "class": "unit",
+  "proof": "src/glider/beeper.rs a_part_is_an_eighth_of_a_second_of_the_tone, the_first_tone_is_there_at_once_and_the_next_is_glided_to, the_wave_goes_on_from_part_to_part (the byte order is the game's mixer's affair: it takes i16 samples)"
+ },
+ {
+  "statement": "amplitude max(volume * master sound, 2): volume varioVolume << 8 from the start (varioVolume starts at 8, so 2048; steps 2, range 2 to 20); master 0 is silent",
+  "class": "corrected",
+  "proof": "Text: the volume is 2048 from the start, not 2560: the constructor of Vario sets varioVolume 8 << 8 at once (Java Vario, constructor calling setVolume). Our code has 2048: src/glider/vario.rs the_volume_has_ten_steps; amplitude and silence at main volume 0: src/glider/beeper.rs it_is_silent_without_a_tone_or_without_the_main_volume"
+ },
+ {
+  "statement": "no beeping thread when the audio line cannot open: a warning only, no crash",
+  "class": "code",
+  "proof": "hooks/src/glider/audio.rs open(): an error is a log::warn and Stream::Refused, nothing else runs"
+ },
+ {
+  "statement": "client only, drawn while powered; the outer edges of each marked section as thin boxes",
+  "class": "scenario",
+  "contract": "village_highlighter",
+  "scenario": "a powered highlighter in a village draws the lines of its sections",
+  "proof": "step 13 (the lines go with the signal); the outer edges once each: src/redstone/village_highlighter_draw.rs a_section_has_twelve_edges, a_shared_edge_is_drawn_once"
+ },
+ {
+  "statement": "every 10 server ticks, the chunk sections around the block (9 by 5 by 9 at most) that level_is_village marks; no village records are read",
+  "class": "scenario",
+  "contract": "village_highlighter",
+  "scenario": "inside a village the highlighter gives 15 to the wire beside it, through bluewire",
+  "proof": "step 8 (level 4); 9 by 5 by 9 every 10 ticks: src/redstone/village_highlighter.rs scans_nine_by_five_by_nine_sections, EVERY"
+ },
+ {
+  "statement": "the port's equivalent: player_destroy_block (with into_inventory) for the break, level_use_item_on_block for the placement, level_spawn_item_with_motion for the drop",
+  "class": "scenario",
+  "contract": "block_placer",
+  "scenario": "block item places its block and the stack shrinks",
+  "proof": "level 4; the break: blockbreaker \"drops go into the chest on the side opposite the target\" (level 4); the drop: item_dropper \"dropped item lands one block below with zero motion\" (level 3)"
+ },
+ {
+  "statement": "FakePlayerPool.executeOnPlayer runs only on a WorldServer: the original never acts on the client",
+  "class": "code",
+  "proof": "hooks/src/world/acts.rs:80 level_tick: the machines act from the server's tick only"
+ },
+ {
+  "statement": "the breaker acts through a connectionless player with a diamond pickaxe (BreakBlockAction); the placer uses the item use through the same pool; the dropper drops at a player's place below its cell (OpenModsFakePlayer#dropItemAt)",
+  "class": "scenario",
+  "contract": "blockbreaker",
+  "scenario": "diamond pickaxe harvests obsidian for the chest",
+  "proof": "level 4; the placer: block_placer \"a water bucket stays full ...\" (level 4); the dropper: item_dropper \"dropped item lands one block below with zero motion\" (level 3)"
+ },
+ {
+  "statement": "a tank-only fluid, stored in tanks, never a world fluid",
+  "class": "code",
+  "proof": "content/data/openblocks/horizon/fluid/xpjuice.json: a fluid with a bucket and no block; no block openblocks:xpjuice exists"
+ },
+ {
+  "statement": "bucket and tanks hold it; its still and flowing textures are openblocks:xpjuicestill and openblocks:xpjuiceflowing",
+  "class": "scenario",
+  "contract": "filledbucket",
+  "scenario": "a survival player right-clicks an empty tank: it takes 1000 mB and the empty bucket comes back",
+  "proof": "bucket to tank (the statement is L2); the still texture is the fluid file's sprite, the look: \"the filled bucket looks different in hand ...\""
+ },
+ {
+  "statement": "creative list holds four stacks, scales 0, 1, 2 and 3",
+  "class": "unit",
+  "proof": "tests/creative_tab.rs it_lists_every_kind_once, the_books_have_every_level, it_leaves_out_only_the_glass_canvas_and_the_height_map: four empty maps, scales 0 to 3"
+ }
+]

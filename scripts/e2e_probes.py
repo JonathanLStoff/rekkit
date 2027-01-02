@@ -893,7 +893,7 @@ def scenario_step(st: dict, at, stand, ctx: dict | None = None) -> list[dict] | 
             cfg = {"name": cfg}
         else:
             cfg = dict(cfg)
-        for k in ("diff_from", "gauge", "size", "fill", "grow", "region", "min_changed", "max_changed", "no_magenta", "min_colors", "mean"):
+        for k in contract_check.PHOTO_KEYS:
             if k in st and k not in cfg:
                 cfg[k] = st[k]
         return [{"stage": "10_scenario_expect_photo", "cmd": "screenshot",

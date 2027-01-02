@@ -1,0 +1,51 @@
+use std::sync::{Mutex, PoisonError};
+
+use mod_api::*;
+use ox::base::config::{MOD_ID, settings};
+use ox::gadgets::brick_key::Key;
+use ox::glider::vario::Vario;
+
+use super::audio::with_vario;
+
+const NONE: &str = "key.keyboard.unknown";
+
+type Does = fn(&mut Vario);
+
+const KEYS: [(&str, &str, Does); 3] = [
+    ("vario_switch", "key.keyboard.v", Vario::toggle),
+    ("vario_vol_up", NONE, Vario::louder),
+    ("vario_vol_down", NONE, Vario::quieter),
+];
+
+static PRESSED: Mutex<[Key; 3]> = Mutex::new([Key::new(), Key::new(), Key::new()]);
+
+pub fn register(r: &mut dyn Registrar, _ctx: &RegistrationContext) {
+    for (id, key, _) in KEYS {
+        r.register_key_mapping(
+            KeyRegistration::new(id, key)
+                .label(&format!("openblocks.keybind.{id}"))
+                .category("openblocks.keybind.category"),
+        );
+    }
+}
+
+pub fn client_tick_post(host: &mut dyn ClientHost) {
+    let works = settings().hangglider.enable_thermal;
+    let mut pressed = PRESSED.lock().unwrap_or_else(PoisonError::into_inner);
+    for ((id, _, does), key) in KEYS.into_iter().zip(pressed.iter_mut()) {
+        let mut down = host.is_down(MOD_ID, id);
+        while host.consume_click(MOD_ID, id) {
+            down = true;
+        }
+        if key.pressed(down) && works {
+            let (on, volume) = with_vario(|vario| {
+                does(vario);
+                (vario.is_on(), vario.volume())
+            });
+            log::info!(
+                "variometer {}, volume {volume}",
+                if on { "on" } else { "off" }
+            );
+        }
+    }
+}

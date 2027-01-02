@@ -1,0 +1,123 @@
+{
+  "id": "filledbucket",
+  "java": "ItemFilledBucket (ItemGeneric; setContainerItem(Items.bucket), setMaxStackSize(1), tab tabOpenBlocks); meta 0 'xpbucket' = MetasBucket.xpbucket -> MetaGeneric('xpbucket'); holds xpJuice, 1000 mB, through FluidContainerRegistry over the vanilla empty bucket; lang item.openblocks.xpbucket.name = 'XP Bucket'",
+  "sprite": "openblocks/textures/items/xpbucket.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click a tank with it: the tank takes 1000 mB of xp juice when the fill moves some (an empty tank, or one holding xp juice; TileEntityTank#tryEmptyItem), and the bucket is used up: in survival the empty vanilla bucket (minecraft:bucket) comes back, in creative the filled bucket stays. The click is handled even when the tank is full. On a block that is no tank nothing happens. Sound: the vanilla bucket's, none from this Java; a person listens. The contained fluid shows in the item model (a person checks the fluid layer's colour).",
+  "scenarios": [
+    {
+      "name": "a creative player right-clicks an empty tank: it takes 1000 mB and the filled bucket stays in hand",
+      "level": 2,
+      "covers": [
+        "right-click on a tank fills it; the empty bucket comes back when used up"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "hold": "openblocks:filledbucket"
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+1000(?![0-9])"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:filledbucket",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bucket",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a second filled bucket adds its 1000 mB to a tank that already holds xp juice: 2000 mB in all",
+      "level": 2,
+      "covers": [
+        "holds 1000 mB xp juice; stack of 1"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "hold": "openblocks:filledbucket"
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "openblocks:filledbucket"
+        },
+        {
+          "use": "openblocks:filledbucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+2000(?![0-9])"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    }
+  ]
+}

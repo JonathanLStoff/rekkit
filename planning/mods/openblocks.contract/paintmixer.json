@@ -1,0 +1,3134 @@
+{
+  "id": "paintmixer",
+  "name": "Paint Mixer",
+  "original": "paintmixer",
+  "java": "BlockPaintMixer: material rock, FOUR_DIRECTIONS, bounds x and z 0.125..0.875, y 0..1, not opaque, render mode TESR_ONLY (the block is not drawn; TileEntityPaintMixerRenderer draws ModelPaintMixer, texture models/paintmixer.png, seven boxes and a paint can). The constructor sets no hardness, so it is OpenBlock's own: 1.0 (OpenModsLib OpenBlock.java line 78). TileEntityPaintMixer: 6 slots (paintmixer): 0 paint (a paint can, full or used: the slot's test asks the damage of a new stack, or a milk bucket), 1 reserved (no GUI slot, accepts nothing), 2 dyeCyan, 3 dyeMagenta, 4 dyeYellow, 5 dyeBlack (ore dictionary). Saved: color (default 16711680), lvlCyan, lvlMagenta, lvlYellow, lvlBlack (floats), progress (0..300), canColor (default 16777215), flags (hasPaint); color and the four levels are kept on the drop (StoreOnDrop). GuiPaintMixer (176 x 200, title lang openblocks.gui.paintmixer): five slots (paint, cyan, magenta, yellow, black).",
+  "shape": [
+    2,
+    0,
+    2,
+    14,
+    16,
+    14
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "all": "drawn by the original's code"
+  },
+  "gui": {
+    "tanks": [[118, 80, 2, 14], [162, 80, 2, 14], [118, 100, 2, 14], [162, 100, 2, 14]],
+    "drawn": "dye feeding stalls when the ink is full and goes on when the level drops; photos of the cyan gauge at empty, full and half",
+    "size": [
+      176,
+      200
+    ],
+    "title": "Paint Mixer",
+    "slots": [
+      [
+        133,
+        22
+      ],
+      [
+        123,
+        76
+      ],
+      [
+        143,
+        76
+      ],
+      [
+        123,
+        96
+      ],
+      [
+        143,
+        96
+      ]
+    ],
+    "gauges": [
+      {
+        "at": [
+          118,
+          80
+        ],
+        "from": null,
+        "size": [
+          2,
+          14
+        ],
+        "grow": "up",
+        "shows": "fluid",
+        "full": 2.0
+      },
+      {
+        "at": [
+          162,
+          80
+        ],
+        "from": null,
+        "size": [
+          2,
+          14
+        ],
+        "grow": "up",
+        "shows": "fluid",
+        "full": 2.0
+      },
+      {
+        "at": [
+          118,
+          100
+        ],
+        "from": null,
+        "size": [
+          2,
+          14
+        ],
+        "grow": "up",
+        "shows": "fluid",
+        "full": 2.0
+      },
+      {
+        "at": [
+          162,
+          100
+        ],
+        "from": null,
+        "size": [
+          2,
+          14
+        ],
+        "grow": "up",
+        "shows": "fluid",
+        "full": 2.0
+      },
+      {
+        "at": [
+          125,
+          43
+        ],
+        "from": [
+          0,
+          50
+        ],
+        "size": [
+          29,
+          12
+        ],
+        "grow": "right",
+        "shows": "progress",
+        "full": 300
+      }
+    ]
+  },
+  "energy": null,
+  "hardness": 1.0,
+  "use": "Mix button (125,57, 30 x 13, text Mix; click its middle at [140, 63] in the screen, screen size [176, 200]) calls changeColor(selected colour). Idle: it stores the colour and starts the mix (WorkerLogic start, progress 0). Each server tick while working: if slot 0 holds no paint can and no milk bucket, or the ink is short, the mix resets (progress 0, not working: it stays stopped until Mix is pressed again). Ink short means a level below the colour's CYMK part; then one dye is taken from its slot for each short level, in the order cyan, yellow, magenta, black, and the dyes already taken stay as ink. Otherwise progress goes up by 1 each tick; on the 301st working tick (progress already 300) consumeInk takes the CYMK parts of the colour from the four levels, slot 0 is set to a full can of that colour (ItemPaintCan createStack(colour, 30)) and canColor is set to the colour. Every tick, idle or not, on the server a level at or below 1.0 takes one dye from its slot and adds 1.0 (checkAutoConsumption). While idle, colour follows the paint slot's can colour; milk gives no colour and canColor is white (16777215). Slots: paint (133,22), cyan (123,76), magenta (143,76), yellow (123,96), black (143,96); the reserved slot 1 has no GUI slot and takes nothing. Swatches (rects 20 x 20, not gauges): (121,74) cyan -11821119, (141,74) magenta -2393387, (121,94) yellow -1579222, (141,94) black -16777216. Level gauges (OpenModsLib GuiComponentLevel): 2 x 14 px growing up, range 0.0 to 2.0, colour cyan -11821119, magenta -2393387, yellow -1579222, black -16777216 on grey -7829368. Progress gauge (GuiComponentProgress) 29 x 12 at (125,43), max 300, background (0,38), fill (0,50) growing right. Model: seven boxes and a can; while mixing the can jitters (Math.random() * 0.2) and its top fades from canColor to colour by progress / 300 (a person looks at this; no step reads it). No item of its own: the block drops its raw drop with colour and levels stored.",
+  "scenarios": [
+    {
+      "name": "paint mixer placed in four directions by setblock and by a player",
+      "for": [
+        "paintmixer"
+      ],
+      "level": 1,
+      "covers": [
+        "registered, not opaque, rock material, placeable in four directions, drawn by the block entity renderer"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=south]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+south"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "hold": "openblocks:paintmixer"
+        },
+        {
+          "use": "openblocks:paintmixer",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "paintmixer.*facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "paint mixer is crafted from obsidian and iron ingots",
+      "for": [
+        "paintmixer"
+      ],
+      "level": 1,
+      "covers": [
+        "crafted from obsidian (ring of three) and iron ingots (shaped ooo / i i / iii)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:obsidian 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:obsidian 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:obsidian 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "paint slot takes a full and a used paint can, and takes milk",
+      "for": [
+        "paintmixer",
+        "paintcan"
+      ],
+      "level": 3,
+      "covers": [
+        "six inventory slots: paint (a paint can, full or used, or a milk bucket), reserved (nothing), and cyan, magenta, yellow, black dye slots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:paintcan[custom_data={color:255,amount:30}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:paintcan[custom_data={color:255,amount:15}] 1"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 33
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "openblocks:paintcan",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            1,
+            0,
+            "openblocks:paintcan",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "canColor\\W+255(?![0-9])"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:milk_bucket 1"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            0,
+            "minecraft:milk_bucket",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "each cyan dye is worth 1.0 of ink; three dyes are taken one a tick, the level is 2.0 and one dye is left",
+      "for": [
+        "paintmixer"
+      ],
+      "level": 3,
+      "proves": [
+        "repeat"
+      ],
+      "covers": [
+        "each dye is worth 1.0 of its ink level; a level at or below 1.0 takes one dye from its slot per tick on the server"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:cyan_dye",
+            3
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlCyan\\W+2\\.0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cyan_dye",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cyan_dye",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dye feeding stalls when the ink is full and goes on when the level drops; photos of the cyan gauge at empty, full and half",
+      "for": [
+        "paintmixer"
+      ],
+      "level": 3,
+      "proves": [
+        "gauge"
+      ],
+      "covers": [
+        "each dye is worth 1.0 of its ink level; a level at or below 1.0 takes one dye from its slot per tick on the server"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:cyan_dye 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlCyan\\W+2\\.0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cyan_dye",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {lvlCyan:0.0f}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 1
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlCyan\\W+1\\.0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cyan_dye",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {lvlCyan:0.0f}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "empty"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {lvlCyan:2.0f}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "full",
+            "diff_from": "empty",
+            "gauge": [
+              118,
+              80,
+              2,
+              14
+            ],
+            "fill": 1,
+            "grow": "up",
+            "region": [
+              0.55,
+              0.41,
+              0.58,
+              0.5
+            ],
+            "size": [
+              176,
+              200
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {lvlCyan:1.0f}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "half",
+            "diff_from": "empty",
+            "gauge": [
+              118,
+              80,
+              2,
+              14
+            ],
+            "fill": 0.5,
+            "grow": "up",
+            "region": [
+              0.55,
+              0.41,
+              0.58,
+              0.5
+            ],
+            "size": [
+              176,
+              200
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "colour picker follows the paint can's colour while idle, and shows white for milk, leaving the picked colour alone",
+      "for": [
+        "paintmixer"
+      ],
+      "level": 3,
+      "covers": [
+        "the colour picker follows the paint slot's can colour while idle; milk shows white"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:paintcan[custom_data={color:65280,amount:30}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "color\\W+65280(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "canColor\\W+65280(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:milk_bucket 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "canColor\\W+16777215(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "color\\W+65280(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mix button turns the paint can into the colour, takes the CYMK ink from the levels and overwrites the paint slot after 300 ticks; a second mix runs after it",
+      "for": [
+        "paintmixer",
+        "paintcan"
+      ],
+      "level": 3,
+      "covers": [
+        "a mix starts from the GUI's Mix button and runs 300 ticks; a missing paint input or missing ink resets the progress; dyes already taken (cyan, yellow, magenta, black in that order, one each when its level is too low) stay as ink in the levels",
+        "on finish, the four CYMK parts of the colour are taken from the levels and the paint slot is overwritten with a full can of that colour (the original's behaviour, kept)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:paintcan[custom_data={color:65280,amount:30}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:16711680,lvlCyan:0.0f,lvlMagenta:1.0f,lvlYellow:1.0f,lvlBlack:0.0f}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "canColor\\W+65280(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress\\W+0(?![0-9])"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "click_at": [
+            140,
+            63
+          ],
+          "size": [
+            176,
+            200
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress\\W+([5-9][0-9]|[12][0-9][0-9])\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "canColor\\W+65280(?![0-9])"
+          ]
+        },
+        {
+          "wait": 320
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "canColor\\W+16711680(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlMagenta\\W+0\\.0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlYellow\\W+0\\.0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress\\W+0(?![0-9])"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:cyan_dye 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:yellow_dye 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlCyan\\W+1\\.0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlYellow\\W+1\\.0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:65280}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            140,
+            63
+          ],
+          "size": [
+            176,
+            200
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "canColor\\W+16711680(?![0-9])"
+          ]
+        },
+        {
+          "wait": 320
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "canColor\\W+65280(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlCyan\\W+0\\.0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlYellow\\W+0\\.0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the ink filling stops without dye and goes on by itself when a hopper above brings one",
+      "level": 3,
+      "proves": [
+        "stall"
+      ],
+      "covers": [
+        "each dye is worth 1.0 of its ink level; a level at or below 1.0 takes one dye from its slot per tick on the server"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:cyan_dye 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlCyan\\W+1\\.0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cyan_dye",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:cyan_dye",
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlCyan\\W+2\\.0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cyan_dye",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "each dye slot takes one dye into its level, worth 1.0 each [b]",
+      "for": [
+        "paintmixer"
+      ],
+      "level": 3,
+      "covers": [
+        "six inventory slots: paint (a paint can, full or used, or a milk bucket), reserved (nothing), and cyan, magenta, yellow, black dye slots",
+        "each dye is worth 1.0 of its ink level; a level at or below 1.0 takes one dye from its slot per tick on the server"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:cyan_dye 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:magenta_dye 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:yellow_dye 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:black_dye 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlCyan\\W+1\\.0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlMagenta\\W+1\\.0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlYellow\\W+1\\.0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlBlack\\W+1\\.0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cyan_dye",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:magenta_dye",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:yellow_dye",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:black_dye",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reserved slot takes nothing [b]",
+      "for": [
+        "paintmixer"
+      ],
+      "level": 3,
+      "covers": [
+        "six inventory slots: paint (a paint can, full or used, or a milk bucket), reserved (nothing), and cyan, magenta, yellow, black dye slots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:paper",
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:paper",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:paper",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "progress gauge photos empty, full and half [b]",
+      "for": [
+        "paintmixer"
+      ],
+      "level": 3,
+      "covers": [],
+      "proves": [
+        "gauge"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {progress:0}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "empty"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {progress:300}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "full",
+            "diff_from": "empty",
+            "gauge": [
+              125,
+              43,
+              29,
+              12
+            ],
+            "fill": 1,
+            "grow": "right",
+            "region": [
+              0.576,
+              0.28,
+              0.65,
+              0.345
+            ],
+            "size": [
+              176,
+              200
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {progress:150}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "half",
+            "diff_from": "empty",
+            "gauge": [
+              125,
+              43,
+              29,
+              12
+            ],
+            "fill": 0.5,
+            "grow": "right",
+            "region": [
+              0.576,
+              0.28,
+              0.65,
+              0.345
+            ],
+            "size": [
+              176,
+              200
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mix with no paint can in the paint slot resets the progress and uses no ink [b]",
+      "for": [
+        "paintmixer"
+      ],
+      "level": 3,
+      "covers": [
+        "a mix starts from the GUI's Mix button and runs 300 ticks; a missing paint input or missing ink resets the progress; dyes already taken (cyan, yellow, magenta, black in that order, one each when its level is too low) stay as ink in the levels"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:16711680,lvlCyan:0.0f,lvlMagenta:1.0f,lvlYellow:1.0f,lvlBlack:0.0f}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "click_at": [
+            140,
+            63
+          ],
+          "size": [
+            176,
+            200
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress\\W+0(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlMagenta\\W+1\\.0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlYellow\\W+1\\.0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mix with a missing magenta dye resets; the yellow dye already taken stays as ink; Mix pressed again after the dye arrives finishes [b]",
+      "for": [
+        "paintmixer",
+        "paintcan"
+      ],
+      "level": 3,
+      "covers": [
+        "a mix starts from the GUI's Mix button and runs 300 ticks; a missing paint input or missing ink resets the progress; dyes already taken (cyan, yellow, magenta, black in that order, one each when its level is too low) stay as ink in the levels"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:paintcan[custom_data={color:65280,amount:30}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:16711680,lvlCyan:0.0f,lvlMagenta:0.0f,lvlYellow:0.0f,lvlBlack:0.0f}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:yellow_dye 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:16711680}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlYellow\\W+1\\.0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:yellow_dye",
+            "==0"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "click_at": [
+            140,
+            63
+          ],
+          "size": [
+            176,
+            200
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress\\W+0(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "canColor\\W+65280(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlYellow\\W+1\\.0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlMagenta\\W+0\\.0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:magenta_dye 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:16711680}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlMagenta\\W+1\\.0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:magenta_dye",
+            "==0"
+          ]
+        },
+        {
+          "click_at": [
+            140,
+            63
+          ],
+          "size": [
+            176,
+            200
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "canColor\\W+65280(?![0-9])"
+          ]
+        },
+        {
+          "wait": 320
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "canColor\\W+16711680(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlYellow\\W+0\\.0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlMagenta\\W+0\\.0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mixer drops its colour and levels with the item when broken [b]",
+      "for": [
+        "paintmixer"
+      ],
+      "level": 4,
+      "covers": [
+        "inventory, sync fields and levels are saved with the block and its drop"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:255,lvlCyan:1.5f}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "tp": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "tp": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_item": [
+            "openblocks:paintmixer",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "lvlCyan[\\s\\S]*1\\.5"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "color\\W+255[^0-9]"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "mixer keeps its colour, levels and paint can through a chunk reload [b]",
+      "for": [
+        "paintmixer",
+        "paintcan"
+      ],
+      "level": 5,
+      "covers": [
+        "inventory, sync fields and levels are saved with the block and its drop"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:paintcan[custom_data={color:65280,amount:30}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:255,lvlCyan:1.5f,lvlBlack:0.5f,lvlMagenta:0.5f}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlCyan\\W+1\\.5"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlBlack\\W+0\\.5"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lvlMagenta\\W+0\\.5"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "color\\W+255(?![0-9])"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the slider changes the colour that Mix sends: the can gets the colour the screen shows",
+      "level": 3,
+      "covers": [
+        "on finish, the four CYMK parts of the colour are taken from the levels and the paint slot is overwritten with a full can of that colour (the original's behaviour, kept)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:paintcan[custom_data={color:255,amount:30}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:65280,lvlCyan:2.0f,lvlMagenta:2.0f,lvlYellow:2.0f,lvlBlack:2.0f}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "canColor\\W+255(?![0-9])"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "slider_before"
+        },
+        {
+          "ctl": [
+            "drag-at",
+            "163",
+            "115",
+            "190",
+            "115",
+            "211",
+            "115"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "slider_after",
+            "diff_from": "slider_before",
+            "min_changed": 200,
+            "region": [
+              0.342,
+              0.467,
+              0.425,
+              0.496
+            ],
+            "mean": {
+              "r": [
+                111,
+                151
+              ],
+              "g": [
+                235,
+                256
+              ],
+              "b": [
+                108,
+                148
+              ]
+            }
+          }
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress\\W+0(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "\\bcolor\\W+65280(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "canColor\\W+255(?![0-9])"
+          ]
+        },
+        {
+          "click_at": [
+            140,
+            63
+          ],
+          "size": [
+            176,
+            200
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress\\W+([5-9][0-9]|[12][0-9][0-9])\\b"
+          ]
+        },
+        {
+          "wait": 320
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "canColor\\W+8650624(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\\bcolor\\W+8650624(?![0-9])"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress\\W+0(?![0-9])"
+          ]
+        },
+        {
+          "photo": "slider_done"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the can in the mixer jitters and its top changes to the new colour while it mixes",
+      "level": 3,
+      "covers": [
+        "the model draws seven boxes and the can; while mixing the can jitters and its top fades from the old to the new colour over progress / 300"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "mix_empty"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:paintcan[custom_data={color:65280,amount:30}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:16711680,lvlCyan:0.0f,lvlMagenta:1.0f,lvlYellow:1.0f,lvlBlack:0.0f}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "mix_idle",
+            "diff_from": "mix_empty",
+            "min_changed": 200,
+            "region": [
+              0.41,
+              0.24,
+              0.6,
+              0.64
+            ]
+          }
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_at": [
+            140,
+            63
+          ],
+          "size": [
+            176,
+            200
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "expect_photo": {
+            "name": "mix_half",
+            "diff_from": "mix_idle",
+            "min_changed": 200,
+            "region": [
+              0.41,
+              0.24,
+              0.6,
+              0.64
+            ]
+          }
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_photo": {
+            "name": "mix_done",
+            "diff_from": "mix_idle",
+            "min_changed": 200,
+            "region": [
+              0.41,
+              0.24,
+              0.6,
+              0.64
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a click on the block paintmixer places no torch from the off hand",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            36
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "a used can goes into the mixer by shift-click and comes out full in the new colour",
+      "for": [
+        "paintmixer",
+        "paintcan"
+      ],
+      "level": 3,
+      "covers": [
+        "six inventory slots: paint (a paint can, full or used, or a milk bucket), reserved (nothing), and cyan, magenta, yellow, black dye slots",
+        "on finish, the four CYMK parts of the colour are taken from the levels and the paint slot is overwritten with a full can of that colour (the original's behaviour, kept)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:16711680,lvlCyan:0.0f,lvlMagenta:1.0f,lvlYellow:1.0f,lvlBlack:0.0f}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with openblocks:paintcan[custom_data={color:255,amount:11}] 1"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "fy9mixer0"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "click_at": [
+            16,
+            184
+          ],
+          "size": [
+            176,
+            200
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan",
+            "==1"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "fy9mixer1",
+            "diff_from": "fy9mixer0",
+            "min_changed": 60,
+            "region": [
+              0.588,
+              0.2,
+              0.632,
+              0.28
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:16711680}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            140,
+            63
+          ],
+          "size": [
+            176,
+            200
+          ]
+        },
+        {
+          "wait": 330
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items[0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "^(?=[\\s\\S]*amount[^0-9]+30(?![0-9]))(?=[\\s\\S]*color[^0-9]+16711680(?![0-9]))(?![\\s\\S]*minecraft:damage[^0-9]+[1-9])"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @s"
+        }
+      ]
+    },
+    {
+      "name": "the mixer shows its texture as the original does, from three sides and in a slot",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.4
+          ]
+        },
+        {
+          "look": [
+            0,
+            42
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "photo": "fz5_mixer_e0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_photo": {
+            "name": "fz5_mixer_w0",
+            "diff_from": "fz5_mixer_e0",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.95
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            1.6,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            90,
+            42
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "photo": "fz5_mixer_e1"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_photo": {
+            "name": "fz5_mixer_w1",
+            "diff_from": "fz5_mixer_e1",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.95
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1.4
+          ]
+        },
+        {
+          "look": [
+            180,
+            42
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "photo": "fz5_mixer_e2"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_photo": {
+            "name": "fz5_mixer_w2",
+            "diff_from": "fz5_mixer_e2",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.95
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.4 with openblocks:paintmixer"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "photo": "fz5_mixer_slot"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "the hex field: the cursor goes where one clicks, a click elsewhere leaves the field its keys, and E closes the screen",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:paintcan[custom_data={color:255,amount:30}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:65280,lvlCyan:2.0f,lvlMagenta:2.0f,lvlYellow:2.0f,lvlBlack:2.0f}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "fz5_hex0"
+        },
+        {
+          "click_at": [
+            88,
+            95
+          ],
+          "size": [
+            176,
+            200
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "backspace"
+        },
+        {
+          "ctl": [
+            "type",
+            "1"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "expect_photo": {
+            "name": "fz5_hex1",
+            "diff_from": "fz5_hex0",
+            "region": [
+              0.44,
+              0.43,
+              0.55,
+              0.5
+            ],
+            "min_changed": 20
+          }
+        },
+        {
+          "click_at": [
+            90,
+            112
+          ],
+          "size": [
+            176,
+            200
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "backspace"
+        },
+        {
+          "ctl": [
+            "type",
+            "b"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "expect_photo": {
+            "name": "fz5_hex2",
+            "diff_from": "fz5_hex1",
+            "region": [
+              0.44,
+              0.43,
+              0.55,
+              0.5
+            ],
+            "min_changed": 20
+          }
+        },
+        {
+          "click_at": [
+            140,
+            63
+          ],
+          "size": [
+            176,
+            200
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "canColor\\W+48896(?![0-9])"
+          ]
+        },
+        {
+          "click_at": [
+            82,
+            95
+          ],
+          "size": [
+            176,
+            200
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        }
+      ]
+    },
+    {
+      "name": "paint cans off: milk becomes no can, and a can that is there takes a new colour",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "settings": {
+            "blocks.paintcan": false
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:milk_bucket 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:255,lvlCyan:2.0f,lvlMagenta:2.0f,lvlYellow:2.0f,lvlBlack:2.0f,working:1b,progress:290}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:milk_bucket",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:paintcan[custom_data={color:65280,amount:3}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:255,lvlCyan:2.0f,lvlMagenta:2.0f,lvlYellow:2.0f,lvlBlack:2.0f,working:1b,progress:290}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "amount\\W+30(?![0-9])"
+        },
+        {
+          "settings": null
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:milk_bucket 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {color:255,lvlCyan:2.0f,lvlMagenta:2.0f,lvlYellow:2.0f,lvlBlack:2.0f,working:1b,progress:290}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:paintcan",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

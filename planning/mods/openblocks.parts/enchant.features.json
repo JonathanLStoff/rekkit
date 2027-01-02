@@ -1,0 +1,345 @@
+{
+  "blocks": [],
+  "items": [],
+  "entities": [],
+  "multiblocks": [],
+  "features": [
+    {
+      "id": "explosive_enchantment",
+      "name": "Explosive enchantment",
+      "original": "EnchantmentExplosive",
+      "java": "EnchantmentExplosive, ExplosiveEnchantmentsHandler",
+      "enchant_id": 211,
+      "group": "enchant",
+      "note": "numeric id 211 (Config explosiveEnchantmentId); the port has no numeric id",
+      "attributes": [
+        "L1: armour enchantment, max level 3, table weight 2; minimum cost 15 / 25 / 100 and maximum 25 / 35 / 110 for levels 1 / 2 / 3",
+        "L1: books only in the creative list (no recipe); enchanting table offers it on armour",
+        "L3: level 1: jump multiplier 0.1 + min(sqrt(fall), 5.0), jump blast 5.0, armour blast 1.0, not destructive, 1 gunpowder",
+        "L3: level 2: jump multiplier 0.75 + min(sqrt(fall), 7.5), jump blast 10.0, armour blast 2.0, not destructive, 2 gunpowder",
+        "L3: level 3: jump multiplier 1.0 + min(sqrt(fall), 10.0), jump blast 5.0, armour blast 4.0, destructive only if explosiveEnchantGrief (default true), 4 gunpowder",
+        "L3: boots: fall over 4.0 blocks, not sneaking, gunpowder in the main inventory: blast at feet, fall damage cancelled, boots lose 1 durability",
+        "L3: helmet, chestplate or leggings: on an attack from arrow, player or mob (server player victim), one blast at the victim per hit at most; pieces tried in random order",
+        "L4: the jump boost is applied at the jump by the side that runs it (horizontal x5m, vertical xm); no key is pressed, so none can stick",
+        "L5: blast sound and particles are the explosion's own (not checked here)"
+      ]
+    },
+    {
+      "id": "last_stand_enchantment",
+      "name": "Last Stand enchantment",
+      "original": "EnchantmentLastStand",
+      "java": "EnchantmentLastStand, LastStandEnchantmentsHandler",
+      "enchant_id": 212,
+      "group": "enchant",
+      "note": "numeric id 212 (Config lastStandEnchantmentId)",
+      "attributes": [
+        "L1: armour enchantment, max level 2, table weight 2; minimum cost 15 (level 1) and 25 (level 2), maximum 25 and 35",
+        "L1: books only in the creative list; no recipe",
+        "L3: ench = sum of its levels over the four armour pieces (0 to 8)",
+        "L3: when hp - dmg < 1 and ench > 0: xp required = max(1, 50 * (1 - (hp - dmg)) / ench), a fixed formula in Rust (no formula text in this version)",
+        "L3: if the player's xp points >= the required value: health set to 1, int(required) points taken, damage 0, hit cancelled; otherwise the hit goes through",
+        "L4: no formula setting in this version: the formula is fixed Rust (conductor's answer)"
+      ]
+    },
+    {
+      "id": "flim_flam_enchantment",
+      "name": "Flim Flam enchantment",
+      "original": "EnchantmentFlimFlam",
+      "java": "EnchantmentFlimFlam, FlimFlamEnchantmentsHandler",
+      "enchant_id": 213,
+      "group": "enchant",
+      "note": "numeric id 213 (Config flimFlamEnchantmentId); enables the pranks when above 0",
+      "attributes": [
+        "L1: enchantment for any item, max level 4, table weight 2; minimum cost 41 / 51 / 61 / 71 and maximum 51 / 61 / 71 / 81 for levels 1 to 4",
+        "L1: books: creative list, and four shapeless recipes: enchanted book (level 1 to 4) from 1 book and 1, 2, 4 or 8 emeralds",
+        "L3: attacker's held item's level L_tool and victim's armour total L_armour: diff = L_armour / 3 (integer) - L_tool; the one with the bad luck is the attacker if diff > 0, else the victim; |diff| rolls of d20",
+        "L3: a roll of 20 sets forceNext; each roll takes its value off luck; luck below -30 sets forceNext",
+        "L4: each server tick, a player whose luck passes canFlimFlam gets one prank (see the pranks below)"
+      ]
+    },
+    {
+      "id": "flim_flam_registry",
+      "name": "Flim Flam pranks (17 registered in OpenBlocks#postInit)",
+      "original": "FlimFlamRegistry",
+      "java": "FlimFlamRegistry, FlimFlamEnchantmentsHandler.deliverKarma",
+      "group": "enchant",
+      "note": "registers the 17 pranks (OpenBlocks.java lines 399-416) only when the flim flam enchantment id is above 0",
+      "attributes": [
+        "L1: 17 pranks, keys and (cost, weight, safe, silent, luck range) in the prank features below; registry is empty when the enchantment is off",
+        "L3: blacklist: safeOnly drops every unsafe prank (9 safe remain); flimFlamBlacklist names are removed, or with reverseBlacklist only the listed names run; unknown names are logged and ignored",
+        "L3: one prank per check: weighted random order without repeats; the first prank whose action returns true is used, then luck -= its cost",
+        "L4: a prank whose action throws is logged and skipped, the next one is tried"
+      ]
+    },
+    {
+      "id": "player_luck",
+      "name": "Player luck",
+      "original": "FlimFlamEnchantmentsHandler.Luck",
+      "java": "FlimFlamEnchantmentsHandler.Luck",
+      "group": "enchant",
+      "note": "NBT key OpenBlocks-Luck; new id (no feature existed for the luck itself)",
+      "attributes": [
+        "L1: every player has luck (int, starts 0), cooldown (int, starts 0) and forceNext (bool, starts false)",
+        "L3: only luck is saved (NBT int); cooldown and forceNext are not saved and start again at 0 and false",
+        "L3: canFlimFlam: forceNext -> true, cooldown 300, forceNext cleared; else luck <= 30 and cooldown-- <= 0 -> cooldown 300 and true with p = 1.5 * |atan(luck / 250)| / pi; else false",
+        "L3: p is 0 at luck 0, 5.7% at -30, 18.2% at -100, 37.5% at -250, 52.9% at -500, 63.3% at -1000; never above 75%",
+        "L4: checked every server tick per player (PlayerTickEvent start): about one check every 301 ticks while luck is at or below 30",
+        "L3: a successful prank adds |cost| to luck (every prank's cost is negative)",
+        "L3: death leaves luck at 0 (the Java copies nothing), as the original; copying the player's data is not checked"
+      ]
+    },
+    {
+      "id": "flim_flam_command",
+      "name": "/flimflam command",
+      "original": "CommandFlimFlam",
+      "java": "openblocks.rubbish.CommandFlimFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: /flimflam <player> [<effect>], permission level 4, one or two arguments (other counts: openblocks.misc.command.invalid)",
+        "L3: no effect: a uniformly random registered prank (blacklist, safeOnly and luck range not applied); effect name: exact registry key, unknown -> openblocks.misc.command.no_flim_flam",
+        "L3: runs the prank's action on the target; true -> openblocks.misc.command.flim_flam_source to the sender and flim_flam_target to the target (not when it is the sender); false -> flim_flam_failed",
+        "L3: no luck change and no cost",
+        "L4: tab completion: player names for the first argument, effect keys for the second",
+        "L5: with the enchantment off (empty registry) and no effect given the Java dereferences null (crash); the port answers with an error"
+      ]
+    },
+    {
+      "id": "luck_command",
+      "name": "/luck command",
+      "original": "CommandLuck",
+      "java": "openblocks.rubbish.CommandLuck",
+      "group": "enchant",
+      "attributes": [
+        "L1: /luck <player> [<amount>], permission level 4; zero arguments or more than two: openblocks.misc.command.invalid",
+        "L3: one argument: reports the player's luck (openblocks.misc.command.luck_current); a player without the luck property reads 0",
+        "L3: two arguments: amount parsed as a Java int (not an int -> invalid), added to luck, reports the new value (openblocks.misc.command.luck_added)",
+        "L4: tab completion: player names for the first argument only",
+        "L5: the Java int wraps on overflow; the port clamps to the i32 range (conductor's answer)"
+      ]
+    },
+    {
+      "id": "flim_flam_inventory_shuffle",
+      "name": "Prank: inventory shuffle",
+      "original": "inventory-shuffle",
+      "java": "InventoryShuffleFlimFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: cost -50 (luck +50), weight 100, applies at luck <= -50, safe, not silent",
+        "L3: shuffles the 36 main slots (hotbar 0-8 and backpack 9-35) at random; armour and offhand not touched; no item made or lost",
+        "L3: returns false (no luck change) when the target has an open container that is not the player's own",
+        "L4: the inventory must reach the client (player inventory slot hooks)"
+      ]
+    },
+    {
+      "id": "flim_flam_useless_tool",
+      "name": "Prank: useless tool",
+      "original": "useless-tool",
+      "java": "UselessToolFlimFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: cost -125 (luck +125), weight 50, applies at luck <= -125, safe",
+        "L3: one of 36 items (16 tools: 5 pickaxes, 5 shovels, 5 axes, shears; 20 armour: 5 each of leather, chainmail, iron, golden, diamond) chosen uniformly",
+        "L3: enchanted with one random enchantment from those possible at power 30, at a random level from 1 to its maximum; then damaged to its maximum (broken)",
+        "L3: dropped as one item entity at the player's position; returns false only when no enchantment is possible",
+        "L4: one item per trigger"
+      ]
+    },
+    {
+      "id": "flim_flam_bane",
+      "name": "Prank: bane",
+      "original": "bane",
+      "java": "BaneFlimFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: cost -125 (luck +125), weight 100, applies at luck <= -125, safe",
+        "L3: the first main-inventory slot (0-35) with a stack of max size 1 that does not wear out (a bucket, a saddle, a potion, never a tool or armour) and is not enchanted gets bane of arthropods level 5",
+        "L3: returns false when there is no such stack",
+        "L5: none: func_77956_u is the 'can be enchanted' test (conductor's answer)"
+      ]
+    },
+    {
+      "id": "flim_flam_epic_lore",
+      "name": "Prank: epic lore",
+      "original": "epic-lore",
+      "java": "LoreFlimFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: cost -10 (luck +10), weight 100, applies at luck <= -10, safe",
+        "L3: slots shuffled over the four armour pieces and the held item; the first one holding a stack gets a SillyLore list in its display tag, text from LoreGenerator (gadgets-lore)",
+        "L3: lines wrapped at 30 characters; a rerun replaces the lore; a stack with a real Lore is shown without it",
+        "L3: returns false when all five slots are empty",
+        "L4: tooltip: sillyLoreDisplay 0 hidden, 1 shown while Alt is held (key codes 56 or 184), 2 always; a hidden line otherwise"
+      ]
+    },
+    {
+      "id": "flim_flam_living_rename",
+      "name": "Prank: living rename",
+      "original": "living-rename",
+      "java": "RenameFlimFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: cost -10 (luck +10), weight 100, applies at luck <= -10, safe",
+        "L3: living non-player mobs within 20 blocks on each side, shuffled; the first without a custom name gets LoreGenerator.generateName() cut to 64 characters",
+        "L3: returns true on the first rename; false when every mob is named or none is near",
+        "L4: only the custom name changes; visibility of the name is not set by the Java"
+      ]
+    },
+    {
+      "id": "flim_flam_squid",
+      "name": "Prank: squid",
+      "original": "squid",
+      "java": "SquidFilmFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: cost -75 (luck +75), weight 50, applies at luck <= -75, safe",
+        "L3: a squid is spawned at the player's feet, named from six names, and rides the player; refused while the player's rider lives",
+        "L3: false when the player already rides a living entity",
+        "L4: one squid per trigger; it stays until the game removes it (not checked)"
+      ]
+    },
+    {
+      "id": "flim_flam_sheep_dye",
+      "name": "Prank: sheep dye",
+      "original": "sheep-dye",
+      "java": "SheepDyeFlimFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: cost -5 (luck +5), weight 50, applies at luck <= -5, safe",
+        "L3: one random sheep within 20 blocks on each side gets fleece colour = (its colour + random 0 to 14) mod 16 (conductor's answer)",
+        "L3: returns false when no sheep is near",
+        "L5: set with entity_merge_nbt (the Color byte); no gap"
+      ]
+    },
+    {
+      "id": "flim_flam_invisible_mobs",
+      "name": "Prank: invisible mobs",
+      "original": "invisible-mobs",
+      "java": "InvisibleMobsFlimFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: cost -25 (luck +25), weight 10, applies at luck <= -25, safe",
+        "L3: every non-player mob within 20 blocks on each side: 30% chance of invisibility for 12000 ticks (10 minutes) at amplifier 1",
+        "L3: returns true when any mob is near, even when none rolled the effect; false when none is near"
+      ]
+    },
+    {
+      "id": "flim_flam_sound",
+      "name": "Prank: sound",
+      "original": "sound",
+      "java": "SoundFlimFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: cost -5 (luck +5), weight 150, applies at luck <= -5, safe, silent (no chat line)",
+        "L3: one of 12 sounds, uniformly, sent to the player only at the player's position, volume 1.0, pitch 1.0: openblocks annoying.mosquito, annoying.alarmclock, annoying.vibrate, best.feature.ever.fart; game.tnt.primed, random.explode, random.break, mob.blaze.breathe, mob.endermen.stare, mob.ghast.charge, mob.zombiepig.zpigangry, mob.creeper.say",
+        "L3: always true",
+        "L4: sent to that one player's connection only (player sound hook player_play_sound)"
+      ]
+    },
+    {
+      "id": "flim_flam_snowballs",
+      "name": "Prank: snowballs",
+      "original": "snowballs",
+      "java": "SnowballsFlimFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: cost -50 (luck +50), weight 50, applies at luck <= -50, not safe",
+        "L3: 200 snowballs at the player's x, feet y + 4, z; horizontal velocity Gaussian x 0.05 each; vertical 1.0 upwards",
+        "L3: always true",
+        "L4: 200 entities per trigger, at most one trigger per check (about 15 s while luck is at or below 30)"
+      ]
+    },
+    {
+      "id": "flim_flam_teleport",
+      "name": "Prank: teleport",
+      "original": "teleport",
+      "java": "TeleportFlimFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: cost -100 (luck +100), weight 30, applies at luck <= -100, not safe",
+        "L3: an ender pearl owned by the player at the player's x, feet y + 1, z; velocity Gaussian x and z (sd 1.0), vertical 0.5",
+        "L3: always true; the teleport happens where the pearl lands (landing is vanilla's, not checked)",
+        "L4: one pearl per trigger"
+      ]
+    },
+    {
+      "id": "flim_flam_mount",
+      "name": "Prank: mount",
+      "original": "mount",
+      "java": "MountFlimFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: cost -150 (luck +150), weight 25, applies at luck <= -150, not safe",
+        "L3: within 40 blocks on each side, creatures (EntityCreature) except creepers and squids; one at random; the player rides it",
+        "L3: false when none is near",
+        "L4: a player already riding is not checked by the Java (vanilla's mount rule)"
+      ]
+    },
+    {
+      "id": "flim_flam_encase",
+      "name": "Prank: encase",
+      "original": "encase",
+      "java": "EncaseFlimFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: cost -50 (luck +50), weight 50, applies only at luck <= -300, not safe",
+        "L3: dirt placed only in air cells: 3x3 at the block under the feet and the two layers above (centre column left open), and the 9-cell roof above the head; at most 33 dirt",
+        "L3: a torch in the head-level centre cell when that cell is air and a torch can stand there",
+        "L3: always true, even when nothing is placed",
+        "L4: changes at most 34 blocks in a 3 by 3 by 4 box; breaks nothing"
+      ]
+    },
+    {
+      "id": "flim_flam_creepers",
+      "name": "Prank: creepers",
+      "original": "creepers",
+      "java": "DummyCreepersFlimFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: cost -60 (luck +60), weight 50, applies at luck <= -60, not safe",
+        "L3: 15 creepers with explosion radius 0 and the powered flag; each at x +-10, z +-10 and 5 to 10 blocks above the feet",
+        "L3: always true",
+        "L5: spawned with summon, NBT powered 1b and ExplosionRadius 0b (no gap); radius 0 blast effect is vanilla's (not checked)"
+      ]
+    },
+    {
+      "id": "flim_flam_disarm",
+      "name": "Prank: disarm",
+      "original": "disarm",
+      "java": "ItemDropFlimFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: cost -50 (luck +50), weight 50, applies at luck <= -50, not safe",
+        "L3: each of the four armour slots and the held hotbar item: 50% chance one item leaves the stack and is thrown from the player",
+        "L3: returns true when any item is thrown; false otherwise",
+        "L4: at most 5 items per trigger, one from each stack; no duplication"
+      ]
+    },
+    {
+      "id": "flim_flam_effect",
+      "name": "Prank: effect",
+      "original": "effect",
+      "java": "EffectFlimFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: cost -75 (luck +75), weight 75, applies at luck <= -75, not safe",
+        "L3: two distinct effects from six: blindness (amplifier 1, 300-1200 ticks), nausea (amplifier 1, 300-1200), mining fatigue (amplifier 50-100, 300-1200), jump boost (amplifier 30-50, 100-300), speed (amplifier 50-100, 100-300), slowness (amplifier 4-7, 100-300)",
+        "L3: each duration and amplifier chosen uniformly in its range; always true",
+        "L4: effects are added on top of the player's own (the stacking rule is vanilla's, not checked)"
+      ]
+    },
+    {
+      "id": "flim_flam_skyblock",
+      "name": "Prank: skyblock",
+      "original": "skyblock",
+      "java": "SkyblockFlimFlam",
+      "group": "enchant",
+      "attributes": [
+        "L1: cost -100 (luck +100), weight 150, applies only at luck <= -400, not safe",
+        "L3: skipped (false) in the Nether and the End, the dimensions with no sky or hell-like (conductor's answer)",
+        "L3: platform height H = min(block y of the feet + 150, build top - 6), build top from level_height: five ice blocks at (x, H-1, z), (x+1, H, z), (x-1, H, z), (x, H, z+1), (x, H, z-1); all five must be air or false",
+        "L3: the player is set to (x + 0.5, H + 1, z + 0.5); the centre cell stays air, so the player drops one block onto the ice",
+        "L4: a player above build top - 6 is moved down to build top - 5; 5 blocks changed per trigger"
+      ]
+    }
+  ]
+}

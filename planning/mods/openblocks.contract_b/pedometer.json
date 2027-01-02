@@ -1,0 +1,72 @@
+{
+  "id": "pedometer",
+  "name": "Pedometer",
+  "java": "ItemPedometer, creative tab OpenBlocks (ctor: setMaxStackSize 1, tabOpenBlocks). func_94581_a registers openblocks:pedometer_moving and openblocks:pedometer_still. getIcon: the player's motionX squared + motionY squared + motionZ squared above 0.01 gives moving, else still. func_77659_a: on the client, sneaking resets the tracking and sends \"Tracking reset\"; else it starts tracking when not running (\"Tracking started\") or prints the data lines when running; on the server it plays openblocks:pedometer.use at the player. func_77663_a: on the client, for slot < 9, updates the running state (PedometerHandler).",
+  "sprite": ["openblocks/textures/items/pedometer_still.png", "openblocks/textures/items/pedometer_moving.png"],
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click in air starts tracking from the player's feet position (one decimal per coordinate); a right-click while tracking prints the data as chat lines on the client only (Start point, Speed, Average speed, Total distance, Total time in ticks); sneak right-click resets tracking; the server plays openblocks:pedometer.use at the player (volume 1.0, pitch 1.0) on every right-click",
+  "scenarios": [
+    {
+      "name": "pedometer sneak right-click resets tracking",
+      "level": 3,
+      "covers": ["right click starts tracking; sneak right click resets; running right click shows the data lines"],
+      "steps": [
+        {"hold": "openblocks:pedometer"},
+        {"tp": [2, 0, 2]},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"key": "shift", "action": "down"},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"key": "shift", "action": "up"},
+        {"expect_message": "Tracking reset"}
+      ]
+    },
+    {
+      "name": "pedometer running right-click shows the data lines after walking twenty blocks",
+      "level": 3,
+      "area": [30, 6],
+      "covers": ["right click starts tracking; sneak right click resets; running right click shows the data lines"],
+      "steps": [
+        {"hold": "openblocks:pedometer"},
+        {"tp": [2, 0, 2]},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"tp": [22, 0, 2]},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"expect_message": "Total distance: (19|20|21) m"},
+        {"expect_message": "Speed: \\d+\\.\\d\\d m/tick"},
+        {"expect_message": "Total time: \\d+ ticks"}
+      ]
+    },
+    {
+      "name": "pedometer counts the distance walked while held in the hotbar",
+      "level": 4,
+      "area": [30, 6],
+      "covers": ["client tick updates the state for a stack in hotbar slots 0-8"],
+      "steps": [
+        {"hold": "openblocks:pedometer"},
+        {"tp": [2, 0, 2]},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"tp": [5, 0, 2]},
+        {"wait": 5},
+        {"tp": [8, 0, 2]},
+        {"wait": 5},
+        {"use_item": true},
+        {"wait": 5},
+        {"expect_message": "Total distance: 6 m"}
+      ]
+    }
+  ],
+  "untested": {
+    "L3: the server plays openblocks:pedometer.use at the player; the lines are chat on the client only": "a sound: the harness has none (a person listens; named in use). The chat-only half needs a server-side check that no chat reaches a second player: no step reads another player's chat"
+  }
+}

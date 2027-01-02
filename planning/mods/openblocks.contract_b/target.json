@@ -1,0 +1,261 @@
+{
+  "id": "target",
+  "name": "Target",
+  "java": "BlockTarget (TileEntityTarget, TileEntityTargetRenderer, ModelTarget)",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    1.6,
+    16
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "all": "openblocks/textures/models/target.png"
+  },
+  "gui": null,
+  "energy": null,
+  "use": "No right-click action; a player places it on a block's top face. Enabling plays openblocks:target.open and disabling plays openblocks:target.close, both at volume 0.5 and pitch 1.0, at the block; the sound is for a person to listen to.",
+  "scenarios": [
+    {
+      "name": "sits on a solid block as a flat plate when unpowered",
+      "level": 1,
+      "covers": [
+        "sits on top of a solid block, FOUR_DIRECTIONS rotation; a 1 by 1 by 0.1 board when powered, a flat 1 by 0.1 by 1 plate when not; the model's board turns 0 or -90 degrees"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "photo": "ground"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:target[facing=north]"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "target.*facing[^a-z]+north"
+          ]
+        },
+        {
+          "photo": "plate"
+        },
+        {
+          "expect_photo": {
+            "name": "plate",
+            "diff_from": "ground",
+            "min_changed": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "stands as a board when powered",
+      "level": 1,
+      "covers": [
+        "sits on top of a solid block, FOUR_DIRECTIONS rotation; a 1 by 1 by 0.1 board when powered, a flat 1 by 0.1 by 1 plate when not; the model's board turns 0 or -90 degrees"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "photo": "ground"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:target[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "board"
+        },
+        {
+          "expect_photo": {
+            "name": "board",
+            "diff_from": "ground",
+            "min_changed": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "enabled on placement next to power and disabled when the power goes",
+      "level": 3,
+      "covers": [
+        "enabled exactly when powered (neighbour changes and placement); the enable sends openblocks:target.open, the disable openblocks:target.close, volume 0.5"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:target[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "active\\W+1"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "active\\W+0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "enabled state and board survive a chunk reload",
+      "level": 5,
+      "covers": [
+        "the enabled state and the board's rotation save and sync to clients (the strength does neither)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:target[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "board_before"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "target.*facing[^a-z]+north"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "active\\W+1"
+          ]
+        },
+        {
+          "photo": "board_after"
+        },
+        {
+          "expect_photo": {
+            "name": "board_after",
+            "diff_from": "board_before",
+            "max_changed": 100
+          }
+        }
+      ]
+    }
+  ],
+  "not_vanilla": "A different block of the same name: a board that folds up and down by redstone, stands only while enabled, has its own model and scores an arrow by its distance from the bullseye; the game's target is a plain cube."
+}

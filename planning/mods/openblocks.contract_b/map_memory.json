@@ -1,0 +1,72 @@
+{
+  "id": "map_memory",
+  "name": "Map Memory Module",
+  "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.mapMemory, MetaGeneric 'map_memory'): ItemOBGeneric's constructor sets max stack 64 and creative tab tabOpenBlocks; no right-click use of its own. Recipe rg/rg/rg (g nuggetGold, r dustRedstone) is a ShapedOreRecipe whose result is newItemStack(1): one item per craft, not 2 (the outline's result 2 is wrong, see the report)",
+  "sprite": "openblocks/textures/items/map_memory.png",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "name": "map memory is registered and stacks to 64",
+      "level": 1,
+      "covers": ["registered as map_memory, creative tab tabOpenBlocks, max stack 64, sprite map_memory"],
+      "steps": [
+        {"command": "give @s openblocks:map_memory 65"}, {"wait": 5},
+        {"ctl": ["inventory"], "expect": "\"count\"\\W+64\\b"},
+        {"ctl": ["inventory"], "expect": "\"count\"\\W+1\\b"},
+        {"expect_item": ["openblocks:map_memory", "==65"]}
+      ]
+    },
+    {
+      "name": "map memory recipe: three rows of redstone and gold nugget make one",
+      "level": 4,
+      "covers": ["recipe \"rg/rg/rg\", result 1; g = c:nuggets/gold, r = c:dusts/redstone"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:redstone 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:gold_nugget 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:redstone 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:gold_nugget 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.6 with minecraft:redstone 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.7 with minecraft:gold_nugget 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:map_memory", "==1"]}
+      ]
+    },
+    {
+      "name": "map memory recipe fails with a gold ingot in place of the nugget",
+      "level": 4,
+      "covers": ["recipe \"rg/rg/rg\", result 1; g = c:nuggets/gold, r = c:dusts/redstone"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:redstone 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:gold_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:redstone 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:gold_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.6 with minecraft:redstone 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.7 with minecraft:gold_ingot 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:map_memory", "==0"]}
+      ]
+    },
+    {
+      "name": "map memory recipe fails with glowstone dust in place of redstone",
+      "level": 4,
+      "covers": ["recipe \"rg/rg/rg\", result 1; g = c:nuggets/gold, r = c:dusts/redstone"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:glowstone_dust 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:gold_nugget 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:glowstone_dust 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:gold_nugget 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.6 with minecraft:glowstone_dust 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.7 with minecraft:gold_nugget 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:map_memory", "==0"]}
+      ]
+    }
+  ]
+}

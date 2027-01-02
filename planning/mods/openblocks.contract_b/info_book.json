@@ -1,0 +1,97 @@
+{
+  "id": "info_book",
+  "name": "World Domination with OpenBlocks",
+  "java": "ItemInfoBook (ItemInfoBook() sets only the creative tab OpenBlocks, tabOpenBlocks; no setMaxStackSize, so 64; no setMaxDamage; registry info_book; texture info_book). Right click in air: func_77659_a opens GuiInfoBook when world.field_72995_K (client only) and returns the stack unchanged. The join grant is EntityEventHandler#onEntityJoinWorld with Config.spamInfoBook (default true): one book into the inventory, or dropped at the player's feet when full, then the player's OpenBlocks persistent tag givenManual is set.",
+  "sprite": "openblocks/textures/items/info_book.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "Creative tab OpenBlocks. Right click in air: on the client only, opens the book screen (GuiInfoBook); the stack is returned unchanged, so the book stays in hand and nothing is used up. The book opens on its first spread (a blank page and the intro; intro image 95 x 70 from openblocks/textures/gui/bookimage.png, the book's own page textures from OpenModsLib's openmodslib/textures/gui/book.png). Its pages after that, in order: credits, a contents page with one line per section, the Blocks and Items section pages, the Miscellanea section (config, restore inventory with a folder button, the B-key page, and the unstable, last-stand and flim-flam pages only when their enchantments exist); the changelog section is left out. Recipe: shapeless, one clay ball (minecraft:clay_ball) and one book (minecraft:book). Given once to each player on first join when spamInfoBook is on. Not testable in the harness: the first join itself (the test player has joined already and no step clears givenManual), the pages after the first spread (no step turns a page or clicks a book's buttons), the dropped book when the inventory is full, and the client-only rule (the harness plays on the client).",
+  "scenarios": [
+    {
+      "name": "info book is registered and can be given",
+      "level": 1,
+      "covers": ["registered, creative tab OpenBlocks, texture info_book"],
+      "steps": [
+        {"give": "openblocks:info_book"},
+        {"expect_item": ["openblocks:info_book", "==1"]},
+        {"ctl": ["inventory"], "expect": "openblocks:info_book"}
+      ]
+    },
+    {
+      "name": "right click in air keeps the info book in hand",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {"hold": "openblocks:info_book"},
+        {"use_item": true}, {"wait": 10},
+        {"ctl": ["close"]}, {"wait": 5},
+        {"expect_item": ["openblocks:info_book", "==1"]},
+        {"ctl": ["inventory"], "expect": "openblocks:info_book"}
+      ]
+    },
+    {
+      "name": "right click in air opens the book screen",
+      "level": 3,
+      "covers": ["right click opens the book screen on the client only"],
+      "steps": [
+        {"hold": "openblocks:info_book"},
+        {"wait": 10},
+        {"photo": "before"},
+        {"use_item": true}, {"wait": 20},
+        {"photo": "open"},
+        {"expect_photo": {"name": "open", "diff_from": "before", "min_changed": 2000}},
+        {"ctl": ["close"]}
+      ]
+    },
+    {
+      "name": "book is not given again after a relog",
+      "level": 3,
+      "covers": ["given once on first join when spamInfoBook is on (info_book_join ticket)"],
+      "steps": [
+        {"expect_item": ["openblocks:info_book", "==0"]},
+        {"relog": true}, {"wait": 40},
+        {"expect_item": ["openblocks:info_book", "==0"]}
+      ]
+    },
+    {
+      "name": "a clay ball and a book in a crafter over a chest make one info book",
+      "level": 5,
+      "covers": ["recipe shapeless clay_ball + book"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:clay_ball 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:book 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:info_book", "==1"]},
+        {"reload_chunk": true},
+        {"expect_container": [0, 0, 0, "openblocks:info_book", "==1"]}
+      ]
+    },
+    {
+      "name": "a clay ball and paper in the same crafter make no info book",
+      "level": 5,
+      "covers": ["recipe shapeless clay_ball + book"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:clay_ball 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:paper 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:info_book", "==0"]}
+      ]
+    },
+    {
+      "name": "a book alone in the crafter makes no info book",
+      "level": 5,
+      "covers": ["recipe shapeless clay_ball + book"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:book 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:info_book", "==0"]}
+      ]
+    }
+  ]
+}

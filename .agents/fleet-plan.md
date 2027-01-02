@@ -72,7 +72,7 @@ Only `mods/example_mod` exists (an Ender Chest + Ender Pouch demo). The live `ho
 
 "Reads the Java" = may open `assets/decompiled/`. Every role may now, after the spec: the column says who needs it.
 
-Models: every role runs on the model the session is on (the person picks it by starting the session on it); a role sets only its thinking level, `effort:` in its role file (Claude Code: the subagent's `effort`; headless agy and claude runs: `--effort`). Why: planning/token_audit/fix-plan.md.
+Models: a port at scale follows `.agents/at-scale.md` (Haiku for the bulk, Opus for the outline, the hard contracts and the code). Otherwise every role runs on the model the session is on (the person picks it by starting the session on it); a role sets only its thinking level, `effort:` in its role file (Claude Code: the subagent's `effort`; headless agy and claude runs: `--effort`). Why: planning/token_audit/fix-plan.md.
 
 ---
 

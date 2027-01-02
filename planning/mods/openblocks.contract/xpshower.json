@@ -1,0 +1,786 @@
+{
+  "id": "xpshower",
+  "java": "BlockXPShower (rock, not opaque, FOUR_DIRECTIONS, SURFACE placement, TESR_ONLY: no block model) + TileEntityXPShower (GenericTank 1000 mB of xpJuice, no GUI, no energy) + TESR ModelXPShower (texture 32x32; drawn with the orientation rotation)",
+  "shape": [
+    7,
+    7,
+    0,
+    9,
+    9,
+    9
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "all": "openblocks/textures/models/xpshower.png"
+  },
+  "gui": null,
+  "energy": null,
+  "use": "No right-click action: no GUI, nothing is held. Client only (a person checks it): while the shower spawns orbs, a liquid spray of xp juice (xpJuice, spread 0.4 and 0.7) is drawn every tick for 10 ticks after the last spawn, fewer with the particle setting 1 (one in three). Sound: none.",
+  "scenarios": [
+    {
+      "name": "xp shower placed by hand on a stone wall faces the player (facing north)",
+      "level": 1,
+      "covers": [
+        "placed as a 2x2 pixel pipe reaching 9 pixels out from the wall at its back, rotated by facing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:xpshower"
+        },
+        {
+          "use": "openblocks:xpshower",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "facing east fills from the tank on its west side, and not from the tank on its east side (the wall opposite its facing)",
+      "level": 4,
+      "covers": [
+        "needs a tank (or any fluid handler) behind it to fill from"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:300,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:300,Capacity:16000}}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:xpshower[facing=east]"
+          ]
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Empty"
+          ]
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "Amount\\W+300(?![0-9])"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:xp_orb_no_fly",
+            ">=1"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "placed in four facings, the pipe turns with the facing [b]",
+      "level": 1,
+      "covers": [
+        "placed as a 2x2 pixel pipe reaching 9 pixels out from the wall at its back, rotated by facing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:xpshower[facing=north]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "openblocks:xpshower[facing=east]"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "openblocks:xpshower[facing=south]"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            1,
+            "facing[^a-z]+south"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "openblocks:xpshower[facing=west]"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            1,
+            "facing[^a-z]+west"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pulls 1500 mB from the tank behind it in two cycles and spawns 7 orbs (1000 mB buffer, 20 mB per point) [b]",
+      "level": 3,
+      "covers": [
+        "unpowered: pulls fluid from the block behind it into a 1000 mB buffer every 3 ticks",
+        "spawns XP orbs (no-fly) of the buffer's xp at its own cell, 20 mB per point, rounded down"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:1500,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:xpshower[facing=south]"
+          ]
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Empty"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:xp_orb_no_fly",
+            "==7"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "a tank in front of it gives nothing: no fluid pulled, no orbs [b]",
+      "level": 4,
+      "covers": [
+        "needs a tank (or any fluid handler) behind it to fill from"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:1500,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:xpshower[facing=south]"
+          ]
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            2,
+            "Amount\\W+1500(?![0-9])"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:xp_orb_no_fly",
+            "==0"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "a redstone block beside it stops the fill and the orbs until it is removed [b]",
+      "level": 3,
+      "covers": [
+        "any redstone signal stops it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:1000,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:xpshower[facing=south]"
+          ]
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+1000(?![0-9])"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:xp_orb_no_fly",
+            "==0"
+          ],
+          "radius": 4
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Empty"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:xp_orb_no_fly",
+            "==4"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "250 mB gives 12 points (7, 3, 1, 1 orbs) and keeps the 10 mB left over [b]",
+      "level": 3,
+      "covers": [
+        "spawns XP orbs (no-fly) of the buffer's xp at its own cell, 20 mB per point, rounded down"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:250,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:xpshower[facing=south]"
+          ]
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            1,
+            "Amount\\W+10(?![0-9])"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:xp_orb_no_fly",
+            "==4"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "the 10 mB buffer survives a chunk reload and joins the next fill [b]",
+      "level": 5,
+      "covers": [
+        "keeps its buffer when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:250,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:xpshower[facing=south]"
+          ]
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            1,
+            "Amount\\W+10(?![0-9])"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            1,
+            "Amount\\W+10(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:30,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_entity": [
+            "openblocks:xp_orb_no_fly",
+            "==6"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "the shower sprays while it makes orbs and stops when the tank is empty",
+      "level": 4,
+      "covers": [
+        "a liquid spray of xp juice shows while it spawns orbs"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:2000,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "dry"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:xpshower[facing=south]"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_photo": {
+            "name": "spray",
+            "diff_from": "dry",
+            "min_changed": 300,
+            "no_magenta": false
+          }
+        },
+        {
+          "wait": 150
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=experience_orb]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "empty"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "empty2",
+            "same_as": "empty",
+            "region": [
+              0.42,
+              0.4,
+              0.54,
+              0.8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "an xp shower shows its own texture",
+      "level": 1,
+      "covers": [
+        "placed as a 2x2 pixel pipe reaching 9 pixels out from the wall at its back, rotated by facing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            -1.2,
+            0.2,
+            1
+          ]
+        },
+        {
+          "look": [
+            -40,
+            10
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "kpx_none"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "openblocks:xpshower[facing=north]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "kpx_west",
+            "region": [
+              0.3,
+              0.3,
+              0.6,
+              0.6
+            ],
+            "diff_from": "kpx_none",
+            "min_changed": 3000
+          }
+        },
+        {
+          "tp": [
+            1.2,
+            0.2,
+            1
+          ]
+        },
+        {
+          "look": [
+            40,
+            10
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "kpx_east"
+        },
+        {
+          "tp": [
+            0,
+            1.2,
+            0.6
+          ]
+        },
+        {
+          "look": [
+            0,
+            60
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "kpx_top"
+        },
+        {
+          "hold": "openblocks:xpshower"
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "kpx_slot"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    }
+  ]
+}

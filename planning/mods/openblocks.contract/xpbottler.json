@@ -1,0 +1,2909 @@
+{
+  "id": "xpbottler",
+  "name": "XP Bottler",
+  "java": "BlockXPBottler (TileEntityXPBottler, ContainerXPBottler, GuiXPBottler); material rock, opaque cube; FOUR_DIRECTIONS rotation (OpenBlocks.java 493, BlockXPBottler line 16: the block faces the player as placed). Textures (BlockXPBottler 20-33): front on the facing side (SOUTH in the world's unturned sides), back opposite, east and west the side texture, up top, down bottom. Slots (ContainerXPBottler 11-12): input (48, 30) takes only minecraft:glass_bottle (TileEntityXPBottler 55-59: the insert check is false for every other stack and for slot 1); output (110, 30) takes nothing from the player (the same check returns false for slot 1), it holds experience bottles up to their stack limit 64 (hasSpaceInOutput, 164-167). Tank (createSyncedFields 78): xpJuice only, 160 mB (TANK_CAPACITY = xpToLiquidRatio(8)); filled 10 mB a tick from the neighbours on the xp sides (updateEntity 91-98, only while the xp flag is set); canDrain false (178-180). Work (110-124): 40 ticks (PROGRESS_TICKS); runs only with glass in input, space in output and the tank full (isTankFull: amount == capacity). On completion: sound openblocks:bottler.signal volume 0.5 pitch 0.8 at the block; one glass bottle out of slot 0; tank set empty (the whole 160 mB); one XP bottle into slot 1 (a new stack or count+1). Auto flags (AutoSlots order input 1, output 2, xp 4): input moves one glass bottle in from the glassSides neighbours when input holds none (104-108); output moves one XP bottle out to the xpBottleSides neighbours while output holds one (100-102). Side sets: glassSides (input), xpBottleSides (output), xpSides (xp). Saved names as the spec gives them: progress, tank, glassSides, xpBottleSides, xpSides, automaticSlots, and the 2-slot inventory. Recipe (Config 492-493): shaped 'iii' / 'ibi' / 'iii', i = c:ingots/iron, b = minecraft:glass_bottle. Gui (GuiXPBottler, 176 x 151, title 'XP Bottler' = lang openblocks.gui.xpbottler): tabs in this order (getSlots 24): input blue, icon minecraft:glass_bottle, label 'Auto extract' (openblocks.gui.autoextract); xp green, icon minecraft:bucket (Items field_151133_ar), label 'Auto drink' (openblocks.gui.autodrink); output lightblue, icon minecraft:experience_bottle, label 'Auto eject' (openblocks.gui.autoeject). Tabs and labels: GuiXPBottler 37-61. Progress bar: GuiComponentProgress(72, 33, 40), drawn from the openmodslib components sheet, empty frame at (0, 38) and the fill at (0, 50), 29 x 12, grows right. Tank bar: GuiComponentTankLevel(140, 18, 17, 37, 160), border colour 13027014 (BoxRenderer), the fluid drawn from the xpjuice still texture, inset 3 px, grows up (GuiComponentTankLevel 24-52).",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "top": "openblocks/textures/blocks/xpbottler_top.png",
+    "bottom": "openblocks/textures/blocks/xpbottler_bottom.png",
+    "front": "openblocks/textures/blocks/xpbottler_front.png",
+    "back": "openblocks/textures/blocks/xpbottler_back.png",
+    "side": "openblocks/textures/blocks/xpbottler_sides.png"
+  },
+  "gui": {
+    "tanks": [[140, 18, 17, 37]],
+    "drawn": "tank fills from the tank on its XP side: 160 mB, exactly what the neighbour lost; its bar at half and full",
+    "size": [
+      176,
+      151
+    ],
+    "title": "XP Bottler",
+    "slots": [
+      [
+        48,
+        30
+      ],
+      [
+        110,
+        30
+      ]
+    ],
+    "gauges": [
+      {
+        "at": [
+          72,
+          33
+        ],
+        "from": [
+          0,
+          50
+        ],
+        "size": [
+          29,
+          12
+        ],
+        "grow": "right",
+        "shows": "progress",
+        "full": 40
+      },
+      {
+        "at": [
+          140,
+          18
+        ],
+        "from": null,
+        "size": [
+          17,
+          37
+        ],
+        "grow": "up",
+        "shows": "fluid",
+        "full": 160
+      }
+    ]
+  },
+  "energy": null,
+  "use": "Right-click opens the XP Bottler screen: the glass input, the XP output (the player cannot put anything into it), the progress bar, the tank bar and three tabs (Auto extract, Auto drink, Auto eject) that set the auto flags. Completing a bottle plays openblocks:bottler.signal at the block, volume 0.5, pitch 0.8: a person listens, the harness cannot.",
+  "attributes": [
+    "L1: registered (OpenBlocks.java 493), four-direction rotation, opaque cube with five face textures",
+    "L3: input slot takes only glass bottles; output slot holds XP bottles up to the stack limit",
+    "L4: fills its 160 mB xpJuice tank from neighbours on the XP faces, 10 mB per tick",
+    "L4: 40-tick bottling needs a glass bottle, output space and a full tank; then one XP bottle, the tank emptied, sound openblocks:bottler.signal",
+    "L3: three side sets and three auto flags (input, output, XP) with GUI tabs",
+    "L3: progress bar at (72, 33) and tank bar at (140, 18)",
+    "L5: saves the 2-slot inventory; progress, tank, side sets and flags must be saved too",
+    "L3: recipe shaped iron, glass bottle"
+  ],
+  "scenarios": [
+    {
+      "name": "placed in four directions as a full cube",
+      "level": 1,
+      "covers": [
+        "registered (OpenBlocks.java 493), four-direction rotation, opaque cube with five face textures"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "xpbottler.*facing[^a-z]+north"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:xpbottler[facing=east]"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "xpbottler.*facing[^a-z]+east"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "openblocks:xpbottler[facing=south]"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "xpbottler.*facing[^a-z]+south"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "openblocks:xpbottler[facing=west]"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "xpbottler.*facing[^a-z]+west"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tank fills from the tank on its XP side: 160 mB, exactly what the neighbour lost; its bar at half and full",
+      "level": 4,
+      "covers": [
+        "fills its 160 mB xpJuice tank from neighbours on the XP faces, 10 mB per tick"
+      ],
+      "proves": [
+        "gauge"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "tank_empty"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:80}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_photo": {
+            "name": "tank_half",
+            "diff_from": "tank_empty",
+            "gauge": [
+              143,
+              21,
+              11,
+              31
+            ],
+            "fill": 0.45,
+            "grow": "up",
+            "size": [
+              176,
+              151
+            ]
+          }
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:16000,Capacity:16000}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {automaticSlots:4b,xpSides:32b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "tank_full",
+            "diff_from": "tank_empty",
+            "gauge": [
+              143,
+              21,
+              11,
+              31
+            ],
+            "fill": 1,
+            "grow": "up",
+            "size": [
+              176,
+              151
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+160(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "Amount\\W+15920(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "one XP bottle after 40 ticks of bottling, the whole tank used, and no second bottle without new XP liquid",
+      "level": 4,
+      "covers": [
+        "40-tick bottling needs a glass bottle, output space and a full tank; then one XP bottle, the tank emptied, sound openblocks:bottler.signal"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard0",
+            "regex": "(?:openblocks:bottler\\.signal\\W+|(?![\\s\\S]*openblocks:bottler\\.signal)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "tick freeze"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:160}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:glass_bottle 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick step 37"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:experience_bottle",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick step 6"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:experience_bottle",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tick unfreeze"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:glass_bottle 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:experience_bottle",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard1",
+            "regex": "(?:openblocks:bottler\\.signal\\W+|(?![\\s\\S]*openblocks:bottler\\.signal)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$heard1 - $heard0 >= 1"
+        }
+      ]
+    },
+    {
+      "name": "three glass bottles make three XP bottles, one per fill and bottling cycle",
+      "level": 4,
+      "covers": [
+        "40-tick bottling needs a glass bottle, output space and a full tank; then one XP bottle, the tank emptied, sound openblocks:bottler.signal"
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:16000,Capacity:16000}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {automaticSlots:4b,xpSides:32b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            3
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:experience_bottle",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "output full at 64 XP bottles stalls the work, and it resumes when a chest beside it makes room",
+      "level": 3,
+      "covers": [
+        "input slot takes only glass bottles; output slot holds XP bottles up to the stack limit"
+      ],
+      "proves": [
+        "stall"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:16000,Capacity:16000}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {automaticSlots:6b,xpSides:32b,xpBottleSides:16b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:experience_bottle 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            1
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:experience_bottle",
+            "==64"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            0,
+            "minecraft:experience_bottle",
+            "==65"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "progress bar at half after 20 of the 40 ticks of bottling",
+      "level": 3,
+      "covers": [
+        "progress bar at (72, 33) and tank bar at (140, 18)"
+      ],
+      "proves": [
+        "gauge"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "progress_empty"
+        },
+        {
+          "ctl": [
+            "command",
+            "tick freeze"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {progress:20,tank:{FluidName:\"xpjuice\",Amount:160}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "progress_half",
+            "diff_from": "progress_empty",
+            "gauge": [
+              72,
+              33,
+              29,
+              12
+            ],
+            "fill": 0.5,
+            "grow": "right"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "tick unfreeze"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "auto extract pulls one glass bottle from the glass-side chest",
+      "level": 3,
+      "covers": [
+        "three side sets and three auto flags (input, output, XP) with GUI tabs"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {automaticSlots:1b,glassSides:16b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:glass_bottle 3"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "auto eject pushes one XP bottle to the bottle-side chest",
+      "level": 3,
+      "covers": [
+        "three side sets and three auto flags (input, output, XP) with GUI tabs"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {automaticSlots:2b,xpBottleSides:16b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:experience_bottle 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:experience_bottle",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            0,
+            "minecraft:experience_bottle",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "saved across a chunk reload: 5 XP bottles, glass in input, progress kept mid-bottling (20 of 40 ticks)",
+      "level": 5,
+      "covers": [
+        "saves the 2-slot inventory; progress, tank, side sets and flags must be saved too"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:160}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:experience_bottle 5"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:experience_bottle",
+            "==6"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "placed by a player, turns to the player [b]",
+      "level": 1,
+      "covers": [
+        "registered (OpenBlocks.java 493), four-direction rotation, opaque cube with five face textures"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:xpbottler"
+        },
+        {
+          "use": "openblocks:xpbottler",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input takes only glass bottles, output refuses player inserts [b]",
+      "level": 3,
+      "covers": [
+        "input slot takes only glass bottles; output slot holds XP bottles up to the stack limit"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "give": "minecraft:glass_bottle"
+        },
+        {
+          "give": "minecraft:iron_ingot"
+        },
+        {
+          "give": "minecraft:experience_bottle"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_slot": [
+            1,
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 2,
+          "shift": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_slot": [
+            2,
+            "minecraft:experience_bottle",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crafted from eight iron ingots around a glass bottle [b]",
+      "level": 3,
+      "covers": [
+        "recipe shaped iron, glass bottle"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:glass_bottle 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a game hopper above gives the bottler glass only through a chosen side, and nothing else",
+      "level": 4,
+      "covers": [
+        "three side sets and three auto flags (input, output, XP) with GUI tabs"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:experience_bottle 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:glass_bottle 3"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:glass_bottle",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {glassSides:2b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:glass_bottle",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:experience_bottle",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a game hopper below takes full bottles only through a chosen side, never the glass",
+      "level": 4,
+      "covers": [
+        "three side sets and three auto flags (input, output, XP) with GUI tabs"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:glass_bottle 2"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:experience_bottle 3"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:experience_bottle",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {xpBottleSides:1b,glassSides:1b}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:experience_bottle",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:glass_bottle",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a dropper gives the bottler glass only through a chosen side",
+      "level": 4,
+      "covers": [
+        "three side sets and three auto flags (input, output, XP) with GUI tabs"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:dropper[facing=west]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:glass_bottle 2"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {glassSides:32b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ten glass bottles from a chest across a chunk reload make ten full bottles in the other chest for 1600 mB",
+      "level": 4,
+      "covers": [
+        "40-tick bottling needs a glass bottle, output space and a full tank; then one XP bottle, the tank emptied, sound openblocks:bottler.signal",
+        "saves the 2-slot inventory; progress, tank, side sets and flags must be saved too"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:glass_bottle 10"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:16000}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {glassSides:16b,xpBottleSides:2b,xpSides:32b,automaticSlots:7b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:experience_bottle",
+            "==10"
+          ]
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:experience_bottle",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "Amount\\W+14240(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+160(?![0-9])"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6,
+        4
+      ]
+    },
+    {
+      "name": "a bottler broken in survival gives itself, its glass and its full bottles",
+      "level": 4,
+      "covers": [
+        "saves the 2-slot inventory; progress, tank, side sets and flags must be saved too"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:glass_bottle 7"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:experience_bottle 5"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "minecraft:iron_pickaxe"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @e[type=item,distance=..8] @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:glass_bottle",
+            "==7"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:experience_bottle",
+            "==5"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:xpbottler",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an empty bottler takes glass from a hopper of the game after its chunk was loaded again",
+      "level": 4,
+      "covers": [
+        "three side sets and three auto flags (input, output, XP) with GUI tabs"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {glassSides:2b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:glass_bottle 3"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:glass_bottle",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:glass_bottle",
+            "==3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bottler screen, its three tabs and the sides chosen in them are kept after a relog",
+      "level": 4,
+      "covers": [
+        "three side sets and three auto flags (input, output, XP) with GUI tabs",
+        "saves the 2-slot inventory; progress, tank, side sets and flags must be saved too"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:100}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:glass_bottle 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:experience_bottle 2"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "plain"
+        },
+        {
+          "click_at": [
+            183,
+            16
+          ],
+          "size": [
+            176,
+            151
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "tab1"
+        },
+        {
+          "click_at": [
+            221,
+            54
+          ],
+          "size": [
+            176,
+            151
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            185,
+            90
+          ],
+          "size": [
+            176,
+            151
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "tab1set"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "glassSides\\W+4(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "automaticSlots\\W+1(?![0-9])"
+          ]
+        },
+        {
+          "click_at": [
+            183,
+            16
+          ],
+          "size": [
+            176,
+            151
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "click_at": [
+            183,
+            39
+          ],
+          "size": [
+            176,
+            151
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "tab2"
+        },
+        {
+          "click_at": [
+            185,
+            113
+          ],
+          "size": [
+            176,
+            151
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            183,
+            39
+          ],
+          "size": [
+            176,
+            151
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "click_at": [
+            183,
+            62
+          ],
+          "size": [
+            176,
+            151
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "tab3"
+        },
+        {
+          "click_at": [
+            221,
+            100
+          ],
+          "size": [
+            176,
+            151
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "last",
+            "diff_from": "plain",
+            "region": [
+              0.68,
+              0.25,
+              0.88,
+              0.7
+            ]
+          }
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "automaticSlots\\W+5(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "automaticSlots\\W+5(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "glassSides\\W+4(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "xpBottleSides\\W+4(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a stack on the cursor stays there when a tab is pressed",
+      "level": 4,
+      "covers": [
+        "three side sets and three auto flags (input, output, XP) with GUI tabs"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:experience_bottle 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "b"
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            183,
+            16
+          ],
+          "size": [
+            176,
+            151
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "b"
+          }
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "click_slot": 20
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "minecraft:experience_bottle",
+            "==64"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:experience_bottle",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the right button turns the block in a tab and the middle button turns it back",
+      "level": 4,
+      "covers": [
+        "three side sets and three auto flags (input, output, XP) with GUI tabs"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {glassSides:4b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "click_at": [
+            183,
+            16
+          ],
+          "size": [
+            176,
+            151
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "start"
+        },
+        {
+          "ctl": [
+            "drag-at",
+            "right",
+            "373",
+            "113",
+            "388",
+            "113",
+            "393",
+            "120"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "turned",
+            "diff_from": "start",
+            "region": [
+              0.72,
+              0.25,
+              0.84,
+              0.56
+            ]
+          }
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "glassSides\\W+4(?![0-9])"
+          ]
+        },
+        {
+          "photo": "turned2"
+        },
+        {
+          "ctl": [
+            "click-at",
+            "373",
+            "113",
+            "middle"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "back",
+            "diff_from": "turned2",
+            "region": [
+              0.72,
+              0.25,
+              0.84,
+              0.56
+            ]
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "same",
+            "diff_from": "start",
+            "region": [
+              0.735,
+              0.32,
+              0.82,
+              0.395
+            ],
+            "min_changed": 0,
+            "max_changed": 600
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shift clicks put the player's stacks into the hopper, and only glass into the bottler",
+      "level": 4,
+      "covers": [
+        "input slot takes only glass bottles; output slot holds XP bottles up to the stack limit"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "give": "minecraft:cobblestone",
+          "count": 64
+        },
+        {
+          "give": "minecraft:glass_bottle",
+          "count": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "b"
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==64"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "click_slot": 300,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==64"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "b2",
+            "diff_from": "b",
+            "max_changed": 2000000,
+            "min_changed": 0
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a structure turned or mirrored turns blocks that face four ways, by command and by a structure block",
+      "level": 4,
+      "covers": [],
+      "area": [
+        12,
+        12
+      ],
+      "steps": [
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "openblocks:xpbottler[facing=north]"
+            ],
+            [
+              1,
+              0,
+              0,
+              "openblocks:xpbottler[facing=east]"
+            ],
+            [
+              2,
+              0,
+              0,
+              "openblocks:xpbottler[facing=south]"
+            ],
+            [
+              3,
+              0,
+              0,
+              "openblocks:xpbottler[facing=west]"
+            ]
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:structure_block[mode=save]{mode:\"SAVE\",name:\"ff4:four\",posX:2,posY:0,posZ:2,sizeX:4,sizeY:1,sizeZ:1,ignoreEntities:1b}"
+          ],
+          "at": [
+            -2,
+            0,
+            -2
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            1,
+            -2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "place template ff4:four {x} {y} {z} clockwise_90 none"
+          ],
+          "at": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            6,
+            0,
+            0,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=east(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            6,
+            0,
+            1,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=south(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            6,
+            0,
+            2,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=west(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            6,
+            0,
+            3,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=north(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place template ff4:four {x} {y} {z} counterclockwise_90 none"
+          ],
+          "at": [
+            8,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            8,
+            0,
+            3,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=west(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            8,
+            0,
+            2,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=north(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            8,
+            0,
+            1,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=east(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            8,
+            0,
+            0,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=south(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place template ff4:four {x} {y} {z} 180 none"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            2,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=south(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=west(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            2,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=north(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            2,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=east(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place template ff4:four {x} {y} {z} none left_right"
+          ],
+          "at": [
+            0,
+            0,
+            4
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            4,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=south(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            4,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=east(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            4,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=north(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            4,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=west(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place template ff4:four {x} {y} {z} none front_back"
+          ],
+          "at": [
+            3,
+            0,
+            6
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            6,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=north(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            6,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=west(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            6,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=south(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            6,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=east(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:structure_block[mode=load]{mode:\"LOAD\",name:\"ff4:four\",posX:0,posY:0,posZ:-4,rotation:\"CLOCKWISE_90\",mirror:\"LEFT_RIGHT\",ignoreEntities:1b,sizeX:4,sizeY:1,sizeZ:1}"
+          ],
+          "at": [
+            9,
+            0,
+            9
+          ]
+        },
+        {
+          "setblock": [
+            9,
+            1,
+            9,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            9,
+            0,
+            5,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=west(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            9,
+            0,
+            6,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=south(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            9,
+            0,
+            7,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=east(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            9,
+            0,
+            8,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=north(?![a-z_0-9]))"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a click on the block xpbottler places no torch from the off hand",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            36
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    }
+  ]
+}

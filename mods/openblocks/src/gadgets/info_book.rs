@@ -1,0 +1,146 @@
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Block,
+    Item,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Documented {
+    pub kind: Kind,
+    pub name: &'static str,
+    pub video: Option<&'static str>,
+}
+
+const fn block(name: &'static str) -> Documented {
+    entry(Kind::Block, name, None)
+}
+
+const fn item(name: &'static str) -> Documented {
+    entry(Kind::Item, name, None)
+}
+
+const fn filmed(kind: Kind, name: &'static str) -> Documented {
+    entry(kind, name, Some(name))
+}
+
+const fn entry(kind: Kind, name: &'static str, video: Option<&'static str>) -> Documented {
+    Documented { kind, name, video }
+}
+
+pub const DOCUMENTED: [Documented; 42] = [
+    block("autoanvil"),
+    block("autoenchantmenttable"),
+    block("bear_trap"),
+    block("bigbutton"),
+    block("blockbreaker"),
+    block("block_placer"),
+    filmed(Kind::Block, "builder_guide"),
+    filmed(Kind::Block, "canvas"),
+    filmed(Kind::Block, "drawingtable"),
+    filmed(Kind::Block, "elevator"),
+    block("fan"),
+    filmed(Kind::Block, "guide"),
+    block("item_dropper"),
+    filmed(Kind::Block, "ladder"),
+    filmed(Kind::Block, "paintmixer"),
+    block("path"),
+    block("ropeladder"),
+    block("scaffolding"),
+    block("sky"),
+    block("sponge"),
+    block("sprinkler"),
+    filmed(Kind::Block, "tank"),
+    block("vacuumhopper"),
+    block("village_highlighter"),
+    block("xpbottler"),
+    block("xpdrain"),
+    block("xpshower"),
+    filmed(Kind::Item, "crane_backpack"),
+    filmed(Kind::Item, "crane_control"),
+    filmed(Kind::Item, "cursor"),
+    item("devnull"),
+    item("epic_eraser"),
+    filmed(Kind::Item, "hangglider"),
+    filmed(Kind::Item, "luggage"),
+    entry(Kind::Item, "paint_brush", Some("paintbrush")),
+    item("sleeping_bag"),
+    item("slimalyzer"),
+    item("sonicglasses"),
+    item("spongeonastick"),
+    filmed(Kind::Item, "squeegee"),
+    item("unprepared_stencil"),
+    item("wrench"),
+];
+
+impl Documented {
+    pub fn id(&self) -> String {
+        format!("openblocks:{}", self.name)
+    }
+
+    pub fn title(&self) -> String {
+        let kind = match self.kind {
+            Kind::Block => "block",
+            Kind::Item => "item",
+        };
+        format!("{kind}.openblocks.{}", self.name)
+    }
+
+    pub fn description(&self) -> String {
+        format!("{}.description", self.title())
+    }
+
+    pub fn video_in(&self, language: &str) -> Option<String> {
+        let kind = match self.kind {
+            Kind::Block => "tile",
+            Kind::Item => "item",
+        };
+        let language = country_large(language);
+        self.video
+            .map(|name| format!("{VIDEOS}/{language}/tutorial.openblocks.{kind}.{name}"))
+    }
+}
+
+const VIDEOS: &str = "https://videos.openmods.info";
+
+fn country_large(language: &str) -> String {
+    match language.split_once('_') {
+        Some((language, country)) => format!("{language}_{}", country.to_uppercase()),
+        None => language.to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_page_has_its_texts() {
+        let texts = include_str!("../../content/assets/openblocks/lang/en_us.json");
+        for one in DOCUMENTED {
+            for key in [one.title(), one.description()] {
+                assert!(texts.contains(&format!("\"{key}\":")), "{key}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_name_stands_once() {
+        let mut ids: Vec<_> = DOCUMENTED.iter().map(Documented::id).collect();
+        ids.sort();
+        ids.dedup();
+        assert_eq!(ids.len(), DOCUMENTED.len());
+    }
+
+    #[test]
+    fn videos_keep_their_first_names_and_follow_the_language() {
+        let video = |name, language| {
+            let one = DOCUMENTED.iter().find(|one| one.name == name);
+            one.and_then(|one| one.video_in(language))
+        };
+        let brush = "https://videos.openmods.info/en_US/tutorial.openblocks.item.paintbrush";
+        assert_eq!(video("paint_brush", "en_us").as_deref(), Some(brush));
+        let tank = "https://videos.openmods.info/de_DE/tutorial.openblocks.tile.tank";
+        assert_eq!(video("tank", "de_de").as_deref(), Some(tank));
+        assert_eq!(video("fan", "en_us"), None);
+    }
+}

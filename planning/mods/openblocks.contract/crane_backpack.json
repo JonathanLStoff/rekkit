@@ -1,0 +1,1513 @@
+{
+  "id": "crane_backpack",
+  "name": "Crane Backpack",
+  "java": "ItemCraneBackpack (OpenBlocks.java 572, unlocalized crane_backpack, textureName crane_backpack); super(ArmorMaterial.IRON, 2, 1) (ItemCraneBackpack.java 27): iron material, armour type 1 = chest; isValidArmor armorType == 1 (Java 31-33); recipe Config.java 698-709",
+  "sprite": "openblocks/textures/items/crane_backpack.png",
+  "max_stack": 1,
+  "durability": 240,
+  "armor": 6,
+  "toughness": 0,
+  "armor_slot": "chest",
+  "worn": {
+    "minecraft:armor": 6
+  },
+  "use": "Worn in the chest slot only (isValidArmor: armourType == 1). Armour texture openblocks:textures/models/crane.png for every slot (getArmorTexture, Java 40-42); worn model ModelCraneBackpack.instance on the chest slot (getArmorModel, Java 36-38): body 8x12x8, tower 2x24x2, arm 2x2x42 that follows the head yaw; crouch moves the arm (crouch not measured). Protection and durability come from the vanilla iron material (chest armour 6, durability 240; the values are not in the OpenBlocks jar; the Java sets only the material). Nothing in the Java slows or speeds the player. Each tick while worn (onArmorTick, Java 52-75): CraneRegistry getData creates the player's crane data (length 0.25) on both sides; on the server ensureMagnetExists makes the player's magnet when none is valid. The magnet hangs 2.0 blocks in front of the player (EntityPlayerTarget.getTarget, Java 271-272), its bottom the player's top minus the crane length minus the magnet's own height (Java 273, magnet height 0.5 empty). Collision probes (Config.doCraneCollisionCheck, default off; the Java reads it at start, the port also changes it by the settings step): three probes at 2.0, 1.3333 and 0.6667 blocks ahead (yaw + 90) at feet + eye height + 0.2, boxes of half-width 0.1 (isPointInBlock, Java 44-50); a hit puts the player back to the prevYaw and prevPos last saved on a clear tick, and zeroes the motion (Java 58-67); a clear tick saves them (Java 69-72). Taking it off (or death, logout, dimension change) ends the magnet, and every carried thing is released. Recipe (Config.java 698-709): shapeless, one result from openblocks:crane_engine, openblocks:crane_magnet, openblocks:beam, openblocks:beam, openblocks:line, openblocks:line, openblocks:line and minecraft:leather; result 1.",
+  "scenarios": [
+    {
+      "name": "crane backpack is worn in the chest slot as an iron armour piece",
+      "level": 1,
+      "covers": [
+        "registered as crane_backpack, armour in the chest slot only (ItemArmor, iron material, armour type 1), creative tab tabOpenBlocks, sprite crane_backpack"
+      ],
+      "steps": [
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "crane_backpack"
+        }
+      ]
+    },
+    {
+      "name": "crane backpack is drawn on the player's back from behind",
+      "level": 1,
+      "covers": [
+        "armour texture openblocks:textures/models/crane.png; worn model ModelCraneBackpack (body 8x12x8, tower 2x24x2, arm 2x2x42 that follows the head yaw; crouch moves the arm)",
+        "the backpack model is the chest armour of every player wearing it; the arm (2 x 2 x 42) follows the head yaw plus pi; crouch moves the arm to z -0.15, y -0.125"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "time set noon"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "weather clear"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule advance_time false"
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_photo": {
+            "name": "back",
+            "diff_from": "bare",
+            "region": [
+              0.475,
+              0.55,
+              0.525,
+              0.66
+            ],
+            "min_changed": 4000
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "arm",
+            "diff_from": "bare",
+            "region": [
+              0.493,
+              0.36,
+              0.507,
+              0.44
+            ],
+            "min_changed": 1500,
+            "mean": {
+              "b": [
+                -256,
+                -60
+              ],
+              "from": "bare"
+            }
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s armor.chest with minecraft:air"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_photo": {
+            "name": "off",
+            "diff_from": "bare",
+            "region": [
+              0.4,
+              0.3,
+              0.6,
+              0.44
+            ],
+            "max_changed": 300
+          }
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule advance_time true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crane backpack shapeless recipe takes its eight parts in any order",
+      "level": 1,
+      "covers": [
+        "recipe (Config.java 698-709): shapeless, crane_engine, crane_magnet, two beams, three lines, minecraft:leather; result 1"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:leather 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:line 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with openblocks:crane_magnet 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with openblocks:beam 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with openblocks:crane_engine 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with openblocks:beam 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with openblocks:line 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with openblocks:line 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:crane_backpack",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crane backpack recipe refuses eight items with stone in place of the leather",
+      "level": 1,
+      "covers": [
+        "recipe (Config.java 698-709): shapeless, crane_engine, crane_magnet, two beams, three lines, minecraft:leather; result 1"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:crane_engine 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:crane_magnet 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with openblocks:beam 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with openblocks:beam 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with openblocks:line 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with openblocks:line 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with openblocks:line 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:stone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:crane_backpack",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crane backpack gives no walking speed change",
+      "level": 1,
+      "covers": [
+        "no speed or movement effect in the Java; protection and durability from the iron material (vanilla, not checked)"
+      ],
+      "steps": [
+        {
+          "walk_speed": 2,
+          "save": "bare"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "walk_speed": 2,
+          "save": "worn"
+        },
+        {
+          "expect_value": "abs($worn - $bare) < 0.05 * $bare"
+        }
+      ]
+    },
+    {
+      "name": "crane backpack takes one point of wear from a mob hit of 4",
+      "level": 2,
+      "covers": [
+        "no speed or movement effect in the Java; protection and durability from the iron material (vanilla, not checked)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "damage": 4,
+          "type": "minecraft:mob_attack"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.chest"
+          ],
+          "expect": "damage\\W+1(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "crane backpack softens a mob hit of 6 against the bare player",
+      "level": 2,
+      "covers": [
+        "no speed or movement effect in the Java; protection and durability from the iron material (vanilla, not checked)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "gamerule natural_health_regeneration false"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "effect clear @s"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "a"
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @s 6 minecraft:mob_attack"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "b"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "effect clear @s"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "c"
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @s 6 minecraft:mob_attack"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Health"
+          },
+          "save": "d"
+        },
+        {
+          "expect_value": "abs($a - $b - 6) < 0.01"
+        },
+        {
+          "expect_value": "$c - $d > 4"
+        },
+        {
+          "expect_value": "$c - $d < 5.5"
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule natural_health_regeneration true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crane backpack makes the player's magnet while worn, and again when the magnet is killed",
+      "level": 3,
+      "covers": [
+        "while worn, each player tick: creates the player's crane data (length 0.25) on both sides; the server makes the player's magnet when none is valid"
+      ],
+      "steps": [
+        {
+          "expect_entity": [
+            "openblocks:player_magnet",
+            "==0"
+          ],
+          "radius": 5
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:player_magnet",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=openblocks:player_magnet]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:player_magnet",
+            ">=1"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "crane backpack magnet hangs 2.0 blocks in front of the player, its bottom 1.05 above the feet",
+      "level": 3,
+      "covers": [
+        "while worn, the magnet follows 2.0 blocks in front of the player, its top the crane length below the head top"
+      ],
+      "steps": [
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "pz"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[1]"
+          },
+          "save": "py"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:player_magnet] run summon minecraft:marker ~ ~ ~ {Tags:[\"pm\"]}"
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,tag=pm,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "mz"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:player_magnet] run summon minecraft:marker ~ ~ ~ {Tags:[\"pm\"]}"
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:marker,tag=pm,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "my"
+        },
+        {
+          "expect_value": "abs(($mz - $pz) - 2.0) < 0.1"
+        },
+        {
+          "expect_value": "abs(($my - $py) - 1.05) < 0.1"
+        },
+        {
+          "ctl": [
+            "command",
+            "kill @e[type=minecraft:marker,tag=pm]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crane collision check on: a wall two blocks ahead puts the player back to where it was",
+      "level": 3,
+      "covers": [
+        "with Config.doCraneCollisionCheck on (default off): three probes at 2.0, 1.3333, 0.6667 blocks ahead, at eye height + 0.2; any hit puts the player back to the last clear yaw and place, motion zeroed",
+        "probes at 2.0, 1.3333333333333333, 0.6666666666666666 blocks in the facing direction, at eye height + 0.2, boxes of half-width 0.1; a hit restores yaw and position and zeroes the motion"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "crane.doCraneCollisionCheck": true
+          }
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "sz"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "zc"
+        },
+        {
+          "expect_value": "abs($zc - $sz) < 0.2"
+        }
+      ]
+    },
+    {
+      "name": "crane collision check off: the same wall does not stop the player",
+      "level": 3,
+      "covers": [
+        "with Config.doCraneCollisionCheck on (default off): three probes at 2.0, 1.3333, 0.6667 blocks ahead, at eye height + 0.2; any hit puts the player back to the last clear yaw and place, motion zeroed"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "crane.doCraneCollisionCheck": false
+          }
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "sz"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Pos[2]"
+          },
+          "save": "zc"
+        },
+        {
+          "expect_value": "abs(($zc - $sz) - 1.0) < 0.2"
+        }
+      ]
+    },
+    {
+      "name": "crane backpack removed: the magnet ends and the pig it carried falls",
+      "level": 4,
+      "for": [
+        "crane_backpack",
+        "crane_control"
+      ],
+      "covers": [
+        "removing the backpack (or death, logout, dimension change) ends the magnet, and every carried thing is released (see the carried block and the magnet's ends)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,sort=nearest,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "p0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,sort=nearest,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "p1"
+        },
+        {
+          "expect_value": "$p1 - $p0 > 0.05"
+        },
+        {
+          "command": "item replace entity @s armor.chest with minecraft:air"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:player_magnet",
+            "==0"
+          ],
+          "radius": 5
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,sort=nearest,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "p2"
+        },
+        {
+          "expect_value": "$p2 - $p0 < 0.05"
+        }
+      ]
+    },
+    {
+      "name": "another backpack put on keeps the one magnet and what hangs on it",
+      "level": 4,
+      "covers": [
+        "removing the backpack (or death, logout, dimension change) ends the magnet, and every carried thing is released (see the carried block and the magnet's ends)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:apple 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.26 with minecraft:diamond_sword[damage=7]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s armor.chest with openblocks:crane_backpack[damage=9]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:player_magnet",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:diamond_sword",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 8
+        }
+      ]
+    },
+    {
+      "name": "the arm over the back stays before the head while the body looks elsewhere",
+      "level": 1,
+      "covers": [
+        "armour texture openblocks:textures/models/crane.png; worn model ModelCraneBackpack (body 8x12x8, tower 2x24x2, arm 2x2x42 that follows the head yaw; crouch moves the arm)",
+        "the backpack model is the chest armour of every player wearing it; the arm (2 x 2 x 42) follows the head yaw plus pi; crouch moves the arm to z -0.15, y -0.125"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "time set noon"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "weather clear"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule advance_time false"
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "tb"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "look": [
+            40,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "tw"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s armor.chest with minecraft:air"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_photo": {
+            "name": "to",
+            "diff_from": "tw",
+            "region": [
+              0.515,
+              0.36,
+              0.54,
+              0.44
+            ],
+            "min_changed": 1500
+          }
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "sb"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_photo": {
+            "name": "sw",
+            "diff_from": "sb",
+            "region": [
+              0.48,
+              0.3,
+              0.52,
+              0.45
+            ],
+            "min_changed": 800
+          }
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule advance_time true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the arm is before one's own eyes, and not in the view from outside",
+      "level": 1,
+      "covers": [
+        "first-person arm (own view, third-person setting 0): rotate -yaw, translate (0, 1.6, -1), scale 0.0625, lighting off"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "time set noon"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "weather clear"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule advance_time false"
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "b1"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "b3"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_photo": {
+            "name": "a1",
+            "diff_from": "b1",
+            "region": [
+              0.48,
+              0.0,
+              0.52,
+              0.2
+            ],
+            "min_changed": 8000,
+            "mean": {
+              "b": [
+                -256,
+                -60
+              ],
+              "from": "b1"
+            }
+          }
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "a3",
+            "diff_from": "b3",
+            "region": [
+              0.48,
+              0.0,
+              0.52,
+              0.2
+            ],
+            "max_changed": 300
+          }
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s armor.chest with minecraft:air"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_photo": {
+            "name": "o1",
+            "diff_from": "b1",
+            "region": [
+              0.3,
+              0,
+              0.7,
+              0.55
+            ],
+            "max_changed": 300
+          }
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "time set midnight"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "n1",
+            "region": [
+              0.48,
+              0.0,
+              0.52,
+              0.2
+            ],
+            "mean": {
+              "r": [
+                60,
+                256
+              ]
+            }
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time set noon"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule advance_time true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "in the nether the crane is there with a new magnet, and nothing of it once it is off",
+      "level": 3,
+      "covers": [
+        "the line and the arm are drawn for every player whose magnet this client knows",
+        "first-person arm (own view, third-person setting 0): rotate -yaw, translate (0, 1.6, -1), scale 0.0625, lighting off"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "time set noon"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "weather clear"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule advance_time false"
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "attribute @s minecraft:gravity base set 0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run tp @s 8 140 8 0 0"
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "photo": "nb"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_photo": {
+            "name": "nw",
+            "diff_from": "nb",
+            "region": [
+              0.48,
+              0.0,
+              0.52,
+              0.2
+            ],
+            "min_changed": 8000
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s armor.chest with minecraft:air"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_photo": {
+            "name": "no",
+            "diff_from": "nb",
+            "region": [
+              0.48,
+              0.0,
+              0.52,
+              0.2
+            ],
+            "max_changed": 300
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "no2",
+            "diff_from": "nb",
+            "region": [
+              0.4,
+              0.5,
+              0.6,
+              0.65
+            ],
+            "max_changed": 2000
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "attribute @s minecraft:gravity base set 0.08"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule advance_time true"
+          ]
+        }
+      ]
+    }
+  ]
+}

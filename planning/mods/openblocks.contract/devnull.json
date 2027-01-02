@@ -1,0 +1,4378 @@
+{
+  "id": "devnull",
+  "name": "/dev/null",
+  "java": "ItemDevNull (constructor: tabOpenBlocks, creative tab OpenBlocks, setMaxStackSize 1; func_94581_a: openblocks:devnull transparent, openblocks:devfull full, openblocks:devzerooverzero overload; func_77659_a: opens devNullSneakGui screen (Config default true, so sneak only); onItemUseFirst: block item inside places its block, snow layer makes side up, unreplaceable clicked block steps one cell along the face; func_77648_a: ItemBlock onItemUse of the contained stack; onItemPickUp: a matching pickup is taken whole into every matching container, the rest of it is destroyed, an empty container takes nothing; DevNullInventory: protected held slot, depth below 7 accepted, depth above 5 gives the achievement)",
+  "sprite": [
+    "openblocks/textures/items/devnull.png",
+    "openblocks/textures/items/devfull.png",
+    "openblocks/textures/items/devzerooverzero.png"
+  ],
+  "max_stack": 1,
+  "durability": null,
+  "use": "sneak right-click in air opens the Dev Null screen with one stack inside; right-click on a block places the block item it holds (snow layer: the snow cell itself; unreplaceable block: the cell beyond the clicked face)",
+  "scenarios": [
+    {
+      "name": "plain right-click in air with a held devnull opens nothing and keeps it in hand",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "hold": "openblocks:devnull"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:devnull",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "devnull is registered with three icons and is in the inventory",
+      "level": 1,
+      "covers": [
+        "registered, max stack 1, creative tab OpenBlocks, three icons (transparent, full, overload)"
+      ],
+      "steps": [
+        {
+          "give": "openblocks:devnull",
+          "count": 1
+        },
+        {
+          "expect_item": [
+            "openblocks:devnull",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "openblocks:devnull"
+        }
+      ]
+    },
+    {
+      "name": "sneak right-click in air opens the Dev Null screen, plain right-click does not",
+      "level": 3,
+      "covers": [
+        "right click in air opens the screen only when sneaking (devNullSneakGui)"
+      ],
+      "steps": [
+        {
+          "give": "minecraft:stone",
+          "count": 1
+        },
+        {
+          "hold": "openblocks:devnull"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "devnull takes a matching pickup whole when it fits and zeroes it",
+      "level": 3,
+      "covers": [
+        "holds one stack in its own tag; a matching pickup (item, damage, NBT) is taken whole: what does not fit is destroyed; an empty one or another item takes nothing"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard0",
+            "regex": "(?:minecraft:entity\\.item\\.pickup\\W+|(?![\\s\\S]*minecraft:entity\\.item\\.pickup)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "give": "minecraft:cobblestone",
+          "count": 4
+        },
+        {
+          "hold": "openblocks:devnull"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            0,
+            -1
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",Count:3b},PickupDelay:0s}"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==7"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard1",
+            "regex": "(?:minecraft:entity\\.item\\.pickup\\W+|(?![\\s\\S]*minecraft:entity\\.item\\.pickup)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$heard1 - $heard0 >= 1"
+        }
+      ]
+    },
+    {
+      "name": "devnull protected hotbar slot cannot be taken out of the Dev Null screen",
+      "level": 3,
+      "covers": [
+        "protected hotbar slot cannot be taken or dropped from the container"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:devnull"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "expect_item": [
+            "openblocks:devnull",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "devnull places the block it holds on the face clicked, a stone face",
+      "level": 4,
+      "covers": [
+        "a block item inside places its block; a snow layer clicked makes the side up; an unreplaceable clicked block steps one cell along the face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "minecraft:stone",
+          "count": 1
+        },
+        {
+          "hold": "openblocks:devnull"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:stone",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "devnull places the block it holds in place of a clicked snow layer",
+      "level": 4,
+      "covers": [
+        "a block item inside places its block; a snow layer clicked makes the side up; an unreplaceable clicked block steps one cell along the face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:snow"
+          ]
+        },
+        {
+          "give": "minecraft:stone",
+          "count": 1
+        },
+        {
+          "hold": "openblocks:devnull"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:snow",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "devnull recipe: cobblestone and apple shapeless",
+      "level": 5,
+      "covers": [
+        "recipe shapeless cobblestone + apple"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:apple 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:devnull",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "devnull takes a pickup larger than the free space whole and destroys the rest [b]",
+      "level": 3,
+      "covers": [
+        "holds one stack in its own tag; a matching pickup (item, damage, NBT) is taken whole: what does not fit is destroyed; an empty one or another item takes nothing"
+      ],
+      "steps": [
+        {
+          "give": "minecraft:dirt",
+          "count": 60
+        },
+        {
+          "hold": "openblocks:devnull"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            0,
+            -1
+          ],
+          "nbt": "{Item:{id:\"minecraft:dirt\",Count:10b},PickupDelay:0s}"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:dirt",
+            "==64"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:dirt",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "devnull leaves a pickup of another item alone [b]",
+      "level": 3,
+      "covers": [
+        "holds one stack in its own tag; a matching pickup (item, damage, NBT) is taken whole: what does not fit is destroyed; an empty one or another item takes nothing"
+      ],
+      "steps": [
+        {
+          "give": "minecraft:dirt",
+          "count": 1
+        },
+        {
+          "hold": "openblocks:devnull"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            0,
+            -1
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",Count:5b},PickupDelay:0s}"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==5"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an empty devnull takes nothing of a matching pickup [b]",
+      "level": 3,
+      "covers": [
+        "holds one stack in its own tag; a matching pickup (item, damage, NBT) is taken whole: what does not fit is destroyed; an empty one or another item takes nothing"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:devnull"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            0,
+            -1
+          ],
+          "nbt": "{Item:{id:\"minecraft:dirt\",Count:5b},PickupDelay:0s}"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:dirt",
+            "==5"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "six devnulls fit into each other and give the stack overflow achievement",
+      "level": 3,
+      "covers": [
+        "insert only at nesting depth below 7; depth above 5 gives the stack achievement"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "advancement revoke @s only openblocks:stack_overflow"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.1 with openblocks:devnull[container=[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"openblocks:devnull\",count:1}}]}}}]}}}]}}}]]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:devnull",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[advancements={openblocks:stack_overflow=true}]"
+          ],
+          "expect": "passed"
+        }
+      ]
+    },
+    {
+      "name": "a seventh devnull does not go in",
+      "level": 3,
+      "covers": [
+        "insert only at nesting depth below 7; depth above 5 gives the stack achievement"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "advancement revoke @s only openblocks:stack_overflow"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.1 with openblocks:devnull[container=[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"openblocks:devnull\",count:1}}]}}}]}}}]}}}]}}}]]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:devnull",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[advancements={openblocks:stack_overflow=false}]"
+          ],
+          "expect": "passed"
+        }
+      ]
+    },
+    {
+      "name": "four devnulls in each other give no achievement",
+      "level": 3,
+      "covers": [
+        "insert only at nesting depth below 7; depth above 5 gives the stack achievement"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "advancement revoke @s only openblocks:stack_overflow"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.1 with openblocks:devnull[container=[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"openblocks:devnull\",count:1}}]}}}]}}}]]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:devnull",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[advancements={openblocks:stack_overflow=false}]"
+          ],
+          "expect": "passed"
+        }
+      ]
+    },
+    {
+      "name": "devnulls in a chest show what they hold, five deep the overload icon",
+      "level": 4,
+      "covers": [
+        "renderer draws the held stack; recursion stops at depth 5 with the overload icon"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:devnull"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:cobblestone\",count:5}}]]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:apple\",count:12}}]]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with openblocks:devnull[container=[{slot:0,item:{id:\"openblocks:devnull\",count:1}}]]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with openblocks:devnull[container=[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"minecraft:stone\",count:3}}]}}}]]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with openblocks:devnull[container=[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"minecraft:stone\",count:3}}]}}}]}}}]]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with openblocks:devnull[container=[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"minecraft:stone\",count:3}}]}}}]}}}]}}}]]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with openblocks:devnull[container=[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"openblocks:devnull\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"minecraft:stone\",count:3}}]}}}]}}}]}}}]}}}]]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "dev_icons",
+            "min_colors": 50
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a filled chest in /dev/null is placed with all it holds, and the next one beside it",
+      "level": 4,
+      "covers": [
+        "a block item inside places its block; a snow layer clicked makes the side up; an unreplaceable clicked block steps one cell along the face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:chest\",count:2,components:{\"minecraft:container\":[{slot:0,item:{id:\"minecraft:apple\",count:7}},{slot:26,item:{id:\"minecraft:diamond\",count:3}}]}}}]]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:chest(?=.*facing=north)(?=.*type=single)"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:apple",
+            "==7"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:diamond",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "minecraft:chest(?![\\s\\S]*count\\W+2(?![0-9]))"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "(?=[\\s\\S]*apple)(?=[\\s\\S]*diamond)"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            1,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "minecraft:chest(?=.*facing=north)(?=.*type=(left|right))"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:chest(?=.*type=(left|right))"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "apple[\\s\\S]*diamond"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "expect": "apple[\\s\\S]*diamond"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?![\\s\\S]*(apple|diamond|minecraft:chest))[\\s\\S]*devnull"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        }
+      ]
+    },
+    {
+      "name": "a filled shulker box in /dev/null is placed with all it holds, once, in creative too",
+      "level": 4,
+      "covers": [
+        "a block item inside places its block; a snow layer clicked makes the side up; an unreplaceable clicked block steps one cell along the face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:red_shulker_box\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"minecraft:apple\",count:7}},{slot:26,item:{id:\"minecraft:diamond\",count:3}}]}}}]]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:red_shulker_box(?=.*facing=up)"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:apple",
+            "==7"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:diamond",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?![\\s\\S]*(apple|diamond|shulker))[\\s\\S]*devnull"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "clear"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:red_shulker_box\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"minecraft:apple\",count:7}},{slot:26,item:{id:\"minecraft:diamond\",count:3}}]}}}]]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:apple",
+            "==7"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:diamond",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?![\\s\\S]*(apple|diamond|shulker))[\\s\\S]*devnull"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        }
+      ]
+    },
+    {
+      "name": "a filled tank in /dev/null stays inside where the player himself is in the way, and is placed with its 4000 mB on a stone",
+      "level": 4,
+      "covers": [
+        "a block item inside places its block; a snow layer clicked makes the side up; an unreplaceable clicked block steps one cell along the face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"openblocks:tank\",count:1,components:{\"minecraft:custom_data\":{tank:{FluidName:\"xpjuice\",Amount:4000,Capacity:16000}}}}}]]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            -1,
+            -2
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "4000"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "Amount\\W+4000(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?![\\s\\S]*4000)[\\s\\S]*devnull"
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            3,
+            2,
+            3,
+            "openblocks:tank",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "what was no block item (doors, beds, dust, seeds, signs, pots) stays in /dev/null and a stone is placed",
+      "level": 4,
+      "covers": [
+        "a block item inside places its block; a snow layer clicked makes the side up; an unreplaceable clicked block steps one cell along the face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:oak_door\",count:3}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*oak_door\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+3(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:red_bed\",count:1}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*red_bed\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+1(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:redstone\",count:3}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*redstone\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+3(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:string\",count:3}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*string\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+3(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:wheat_seeds\",count:3}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*wheat_seeds\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+3(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:oak_sign\",count:3}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*oak_sign\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+3(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:white_banner\",count:3}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*white_banner\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+3(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:cake\",count:1}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*cake\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+1(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:cauldron\",count:3}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*cauldron\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+3(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:brewing_stand\",count:3}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*brewing_stand\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+3(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:flower_pot\",count:3}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*flower_pot\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+3(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:repeater\",count:3}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*repeater\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+3(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:comparator\",count:3}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*comparator\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+3(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:skeleton_skull\",count:3}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*skeleton_skull\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+3(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:sugar_cane\",count:3}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*sugar_cane\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+3(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:soul_sand"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:nether_wart\",count:3}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*nether_wart\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+3(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:cocoa_beans\",count:3}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*cocoa_beans\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+3(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:iron_door\",count:3}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*iron_door\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+3(?![0-9]))"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:stone\",count:3}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*stone\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+2(?![0-9]))"
+        }
+      ]
+    },
+    {
+      "name": "a slab out of /dev/null makes a double one of an equal slab, from above and from below, and not of another",
+      "level": 4,
+      "covers": [
+        "a block item inside places its block; a snow layer clicked makes the side up; an unreplaceable clicked block steps one cell along the face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_slab[type=bottom]"
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:oak_slab\",count:5}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "type[^a-z]+double"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*oak_slab\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+4(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_slab[type=top]"
+          ]
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "type[^a-z]+top"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "type[^a-z]+bottom"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*oak_slab\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+3(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:oak_slab[type=top]"
+          ]
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            2,
+            0
+          ],
+          "face": "down",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "type[^a-z]+double"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*oak_slab\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+2(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone_slab[type=bottom]"
+          ]
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:stone_slab(?=.*type=bottom)"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?=[\\s\\S]*oak_slab\\W)(?=[\\s\\S]*slot\\W+0)(?=[\\s\\S]*count\\W+1(?![0-9]))"
+        }
+      ]
+    },
+    {
+      "name": "eight rope ladders out of /dev/null hang down a high wall and leave it empty",
+      "level": 4,
+      "covers": [
+        "a block item inside places its block; a snow layer clicked makes the side up; an unreplaceable clicked block steps one cell along the face"
+      ],
+      "area": [
+        6,
+        6,
+        14
+      ],
+      "steps": [
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              3,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              4,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              5,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              6,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              7,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              8,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              9,
+              0,
+              "minecraft:stone"
+            ]
+          ]
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "tp": [
+            0,
+            8,
+            3
+          ]
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"openblocks:ropeladder\",count:8}}]]"
+        },
+        {
+          "use": "openblocks:devnull",
+          "on": [
+            0,
+            9,
+            0
+          ],
+          "face": "south",
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            1,
+            0,
+            9,
+            1,
+            "openblocks:ropeladder",
+            "==8"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "^(?![\\s\\S]*ropeladder)[\\s\\S]*devnull"
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a sneaking click with /dev/null opens its screen where the block fits but the player may not build",
+      "level": 4,
+      "covers": [
+        "right click in air opens the screen only when sneaking (devNullSneakGui)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:stone\",count:5}}]]"
+        },
+        {
+          "command": "gamemode adventure"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "fx9_dn_open"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:stone\",count:5}}]]"
+        },
+        {
+          "command": "gamemode adventure"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:stone\",count:5}}],can_place_on={blocks:\"minecraft:stone\"}]"
+        },
+        {
+          "command": "gamemode adventure"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[can_place_on={blocks:\"minecraft:stone\"}]"
+        },
+        {
+          "command": "gamemode adventure"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a sneaking click with /dev/null on a spot with no room for its block ends there",
+      "level": 4,
+      "covers": [
+        "right click in air opens the screen only when sneaking (devNullSneakGui)",
+        "a block item inside places its block; a snow layer clicked makes the side up; an unreplaceable clicked block steps one cell along the face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:cactus\",count:5}}]]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "photo": "fx9_dn_room"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:cactus\",count:5}}]]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:cactus\",count:5}}]]"
+        },
+        {
+          "command": "gamemode adventure"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:stone\",count:5}}]]"
+        },
+        {
+          "command": "gamemode adventure"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a sneaking click on a block with an empty /dev/null, or one with an apple or a door, ends there",
+      "level": 4,
+      "covers": [
+        "right click in air opens the screen only when sneaking (devNullSneakGui)",
+        "a block item inside places its block; a snow layer clicked makes the side up; an unreplaceable clicked block steps one cell along the face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "photo": "fx9_dn_empty"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:apple\",count:5}}]]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:oak_door\",count:5}}]]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull"
+        },
+        {
+          "command": "gamemode adventure"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:apple\",count:5}}]]"
+        },
+        {
+          "command": "gamemode adventure"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a click with /dev/null places its block, sneaking or not, and opens nothing",
+      "level": 4,
+      "covers": [
+        "a block item inside places its block; a snow layer clicked makes the side up; an unreplaceable clicked block steps one cell along the face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:stone\",count:5}}]]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "photo": "fx9_dn_put"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:stone\",count:5}}]]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "stone"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "/dev/null puts its block into a snow layer of any height, and a click on eight layers places nothing",
+      "level": 4,
+      "covers": [
+        "a block item inside places its block; a snow layer clicked makes the side up; an unreplaceable clicked block steps one cell along the face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:snow[layers=1]"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:stone\",count:5}}]]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            36
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "stone"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "air"
+          ]
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:snow[layers=4]"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:stone\",count:5}}]]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            42
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "stone"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "air"
+          ]
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:snow[layers=8]"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:stone\",count:5}}]]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            17
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "snow"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "air"
+          ]
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:snow[layers=8]"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:stone\",count:5}}]]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            32
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "snow"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "air"
+          ]
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "photo": "fz5_snow8"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a chest clicked with /dev/null opens where its block has room, and stays shut where it has none",
+      "for": [
+        "devnull"
+      ],
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest[facing=north]"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:cactus\",count:5}}]]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            32
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "chest"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:devnull[container=[{slot:0,item:{id:\"minecraft:stone\",count:5}}]]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            32
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    }
+  ]
+}

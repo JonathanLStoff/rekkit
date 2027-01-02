@@ -1,0 +1,2369 @@
+{
+  "id": "block_placer",
+  "name": "Block Placer",
+  "java": "BlockBlockPlacer (SIX_DIRECTIONS, default ENTITY_ANGLE) + TileEntityBlockPlacer. Edge: setRedstoneSignal fires placeBlock only on a change to true with a non-empty inventory; the first non-empty slot is used (sendBlockEvent 2). Target = getOrientation().up(); refused when loaded and not air and not replaceable (line 70). UseItemAction from 2 blocks out; the returned stack replaces the slot. No update method. Title lang openblocks.gui.blockplacer = Block Placer. Hardness 1.0 from OpenBlock (decision 13).",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "top": "openblocks/textures/blocks/blockPlacer.png",
+    "bottom": "openblocks/textures/blocks/blockPlacer_bottom.png",
+    "side": "openblocks/textures/blocks/blockPlacer_side.png"
+  },
+  "gui": {
+    "tanks": [],
+    "no_tanks": "holds no fluid: nine item slots; the text only says what it does with a bucket",
+    "size": [
+      176,
+      167
+    ],
+    "title": "Block Placer",
+    "gauges": [],
+    "slots": [
+      [
+        62,
+        18
+      ],
+      [
+        80,
+        18
+      ],
+      [
+        98,
+        18
+      ],
+      [
+        62,
+        36
+      ],
+      [
+        80,
+        36
+      ],
+      [
+        98,
+        36
+      ],
+      [
+        62,
+        54
+      ],
+      [
+        80,
+        54
+      ],
+      [
+        98,
+        54
+      ]
+    ]
+  },
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "block placer is placed and has nine slots",
+      "level": 1,
+      "covers": [
+        "registered, tile entity with a 9-slot inventory, the mod's creative tab"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:block_placer[facing=down]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "block_placer(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:dirt 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:dirt",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "block placer shaped recipe",
+      "level": 1,
+      "covers": [
+        "recipe shaped iron ingot, cobblestone, redstone dust, piston: 'icc', 'src', 'icc'"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:piston 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:block_placer",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rising edge places the first non-empty slot, and only on the edge",
+      "level": 3,
+      "proves": [
+        "repeat"
+      ],
+      "covers": [
+        "on a rising redstone edge (neighbor_changed, server, and only then) it uses the first non-empty slot, scanning slot 0 upward"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:block_placer[facing=down]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:dirt 2"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:stone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "dirt(?![a-z_])"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "dirt(?![a-z_])"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "solid target refuses the use and the stack stays",
+      "level": 3,
+      "covers": [
+        "target is the cell `getOrientation().up()` points to; the placement does nothing when that cell holds a block that is not air and not replaceable",
+        "an empty slot set does nothing; a refused use leaves the stack where it was"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:block_placer[facing=down]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:dirt 2"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "dirt(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "stone(?![a-z_])"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:dirt",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty slots do nothing on the edge",
+      "level": 3,
+      "covers": [
+        "an empty slot set does nothing; a refused use leaves the stack where it was"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:block_placer[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:dirt 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "dirt(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "block placer acts from its redstone input only, no tick",
+      "level": 3,
+      "covers": [
+        "no energy, no fluid, no tick (it acts from its redstone input only)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:block_placer[facing=down]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:dirt 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "dirt(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a water bucket stays full: only a use on a block counts, and a bucket has none",
+      "level": 4,
+      "covers": [
+        "uses the held stack as a survival player beside the target face would (level_use_item_on_block), in the order of OpenModsFakePlayer#tryPlaceItem: an event cancel or a DENY refuses, the item's own use follows; a bucket stays full (it has no use on a block), a block item places its block, the returned stack replaces the slot"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:block_placer[facing=down]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:water_bucket 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:bucket",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:water_bucket",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "block item places its block and the stack shrinks",
+      "level": 4,
+      "covers": [
+        "uses the held stack as a survival player beside the target face would (level_use_item_on_block), in the order of OpenModsFakePlayer#tryPlaceItem: an event cancel or a DENY refuses, the item's own use follows; a bucket stays full (it has no use on a block), a block item places its block, the returned stack replaces the slot",
+        "the port's equivalent: player_destroy_block (with into_inventory) for the break, level_use_item_on_block for the placement, level_spawn_item_with_motion for the drop"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:block_placer[facing=down]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 3"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "cobblestone(?![a-z_])"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "short grass target is replaced by the placed block",
+      "level": 3,
+      "covers": [
+        "target is the cell `getOrientation().up()` points to; the placement does nothing when that cell holds a block that is not air and not replaceable"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:short_grass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:block_placer[facing=down]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:dirt 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "dirt(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "block placer places on the side its facing points to (north)",
+      "level": 3,
+      "covers": [
+        "target is the cell `getOrientation().up()` points to; the placement does nothing when that cell holds a block that is not air and not replaceable"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:block_placer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:dirt 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "dirt(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "block placer opens its 9-slot screen from its block",
+      "level": 2,
+      "covers": [
+        "opens its 9-slot GUI (176 x 167) from its block, title openblocks.gui.blockplacer; slots at (62, 18) step 18 in a 3 x 3 grid, player inventory at (8, 85) and hotbar at (8, 143)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:block_placer[facing=down]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\\[214\\.0, 69\\.0, 16\\.0, 16\\.0\\][^\\[]*\"slot-300\""
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\\[250\\.0, 105\\.0, 16\\.0, 16\\.0\\][^\\[]*\"slot-308\""
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\\[160\\.0, 136\\.0, 16\\.0, 16\\.0\\][^\\[]*\"slot-9\""
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\\[160\\.0, 194\\.0, 16\\.0, 16\\.0\\][^\\[]*\"slot-0\""
+        },
+        {
+          "expect_photo": {
+            "name": "placer_open",
+            "min_colors": 8
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "hold": "minecraft:dirt"
+        },
+        {
+          "interact": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_at": [
+            16,
+            151
+          ],
+          "size": [
+            176,
+            167
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        }
+      ]
+    },
+    {
+      "name": "block placer textures are drawn",
+      "level": 3,
+      "covers": [
+        "textures: UP blockPlacer, EAST/WEST/NORTH/SOUTH blockPlacer_side, DOWN blockPlacer_bottom"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:block_placer[facing=down]"
+          ]
+        },
+        {
+          "look": [
+            0,
+            -10
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "placer",
+            "min_colors": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "the placer's nine slots keep their stacks through a chunk reload, and nothing leaves without a signal",
+      "level": 5,
+      "covers": [
+        "registered, tile entity with a 9-slot inventory, the mod's creative tab"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:block_placer[facing=down]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:dirt 5"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:cobblestone 3"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:dirt",
+            "==5"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==3"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:dirt",
+            "==4"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a furnace looks away from the placer and a log lies along it",
+      "for": [
+        "block_placer"
+      ],
+      "level": 4,
+      "covers": [
+        "uses the held stack as a survival player beside the target face would (level_use_item_on_block), in the order of OpenModsFakePlayer#tryPlaceItem: an event cancel or a DENY refuses, the item's own use follows; a bucket stays full (it has no use on a block), a block item places its block, the returned stack replaces the slot"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:block_placer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:furnace 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:oak_log 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:water_bucket 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "furnace.*facing[^a-z]+north"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:furnace",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "oak_log.*axis[^a-z]+z"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:water_bucket",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a structure turned or mirrored turns blocks that face six ways, never up or down",
+      "level": 4,
+      "covers": [],
+      "area": [
+        14,
+        12
+      ],
+      "steps": [
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "openblocks:block_placer[facing=north]"
+            ],
+            [
+              1,
+              0,
+              0,
+              "openblocks:block_placer[facing=east]"
+            ],
+            [
+              2,
+              0,
+              0,
+              "openblocks:block_placer[facing=south]"
+            ],
+            [
+              3,
+              0,
+              0,
+              "openblocks:block_placer[facing=west]"
+            ],
+            [
+              4,
+              0,
+              0,
+              "openblocks:block_placer[facing=up]"
+            ],
+            [
+              5,
+              0,
+              0,
+              "openblocks:block_placer[facing=down]"
+            ]
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:structure_block[mode=save]{mode:\"SAVE\",name:\"ff4:six\",posX:2,posY:0,posZ:2,sizeX:6,sizeY:1,sizeZ:1,ignoreEntities:1b}"
+          ],
+          "at": [
+            -2,
+            0,
+            -2
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            1,
+            -2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "place template ff4:six {x} {y} {z} clockwise_90 none"
+          ],
+          "at": [
+            8,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            8,
+            0,
+            0,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=east(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            8,
+            0,
+            1,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=south(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            8,
+            0,
+            2,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=west(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            8,
+            0,
+            3,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=north(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            8,
+            0,
+            4,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=up(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            8,
+            0,
+            5,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=down(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place template ff4:six {x} {y} {z} counterclockwise_90 none"
+          ],
+          "at": [
+            10,
+            0,
+            5
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            10,
+            0,
+            5,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=west(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            10,
+            0,
+            4,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=north(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            10,
+            0,
+            3,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=east(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            10,
+            0,
+            2,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=south(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            10,
+            0,
+            1,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=up(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            10,
+            0,
+            0,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=down(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place template ff4:six {x} {y} {z} 180 none"
+          ],
+          "at": [
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            5,
+            0,
+            2,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=south(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            2,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=west(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            2,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=north(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=east(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            2,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=up(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            2,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=down(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place template ff4:six {x} {y} {z} none left_right"
+          ],
+          "at": [
+            0,
+            0,
+            4
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            4,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=south(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            4,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=east(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            4,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=north(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            4,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=west(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            4,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=up(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            0,
+            4,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=down(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place template ff4:six {x} {y} {z} none front_back"
+          ],
+          "at": [
+            5,
+            0,
+            6
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            5,
+            0,
+            6,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=north(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            6,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=west(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            6,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=south(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            6,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=east(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            6,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=up(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            6,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=down(?![a-z_0-9]))"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the pieces of a broken block_placer are of the side that looked down",
+      "level": 3,
+      "covers": [
+        "textures: UP blockPlacer, EAST/WEST/NORTH/SOUTH blockPlacer_side, DOWN blockPlacer_bottom"
+      ],
+      "steps": [
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "gt_block_placer_none"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:block_placer[facing=east]"
+          ]
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "gt_block_placer_east",
+            "diff_from": "gt_block_placer_none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.95
+            ],
+            "min_changed": 500
+          }
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:block_placer[facing=west]"
+          ]
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "gt_block_placer_west",
+            "diff_from": "gt_block_placer_none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.95
+            ],
+            "min_changed": 500
+          }
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:block_placer[facing=up]"
+          ]
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "gt_block_placer_up",
+            "diff_from": "gt_block_placer_none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.95
+            ],
+            "min_changed": 500
+          }
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:block_placer[facing=down]"
+          ]
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "gt_block_placer_down",
+            "diff_from": "gt_block_placer_none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.95
+            ],
+            "min_changed": 500
+          }
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a block placer puts a block in the place of three layers of snow, and more snow onto them",
+      "level": 3,
+      "covers": [
+        "target is the cell `getOrientation().up()` points to; the placement does nothing when that cell holds a block that is not air and not replaceable"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:snow[layers=3]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:block_placer[facing=down]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:dirt 2"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:snow[layers=3]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:block_placer[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:snow 2"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "layers[^0-9]+4"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            1,
+            "minecraft:snow",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:snow[layers=8]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:dirt 2"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "layers[^0-9]+8"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            1,
+            "minecraft:dirt",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "eight rope ladders out of a block placer hang down a high wall and leave it empty",
+      "level": 4,
+      "covers": [],
+      "area": [
+        6,
+        6,
+        14
+      ],
+      "steps": [
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              3,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              4,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              5,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              6,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              7,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              8,
+              0,
+              "minecraft:stone"
+            ]
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            9,
+            0,
+            "openblocks:block_placer[facing=south]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:ropeladder 8"
+          ],
+          "at": [
+            0,
+            9,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            9,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            1,
+            0,
+            9,
+            1,
+            "openblocks:ropeladder",
+            "==8"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            9,
+            0,
+            "openblocks:ropeladder",
+            "==0"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "air(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a click on the block block_placer places no torch from the off hand",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:block_placer"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            36
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    }
+  ]
+}
